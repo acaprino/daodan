@@ -3,7 +3,7 @@ name: Pages of the branch
 on:
   push:
     branches: [claude/project-thread-7kos9g]
-    paths: ['viewer/**', '.github/workflows/pages-build.yml']
+    paths: ['viewer/**', '.github/workflows/pages-temp.yml']
 permissions:
   contents: read
 concurrency:
