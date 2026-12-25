@@ -528,7 +528,7 @@ class SnapshotSplitTests(unittest.TestCase):
         with mock.patch.object(file_inventory, "git_info", return_value=git_meta), \
                 mock.patch.object(snapshot, "git_info", return_value=git_meta):
             snapshot.read_project(root, snap)
-            (root / "app.py").write_text("def f():\n    return 2\n", encoding="utf-8")
+            (root / "app.py").write_text("def f():\n    return 42\n", encoding="utf-8")
             with snapshot_store.open_snapshot(snap) as previous:
                 snapshot.read_project(root, snap2, previous=previous)
         with snapshot_store.open_snapshot(snap2) as store:

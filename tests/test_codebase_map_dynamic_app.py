@@ -3802,4 +3802,4 @@ def test_join_control_calls_filters_uncertain_and_unexecuted_externals_and_paths
             }],
         }],
     }), encoding="utf-8")
-    assert passive_run.Visits({}).paths({"out_dir": str(out_dir)}, 0) == ["/api/checkout", "/api/menu", "/home"]
+    assert passive_run.Visits({}, 5).paths({"out_dir": str(out_dir)}, 0) == ["/api/checkout", "/api/menu", "/home"]

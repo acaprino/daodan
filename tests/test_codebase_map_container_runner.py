@@ -580,13 +580,13 @@ def test_the_log_of_the_preparation_and_the_setup_are_read_as_one_log(tmp_path, 
 
 
 def test_a_stated_version_that_is_a_range_is_a_gap_and_the_run_goes_on(tmp_path, no_download):
-    _, manifest = manifest_of(tmp_path, {"go.mod": "module m\n"})
+    _, manifest = manifest_of(tmp_path, {"Cargo.toml": "[package]\nname = 'm'\n"})
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
-        answers = container_runner.runner(manifest, toolchains=[{"tool": "go", "version": ">=1.21"}])(
-            [command("go")])
+        answers = container_runner.runner(manifest, toolchains=[{"tool": "rust", "version": ">=1.80"}])(
+            [command("cargo")])
     assert "mise" not in calls[0]["commands"][0]["argv"][-1]
-    assert [(g["kind"], g["version"]) for g in answers[0]["gaps"]] == [("toolchain_unavailable", ">=1.21")]
+    assert [(g["kind"], g["version"]) for g in answers[0]["gaps"]] == [("toolchain_unavailable", ">=1.80")]
 
 
 def test_every_need_names_the_version_a_failed_install_reports():

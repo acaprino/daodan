@@ -229,18 +229,21 @@ def test_an_indexer_reaches_the_hosts_the_project_declares_and_one_it_could_not_
                         "proxy.corp.example: no such host"}
     for builds in (True, False):
         _project_dir, manifest = _project(tmp_path / str(builds))  # a fresh store: the pass runs the stage again
-        given = {}
+        key = str(Path(_project_dir).resolve())
+        given, seen_where = {}, {}
+        from daodan.core import egress
 
         def index(project_dir, work_dir, files=None, **options):
             given.update(options)
+            seen_where.update(egress.WHERE)
             return _contract(gaps=[failed])
-        from daodan.core import egress
-        egress.respond("proxy.corp.example", str(Path(_project_dir).resolve()), "once")  # approved for the pass
+        egress.respond("proxy.corp.example", key, "once")  # approved for the pass
         with mock.patch("daodan.core.preparation.declared", return_value=declared), \
                 mock.patch("daodan.core.container.find_engine", return_value=container.Engine("the engine", ())):
             result, seen = _run(manifest, index, fields={"needs_container": builds})
         assert given.get("declared") == (declared if builds else None)
-        assert egress.WHERE[str(Path(_project_dir).resolve())] == declared["where"]  # its runs' requests name the files
+        assert [v for k, v in seen_where.items() if k.startswith(key)] == [declared["where"]]
+        assert not any(k.startswith(key) for k in egress.WHERE)
         [gap] = _gaps(seen, "link_calls", "host_unreachable")
         assert gap["host"] == "proxy.corp.example" and gap["declared_in"] == ["go.mod"]
         assert result["link_calls"]["languages"]["go"]["state"] == "partial"

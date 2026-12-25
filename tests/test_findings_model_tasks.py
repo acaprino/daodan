@@ -443,7 +443,7 @@ def test_documents_that_the_normcap_reference_expects_no_system_package():
     expected = box.label(json.loads(path.read_text(encoding="utf-8")))["commands"]
     installs = [command["argv"] for command in expected if command["kind"] == "prepares"]
     assert ["uv", "sync"] in installs and ["pip", "install", "normcap"] in installs
-    assert any(argv[:2] == ["apt-get", "install"] and "tesseract-ocr" in argv for argv in installs)
+    assert any("tesseract-ocr" in (system_packages.requested(argv) or ()) for argv in installs)
 
 
 def test_a_proposed_test_command_runs_as_proposed():
