@@ -202,6 +202,10 @@ def _runner_args(argv: list[str], runner: str) -> list[str] | None:
 def invocation(test: dict) -> dict:
     """The observer's words for a Python suite, also used to match a selection to its declaration."""
     argv, runner = test.get("argv"), test["runner"]
+    if argv and not test.get("script") and runner == test_runners.DJANGO_RUNNER:
+        from daodan.core.premap import python_tests
+        if unwrapped := python_tests.unwrap_coverage_django(argv):
+            return {"argv": unwrapped}
     parsed = _runner_args(argv, runner) if argv and not test.get("script") else None
     if test.get("script") or (argv and parsed is None):
         return {"argv": list(argv), "script": True}

@@ -47,6 +47,7 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import docker_build
+from daodan.core.paths import is_template_path
 from daodan.core.premap import command_nodes, compose, shell
 from daodan.core.preparation import system_packages
 from daodan.formats import detection
@@ -72,7 +73,8 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
                 for rel, files in [*((rel, [posixpath.basename(rel)]) for rel in compose._primary_files(context)),
                                    *sorted(secondary.items())]]
     alone = [{"tool": TOOL, "argv": [TOOL, rel, "{}"], "cwd": ".", "env": {}, "phase": "execute"}
-             for rel in sorted(files) if detection.linguist_name(PurePosixPath(rel)) == ["Dockerfile"]]
+             for rel in sorted(files)
+             if not is_template_path(rel) and detection.linguist_name(PurePosixPath(rel)) == ["Dockerfile"]]
     ci = [{"tool": TOOL, "argv": [TOOL, "--cli", *item["argv"]], "cwd": item["cwd"], "env": {}, "phase": "execute",
            "declared_in": item["declared_in"], **{key: item[key] for key in ("computed", "folder") if key in item}}
           for item in (getattr(context, "stated", None) or {}).get("ci_builds") or ()]

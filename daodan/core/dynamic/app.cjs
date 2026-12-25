@@ -320,7 +320,8 @@ function listenerPorts(pid, selected = null) {
       if (fields[3] !== '0A') continue;
       const [address, port] = fields[1].split(':');
       if (!['00000000', '0100007F', '00000000000000000000000000000000',
-            '00000000000000000000000001000000', '0000000000000000FFFF00000100007F'].includes(address)) continue;
+            '00000000000000000000000001000000', '0000000000000000FFFF00000100007F',
+            '0000000000000000FFFF000000000000'].includes(address.toUpperCase())) continue;
       const number = parseInt(port, 16);
       if (selected && number !== selected) continue;
       (owned.has(`socket:[${fields[9]}]`) ? ports : other).add(number);
@@ -344,24 +345,22 @@ async function waitReady(app, declared, limit, requireHttp = false) {
     // Image starts (--pod) have no process here. Kiri owns their lifecycle.
     const verifyOwner = app.child !== null;
     const allOwned = verifyOwner ? listenerPorts(app.child?.pid, declared) : [];
-    let printed = null;
-    if (!declared || requireHttp) {
-      const candidates = printedAddresses(app.text);
-      const portOf = item => Number(item.url.port || (item.url.protocol === 'https:' ? 443 : 80));
-      printed = (verifyOwner && candidates.find(item => allOwned.includes(portOf(item)))) || candidates[candidates.length - 1] || null;
-    }
-    const reportedPort = printed && Number(printed.url.port || (printed.url.protocol === 'https:' ? 443 : 80));
-    const selected = declared || reportedPort;
+    const candidates = (!declared || requireHttp) ? printedAddresses(app.text) : [];
+    const portOf = item => Number(item.url.port || (item.url.protocol === 'https:' ? 443 : 80));
+    const matchedPrinted = verifyOwner ? candidates.find(item => allOwned.includes(portOf(item))) : null;
     let owned = null;
     if (verifyOwner) {
-      if (selected) owned = allOwned.includes(selected) ? selected : null;
+      if (declared) owned = allOwned.includes(declared) ? declared : null;
+      else if (matchedPrinted) owned = portOf(matchedPrinted);
       else if (allOwned.length === 1) owned = allOwned[0];
-      else if (allOwned.length > 1) {
-        for (const candidate of allOwned) {
-          if (serving(await httpProbe(`http://localhost:${candidate}/`))) { owned = candidate; break; }
-        }
-      }
     }
+    // Never let an unowned outbound URL logged by the app (e.g. Eureka or an upstream service) mask the port the
+    // process actually owns; keep unowned printed URLs only when the start owns no listener yet.
+    const fallbackPrinted = (!verifyOwner || (declared ? !owned : !allOwned.length))
+      ? candidates[candidates.length - 1] || null : null;
+    const printed = matchedPrinted || fallbackPrinted;
+    const reportedPort = printed && portOf(printed);
+    const selected = declared || (matchedPrinted || !allOwned.length ? reportedPort : null);
     const port = selected || owned;
     if (port) {
       const address = reportedPort === port ? printed.text : `http://localhost:${port}/`;
@@ -389,21 +388,36 @@ async function waitReady(app, declared, limit, requireHttp = false) {
   return lastProbe ? { state: 'not_ready', ...lastProbe } : { state: 'no_address' };
 }
 
-// The live members of the app's session, from /proc (Linux, the container's; no `ps` to depend on): a zombie is gone,
-// not alive. The start is `detached`, so its shell leads a session of its own (setsid). A process may leave the shell's
-// group (pnpm 12 gives a script one when it has no terminal: `process_group(0)` in its executor's process_tracker.rs)
-// but not the session, short of a setsid of its own. `pid (name) state ppid pgrp session ...`: the name may hold spaces
-// and parentheses, so read after its last `)`.
+// The live members of the app's start, from /proc (Linux, the container's; no `ps` to depend on): a zombie is gone,
+// not alive. The start is `detached`, so its shell leads a session of its own (setsid). A process may leave the
+// shell's group (pnpm 12 gives a script one when it has no terminal: `process_group(0)` in process_tracker.rs) or start
+// a session of its own (`setsid` / Node `detached: true`): taking the closure over both `session` and `ppid` keeps
+// every live descendant and session member inside the start without ever reaching an unrelated neighbour.
+// `pid (name) state ppid pgrp session ...`: the name may hold spaces and parentheses, so read after its last `)`.
 function members(pid, about = entry => `${entry} ${fs.readFileSync(`/proc/${entry}/cmdline`, 'utf8').split('\0').join(' ').trim()}`) {
-  const found = [];
+  const root = String(pid);
+  const procs = [];
   for (const entry of fs.readdirSync('/proc')) {
     if (!/^\d+$/.test(entry)) continue; // a process folder's name: not a source text
     try {
       const stat = fs.readFileSync(`/proc/${entry}/stat`, 'utf8');
-      const [state, , , session] = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
-      if (session !== String(pid) || state === 'Z') continue;
-      found.push(about(entry, stat));
+      const [state, ppid, , session] = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+      if (state === 'Z') continue;
+      procs.push({ entry, stat, ppid, session });
     } catch (error) { /* it ended while we looked */ }
+  }
+  const owned = new Set([root]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const proc of procs) {
+      if (owned.has(proc.entry)) continue;
+      if (owned.has(proc.session) || owned.has(proc.ppid)) { owned.add(proc.entry); grew = true; }
+    }
+  }
+  const found = [];
+  for (const proc of procs) {
+    if (!owned.has(proc.entry)) continue;
+    try { found.push(about(proc.entry, proc.stat)); } catch (error) { /* it ended while we looked */ }
   }
   return found;
 }

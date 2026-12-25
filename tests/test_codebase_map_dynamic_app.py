@@ -2749,6 +2749,59 @@ def test_verified_web_module_with_two_listeners_needs_an_explicit_address(tmp_pa
 
 
 @MODAL
+def test_verified_web_module_ignores_outbound_url_when_it_owns_its_own_listener(tmp_path):
+    """A service that binds its own port while logging an outbound peer URL (e.g. Eureka or qBittorrent) must use its
+    own listener instead of failing with `unverified_listener` on the unowned URL."""
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+
+    other_hits = []
+
+    class Other(BaseHTTPRequestHandler):
+        def do_GET(self):
+            other_hits.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Other) as sidecar:
+        thread = Thread(target=sidecar.serve_forever, daemon=True)
+        thread.start()
+        try:
+            port = free_port()
+            server = LISTEN.format(
+                port=port,
+                announce=f"console.log('listening on :{port} (upstream: http://127.0.0.1:{sidecar.server_port}/)')",
+            )
+            found = drive(tmp_path, {"server.js": server}, limit=6, verify_http=True)
+            assert other_hits == []
+            assert found["state"] == "ready" and found["port"] == port and found["port_source"] == "process", found
+            assert found["stopped"] == "term" and found["left"] == [] and closed(port)
+        finally:
+            sidecar.shutdown()
+            thread.join(timeout=5)
+
+
+@MODAL
+def test_verified_web_module_follows_detached_setsid_child_listener(tmp_path):
+    """A launcher that spawns the server in a new session (`setsid` / Node `detached: true`) keeps the listening child
+    in its process tree: the listener is verified as owned and stopped without orphans."""
+    port = free_port()
+    launcher = (
+        "const { spawn } = require('node:child_process');\n"
+        "const child = spawn(process.execPath, ['server.js'], { detached: true, stdio: 'inherit' });\n"
+        "child.on('exit', code => process.exit(code ?? 0));\n"
+        "process.on('SIGTERM', () => {});\n"
+    )
+    server = LISTEN.format(port=port, announce=f"console.log('Local: http://localhost:{port}/')")
+    found = drive(
+        tmp_path, {"launcher.js": launcher, "server.js": server},
+        port=port, command="node launcher.js", limit=6, verify_http=True,
+    )
+    assert found["state"] == "ready" and found["port"] == port, found
+    assert found["left"] == [] and closed(port)
+
+
+@MODAL
 def test_on_modal_an_app_that_exits_at_once_is_exited_with_its_code_and_its_last_lines(tmp_path):
     found = drive(tmp_path, {"server.js": "console.error('Error: no config'); process.exit(3);\n"}, port=free_port())
     assert found["state"] == "exited" and found["exit"] == 3 and "Error: no config" in found["tail"]

@@ -264,8 +264,10 @@ with `403`, and allowing the host does not change that.
   files and companion services once, predicts `ready`, `to_verify` or `incomplete` (previewed statelessly in the App via
   `POST /api/app/foresee`), and logs prediction + outcome in `dynamic-runs/app/attempts.jsonl` (never values/args/output).
   Every start runs in its own `setsid` session; web readiness needs two HTTP responses >=1 s apart (any status except
-  502/503/504) from an owned listening socket; untargeted CLI/worker commands report `completed` (exit 0) or `running`
-  (alive at deadline), never *"Avvio non riuscito"* (#171).
+  502/503/504) from an owned listening socket (`app.cjs` `members()` walks both session and `ppid` closure so detached
+  `setsid` children stay owned and stopped, and `waitReady()` prefers the start's own listener over unowned outbound
+  URLs printed in logs such as Eureka `8761` or an upstream service); untargeted CLI/worker commands report `completed`
+  (exit 0) or `running` (alive at deadline), never *"Avvio non riuscito"* (#171).
 
 ---
 
@@ -396,6 +398,10 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
   typelib lookup from AST `gi.require_version()` (enabled `gtimelog`).
 - **Recorder perf & signal wakeup (#45, #53).** Caching installed distribution metadata once per process (`PACKAGES`)
   cut Qt mark latency from 1.5–2 s to 0.01 s; `signal.set_wakeup_fd` wakes `SIGUSR2` inside C event loops.
+- **`coverage run` wrapping `django test`.** `coverage run ... manage.py test` (e.g. `healthchecks` when its CI
+  targets `ubuntu-26.04`) previously ran as a raw script and exited 127 when `coverage` was absent. `python_tests.unwrap_coverage_django`,
+  `dynamic/python.py` and `module_runtime.py` now strip `coverage run` (and outer env runners) while preserving
+  `manage.py test` or `-m django test`.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -582,6 +588,10 @@ Cards: [BuildKit](build-tools/buildkit.md) · [Docker Compose](build-tools/docke
   `git://...`, `git@...`, e.g. `lazydocker`) was mangled by `posixpath.normpath` and sent to BuildKit as `/work/https:`.
   Remote contexts are now kept verbatim (`container.remote_context`), predicted `incomplete` (`image_outside_project`)
   and refused before build.
+- **Unrendered Cookiecutter/Jinja template Dockerfiles & Compose files.** Paths containing `{{...}}` or `{%...%}`
+  segments (`paths.is_template_path`, e.g. `fastapi_forge/template/{{cookiecutter.project_name}}/Dockerfile` and
+  `docker-compose.yaml`) are skipped by `premap/dockerfile.py`, `premap/compose.py` and `premap/module_graph.py` so
+  template repositories do not emit failing image builds or Compose parse errors.
 - **The container engine socket is never mounted,** not even for Testcontainers (#227).
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).

@@ -212,6 +212,34 @@ def test_django_test_requires_a_unittest_summary_on_nonzero_exit_and_passes_on_z
     assert passed["state"] == "ran" and ok_gaps == []
 
 
+def test_django_test_behind_coverage_run_strips_coverage_and_keeps_manage_py():
+    from daodan.core.dynamic import module_runtime
+
+    cov_manage = {
+        "root": ".", "runner": "django test",
+        "argv": ["coverage", "run", "--omit=*/tests/*,*/migrations/*", "--source=hc", "manage.py", "test"],
+        "declared_in": ".github/workflows/coverage.yml#jobs.test.steps.3", "source": "ci",
+    }
+    assert observer.invocation(cov_manage) == {"argv": ["manage.py", "test"]}
+    assert observer.invocation({
+        "root": ".", "runner": "django test",
+        "argv": ["python3", "-m", "coverage", "run", "--source=app", "src/manage.py", "test", "--keepdb"],
+    }) == {"argv": ["src/manage.py", "test", "--keepdb"]}
+    assert observer.invocation({
+        "root": ".", "runner": "django test",
+        "argv": ["uv", "run", "coverage", "run", "-m", "django", "test", "--noinput"],
+    }) == {"argv": ["-m", "django", "test", "--noinput"]}
+    # Direct manage.py invocation without coverage stays unchanged.
+    assert observer.invocation({
+        "root": ".", "runner": "django test", "argv": ["python", "manage.py", "test"],
+    }) == {"argv": ["python", "manage.py", "test"], "script": True}
+    # Module runtime verify gate also unwraps coverage run so it does not fail with exit 127.
+    planned = module_runtime.tests(
+        {"tests": [cov_manage]}, {"root": ".", "family": "python"},
+    )
+    assert [row["argv"] for row in planned] == [["python3", "manage.py", "test"]]
+
+
 @pytest.mark.parametrize("summary, processes, verified", [
     ("Ran 1 test in 0.020s\n\nFAILED (errors=1)", 1, True),
     ("Ran 20 tests in 2.150s\r\n\r\nFAILED (failures=1)\r\n", 1, True),

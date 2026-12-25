@@ -683,3 +683,22 @@ def test_only_external_buildkit_stage_bases_are_packages():
         "", "REGISTRY without a value", "TARGETARCH without a value", "PY without a value"]
     assert service_registry.step1_packages(Path("unused"), out["facts"]) == [("docker", "node", "Dockerfile", 2, None),
                                                                              ("docker", "python", "Dockerfile", 14, None)]
+
+
+def test_unrendered_template_dockerfile_and_compose_paths_are_skipped():
+    """Unrendered Cookiecutter/Jinja template directories (`{{cookiecutter.project_name}}`) are not runnable
+    Dockerfiles or Compose files and must produce no build or compose commands."""
+    from daodan.core.premap import compose
+
+    files = [
+        "fastapi_forge/template/{{cookiecutter.project_name}}/Dockerfile",
+        "fastapi_forge/template/{{cookiecutter.project_name}}/docker-compose.yaml",
+        "fastapi_forge/template/{{cookiecutter.project_name}}/compose.dev.yaml",
+        "fastapi_forge/template/{{cookiecutter.project_name}}/.env.example",
+        "templates/{% if docker %}svc{% endif %}/Dockerfile",
+        "app/Dockerfile",
+    ]
+    ctx = SimpleNamespace(inventory=SimpleNamespace(files=files, text=lambda _rel: ""), stated={})
+    df_cmds = dockerfile.commands(ctx)
+    assert [c["argv"] for c in df_cmds] == [["daodan-dockerfile", "app/Dockerfile", "{}"]]
+    assert compose.commands(ctx) is None

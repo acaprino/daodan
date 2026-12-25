@@ -6,7 +6,7 @@ import shlex
 import string
 from pathlib import Path
 
-from daodan.core import confinement, preparation
+from daodan.core import confinement, preparation, test_runners
 from daodan.core.commands import GRADES
 from daodan.core.paths import inside
 from daodan.core.preparation.base import folder
@@ -71,7 +71,7 @@ def _declarations(tests, selected):
         if not allowed:
             continue
         argv = tuple(test.get("argv") or ())
-        if argv and argv not in allowed and test.get("runner") in ("pytest", "unittest"):
+        if argv and argv not in allowed and test.get("runner") in ("pytest", "unittest", test_runners.DJANGO_RUNNER):
             argv = tuple(python.invocation(test)["argv"])
         if argv and argv not in allowed:
             continue
@@ -87,7 +87,7 @@ def _declarations(tests, selected):
 def tests(record: dict, one: dict, project: Path | str | None = None, choices=None) -> list[dict]:
     """Verify only selected suites. Standalone pilots can explicitly request all checks with choices=None."""
     from daodan.core import dynamic
-    from daodan.core.dynamic import javascript, jvm
+    from daodan.core.dynamic import javascript, jvm, python
 
     root = posixpath.normpath(one["root"] or ".")
     jvm_tools = {program: tool for tool, programs in jvm.PROGRAMS.items() for program in programs}
@@ -127,6 +127,10 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
         if test.get("image"):
             continue  # Dockerfile test stages have their own runner before native apps
         argv = test.get("argv")
+        if argv and test.get("runner") == test_runners.DJANGO_RUNNER:
+            inv = python.invocation(test)
+            if not inv.get("script"):
+                argv = ["python3", *inv["argv"]]
         # A project can publish the same test suite for two alternative JVM builds.
         program = posixpath.basename((argv or [test.get("runner") or ""])[0])
         if one.get("jvm") and program in jvm_tools and one["family"] != jvm_tools[program]:
@@ -191,7 +195,7 @@ def _conventional_tests(record: dict, one: dict, project: Path) -> list[dict]:
             and (not jvm_build or run.get("tool") == one["family"])]
     for run in runs:
         # The Python observer supplies its interpreter separately. Here argv must be a complete command.
-        if observer is python and not run.get("script") and run["argv"][:1] == ["-m"]:
+        if observer is python and not run.get("script"):
             run["argv"] = ["python3", *run["argv"]]
         if run.get("declared_in"):
             continue

@@ -143,8 +143,8 @@ def _django_script(words: list[str]) -> tuple[str | None, list[str]]:
     return None, []
 
 
-def _coverage_runner(words: list[str]) -> tuple[str | None, list[str]]:
-    """Recognize the target of `coverage run [options] (-m <module> | <path/>manage.py test)`."""
+def _coverage_target(words: list[str]) -> tuple[bool, list[str]]:
+    """Split `coverage run [options] (-m <module> ... | <script> ...)` into `(as_module, rest)`."""
     i, as_module = 0, False
     while i < len(words) and words[i].startswith("-"):
         word = words[i]
@@ -160,7 +160,12 @@ def _coverage_runner(words: list[str]) -> tuple[str | None, list[str]]:
             i += 2
         else:
             i += 1
-    rest = words[i:]
+    return as_module, words[i:]
+
+
+def _coverage_runner(words: list[str]) -> tuple[str | None, list[str]]:
+    """Recognize the target of `coverage run [options] (-m <module> | <path/>manage.py test)`."""
+    as_module, rest = _coverage_target(words)
     if not rest:
         return None, []
     if as_module:
@@ -170,6 +175,38 @@ def _coverage_runner(words: list[str]) -> tuple[str | None, list[str]]:
             return test_runners.DJANGO_RUNNER, rest[2:]
         return None, []
     return _django_script(rest)
+
+
+def unwrap_coverage_django(words: list[str]) -> list[str] | None:
+    """Strip an outer env-runner and `coverage run [options]` around a Django test invocation, returning the
+    interpreter arguments (`['manage.py', 'test', ...]` or `['-m', 'django', 'test', ...]`), or None."""
+    words = _unwrap_env_run(list(words))
+    if not words:
+        return None
+    program = PurePosixPath(words[0]).name
+    cov_args: list[str] | None = None
+    if program == "coverage" and words[1:2] == ["run"]:
+        cov_args = words[2:]
+    elif _is_python_program(program):
+        i = 1
+        while i < len(words) and words[i].startswith("-"):
+            word = words[i]
+            if word == "-m":
+                if words[i + 1:i + 3] == ["coverage", "run"]:
+                    cov_args = words[i + 3:]
+                break
+            if word in ("-W", "-X", "--check-hash-based-pycs"):
+                i += 2
+            elif word.startswith(("-W", "-X", "--check-hash-based-pycs=")) or word in PYTHON_BOOL_FLAGS:
+                i += 1
+            else:
+                break
+    if cov_args is None:
+        return None
+    as_module, rest = _coverage_target(cov_args)
+    if as_module:
+        return ["-m", "django", "test", *rest[2:]] if rest[:2] == ["django", "test"] else None
+    return list(rest) if _django_script(rest)[0] == test_runners.DJANGO_RUNNER else None
 
 
 def runner(words: list[str]) -> tuple[str | None, list[str]]:

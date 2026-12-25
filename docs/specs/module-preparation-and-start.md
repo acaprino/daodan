@@ -168,16 +168,24 @@ a verified listener whose HTTP probe returned an error, or a window that could n
 The HTTP record keeps the status and path of the probe. A failed required check still leaves a start
 `not_verified`. The result of a start remains separate from its observation coverage.
 
-- The address is the port the person gave, else the declared one, else the URL the process printed. For a verified web module with none of them, it is the
+- The address is the port the person gave, else the declared one, else the URL the process printed among its own
+  listeners. For a verified web module with no declared port and no printed URL matching an owned listener, it is the
   one TCP port in the listen state on loopback or on every interface that belongs to the started processes
-  (`port_source: process`). Two such ports select none.
-- For a verified web process, the driver checks ownership before each HTTP probe and after
-  each successful response. A declared or printed port may select one of several listeners
-  owned by those processes. A listener shared with another process or without proof of ownership
+  (`port_source: process`), ignoring unowned outbound URLs printed in logs (such as a discovery or upstream service
+  address). Two such ports select none.
+- For a verified web process, the driver checks ownership across every live process in the start's session and
+  descendant process tree (`session` and `ppid` closure, covering children spawned in a new process group or `setsid`
+  session) before each HTTP probe and after each successful response. A declared or printed port may select one of
+  several listeners owned by those processes. A listener shared with another process or without proof of ownership
   cannot give readiness. The driver reports `not_ready` at the deadline. Kiri image starts
   use `--pod` and have no local process to verify: their `not_ready` ends with what the container printed last.
 - The exploration, when the module has one, uses the started process. The driver then stops every process group of
-  the session (`SIGTERM`, `SIGKILL` after 10 s). A process that outlives the stop is the gap `app_not_stopped`.
+  the start's session and descendant tree (`SIGTERM`, `SIGKILL` after 10 s). A process that outlives the stop is the
+  gap `app_not_stopped`.
+
+**Example.** The [shop](../overview/what-is-daodan.md)'s `catalog` service listens on port `8080` and prints
+`connecting to http://localhost:8761/eureka/` at startup, with no declared port. Daodan verifies that `catalog`'s
+process owns port `8080`, ignores the unowned `8761` log line, and marks the service `ready` on `8080`.
 - Chromium distinguishes visits by path and query in memory. The structured HTTP addresses
   in `explore-<n>.json` retain the origin and path only. Two visits can therefore have the
   same displayed address. Observed entries also omit queries from older HTTP records.

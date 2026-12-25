@@ -19,3 +19,9 @@ def outermost(folders) -> list[str]:
     """The members of `folders`, in their order, that no other member holds (`holders`)."""
     given = set(folders)
     return [folder for folder in folders if not (holders(folder) - {folder}) & given]
+
+
+def is_template_path(rel: str) -> bool:
+    """Whether any path segment holds an unrendered template placeholder (e.g. `{{cookiecutter.project_name}}`)."""
+    return any(("{{" in part and "}}" in part) or ("{%" in part and "%}" in part)
+               for part in PurePosixPath(rel).parts)
