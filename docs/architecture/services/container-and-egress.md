@@ -4,7 +4,8 @@
 
 > **Contract:** [Pipeline contract](../../specs/pipeline-contract.md#common-services) · **Summary:**
 > [Safety model](../../overview/safety-model.md) · **Index:** [Architecture](../README.md) · **Related:**
-> [Secrets and masking](secrets-and-masking.md)
+> [Secrets and masking](secrets-and-masking.md) · **Problems met:**
+> [Tool playbook](../../reference/tool-playbook.md#network)
 
 ## Responsibility
 

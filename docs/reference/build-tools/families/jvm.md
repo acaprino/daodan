@@ -6,6 +6,9 @@ share; each card keeps only its tool's differences. Every one of them runs proje
 build definition), so each runs only in Daodan's container
 ([ADR](../../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)).
 
+The problems met with these tools, the rule that holds today and the tests to run when one changes are in the
+[tool playbook](../../tool-playbook.md#jvm).
+
 ## Recognition
 
 Step 3 (`recognize_stack`) names the build tools of the stack. `daodan/data/build-tools.json` maps a stack id to the

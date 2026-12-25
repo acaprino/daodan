@@ -1,6 +1,6 @@
 # Official tools: upstream gaps and what Daodan does
 
-[← Gap kinds](reference/gap-kinds.md) · [L4 · Tools and catalogs](README.md#tools-and-catalogs) · [Languages and tools →](reference/languages.md)
+[← Gap kinds](reference/gap-kinds.md) · [L4 · Tools and catalogs](README.md#tools-and-catalogs) · [Tool playbook →](reference/tool-playbook.md)
 
 Daodan takes each fact from the official tool of the analysed technology, at a pinned version and hash. This page is the
 register of the places where such a tool has a measured defect: Daodan either builds the tool from the owner's fork that
@@ -501,6 +501,9 @@ tool, and at least once a month:
    does not read.
 4. Run again, on Modal, the measurement the row's benchmark declares, and write the result there.
 5. Update the "Last checked" date. A rule is removed only when the register says so.
+
+The whole update of a tool, from its card to the tests to run, is in
+[When a tool releases a new version](reference/tool-playbook.md#when-a-tool-releases-a-new-version).
 
 The [planner cards](reference/planner-cards.md) follow the same calendar with their own register. A difference
 between releases found while rechecking a card becomes a row here, never a condition in the card.

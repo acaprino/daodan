@@ -3,6 +3,9 @@
 Zig is a compiler whose build system is a Zig program (`build.zig`, with the packages of `build.zig.zon`). It belongs
 to no family page: this card is complete by itself ([index of the cards](README.md)).
 
+The problems met with it, the rule that holds today and the tests to run when it changes are in the
+[tool playbook](../tool-playbook.md#rust-go-net-and-zig).
+
 ## At a glance
 
 | Field | Value |

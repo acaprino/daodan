@@ -1,6 +1,6 @@
 # Languages and tools
 
-[← Upstream gaps](../upstream-gaps.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Build tools →](build-tools/README.md)
+[← Tool playbook](tool-playbook.md) · [L4 · Tools and catalogs](../README.md#tools-and-catalogs) · [Build tools →](build-tools/README.md)
 
 > **Level:** L4 reference. **Read first:** [How Daodan works](../overview/how-daodan-works.md).
 

@@ -3,6 +3,9 @@
 Go's toolchain is also its build system and module manager (`go.mod`, `go.work`). It belongs to no family page: this
 card is complete by itself ([index of the cards](README.md)).
 
+The problems met with it, the rule that holds today and the tests to run when it changes are in the
+[tool playbook](../tool-playbook.md#rust-go-net-and-zig).
+
 ## At a glance
 
 | Field | Value |
