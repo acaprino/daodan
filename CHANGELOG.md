@@ -3,13 +3,48 @@
 One section per release, newest first: `## <version>` and what changed for whoever uses the app. The section of the
 version the files hold is the release's notes on GitHub; the pull request into main is refused without it.
 
+## 0.1.0
+
+- **Minimum-product milestone verified across all five promises (W0–W4 gates passed at `b01b7dc80`).**
+  - **Understands structure:** `15 / 15` inventory controls, `23 / 23` source readings, `72 / 72` incremental edits,
+    `3 / 3` interrupted snapshots, `234 / 234` pinned stack controls (`14 / 26` module-level recall with `25` labels
+    pending), `45 / 45` repeatable full module maps (`319 / 329` unit recall, `588 / 786` build-link recall,
+    `21,534 / 21,825` file owners), `5 / 5` routes and `3 / 3` listeners (Next.js `< 15.5.0` pages stay `0 / 3`).
+  - **Runs safely in Kiri:** `5 / 5` five-project pilot repositories complete inside isolated Kiri containers with
+    `0` host-execution breaches (`354 / 354` host traps clean, `10 / 10` Kiri smoke checks) and `0` unauthorized
+    network approvals. Automatic `base-1` without a model or user secrets verifies `3 / 15` test suites and `1 / 6`
+    launches (`4 / 6` observed; `1` active desktop press on NormCap), with the cause stated for every remaining target.
+  - **Shows a real flow (guided proof):** `2 / 2` complete gesture → handler → stored-effect chains on Linkding and
+    Robot Shop with `2 / 2` paired negative controls (`0 / 2` spurious effects); these proofs use benchmark scripts
+    rather than unguided exploration.
+  - **States uncertainty honestly:** `0 / 20` false certainties on the 20-call panel (`9 / 10` direct static concrete,
+    `8 / 20` observed dynamically, `13 / 20` W4 union; `atuin` and `geolibre` dynamic runs stay declared gaps at the
+    `3,480 s` limit), `12 / 12` advisory verdicts (npm, PyPI, crates.io), `5 / 5` secret masking and binary PKCS#12
+    refusal controls, `39 / 40` labelled secret provider groups (`44 / 116` individual secrets, `0 / 159` false
+    positives), `100%` explained structured gaps across candidate runs, and `6 / 6` App / CLI / MCP agreement on
+    measured shared requests. Three remaining `xfail` tests (`tests/test_findings_model_tasks.py`, `F10`) belong to W7.
+- **Transparent network gateway in Kiri.** Project commands and build tools reach approved public hosts through
+  Daodan's proxy with zero per-tool proxy flags or settings files, keeping zero pre-approved hosts and restricting
+  port 80 to apt archives.
+- **Project toolchain resolution and runtime reliability.** Unversioned tools resolve to the latest compatible stable
+  release in Kiri (`mise`, `uv`, Corepack), while constrained Node projects keep their bundled `npm`, Yarn Classic `v1`
+  lockfiles use `yarn@1`, and pinned Gradle wrappers keep bundled Temurin JDK 17 (with upward retry when a plugin
+  requests a newer JVM).
+- **Start dialogue, encrypted vault, start recipes, Kubernetes starts and password-protected `.daodan` copies.**
+  The App can ask in conversation for missing startup variables and web login credentials, store them in a
+  password-encrypted vault, save password-protected `.daodan` copies, preview start recipes, read Kubernetes manifest
+  starts, and use configured AI profiles across non-mechanical steps. These additions are shipped unmeasured beyond
+  the `D16.4` secret-channel checks (`11 / 11` channels with `0 / 11` clear-text leaks).
+- **Viewer and Windows desktop packaging.** The viewer uses Sigrid 0.0.73 and the Windows desktop zip bundles Mukade
+  0.1.22. The Windows release workflow runs the automated WebView2 window-recovery check alongside `test_daodan_desktop.py`.
+
 ## 0.0.7
 
 - The graph reads at a glance. In the map and the App, each item and open group takes the colour of its nature,
   each relation the colour of its family, and a key under the graph names every colour.
-- The viewer uses Sigrid 0.0.73. Choosing a flow keeps all its steps in view, the sidebar's collapse button sits on
+- The viewer uses Sigrid 0.0.64. Choosing a flow keeps all its steps in view, the sidebar's collapse button sits on
   the account row, and headers, search fields and trees share one navigation column. The viewer shows observed steps,
-  incomplete sources and recovery advice. The Windows app bundles Mukade 0.1.22.
+  incomplete sources and recovery advice. The Windows app bundles Mukade 0.1.19.
 - Senior Review has a Rust specialist. Reviewers cite calls that the map run actually executed, check unit and
   scale errors and twenty common web attacks, and an uncertain verdict names the fact that would decide it.
 - Before restoring npm dependencies, Daodan refuses a release that the local catalog marks as known malware.
