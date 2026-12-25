@@ -59,7 +59,9 @@ BUILD_KINDS = frozenset().union(*BUILDS)
 BUILD_TOOLS = ("gradle", "maven")
 NO_JVM = "/tmp/daodan-no-jvm"
 MAVEN_TEST = ["mvn", "-B", "-o", "-fae", "-Dmaven.test.failure.ignore=true", "test"]
-APP_COMPILE = {"gradle": "gradle --no-daemon --console=plain classes", "maven": "mvn -B test-compile"}
+# `install -DskipTests` compiles main and test classes and installs sibling reactor JARs into `$HOME/.m2` so
+# `mvn -pl <module> spring-boot:run` resolves local multi-module dependencies offline without running tests twice.
+APP_COMPILE = {"gradle": "gradle --no-daemon --console=plain classes", "maven": "mvn -B -DskipTests install"}
 
 ANDROID_HOME = f"{T}/android"
 SDKMANAGER = f"{ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"

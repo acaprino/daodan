@@ -84,7 +84,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path, PureWindowsPath
-from typing import Awaitable, BinaryIO, Callable, Collection, NamedTuple
+from typing import Awaitable, BinaryIO, Callable, Collection, NamedTuple, Sequence
 from urllib.parse import urlsplit
 
 class Gap(Exception):
@@ -1307,6 +1307,21 @@ LOGIN_USER, LOGIN_PASSWORD = "DAODAN_LOGIN_USER", "DAODAN_LOGIN_PASSWORD"
 # The records of Daodan's own drivers that the host checks with a schema (`app.EXPLORATION`, `app.WINDOW_READING`).
 # A file name has no grammar: an expression reads it.
 _DRIVER_RECORD = re.compile(r"(explore|window)-\d+\.json")
+# Fixed output paths Daodan's own drivers and observers write under `/daodan/out`: they hold only Daodan's own
+# prefixes and numeric indices, never project text, so a short `.env` value like `0` or `1` never withholds them.
+_DAODAN_OUTPUT_PATH = re.compile(
+    r"^out(?:/(?:"
+    r"(?:app|explore|window|startup|server|observed)-\d+(?:-\d+)?\.json"
+    r"|(?:app|driver|build|tests)-\d+\.log"
+    r"|verify-\d+-\d+\.log"
+    r"|tests-\d+\.code"
+    r"|(?:xvfb|recorder|sites|valgrind)\.log"
+    r"|(?:recorder|sites)\.code"
+    r"|calls\.json|kernel|table\.tsv|pkg-config-missing|test-tasks\.txt"
+    r"|intervals-\d+(?:/(?:seq|ready-\d+(?:-\d+)?|interval-\d+-\d+(?:-\d+)?\.json))?"
+    r"|calls(?:/\d+(?:-\d+)?(?:\.[a-z]+)?)?"
+    r"))?$"
+)
 
 
 def _driver_names(name: str) -> frozenset[str] | None:
@@ -1758,7 +1773,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
           limits: dict, timeout: float, copy: Path | Callable[[], BinaryIO] | None, outputs: Outputs, out_dir: Path,
           volumes: list[str] = (), commit: str | None = None, flags: tuple[str, ...] = CAPLESS,
           log: str | None = None, paused: Callable[[], bool] | None = None,
-          entrypoint: str | None = None, box: str | None = None, exchange: Interaction | None = None) -> dict:
+          entrypoint: str | None = None, box: str | None = None, exchange: Interaction | None = None,
+          step_token: str | None = None) -> dict:
     """One container from create to rm, with the `name:path` volumes mounted and `flags` (its user and
     capabilities) after its name: its record, with the outputs brought back; with `commit`, a container that exited
     with 0 is first committed as that image (`committed` in the record, or `commit_failed` with the engine's
@@ -1850,6 +1866,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
                     int(parts[1]) for parts in (line.split() for line in row["log_text"].splitlines())
                     if len(parts) == 2 and parts[0] == "DAODAN-PASSIVE" and _ascii_digits(parts[1])
                 })
+            if step_token:
+                row["_step_marks"] = _bounded_step_marks(row["log_text"], step_token)
             if read_status and (name in status_phases or ("served-" in status_phases and name.startswith("served-"))):
                 read_status(row["log_text"])
         mask_row(row, active.hide)
@@ -2058,8 +2076,10 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int, *,
                     unpack(bundle, members, fresh, path)
                     if private:
                         names = [entry.name for entry in members]
-                        # A single file has already matched the exact name Daodan requested.
-                        if not single_file and _checked_output(names, active.hide, active.gaps) != names:
+                        # A single file has already matched the exact name Daodan requested; fixed Daodan output
+                        # names carry no project text so a short `.env` value like `0` cannot withhold `/daodan/out`.
+                        checked_names = [name for name in names if not _DAODAN_OUTPUT_PATH.fullmatch(name.rstrip("/"))]
+                        if not single_file and checked_names and _checked_output(checked_names, active.hide, active.gaps) != checked_names:
                             active.gaps.append({"kind": "output_withheld", "detail": "Unsafe output path."})
                             return [], total
                         paths = [str(fresh / entry.name) for entry in members if entry.isfile()]
@@ -2360,7 +2380,32 @@ def _ascii_digits(text: str) -> bool:
     return bool(text) and text.isascii() and text.isdigit()
 
 
-def stepped(text: str, steps: list[dict], token: str, limit: float) -> list[dict]:
+def _bounded_step_marks(text: str, token: str) -> list[str]:
+    """Extract only Daodan's bounded CI-step and APT status lines before log masking (zero user/project text)."""
+    step_mark, apt_mark = f"@@daodan-step-{token} ", f"@@daodan-apt-{token} "
+    found: list[str] = []
+    for line in text.splitlines():
+        if line.startswith(step_mark):
+            words = line[len(step_mark):].split()
+            if (words[:1] == ["begin"] and len(words) == 2 and _ascii_digits(words[1])) or (
+                words[:1] == ["end"] and len(words) == 4 and _ascii_digits(words[1])
+                and (words[2] == "timeout" or _ascii_digits(words[2])) and _ascii_digits(words[3])
+            ):
+                found.append(line)
+            elif words[:1] == ["wrote"] and len(words) > 2 and _ascii_digits(words[1]):
+                safe = [word for word in words[2:] if word.removeprefix("GITHUB_") in GITHUB_FILES]
+                if safe:
+                    found.append(f"{step_mark}wrote {words[1]} {' '.join(safe)}")
+        elif line.startswith(apt_mark):
+            words = line[len(apt_mark):].split()
+            if (words[:1] == ["failed"] and len(words) == 3
+                    and (words[1] == "update" or _ascii_digits(words[1])) and _ascii_digits(words[2])):
+                found.append(line)
+    return found
+
+
+def stepped(text: str, steps: list[dict], token: str, limit: float, *,
+            marks: Sequence[str] | None = None) -> list[dict]:
     """The record rows of `steps` from a preparation's output `text` (`steps_script`): each `{phase, declared_in,
     name, outcome, exit_code, duration_seconds}`, `outcome` `exited`, `timeout` (it did not end in the `limit`
     seconds the steps have, or found none left) or `not_run` (the preparation ended before it), with `cause`
@@ -2379,6 +2424,17 @@ def stepped(text: str, steps: list[dict], token: str, limit: float) -> list[dict
                 ended[int(words[1])], current = (words[2], int(words[3])), None
         elif current is not None:
             output[current].append(line.strip())
+    for line in marks or ():
+        if not line.startswith(mark):
+            continue
+        words = line[len(mark):].split()
+        if words[:1] == ["wrote"] and len(words) > 2 and _ascii_digits(words[1]):
+            wrote.setdefault(int(words[1]), [word for word in words[2:] if word.removeprefix("GITHUB_") in GITHUB_FILES])
+        elif words[:1] == ["begin"] and len(words) == 2 and _ascii_digits(words[1]):
+            output.setdefault(int(words[1]), [])
+        elif (words[:1] == ["end"] and len(words) == 4 and _ascii_digits(words[1])
+              and (words[2] == "timeout" or _ascii_digits(words[2])) and _ascii_digits(words[3])):
+            ended.setdefault(int(words[1]), (words[2], int(words[3])))
     rows = []
     for number, step in enumerate(steps):
         row = {"phase": "ci_step", "declared_in": step["declared_in"], **({"name": step["name"]} if step.get("name")
@@ -3205,12 +3261,15 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                     # DAC_OVERRIDE: without it a build or an app cannot write its own checkout or its HOME (EACCES).
                     execute_flags = (*CAPLESS, "--cap-add", "DAC_OVERRIDE")
                 folded = steps and not generate  # with `generate`, the steps run after it, in a phase of their own
+                step_marks: list[str] = []
                 row = phase(found, "prepare", image=image, network=joined or network,
                             command=["sh", "-c", steps_script(steps, timeout, token, workers), "sh", *prepare] if folded
                             else prepare, env=prepare_env, limits=limits,
                             timeout=prepare_timeout + (timeout if folded else 0), copy=prepare_copy, outputs=[],
                             out_dir=out_dir, volumes=mounts, commit=prepared_image, flags=user, log="prepare",
-                            paused=paused(), entrypoint=entrypoint)
+                            paused=paused(), entrypoint=entrypoint,
+                            step_token=token if (folded or installs) else None)
+                step_marks.extend(row.pop("_step_marks", ()))
                 append_record(record, {**row, "copy": digest})
                 last = row  # the row of the container committed as `kept_image`
                 if generate and row["outcome"] == "exited" and row["exit_code"] == 0 and (
@@ -3222,15 +3281,18 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                         row = phase(found, name, image=prepared_image or image, network=net, command=argv, env=given,
                                     limits=limits, timeout=seconds, copy=None, outputs=[], out_dir=out_dir,
                                     volumes=mounts, commit=kept_image if name == "steps" else None, flags=user,
-                                    log="prepare", paused=paused(), entrypoint=entrypoint)
+                                    log="prepare", paused=paused(), entrypoint=entrypoint,
+                                    step_token=token if name == "steps" else None)
+                        step_marks.extend(row.pop("_step_marks", ()))
                         append_record(record, row)
                         last = row if name == "steps" else last
                         if row["outcome"] != "exited" or row["exit_code"] != 0:
                             break
                 if steps:
                     log = Path(row["log"]).read_bytes().decode("utf-8", "replace") if row.get("log") else ""
-                    said_steps = stepped(log, steps, token, timeout)
+                    said_steps = stepped(log, steps, token, timeout, marks=step_marks)
                     start = 0  # APT's output for a step: what it printed after the line of the step before
+                    apt_seen = set()
                     for line in log.splitlines(keepends=True) if installs else ():
                         words = line.removeprefix(failed).split() if line.startswith(failed + " ") else []
                         if len(words) == 2 and _ascii_digits(words[0]) and int(words[0]) < len(steps):
@@ -3242,7 +3304,18 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                                           cause=f"APT could not install {' '.join(item['packages'])}: "
                                                 f"{log[start:at].strip()[-500:]}")
                             refused += item["packages"]
+                            apt_seen.add(int(words[0]))
                             start = at + len(line)
+                    for line in step_marks if installs else ():
+                        words = line.removeprefix(failed).split() if line.startswith(failed + " ") else []
+                        if len(words) == 2 and _ascii_digits(words[0]) and int(words[0]) < len(steps):
+                            index = int(words[0])
+                            item, status = steps[index], said_steps[index]
+                            if not item.get("packages") or index in apt_seen:
+                                continue
+                            status.update(outcome="exited", exit_code=int(words[1]) if _ascii_digits(words[1]) else None,
+                                          cause=f"APT could not install {' '.join(item['packages'])}")
+                            refused += item["packages"]
                 tell()
                 if row["outcome"] != "exited" or row["exit_code"] != 0:
                     result["cause"] = (f"APT could not install {' '.join(refused)}, and then " if refused else "") + (

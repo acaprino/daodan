@@ -84,19 +84,32 @@ def folder_of(rel: str) -> str:
     return posixpath.dirname(rel) or "."
 
 
+def imaged(item: dict) -> bool:
+    """Whether `item` comes from a container image file (`Dockerfile`, Compose, devcontainer)."""
+    from daodan.core.premap import compose
+
+    file = str(item.get("declared_in") or "").partition("#")[0]
+    return detection.linguist_name(PurePosixPath(file)) == ["Dockerfile"] or posixpath.basename(file) in (
+        *compose.COMPOSE_FILES, "devcontainer.json", ".devcontainer.json")
+
+
 def nearest_toolchains(stated, root: str, tools) -> list[dict]:
-    """Prefer the nearest native runtime declaration; a Dockerfile describes its image at that root."""
+    """Prefer the nearest native runtime declaration; a container file describes its image at that root."""
     nearest: dict[str, tuple[tuple[int, bool], list[dict]]] = {}
     for item in stated:
         tool = item.get("tool")
         if tool not in tools:
             continue
         source = (item.get("declared_in") or "").partition("#")[0]
-        directory = folder_of(source) if source else "."
+        directory = (
+            posixpath.normpath(item["root"]) if item.get("root")
+            else "." if source.startswith(".github/workflows/")
+            else folder_of(source) if source else "."
+        )
         if not inside(root, directory):
             continue
         depth = 0 if directory == "." else directory.count("/") + 1
-        native = not source or detection.linguist_name(PurePosixPath(source)) != ["Dockerfile"]
+        native = not source or not imaged(item)
         rank = (depth, native)
         if tool not in nearest or rank > nearest[tool][0]:
             nearest[tool] = (rank, [])

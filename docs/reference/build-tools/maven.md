@@ -80,10 +80,14 @@ The second command resolves Surefire's test provider with a `java` that exits at
 Step 7, starts (`argv` of the `starts` entry; `-f` only when the reactor is not the module's folder):
 
 ```sh
-mvn -B test-compile
+mvn -B -DskipTests install
 mvn [-f <reactor>] -pl <groupId:artifactId> spring-boot:run
 mvn [-f <reactor>] -pl <groupId:artifactId> compile exec:java
 ```
+
+**Example.** The shop's Maven reactor holds `shop-common` and `shop-web`. During preparation Daodan runs
+`mvn -B -DskipTests install` so `shop-common`'s JAR reaches `$HOME/.m2/repository`, and `mvn -f .. -pl com.shop:shop-web spring-boot:run`
+resolves it locally offline instead of querying Maven Central.
 
 ## Code
 

@@ -373,3 +373,97 @@ def test_remote_url_build_context_is_preserved_in_compose_predicted_incomplete_a
     [attempt] = recipe.recipes(record, planned, project=project)
     assert attempt.row["state"] == recipe.INCOMPLETE
     assert any(reason["kind"] == "image_outside_project" for reason in attempt.row["reasons"])
+
+
+def test_container_files_lose_to_native_declarations_and_go_dotnet_scope_per_folder():
+    from daodan.core.preparation import base, dotnet, go
+
+    # simplenote-electron: docker-compose.yml `node 8.16.1` must yield to native `.nvmrc` + `package.json`.
+    node_stated = [
+        {"tool": "node", "version": "8.16.1", "declared_in": "docker-compose.yml"},
+        {"tool": "node", "version": ">= 12.14.1", "declared_in": "package.json"},
+        {"tool": "node", "version": "24.22.3", "declared_in": ".nvmrc"},
+    ]
+    assert base.imaged(node_stated[0]) is True and base.imaged(node_stated[2]) is False
+    picked_node = node.toolchains_at(node_stated, ".")
+    assert [item["declared_in"] for item in picked_node] == ["package.json", ".nvmrc"]
+    assert preparation.toolchains(picked_node)["gaps"] == []
+
+    # pocket-id / lazydocker: go.toolchains ignores unrelated sibling/vendored/container files and keeps CI root.
+    go_record = {"toolchains": [
+        {"tool": "go", "version": "1.22", "declared_in": "go.mod"},
+        {"tool": "go", "version": "go1.23.6", "declared_in": "go.mod"},
+        {"tool": "go", "version": "1.24.x", "declared_in": ".github/workflows/ci.yml#jobs.ci.steps.1", "root": "."},
+        {"tool": "go", "version": "1.23", "declared_in": "Dockerfile"},
+        {"tool": "go", "version": "bullseye", "declared_in": ".devcontainer/Dockerfile"},
+        {"tool": "go", "version": "1.18", "declared_in": "vendor/github.com/samber/lo/docker-compose.yml"},
+    ]}
+    scoped_go = go.toolchains(go_record, {"root": ".", "family": "go", "runner": "go", "argv": ["go", "run", "."]})
+    assert {item["declared_in"] for item in scoped_go} == {"go.mod", ".github/workflows/ci.yml#jobs.ci.steps.1"}
+    go_plan = preparation.toolchains(scoped_go)
+    assert go_plan["gaps"] == [] and ">=1.23.6" in "\n".join(go_plan["lines"]) and "1.24.x" in "\n".join(go_plan["lines"])
+
+    # pocket-id backend/go.mod ignores sibling `.oss-scanner/Dockerfile` and `docker/Dockerfile`.
+    pocket_record = {"toolchains": [
+        {"tool": "go", "version": "1.27.4", "declared_in": "backend/go.mod"},
+        {"tool": "go", "version": "1.27.3", "declared_in": ".oss-scanner/Dockerfile"},
+        {"tool": "go", "version": "1.27.4", "declared_in": "docker/Dockerfile"},
+    ]}
+    pocket_go = go.toolchains(pocket_record, {"root": "backend", "family": "go", "runner": "go", "argv": ["go", "run", "./cmd"]})
+    assert [item["declared_in"] for item in pocket_go] == ["backend/go.mod"]
+
+    # dotnet.toolchains honors `.github/workflows/` (even without explicit `root`) for subfolder `.csproj`.
+    dotnet_record = {"toolchains": [
+        {"tool": "dotnet", "version": "11.0.x", "declared_in": ".github/workflows/build.yml#jobs.build.steps.1"},
+        {"tool": "dotnet", "version": "8.0", "declared_in": "other/Dockerfile"},
+    ]}
+    scoped_dotnet = dotnet.toolchains(dotnet_record, {"root": "src/Web", "family": "dotnet", "runner": "dotnet", "argv": ["dotnet", "run"]})
+    assert [item["version"] for item in scoped_dotnet] == ["11.0.x"]
+
+    # Satisfied second-pin dedup after `go.mod` minimum (apache-answer / pocket-id) and Java `8` == `1.8` (robot-shop).
+    assert preparation.toolchains([
+        {"tool": "go", "version": "1.25.0", "declared_in": "go.mod"},
+        {"tool": "go", "version": "1.23", "declared_in": ".github/workflows/ci.yml"},
+        {"tool": "go", "version": "1.25", "declared_in": "Dockerfile"},
+    ])["gaps"] == []
+    assert preparation.toolchains([
+        {"tool": "go", "version": "1.27.4", "declared_in": "backend/go.mod"},
+        {"tool": "go", "version": "1.27.3", "declared_in": ".oss-scanner/Dockerfile"},
+        {"tool": "go", "version": "1.27.4", "declared_in": "docker/Dockerfile"},
+    ])["gaps"] == []
+    java_plan = preparation.toolchains([
+        {"tool": "java", "version": "8", "declared_in": "pom.xml"},
+        {"tool": "java", "version": "1.8", "declared_in": "Dockerfile"},
+    ])
+    assert java_plan["gaps"] == [] and "java@8" in "\n".join(java_plan["lines"])
+
+
+def test_maven_app_preparation_installs_reactor_siblings_without_running_tests():
+    assert jvm.APP_COMPILE["maven"] == "mvn -B -DskipTests install"
+    cmd = jvm.jvm_prepared(".", "maven", {"root": ".", "jdk": None, "toolchains": []}, {"lines": []})
+    assert "step compile mvn -B -DskipTests install" in cmd
+
+
+def test_corpus_uncovered_tests_skips_when_deadline_is_exhausted(tmp_path):
+    import sys
+    import time
+    from pathlib import Path
+    from unittest import mock
+
+    bench = str(Path(__file__).resolve().parents[1] / "benchmarks" / "module-runtime")
+    if bench not in sys.path:
+        sys.path.insert(0, bench)
+    import observer_suites
+    from daodan.core import dynamic
+
+    fake_adapter = mock.MagicMock()
+    fake_adapter.NAME = "fake-observer"
+    fake_adapter.LANGUAGES = {"python"}
+    fake_adapter.LIMIT = 3600
+    fake_adapter.plan.return_value = {"runs": [{"root": ".", "runner": "pytest", "declared_in": "pyproject.toml"}], "gaps": []}
+
+    with mock.patch.object(dynamic, "observers", return_value=[fake_adapter]), \
+            mock.patch.object(dynamic, "_observe_tests") as observe_mock:
+        rows = observer_suites.uncovered_tests(tmp_path, {}, [], tmp_path / "out", deadline=time.monotonic() + 30)
+    assert observe_mock.call_count == 0
+    assert rows and rows[0]["state"] == "skipped" and "budget" in rows[0]["cause"]

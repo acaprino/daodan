@@ -252,10 +252,13 @@ with `403`, and allowing the host does not change that.
   - Authorized values and mounted files live in the portable encrypted vault (`secrets.daodan-vault`, `scrypt` + `Fernet`)
     and reach only the authorized container/phase via `file_env` or an in-memory file (never CLI argv), preserving file vs
     process precedence (`tests/test_kiri_dotenv.py`).
-  - Output pipeline order: capture internal markers (`DAODAN-CODE`, `oom_kill`, planned start port) -> scan full output
-    for missing env var names -> replace all known private values (including short PINs/booleans and trimmed forms,
-    preserving JSON keys) -> truncate -> re-scan with `daodan.secrets.engine` (failure -> `output_withheld`). Verified
-    across all 12 channels by `tests/test_secrets_channels.py` (`D16.4`).
+  - Output pipeline order: capture internal markers (`DAODAN-CODE`, `oom_kill`, planned start port, bounded
+    `@@daodan-step-<token>` / `@@daodan-apt-<token>` marks) -> scan full output for missing env var names -> replace
+    all known private values (including short PINs/booleans and trimmed forms, preserving JSON keys and exempting
+    Daodan's closed fixed `/daodan/out` filenames `_DAODAN_OUTPUT_PATH` from path rejection while still scrubbing their
+    contents and blocking project-created private paths) -> truncate -> re-scan with `daodan.secrets.engine`
+    (failure -> `output_withheld`). Verified across all 12 channels by `tests/test_secrets_channels.py` (`D16.4`) and
+    short-`.env` path/marker regression in `tests/test_codebase_map_container.py`.
 - **Start recipe & readiness (`recipe.py`, `app.cjs`, #202–#206, #214):** before building, `recipe.Needs` gathers
   command, port, variables (`VARIABLE_SOURCES`: CI with services -> `.env.example` -> K8s manifests -> person), mounted
   files and companion services once, predicts `ready`, `to_verify` or `incomplete` (previewed statelessly in the App via
@@ -445,6 +448,10 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
 - **Late test hosts.** Surefire and Foojay toolchains contact `archive.apache.org` / `api.foojay.io` at test time; both
   pass once approved.
 - **Properties edge cases (#111).** Fixed multiline `\` continuations and non-property lines in wrapper `.properties`.
+- **Multi-module Maven reactor `-pl` without prior `install`.** Running `mvn -f .. -pl mall-admin spring-boot:run`
+  failed with `DependencyResolutionException` on sibling `-SNAPSHOT` modules (`mall`, 4 modules) when
+  `APP_COMPILE["maven"]` only ran `mvn -B test-compile`. App preparation now runs `mvn -B -DskipTests install` so
+  sibling reactor JARs land in `$HOME/.m2` before the module starts.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -486,6 +493,13 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
   `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing
   as `>=version`.
+- **Container-file toolchain leaks and version self-conflicts.** `go.toolchains` and `dotnet.toolchains` previously
+  pulled every entry in the repo (including `vendor/` and sibling `Dockerfile`s), `nearest_toolchains` did not demote
+  Compose/devcontainer files (`base.imaged`, letting `docker-compose.yml` `node 8.16.1` override `.nvmrc` in
+  `simplenote-electron`), and `_requests` flagged pins already satisfied after a `go.mod` minimum (`go 1.27.4` vs
+  `1.27.4` in `pocket-id`, `1.25` vs `1.25.0` in `apache-answer`, `1.23` vs `1.23.6` in `lazydocker`, `java 8` vs `1.8`
+  in `robot-shop`). Now `nearest_toolchains` scopes Go/.NET/Node per folder honoring `root` and `.github/workflows/`,
+  prefers native files over container files, and `_compatible_pin` drops satisfied second pins.
 - **Alacritty** loads `libXcursor.so.1` dynamically at startup, and **Callgrind** slows server integration tests enough
   to time out (`lldap` — observer limit, not a project defect).
 - **Still open** for these tools: the

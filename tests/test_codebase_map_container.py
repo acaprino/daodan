@@ -629,6 +629,34 @@ class FakeEngineTest(unittest.TestCase):
         self.assertFalse(any("private-name" in p.name for p in self.out.rglob("*")))
         self.assertTrue(any(g["kind"] == "output_withheld" for g in result["gaps"]))
 
+    def test_short_private_env_value_keeps_daodan_fixed_outputs_and_bounded_step_marks(self):
+        """A short `.env` value like `0` (`microbin` `MICROBIN_DEFAULT_BURN_AFTER=0`) must not reject Daodan's own
+        fixed `/daodan/out/app-0.json` filename or break bounded `@@daodan-step-<token>` parsing, while contents
+        stay masked and project-invented filenames remain blocked."""
+        with mock.patch.object(secret_mask, "masked", side_effect=lambda text, _: {"text": text, "found": 0}):
+            result = self.run_operation(
+                ["emit", "/out/app-0.json", json.dumps({"state": "ready", "seconds": 0})],
+                outputs=["/out"], secret_env={"BURN_AFTER": "0"},
+            )
+        self.assertEqual(result["outputs"], [str(self.out / "out/app-0.json")])
+        self.assertFalse(any(g["kind"] == "output_withheld" for g in result.get("gaps", ())))
+        saved = json.loads((self.out / "out/app-0.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["state"], "ready")
+        self.assertEqual(saved["seconds"], "[user:BURN_AFTER]")
+
+        token = "fe45ee2bf0c0"
+        raw_log = (
+            f"@@daodan-step-{token} begin 0\n"
+            "Building microbin...\n"
+            f"@@daodan-step-{token} end 0 0 54\n"
+            f"@@daodan-step-{token} begin injected secret\n"
+        )
+        marks = container._bounded_step_marks(raw_log, token)
+        self.assertEqual(marks, [f"@@daodan-step-{token} begin 0", f"@@daodan-step-{token} end 0 0 54"])
+        masked_log = raw_log.replace("0", "[.env:BURN_AFTER]")
+        [row] = container.stepped(masked_log, [{"declared_in": "ci.yml#0", "name": "Build"}], token, 600, marks=marks)
+        self.assertEqual((row["outcome"], row["exit_code"], row["duration_seconds"]), ("exited", 0, 54))
+
     def test_a_run_without_private_values_masks_a_token_in_its_log_and_record_and_brings_its_outputs_as_printed(self):
         """A token can come from elsewhere than a `.env` file (an `.npmrc`, a URL in an error): what every run says is
         checked before it is kept, not only a run with private values: its log, its record and its result. The files

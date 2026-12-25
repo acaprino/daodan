@@ -73,6 +73,17 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
     satisfies them all.
   - The `go` line of `go.mod` or `go.work` is a minimum: the highest one is installed, unless Daodan's own Go already
     meets it; beside a range such as `1.24.x` (and with no exact pin), the minimum enters the range set as `>=<min>`.
+    When a minimum raises the chosen version to a release that already satisfies an earlier pin (`1.25.0` for `1.25`,
+    or `1.27.4` for `1.27.4`), or when two Java pins denote the same major (`8` and `1.8`), no second-version conflict
+    gap is emitted (`preparation._compatible_pin`).
+  - Per-folder toolchain lookup (`preparation.base.nearest_toolchains`, used by Node, Go, .NET and other tools) matches
+    each declaration's `root` (or `.` for `.github/workflows/`), ignores unrelated sibling or vendored folders, and
+    prefers native runtime files over container image files (`Dockerfile`, Compose files, `devcontainer.json`;
+    `preparation.base.imaged`) at the same depth.
+
+**Example.** The shop has `.nvmrc` (`24.22.3`), `package.json` (`>= 12.14.1`) and an old `docker-compose.yml` image
+(`node:8.16.1`) in the root. Because `docker-compose.yml` is a container file, Daodan selects Node `24.22.3` from the
+native declarations and ignores the older Compose image tag.
 - A tool with no installer in `preparation.PROJECT_HOSTS`, or a JDK vendor mise does not have, is a
   `toolchain_unavailable` gap that names the tool, the version and the declaring file.
 - mise's downloads go through the egress proxy like every other host. At `run_and_observe` mise tasks run with

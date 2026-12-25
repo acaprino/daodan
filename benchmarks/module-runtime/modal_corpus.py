@@ -276,6 +276,7 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                         "decision": one["answer"], "by": one["by"]}
                        for one in egress.answered(str(project)) if one["host"] not in seen)
         phase = name
+        print(f"KIRI_STAGE {name} {round(time.monotonic() - started, 1)}", file=sys.stderr, flush=True)
 
     try:
         manifest = output / "snapshot" / "manifest.sqlite"
@@ -359,12 +360,22 @@ def measure(source: dict, mode: str = "native", review: dict | None = None) -> d
                                              lambda: app.observe(project, planned, output / "apps"))
                 reports = _reports(result, output / "apps") if choices is not None and result["state"] == "ran" else {}
                 enter("tests")
+                # Keep a 120 s buffer inside `LIMIT` so post-start suites never SIGKILL a completed `app.observe` run.
+                deadline = started + LIMIT - 120
+                remaining = int(deadline - time.monotonic())
                 # The older reference check approves starts alone. Only the planner also selects test proposals.
-                suites = [] if only else _uncovered_tests(
-                    project, record if choices is not None else native, result["apps"], output / "test-only", choices=choices)
+                if only:
+                    suites = []
+                elif remaining <= 60:
+                    suites = [{"runner": "budget", "state": "skipped",
+                               "cause": f"skipped after {round(time.monotonic() - started, 1)} s (limit {LIMIT} s)"}]
+                else:
+                    suites = _uncovered_tests(
+                        project, record if choices is not None else native, result["apps"], output / "test-only",
+                        choices=choices, test_seconds=min(remaining, 600), deadline=deadline)
                 with egress.asking("dockerfile-stages"):
                     stages = (runner.stage_tests(project, record, output / "stages")
-                              if not only and runner.stage_entries(record) else None)
+                              if not only and runner.stage_entries(record) and deadline - time.monotonic() > 60 else None)
             finally:
                 enter(phase)  # before the analysis's answers end with it
         return {

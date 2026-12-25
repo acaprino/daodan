@@ -7,18 +7,18 @@ the unified `RESTORES` registry (`restores`, `restore`, `rebuild`), gap parsers 
 """
 from __future__ import annotations
 
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import posixpath
 import re
 import shlex
 
 from daodan.core import versions
 from daodan.core.versions import narrow_prefix as _fuzzy, release_order as _release
-from daodan.formats import detection
 
 from . import (
     ant,
     autotools,
+    base,
     bazel,
     clojure,
     cmake,
@@ -329,11 +329,23 @@ def mised_tools(stated: list[dict], *, required=()) -> set[str]:
 def _imaged(item: dict) -> bool:
     """Whether `item` is an image's tag (a Dockerfile, a Compose file, a dev container): a tag that holds no version
     names a variant (`alpine`, `lts-alpine`), not a release (`premap/renovate.py`, `_image_version`)."""
-    from daodan.core.premap import compose
+    return base.imaged(item)
 
-    file = str(item.get("declared_in") or "").partition("#")[0]
-    return detection.linguist_name(PurePosixPath(file)) == ["Dockerfile"] or posixpath.basename(file) in (
-        *compose.COMPOSE_FILES, "devcontainer.json", ".devcontainer.json")
+
+def _compatible_pin(tool: str, held: str, cand: str) -> str | None:
+    """Merged narrower version when two exact pins agree (preserving optional JDK vendor prefix), else None."""
+    if held == cand:
+        return held
+    h_pref, h_sep, h_bare = held.rpartition("-") if tool == "java" else ("", "", held)
+    c_pref, c_sep, c_bare = cand.rpartition("-") if tool == "java" else ("", "", cand)
+    if h_sep and c_sep and h_pref != c_pref:
+        return None
+    if tool == "java":
+        h_bare, c_bare = h_bare.removeprefix("1."), c_bare.removeprefix("1.")
+    if (same := _fuzzy(h_bare, c_bare)) is None:
+        return None
+    pref = h_pref or c_pref
+    return f"{pref}-{same}" if pref else same
 
 
 def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tuple[dict, dict, list, list]:
@@ -390,12 +402,8 @@ def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tup
             least[tool] = max(least.get(tool, version), version, key=_release)
         elif (held := wanted.setdefault(tool, version.lstrip("v"))) != version.lstrip("v"):
             cand = version.lstrip("v")
-            h_pref, h_sep, h_bare = held.rpartition("-") if tool == "java" else ("", "", held)
-            c_pref, c_sep, c_bare = cand.rpartition("-") if tool == "java" else ("", "", cand)
-            same_vendor = (not h_sep or not c_sep or h_pref == c_pref)
-            pref = h_pref or c_pref
-            if same_vendor and (same := _fuzzy(h_bare, c_bare)) is not None:
-                wanted[tool] = f"{pref}-{same}" if pref else same
+            if (same := _compatible_pin(tool, held, cand)) is not None:
+                wanted[tool] = same
                 if row:
                     hosts_of += row["hosts"]
             else:
@@ -413,6 +421,11 @@ def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tup
         if tool not in wanted or _release(wanted[tool]) < _release(version):
             wanted[tool] = version.lstrip("v")
     named = {tool: name for tool, name in names.items() if tool not in wanted}
+    # A minimum (e.g. `go.mod`) may have raised `wanted[tool]` to a release that now satisfies an earlier second pin.
+    second = [
+        (item, version) for item, version in second
+        if _compatible_pin(item["tool"], wanted[item["tool"]], version.lstrip("v")) is None
+    ]
     second += [(item, version) for item, version in clashes if item["tool"] in named]
     wanted.update(named)
     gaps += [

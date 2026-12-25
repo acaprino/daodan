@@ -4,6 +4,7 @@ from __future__ import annotations
 from contextlib import nullcontext
 from itertools import groupby
 from pathlib import Path
+import time
 from unittest.mock import patch
 
 
@@ -45,7 +46,8 @@ def source_reader(project: Path):
 
 
 def uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path,
-                    choices: list[dict] | None = None, *, languages=None, collect=None, test_seconds=0) -> list[dict]:
+                    choices: list[dict] | None = None, *, languages=None, collect=None, test_seconds=0,
+                    deadline: float | None = None) -> list[dict]:
     """Run the same declared/conventional suites as the observers for modules without an app verification."""
     from daodan.core import container, dynamic, preparation
     from daodan.core.analysis_services import checked_plan
@@ -77,11 +79,20 @@ def uncovered_tests(project: Path, record: dict, apps: list[dict], folder: Path,
                 return contexts[index][0], folder if by_root[folder]["services"] else None
 
             for (context, _), grouped in groupby(range(len(runs)), key=scope):
+                if deadline is not None:
+                    left = int(deadline - time.monotonic())
+                    if left <= 60:
+                        results.append({"runner": adapter.NAME, "state": "skipped",
+                                        "cause": "skipped: corpus VM time budget exhausted before uncovered tests"})
+                        break
+                    batch_limit = min(test_seconds, left) if test_seconds else left
+                else:
+                    batch_limit = test_seconds
                 indices = list(grouped)
                 services = by_root[roots[indices[0]]]
                 batch = {**planned, "runs": [runs[i] for i in indices]}
                 output = folder / adapter.NAME / f"batch-{indices[0]}"
-                with suite_limit(adapter, test_seconds):
+                with suite_limit(adapter, min(batch_limit, adapter.LIMIT - 1) if batch_limit and batch_limit >= adapter.LIMIT else batch_limit):
                     result, said = dynamic._observe_tests(adapter, project, str(project), batch, services["services"],
                                                            context, output, None)
                 gaps = [*services["gaps"], *(gap for i in indices for gap in contexts[i][1]),

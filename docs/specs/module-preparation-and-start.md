@@ -94,6 +94,8 @@ profile for a cart test. The app start and the other tests receive no such setti
   and defaults to the latest stable release when neither declares a version
   ([ADR](../adr/2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md)).
 - JVM: each build has one JDK, chosen from what the build states. The same JDK runs its build, its tests and its start.
+  For Maven starts, preparation runs `mvn -B -DskipTests install` so multi-module reactors install sibling JARs into
+  `$HOME/.m2` before `mvn -pl <module> spring-boot:run`.
 - Before a verified module's commands, the script checks in the module's folder that the restore succeeded and that the
   declared Node or Bun range accepts the runtime in use. A failed check prints `DAODAN-ENVIRONMENT <n> failed`.
 
@@ -207,6 +209,13 @@ instead, the report shows where it stopped and no evidence of tests running.
 - Files of the run: `prepare.log`, `execute.log`, `node-restore.log`, `build-<n>.log`, `verify-<n>-<i>.log`,
   `driver-<n>.log`, `app-<n>.log` and `app-<n>.json` (the driver's record). The record carries the app's
   output (`tail`) only for a start that failed; nothing reads it once the app is ready.
+  When a run holds private `.env` values, Daodan's own fixed output filenames (`out/app-0.json`, `out/verify-0-0.log`,
+  etc.) are exempt from path-name rejection (their contents are still scrubbed) and bounded CI-step status markers
+  (`@@daodan-step-<token>`) are read before log masking, while any project-created filename containing a private value
+  is still withheld (`output_withheld`).
+
+**Example.** The [shop](../overview/what-is-daodan.md)'s `.env` sets `SHOP_BURN_AFTER=0`. Daodan still masks `0` in
+logs and JSON values, but keeps `out/app-0.json` and parses the CI step's exit status instead of withholding `/daodan/out`.
   The runner reads the record and `explore-<n>.json` only when they meet their JSON Schemas
   (`runner.RECORD`, `app.EXPLORATION`). The app's processes share that folder: a file that does not
   is no record (`app_not_started`) or no exploration (`explore_failed`). The detail of `explore_failed` ends with a
