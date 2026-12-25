@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import os
 import shutil
 import sqlite3
 import subprocess
@@ -61,8 +62,9 @@ def _go_pass(index, languages=("go",), **fields):
         if command[1:2] != ["--engine"]:
             return real(command, **options)
         # Its build runs only in a container: the stage is handed the engine the pass found.
-        with contextlib.redirect_stdout(io.StringIO()), mock.patch(
-                "daodan.core.container.find_engine", return_value=container.Engine("the engine", ())):
+        with contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.dict(os.environ, options.get("env") or {}), \
+                mock.patch("daodan.core.container.find_engine", return_value=container.Engine("the engine", ())):
             resolve_edges.main(command)
         return subprocess.CompletedProcess(command, 0)
 
@@ -235,7 +237,7 @@ def test_an_indexer_reaches_the_hosts_the_project_declares_and_one_it_could_not_
         from daodan.core import egress
         egress.respond("proxy.corp.example", str(Path(_project_dir).resolve()), "once")  # approved for the pass
         with mock.patch("daodan.core.preparation.declared", return_value=declared), \
-                mock.patch("daodan.core.container.find_engine", return_value="the engine"):
+                mock.patch("daodan.core.container.find_engine", return_value=container.Engine("the engine", ())):
             result, seen = _run(manifest, index, fields={"needs_container": builds})
         assert given.get("declared") == (declared if builds else None)
         assert egress.WHERE[str(Path(_project_dir).resolve())] == declared["where"]  # its runs' requests name the files
