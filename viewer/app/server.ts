@@ -13,18 +13,19 @@ export type Job = { state: string; step?: string | null; detail?: string };
 // The bytes free and needed of an analyzer that did not start for want of memory.
 export type Memory = { free: number; needed: number };
 export type Pass = { state?: string | null; reason?: string | null; memory?: Memory | null };
-// `within`: the phase the action under way has opened since that count, with a count of its own where it has one.
-export type Within = { at?: string; phase: string; done?: number; total?: number };
+// `within`: the phase the action under way has opened since that count.
+export type Within = { at?: string; phase: string };
 export type RunProgress = { step?: string; analyzer?: string; message?: string; done: number; total: number; within?: Within };
 // Daodan's Linux machine (`daodan/core/machine.py`), read while its page is in view, and a container in it with what it uses now.
 export type MachineBox = {
   name: string; role: string; phase: string | null; state: string; image: string; since: string | null; readable: boolean;
-  cpu?: number | null; memory?: number | null; memory_used?: string; network?: string; disk?: string;
+  cpu?: number | null; memory?: number | null; memory_used?: string | null; network?: string | null; disk?: string | null;
 };
 export type Machine = {
   state: 'on' | 'off' | 'starting' | 'stopping' | 'no_answer' | 'unavailable'; cause?: string; remedy?: string;
   busy?: boolean; analysis?: boolean;  // an operation holds it; the analysis in view runs
   memory?: { total: number; used: number }; disk?: { used: number; free: number; drive: string } | null; containers?: MachineBox[];
+  quiet?: number;  // the seconds in which no container that runs used the CPU, the network or the disk
 };
 export type MachineLog = { state: 'shown' | 'private' | 'withheld' | 'gone' | 'no_answer'; text?: string };
 export type EngineProfile = {

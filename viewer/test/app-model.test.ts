@@ -1645,3 +1645,30 @@ test('the Linux machine is read while its page is in view, its container’s lin
   await model.turnMachine(false);
   assert.deepEqual([now().machine?.state, asked('/api/app/machine').length], ['off', 2]);
 });
+
+test('the page of the machine and a step that runs follow it with one loop of questions, until the last one leaves', async () => {
+  let stuck = false;
+  const { model, now, asked } = setup({ '/api/app/machine': () => (stuck ? fails(400, 'down') : { state: 'on', quiet: 0, analysis: true }) });
+  model.start();
+  const reads = () => asked('/api/app/machine').length;
+  const page = model.watchMachine(), step = model.watchMachine();
+  await turn();
+  assert.deepEqual([reads(), now().machineFresh], [1, true]);  // two watch it, one asks
+  page();
+  page();  // left twice: counted once
+  assert.equal(now().machineFresh, true);
+  step();
+  assert.deepEqual([now().machine?.state, now().machineFresh], ['on', false]);  // what is left there is not of now
+  const before = reads();
+  await turn();
+  assert.equal(reads(), before);  // nobody watches: no question goes on by itself
+  const again = model.watchMachine();
+  await turn();
+  assert.deepEqual([reads(), now().machineFresh], [before + 1, true]);
+  again();
+  stuck = true;
+  const last = model.watchMachine();
+  await turn();
+  assert.deepEqual([now().machine?.state, now().machineError, now().machineFresh], ['on', 'down', false]);  // it does not answer: the last figures are not of now
+  last();
+});

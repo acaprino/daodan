@@ -403,18 +403,11 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
   `dynamic/python.py` and `module_runtime.py` now strip `coverage run` (and outer env runners) while preserving
   `manage.py test` or `-m django test`.
 - **`scip-python` looked stuck while it installed libraries (25 December 2026).** On `minimind` step 5 stayed on one line
-  while `uv` downloaded `torch` with its CUDA libraries, and the person stopped it. Each phase of an analyzer's container
-  is now a `progress` event (`engine_pass._phases_said`), and `python_prep.py` counts the libraries with the line
-  `DAODAN-LIBRARIES <taken up> <all>`. Only Daodan's own marks reach the page, never a tool's output. When one `uv`
-  command installs everything the page shows how many libraries there are and when it began, not how far it is: `uv` is
-  read only at its end. The count moves when that command fails and the libraries are installed one at a time. Changing
-  `python_prep.py` makes the cached Python indexes stale once.
+  while `uv` downloaded `torch` with its CUDA libraries, and the person stopped it. Nothing was added for `uv` or for
+  Python: the step under way now shows [what its container does](../architecture/services/container-and-egress.md#how-a-long-step-goes),
+  the same for every tool. A count read from one tool's output does not enter.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
-
-**Example.** The shop's `api` declares 27 libraries. While step 5 installs them the page says «Installazione delle
-librerie del progetto», «27 librerie» and «Iniziata alle 16:20». If the command fails, it counts «5 di 27» as each is
-installed alone.
 
 **Example.** The shop's `api` has a `uv.lock` saying `>=3.11`, and the newest Python is 3.15. Pinned `uv` lists 3.14 as
 the newest release it carries in that range; Daodan installs 3.14 and every locked package has ready builds.
@@ -425,8 +418,7 @@ poetry manager now reads `project.requires-python` (then retire `_requires_pytho
 
 **Reference tests.** `tests/test_codebase_map_python_environments.py`, `tests/test_codebase_map_premap_python_tests.py`,
 `tests/test_codebase_map_premap_poetry.py`, `tests/test_codebase_map_premap_tox.py`,
-`tests/test_codebase_map_dynamic_python.py`, `tests/test_machine.py` (the count of the libraries),
-`tests/test_kiri_dotenv.py` (gate `DOTENV`), `tests/test_uv_local_paths.py`
+`tests/test_codebase_map_dynamic_python.py`, `tests/test_kiri_dotenv.py` (gate `DOTENV`), `tests/test_uv_local_paths.py`
 (gate `UV_PATHS`), `tests/test_dynamic_workers.py` (gate `WORKERS`), and `tests/test_real_package_build_tools.py` (gate
 `BUILD_TOOLS`).
 

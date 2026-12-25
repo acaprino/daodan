@@ -58,4 +58,5 @@ under `/api/app/machine` in `daodan/core/app.py`).
 ## Related
 
 - [Use only Daodan's own pinned Kiri as the container engine](2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)
+- [Say how a long step goes with the figures of its container](2026-12-25-say-how-a-long-step-goes-with-the-figures-of-its-container.md)
 - [Mask with one catalogue of pinned rule sources, run in Daodan's own engine](2026-12-16-mask-with-one-catalogue-of-pinned-rule-sources-run-in-daodans-own-engine.md)

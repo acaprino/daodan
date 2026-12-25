@@ -13,7 +13,7 @@ import { currentAction, planSteps } from './plan.ts';
 import type { StepRow } from './plan.ts';
 import { FilesResult, ModulesResult, ReadingResult, TechnologiesResult } from './premap-screen.tsx';
 import { Step } from './step.tsx';
-import { StepActivity, useAdvice } from './step-tools.tsx';
+import { ContainerWork, StepActivity, useAdvice } from './step-tools.tsx';
 import { GraphTools, SynthesisResult } from './synthesis-screen.tsx';
 import { useModel } from './use-model.ts';
 
@@ -27,7 +27,7 @@ const PAGE: Record<string, StepPage | undefined> = {
 };
 
 // How the step goes, on a page that has room for it: the action under way, and why it failed or could not do something. A page that
-// fills has them in its drawer alone, but for a failure.
+// fills has them in its drawer alone, but for a failure and for what its containers do: a step stuck in a download is seen without looking for it.
 function Going({ row, advice, fill }: { row: StepRow; advice: readonly Advice[]; fill: boolean }) {
   const s = useModel();
   const now = currentAction(s);
@@ -41,11 +41,11 @@ function Going({ row, advice, fill }: { row: StepRow; advice: readonly Advice[];
       <Progress aria-label="Azione in corso" value={!phase && action?.total ? Math.round(100 * action.done / action.total) : null}
         showValue={!phase && Boolean(action?.total)} />
     </Column>}
-    {!fill && within && <Column>
+    {!fill && within && <Column gap="xs">
       <Text role="status">{within.title}</Text>
-      <Progress aria-label={within.title} size="sm" value={within.percent} valueText={within.count || undefined} showValue={within.percent !== null} />
       {within.since && <Text variant="note">{within.since}</Text>}
     </Column>}
+    <ContainerWork stage={row.id} />
     {!fill && advice.filter(one => one.tone === 'warning').map(({ title, text, items }) => <Note key={title} tone="warning" announce={false} title={title} items={items}>{text}</Note>)}
   </>;
 }

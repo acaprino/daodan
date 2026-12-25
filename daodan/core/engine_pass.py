@@ -736,7 +736,8 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
 
 def _phases_said(spec: EngineSpec, manifest: Path):
     """While an analyzer works in its container, each phase it opens is a `progress` event of the step, with `within`:
-    the phase and, where the phase counts something, how far it is. The stage is a process of its own, so it writes
+    the phase. How much it downloads and works is the container's own figures, the same for every tool
+    (`machine.Machine.read`). The stage is a process of its own, so it writes
     the run's journal itself. Only Daodan's own markers are read (`module_runtime.Progress`), never the output."""
     from daodan.core import container
     from daodan.core.dynamic import module_runtime

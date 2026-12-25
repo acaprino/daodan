@@ -1,5 +1,5 @@
 // What the header of every step has: what was done in the step, in the details, and the whole analysis again.
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { ComponentType } from 'react';
 import { useFocusKept } from '@acaprino/sigrid/shell';
 import { Badge, Button, Column, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Progress, Section, Text } from '@acaprino/sigrid/primitives';
@@ -11,8 +11,9 @@ import { foundAdvice, isWarning, runAdvice } from './advice.ts';
 import type { Advice } from './advice.ts';
 import { useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
+import { machineWork } from './machine.ts';
 import { REPOSITORY } from './path.ts';
-import { actionsOf, againOff, currentAction, planOf } from './plan.ts';
+import { actionsOf, againOff, currentAction, planOf, planSteps } from './plan.ts';
 import type { ActionRow } from './plan.ts';
 import { ModulesSource } from './premap-screen.tsx';
 import { ctx } from './snapshot.ts';
@@ -46,6 +47,21 @@ function ActionControl({ row }: { row: ActionRow }) {
     <Icon name="terminal" />Comando</Button>;
 }
 
+// What the containers of the step under way do now: what each uses, how much it has downloaded and written, and whether anything
+// still moves. The machine is read only while that step runs on the screen; a reading that is not of now is not shown.
+export function ContainerWork({ stage }: { stage: Stage }) {
+  const running = useModelSlice(s => s.kept.screen === 'analysis' && planSteps(s).some(row => row.id === stage && row.status === 'running'));
+  const machine = useModelSlice(s => (s.machineFresh ? s.machine : null));
+  useEffect(() => (running ? model.watchMachine() : undefined), [running]);
+  const work = running ? machineWork(machine) : null;
+  if (!work) return null;
+  return <Column gap="xs">
+    <ItemList aria-label="Container al lavoro">{work.rows.map(row =>
+      <ItemRow key={row.name} title={row.title} facts={row.facts.map(text => ({ text, numeric: true }))} />)}</ItemList>
+    {work.still && <Text as="p" tone="warning">{work.still}</Text>}
+  </Column>;
+}
+
 // What came out of the step, each thing with the one thing to do about it.
 function Outcome({ stage }: { stage: Stage }) {
   const advice = useAdvice(stage);
@@ -71,6 +87,7 @@ export function StepActivity({ stage }: { stage: Stage }) {
       <Text variant="strong">{now.action.title}</Text>
       <Progress aria-label="Azione in corso" value={now.total ? Math.round(100 * now.done / now.total) : null} showValue={now.total > 0} />
     </Column>}
+    <ContainerWork stage={stage} />
     {Own && <Own />}
     {rows.length > 0 && <Section title="Azioni" level={3} icon={<Icon name="tasks" />}>
       <ItemList aria-label="Azioni del passo">{rows.map(row =>
