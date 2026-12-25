@@ -1,6 +1,6 @@
 // The places of what is in view, from ELK in its worker, shared by the map and the App. Until the answer for a new
 // layout comes, the last one stays on the canvas; the previous layout is passed on the next request in the same
-// direction so surviving nodes keep their layers and order.
+// direction so surviving nodes keep their layers and order, unless the caller wants each layout anew (`keepPlaces`).
 import { useEffect, useRef, useState } from 'react';
 import { causeOf } from './http.ts';
 import { createLayoutClient } from './layoutClient.ts';
@@ -13,6 +13,7 @@ export function useLayout<T>(
   ready: boolean,
   hasNodes: boolean,
   graphOf: (drawing: T) => LayoutGraph,
+  keepPlaces = true,
 ) {
   const [placed, setPlaced] = useState<{ key: string; drawing: T; layout: Layout } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -32,7 +33,7 @@ export function useLayout<T>(
     if (!ready) { latest.current = null; setPlaced(null); }  // another run starts with nothing of the last one
     if (!wanted || current) return;
     let left = false;
-    const before = latest.current?.direction === direction ? latest.current.layout : undefined;
+    const before = keepPlaces && latest.current?.direction === direction ? latest.current.layout : undefined;
     client.current!.request(graphOf(drawing), direction, before)
       .then(layout => {
         if (!left) {

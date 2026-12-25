@@ -19,7 +19,7 @@ const WHAT: Record<string, string> = {
   list_files: 'Trova tutti i file del progetto e riconosce il linguaggio di ognuno.',
   read_code: 'Legge i file di codice e ne ricava funzioni, classi, import e chiamate.',
   recognize_stack: 'Riconosce framework, librerie, servizi e strumenti, e dove sono usati.',
-  find_modules: 'Ricava i moduli e le loro dipendenze dagli strumenti di build.',
+  find_modules: 'Ricava i moduli e le loro dipendenze dagli strumenti di build, e i comandi per provare e avviare il progetto.',
   find_entry_points: 'Trova da dove parte il programma: rotte, comandi, attività pianificate.',
   link_calls: 'Collega ogni chiamata alla funzione o alla rotta che raggiunge.',
   run_and_observe: 'Esegue test e app nel container e registra le chiamate reali.',

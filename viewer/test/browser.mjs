@@ -1517,6 +1517,11 @@ try {
     await findAction.fill('Chiamate: go');
     await findAction.press('Enter');
     await detail('Azione').getByText('scip-go · 3 file', { exact: true }).waitFor();
+    // A step with several items is a frame that holds them, and an item says what it reads, through its frame too.
+    await planCanvas.getByRole('group', { name: /^Moduli, .*contiene 2 elementi$/ }).waitFor();
+    await findAction.fill('Test: python');
+    await findAction.press('Enter');
+    await detail('Azione').getByText('Chiamate: python · Moduli', { exact: true }).waitFor();
     await page.keyboard.press('Escape');
     await button(page, 'Torna al passo').click();
     await button(page, 'Grafo del piano').waitFor();
