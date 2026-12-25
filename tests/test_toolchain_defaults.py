@@ -470,11 +470,24 @@ def test_corpus_uncovered_tests_skips_when_deadline_is_exhausted(tmp_path):
 
 
 def test_premap_jvm_tools_default_to_bundled_temurin_17_unless_project_declares_java():
+    from daodan.core.premap import clojure
+
+    legacy_java = [
+        {"tool": "java", "version": "1.8", "declared_in": "pom.xml#properties.java.version"},
+        {"tool": "java", "version": "8", "declared_in": ".github/workflows/build.yml"},
+    ]
     for tool in ("ant", "clojure", "maven", "gradle", "sbt"):
         setup, files, *_ = container_runner.plan(tool, [{"tool": tool}])
         script = setup["argv"][2]
         assert container_runner.JDK in files and preparation.UNPACK_JDK in script
         assert "latest java" not in script
+        if tool == "clojure":
+            assert clojure.DOWNLOAD in files and clojure.SETUP in script
+        legacy_setup, legacy_files, _, legacy_gaps, _ = container_runner.plan(tool, [{"tool": tool}], legacy_java)
+        legacy_script = legacy_setup["argv"][2]
+        assert not legacy_gaps
+        assert container_runner.JDK in legacy_files and preparation.UNPACK_JDK in legacy_script
+        assert "install java@" not in legacy_script and "latest java" not in legacy_script
         declared_setup, declared_files, *_ = container_runner.plan(
             tool, [{"tool": tool}], [{"tool": "java", "version": "21", "declared_in": ".java-version"}])
         declared_script = declared_setup["argv"][2]

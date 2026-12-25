@@ -39,7 +39,7 @@ from daodan.core import preparation  # noqa: E402
 from daodan.core import node_preparation  # noqa: E402
 from daodan.core.preparation import go_modules  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
-from daodan.core.premap import ant, compose, gradle, nx, profiles, renovate, tsc  # noqa: E402
+from daodan.core.premap import ant, clojure, compose, gradle, nx, profiles, renovate, tsc  # noqa: E402
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # gcc, make,
 # python3, git, xz: what the tools and their setup use (`indexers/clang.py` IMAGE)
@@ -182,7 +182,7 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
     # AntModel.java reads the verified Ant library. The project command uses the selected Ant release.
     "ant": {"files": [preparation.ANT, (None, None, ant.WRAPPER)],
             "setup": [preparation.UNPACK_ANT], "java": True},
-    "clojure": {"files": [], "setup": [], "java": True},
+    "clojure": {"files": [clojure.DOWNLOAD], "setup": [clojure.SETUP], "java": True},
     "maven": {"files": [], "setup": [], "java": True},
     "gradle": {"files": [], "setup": [], "java": True,
                "hosts": preparation.RESTORES["gradle"]["hosts"], "memory": 3, "asks": gradle.asked_jdk,
@@ -228,11 +228,8 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
         required.add("bun")
     asked = {*needs, *(n for c in commands for n in c.get("needs", ()))}
     required.update(asked & (preparation.cmake.PROJECT_MANAGERS | {"arm-none-eabi"}))
-    requests = [
-        item for item in stated
-        if item.get("tool") in required
-        or (spec.get("java") and item.get("tool") == "java" and str(item.get("version") or "").strip())
-    ]
+    jdk = preparation.jvm.wanted_jdk(preparation.jvm.for_tool(stated, tool)) if spec.get("java") else None
+    requests = [*(item for item in stated if item.get("tool") in required), *([jdk] if jdk else ())]
     chains = preparation.toolchains(requests, required=required, bundled=bundled)
     supplied = preparation.mised_tools(requests, required=required)
     asked.difference_update(supplied)

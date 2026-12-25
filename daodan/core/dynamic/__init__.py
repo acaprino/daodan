@@ -1828,7 +1828,6 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                 continue
             bus.progress(STEP, number, len(waiting), analyzer=entry, phase="plan", message=f"{entry}: the plan")
             seen = {language: graphs[language].get("coverage") or {} for language in wanted}
-            from daodan.core import confinement
 
             def read(rel: str) -> str:
                 try:

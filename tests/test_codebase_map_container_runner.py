@@ -710,7 +710,7 @@ def test_a_gradle_build_that_asks_for_a_newer_jvm_runs_again_on_the_jdk_the_proj
             [answer] = container_runner.runner(manifest)([command("gradle", "prepare")], stated)
         assert len(calls) == 2, stated
         initial = calls[0]["commands"][0]["argv"][2]
-        assert (f"install java@{stated[0]['version']}" in initial) if stated else (
+        assert (f"install java@{stated[0]['version']}" in initial) if (stated and int(stated[0]["version"]) > 17) else (
             preparation.UNPACK_JDK in initial and "latest java" not in initial)
         assert f"install {installed}" in calls[1]["commands"][0]["argv"][2]
         assert "JAVA_HOME" in calls[1]["commands"][1]["argv"][2]
