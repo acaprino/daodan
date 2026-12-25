@@ -782,16 +782,20 @@ class App:
         return self.machine_state({})
 
     def machine_stop(self, body: dict) -> dict:
-        """Turn the machine off. `analysis` true: the selected run's analysis, which works in it, is stopped first; its
-        run stays the selected one, so «Riprova» starts it again (`MapService.stop` would close the run)."""
+        """Turn the machine off, and first the selected run's analysis with it: its run stays the selected one, so
+        «Rianalizza» starts it again (`MapService.stop` would close the run). An analysis that does not end keeps nothing
+        on: the machine goes off all the same, and then the person reads why."""
+        left = None
         if self._analysing():
-            if body.get("analysis") is not True:
-                raise ValueError(machine.BUSY)
             ended = engine_pass.stop_pass(self._manifest(self.service, self.context), STOPPED)
-            if ended["state"] == "running":
-                raise ValueError(ended["reason"])
+            left = ended["reason"] if ended["state"] == "running" else None
             self._notify()
-        self.machine.stop(wait=machine.RELEASED)
+        try:
+            self.machine.stop()
+        except container.Gap as gap:
+            raise ValueError(f"{gap.cause}: {gap.remedy}") from gap
+        if left:
+            raise ValueError(left)
         return self.machine_state({})
 
     @staticmethod

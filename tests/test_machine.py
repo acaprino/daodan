@@ -205,8 +205,6 @@ def test_the_person_turns_it_on_and_off_and_closing_the_app_turns_off_only_that(
     one.start()
     assert kept == [{"kept": True}] and one.read()["state"] == "on"
     lock.held = True  # an analysis took it over
-    with pytest.raises(ValueError, match="works for an analysis"):
-        one.stop()
     one.close()
     assert wsl.running == [container.DISTRO] and one.read()["state"] == "on"  # it stays the analysis's
     lock.held = False
@@ -215,6 +213,62 @@ def test_the_person_turns_it_on_and_off_and_closing_the_app_turns_off_only_that(
     one.start()
     one.close()
     assert wsl.running == [] and lock.closed == 2
+
+
+def test_the_person_turns_it_off_with_whatever_works_in_it(wsl, lock, monkeypatch):
+    """Another operation of Daodan holds it: it goes off all the same, and the distribution stays registered, since
+    removing it is for who holds the lock."""
+    monkeypatch.setattr(container, "registered_distros", lambda: (container.DISTRO, {}))
+    lock.held = True
+    machine.Machine().stop()
+    assert wsl.running == [] and wsl.given == [("--terminate", container.DISTRO)] and lock.closed == 0
+
+
+def test_turning_it_off_never_waits_for_a_reading_and_the_reading_is_not_kept(wsl, lock, monkeypatch):
+    """A machine that does not answer holds each reading for `ANSWER` seconds, and the page asks again and again."""
+    monkeypatch.setattr(machine, "FRESH", 60)
+    begun, go, read = threading.Event(), threading.Event(), []
+
+    def slow(*args, timeout=120):
+        if args[0] == "-d":
+            begun.set()
+            assert go.wait(10)
+        return wsl(*args, timeout=timeout)
+    monkeypatch.setattr(container, "wsl", slow)
+    one = machine.Machine()
+    reading = threading.Thread(target=lambda: read.append(one.read()["state"]))
+    reading.start()
+    assert begun.wait(10)
+    stopping = threading.Thread(target=one.stop)
+    stopping.start()
+    stopping.join(5)
+    waited, off = stopping.is_alive(), wsl.running == []
+    go.set()
+    reading.join(10)
+    stopping.join(10)
+    assert (waited, off, read) == (False, True, ["on"])  # what the reading saw before, told to who asked then
+    assert one.read()["state"] == "off"  # and never again
+
+
+def test_a_machine_wsl_leaves_on_is_said(wsl, lock, monkeypatch):
+    def refused(*args, timeout=120):
+        return subprocess.CompletedProcess(args, 1, b"", b"access denied") if args[0] == "--terminate" else wsl(*args)
+    monkeypatch.setattr(container, "wsl", refused)
+    with pytest.raises(container.Gap, match="access denied"):
+        machine.Machine().stop()
+    assert lock.closed == 1
+
+
+def test_a_wsl_that_never_answers_is_a_cause_and_not_an_internal_error(wsl, lock, monkeypatch):
+    def late(*args, **options):
+        raise subprocess.TimeoutExpired("wsl.exe", 120)
+    monkeypatch.setattr(container, "wsl", late)
+    monkeypatch.setattr(container, "own_engine", late)
+    one = machine.Machine()
+    for turn in (one.stop, one.start):
+        with pytest.raises(container.Gap, match="did not answer within 120 seconds"):
+            turn()
+    assert lock.closed == 1
 
 
 def test_while_it_is_turned_on_whoever_reads_is_told_so_at_once(wsl, lock, monkeypatch):
@@ -292,7 +346,7 @@ def test_the_run_says_the_phase_of_its_container_until_it_is_removed(tmp_path):
 
 # -- the app's routes ---------------------------------------------------------------------------------------------------
 
-def test_stopping_the_machine_ends_the_analysis_only_when_the_person_said_so(tmp_path, monkeypatch, wsl, lock):
+def test_turning_the_machine_off_ends_the_analysis_that_works_in_it(tmp_path, monkeypatch, wsl, lock):
     one = app.App(tmp_path / "work", {})
     monkeypatch.setattr(one, "_notify", lambda: None)
     run = tmp_path / "runs" / "r1"
@@ -309,11 +363,21 @@ def test_stopping_the_machine_ends_the_analysis_only_when_the_person_said_so(tmp
     monkeypatch.setattr(engine_pass, "pass_state", lambda manifest: state)
     monkeypatch.setattr(engine_pass, "stop_pass", stop_pass)
     assert one.machine_state({})["analysis"] is True
-    with pytest.raises(ValueError, match="stop the analysis first"):
-        one.machine_stop({})
-    assert stopped == [] and wsl.running == [container.DISTRO]
-    answer = one.machine_stop({"analysis": True})
+    answer = one.machine_stop({})
     assert stopped == [("snapshot.sqlite", app.STOPPED)] and (answer["state"], answer["analysis"]) == ("off", False)
+
+
+def test_an_analysis_that_does_not_end_keeps_the_machine_on_no_longer(tmp_path, monkeypatch, wsl, lock):
+    one = app.App(tmp_path / "work", {})
+    one.service = one.context = types.SimpleNamespace()
+    monkeypatch.setattr(one, "_notify", lambda: None)
+    monkeypatch.setattr(one, "_analysing", lambda: True)
+    monkeypatch.setattr(one, "_manifest", lambda service, context: tmp_path)
+    monkeypatch.setattr(engine_pass, "stop_pass", lambda manifest, reason: {
+        "stopped": False, "state": "running", "reason": "could not stop pid 1"})
+    with pytest.raises(ValueError, match="could not stop pid 1"):
+        one.machine_stop({})
+    assert wsl.running == []
 
 
 def test_a_start_that_is_refused_says_its_cause_and_its_remedy(tmp_path, monkeypatch, wsl):

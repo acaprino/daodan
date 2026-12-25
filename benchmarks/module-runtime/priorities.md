@@ -52,6 +52,7 @@ problem and the rule that holds in the playbook.
 | Android: `cmdline-tools 15859902` fails to install, and `sdkmanager` fails after it | `kotlinconf` | | |
 | Build order and runtime: `//go:embed` fails before the UI build (`gotify`, `pocket-id`); Rust and Go TUIs need a PTY (`bubbletea-lib`, `lazydocker`, `bottom`; same class as no. 7 above); Rust `winit` GUIs need `DISPLAY` (`iced-lib`); .NET projects hit `NU1903` as an error (`ardalis`), `MSB1011` and `pwsh` (`ilspy`) and a macOS workload (`devtoys`) | as named | | TUI and GUI runtime signals (`tests/test_codebase_map_dynamic_app.py`): tell a TUI that needs a PTY from a `winit` GUI that needs `DISPLAY` |
 | Images: unset `ARG`s that make the invalid base tag `rust:-alpine` (`lapce`); `redis:8.4` and its `setpriv` cap (`bakerydemo`); `EADDRINUSE` in a pod on shared ports (`robot-shop`); `gpg --recv-keys` over `hkp` (`lldap`); a BuildKit `RUN` sees the host's CPUs and its OOM surfaces as `image_build_failed` | as named | | |
+| Step 5: `scip-python` installs `torch` with its CUDA libraries, a long download that a static index may not need; and the one `uv pip install -r` failed, so the libraries were installed one at a time | `minimind` (seen on 25 December 2026) | The cause in the command's output, and an official way to choose the CPU build | |
 
 Verified on 25 December 2026 (closed from the open list above):
 

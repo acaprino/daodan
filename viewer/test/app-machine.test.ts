@@ -10,16 +10,16 @@ const box = (more: Partial<MachineBox> = {}): MachineBox => ({
 });
 
 test('the machine says how it is and who uses it, and one button does what it is not', () => {
-  const power = (machine: Machine) => { const { on, off, asks } = machinePower(machine); return [on, off !== '', asks]; };
-  assert.deepEqual([machineState({ state: 'off' }).said, power({ state: 'off', busy: false })], ['Spenta', [true, false, false]]);
-  assert.deepEqual([machineState({ state: 'on' }).line, power({ state: 'on', busy: false })], ['Nessuna analisi la usa', [false, false, false]]);
-  // the analysis in view works in it: turning it off is asked first
-  assert.deepEqual([machineState({ state: 'on', busy: true, analysis: true }).line, power({ state: 'on', busy: true, analysis: true })], ['La usa l’analisi in corso', [false, false, true]]);
-  // another operation of Daodan holds it: neither on nor off
-  assert.deepEqual(power({ state: 'on', busy: true, analysis: false }), [false, true, false]);
-  assert.deepEqual(power({ state: 'off', busy: true, analysis: true }), [true, true, false]);
-  assert.deepEqual([power({ state: 'starting' }), power({ state: 'unavailable' }), machinePower(null).off !== ''], [[true, true, false], [true, true, false], true]);
-  assert.deepEqual(power({ state: 'no_answer', busy: false }), [false, false, false]);  // one that does not answer can be turned off
+  const power = (machine: Machine) => { const { on, off } = machinePower(machine); return [on, off !== '']; };
+  assert.deepEqual([machineState({ state: 'off' }).said, power({ state: 'off', busy: false })], ['Spenta', [true, false]]);
+  assert.deepEqual([machineState({ state: 'on' }).line, power({ state: 'on', busy: false })], ['Nessuna analisi la usa', [false, false]]);
+  // turned off, it takes with it the analysis in view or any other operation: said, and never held back
+  assert.deepEqual([machineState({ state: 'on', busy: true, analysis: true }).line, power({ state: 'on', busy: true, analysis: true })], ['Se la spegni si ferma anche l’analisi in corso', [false, false]]);
+  assert.deepEqual(power({ state: 'on', busy: true, analysis: false }), [false, false]);
+  assert.deepEqual(power({ state: 'off', busy: true, analysis: true }), [true, true]);
+  assert.deepEqual([power({ state: 'starting' }), power({ state: 'unavailable' }), machinePower(null).off !== ''], [[true, true], [true, true], true]);
+  assert.deepEqual([machineState({ state: 'off' }, 'start').said, machineState({ state: 'on', busy: true }, 'stop')], ['In accensione', { said: 'In spegnimento', tone: 'info', line: '' }]);
+  assert.deepEqual(power({ state: 'no_answer', busy: false }), [false, false]);  // one that does not answer can be turned off
 });
 
 test('what the machine uses is said in GB, and only what was read', () => {

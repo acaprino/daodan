@@ -7,23 +7,21 @@ const STATE: Record<Machine['state'], { said: string; tone: BadgeTone | undefine
   on: { said: 'Accesa', tone: 'success' }, off: { said: 'Spenta', tone: undefined }, starting: { said: 'In accensione', tone: 'info' },
   stopping: { said: 'In spegnimento', tone: 'info' }, no_answer: { said: 'Non risponde', tone: 'warning' }, unavailable: { said: 'Non disponibile', tone: 'warning' },
 };
-// Its state in a word, and in a line who uses it.
-export function machineState(machine: Machine): { said: string; tone: BadgeTone | undefined; line: string } {
-  const { state, busy, analysis } = machine;
+// Its state in a word, and in a line who uses it. What the person has just asked of it (`turning`) is said before the machine is read again.
+export function machineState(machine: Machine, turning: '' | 'start' | 'stop' = ''): { said: string; tone: BadgeTone | undefined; line: string } {
+  const { busy, analysis } = machine, state = turning === 'start' ? 'starting' : turning === 'stop' ? 'stopping' : machine.state;
   return { ...STATE[state], line: state === 'on' || state === 'no_answer'
-    ? analysis && busy ? 'La usa l’analisi in corso' : busy ? 'La usa un’altra operazione di Daodan' : 'Nessuna analisi la usa'
+    ? analysis ? 'Se la spegni si ferma anche l’analisi in corso' : busy ? 'La usa un’altra operazione di Daodan: se la spegni si interrompe' : 'Nessuna analisi la usa'
     : state === 'off' ? 'Si accende da sola quando un’analisi ne ha bisogno' : '' };
 }
 
-// The one thing to do with it now. `off`: why it cannot be done; `asks`: an analysis stops with it, and the person says so first.
-export function machinePower(machine: Machine | null): { on: boolean; off: string; asks: boolean } {
+// The one thing to do with it now, and why it cannot be done (`off`). Turning it off is never held back: what works in it ends with it.
+export function machinePower(machine: Machine | null): { on: boolean; off: string } {
   const state = machine?.state, on = state === undefined || state === 'off' || state === 'starting' || state === 'unavailable';
-  const off = !machine ? 'Lettura dello stato della macchina…'
+  return { on, off: !machine ? 'Lettura dello stato della macchina…'
     : state === 'unavailable' ? 'Su questo sistema la macchina non si accende a mano.'
     : state === 'starting' || state === 'stopping' ? 'Aspetta che finisca.'
-    : machine.busy && !machine.analysis ? 'La usa un’altra operazione di Daodan: aspetta che finisca.'
-    : machine.busy && on ? 'L’analisi in corso la sta accendendo.' : '';
-  return { on, off, asks: !on && Boolean(machine?.analysis) };
+    : machine.busy && on ? 'Un’analisi la sta accendendo.' : '' };
 }
 
 export function machineFacts({ memory, disk }: Machine): { name: string; value: string }[] {

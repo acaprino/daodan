@@ -1613,12 +1613,12 @@ test('«Più tardi» lasts for this run of the server: the page loaded again doe
 });
 
 test('the Linux machine is read while its page is in view, its container’s lines with it, and an old answer changes nothing', async () => {
-  let state = 'off', answer: ((found: object) => void) | null = null, held = false;
+  let state = 'off', answer: ((found: object) => void) | null = null, held = false, stuck = true;
   const { model, now, asked, said } = setup({
     '/api/app/machine': () => (held ? new Promise(resolve => { answer = resolve; }) : { state, analysis: false }),
     '/api/app/machine/log': ({ query }) => ({ state: 'shown', text: query.get('name') }),
     '/api/app/machine/start': () => { state = 'on'; return { state, analysis: false }; },
-    '/api/app/machine/stop': ({ body }) => (body.analysis ? { state: 'off', analysis: false } : fails(400, 'the machine works for an analysis')),
+    '/api/app/machine/stop': () => (stuck ? fails(400, 'could not stop pid 7') : { state: 'off', analysis: false }),
   });
   model.start();
   const leave = model.watchMachine();
@@ -1640,7 +1640,8 @@ test('the Linux machine is read while its page is in view, its container’s lin
   shut();
   assert.equal(now().machineLog, null);
   await model.turnMachine(false);  // refused: said, and the machine stays as it was
-  assert.deepEqual([now().machine?.state, now().machineTurning, said()], ['on', '', ['the machine works for an analysis']]);
-  await model.turnMachine(false, true);
+  assert.deepEqual([now().machine?.state, now().machineTurning, said()], ['on', '', ['could not stop pid 7']]);
+  stuck = false;
+  await model.turnMachine(false);
   assert.deepEqual([now().machine?.state, asked('/api/app/machine').length], ['off', 2]);
 });
