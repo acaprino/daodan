@@ -1,16 +1,17 @@
-// The live preview and progress graph of the analysis plan inside `Analisi`: every step, active adapter, `needs` dependency,
-// upstream block and declared gap, drawn with Sigrid's `GraphCanvas`.
+// The live preview and progress graph of the analysis plan inside `Analisi`: every step, active adapter, what each one reads,
+// upstream block and declared gap, laid out by ELK and drawn with Sigrid's `GraphCanvas`.
 import { useCallback, useEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { useMedia } from '@acaprino/sigrid';
-import { Button, Cluster, Column, Icon, Text } from '@acaprino/sigrid/primitives';
+import { Button, Cluster, Column, Icon, Progress, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Empty } from '@acaprino/sigrid/components';
 import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
+import { useLayout } from '../src/useLayout.ts';
 import { ScreenPanel, useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import { pathRows, REPOSITORY } from './path.ts';
 import { planCount, planPhase } from './plan.ts';
-import { planGraphOf } from './plan-graph.ts';
+import { layoutGraphOf, placedIn, planGraphOf, upstreamOf } from './plan-graph.ts';
 import type { PlanGraph, PlanNodeMeta } from './plan-graph.ts';
 import { StepTools, useAdvice } from './step-tools.tsx';
 import { model, useModel, useModelSlice } from './use-model.ts';
@@ -24,9 +25,8 @@ function usePlanGraph(): PlanGraph | null {
   return useMemo(() => (plan ? planGraphOf({ server: { run: { plan, progress } } }) : null), [plan, progress]);
 }
 
-function labelOf(graph: PlanGraph, id: string): string {
-  return graph.nodes.find(node => node.id === id)?.label ?? id;
-}
+const namesOf = (graph: PlanGraph, ids: readonly string[]) =>
+  ids.map(id => graph.nodes.find(node => node.id === id)?.label ?? id).join(' · ');
 
 function NodeDetailBody({ id }: { id: string }) {
   const graph = usePlanGraph();
@@ -41,11 +41,17 @@ function NodeDetailBody({ id }: { id: string }) {
       <Text as="p" pre>{info.gap.detail}</Text>
     </Column>;
   }
+  const { needs, blockedBy } = upstreamOf(graph, id);
+  const upstream = [
+    needs.length ? { name: 'Dipende da', value: namesOf(graph, needs) } : null,
+    blockedBy.length ? { name: 'Bloccato da', value: namesOf(graph, blockedBy) } : null,
+  ];
   if (info.kind === 'step') {
     return <Column gap="md" data-selectable="">
       <DescriptionList aria-label="Fatti del passo" items={[
         { name: 'Stato', value: info.row.brief },
         info.row.time ? { name: 'Durata', value: info.row.time } : null,
+        ...upstream,
         { name: 'Esecuzione', value: info.step.executes === 'container' ? 'Nel container' : 'Sull’host, senza eseguire codice' },
         { name: 'Passo', value: info.stepId, code: true },
       ]} />
@@ -53,14 +59,13 @@ function NodeDetailBody({ id }: { id: string }) {
       {info.row.why && <Text as="p" pre>{info.row.why}</Text>}
     </Column>;
   }
-  const { row, needs, blockedBy } = info;
+  const { row } = info;
   return <Column gap="md" data-selectable="">
     <DescriptionList aria-label="Fatti dell’azione" items={[
       { name: 'Stato', value: row.state },
       row.detail ? { name: 'Strumento', value: row.detail } : null,
       ...row.facts.map((fact, index) => ({ name: ['Codice del progetto', 'Dove', 'Rete'][index], value: fact })),
-      needs.length ? { name: 'Dipende da', value: needs.map(needId => labelOf(graph, needId)).join(', ') } : null,
-      blockedBy.length ? { name: 'Bloccato da', value: blockedBy.map(needId => labelOf(graph, needId)).join(', ') } : null,
+      ...upstream,
       row.command ? { name: 'Comando', value: row.command } : null,
       { name: 'Azione', value: row.id, code: true },
     ]} />
@@ -105,13 +110,28 @@ function nodeDetail(id: string, info: PlanNodeMeta): Detail {
   };
 }
 
+// Each line goes its own way around the nodes, where ELK puts it. Where ELK fails, the canvas lays the graph out by itself.
+function PlanCanvas({ graph, selected, onSelect, onOpen, onAction }: {
+  graph: PlanGraph; selected: string | null; onSelect: (id: string | null) => void; onOpen: (id: string) => void; onAction: (id: string) => void;
+}) {
+  const touch = useMedia('(pointer: coarse)');
+  const direction = useMedia('(width < 850px)') ? 'down' : 'right';
+  const laid = useLayout(graph, `${direction}|${graph.layoutKey}`, direction === 'down' ? 'DOWN' : 'RIGHT', true, true, layoutGraphOf, false);
+  const drawn = useMemo(() => (laid.failure !== null ? graph : laid.layout && placedIn(laid.drawing, laid.layout)),
+    [graph, laid.failure, laid.drawing, laid.layout]);
+  if (!drawn) {
+    return <Column fill pad="lg" aria-busy="true"><Progress aria-label="Dispongo il grafo…" valueText="Dispongo il grafo…" value={null} /></Column>;
+  }
+  return <GraphCanvas aria-label="Grafo del piano di analisi" model="graph" fill search animated minFitZoom={touch ? 0.92 : undefined}
+    nodes={drawn.nodes} edges={drawn.edges} direction={direction} layoutKey={`${direction}|${drawn.layoutKey}`}
+    selected={selected} onSelect={onSelect} onOpen={onOpen} onAction={onAction} />;
+}
+
 export function PlanGraphScreen({ path }: { path?: ReactNode }) {
   const s = useModel();
   const graph = usePlanGraph();
   const { detail, show, close, ask } = useFrame();
   const narrow = useNarrow();
-  const touch = useMedia('(pointer: coarse)');
-  const direction = useMedia('(width < 850px)') ? 'down' : 'right';
   const stage = s.kept.analysisStage;
   const stageName = pathRows(s).find(row => row.id === stage)?.label ?? stage;
   const advice = useAdvice(stage);
@@ -146,9 +166,7 @@ export function PlanGraphScreen({ path }: { path?: ReactNode }) {
         action={<Button variant="outline" size="sm" onClick={() => model.selectStage(REPOSITORY)}>Vai al repository</Button>} />
         : <>
           {narrow && summary && <Cluster pad="xs"><Text variant="soft">{summary}</Text></Cluster>}
-          <GraphCanvas aria-label="Grafo del piano di analisi" model="graph" fill search animated minFitZoom={touch ? 0.92 : undefined}
-            nodes={graph.nodes} edges={graph.edges} direction={direction} layoutKey={`${direction}|${graph.layoutKey}`}
-            selected={selected} onSelect={choose} onOpen={openStep} onAction={triggerAction} />
+          <PlanCanvas graph={graph} selected={selected} onSelect={choose} onOpen={openStep} onAction={triggerAction} />
           {graph.legend.length > 0 && <Cluster pad="xs"><GraphLegend aria-label="Tipi di collegamento" entries={graph.legend} /></Cluster>}
         </>}
     </Column>

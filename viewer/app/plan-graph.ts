@@ -1,7 +1,8 @@
-// The live preview and progress DAG of the pipeline plan (`plan.current`): steps, actions, explicit `needs` dependencies,
-// upstream blocks and declared gaps, shaped as plain data for Sigrid's `GraphCanvas`.
+// The live preview and progress DAG of the pipeline plan (`plan.current`): steps, actions, what each one reads, upstream blocks
+// and declared gaps, shaped as plain data for Sigrid's `GraphCanvas`, and laid out by ELK.
 import type { IconName } from '@acaprino/sigrid/primitives';
 import type { GraphEdge, GraphLegendEntry, GraphNode, GraphState } from '@acaprino/sigrid/graph';
+import type { Layout, LayoutGraph } from '../src/layoutClient.ts';
 import { plural } from '../src/words.ts';
 import { actionRow, planOf, planSteps, wordsOf } from './plan.ts';
 import type { ActionRow, StepRow } from './plan.ts';
@@ -12,7 +13,7 @@ type Run = Pick<Snapshot, 'server'>;
 type EdgeKind = 'direct' | 'order' | 'blocked' | 'gap';
 
 export type PlanNodeMeta =
-  | { kind: 'action'; stepId: string; action: PlanAction; row: ActionRow; needs: readonly string[]; blockedBy: readonly string[] }
+  | { kind: 'action'; stepId: string; action: PlanAction; row: ActionRow }
   | { kind: 'step'; stepId: string; step: PlanStep; row: StepRow }
   | { kind: 'gap'; stepId: string; gap: PlanGap; title: string };
 
@@ -35,14 +36,16 @@ type Builder = {
   reps: Map<string, string[]>;
   edges: GraphEdge[];
   seenEdges: Set<string>;
-  hasIncoming: Set<string>;
   hasOutgoing: Set<string>;
   counts: Record<EdgeKind, number>;
 };
 
 const KNOWN_STEPS = new Set([
   'list_files', 'read_code', 'recognize_stack', 'find_modules', 'find_entry_points', 'link_calls', 'run_and_observe', 'assemble_graph',
+  'check_dependencies',
 ]);
+/** The steps read as a whole, not one language at a time: with more than one action, the step is a frame around them and has their lines. */
+const FRAMED = new Set(['find_modules', 'find_entry_points', 'run_and_observe']);
 const ACTION_ICON: Record<PlanAction['kind'], IconName> = {
   read: 'code', recognize: 'package', model: 'structure', entries: 'gateway',
   resolve: 'link', observe: 'terminal', explore: 'globe', assemble: 'graph', security: 'security',
@@ -51,7 +54,7 @@ const STEP_ICON: Record<string, IconName> = {
   list_files: 'folder', read_code: 'code', recognize_stack: 'package', find_modules: 'structure',
   find_entry_points: 'gateway', link_calls: 'link', run_and_observe: 'terminal', assemble_graph: 'graph', check_dependencies: 'security',
 };
-const NODE_WIDTH = 224;
+const NODE_WIDTH = 224, NODE_HEIGHT = 56;
 
 const adapterOf = (action: PlanAction): string =>
   (action.id.startsWith(`${action.step}:`) ? action.id.slice(action.step.length + 1) : '');
@@ -160,119 +163,80 @@ function addEdge(b: Builder, from: string, to: string, kind: EdgeKind) {
   b.seenEdges.add(key);
   b.edges.push(edgeProps(from, to, kind, b.nodeById.get(to)?.state === 'running'));
   b.counts[kind] += 1;
-  b.hasIncoming.add(to);
   if (kind !== 'gap') b.hasOutgoing.add(from);
 }
 
-function connectGroup(b: Builder, sources: readonly string[], targetStepId: string, targets: readonly string[], kind: EdgeKind) {
-  const fromIds = sources.filter(id => b.nodeById.has(id));
-  const toIds = targets.filter(id => b.nodeById.has(id));
-  if (!fromIds.length || !toIds.length) return;
-  if (fromIds.length > 1 && toIds.length > 1 && b.stepById.has(targetStepId)) {
-    const gateId = `step:${targetStepId}`;
-    if (!b.nodeById.has(gateId)) {
-      const step = b.stepById.get(targetStepId)!;
-      const row = b.rowByStep.get(targetStepId)!;
-      pushNode(b, makeStepNode(step, row), { kind: 'step', stepId: targetStepId, step, row });
-    }
-    for (const src of fromIds) addEdge(b, src, gateId, kind);
-    for (const tgt of toIds) addEdge(b, gateId, tgt, kind);
-    return;
+/** A node that did not run: one that waits, or that could not. */
+const idle = (b: Builder, id: string) => [undefined, 'failed'].includes(b.nodeById.get(id)?.state);
+
+/** The lines from what each source wrote to the nodes that read it: blocked where the source failed and its step stopped the run. */
+function connect(b: Builder, sources: readonly string[], targets: readonly string[]) {
+  for (const from of sources) {
+    const step = b.stepById.get(b.meta.get(from)!.stepId)!;
+    const stopped = step.stops && step.state === 'failed' && b.nodeById.get(from)?.state === 'failed';
+    for (const to of targets) addEdge(b, from, to, stopped && idle(b, to) ? 'blocked' : 'direct');
   }
-  for (const src of fromIds) for (const tgt of toIds) addEdge(b, src, tgt, kind);
+}
+
+function pushStepNode(b: Builder, step: PlanStep, open = false): string {
+  const row = b.rowByStep.get(step.id)!;
+  const node = makeStepNode(step, row);
+  pushNode(b, open ? { ...node, open } : node, { kind: 'step', stepId: step.id, step, row });
+  return node.id;
 }
 
 function addPrimaryNodes(b: Builder, progress: RunProgress | null | undefined) {
   for (const step of b.plan.steps) {
-    const row = b.rowByStep.get(step.id)!;
     const acts = b.actionsByStep.get(step.id) ?? [];
     if (!acts.length) {
-      const node = makeStepNode(step, row);
-      pushNode(b, node, { kind: 'step', stepId: step.id, step, row });
-      b.reps.set(step.id, [node.id]);
+      b.reps.set(step.id, [pushStepNode(b, step)]);
       continue;
     }
+    const holder = FRAMED.has(step.id) && acts.length > 1 ? pushStepNode(b, step, true) : undefined;
     const leftOut = step.state === 'skipped' && Boolean(step.cause);
     const runningInStep = acts.filter(action => action.state === 'running').length;
     const ids: string[] = [];
     for (const action of acts) {
       const aRow = actionRow(action);
       const node = makeActionNode(action, aRow, leftOut, progressTag(action, progress, runningInStep));
-      pushNode(b, node, { kind: 'action', stepId: step.id, action, row: aRow, needs: action.needs ?? [], blockedBy: [] });
+      pushNode(b, holder ? { ...node, label: action.target.source ?? node.label, group: holder } : node,
+        { kind: 'action', stepId: step.id, action, row: aRow });
       ids.push(node.id);
     }
-    b.reps.set(step.id, ids);
+    b.reps.set(step.id, holder ? [holder] : ids);
   }
 }
 
 function wireNeeds(b: Builder) {
-  for (const action of b.plan.actions) {
-    if (!action.needs?.length || !b.nodeById.has(action.id)) continue;
-    const blockedBy: string[] = [];
-    for (const needId of action.needs) {
-      if (!b.nodeById.has(needId)) continue;
-      const upstreamFailed = b.nodeById.get(needId)?.state === 'failed';
-      const blocked = upstreamFailed && (action.state === 'not_possible' || action.state === 'failed' || action.state === 'pending');
-      if (blocked) blockedBy.push(needId);
-      addEdge(b, needId, action.id, blocked ? 'blocked' : 'direct');
-    }
-    if (blockedBy.length) {
-      const info = b.meta.get(action.id);
-      if (info?.kind === 'action') b.meta.set(action.id, { ...info, blockedBy });
-    }
+  for (const action of b.plan.actions) for (const needId of action.needs ?? []) {
+    addEdge(b, needId, action.id, b.nodeById.get(needId)?.state === 'failed' && idle(b, action.id) ? 'blocked' : 'direct');
   }
 }
 
+// A line goes from what wrote a record to what reads it (`INPUTS` in `daodan/core/pipeline/__init__.py`). Left out, to keep the graph
+// readable: the file list and the readings after their first readers, the technologies for the entry points, and the calls for the entry
+// points, the apps and the security check.
 function wirePipelineTracks(b: Builder) {
-  const listIds = b.reps.get('list_files') ?? [];
-  const readIds = b.reps.get('read_code') ?? [];
-  const stackIds = b.reps.get('recognize_stack') ?? [];
-  const moduleIds = b.reps.get('find_modules') ?? [];
-  const entryIds = b.reps.get('find_entry_points') ?? [];
-  const linkIds = b.reps.get('link_calls') ?? [];
-  const obsIds = b.reps.get('run_and_observe') ?? [];
-
-  connectGroup(b, listIds, 'read_code', readIds, 'direct');
-  connectGroup(b, listIds, 'recognize_stack', stackIds, 'order');
-  connectGroup(b, stackIds.length ? stackIds : listIds, 'find_modules', moduleIds, 'order');
-  connectGroup(b, moduleIds.length ? moduleIds : (stackIds.length ? stackIds : listIds), 'find_entry_points', entryIds, 'order');
-
-  const unlinkedResolvers = linkIds.filter(id => !b.hasIncoming.has(id));
-  if (unlinkedResolvers.length) {
-    const placeholder = unlinkedResolvers.length === 1 && unlinkedResolvers[0] === 'step:link_calls';
-    connectGroup(b, placeholder ? (readIds.length ? readIds : listIds) : listIds, 'link_calls', unlinkedResolvers, 'order');
-  }
-
-  const unlinkedDynamic = obsIds.filter(id => !b.hasIncoming.has(id));
-  if (unlinkedDynamic.length) {
-    const placeholder = unlinkedDynamic.length === 1 && unlinkedDynamic[0] === 'step:run_and_observe';
-    const upstream = placeholder
-      ? (linkIds.length ? linkIds : readIds)
-      : (moduleIds.length ? moduleIds : (linkIds.length ? linkIds : listIds));
-    connectGroup(b, upstream, 'run_and_observe', unlinkedDynamic, 'order');
-  }
-
-  // The final security check follows assembly by order alone. It never needs a graph or an observation.
-  for (let i = 0; i < b.plan.steps.length; i += 1) {
-    const step = b.plan.steps[i];
-    if (KNOWN_STEPS.has(step.id)) continue;
-    const prev = i > 0 ? (b.reps.get(b.plan.steps[i - 1].id) ?? []) : [];
-    connectGroup(b, prev, step.id, b.reps.get(step.id) ?? [], 'order');
-  }
-
-  const assembleAt = b.plan.steps.findIndex(step => step.id === 'assemble_graph');
-  const assembleIds = new Set(b.reps.get('assemble_graph') ?? []);
-  if (assembleIds.size) {
-    const stepIndex = new Map(b.plan.steps.map((step, index) => [step.id, index] as const));
-    const leaves = b.nodes
-      .filter(node => {
-        const info = b.meta.get(node.id);
-        if (!info || info.kind === 'gap' || assembleIds.has(node.id) || b.hasOutgoing.has(node.id)) return false;
-        return (stepIndex.get(info.stepId) ?? -1) < assembleAt;
-      })
-      .map(node => node.id);
-    for (const leaf of leaves) for (const target of assembleIds) addEdge(b, leaf, target, 'order');
-  }
+  const reps = (...steps: string[]) => steps.flatMap(step => b.reps.get(step) ?? []);
+  // Until the plan names what a step holds, the step stands for it.
+  const whole = (step: string) => (b.actionsByStep.has(step) ? [] : reps(step));
+  const apps = b.plan.actions.filter(action => action.kind === 'explore').map(action => action.id);
+  connect(b, reps('list_files'), reps('read_code', 'recognize_stack'));
+  connect(b, reps('recognize_stack'), reps('find_modules'));
+  connect(b, whole('read_code'), whole('link_calls'));
+  // The commands, the dependencies and the toolchains of the project: every step after the modules reads them there.
+  connect(b, reps('find_modules'), reps('link_calls', 'find_entry_points', 'run_and_observe', 'assemble_graph', 'check_dependencies'));
+  connect(b, whole('link_calls'), whole('run_and_observe'));
+  // An app is explored from the pages of the entry points.
+  connect(b, reps('find_entry_points'), [...whole('run_and_observe'), ...apps]);
+  connect(b, reps('link_calls', 'find_entry_points', 'run_and_observe'), reps('assemble_graph'));
+  // What no analyzer takes goes straight to the final graph: a language without one, and the other files, which an import can name.
+  connect(b, reps('read_code').filter(id => !b.hasOutgoing.has(id)), reps('assemble_graph'));
+  // A step this graph does not know follows the one before it by order alone.
+  b.plan.steps.forEach((step, index) => {
+    if (!index || KNOWN_STEPS.has(step.id)) return;
+    for (const from of reps(b.plan.steps[index - 1].id)) for (const to of reps(step.id)) addEdge(b, from, to, 'order');
+  });
 }
 
 function attachGaps(b: Builder) {
@@ -323,7 +287,7 @@ export function planGraphOf(s: Run, now = Date.now()): PlanGraph | null {
   const b: Builder = {
     plan, rowByStep: new Map(rows.map(row => [row.id, row] as const)), stepById, actionsByStep,
     nodes: [], nodeById: new Map(), meta: new Map(), reps: new Map(),
-    edges: [], seenEdges: new Set(), hasIncoming: new Set(), hasOutgoing: new Set(),
+    edges: [], seenEdges: new Set(), hasOutgoing: new Set(),
     counts: { direct: 0, order: 0, blocked: 0, gap: 0 },
   };
   addPrimaryNodes(b, s.server?.run?.progress);
@@ -333,3 +297,27 @@ export function planGraphOf(s: Run, now = Date.now()): PlanGraph | null {
   const layoutKey = `${b.nodes.map(node => node.id).join(',')}|${b.edges.map(edge => edge.id ?? `${edge.from}->${edge.to}`).join(',')}`;
   return { nodes: b.nodes, edges: b.edges, legend: buildLegend(b.counts, b.edges.filter(edge => edge.flow).length), meta: b.meta, layoutKey };
 }
+
+/** What a node depends on and, of that, what blocks it: the lines into it and into its frame, so that the details say what is drawn. */
+export function upstreamOf(graph: PlanGraph, id: string): { needs: string[]; blockedBy: string[] } {
+  const frame = graph.nodes.find(node => node.id === id)?.group;
+  const into = graph.edges.filter(edge => edge.to === id || edge.to === frame);
+  const from = (edges: readonly GraphEdge[]) => edges.map(edge => edge.from);
+  return {
+    needs: from(into.filter(edge => edge.style === 'solid' || edge.tone === 'destructive')),
+    blockedBy: from(into.filter(edge => edge.tone === 'destructive')),
+  };
+}
+
+/** What ELK is asked for: every node in the step that holds it, and every line by its id. */
+export const layoutGraphOf = (graph: PlanGraph): LayoutGraph => ({
+  nodes: graph.nodes.map(node => ({ id: node.id, width: NODE_WIDTH, height: NODE_HEIGHT, parent: node.group })),
+  edges: graph.edges.map(edge => ({ id: edge.id!, source: edge.from, target: edge.to })),
+});
+
+/** The graph where ELK put it: each line on its own way around the nodes. */
+export const placedIn = (graph: PlanGraph, layout: Layout): PlanGraph => ({
+  ...graph,
+  nodes: graph.nodes.map(node => ({ ...node, ...layout.nodes[node.id] })),
+  edges: graph.edges.map(edge => ({ ...edge, points: layout.edges[edge.id!] })),
+});
