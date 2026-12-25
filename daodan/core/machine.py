@@ -229,11 +229,14 @@ class Machine:
 
     @contextlib.contextmanager
     def _turned(self, state: str):
-        """One request of a person at a time; whoever reads meanwhile is told `state`."""
+        """One request of a person at a time; whoever reads meanwhile is told `state`. A WSL that never answers is a Gap."""
         with self._turn:
             self._turning = state
             try:
                 yield
+            except subprocess.TimeoutExpired as late:
+                raise container.Gap(f"WSL did not answer within {late.timeout:g} seconds",
+                                    "try again; if it goes on, restart Windows") from late
             finally:
                 self._turns += 1
                 self._turning = self._last = None
@@ -267,5 +270,5 @@ class Machine:
         if self._by_hand:
             try:
                 self.stop(only_free=True)
-            except (OSError, container.Gap, subprocess.TimeoutExpired):
+            except (OSError, container.Gap):
                 pass

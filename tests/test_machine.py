@@ -259,6 +259,18 @@ def test_a_machine_wsl_leaves_on_is_said(wsl, lock, monkeypatch):
     assert lock.closed == 1
 
 
+def test_a_wsl_that_never_answers_is_a_cause_and_not_an_internal_error(wsl, lock, monkeypatch):
+    def late(*args, **options):
+        raise subprocess.TimeoutExpired("wsl.exe", 120)
+    monkeypatch.setattr(container, "wsl", late)
+    monkeypatch.setattr(container, "own_engine", late)
+    one = machine.Machine()
+    for turn in (one.stop, one.start):
+        with pytest.raises(container.Gap, match="did not answer within 120 seconds"):
+            turn()
+    assert lock.closed == 1
+
+
 def test_while_it_is_turned_on_whoever_reads_is_told_so_at_once(wsl, lock, monkeypatch):
     held()
     begun, go = threading.Event(), threading.Event()
