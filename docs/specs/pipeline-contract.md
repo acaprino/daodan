@@ -218,7 +218,7 @@ write their records.
 |---|---|
 | `steps` | The nine ids in order, each `{id, state, executes, stops}`; `cause` and `remedy` when failed, `started_at` and `ended_at` where the journal has them |
 | `policy` | `network` (`canonical`, `approved`, `blocked`, `other: "ask"`, `answered_in: "app"`), `container` (`engine: "daodan"`, or `"off"` with `cause` and `remedy`), `memory_gb` (`kept`, `default`) |
-| `actions` | Each `{id, step, kind, target, project_code, container, state}` |
+| `actions` | Each `{id, step, kind, target, project_code, container, state}`; `started_at` and `ended_at` where its analyzer started |
 | `gaps` | The plan's gaps: `no-analyzer`, `no-observer`, and always `download_size_unknown` (no source gives the size of a download before it runs) |
 
 | Field | Allowed values |
@@ -241,6 +241,16 @@ Rules:
   the port the person gave); `none_chosen`, the slots the person chose to leave empty; and `variables`, the
   environment variables of each slot. The plan reads the alternatives the last run of `run_and_observe` wrote and
   plans none itself; an `explore` action without them shows the starts of the fresh pre-map.
+- A `resolve`, `observe` or `explore` action carries the times of its analyzer from the journal: `started_at`, the
+  `at` of its `analyzer.started` since the step began, and `ended_at`, the `at` of the event that ended it. An
+  analyzer that never started has neither: one already fresh, one that cannot run here, a folder on a surface not
+  run yet. The apps of one exploration share its times. The actions that come from a record (`recognize`, `model`,
+  `entries`) and the step-wide ones have none: their time is their step's.
+
+  **Example.** In the shop, step 5 starts `scip-python` at 10:02:10 and ends it at 10:03:40, then starts
+  `scip-typescript`. The plan gives `link_calls:scip-python` both times and `link_calls:scip-typescript` only
+  `started_at`, so the App can say that the first took a minute and a half and the second is still at work. On the
+  next analysis `scip-python` is already fresh: its action is `skipped` and has no times.
 - A `resolve` or `observe` action carries `needs`, the ids of the actions it waits for. A node does not start for a
   language whose need failed; a `resolve` action whose languages all wait on a failed reading is `not_possible`
   with the cause.
