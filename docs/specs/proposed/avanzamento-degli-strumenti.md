@@ -24,14 +24,16 @@ direbbe «14 di 60 test, 23%», senza altre modifiche: né il server né la pagi
 
 ## I lettori che mancano
 
-L'ordine segue quanti progetti usano lo strumento, tra i 228 di [`examples/`](../../reference/reference-corpus.md) con un
-comando di test (il `runner` in `commands.json`, contato il 26 dicembre 2026). Quanto durano quei test non è misurato.
+Un lettore si scrive quando si tocca l'integrazione del suo strumento, non prima: tra quelli dei test che mancano,
+ognuno servirebbe al massimo a 3 dei 228 progetti di [`examples/`](../../reference/reference-corpus.md) con un comando
+di test (contati il 26 dicembre 2026 da `runner` e `argv` in `commands.json`).
 
-1. **.NET con Microsoft.Testing.Platform.** Con VSTest i test si contano già. Quanti dei 15 progetti con `dotnet test`
-   usano l'uno o l'altro non è contato.
-2. **Gli altri**, quando si tocca la loro integrazione: Mocha, i test di JUnit sotto Ant e sbt, gli ambienti di tox,
-   Bazel, Conan, chi dà solo quanto ha fatto finora (Ant, sbt, Autotools, Bun) e ogni altro strumento che, nella sua
-   scheda o tra gli strumenti senza scheda, dà un conteggio non ancora restituito: APT, webpack, Vite, Karma con Jasmine.
+- **Microsoft.Testing.Platform**: 3 progetti (eShop, Files e ILSpy) dei 16 con `dotnet test`. Per gli altri c'è il
+  lettore di VSTest.
+- **`bun test`**: 3 progetti, e dà solo quanto ha fatto finora.
+- **Mocha, Bazel e sbt**: 2 ciascuno. **Ant**: 1.
+- **Il resto**, non contato: gli ambienti di tox, Conan, Autotools e ogni altro strumento che, nella sua scheda o tra
+  gli strumenti senza scheda, dà un conteggio non ancora restituito: APT, webpack, Vite, Karma con Jasmine.
 
 Ogni lettore si prova con l'output registrato o con lo strumento stesso, poi su un motore vero quando il proprietario
 chiede la corsa.
