@@ -160,7 +160,7 @@ Each rule cost at least one wrong run or broken release. They hold for every too
 | --- | --- | --- |
 | 1 | Fix the shared mechanism, never one client at a time | Java, Yarn, npm, Electron, apt and BusyBox `wget` each got bespoke proxy hacks, and the next client (`gpg`, `localhost` healthcheck) failed again (#219). The [transparent gateway](#network) replaced all of them (#221, #225) |
 | 2 | Honor the project's version and never overwrite bundled tools with `@latest` | Paperless-ngx locked Python `>=3.11` with uv and got 3.15.3, breaking `hiredis` (#220). `npm@12.2.3` broke Node 14 (`robot-shop`), Node 16 (`transmission`) and Node 18 (`caprine`) (`603b86fc`). `java@latest` (JDK 27) broke Maven/Gradle pre-map on 3 projects (`D28.6`) |
-| 3 | Restore and run with the same environment, and isolate cross-phase vars | pnpm saw `CI=true` in run and not in restore, re-installed and died with `EPERM` (#170). `UV_FROZEN=1` broke `uv sync --locked` (W3 C6). Cargo recorder env leaked into child test processes ([ADR 23/12](../adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md)). CI test-step vars leaked into app starts |
+| 3 | Restore and run with the same environment, and isolate cross-phase vars | pnpm saw `CI=true` in run and not in restore, re-installed and died with `EPERM` (#170). `UV_FROZEN=1` broke `uv sync --locked` (W3 C6). Cargo recorder env leaked into child test processes ([ADR 26/12](../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). CI test-step vars leaked into app starts |
 | 4 | A failed test does not stop the start of its module | Starts in Healthchecks, NormCap and Paperless were lost because a suite was red. The start is always attempted (only failed `environment` or `build` stops it) and marked `not_verified` (#101, #171) |
 | 5 | An open port is not an answer; track sessions, not process groups | Bank of Anthos (`gunicorn`) opened port 8080 before loading the app (#214); `sveltekit-realworld` returned HTTP 500 on `/` and timed out (#71); `pnpm >= 12.6` spawned its own process group (`astro-paper`, #71). Readiness requires two HTTP responses (any status except 502/503/504) from a process in the `setsid` session |
 | 6 | A gap with a cause, never silence — and a run closes nothing static | Unread CI steps disappeared (#39, #42); dynamic observations falsely flipped incomplete static graphs to `complete=True` (W2 C1, W4 C1); failed network/env runs poisoned caches (W3 C3) |
@@ -548,7 +548,7 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
 
 | Tool | Recognized by | Started with | Correct today |
 | --- | --- | --- | --- |
-| [Cargo](build-tools/cargo.md#commands-daodan-runs) (5/5) | `Cargo.toml`, `Cargo.lock`, `rust-toolchain(.toml)`, `*.service` (gate `cargo`) | `cargo locate-project` for the workspace root; one locked `cargo metadata` per workspace; `cargo fetch`; `cargo test`; `cargo run` of the named binary, with the subcommand a `.service` file gives | Dep tables come from Stack Analyzer (#38). Refused lock keeps `--no-deps` with cause. Agreed systemd `.service` adds higher-priority subcommand start (#219). `scip-rust` needs **8 GB** min. Callgrind strips its own runner env before launching test binaries ([ADR 23/12](../adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md)). `WORKERS=("RUST_TEST_THREADS",)`, `WORKER_OVERRIDES=("CARGO_BUILD_JOBS",)` |
+| [Cargo](build-tools/cargo.md#commands-daodan-runs) (5/5) | `Cargo.toml`, `Cargo.lock`, `rust-toolchain(.toml)`, `*.service` (gate `cargo`) | `cargo locate-project` for the workspace root; one locked `cargo metadata` per workspace; `cargo fetch`; `cargo test`; `cargo run` of the named binary, with the subcommand a `.service` file gives | Dep tables come from Stack Analyzer (#38). Refused lock keeps `--no-deps` with cause. Agreed systemd `.service` adds higher-priority subcommand start (#219). `scip-rust` needs **8 GB** min. Callgrind strips its own runner env before launching test binaries, and a test whose own output holds a timeout's words runs once more at normal speed ([ADR 26/12](../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). `WORKERS=("RUST_TEST_THREADS",)`, `WORKER_OVERRIDES=("CARGO_BUILD_JOBS",)` |
 | [Go](build-tools/go.md#commands-daodan-runs) (5/5) | `go.mod` (nested too), `go.work` (gate `golang`) | `go env`; `go work edit` and `go mod edit` as JSON; `go list` of modules and packages; `go mod download`; `go test` with vet off; `go run` | `GOFLAGS=-mod=readonly GOTOOLCHAIN=local GOTELEMETRY=off`. `go` line is a minimum (`MINIMUMS`). `scip-go` runs up to 8 `GOOS`/`GOARCH`/tag configs + Bear for cgo (`go↔c` `not-joined`). AST rewriter (`go_record.go`) streams TSV so partial calls survive OOM. `WORKERS=("GOMAXPROCS",)` |
 | [.NET](build-tools/dotnet.md#commands-daodan-runs) (5/5 C#) | `.sln`, `.slnx`, `.csproj`, `.fsproj`, `.vbproj`, `nuget.config`, `global.json` | `dotnet msbuild` property and item queries (plus **inner builds** per `TargetFrameworks`, #111); `dotnet sln list`; `dotnet nuget list source`; `dotnet restore`; `dotnet test` without a rebuild; `dotnet run` | `scip-dotnet 0.2.16` builds from owner's fork `daodan-0.2.16` (`35d118a0e6d3`: PRs `#138` + `#140`, raising eShop resolution 84.7% -> 92.1%). IL rewriter uses `Mono.Cecil 0.11.6` + `DOTNET_STARTUP_HOOKS` (`PIDS=4096`). Aspire/Testcontainers skipped (`tests_need_container_engine`). `WORKERS=("DOTNET_PROCESSOR_COUNT",)` |
 | [Zig](build-tools/zig.md#commands-daodan-runs) (4/5) | `build.zig`, `build.zig.zon` | `zig version`; the step list of `zig build` (min 4 GB); `zig build` of a step | Parses 28-column step table (`model_partial` on ambiguous row). No step 5 indexer, no step 7 call observer. No `-j`/`--maxrss` passed: Zig `0.16.0` reads host RAM via `sysinfo` (documented shortcut) |
@@ -577,8 +577,13 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   `${{ ... }}` expression cleanly without poisoning sibling pins, `base.imaged` covers `Dockerfile*`/`Containerfile*`,
   `nearest_toolchains` scopes Go/.NET/Node per folder honoring `root` and `.github/workflows/`, and `_compatible_pin`
   drops satisfied second pins.
-- **Alacritty** loads `libXcursor.so.1` dynamically at startup, and **Callgrind** slows server integration tests enough
-  to time out (`lldap` — observer limit, not a project defect).
+- **Alacritty** loads `libXcursor.so.1` dynamically at startup.
+- **Callgrind slows server tests until they time out (LLDAP).** Read the failed test's own output, not its name or its
+  seconds: reqwest says `TimedOut` or `Status(408)`, Tokio `Elapsed(())`. Such a test runs again alone, without
+  Callgrind. End what the first run left running before that: LLDAP's server still held its ports, and the second run
+  failed with `Address already in use` ([measures](../../benchmarks/recording-time/README.md#result)).
+- **Optimizing the dependencies does not pay (LLDAP, Indicatif).** With `opt-level = 1` the tests take half the time and
+  the compilation four times as long.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -608,7 +613,7 @@ Cards: [C and C++ family](build-tools/families/c-cpp.md) · [CMake](build-tools/
 
 All C/C++ build systems converge on one shared artifact — **`compile_commands.json`** — which feeds **`scip-clang v0.4.1`**
 (Clang `21.1.8` builtin headers, min 2 GiB; known upstream gaps: `extern "C"` `#544`/`#548` and `SymbolInformation.kind == 0`)
-and **`dynamic-callgrind-clang`** (Valgrind `3.22.0` + `pyelftools 0.33`, min 6 GiB, always built `Debug` `-g -O0`).
+and **`dynamic-callgrind-clang`** (Valgrind `3.22.0` + elfutils `0.194`, min 6 GiB, always built `Debug` `-g -O0`).
 
 | Tool | Recognized by | Model & preparation | Correct today & traps |
 | --- | --- | --- | --- |
@@ -622,6 +627,16 @@ and **`dynamic-callgrind-clang`** (Valgrind `3.22.0` + `pyelftools 0.33`, min 6 
 **Problems met.** Malformed `CMakePresets.json` previously aborted CMake; multi-executable CMake/Meson/Autotools files
 dropped every binary after the first (W2 C4); `scip-clang` pinned to 1 CPU (W2 A15); parallel compilers killed together
 by the kernel surface as `tests_killed`.
+
+**Reading Callgrind's traces.**
+
+- Keep `--dump-line=no --compress-pos=no` in `callgrind.OPTIONS`: `callgrind_sites.py` refuses a trace whose positions are
+  not whole addresses alone, because a relative one would give wrong places and no error.
+- Take elfutils from Ubuntu 26.04's archive. Version 0.190, the one of the image's Ubuntu 24.04, finds no line in an object
+  without `.debug_aranges`, which clang does not write ([0.191's NEWS](https://sourceware.org/git/?p=elfutils.git;a=blob;f=NEWS)).
+- Pass `--debuginfo-path=` empty. With the C library's debug package installed, every first call through the dynamic
+  linker would otherwise appear as a call to its resolver.
+- A trace without `totals:` at its end was cut short. One such trace made Bottom lose every call until 26 December 2026.
 
 **Example.** The shop's label printer has a `CMakeLists.txt` and a `vcpkg.json`. vcpkg restores the libraries into
 `init.cmake`, CMake writes `compile_commands.json`, `scip-clang` links its calls, and `ctest` runs under Callgrind in

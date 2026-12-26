@@ -74,7 +74,8 @@ without it.
 
 Step 7, in the execution, with `CARGO_NET_OFFLINE=true CARGO_PROFILE_DEV_DEBUG=line-tables-only
 CARGO_PROFILE_TEST_DEBUG=line-tables-only` and
-`CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="valgrind -q --tool=callgrind ..."`; each root stops after 3600 seconds:
+`CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="/usr/bin/env -u ... callgrind_run.py libtest ... valgrind -q
+--tool=callgrind ..."`; each root stops after 3600 seconds:
 
 ```sh
 cargo test --workspace --no-fail-fast    # or the command a `tests` entry of the pre-map declares
@@ -164,8 +165,9 @@ Other forms are not used:
   restore line, the toolchain lookup; [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py)
   (`TOOLS["cargo"]`).
 - [`daodan/core/indexers/rust.py`](../../../daodan/core/indexers/rust.py): the analyzer.
-- [`daodan/core/dynamic/rust.py`](../../../daodan/core/dynamic/rust.py) and
-  [`callgrind.py`](../../../daodan/core/dynamic/callgrind.py): the observer;
+- [`daodan/core/dynamic/rust.py`](../../../daodan/core/dynamic/rust.py),
+  [`callgrind.py`](../../../daodan/core/dynamic/callgrind.py) and
+  [`callgrind_run.py`](../../../daodan/core/dynamic/callgrind_run.py): the observer;
   [`dynamic/runner.py`](../../../daodan/core/dynamic/runner.py): builds and starts (family `cargo`).
 
 ## Limits and known gaps
@@ -179,6 +181,10 @@ Other forms are not used:
 - Step 7 does not observe a doctest's calls, a closure the standard library calls, or a closure made a function
   pointer. A root whose crates hold no test is `no_tests`; the other outcomes are `tests_not_started`, `tests_failed`,
   `tests_timeout` and `tests_killed`.
+- A test that fails under Callgrind with the words of a timeout in its own output runs once more, alone, at normal speed
+  ([decision](../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). One that
+  passes is `recorder_timeouts`. libtest has no status for a timeout: a test that reports one in words of its own is
+  `tests_failed`.
 - A binary that needs a subcommand which no systemd service of the project gives ends with its usage: the gap of the
   start is `app_not_started`, with what the program printed.
 - A toolchain that is a range, or that no installer has, is `toolchain_unavailable`; a failed `cargo fetch` is

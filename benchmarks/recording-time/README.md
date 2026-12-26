@@ -42,8 +42,8 @@ faster reader would.
 
 ## Decision rule
 
-Written on 26 December 2026, before the first run. After the runs of `d5560c87` and before any run of the change, three
-points were added. They are marked *(added)*, with what made them necessary.
+Written on 26 December 2026, before the first run. After the runs of `d5560c87` four
+points were added, three of them before any run of the change. They are marked *(added)*, with what made them necessary.
 
 **The panel.** LLDAP (`cargo test --workspace --no-fail-fast`), where R-0012 was seen, has the servers its tests start.
 Four more projects keep the choice from fitting it: ripgrep (a process per test), Bottom (a terminal program), Axum
@@ -55,6 +55,9 @@ Four more projects keep the choice from fitting it: ripgrep (a process per test)
 - libtest has no such status. The failed test's own output, the part libtest prints under `---- <name> stdout ----`,
   holds the words of a timeout value: `timed out` or `TimedOut` (the standard library's `io::ErrorKind::TimedOut` and
   `mpsc::RecvTimeoutError`, the C library's `ETIMEDOUT`, reqwest), `deadline has elapsed` or `Elapsed(())` (Tokio).
+- *(added)* A channel's error, as the standard library's `unwrap` prints it: `` `Err` value: Timeout ``. It came from
+  writing the [small projects of the proof](../../tests/test_callgrind_run.py) while the runs of the change were going. No
+  project of the panel prints it.
 - *(added)* HTTP's own two statuses for it, as the `http` crate and reqwest print them: `408 Request Timeout` and
   `504 Gateway Timeout` ([RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#section-15.5.9)). Two of LLDAP's five
   failures say `Status(408)`: the server gave up on the client, not the client on the server.

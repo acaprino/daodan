@@ -142,7 +142,7 @@ with uftrace, LLVM XRay, `-finstrument-functions` and perf is written at the top
 
 - Valgrind is Ubuntu noble's package `3.22.0`, checked by SHA-256, unpacked with `dpkg-deb -x` in the preparation
   and never installed in the system.
-- Its options (`callgrind.OPTIONS`): `-q --tool=callgrind --vgdb=no --dump-instr=yes --compress-strings=no
+- Its options (`callgrind.OPTIONS`): `-q --tool=callgrind --vgdb=no --dump-instr=yes --dump-line=no
   --compress-pos=no --trace-children=yes --trace-children-skip=/usr/*,/bin/*,/sbin/*,/daodan/state/tools/*`, with one
   `callgrind.out.<pid>` per traced process.
 - A CMake, Meson or Autotools root is built for debugging (the build type `Debug` or `debug`, `-g -O0` for
@@ -152,8 +152,12 @@ with uftrace, LLVM XRay, `-finstrument-functions` and perf is written at the top
   `check` or `test` goal (`GOALS`), under Callgrind, after its own `configure` and `make all` where it has them, with
   `CFLAGS=-g CXXFLAGS=-g` in the environment (`EMULATED`). A makefile that sets `CFLAGS` itself keeps it.
 - After the tests `callgrind_sites.py` turns the traces into call sites in the container, with their columns from
-  the objects' DWARF line tables (pyelftools `0.33`), within 900 seconds (`SYMBOLIZE`). On the host each site is
-  placed on the call expression tree-sitter reads.
+  the objects' DWARF line tables (`eu-readelf` and `eu-addr2line` of elfutils `0.194`, from Ubuntu 26.04's archive,
+  checked by SHA-256 and unpacked like Valgrind), within 900 seconds (`SYMBOLIZE`). On the host each site is placed on
+  the call expression tree-sitter reads.
+- CTest starts through `callgrind_run.py`. A test it reports as `Timeout` runs once more, alone and without Callgrind
+  ([decision](../../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). Meson has no limit under the
+  recorder, and no test of Bazel, Make, Autotools or a script runs again.
 - Not seen: an inlined call, a call written inside a macro's arguments or made by an operator or a destructor, code
   without line tables, a program started through a shell or an interpreter of the system.
 
@@ -213,8 +217,9 @@ Gap kinds are defined in [gap kinds](../../gap-kinds.md).
 | `runner_not_observed` | a native unit no observed build covers |
 | `tests_not_started` | the configure or the build failed before any test |
 | `tests_failed`, `tests_timeout`, `tests_killed` | the outcome of a run under Callgrind |
+| `recorder_timeouts` | tests CTest stopped for time under Callgrind, which passed alone at normal speed |
 | `not_observed` | a Make run ended well and recorded no call in its folder |
-| `recorder_failed`, `recorder_messages` | Valgrind did not run, or the traces were not read |
+| `recorder_failed`, `recorder_messages` | Valgrind did not run, the traces were not read, or one was cut short |
 | `approval_required`, `host_denied` | a host outside the registries that nobody allowed, or that the person refused |
 
 ## Code
@@ -232,6 +237,7 @@ Gap kinds are defined in [gap kinds](../../gap-kinds.md).
   [`clang_run.py`](../../../../daodan/core/indexers/clang_run.py): the index of step 5.
 - [`daodan/core/dynamic/clang.py`](../../../../daodan/core/dynamic/clang.py),
   [`callgrind.py`](../../../../daodan/core/dynamic/callgrind.py),
+  [`callgrind_run.py`](../../../../daodan/core/dynamic/callgrind_run.py),
   [`callgrind_sites.py`](../../../../daodan/core/dynamic/callgrind_sites.py): the observer of step 7.
 - Tests: [`tests/test_codebase_map_indexers_clang.py`](../../../../tests/test_codebase_map_indexers_clang.py),
   [`tests/test_codebase_map_dynamic_clang.py`](../../../../tests/test_codebase_map_dynamic_clang.py),

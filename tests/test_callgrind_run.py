@@ -24,7 +24,7 @@ recorded, alone = "RECORDED" in os.environ, sys.argv[sys.argv.index("--exact") +
 with open("runs", "a") as runs:
     runs.write(f"{'recorded' if recorded else 'normal'} {' '.join(sys.argv[1:])}\\n")
 tests = {TESTS}
-chosen = {name: said for name, said in tests.items() if alone is None or name in alone}
+chosen = {name: said for name, said in tests.items() if alone is None or name in alone and said[1] != "gone"}
 failed = {name: said[0 if recorded else 1] for name, said in chosen.items() if said[0 if recorded else 1] is not None}
 print(f"\\nrunning {len(chosen)} tests", flush=True)
 if "hang" in failed.values():
@@ -44,6 +44,9 @@ if failed:
     for name in failed:
         print(f"    {name}")
 print(f"\\ntest result: {'FAILED' if failed else 'ok'}. {len(chosen) - len(failed)} passed; {len(failed)} failed; 0 ignored")
+if "aborts" in tests:
+    sys.stdout.flush()
+    os.abort()
 sys.exit(101 if failed else 0)
 """
 LATE = "thread 'main' panicked at src/lib.rs:9:5:\\ncalled `Result::unwrap()` on an `Err` value: Elapsed(())"
@@ -86,11 +89,18 @@ def test_a_test_that_ran_out_of_time_runs_once_more_alone_and_the_recorded_run_s
     ({"pays": (LATE, LATE)}, {"pays": "failed"}),
     # out of time under the recorder, wrong without it
     ({"pays": (LATE, WRONG)}, {"pays": "failed"}),
+    # the second run ends well and has run no test
+    ({"pays": (LATE, "gone")}, {"pays": "failed"}),
 ])
 def test_a_failure_the_recorder_does_not_explain_keeps_the_exit_code(tmp_path, tests, again):
     code, [receipt], runs, _log = run(tmp_path, tests)
     assert (code, receipt["exit_code"], receipt["failed"], states(receipt)) == (101, 101, len(tests), again)
     assert len(runs) == 1 + len(again)
+
+
+def test_a_crash_after_a_timeout_stays_a_crash(tmp_path):
+    code, [receipt], runs, _log = run(tmp_path, {"pays": (LATE, None), "aborts": (None, None)})
+    assert (code, receipt["exit_code"], len(runs)) == (-signal.SIGABRT, -signal.SIGABRT, 1) and "again" not in receipt
 
 
 def test_an_error_with_no_timeout_runs_nothing_again(tmp_path):
@@ -122,8 +132,8 @@ def test_what_the_recorded_program_left_running_is_ended_before_the_second_run(t
 def test_what_a_program_with_no_timeout_leaves_running_is_not_touched(tmp_path):
     code, _receipts, _runs, _log = run(tmp_path, {"leaves": (WRONG, None)})
     assert code == 101 and (tmp_path / "lock").exists()
-    [server] = [pid for pid in os.listdir("/proc") if pid.isdigit() and "open('lock'" in " ".join(_words(pid))]
-    os.kill(int(server), signal.SIGTERM)
+    [server] = running(tmp_path)
+    os.kill(server, signal.SIGTERM)
 
 
 def test_an_output_that_is_no_file_says_nothing_and_runs_nothing_again(tmp_path):
@@ -166,15 +176,19 @@ def test_what_a_second_run_started_ends_where_the_whole_run_is_stopped(tmp_path)
         time.sleep(0.05)
     started.terminate()
     assert started.wait(timeout=20) == 128 + signal.SIGTERM
-    held = [pid for pid in os.listdir("/proc") if pid.isdigit() and _words(pid)[-2:] == ["--exact", "pays"]]
-    assert held == []
+    assert running(tmp_path) == []
 
 
-def _words(pid: str) -> list[str]:
-    try:
-        return Path(f"/proc/{pid}/cmdline").read_text(encoding="utf-8", errors="replace").rstrip("\0").split("\0")
-    except OSError:
-        return []
+def running(folder: Path) -> list[int]:
+    """The processes whose working directory is `folder`: those of this test, and of no other that runs beside it."""
+    found = []
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            if os.readlink(f"/proc/{pid}/cwd") == str(folder.resolve()):
+                found.append(int(pid))
+        except OSError:  # it has just ended, or it is not ours to read
+            continue
+    return found
 
 
 @pytest.mark.parametrize("said, late", [
@@ -192,6 +206,9 @@ def _words(pid: str) -> list[str]:
     ("server not ready after 10 attempts", False),  # it gave up without a timeout's words
     ("Elapsed(5)", False),
     ("killed by signal 9", False),
+    ("called `Result::unwrap()` on an `Err` value: Timeout", True),  # RecvTimeoutError
+    ("assertion `left == right` failed\n  left: Ok(())\n right: Err(Timeout)", False),  # it wanted a timeout
+    ("setting Timeout to 5", False),
 ])
 def test_only_the_words_of_a_timeout_value_say_that_a_libtest_test_ran_out_of_time(said, late):
     text = (f"\nfailures:\n\n---- times_out stdout ----\n{said}\n\n---- other stdout ----\nboom\n\n\nfailures:\n"

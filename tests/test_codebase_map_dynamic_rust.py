@@ -271,6 +271,8 @@ def test_names_are_read_as_callgrind_compresses_them_and_positions_as_the_option
     a = ("/work/a.out", "/work/a.c")
     assert callgrind_sites.parse(COMPRESSED) == {(*a, 0x401008, *a, "helper", 0x401100): 2,
                                                  (*a, 0x401100, *a, "main", 0x401000): 1}
+    inlined = COMPRESSED.replace("0x401008 40\n", "0x401008 40\nfi=(2) /work/inlined.h\n0x40100c 1\n")
+    assert callgrind_sites.parse(inlined) == callgrind_sites.parse(COMPRESSED)  # `fi=` ends with its function
     assert {"--dump-instr=yes", "--dump-line=no", "--compress-pos=no"} <= set(callgrind.OPTIONS)
     with pytest.raises(ValueError, match="instr line"):  # relative ones would give other addresses, not none
         callgrind_sites.parse(COMPRESSED.replace("positions: instr", "positions: instr line"))
@@ -847,7 +849,7 @@ class ObserveTest(unittest.TestCase):
         self.assertIsNone(dynamic.malformed(result))
         [gap] = result["gaps"]
         self.assertEqual((gap["kind"], gap["path"]), ("recorder_timeouts", "."))
-        self.assertIn("2 tests", gap["detail"])
+        self.assertIn("2 of its tests ran out of time", gap["detail"])
         self.assertIn("tests::totals, tests::ships", gap["detail"])
         [run] = result["runs"]
         self.assertEqual((run["state"], run["tests"], run["seconds"], run["build_seconds"]),
@@ -875,6 +877,17 @@ class ObserveTest(unittest.TestCase):
             self.assertEqual([gap["kind"] for gap in result["gaps"]], kinds)
             self.assertEqual(result["runs"][0]["tests"], {"passed": 1, "failed": 2})
             self.assertEqual("normal_speed" in result["runs"][0], len(kinds) == 2)
+            if len(kinds) == 2:
+                self.assertIn("1 of its tests ran out of time", result["gaps"][1]["detail"])
+                self.assertNotIn("tests::ships", result["gaps"][1]["detail"])
+
+    def test_an_exit_code_the_second_run_does_not_explain_is_a_failure(self):
+        """Each reported failure passed at normal speed, and another program of the run crashed."""
+        self.play_run(self.LATE, 101, **{"again-0.jsonl": json.dumps(
+            {"program": "shapes-1a", "at": 1100.4, "seconds": 700.0, "exit_code": 101, "failed": 2, "again": [
+                {"test": "tests::totals", "state": "passed", "seconds": 0.4},
+                {"test": "tests::ships", "state": "passed", "seconds": 0.5}]})})
+        self.assertEqual([gap["kind"] for gap in self.observe()["gaps"]], ["tests_failed", "recorder_timeouts"])
 
     LATE = ("running 3 tests\ntest tests::a ... ok\ntest tests::totals ... FAILED\ntest tests::ships ... FAILED\n\n"
             "test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.02s\n")

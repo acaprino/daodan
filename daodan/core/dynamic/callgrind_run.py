@@ -43,10 +43,11 @@ ENDING = 30  # seconds between the SIGTERM and the SIGKILL of what a program lef
 PR_SET_CHILD_SUBREAPER = 36  # prctl(2), linux/prctl.h
 
 # Text no grammar reads: the words of a timeout value, as its library prints it for a person and for a developer. "timed out"
-# and TimedOut: std's io::ErrorKind::TimedOut and mpsc::RecvTimeoutError, the C library's ETIMEDOUT, reqwest. "deadline has
+# and TimedOut: std's io::ErrorKind::TimedOut and mpsc::RecvTimeoutError, the C library's ETIMEDOUT, reqwest. The unwrap of
+# such an error of a channel (std's, crossbeam's) ends with its variant alone, Timeout: read there only. "deadline has
 # elapsed" and Elapsed(()): Tokio (tokio/src/time/error.rs). HTTP's own two, 408 Request Timeout and 504 Gateway Timeout
 # (RFC 9110, 15.5.9 and 15.6.5): as the http crate prints a status, and in reqwest's Status(<code>).
-TIMED_OUT = re.compile(r"\btimed out\b|\bTimedOut\b|\bdeadline has elapsed\b|\bElapsed\(\(\)\)"
+TIMED_OUT = re.compile(r"\btimed out\b|\bTimedOut\b|`Err` value: Timeout\b|\bdeadline has elapsed\b|\bElapsed\(\(\)\)"
                        r"|\b408 Request Timeout\b|\b504 Gateway Timeout\b|\bStatus\((?:408|504)\b")
 # The list CTest ends with, `<number> - <name> (<status>)` (Source/CTest/cmCTestTestHandler.cxx, LogFailedTests).
 CTEST = re.compile(r"^\t *(\d+) - (.+) \(([^()]+)\)", re.M)
