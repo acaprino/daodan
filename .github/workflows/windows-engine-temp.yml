@@ -1,0 +1,56 @@
+# Temporary, never merged: the tests that need a real container, with Daodan's own Kiri in WSL 2 on a hosted Windows. The
+# owner allowed it on 26 December 2026 ("ora puoi usare vm windows"), in the place of Modal. No cost: the repository is public.
+name: Real containers on Windows
+on:
+  push:
+    branches: [claude/project-thread-7kos9g]
+    paths: ['.github/workflows/windows-engine-temp.yml']
+permissions:
+  contents: read
+concurrency:
+  group: windows-engine-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  engine:
+    name: ${{ matrix.name }}
+    runs-on: windows-2025
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: python, file: tests/test_tool_progress.py, only: 'real_container and (pytest- or module-)'}
+          - {name: jvm, file: tests/test_tool_progress.py, only: 'real_container and (gradle or maven or modules)'}
+          - {name: native, file: tests/test_tool_progress.py, only: 'real_container and (meson or cmake or cargo or go- or rust)'}
+          - {name: node, file: tests/test_tool_progress.py, only: 'real_container and (node or vitest or jest or playwright)'}
+          - {name: figures, file: tests/test_machine.py, only: 'real_container'}
+          - {name: engine, file: tests/test_codebase_map_container.py, only: 'RealEngineSmokeTest'}
+    env:
+      PYTHONUTF8: '1'
+      WSL_UTF8: '1'
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - run: pip install -q pytest pytest-timeout "keyring>=25" hypothesis==6.177.1 tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
+      # A distribution of the user's: with one Daodan's stays between two operations, as on a person's computer.
+      - name: WSL 2 with a distribution of the user's
+        run: |
+          wsl --install Debian --no-launch
+          wsl --version
+          wsl --list --verbose
+          Get-PSDrive C, D | Format-Table Name, Used, Free
+      - name: The tests
+        env:
+          DAODAN_CONTAINER_SMOKE: '1'
+        run: python -B -m pytest -p no:cacheprovider -s -v --tb=short -rs --timeout 2400 --basetemp "$env:RUNNER_TEMP\t" ${{ matrix.file }} -k "${{ matrix.only }}"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ runner.temp }}/t/**/*.log
+          retention-days: 3
