@@ -33,7 +33,7 @@ correzioni corrisponda il port prima di associare un avviso.
 |---|---|---|---|---|---|---|
 | Node.js · npm | Manifesti, lock, workspaces, installato | npm | JS/TS | JS/TS | Sì, npm | Copie senza origine verificabile, registri privati e richieste senza risoluzione |
 | pnpm · Yarn · Bun | Alcuni dati passano per il modello npm | Gestore del progetto | JS/TS | JS/TS secondo il runner | Sì, pacchetti npm identificati | Installazioni senza `node_modules` leggibile, inclusa Yarn Plug’n’Play |
-| Python · pip, uv, Poetry, tox, Poe the Poet | Requisiti, grafi e ambienti secondo lo strumento; task `[tool.poe.tasks]` e `poe_tasks.*` espansi in CI | uv, Poetry e ambienti di test | Python | pytest, unittest, tox | Sì, PyPI | Varianti per piattaforma, ambienti non ripristinati e sorgenti private |
+| Python · pip, uv, Poetry, tox, Poe the Poet, Hatch, PDM, Taskipy, Pipenv | Requisiti, grafi e ambienti secondo lo strumento; task e script Poe (`[tool.poe.tasks]`, `poe_tasks.*`), Hatch (`[tool.hatch.envs.*.scripts]`, `hatch.toml`), PDM (`[tool.pdm.scripts]`), Taskipy (`[tool.taskipy.tasks]`) e Pipenv (`Pipfile` `[scripts]`) letti staticamente ed espansi in CI | uv, Poetry e ambienti di test | Python | pytest, unittest, tox | Sì, PyPI | Varianti per piattaforma, risoluzione nativa di `pdm.lock`/`Pipfile.lock`, ambienti non ripristinati e sorgenti private |
 | Rust · Cargo | Metadati e grafo Cargo | Cargo | Rust | Callgrind | Sì, crates.io | Identità dei fork, dipendenze Git e registri alternativi |
 | Java/Kotlin · Maven e Gradle | Modello JVM, proprietà, cataloghi e coordinate | Sì, anche wrapper supportati | Java/Kotlin | Agente JVM | No | Versioni transitive selezionate per configurazione e confronto Maven |
 | JVM · Ant e sbt | Modello e comandi | Ant senza ripristino generale, sbt con ripristino | Nessun indice dedicato ai due strumenti | Test JVM compatibili | No | Scala senza osservatore dedicato, classpath e indice incompleti |
@@ -44,13 +44,19 @@ correzioni corrisponda il port prima di associare un avviso.
 | C/C++ · Meson, Make, Autotools, Bazel | Modelli e comandi di compilazione secondo il tool | Sì, secondo il progetto | Clang, parziale per Bazel | Percorsi supportati da Callgrind | No | Identità delle librerie collegate, vendorizzate o compilate da sorgente |
 
 TypeScript, Angular CLI, Nx, Turborepo e Lerna usano il percorso Node. Vite e Webpack possono passare
-dagli script del progetto. Just, Task, Make, mise e Poe the Poet (`poethepoet`, coperto come pacchetto PyPI
-quando dichiarato nelle dipendenze Python) possono eseguire comandi di un'altra famiglia.
+dagli script del progetto. Just, Task, Make, mise e i task runner Python Poe the Poet (`poethepoet`), Hatch (`hatch`),
+PDM (`pdm`), Taskipy (`taskipy`) e Pipenv (`pipenv`, tutti coperti come pacchetti PyPI quando dichiarati nelle
+dipendenze Python, con alias PyPI per `pdm`, `pipenv` e `hatch` in `ecosystems.py`) possono eseguire comandi di
+un'altra famiglia.
 L'esecuzione di un comando da sola non fornisce un indice o una registrazione delle chiamate.
 
 Alcuni casi richiedono di distinguere lo strumento dai file che produce.
 
-- Per **Python** Daodan legge anche alcune dichiarazioni di Pipenv, PDM e Hatch. Restano da verificare il ripristino nativo e la corrispondenza tra i loro ambienti e quello osservato. Conda e Mamba richiedono un percorso dedicato per canale, build e piattaforma.
+- Per **Python** Daodan legge dipendenze dichiarate, nodi comando statici ed espansione CI degli script per Pipenv
+  (`Pipfile`), PDM (`[tool.pdm.*]`, rilevando `pdm.lock` nello stack) e Hatch (`[tool.hatch.*]`, `hatch.toml`), oltre a
+  Taskipy (`[tool.taskipy.*]`). Restano da verificare la risoluzione nativa dei lockfile `pdm.lock` e `Pipfile.lock`, il
+  ripristino nativo in Kiri e la corrispondenza tra i loro ambienti e quello osservato. Conda e Mamba richiedono un
+  percorso dedicato per canale, build e piattaforma.
 - Per **Vue, Svelte e Astro** la lettura dei componenti e l'indice degli script o degli stili dipendono dal formato. Manca un osservatore specifico per ciascuno, anche quando il gestore Node ha installato le dipendenze.
 - **SQL e PL/SQL** sono leggibili al passo 2. Mancano indice semantico e osservatore delle chiamate. Per fogli di stile e markup esistono lettori e un indice degli stili con limiti per formato. Manca un osservatore dedicato.
 

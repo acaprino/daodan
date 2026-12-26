@@ -121,7 +121,7 @@ while the .NET SDK earns 5/5 for the C# build path. Package advisories are score
 | Role | 100% · level 5 | 80% · level 4 |
 | --- | --- | --- |
 | Node and monorepos | npm, pnpm, Yarn, Bun, TypeScript (tsc), Angular CLI, Nx, Turborepo, Lerna | — |
-| Python | pip, Poetry, uv, tox, Poe the Poet | — |
+| Python | pip, Poetry, uv, tox, Poe the Poet, Taskipy | Hatch, PDM, Pipenv (static scripts and CI unwrapping) |
 | JVM | Maven, Gradle | Ant, sbt, Clojure CLI |
 | Compilers and builds | .NET SDK (C#), Go, Cargo, CMake, Meson, Autotools, Bazel | Zig |
 | Native packages | Conan, vcpkg | — |

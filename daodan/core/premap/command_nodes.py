@@ -20,10 +20,11 @@ These readers are the static fallback and supply source lines the native listing
   files. Here: grammar `make`.
 - just: `just --dump --dump-format json`, just's own parse; just is no tool of the host. Here: grammar `just`.
 - npm: `npm query ":root, .workspace"` gives the scripts of each local package, without lines. Here: grammar `json`.
-- pyproject / poe: `[project.scripts]` and `[tool.poetry.scripts]` are declared data (the packaging specification);
-  Poe the Poet's `[tool.poe.tasks]` and standalone `poe_tasks.{toml,yaml,json}` (`premap/poe.py`) are read statically
-  too (`poe --help` prints prose without JSON, task bodies or lines); `tomllib`, PyYAML nodes and `json` read values,
-  and the `toml` and `json` grammars supply lines.
+- pyproject / poe / hatch / pdm / taskipy / pipenv: `[project.scripts]` and `[tool.poetry.scripts]` are declared data
+  (the packaging specification); Poe the Poet's `[tool.poe.tasks]` and standalone `poe_tasks.{toml,yaml,json}`
+  (`premap/poe.py`), Hatch's `[tool.hatch.envs.*.scripts]` and `hatch.toml`, PDM's `[tool.pdm.scripts]`, Taskipy's
+  `[tool.taskipy.tasks]` and Pipenv's `Pipfile` `[scripts]` (`premap/python_scripts.py`) are read statically too;
+  `tomllib`, PyYAML nodes and `json` read values, and the `toml` and `json` grammars supply lines.
 - mise: `mise tasks ls --json`, to try in the container first; it loads the configuration's plugins, templates and
   file tasks. Here: `tomllib` and the `toml` grammar, the tasks of the file alone.
 - Taskfile: `task --list-all --json`, to try in the container first; it resolves `includes` and dynamic variables
@@ -64,7 +65,7 @@ import tomllib
 from daodan.core.build_units import parse_error
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
-from daodan.core.premap import compose, make, poe, shell
+from daodan.core.premap import compose, make, poe, python_scripts, shell
 
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
                 "profiles")  # a service's `runs`
@@ -399,7 +400,7 @@ def _toml(text: str) -> tuple[dict, dict, list[str]]:
     lines: dict[tuple, int] = {}
 
     paths = {root: ()}
-    for one in picked(root, ("table", "pair", "inline_table")):
+    for one in picked(root, ("table", "table_array_element", "pair", "inline_table")):
         if one.type == "inline_table":
             if one.parent in paths:
                 paths[one] = paths[one.parent]
@@ -424,8 +425,9 @@ def _table(held, *keys) -> dict:
 
 
 def _pyproject(file: str, text: str, npm: str):
-    """`[project.scripts]`, Poetry's `[tool.poetry.scripts]` and Poe the Poet's `[tool.poe.tasks]`."""
+    """`[project.scripts]`, Poetry's `[tool.poetry.scripts]` and Python task runners (`poe`, `hatch`, `pdm`, `taskipy`)."""
     data, lines, gaps = _toml(text)
+    parsed = (data, lines, [])
     nodes = [_node(file, line, name, [name], [(line, target)])
              for name, target in _table(data, "project", "scripts").items() if isinstance(target, str)
              for line in [lines.get(("project", "scripts", name))]]
@@ -436,11 +438,27 @@ def _pyproject(file: str, text: str, npm: str):
                            if isinstance(target, dict) else None] if isinstance(said, str)
               for line in [lines.get(("tool", "poetry", "scripts", name))]]
     poe_nodes, poe_gaps = poe.nodes_of(file, text, {node["name"] for node in nodes})
-    return nodes + poe_nodes, {}, gaps + poe_gaps
+    nodes.extend(poe_nodes)
+    gaps.extend(poe_gaps)
+    for runner_nodes in (python_scripts.hatch_nodes, python_scripts.pdm_nodes, python_scripts.taskipy_nodes):
+        extra_nodes, extra_gaps = runner_nodes(file, text, {node["name"] for node in nodes}, parsed=parsed)
+        nodes.extend(extra_nodes)
+        gaps.extend(extra_gaps)
+    return nodes, {}, gaps
 
 
 def _poe(file: str, text: str, npm: str):
     nodes, gaps = poe.nodes_of(file, text)
+    return nodes, {}, gaps
+
+
+def _hatch(file: str, text: str, npm: str):
+    nodes, gaps = python_scripts.hatch_nodes(file, text)
+    return nodes, {}, gaps
+
+
+def _pipenv(file: str, text: str, npm: str):
+    nodes, gaps = python_scripts.pipenv_nodes(file, text)
     return nodes, {}, gaps
 
 
@@ -678,6 +696,8 @@ READERS = (
     (("package.json",).__contains__, _npm),
     (("pyproject.toml",).__contains__, _pyproject),
     (poe.POEFILES.__contains__, _poe),
+    (python_scripts.HATCHFILES.__contains__, _hatch),
+    (python_scripts.PIPFILES.__contains__, _pipenv),
     (lambda rel: named(MISEFILES, rel) is not None, _mise),
     (TASKFILES.__contains__, _taskfile),
     (("tox.ini",).__contains__, _tox),

@@ -349,7 +349,10 @@ function parsePyproject(content: string, file: ProviderFile): false | Payload {
   const prj = isRecord(json.project) ? json.project : {};
   const build = json['build-system'];
   const tool = isRecord(json.tool) ? json.tool : {};
+  const hasHatch = isRecord(tool.hatch);
+  const hasPdm = isRecord(tool.pdm);
   const hasPoe = isRecord(tool.poe);
+  const hasTaskipy = isRecord(tool.taskipy);
   const projectName = prj.name ?? (isRecord(tool.poetry) ? tool.poetry.name : undefined);
   const pl = new Payload({
     name: typeof projectName === 'string' && projectName ? projectName : null,
@@ -407,7 +410,16 @@ function parsePyproject(content: string, file: ProviderFile): false | Payload {
       }
     }
   }
-  if (!isRecord(json.project) && dependencies.length === 0 && !hasPoe) return false;
+  if (
+    !isRecord(json.project) &&
+    dependencies.length === 0 &&
+    !hasHatch &&
+    !hasPdm &&
+    !hasPoe &&
+    !hasTaskipy
+  ) {
+    return false;
+  }
   if ('license' in prj) {
     const tmp = isRecord(prj.license) ? prj.license.text : prj.license;
     if (typeof tmp === 'string' && tmp) {
@@ -423,11 +435,18 @@ function parsePyproject(content: string, file: ProviderFile): false | Payload {
     pl.dependencies.map(([, name]) => name),
     { type: 'python', file: file.fp }
   );
-  if (hasPoe) {
-    pl.addTech('poethepoet', {
-      reason: ['matched file: pyproject.toml'],
-      evidence: [{ kind: 'file', value: PROJECT, path: file.fp }],
-    });
+  for (const [present, tech] of [
+    [hasHatch, 'hatch'],
+    [hasPdm, 'pdm'],
+    [hasPoe, 'poethepoet'],
+    [hasTaskipy, 'taskipy'],
+  ] as const) {
+    if (present) {
+      pl.addTech(tech, {
+        reason: ['matched file: pyproject.toml'],
+        evidence: [{ kind: 'file', value: PROJECT, path: file.fp }],
+      });
+    }
   }
   return pl;
 }

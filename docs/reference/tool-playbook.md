@@ -754,6 +754,16 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   `poe_tasks.{toml,yaml,json}` (`cmd`, `shell`, `ref`, `sequence`, `deps`, `cwd`, `env`, `include`) so preceding APT
   installs and job/task variables bind to the underlying test suite (e.g. `uv run poe cicd-check` -> `pytest` on
   `normcap`).
+- **Hatch, PDM, Taskipy and Pipenv script unwrapping (`premap/python_scripts.py`):** CI steps invoking
+  `hatch run` / `hatch -e <env> run` / `hatch env run` / `hatch test` (`[tool.hatch.envs.*.scripts]` and `hatch.toml`,
+  with `template` / `default` inheritance, `detached`, `env-vars`, `matrix` and `{args}` / `{env:...}` placeholders),
+  `pdm run` (`[tool.pdm.scripts]`: `cmd`, `shell`, `composite`, `pre_*` / `post_*`, `--skip`, `env`, `working_dir`,
+  with `env_file` reported as a static gap and `{call = "mod:fn"}` kept non-shell), `task` / `python -m taskipy.cli`
+  (`[tool.taskipy.*]`, yielding to Go Task whenever a folder declares `Taskfile.*` without `[tool.taskipy.tasks]`),
+  and `pipenv run` (`Pipfile` `[scripts]`) expand to their underlying `pytest`, `unittest`, `manage.py test` or
+  `coverage run` commands (including inside `uv run`, `poetry run`, `pdm run` and `pipenv run`). Unresolved CI matrix
+  expressions (such as `${{ matrix.env }}` on `locust`) keep `model_partial` and `computed` alternatives instead of
+  fabricating an unconditional test binding.
 - **APT installs (#39, #166):** literal Ubuntu `apt-get` installs (`sudo -E`, `DEBIAN_FRONTEND=...`, `-qqy`, `g++`,
   recommended packages, plus top-level SourceHut `packages:` on `ubuntu/24.04`, `ubuntu/noble` and `ubuntu/lts`) are
   verified on the image and attached to the suite they precede, one step at a time. A refused package fails only
@@ -797,10 +807,16 @@ Daodan installs `libssl-dev` on Ubuntu 24.04, checks it and runs the pip line. H
 `libasound2`, which Ubuntu 24.04 lacks, APT would install neither. The person would see that step failed, with both
 names and the job's release, and the pip line and the tests would still run.
 
+**Example.** The shop declares `[tool.pdm.scripts]` with `test = "pytest"` and `complete = { call = "shop.cli:done" }`,
+while its `go-gateway/` subfolder has a `Taskfile.yml`. In CI, `pdm run test` binds preceding APT packages and shared
+`_` `env` variables to `pytest`, `pdm run complete` stays a Python callable node rather than a shell command, and
+`task test` inside `go-gateway/` stays with Go Task instead of matching a root `[tool.taskipy.tasks]`.
+
 **Reference tests.** `tests/test_findings_system_packages.py`, `tests/test_findings_ci.py` (gate `MODULE_RUNTIME`),
 `tests/test_ci_prerequisites.py` (gates `CI_PACKAGES`, `NORMCAP`, `NORMCAP_DBUS`),
 `tests/test_findings_ci_conditions.py`, `tests/test_command_nodes.py`, `tests/test_poe_and_sourcehut.py`,
-`tests/test_native_command_nodes.py` and `tests/test_real_native_task_tools.py` (gate `BUILD_TOOLS`).
+`tests/test_python_script_runners.py`, `tests/test_native_command_nodes.py` and
+`tests/test_real_native_task_tools.py` (gate `BUILD_TOOLS`).
 
 ---
 
@@ -875,7 +891,7 @@ provenance, without a container CLI or preparation specialist:
 | OWASP ZAP | Active scan would mutate app data | Passive only, over gateway port 3128; version verified in report | `tests/test_codebase_map_zap.py`, `tests/test_zap_launcher_pairs.py` (gate `MODULE_RUNTIME`), [`zap-proxy`](../../benchmarks/zap-proxy/README.md) |
 | OWASP Noir (`1.5.0`) | Express mount prefixes via external router factories lost (`anything-llm`) | Sole route source for Express/Hono/Django/FastAPI/Flask ([ADR 09/12](../adr/2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md)); prefix gap left to upstream; `flows._read_once` deduplicates pathless hits (#188) | `tests/test_codebase_map_premap_noir.py`, `tests/test_codebase_map_flows_noir_binding.py` |
 | SCIP indexers | Fixed Node heaps; upstream defects (`scip-dotnet`, `scip-clang`); OOM ignored on exit 0 | Node heap `4/5` of container RAM (`node.heap_mb`, #181); lightest-first stop on OOM; fork only at pinned commit with register row | `tests/test_codebase_map_indexers_*.py` (gates `INDEXER`, `JVM`, `CLANG`) |
-| Stack Analyzer (`1.27.6-daodan.27`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds | Internal MIT package (`daodan/data/stack-analyzer.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py` |
+| Stack Analyzer (`1.27.6-daodan.28`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds | Internal MIT package (`daodan/data/stack-analyzer.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py` |
 | Secrets engine (`daodan/secrets/`) | External Secretlint CLI slow (206 s) and disabled by repo `secretlint-disable`; missing base64/UTF-16; short secrets broke JSON | In-process `google-re2` + `pyahocorasick` (70 s on 80 repos), unifies Secretlint `14.1.0`, Betterleaks `2.0.3`, Kingfisher `2.22.0`, Titus `1.3.1`, MS `security-utilities 1.21.0`; updated via [secret-catalog agent](../../.claude/agents/secret-catalog.md) | `tests/test_secrets_*.py`, `tests/test_secrets_channels.py` |
 | Vago & Mukade CLI | Pin drifted across 3 files (#117, #164); disappeared release broke desktop build (#154); direct HTTP bypassed Mukade | Every outgoing AI call (including local `llama-server`/Ollama) goes through Mukade CLI; `MUKADE_VERSION` (`engines.py`), `MUKADE_TAG` (`tests/llm_gateway.py`) and `MUKADE_REF` (`tests/modal_live_llm.py`) move together | `tests/test_llm_gateway.py` |
 | GitHub's hosted Windows (`windows-2025`) | The list `wsl --install` reads answered 503; `upload-artifact` left out the hidden folder `.daodan`; an empty input of a run started by hand became its default, and no test was selected | WSL is tried five times; `include-hidden-files: true`; one input that is pytest's own command line | [Real proofs](../development.md#real-proofs) (`windows-containers.yml`, `windows-app.yml`) |

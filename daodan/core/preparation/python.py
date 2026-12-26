@@ -91,8 +91,11 @@ POETRY_NEED = {
 }
 NEED = None  # `plan` picks `uv` or `poetry` dynamically from the environments present in the checkout
 ENV = None
-# Python 3.13+ honours PYTHON_CPU_COUNT. Earlier os.cpu_count() can report the host, so
-# bound xdist's auto mode and uv builds directly. Kiri limits aggregate memory (tests_killed).
+# Python 3.13+ honours PYTHON_CPU_COUNT; earlier os.cpu_count() can report the host machine rather than the step's
+# allocation (`container.shape`), so Daodan bounds `PYTHON_CPU_COUNT`, `PYTEST_XDIST_AUTO_NUM_WORKERS` and
+# `UV_CONCURRENT_BUILDS` directly. Python task runners (`poe`, `hatch`, `pdm`, `taskipy`, `pipenv`) spawn child Python
+# processes without worker pools of their own and inherit these variables. Kiri enforces the container memory ceiling
+# via cgroup v2 and surfaces OOM termination to the person as `tests_killed` / `memory_limit_reached`.
 WORKERS = ("PYTHON_CPU_COUNT", "PYTEST_XDIST_AUTO_NUM_WORKERS", "UV_CONCURRENT_BUILDS")
 
 # a folder pip installs (a `setup.py` alone too: pip and uv build it with setuptools' legacy backend, PEP 517's
@@ -270,7 +273,14 @@ def used(one: dict) -> bool:
 
 
 def family(entry: dict, _record: dict) -> str | None:
-    return "python" if entry["runner"] in (*RESTORES, "python", "python3", "poe", "poethepoet") else None
+    runner = entry["runner"]
+    if runner in (*RESTORES, "python", "python3", "poe", "poethepoet", "hatch", "pdm", "pipenv", "taskipy"):
+        return "python"
+    if runner == "task":
+        declared = str(entry.get("declared_in") or "").split(":", 1)[0].split("#", 1)[0]
+        if posixpath.basename(declared) == "pyproject.toml":
+            return "python"
+    return None
 
 
 def fallback_family(entry: dict, record: dict) -> str | None:

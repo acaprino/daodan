@@ -97,6 +97,7 @@ def lists(data: dict):
         yield f"tool.pdm.dev-dependencies.{name}", items
     for name, env in table(table(tool.get("hatch")).get("envs")).items():
         yield f"tool.hatch.envs.{name}.dependencies", table(env).get("dependencies")
+        yield f"tool.hatch.envs.{name}.extra-dependencies", table(env).get("extra-dependencies")
     yield "build-system.requires", table(data.get("build-system")).get("requires")
 
 

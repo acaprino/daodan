@@ -28,13 +28,13 @@ from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core import python_manifests, test_runners
 from daodan.core.build_units import normalize_pypi_name, parse_error
-from daodan.core.premap import command_nodes, make, poe, requirements, shell
+from daodan.core.premap import command_nodes, make, poe, python_scripts, requirements, shell
 from daodan.core.paths import inside, outermost
 
-# v8: also reads literal unittest commands from Poe the Poet tasks (`[tool.poe.tasks]`, `poe_tasks.*`)
-NAME, VERSION, RANK = "python-tests", "daodan/premap/v8", "reader"
+# v9: also reads literal unittest commands and pytest declarations from Hatch, PDM, Taskipy and Pipenv
+NAME, VERSION, RANK = "python-tests", "daodan/premap/v9", "reader"
 CONFIGS = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml")
-MANIFESTS = ("pyproject.toml", "setup.cfg")
+MANIFESTS = ("pyproject.toml", "setup.cfg", "Pipfile")
 LISTS = (("dependency-groups.", "groups"), ("project.optional-dependencies.", "extras"))  # installed by their name
 
 
@@ -83,6 +83,25 @@ def _pytest(rel: str, text: str) -> str | None:
     if name in ("tox.ini", "setup.cfg"):
         section = "pytest" if name == "tox.ini" else "tool:pytest"
         return f"{rel}#{section}" if _section(text, section) else None
+    if name == "Pipfile":
+        import tomllib
+        data = tomllib.loads(text)
+        for section in ("dev-packages", "packages"):
+            tbl = python_manifests.table(data.get(section))
+            if any(_is_pytest(pkg) for pkg in tbl):
+                return f"{rel}#{section}"
+        return None
+    if name in python_scripts.HATCHFILES:
+        import tomllib
+        data = tomllib.loads(text)
+        for env_name, env in python_manifests.table(data.get("envs")).items():
+            for key in ("dependencies", "extra-dependencies"):
+                items = python_manifests.table(env).get(key)
+                if isinstance(items, list) and any(
+                    _is_pytest(req.name) for item in items if (req := python_manifests.requirement(item))
+                ):
+                    return f"{rel}#envs.{env_name}.{key}"
+        return None
     if requirements.is_requirements(rel) and any(_is_pytest(req.name) for req in requirements.read(text).requirements):
         return rel
     return None
@@ -267,17 +286,25 @@ def _commands(rel: str, text: str):
             if section == "testenv" or section.startswith("testenv:"):
                 yield from tox_commands(parser.get(section, "commands", fallback=""))
         return
-    if base == "pyproject.toml" or base in poe.POEFILES:
-        tasks, _, _ = poe.parse_config(rel, text)
-        for task in tasks.values():
-            for kind, payload, *_ in task["actions"]:
-                if kind == "cmd" and isinstance(payload, str):
-                    commands = shell.written(payload)
-                    if commands is None:
-                        raise ValueError("Install the bash grammar to read Poe task commands.")
-                    for _, words, _, whole in commands:
-                        if whole:
-                            yield words
+    if base in ("pyproject.toml", *poe.POEFILES, *python_scripts.HATCHFILES, *python_scripts.PIPFILES):
+        raw_cmds: list[str] = []
+        if base == "pyproject.toml" or base in poe.POEFILES:
+            tasks, _, _ = poe.parse_config(rel, text)
+            raw_cmds.extend(
+                payload
+                for task in tasks.values()
+                for kind, payload, *_ in task["actions"]
+                if kind == "cmd" and isinstance(payload, str)
+            )
+        if base in ("pyproject.toml", *python_scripts.HATCHFILES, *python_scripts.PIPFILES):
+            raw_cmds.extend(python_scripts.declared_shell_commands(rel, text))
+        for payload in raw_cmds:
+            commands = shell.written(payload)
+            if commands is None:
+                raise ValueError("Install the bash grammar to read Python task commands.")
+            for _, words, _, whole in commands:
+                if whole:
+                    yield words
         return
     recipes = {}
     _, _, errors = command_nodes._make(rel, text, "npm", recipes=recipes)
@@ -297,12 +324,13 @@ def _commands(rel: str, text: str):
 def _unittest(rel: str, text: str) -> list[str] | None:
     """The arguments of the first literal Python unittest command in a recipe or a tox command setting."""
     for words in _commands(rel, text):
-        name, args = runner(words)
-        if name != "unittest" or words[1:3] != ["-m", "unittest"]:
+        unwrapped = _unwrap_env_run(words)
+        name, args = runner(unwrapped)
+        if name != "unittest" or unwrapped[1:3] != ["-m", "unittest"]:
             continue
         if PurePosixPath(rel).name == "tox.ini":
             args = [word for word in args if word != "{posargs}"]
-        if any(any(c in word for c in "$`{}") for word in [words[0], *args]):
+        if any(any(c in word for c in "$`{}") for word in [unwrapped[0], *args]):
             raise ValueError("The unittest command needs expansion. Supply literal arguments or run its build model.")
         return args
     return None
@@ -324,7 +352,7 @@ def run(context: FactContext) -> FactResult | None:
             conftests.append(_folder(rel))
             continue
         wanted = (name in CONFIGS or name in MANIFESTS or name in ("tox.ini", "setup.py") or name in make.MAKEFILES
-                  or name in poe.POEFILES or requirements.is_requirements(rel))
+                  or name in poe.POEFILES or name in python_scripts.HATCHFILES or requirements.is_requirements(rel))
         if not wanted:
             continue
         try:
@@ -344,7 +372,8 @@ def run(context: FactContext) -> FactResult | None:
                          "detail": parse_error(error), "remedy": "Check the test configuration syntax."})
             continue
         args = None
-        if name in ("tox.ini", "pyproject.toml") or name in make.MAKEFILES or name in poe.POEFILES:
+        if (name in ("tox.ini", "pyproject.toml", "Pipfile") or name in make.MAKEFILES
+                or name in poe.POEFILES or name in python_scripts.HATCHFILES):
             try:
                 args = _unittest(rel, text)
             except (ValueError, configparser.Error, LookupError) as error:

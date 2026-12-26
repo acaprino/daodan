@@ -30,4 +30,4 @@ ENV = None
 
 
 def used(one: dict) -> bool:
-    return runs(one, "task")
+    return one.get("family") != "python" and runs(one, "task")

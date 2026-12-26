@@ -173,6 +173,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "guizero",
   "gunicorn",
   "hashicorp_vault",
+  "hatch",
   "hatchling",
   "hetzner",
   "honeybadger",
@@ -264,10 +265,12 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "panel",
   "patreon",
   "paypal",
+  "pdm",
   "perplexity",
   "pillow",
   "pinecone",
   "pip",
+  "pipenv",
   "playwright",
   "plotly",
   "pocketbase",
@@ -354,6 +357,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "surrealdb",
   "swiftype",
   "tailscale",
+  "taskipy",
   "tencentcloud",
   "tensorflow",
   "teradata",
@@ -1368,6 +1372,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "hatch",
+    "1.0.0",
+  ],
+  [
+    "python",
     "hatchling",
     "1.0.0",
   ],
@@ -1858,6 +1867,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "pdm",
+    "1.0.0",
+  ],
+  [
+    "python",
     "pdpyras",
     "1.0.0",
   ],
@@ -1879,6 +1893,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   [
     "python",
     "pip",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "pipenv",
     "1.0.0",
   ],
   [
@@ -2358,6 +2377,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "taskipy",
+    "1.0.0",
+  ],
+  [
+    "python",
     "tencentcloud-sdk-python",
     "1.0.0",
   ],
@@ -2782,6 +2806,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "guizero",
   "gunicorn",
   "hashicorp_vault",
+  "hatch",
   "hatchling",
   "hetzner",
   "honeybadger",
@@ -2873,10 +2898,12 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "panel",
   "patreon",
   "paypal",
+  "pdm",
   "perplexity",
   "pillow",
   "pinecone",
   "pip",
+  "pipenv",
   "playwright",
   "plotly",
   "pocketbase",
@@ -2964,6 +2991,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "surrealdb",
   "swiftype",
   "tailscale",
+  "taskipy",
   "tencentcloud",
   "tensorflow",
   "teradata",
@@ -3978,6 +4006,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   ],
   [
     "python",
+    "hatch",
+    "1.0.0",
+  ],
+  [
+    "python",
     "hatchling",
     "1.0.0",
   ],
@@ -4468,6 +4501,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   ],
   [
     "python",
+    "pdm",
+    "1.0.0",
+  ],
+  [
+    "python",
     "pdpyras",
     "1.0.0",
   ],
@@ -4489,6 +4527,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   [
     "python",
     "pip",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "pipenv",
     "1.0.0",
   ],
   [
@@ -4959,6 +5002,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   [
     "python",
     "surrealdb",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "taskipy",
     "1.0.0",
   ],
   [

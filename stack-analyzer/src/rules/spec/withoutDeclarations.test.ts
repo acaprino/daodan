@@ -401,4 +401,50 @@ describe('local dependencies inside and outside the copy', () => {
     expect(negatives.techs.has('poethepoet')).toBe(false);
     expect(negatives.techs.has('sourcehut')).toBe(false);
   });
+
+  it('should recognize Hatch, PDM, Taskipy and Pipenv from their manifests, tables and lockfiles without false positives', async () => {
+    const tables = await scan({
+      'pyproject.toml': [
+        '[project]',
+        'name = "runners"',
+        '[tool.hatch.envs.default.scripts]',
+        'test = "pytest"',
+        '[tool.pdm.scripts]',
+        'lint = "ruff check ."',
+        '[tool.taskipy.tasks]',
+        'check = "pytest -q"',
+      ].join('\n'),
+      Pipfile: '[scripts]\nunit = "python -m unittest"\n',
+    });
+
+    expect([...tables.techs]).toStrictEqual(
+      expect.arrayContaining(['hatch', 'pdm', 'taskipy', 'pipenv'])
+    );
+    expect(tables.techs.has('hatchling')).toBe(false);
+
+    const standalone = await scan({
+      'sub/hatch.toml': '[envs.default.scripts]\ntest = "pytest"\n',
+      'api/pdm.lock': 'lock_version = "4.5"\n',
+    });
+
+    expect([...standalone.techs]).toStrictEqual(expect.arrayContaining(['hatch', 'pdm']));
+
+    const negatives = await scan({
+      'pyproject.toml': [
+        '[build-system]',
+        'requires = ["hatchling"]',
+        'build-backend = "hatchling.build"',
+        '[project]',
+        'name = "lib-only"',
+      ].join('\n'),
+      'Taskfile.yml': 'version: "3"\ntasks:\n  test:\n    cmds:\n      - pytest\n',
+    });
+
+    expect(negatives.techs.has('hatchling')).toBe(true);
+    expect(negatives.techs.has('hatch')).toBe(false);
+    expect(negatives.techs.has('pdm')).toBe(false);
+    expect(negatives.techs.has('taskipy')).toBe(false);
+    expect(negatives.techs.has('pipenv')).toBe(false);
+    expect(negatives.techs.has('task')).toBe(true);
+  });
 });

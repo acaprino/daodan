@@ -88,13 +88,13 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import build_units, python_manifests, test_runners
 from daodan.core.preparation import system_packages
-from daodan.core.premap import compose, npm_lock, npm_tests, poe, shell
+from daodan.core.premap import compose, npm_lock, npm_tests, poe, python_scripts, shell
 from daodan.core.premap.module_graph import declared_image
 
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
     "npm-registry-aliases-v3",
-    "ci-prerequisites-v13",
+    "ci-prerequisites-v14",
     "workflow-triggers-v4",
     "yarn-origins-v5",
     "cargo-renamed-crates-v1",
@@ -768,24 +768,39 @@ def _gitlab_folders(lines):
 
 
 def _commands_with_poe(script: str, cwd: str, read) -> list[tuple[str, dict, list[str]]]:
-    """Simple commands of `script` (and followed checkout shell scripts), plus commands expanded from Poe the Poet
-    task invocations (`poe`, `poethepoet`, `uv run poe`, `poetry run poe`, `python -m poethepoet`)."""
+    """Simple commands of `script` (and followed checkout shell scripts), plus commands expanded from Python task
+    runners (`poe`, `hatch`, `pdm`, `task` for Taskipy, and `pipenv`)."""
     base = [(sets, command) for text in (script, *map(read, compose.followed(script, cwd, read)))
             for sets, command in compose.assigned(text or "") if not _composed(command)
             and not system_packages.installer(command) and system_packages.requested(command) is None]
     has_bash = shell.written("") is not None
     expanded: list[tuple[str, dict, list[str]]] = []
+    visiting: set[tuple[str, tuple[str, ...]]] = set()
+
+    def walk_command(cur_cwd: str, cur_sets: dict, command: list[str], depth: int) -> None:
+        expanded.append((cur_cwd, cur_sets, command))
+        call_key = (cur_cwd, tuple(command))
+        if depth >= 4 or call_key in visiting:
+            return
+        sub_runs = poe.expand(command, cur_cwd, read) or python_scripts.expand(command, cur_cwd, read)
+        if not sub_runs:
+            return
+        visiting.add(call_key)
+        try:
+            for sub_cwd, sub_env, sub_script in sub_runs:
+                sub_dir = shell.folder(sub_script, sub_cwd) if has_bash else sub_cwd
+                if sub_dir is None or sub_dir.startswith(("/", "..")):
+                    continue
+                for text in (sub_script, *map(read, compose.followed(sub_script, sub_dir, read))):
+                    for sub_sets, sub_cmd in compose.assigned(text or ""):
+                        if (not _composed(sub_cmd) and not system_packages.installer(sub_cmd)
+                                and system_packages.requested(sub_cmd) is None):
+                            walk_command(sub_dir, {**cur_sets, **sub_env, **sub_sets}, sub_cmd, depth + 1)
+        finally:
+            visiting.discard(call_key)
+
     for sets, command in base:
-        expanded.append((cwd, sets, command))
-        for poe_cwd, poe_env, sub_script in poe.expand(command, cwd, read):
-            sub_dir = shell.folder(sub_script, poe_cwd) if has_bash else poe_cwd
-            if sub_dir is None or sub_dir.startswith(("/", "..")):
-                continue
-            for text in (sub_script, *map(read, compose.followed(sub_script, sub_dir, read))):
-                for sub_sets, sub_cmd in compose.assigned(text or ""):
-                    if (not _composed(sub_cmd) and not system_packages.installer(sub_cmd)
-                            and system_packages.requested(sub_cmd) is None):
-                        expanded.append((sub_dir, {**sets, **poe_env, **sub_sets}, sub_cmd))
+        walk_command(cwd, sets, command, 0)
     return expanded
 
 
@@ -899,7 +914,7 @@ def _declared_all(here: str, script: str, cwd: str, tests: list[dict], read, run
             if slot not in held and not _tests_of(shlex.join(command), cwd, tests, read):
                 held.add(slot)
                 candidates.append((cwd, runner, command))
-        elif poe.invocation(command) is not None:
+        elif poe.invocation(command) is not None or python_scripts.has_invocation(command):
             for sub_cwd, _, sub_cmd in _commands_with_poe(shlex.join(command), cwd, read)[1:]:
                 sub_runner = _runner(sub_cmd, runners)
                 if sub_runner is not None:
@@ -1097,7 +1112,8 @@ def _ubuntu(step: dict, cwd: str, default_shell: str | None):
 
 # Commands that install the project of their folder before they run (`uv run`, `poetry run`, etc., sync the
 # project's environment; `system_packages.installer`'s are installs)
-PROJECT_RUNS = (("uv", "run"), ("poetry", "run"), ("pdm", "run"), ("hatch", "run"), ("pipenv", "run"))
+PROJECT_RUNS = (("uv", "run"), ("poetry", "run"), ("pdm", "run"), ("hatch", "run"), ("hatch", "env", "run"),
+                ("hatch", "test"), ("pipenv", "run"))
 
 
 def _installs_project(run: str) -> bool:
