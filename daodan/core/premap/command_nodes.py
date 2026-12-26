@@ -20,8 +20,10 @@ These readers are the static fallback and supply source lines the native listing
   files. Here: grammar `make`.
 - just: `just --dump --dump-format json`, just's own parse; just is no tool of the host. Here: grammar `just`.
 - npm: `npm query ":root, .workspace"` gives the scripts of each local package, without lines. Here: grammar `json`.
-- pyproject: `[project.scripts]` is declared data (the packaging specification); `tomllib` is its reader, the `toml`
-  grammar gives the lines `tomllib` does not keep.
+- pyproject / poe: `[project.scripts]` and `[tool.poetry.scripts]` are declared data (the packaging specification);
+  Poe the Poet's `[tool.poe.tasks]` and standalone `poe_tasks.{toml,yaml,json}` (`premap/poe.py`) are read statically
+  too (`poe --help` prints prose without JSON, task bodies or lines); `tomllib`, PyYAML nodes and `json` read values,
+  and the `toml` and `json` grammars supply lines.
 - mise: `mise tasks ls --json`, to try in the container first; it loads the configuration's plugins, templates and
   file tasks. Here: `tomllib` and the `toml` grammar, the tasks of the file alone.
 - Taskfile: `task --list-all --json`, to try in the container first; it resolves `includes` and dynamic variables
@@ -62,7 +64,7 @@ import tomllib
 from daodan.core.build_units import parse_error
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
-from daodan.core.premap import compose, make, shell
+from daodan.core.premap import compose, make, poe, shell
 
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
                 "profiles")  # a service's `runs`
@@ -422,7 +424,7 @@ def _table(held, *keys) -> dict:
 
 
 def _pyproject(file: str, text: str, npm: str):
-    """`[project.scripts]`, and Poetry's `[tool.poetry.scripts]` (a reference, or a table naming one) beside it."""
+    """`[project.scripts]`, Poetry's `[tool.poetry.scripts]` and Poe the Poet's `[tool.poe.tasks]`."""
     data, lines, gaps = _toml(text)
     nodes = [_node(file, line, name, [name], [(line, target)])
              for name, target in _table(data, "project", "scripts").items() if isinstance(target, str)
@@ -433,6 +435,12 @@ def _pyproject(file: str, text: str, npm: str):
               for said in [target if isinstance(target, str) else target.get("reference")
                            if isinstance(target, dict) else None] if isinstance(said, str)
               for line in [lines.get(("tool", "poetry", "scripts", name))]]
+    poe_nodes, poe_gaps = poe.nodes_of(file, text, {node["name"] for node in nodes})
+    return nodes + poe_nodes, {}, gaps + poe_gaps
+
+
+def _poe(file: str, text: str, npm: str):
+    nodes, gaps = poe.nodes_of(file, text)
     return nodes, {}, gaps
 
 
@@ -669,6 +677,7 @@ READERS = (
     (JUSTFILES.__contains__, _just),
     (("package.json",).__contains__, _npm),
     (("pyproject.toml",).__contains__, _pyproject),
+    (poe.POEFILES.__contains__, _poe),
     (lambda rel: named(MISEFILES, rel) is not None, _mise),
     (TASKFILES.__contains__, _taskfile),
     (("tox.ini",).__contains__, _tox),

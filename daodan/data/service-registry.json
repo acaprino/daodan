@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.26",
+  "stack-analyser": "1.27.6-daodan.27",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -25033,6 +25033,20 @@
    "support": "full"
   },
   {
+   "id": "poethepoet",
+   "name": "Poe the Poet",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://poethepoet.natn.io",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "poetry",
    "name": "Poetry",
    "kind": "project",
@@ -29965,6 +29979,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "sourcehut",
+   "name": "SourceHut Builds",
+   "kind": "service",
+   "type": "servizio o API",
+   "site": "https://builds.sr.ht",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "service",
+   "support": "full"
   },
   {
    "id": "space-devs",

@@ -28,6 +28,7 @@ import './relativeci.js';
 import './renovate.js';
 import './sonarcloud.js';
 import './sonarqube.js';
+import './sourcehut.js';
 import './styleci.js';
 import './teamcity.js';
 import './travisci.js';

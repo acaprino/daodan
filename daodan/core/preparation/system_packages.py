@@ -229,9 +229,9 @@ def installs(words: list[str]) -> bool:
 
 
 def job_of(site: str) -> str:
-    """A CI site without its step's or line's index (`<file>#jobs.<id>`, `<file>#<job>`): where the content of a job
-    lives. Any other site is its own."""
-    for marker in (".steps.", ".before_script.", ".script."):
+    """A CI site without its step's or line's index (`<file>#jobs.<id>`, `<file>#<job>`, `<file>`): where the content
+    of a job lives. Any other site is its own."""
+    for marker in (".steps.", ".before_script.", ".script.", "#tasks.", "#packages"):
         if marker in site:
             return site.split(marker, 1)[0]
     return site

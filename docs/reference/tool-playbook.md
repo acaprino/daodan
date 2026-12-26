@@ -718,18 +718,28 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
 
 ### CI evaluation & APT prerequisites
 
-- **Recognized by:** GitHub Actions workflows and GitLab CI files (`premap/renovate.py`, `workflow_linux.mjs`). Only
-  jobs proved non-Ubuntu (Windows/macOS-only matrix) are excluded from Linux tests; unresolved conditions and matrix
-  alternatives stay visible as conditional entries (#158).
+- **Recognized by:** GitHub Actions workflows, GitLab CI files and SourceHut Builds manifests (`.build.yml`,
+  `.builds/*.yml`, `.builds/*.yaml`) in `premap/renovate.py` (`workflow_linux.mjs` evaluates GitHub Actions `${{ }}`
+  guards). Only jobs proved non-Linux (Windows/macOS-only matrix, or SourceHut `freebsd/*`, `openbsd/*`, `netbsd/*`
+  images) are excluded from Linux tests; unresolved conditions, non-Ubuntu SourceHut Linux images (`archlinux`,
+  `alpine/*`) and matrix alternatives stay visible (#158). On SourceHut Builds every task starts in `/home/build`, so
+  Daodan maps leading `cd <clone>[/<sub>]` against the single repository URL in `sources:` (`cd <clone>` -> `.`).
+- **Poe the Poet task unwrapping (`premap/poe.py`):** CI commands invoking `poe`, `poethepoet`, `uv run poe`,
+  `poetry run poe` or `python -m poethepoet` are expanded across `[tool.poe.tasks]` (`pyproject.toml`) and standalone
+  `poe_tasks.{toml,yaml,json}` (`cmd`, `shell`, `ref`, `sequence`, `deps`, `cwd`, `env`, `include`) so preceding APT
+  installs and job/task variables bind to the underlying test suite (e.g. `uv run poe cicd-check` -> `pytest` on
+  `normcap`).
 - **APT installs (#39, #166):** literal Ubuntu `apt-get` installs (`sudo -E`, `DEBIAN_FRONTEND=...`, `-qqy`, `g++`,
-  recommended packages) are verified with `dpkg-query` inside the CI job and attached to the suite they precede, one
+  recommended packages, plus top-level SourceHut `packages:` on `ubuntu/24.04`, `ubuntu/noble` and `ubuntu/lts`) are
+  verified with `dpkg-query` inside the CI job and attached to the suite they precede, one
   step at a time (a refused package fails only its step as `ci_step_failed`). An install depending on an earlier shell
-  setup is not moved ahead of it. Unreadable installs or exports emit explicit gaps.
-- **A job on another release or APT image (26 December 2026):** `runs-on: ubuntu-22.04`, `ubuntu-26.04` or a GitLab
-  `image: debian:12` installs on Daodan's Ubuntu 24.04 image like any other job, and the step keeps its other commands.
-  The step's name ends with «the CI installs on `<image>`, Daodan on Ubuntu 24.04» (`renovate._apt_target`,
-  `_install_step`), so a name the image lacks fails beside the job's image. Only the offers of a job that is not the
-  suite's keep the sentence «APT targets `<image>`» (`_apt_platform`).
+  setup is not moved ahead of it. Unreadable installs, non-Ubuntu SourceHut `packages:` (`archlinux`, `alpine/*`) or
+  exports emit explicit gaps.
+- **A job on another release or APT image (26 December 2026):** `runs-on: ubuntu-22.04`, `ubuntu-26.04`, a GitLab
+  `image: debian:12` or a SourceHut `image: ubuntu/22.04` installs on Daodan's Ubuntu 24.04 image like any other job,
+  and the step keeps its other commands. The step's name ends with «the CI installs on `<image>`, Daodan on Ubuntu
+  24.04» (`renovate._apt_target`, `_install_step`), so a name the image lacks fails beside the job's image. Only the
+  offers of a job that is not the suite's keep the sentence «APT targets `<image>`» (`_apt_platform`).
 - **Known limits & problems met:**
   - `GITHUB_ENV`, `GITHUB_PATH` and `GITHUB_OUTPUT` only work on GitHub's runner -> writing them emits `ci_step_incomplete`.
   - GitLab jobs with `tags` get no verdict and only offer installs.
@@ -741,9 +751,11 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   - Task runners pass no `-j`/concurrency flag (`mise` defaults to 8, `task`/`just [parallel]` unbounded); only `taskset`
     and container RAM bound them.
 
-**Example.** The shop's CI runs `sudo apt-get install -qqy libvips-dev` before image tests. Daodan verifies and installs
-`libvips-dev` before that suite. If the line instead runs `apt-get install $PACKAGES`, Daodan does not guess and shows a
-gap quoting that line.
+**Example.** The shop's CI runs `sudo apt-get install -qqy libvips-dev` before `uv run poe verify`, where `verify`
+sequences `lint` and `test = "pytest"`. Daodan unwraps `poe verify` to `pytest`, verifies and installs `libvips-dev`
+before that suite. On a SourceHut `.builds/linux.yml` with `image: archlinux`, `packages: [libvips]` and `cd shop/api`
+followed by `cargo test --features=wayland`, Daodan maps `cd shop/api` to `api`, discovers the `wayland` suite with its
+variables, and reports an explicit gap on `packages` instead of passing Arch package names to Ubuntu APT.
 
 **Example.** The shop's job runs on `ubuntu-22.04`, and one step installs `libssl-dev` with APT and `coverage` with pip.
 Daodan installs `libssl-dev` on Ubuntu 24.04, checks it and runs the pip line. Had the step asked for `libasound2`,
@@ -752,7 +764,8 @@ would still run.
 
 **Reference tests.** `tests/test_findings_system_packages.py`, `tests/test_findings_ci.py` (gate `MODULE_RUNTIME`),
 `tests/test_ci_prerequisites.py` (gates `CI_PACKAGES`, `NORMCAP`, `NORMCAP_DBUS`), `tests/test_command_nodes.py`,
-`tests/test_native_command_nodes.py` and `tests/test_real_native_task_tools.py` (gate `BUILD_TOOLS`).
+`tests/test_poe_and_sourcehut.py`, `tests/test_native_command_nodes.py` and `tests/test_real_native_task_tools.py`
+(gate `BUILD_TOOLS`).
 
 ---
 
@@ -827,7 +840,7 @@ provenance, without a container CLI or preparation specialist:
 | OWASP ZAP | Active scan would mutate app data | Passive only, over gateway port 3128; version verified in report | `tests/test_codebase_map_zap.py`, `tests/test_zap_launcher_pairs.py` (gate `MODULE_RUNTIME`), [`zap-proxy`](../../benchmarks/zap-proxy/README.md) |
 | OWASP Noir (`1.5.0`) | Express mount prefixes via external router factories lost (`anything-llm`) | Sole route source for Express/Hono/Django/FastAPI/Flask ([ADR 09/12](../adr/2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md)); prefix gap left to upstream; `flows._read_once` deduplicates pathless hits (#188) | `tests/test_codebase_map_premap_noir.py`, `tests/test_codebase_map_flows_noir_binding.py` |
 | SCIP indexers | Fixed Node heaps; upstream defects (`scip-dotnet`, `scip-clang`); OOM ignored on exit 0 | Node heap `4/5` of container RAM (`node.heap_mb`, #181); lightest-first stop on OOM; fork only at pinned commit with register row | `tests/test_codebase_map_indexers_*.py` (gates `INDEXER`, `JVM`, `CLANG`) |
-| Stack Analyzer (`1.27.6-daodan.26`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds | Internal MIT package (`daodan/data/stack-analyzer.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py` |
+| Stack Analyzer (`1.27.6-daodan.27`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds | Internal MIT package (`daodan/data/stack-analyzer.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py` |
 | Secrets engine (`daodan/secrets/`) | External Secretlint CLI slow (206 s) and disabled by repo `secretlint-disable`; missing base64/UTF-16; short secrets broke JSON | In-process `google-re2` + `pyahocorasick` (70 s on 80 repos), unifies Secretlint `14.1.0`, Betterleaks `2.0.3`, Kingfisher `2.22.0`, Titus `1.3.1`, MS `security-utilities 1.21.0`; updated via [secret-catalog agent](../../.claude/agents/secret-catalog.md) | `tests/test_secrets_*.py`, `tests/test_secrets_channels.py` |
 | Vago & Mukade CLI | Pin drifted across 3 files (#117, #164); disappeared release broke desktop build (#154); direct HTTP bypassed Mukade | Every outgoing AI call (including local `llama-server`/Ollama) goes through Mukade CLI; `MUKADE_VERSION` (`engines.py`), `MUKADE_TAG` (`tests/llm_gateway.py`) and `MUKADE_REF` (`tests/modal_live_llm.py`) move together | `tests/test_llm_gateway.py` |
 | GitHub's hosted Windows (`windows-2025`) | The list `wsl --install` reads answered 503; `upload-artifact` left out the hidden folder `.daodan`; an empty input of a run started by hand became its default, and no test was selected | WSL is tried five times; `include-hidden-files: true`; one input that is pytest's own command line | [Real proofs](../development.md#real-proofs) (`windows-containers.yml`, `windows-app.yml`) |

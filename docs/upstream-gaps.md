@@ -102,6 +102,8 @@ This case leaves execution with Go `1.22` unverified.
 | Bazel, GNU Make | Bazel 9.3.1, Make 4.3 | **Reader test.** [Bazel targets and modules](../tests/test_codebase_map_premap_bazel.py) and [Make goals](../tests/test_codebase_map_premap_make.py) on separate fixtures. |
 | Zig | 0.16.0 | **Benchmark.** [Build step discovery](../benchmarks/tool-coverage/zig-build-steps.md#result) passed on both projects. One full test suite had permission failures. |
 | Just, Task | Just 1.59.0, Task 3.55.0 | **Benchmark.** [Start a server with each runner](../benchmarks/tool-coverage/task-runners-and-containers.md#result). |
+| Poe the Poet (`poethepoet`) | `[tool.poe.tasks]` and `poe_tasks.{toml,yaml,json}` config schema; project CLI release **unverified** | **Source + unit test** (26 December 2026). [Static task reading and CI task-chain unwrapping](../tests/test_poe_and_sourcehut.py) (`cmd`, `shell`, `ref`, `sequence`, `deps`, `cwd`, `env`, `include`) bind APT packages and variables to underlying suites (`premap/poe.py`, `premap/renovate.py`). Live execution in Kiri remains **unverified** until a pilot run logs the project's resolved `poethepoet` version. |
+| SourceHut Builds | `.build.yml` and `.builds/*.{yml,yaml}` manifest schema (`man.sr.ht/builds.sr.ht`) | **Source + unit test** (26 December 2026). [`/home/build/<clone>` folder mapping, Ubuntu `packages:` APT binding, *BSD exclusion and Linux suite/env extraction](../tests/test_poe_and_sourcehut.py) (`premap/renovate.py`). Non-Ubuntu distro `packages:` (`archlinux`, `alpine/*`) emit an explicit gap; live Kiri execution remains **unverified**. |
 | Helm, Kustomize, Skaffold | Helm 4.3.2, Kustomize 5.8.3, Skaffold 2.25.0 | **Benchmark.** [Render offline profiles and link workloads to modules](../benchmarks/project-model/kubernetes-profiles.md#result). |
 
 The remaining [build tool cards](reference/build-tools/README.md#capability-matrix) describe capabilities with
@@ -162,8 +164,8 @@ needed to confirm them on the new revision.
 
 ## Daodan's stack recognizer
 
-Checked in this repository on **22 December 2026**. Daodan maintains
-[`stack-analyzer-daodan` version `1.27.6-daodan.26`](../stack-analyzer/package.json)
+Checked in this repository on **26 December 2026**. Daodan maintains
+[`stack-analyzer-daodan` version `1.27.6-daodan.27`](../stack-analyzer/package.json)
 as an internal package under the [14 December decision](adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md).
 The Specfy rows below record differences measured against the original 1.27.6 release.
 They do not enumerate the internal package's changes or promise convergence with
