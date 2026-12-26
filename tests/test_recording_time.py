@@ -28,7 +28,7 @@ CARGO = {"lldap": (rust.ARGV, RUST_1_91), "ripgrep": (["cargo", "test", "--works
          "axum": (["cargo", "test", "-p", "axum", "--all-features"], []), "indicatif": (["cargo", "test"], [])}
 CTEST = ("tinyxml2", "zlib")
 OPTIMIZED = '[profile.dev.package."*"]\\nopt-level = 1\\n'
-ARMS = ("plain", "recorded", "dependencies", "incremental", "fair", "serial")
+ARMS = ("plain", "recorded", "dependencies", "incremental", "fair", "serial", "nameless")
 SHAPE = 4, 6 * 2**30  # CPUs and memory of every arm's container: the observers' least, which every machine here has
 
 
@@ -54,6 +54,9 @@ def _arm(monkeypatch, arm: str) -> None:
         monkeypatch.setitem(rust.ENV, "CARGO_INCREMENTAL", "0")
     elif arm == "serial":
         monkeypatch.setitem(rust.ENV, "RUST_TEST_THREADS", "1")
+    elif arm == "nameless":  # Valgrind finds no symbols of the dynamic linker
+        monkeypatch.setattr(callgrind, "OPTIONS", [option for option in callgrind.OPTIONS
+                                                   if not option.startswith("--extra-debuginfo-path=")])
     elif arm == "fair":
         monkeypatch.setattr(callgrind, "OPTIONS", [*callgrind.OPTIONS, "--fair-sched=try"])
 

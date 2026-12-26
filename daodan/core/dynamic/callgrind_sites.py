@@ -17,6 +17,13 @@ skips, leaves it empty, and one killed while it writes leaves it with no `totals
 more leave nothing to count: a program that becomes another traced one, which writes over its trace, and a child made by
 `fork` alone and killed, which has no file yet.
 
+A call to a function of a shared library goes through a stub of the caller's object, which jumps to the function.
+Callgrind skips the stubs of the section `.plt` (`--skip-plt`) and, up to its version of December 2026, knows no other
+one (m_debuginfo/readelf.c). In GCC's `.plt.sec` a stub is for it a function with no object and no name, called by the
+caller and calling the function: `_through` gives the caller's call to that function, as Callgrind does for `.plt`.
+The resolver of the dynamic linker, which a stub's first call enters, is no call of the program: it is left out by
+the name Callgrind itself knows it by (callgrind/fn.c).
+
 The traces are independent, and so are the objects: as many of each are read at the same time as this program has CPUs, the
 container's (`sched_getaffinity`). What it holds in memory is one trace and its calls for each. Killed for its memory, it
 writes nothing, and its exit code says that no call was read (`callgrind.gaps`).
@@ -38,6 +45,7 @@ import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
+NOWHERE, RESOLVER = "???", "_dl_runtime_resolve"  # what Callgrind calls an object it does not know; fn.c, `pop_on_jump`
 OUTSIDE, NO_OBJECT, NO_LINE = "made outside the project", "an object that was not read", "no line in the object's DWARF"
 # A call with its cost line, or a name that holds from here on: `<key>=(<number>) <name>`, the name only the first time.
 # The line end before it, not `^`: `re` looks for a pattern's first character much faster than for the start of a line.
@@ -61,13 +69,20 @@ def parse(text: str) -> collections.Counter:
         raise ValueError(f"a trace whose positions are {found[1]}, not the addresses alone")
     names: dict = {"ob": {}, "fl": {}, "fn": {}}
     calls, target = collections.Counter(), {}
-    obj = own = file = ""
+    into, out = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    obj = own = file = function = ""
     for count, entered, at, key, number, name in RECORD.findall(text):
         if count:
             # dump.c names the callee's object and file where they differ from the caller's
-            calls[obj, file, int(at, 16), target.get("ob", obj), target.get("fl", file), target.get("fn", ""),
-                  int(entered, 16)] += int(count)
+            call = (obj, file, int(at, 16), target.get("ob", obj), target.get("fl", file), target.get("fn", ""),
+                    int(entered, 16))
             target = {}
+            if not call[5].startswith(RESOLVER):
+                calls[call] += int(count)
+                if call[3] == NOWHERE:
+                    into[call[5]][call] += int(count)
+                if obj == NOWHERE:
+                    out[function][call] += int(count)
             continue
         kind = SHARED[key]
         if number:
@@ -80,14 +95,39 @@ def parse(text: str) -> collections.Counter:
         elif key == "ob":
             obj = name
         elif key == "fn":
-            file = own
+            file, function = own, (number, name)
         else:
             file = name
             if key == "fl":
                 own = name
     if not calls and text.count("\ncalls=") > 1:  # one alone can be the line a trace was cut in
         raise ValueError("a trace whose addresses are relative to the ones before: `--compress-pos=no` was not asked")
+    _through(text, calls, into, out)
     return calls
+
+
+def _through(text: str, calls: collections.Counter, into: dict, out: dict) -> None:
+    """Gives, in `calls`, each call of a stub to the function the stub jumps to. `into` and `out` are the calls to and
+    from the functions with no object, the first by the function's name, the second by its number and name, as `text`
+    has them. A stub has an address for a name and is told by what it did: it was left as often as it was entered, from
+    one instruction and to one function, and ran none after that one, as a function does when what it calls comes back.
+    Any other code with no object (made as the program runs, or in a section of its own) keeps the calls to it."""
+    end = 0
+    for (number, name), left in out.items():  # in the order of `text`, which is gone through once
+        [(_obj, _file, at, *to), *others] = sorted(left, key=left.get, reverse=True)
+        if not name.startswith("0x") or to[0] == NOWHERE or sum(left.values()) != sum(into[name].values()):
+            continue
+        if any((call[2], call[3], call[6]) != (at, to[0], to[3]) for call in others):  # `f'2`, `f` called by itself, is `f`
+            continue
+        start = text.index(f"\nfn=({number})", end)
+        end = text.find("\n\n", start)
+        if at != max(int(line.split()[0], 16) for line in text[start:end].split("\n") if line.startswith("0x")):
+            continue
+        for call, count in into[name].items():
+            del calls[call]
+            calls[(*call[:3], *to)] += count
+        for call in left:
+            del calls[call]
 
 
 def _inside(path: str, root: str) -> bool:

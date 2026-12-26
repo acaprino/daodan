@@ -67,6 +67,14 @@ ELFUTILS = tuple(((f"https://archive.ubuntu.com/ubuntu/pool/main/e/elfutils/{nam
                      ("elfutils", "6c0ee6543c4bcb2cd2225baabf433ab25a7f5bbb3d3b0f3c2a9497331ece8fa6"),
                      ("libdw1t64", "5b3812ee2a663fef35e71fc1b9d6e29379bf9c38ac67ec954390e117513234b7"),
                      ("libelf1t64", "c2feae172b14d2a8317348023c5e0b6572314c097a9f7b8225c62b0988cc8d92")))
+# The symbols of the image's own dynamic linker, one file of the C library's debug package. Callgrind tells its resolver by
+# its name, which the image's file does not have, and without it gives the resolver the first call of each function of a
+# shared library (`callgrind_sites.py`). The version is the one of the image's libc6: another `IMAGE` needs its own, and
+# says so (`SETUP`). The archive's pool keeps the last version alone: Launchpad's librarian and Ubuntu's snapshots have it.
+LOADER_VERSION = "2.39-0ubuntu8.9"
+LOADER = ((f"https://launchpad.net/ubuntu/+archive/primary/+files/libc6-dbg_{LOADER_VERSION}_amd64.deb",
+           f"https://snapshot.ubuntu.com/ubuntu/20261112T000000Z/pool/main/g/glibc/libc6-dbg_{LOADER_VERSION}_amd64.deb"),
+          "c4b086cef3a6bbb6a90299969b3c0bf3867f40cb8e9bbbb0edfe5ae23f2c04f0", "libc6-dbg.deb")
 READER, RUN = (Path(__file__).with_name(name) for name in ("callgrind_sites.py", "callgrind_run.py"))
 IN, T, WORK = preparation.IN, preparation.T, "/work"
 VALGRIND_BIN = f"{T}/valgrind/usr/bin/valgrind"
@@ -75,12 +83,19 @@ TRACES = "/tmp/daodan-callgrind"  # the traced processes' outputs: large, read i
 # tenths of a trace. ripgrep's traces are a fifth larger so (1070 MB, 893 with a line and an address relative to the one
 # before) and are read in a quarter of the time (benchmarks/recording-time).
 OPTIONS = ["-q", "--tool=callgrind", "--vgdb=no", "--dump-instr=yes", "--dump-line=no", "--compress-pos=no",
+           f"--extra-debuginfo-path={T}/loader",
            "--trace-children=yes", f"--trace-children-skip=/usr/*,/bin/*,/sbin/*,{T}/*",  # the system's, Daodan's
            f"--callgrind-out-file={TRACES}/callgrind.out.%p", f"--log-file={TRACES}/valgrind.%p.log"]
 SETUP = (f"{{ mkdir -p {T}/valgrind && dpkg-deb -x {IN}/valgrind.deb {T}/valgrind ; }} >&2"
          f" || echo 'DAODAN-MISSING valgrind@{VALGRIND_VERSION}' >&2\n"
          f"{{ {' && '.join([f'mkdir -p {T}/elfutils', *(f'dpkg-deb -x {IN}/{name} {T}/elfutils' for *_, name in ELFUTILS)])}"
-         f" ; }} >&2 || echo 'DAODAN-MISSING elfutils@{ELFUTILS_VERSION}' >&2")
+         f" ; }} >&2 || echo 'DAODAN-MISSING elfutils@{ELFUTILS_VERSION}' >&2\n"
+         # where Valgrind looks for the debug file an object names (m_debuginfo/readelf.c): the object's own folder, below
+         # `--extra-debuginfo-path`. The package names each by the object's build id, its first two digits a folder.
+         "{ so=$(readlink -f /lib64/ld-linux-x86-64.so.2) && id=$(readelf -n \"$so\" | sed -n 's/.*Build ID: ..//p')"
+         f" && dpkg-deb -x {IN}/{LOADER[2]} {T}/libc6-dbg && mkdir -p \"{T}/loader$(dirname \"$so\")\""
+         f" && cp {T}/libc6-dbg/usr/lib/debug/.build-id/??/\"$id\".debug \"{T}/loader$(dirname \"$so\")/\" ; }} >&2"
+         f" || echo 'DAODAN-MISSING libc6-dbg@{LOADER_VERSION}' >&2")
 SYMBOLIZE = 900  # the seconds the reading of the traces may take
 LANGUAGE = {".rs": "rust", ".c": "c", **{suffix: "cpp" for suffix in (
     ".cc", ".cpp", ".cxx", ".c++", ".h", ".hh", ".hpp", ".hxx", ".h++", ".inl", ".ipp", ".tpp", ".cppm", ".ixx")}}
@@ -115,10 +130,10 @@ def fetched(sources, digest: str, name: str) -> Path:
 
 
 def inputs() -> dict:
-    """What the copy carries: the reader of the traces and the runner of the tests, Valgrind and elfutils, downloaded
-    once and checked."""
+    """What the copy carries: the reader of the traces and the runner of the tests, Valgrind, elfutils and the dynamic
+    linker's symbols, downloaded once and checked."""
     return {f"{IN}/{READER.name}": READER, f"{IN}/{RUN.name}": RUN,
-            **{f"{IN}/{package[2]}": fetched(*package) for package in (VALGRIND, *ELFUTILS)}}
+            **{f"{IN}/{package[2]}": fetched(*package) for package in (VALGRIND, *ELFUTILS, LOADER)}}
 
 
 def recorder(out: str) -> list[str]:

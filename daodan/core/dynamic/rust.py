@@ -63,7 +63,7 @@ from daodan.core.preparation import pkgconfig
 from daodan.core.preparation.rust import toolchain_at as _toolchain
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+5", ("rust",)
+NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+6", ("rust",)
 UNIT_KINDS = frozenset({"cargo-crate"})
 from daodan.core.test_runners import RUST_RUNNER as RUNNER, cargo_target
 ARGV = ["cargo", "test", "--workspace", "--no-fail-fast"]

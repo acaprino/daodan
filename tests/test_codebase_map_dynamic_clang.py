@@ -10,6 +10,7 @@ runs (cl-format.html), and the calls the container's reader makes of them. The f
 from __future__ import annotations
 
 import json
+import os
 import posixpath
 import shutil
 import sys
@@ -17,6 +18,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+
+import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
@@ -203,6 +206,130 @@ def test_a_shared_librarys_calls_are_read_in_its_own_line_table():
     """Its addresses and the executable's overlap: Callgrind writes each as its own file has it."""
     found = callgrind_sites.document([callgrind_sites.counted([CTEST_TRACE, TEST_TRACE])], "/work", lines)
     assert found == {"processes": 2, "cut": 0, "calls": CALLS, "unread": UNREAD}  # CTest's and the C library's calls: outside
+
+
+def through(stub: str, entries: int = 3) -> str:
+    """The trace of a test that calls `total` through what `stub` holds, at 0x109280: a stub of GCC's `.plt.sec`, unless a
+    case says otherwise. As Callgrind 3.22 writes it: the object it does not know is `???`, the function's name its
+    address, and the cost of an instruction it skips (the section `.plt`) goes to the jump once more."""
+    return f"""# callgrind format
+version: 1
+creator: callgrind-3.22.0
+
+positions: instr
+events: Ir
+
+ob=(1) {EXE}
+fl=(1) /work/{MAIN}
+fn=(1) main
+0x1149 9
+cob=(2) ???
+cfi=(2) ???
+cfn=(2) 0x0000000000109280
+calls={entries} 0x109280
+0x1180 41
+0x1190 1
+
+ob=(2)
+fl=(2)
+fn=(2)
+{stub}
+ob=(3) {SHARED}
+fl=(3) /work/{LIB}
+fn=(3) total
+0x1120 14
+
+totals: 1904
+"""
+
+
+TOTAL = f"cob=(3) {SHARED}\ncfi=(3) /work/{LIB}\ncfn=(3) total\ncalls=%d 0x1120\n0x109284 30\n"
+RESOLVED = "cob=(4) /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\ncfi=(4) ./elf/../sysdeps/x86_64/dl-trampoline.h\n" \
+           "cfn=(4) _dl_runtime_resolve_xsavec\ncalls=1 0x152f0\n0x109284 1015\n0x109284 5\n"
+JUMP = "0x109280 3\n0x109284 3\n"
+TWICE = "cob=(3)\ncfi=(3)\ncfn=(5) twice\ncalls=1 0x1110\n0x109284 6\n"
+REACHED = [f"/work/{MAIN}", 7, 15, f"/work/{LIB}", 10, 5, "total", SHARED, 3]
+NOWHERE = [f"/work/{MAIN}", 7, 15, "???", 0, 0, "0x0000000000109280", "???", 3]
+
+
+@pytest.mark.parametrize(("stub", "call", "outside"), [
+    (JUMP + TOTAL % 3, REACHED, 0),
+    (JUMP + TOTAL % 3 + RESOLVED, REACHED, 0),
+    (JUMP + TOTAL % 2 + "cob=(3)\ncfi=(3)\ncfn=(5) total'2\ncalls=1 0x1120\n0x109284 9\n", REACHED, 0),
+    (JUMP + TOTAL % 3 + "0x109289 3\n0x10928a 3\n", NOWHERE, 1),
+    (JUMP + TOTAL % 2, NOWHERE, 1),
+    (JUMP + TOTAL % 2 + TWICE, NOWHERE, 2),
+    (JUMP, NOWHERE, 0),
+    (JUMP + "cfn=(5) 0x0000000000209280\ncalls=3 0x209280\n0x109284 9\n", NOWHERE, 1),
+], ids=["bound as the program starts", "bound at its first call", "to a function that calls itself",
+        "a function that calls and returns", "a function that calls at times", "a function that calls two",
+        "a function that calls none", "to code with no object"])
+def test_a_call_through_a_linkage_stub_is_the_one_to_its_function(stub, call, outside):
+    """Only where the trace says that the code with no name jumps to one function and does nothing else; the dynamic
+    linker's resolver, which the first call of a stub goes through, is never what was called."""
+    found = callgrind_sites.document([callgrind_sites.counted([through(stub)])], "/work", lines)
+    assert found["calls"] == [call]
+    assert found["unread"] == ({"made outside the project": outside} if outside else {})
+
+
+def test_a_function_with_a_name_and_no_object_keeps_its_call():
+    """One in a section of its own, whose symbol Valgrind reads: it only jumps to `total`, and it was called all the same."""
+    trace = through(JUMP + TOTAL % 3).replace("0x0000000000109280", "forward")
+    [call] = callgrind_sites.document([callgrind_sites.counted([trace])], "/work", lines)["calls"]
+    assert call == [*NOWHERE[:6], "forward", "???", 3]
+
+
+def test_a_call_the_linkage_table_resolves_leaves_no_call_to_the_resolver():
+    """A stub of the older section `.plt` Callgrind skips itself: the caller has a call to the function and, the first
+    time, one to the resolver."""
+    trace = through("").replace("cob=(2) ???\ncfi=(2) ???\ncfn=(2) 0x0000000000109280\ncalls=3 0x109280\n",
+                                (TOTAL % 3 + RESOLVED).replace("0x109284", "0x1180"))
+    assert "_dl_runtime_resolve" in trace and "0x109280" not in trace
+    assert callgrind_sites.document([callgrind_sites.counted([trace])], "/work", lines)["calls"] == [REACHED]
+
+
+SHOP = {
+    "CMakeLists.txt": "cmake_minimum_required(VERSION 3.16)\nproject(shop C)\nenable_testing()\n"
+                      "add_library(price SHARED price.c)\nadd_library(till SHARED till.c)\n"
+                      "add_library(kiosk SHARED kiosk.c)\ntarget_compile_options(kiosk PRIVATE -fcf-protection=none)\n"
+                      "target_link_libraries(till PRIVATE price)\ntarget_link_libraries(kiosk PRIVATE price)\n"
+                      "add_executable(test_shop test_shop.c)\ntarget_link_libraries(test_shop PRIVATE till kiosk price)\n"
+                      "add_test(NAME shop COMMAND test_shop)\n",
+    "price.c": "int price_of(int item) { return item * 3; }\n"
+               "int price_total(int items) {\n    int sum = 0;\n    while (items > 0)\n        sum += price_of(items--);\n"
+               "    return sum;\n}\n",
+    "till.c": "int price_total(int items);\nint receipt(int items) { return price_total(items) + 1; }\n",
+    "kiosk.c": "int price_of(int item);\nint ticket(int item) { return price_of(item) - 1; }\n",
+    "test_shop.c": "#include <stdio.h>\nint receipt(int), ticket(int), price_total(int), price_of(int);\n"
+                   "__attribute__((section(\"apart\"), noinline)) static int gift(int item) { return price_of(item) + 2; }\n"
+                   "int main(void) {\n    int sum = receipt(3);\n    sum += ticket(4);\n    sum += price_total(2);\n"
+                   "    sum += gift(5);\n    printf(\"%d\\n\", sum);\n    return 0;\n}\n"}
+
+
+@pytest.mark.skipif(not os.environ.get("DAODAN_LINKAGE_SMOKE"), reason="needs CMake, GCC and Valgrind in Kiri")
+def test_the_calls_to_a_projects_shared_libraries_reach_their_functions(tmp_path):
+    """The calls of a program bound as it starts (GCC's own setting for one on Ubuntu) and of libraries bound at the first
+    call, which for `receipt` is the only one; those of `kiosk`, built with no `.plt.sec`, Callgrind follows itself. The
+    function in a section of its own is no stub: the call to it stays where Callgrind has it, and is never one to
+    `price_of`, which it calls."""
+    project = write_project(tmp_path / "project", SHOP)
+    planned = {"runs": [{"root": ".", "runner": observer.RUNNER, "argv": observer.ARGV}], "toolchains": [], "gaps": []}
+    with egress.analysis(str(project), allow_all_hosts=True), egress.asking(observer.NAME), egress.within(str(project)):
+        result = observer.observe(project, planned, tmp_path / "out")
+    found = {(site["file"], site["name"]): [(end["kind"], end.get("file") or end["module"], end["name"])
+                                            for end in site["callees"]] for site in result["sites"]}
+    print("LINKAGE", json.dumps([result["gaps"], result["facts"], sorted(map(str, found.items()))]), flush=True)
+    assert [(run["exit_code"], run["tests"]) for run in result["runs"]] == [(0, {"passed": 1, "failed": 0})]
+    apart = found.pop(("test_shop.c", "gift"))
+    assert [end[:2] for end in apart] == [("external", "???")]
+    assert found == {
+        ("price.c", "price_of"): [("project", "price.c", "price_of")],
+        ("till.c", "price_total"): [("project", "price.c", "price_total")],
+        ("kiosk.c", "price_of"): [("project", "price.c", "price_of")],
+        ("test_shop.c", "receipt"): [("project", "till.c", "receipt")],
+        ("test_shop.c", "ticket"): [("project", "kiosk.c", "ticket")],
+        ("test_shop.c", "price_total"): [("project", "price.c", "price_total")],
+        ("test_shop.c", "printf"): [("external", "libc.so.6", "printf")]}
 
 
 def test_a_call_through_a_function_pointer_is_a_site_at_its_field_with_the_function_it_reached(tmp_path):
