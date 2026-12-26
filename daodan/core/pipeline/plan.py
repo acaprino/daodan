@@ -29,6 +29,7 @@ from pathlib import Path
 FILE_LEVEL = "file-level"  # the adapter of the files with no language: their entry holds no reading
 # The steps that run the nodes, by their ids: the reading (`snapshot.write_reading`), `engine_pass.STEP`, `dynamic.STEP`.
 READ_CODE, LINK_CALLS, RUN_AND_OBSERVE = "read_code", "link_calls", "run_and_observe"
+TIMES = ("started_at", "ended_at")  # of a step and of an action, from the journal (`_steps`, `_events`)
 
 
 def node_of(row: dict) -> str:
@@ -208,7 +209,9 @@ def current(manifest, *, recorded=None, history: bool = False) -> dict:
       steps 3, 4 and 6 find in their fresh
       records (`_found`: `recognize`, `model` and `entries` per source, with its `tools` and `network`, `explore` per
       app), else one for the step. The state, one of `ACTION_STATES`, comes from the step's `analyzer.*` events since
-      it began (`fresh` is `skipped`) or the record; `not_possible`, with `cause` and `remedy`, from
+      it began (`fresh` is `skipped`) or the record, and with it the `started_at` and `ended_at` of an analyzer that
+      started (`_events`; the apps of one exploration share its times, and the actions a record gives have none);
+      `not_possible`, with `cause` and `remedy`, from
       `analyzer.unavailable`, a need that failed (`blocked`) or a host the user refused (`host_denied`);
       `awaiting_approval`, with `hosts`, while a request of one of its tools waits for an answer (`_asked`), and a
       running step's own action while a connection of its run waits for the person (`held`). An `observe` and an
@@ -251,7 +254,7 @@ def current(manifest, *, recorded=None, history: bool = False) -> dict:
                             if node["step"] == RUN_AND_OBSERVE else None) for node in planned["nodes"]]
     stages = offered.get(dynamic.STAGES, [])
     if stages:
-        state = asked({dynamic.STAGES}) or _events(RUN_AND_OBSERVE, dynamic.STAGES, begun, recorded)
+        state = _waiting(asked({dynamic.STAGES}), _events(RUN_AND_OBSERVE, dynamic.STAGES, begun, recorded))
         actions.append(_action(f"{RUN_AND_OBSERVE}:{dynamic.STAGES}", RUN_AND_OBSERVE, "observe",
                                {"languages": ["Dockerfile"]}, True, True,
                                {**state, "tools": ["BuildKit"], **_listed(_alternatives(stages, units, choices), choices)}))
@@ -504,7 +507,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                     if gap["kind"].startswith(f"{app.DEFERRED}:") and chosen.get(gap["root"], {}).get("surface") not in app.ACTIVE:
                         waiting.setdefault(gap["root"], []).append(gap)
                 # the hosts its run asked for (`dynamic._app`) first, then its events
-                state = asked({APP}) or _events(RUN_AND_OBSERVE, APP, begun, recorded)
+                state = _waiting(asked({APP}), _events(RUN_AND_OBSERVE, APP, begun, recorded))
                 if history:
                     ctx = None
                 # Non-UI services start too. Only browser exploration is omitted.
@@ -520,8 +523,10 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                 found["explore"] = [_action(f"{RUN_AND_OBSERVE}:{APP}:{root}", RUN_AND_OBSERVE, "explore",
                                             {"root": root, **{key: chosen[root][key] for key in ("argv", "surface", "declared_in")
                                                               if root in chosen}}, True, True,
-                                            {**state, **{key: value for key, value in chosen.get(root, {}).items()
-                                                         if key in ("by", "grade")}, **_deferred(waiting.get(root)),
+                                            {**{key: value for key, value in state.items()  # not run: no times
+                                                if not (root in waiting and key in TIMES)},
+                                             **{key: value for key, value in chosen.get(root, {}).items()
+                                                if key in ("by", "grade")}, **_deferred(waiting.get(root)),
                                              **_listed([one for one in shown
                                                         if one["root"] == posixpath.normpath(root or ".")], choices, ctx)})
                                     for root in sorted(start_roots | set(waiting))]
@@ -564,17 +569,26 @@ def _source_action(step: str, kind: str, status: dict, gaps, asked) -> dict:
 
 
 def _events(step: str, analyzer: str, begun: dict, recorded: list[dict]) -> dict:
-    """The state the last `analyzer.*` event of `analyzer` gives since `step` began; `pending` without one."""
-    state = {"state": "pending"}
+    """The state the last `analyzer.*` event of `analyzer` gives since `step` began; `pending` without one. An analyzer
+    that started carries its times (`TIMES`): `started_at`, the `at` of its last `analyzer.started`, and `ended_at`, the
+    `at` of the event that ended it. One that never started (already fresh, not able to run here) has neither."""
+    state, began, ended = {"state": "pending"}, None, None
     for event in recorded[begun[step]:] if step in begun else ():
         if event.get("step") != step or event.get("analyzer") != analyzer:
             continue
         if str(event.get("kind")).startswith("analyzer."):
             state = _analyzer_state(event)
+            began, ended = (event.get("at"), None) if event["kind"] == "analyzer.started" else (began, event.get("at"))
         elif event["kind"] == "gap" and (gap := event.get("data", {}).get("gap", {})).get("kind") == "no-static-graph":
             # An observer blocked on all its languages never emits analyzer.started.
             state = {"state": "not_possible", "cause": gap["detail"], "remedy": "check the link_calls step"}
-    return state
+    return {**state, **({"started_at": began, **({"ended_at": ended} if ended else {})} if began else {})}
+
+
+def _waiting(asked: dict | None, seen: dict) -> dict:
+    """The request that waits for an answer (`_asked`), with the times of the analyzer that made it; else what its
+    events say (`_events`)."""
+    return {**{key: seen[key] for key in TIMES if key in seen}, **asked} if asked else seen
 
 
 def _steps(header: dict | None, unreadable: str | None, recorded: list[dict]) -> tuple[list[dict], dict]:
@@ -711,7 +725,7 @@ def _node_action(node: dict, steps: dict, begun: dict, recorded: list[dict], unp
         if state["state"] == "pending" and stopped and set(stopped) == set(node["on"]["languages"]):
             state = {"state": "not_possible", "cause": "; ".join(reason for _need, reason in stopped.values()),
                      "remedy": _parser_install()}
-        state = asked({node["adapter"]}) or state
+        state = _waiting(asked({node["adapter"]}), state)
     return _action(node["id"], node["step"], kind, node["on"], KINDS[kind][1] and node["container"], node["container"],
                    {**state, **({"needs": list(node["needs"])} if node.get("needs") else {}), **(listed or {})})
 

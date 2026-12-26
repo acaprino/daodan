@@ -483,6 +483,52 @@ def test_a_step_carries_its_times_from_the_journal_a_running_one_only_its_start(
     assert not {"started_at", "ended_at"} & set(steps["find_modules"])  # of the analysis before
 
 
+def test_an_action_carries_the_times_of_its_analyzer_and_one_that_never_started_has_none():
+    """An analyzer that started gives its action `started_at`, and `ended_at` once it ended; one already fresh never
+    started and has neither; an event of the analysis before does not count; a request that waits keeps the start."""
+    planning = _planning()
+
+    def event(kind, analyzer, at, level="info", **data):
+        return {"kind": kind, "step": "link_calls", "analyzer": analyzer, "at": at, "level": level, "data": data}
+
+    journal = [event("analyzer.started", "scip-java", "T-9"),  # of the analysis before
+               {"kind": "step.started", "step": "link_calls", "at": "T0"},
+               event("analyzer.started", "scip-go", "T1"),
+               event("analyzer.finished", "scip-python", "T2", fresh=True),
+               event("analyzer.started", "scip-rust", "T3"),
+               event("analyzer.finished", "scip-go", "T4"),
+               event("analyzer.started", "scip-typescript", "T5"),
+               event("analyzer.finished", "scip-typescript", "T6", level="error", cause="c", remedy="r")]
+
+    def seen(analyzer, recorded=journal):
+        return planning._events("link_calls", analyzer, {"link_calls": 1}, recorded)
+
+    assert seen("scip-go") == {"state": "done", "started_at": "T1", "ended_at": "T4"}
+    assert seen("scip-rust") == {"state": "running", "started_at": "T3"}
+    assert seen("scip-typescript") == {"state": "failed", "cause": "c", "remedy": "r", "started_at": "T5", "ended_at": "T6"}
+    assert seen("scip-python") == {"state": "skipped"}
+    assert seen("scip-java") == {"state": "pending"}
+    again = [*journal, event("analyzer.started", "scip-go", "T7")]  # started again in the same step: the last run's
+    assert seen("scip-go", again) == {"state": "running", "started_at": "T7"}
+    waits = {"state": "awaiting_approval", "hosts": ["proxy.golang.org"]}
+    assert planning._waiting(waits, seen("scip-rust")) == {**waits, "started_at": "T3"}
+    assert planning._waiting(None, seen("scip-go")) == seen("scip-go")
+
+
+def test_the_plan_gives_a_resolver_s_action_its_times_from_the_journal(tmp_path, shared, no_go_grammar):
+    planning = _planning()
+    _chain(tmp_path)
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    bus = events.Bus(manifest.with_name(events.JOURNAL))
+    bus.emit("step.started", "link_calls", step="link_calls")
+    began = bus.emit("analyzer.started", "scip-python for python", step="link_calls", analyzer="scip-python")
+    action = {one["id"]: one for one in planning.current(manifest)["actions"]}["link_calls:scip-python"]
+    assert (action["state"], action["started_at"]) == ("running", began["at"]) and "ended_at" not in action
+    ended = bus.emit("analyzer.finished", "scip-python: python", step="link_calls", analyzer="scip-python")
+    action = {one["id"]: one for one in planning.current(manifest)["actions"]}["link_calls:scip-python"]
+    assert (action["state"], action["started_at"], action["ended_at"]) == ("done", began["at"], ended["at"])
+
+
 def test_an_action_is_not_possible_with_the_cause_and_remedy_of_its_need_and_a_fresh_one_is_skipped(tmp_path, shared,
                                                                                                     no_go_grammar):
     planning = _planning()
@@ -629,7 +675,8 @@ def test_the_plan_of_the_viewer_s_tests_has_the_server_s_ids_states_kinds_and_ke
                                                                      "started_at", "ended_at"} for step in fixture["steps"])
     base = set(planning._action("x", "x", "read", {}, False, False, {"state": "pending"}))
     assert all(base <= set(action) <= base | {"tools", "phases", "hosts", "gap", "cause", "remedy", "by", "grade",
-                                              "alternatives", "none_chosen", "variables", "memory", "needs"}
+                                              "alternatives", "none_chosen", "variables", "memory", "needs",
+                                              *planning.TIMES}
                for action in fixture["actions"])
     fixture_ids = {action["id"] for action in fixture["actions"]}
     assert all(isinstance(action["needs"], list) and action["needs"] and set(action["needs"]) <= fixture_ids
@@ -715,12 +762,16 @@ def test_a_folder_on_a_surface_not_run_yet_is_an_explore_action_not_possible_wit
     key = str(project.resolve())
     commands.set(key, {"kind": "starts", "root": "api", "argv": ["npm", "run", "phone"], "surface": surface}, "user")
     journal = [{"kind": "step.started", "step": "run_and_observe"},
-               {"kind": "analyzer.finished", "step": "run_and_observe", "analyzer": "app"}]
+               {"kind": "analyzer.started", "step": "run_and_observe", "analyzer": "app", "at": "T1"},
+               {"kind": "analyzer.finished", "step": "run_and_observe", "analyzer": "app", "at": "T2"}]
     found = planning._found(manifest, {}, {"run_and_observe": 0}, journal, lambda tools, hosts=(): None, key)
     actions = {action["target"]["root"]: action for action in found["explore"]}
     assert {root: (action["state"], action.get("gap")) for root, action in actions.items()} == {
         "api": ("not_possible", f"ui_execution_deferred:{surface}"),
         "mobile": ("not_possible", f"ui_execution_deferred:{surface}"), "web": ("done", None)}
+    # the app that ran carries the exploration's times; a folder that was not run has none
+    assert {root: (action.get("started_at"), action.get("ended_at")) for root, action in actions.items()} == {
+        "api": (None, None), "mobile": (None, None), "web": ("T1", "T2")}
     assert ident in actions["mobile"]["cause"] and "mobile/manifest.file" in actions["mobile"]["cause"]
     assert actions["mobile"]["remedy"] and (actions["api"]["by"], actions["api"]["grade"]) == ("user", "confermato")
     assert actions["mobile"]["target"] == {"root": "mobile"}  # no start declared there: nothing more to say

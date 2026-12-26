@@ -97,6 +97,7 @@ export type PlanAction = Result & {
   target: { languages?: string[]; files?: number; unit_kinds?: string[]; source?: string; technologies?: number; root?: string; surface?: string | null };
   state: StepState | 'not_possible' | 'awaiting_approval';
   needs?: string[];  // upstream node ids this action waits on (`plan.plan`)
+  started_at?: string; ended_at?: string;  // of the analyzer of a `resolve`, `observe` or `explore` action that started (`plan._events`)
   tools?: string[]; phases?: string[]; hosts?: string[]; gap?: string; cause?: string | null; remedy?: string | null; memory?: Memory;
   by?: Command['by']; grade?: Command['grade'];  // an app explored with a command the person or the assistant stated
   alternatives?: Alternative[];  // of an `observe` or `explore` action: every command that could fill its slots
