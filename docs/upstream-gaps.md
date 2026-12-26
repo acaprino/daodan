@@ -40,18 +40,18 @@ Daodan would show a gap with the two files.
 **Reviewed on 26 December 2026** with the reader `next@daodan/premap/v5`, which asks the installed `next` for the list
 its own `next build` starts from ([decision](adr/2026-12-26-list-nextjs-routes-with-the-functions-its-build-uses.md)).
 Each run restores a project in Kiri, lists its routes, builds it and compares the list with the manifests the build
-wrote. The [method and the results](../benchmarks/tool-coverage/version-support.md#nextjs-14-15-and-16) name the
-Daodan revision of each run.
+wrote, where it wrote them. Unless the row says otherwise, Node.js was `26.15.1` with npm `11.21.3`. The [method and the
+results](../benchmarks/tool-coverage/version-support.md#nextjs-14-15-and-16) name the Daodan revision of each run.
 
 | Project version | Operation | Result and evidence |
 | --- | --- | --- |
 | `14.0.4`, `14.1.4`, `14.2.35` · `15.0.8`, `15.1.12`, `15.2.9`, `15.3.9`, `15.4.11`, `15.5.0`, `15.5.31` · `16.0.11`, `16.1.7`, `16.2.12`, `16.3.8`, `16.4.6`, `16.5.3` | List pages, API routes and route handlers of both routers, with address and file | **Benchmark · supported** for the last patch of each minor line, `15.5.0` included. The [same shop](../tests/test_next_versions.py) gives the same eleven entries on every version, and its build serves the same addresses. |
-| `14.2.3` declared, locked, installed and executed | Discover the known pages of a real project | **Benchmark · supported.** [Next Subscriptions](../benchmarks/minimum-product/w2.md#entries-d062) at `bdd081320`: `/`, `/account`, `/signin`, `/signin/[id]` and three route handlers, each bound to its function. Its build needs keys, so no manifest confirms them: they equal the [reference](../examples/next-subscriptions/graph.json). |
-| `14.2.15`, `16.4.6` | The same on two other projects | **Benchmark · supported.** [`js-nextjs`](../tests/fixtures/benchmarks/project-model/fixtures/js-nextjs/package.json) and the [control shop](../tests/fixtures/benchmarks/system-map/real-paths/next-shop/package.json), without its layout. |
+| `14.2.3` declared, locked, installed and executed | Discover the known pages of a real project | **Benchmark · supported.** [Next Subscriptions](../benchmarks/minimum-product/w2.md#entries-d062) at `bdd081320`: `/`, `/account`, `/signin`, `/signin/[id]` and three route handlers, each bound to its function. They equal the [reference](../examples/next-subscriptions/graph.json). The build stops for missing keys after writing its manifests, which serve the same addresses. |
+| `14.2.15`, `16.4.6` | The same on two other projects | **Benchmark · supported.** [`js-nextjs`](../tests/fixtures/benchmarks/project-model/fixtures/js-nextjs/package.json) and the [control shop](../tests/fixtures/benchmarks/system-map/real-paths/next-shop/package.json), without its layout. The build of `js-nextjs` stops for want of a database, after writing the same addresses. |
 | `14.2.35`, `16.5.3` | Node.js of the lower bound (`18.17.0`, `20.9.0`) and a custom `distDir` | **Benchmark · supported.** |
 | `16.5.3` | Packages installed by pnpm `11.29.1`, Yarn Classic `1.22.22`, Bun `1.4.5` | **Benchmark · supported.** |
 | `16.5.3` with Yarn `4.19.0` | Plug'n'Play, without `node_modules` | **Benchmark · not supported.** No route is listed and the folder has a gap. |
-| `14.2.35` beside `16.5.3` | Two versions in one npm workspace | **Benchmark · supported.** Each folder is read by its own `next`. A third one, whose configuration throws, is a gap. |
+| `14.2.35` beside `16.5.3` | Two versions in one npm workspace | **Benchmark · supported.** Each folder is read by its own `next`. A third one, whose configuration throws, is a gap. Only the `16.5.3` folder was compared with a build. |
 | `14.2.35`, `16.5.3` | Two files for one address | **Benchmark · refused, as `next build` does.** Neither file is a row. One gap names both. |
 | Other releases of 14, 15 and 16 | List the routes | **Unverified.** The functions are internal to Next.js and can move in a patch. Where one is missing Daodan falls back to `next typegen`, which exists from [`15.5.0`](https://github.com/vercel/next.js/blob/v15.5.0/packages/next/src/bin/next.ts#L387), and says so in a gap. |
 | 13 and earlier | List the routes | **Unverified.** |
@@ -101,6 +101,7 @@ This case leaves execution with Go `1.22` unverified.
 | Cargo | 1.99.1 | **Reader test.** [Binary targets](../tests/fixtures/premap/outputs/rust_bin.json) become two start commands in the [reader](../tests/test_codebase_map_premap.py). Test tracing has separate requirements. |
 | npm | 11.19.1 | **Reader test.** [Workspace members and entry files](../tests/fixtures/premap/outputs/npm_workspace.json) in the [module reader](../tests/test_codebase_map_premap.py). |
 | pnpm | 11.15.1, 11.28.0 | **Benchmark.** [Reuse the install under CI](../benchmarks/minimum-product/pilot.md#why-pnpm-installed-again) with matching `CI` settings. The [upstream defect](#register-of-forks-and-gaps) spans 11.5.3 through 11.28.0. |
+| pnpm with a lockfile in format 6.0 | 9.15.9, 12.31.0 | **Benchmark · supported with 9.15.9.** Next Subscriptions declares no pnpm: Daodan `72b719cdd` chooses 9.15.9 and [restores it](../benchmarks/tool-coverage/results/next-versions.jsonl). 12.31.0, chosen before by `476c4f3db`, **refuses the file** with `ERR_PNPM_BROKEN_LOCKFILE`. Both on Node.js 26.15.1, 26 December 2026. |
 | Yarn Classic | 1.22.22 | **Benchmark.** [Lockfile restore and Jest](../benchmarks/tool-coverage/javascript-and-python.md#result). Berry uses [different commands](reference/build-tools/yarn.md). |
 | Bun | 1.3.2, 1.4.5 | **Benchmark.** [CI preparation and tests](../benchmarks/module-runtime/README.md#the-ci-shell-in-the-module-environment) on QBit and ConvertX respectively. Both still skipped lifecycle scripts. |
 | Bun | 1.4.4 | **Benchmark.** [Start the development server](../benchmarks/tool-coverage/javascript-and-python.md#result). |
@@ -158,7 +159,7 @@ monthly and before a Daodan release. Include changes to defaults, dependencies, 
    require their own measurement.
 
 For each review, record the date, Daodan revision, scope and outstanding checks next to the rows reviewed.
-Keep earlier results tied to their original versions. For example, closing the Next.js 14 gap requires
+Keep earlier results tied to their original versions. For example, the Next.js 14 gap was closed by
 recovering the three known pages in the [benchmark](../benchmarks/minimum-product/w2.md), retaining the
 installed version and testing the failure case when the expected output is missing.
 

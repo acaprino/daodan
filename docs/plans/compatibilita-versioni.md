@@ -28,11 +28,13 @@ Fatto il 26 dicembre 2026. [Metodo e risultato](../../benchmarks/tool-coverage/v
   integrazioni aggiuntive, ricondurre gli alias allo stesso componente e motivare le esclusioni.
   Con i client dei servizi gli ID da esaminare sono **1.208 su 2.712**. Gli altri 1.504 sono esclusi con il motivo.
   Le integrazioni senza ID sono 19.
-- [x] Per ogni ID indicare le operazioni applicabili, la fonte della versione e la prova esistente
-  o mancante. Per una libreria riconosciuta solo nell'inventario verificare identità e versione,
-  lasciando esplicita l'assenza di prove di esecuzione. Riusare il registro e i dati dei benchmark.
-  Lo scrive [`version_inventory.py`](../../benchmarks/tool-coverage/version_inventory.py), che si ferma se una nuova
+- [x] Per ogni ID indicare le operazioni applicabili e la fonte della versione. Lo scrive
+  [`version_inventory.py`](../../benchmarks/tool-coverage/version_inventory.py), che si ferma se una nuova
   integrazione resta senza destinazione.
+- [x] Per gli ID del primo gruppo indicare la prova esistente o mancante di ogni caso, riusando il registro e i dati
+  dei benchmark.
+- [ ] Fare lo stesso per gli altri ID. Per una libreria riconosciuta solo nell'inventario verificare identità e versione,
+  lasciando esplicita l'assenza di prove di esecuzione. Si fa gruppo per gruppo, nell'[incremento 4](#4-estensione-per-gruppi).
 - [x] Per ogni operazione del primo gruppo fissare prima delle prove i risultati attesi e i negativi.
   Annotare versione minima dichiarata dal produttore, patch sui due lati di ogni cambio di comportamento,
   versioni dei progetti e ultima stabile alla data della misura. Registrare i numeri esatti e la fonte.
@@ -67,8 +69,8 @@ Si partiva dal [risultato W2](../../benchmarks/minimum-product/results/native-en
   versioni di ogni cartella stanno in `tool_versions` di `entry-points.json`.
 - [x] Valutare prima l'interfaccia ufficiale, poi gli artefatti di una build riuscita in Kiri, anche con
   `distDir` personalizzata, e documentare la provenienza e la stabilità del formato prima di adottarlo.
-  I manifesti chiedono una build che finisce, con le chiavi del progetto, e nominano il file compilato. Restano la
-  prova indipendente. Il lettore chiede l'elenco a Next.js stesso
+  I manifesti chiedono una build che almeno compila, e nominano il file compilato. Restano la prova
+  indipendente. Il lettore chiede l'elenco a Next.js stesso
   ([decisione](../adr/2026-12-26-list-nextjs-routes-with-the-functions-its-build-uses.md)).
 - [x] Misurare a parte percorso pubblico, file sorgente e funzione associata. Un percorso verso
   un file compilato da solo non prova il legame al sorgente. Verificare percorsi dinamici, gruppi
@@ -89,7 +91,8 @@ test del lettore erano verdi. Ora Daodan prende [il pnpm più recente che legge 
 - Con Plug'n'Play di Yarn non c'è elenco: `next` non si carica fuori da `node_modules`.
 - La versione risolta è letta dai lockfile di npm e pnpm. Con Yarn e Bun resta sconosciuta.
 - Le patch non misurate, le prerelease e la 13 restano non verificate.
-- Dei 75 casi del primo gruppo, 11 non hanno ancora una prova. Sono di Node.js, npm, pnpm, Yarn, Bun e TypeScript.
+- Dei 75 casi del primo gruppo, 19 non hanno ancora una prova. 18 sono di Node.js, npm, pnpm, Yarn, Bun e TypeScript,
+  uno è il numero di processi della build prima di Next.js `16.5.0`.
 
 **Criterio per chiudere la lacuna.** Su Next Subscriptions trovare `/`, `/account` e `/signin`
 una volta ciascuna con prova del percorso. Valutare separatamente i collegamenti ai sorgenti.

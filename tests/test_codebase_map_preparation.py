@@ -470,6 +470,15 @@ chmod 755 "$prefix/bin/corepack"
 """
 
 
+def test_a_lockfile_above_the_limit_of_a_parsed_source_still_chooses_its_manager(tmp_path):
+    from daodan.core import source_files
+    (tmp_path / "package.json").write_text("{}", encoding="utf-8")
+    comment = "# " + "x" * 98 + "\n"
+    (tmp_path / "pnpm-lock.yaml").write_text("lockfileVersion: '6.0'\n" + comment * (source_files.MAX_PARSE_BYTES // 100 + 1), encoding="utf-8")
+    [line] = preparation.node.prepared_roots(tmp_path, ["."])["lines"]
+    assert "corepack install -g pnpm@9 " in line and "pnpm@latest" not in line
+
+
 def test_a_pnpm_folder_without_a_version_uses_the_newest_pnpm_that_reads_its_lockfile():
     default, last = (f"corepack install -g pnpm@{version} >&2 || echo 'DAODAN-MISSING pnpm@{version}' >&2; " for version in ("latest", "9"))
 
@@ -495,8 +504,8 @@ def test_a_pnpm_folder_without_a_version_uses_the_newest_pnpm_that_reads_its_loc
                for line in preparation.node_prepare(["web/package.json", "web/pnpm-lock.yaml", "package.json"], texts.get)["lines"])
     [line] = lines(["package.json", "pnpm-lock.yaml"], manifest='{"engines": {"pnpm": "12.3.4"}}')
     assert "corepack install -g pnpm@12.3.4 >&2 || echo 'DAODAN-MISSING pnpm@12.3.4' >&2; " in line
-    [line] = lines(["package.json", "pnpm-lock.yaml"], manifest='{"engines": {"pnpm": ">=8"}}')  # a range picks none
-    assert default not in line
+    [line] = lines(["package.json", "pnpm-lock.yaml"], manifest='{"engines": {"pnpm": ">=8"}}')  # a range names no version
+    assert last in line and default not in line
     assert preparation.pnpm_lock_version("---\nlockfileVersion: '9.0'\n---\nlockfileVersion: '6.0'\n") == "6.0"
     assert preparation.pnpm_lock_version("settings: {lockfileVersion: 1}\nlockfileVersion: 5.4\n") == "5.4"
     assert [preparation.pnpm_lock_version(text) for text in ("{}", "", "- lockfileVersion: 1\n", ": : :\n- x")] == [None] * 4
@@ -1927,7 +1936,7 @@ def test_kiri_refuses_contradictory_pins_before_restore_and_runs_native_verifica
     assert good["gaps"] == []
     line = node.restore_scoped(good["scopes"]["."], "npm ci")
     assert line.index(node.SEMVER) < line.index("npm ci") and "DAODAN_RESTORE_FAILURE" in line
-    assert node.pnpm(".", {".": {"engines": {"pnpm": ">=9"}}}, lambda rel: "lockfileVersion: '6.0'") is None
+    assert node.pnpm(".", {".": {"engines": {"pnpm": ">=9"}}}, lambda rel: "lockfileVersion: '6.0'") == {"version": "9"}
 
 
 def test_python_union_reaches_uv_as_separate_pep440_alternatives():

@@ -29,6 +29,7 @@ CASES = {case["id"]: {**PLAN["projects"].get(case["project"], {}), **case} for c
 FIXTURES = {"next-shop": ROOT / "tests/fixtures/benchmarks/system-map/real-paths/next-shop",
             "js-nextjs": ROOT / "tests/fixtures/benchmarks/project-model/fixtures/js-nextjs"}
 EXAMPLES = ROOT / "examples"
+RUNS = ROOT / "benchmarks/tool-coverage/results/next-versions.jsonl"
 
 REACT = {"react": "18.3.1", "react-dom": "18.3.1"}  # the one release Next.js 14, 15 and 16 all accept
 TYPED = {"typescript": "5.9.3", "@types/react": "18.3.12", "@types/node": "22.9.0"}
@@ -146,6 +147,21 @@ def served(manifests: dict) -> set[str]:
     return {address for address in found - FRAMEWORK if "(" not in address and "." not in address.rpartition("/")[2].replace("...", "")}
 
 
+def listed(found, folder: str) -> set[str]:
+    """The addresses of the `(address, file)` rows in the folder that was built."""
+    return {path for path, file in found if folder == "." or file.startswith(f"{folder}/")}
+
+
+def test_the_manifests_of_the_retained_runs_serve_the_listed_addresses():
+    lines = [json.loads(line) for line in RUNS.read_text(encoding="utf-8").splitlines()]
+    compared = [line for line in lines if (line["manifests"] or {}).get("addresses") is not None]
+    assert {line["case"] for line in compared if line["build"]["exit"]} == {"js-nextjs", "next-subscriptions"}
+    assert {line["case"] for line in lines if line not in compared and not line["build"]["exit"]} == set()
+    for line in compared:
+        found = [(path, site) for _, path, site in line["found"]]
+        assert served(line["manifests"]) == listed(found, CASES[line["case"]].get("folder", ".")), line["case"]
+
+
 @pytest.mark.skipif(os.environ.get("DAODAN_CONTAINER_SMOKE") != "1", reason="set DAODAN_CONTAINER_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("name", CASES)
 def test_real_versions_list_the_routes_the_build_serves(tmp_path, name):
@@ -207,6 +223,6 @@ def test_real_versions_list_the_routes_the_build_serves(tmp_path, name):
         assert versions.admits("npm", also["next"], tools[also["folder"]]["executed"]["version"])
     if case.get("build", 0) is not None:  # a build that asks for a service or a key is not expected to end well
         assert min(built["returncode"], 1) == case.get("build", 0), "the build of the project ended otherwise than expected"
-    if built["returncode"] == 0:
-        inside = "" if folder == "." else f"{folder}/"
-        assert served(manifests) == {path for path, file in found if file.startswith(inside)}
+    assert built["returncode"] or manifests["addresses"] is not None
+    if manifests and manifests["addresses"] is not None:  # a build that stops for a missing key has already written them
+        assert served(manifests) == listed(found, folder)

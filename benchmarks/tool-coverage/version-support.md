@@ -43,8 +43,9 @@ empty `evidence`. When a run restores a project with that release, the case gets
 - **Inventory.** It holds when every ID has one destination and every integration has an ID or a reason. A new
   integration without one ends the script with exit 1 and its name
   ([test](../../tests/test_version_inventory.py), run by Verify at every push to `develop`).
-- **Cases.** A combination counts as measured only with a retained run on those exact versions. A test of a reader
-  proves the reading of that file and nothing on the tool that wrote it.
+- **Cases.** A combination counts as proven only when the retained proof meets the criterion of its operation on those
+  exact versions. A test of a reader proves the reading of that file and nothing on the tool that wrote it. A run that
+  used those versions for something else is named in `why`, and `evidence` stays empty.
 
 ## Result
 
@@ -66,7 +67,8 @@ destination for all the 2,712 IDs.
 The first three rows are the 639 IDs of the first count, by explicit category. The clients of the services were left out
 of that count.
 
-- **19 integrations have no ID**: Lerna, Conan and vcpkg among them. They are reviewed all the same.
+- **19 integrations have no ID.** 12 are tools, reviewed all the same: Lerna, Conan and vcpkg among them. The other
+  seven are Daodan's own parts, or readers of technologies reviewed under their IDs.
 - **50 IDs are only recognized**: no reader, no package, no preparation.
 - **131 IDs have no reader that resolves their release.** 67 are Ruby, PHP, Dart, Elixir or Deno packages: Renovate
   still gives the range the manifest declares. The other 64 have no package in the rules: languages, and programs of
@@ -77,15 +79,18 @@ First group. The numbers count the cases of `version-cases.json`:
 
 | Technology | Latest stable, 26 December 2026 | Operations | Cases | With proof |
 | --- | --- | --- | ---: | ---: |
-| Node.js | 26.15.1 | choose the runtime, record the calls | 10 | 8 |
-| npm | 12.2.3 | restore, read the lockfile | 7 | 6 |
-| pnpm | 12.31.0 | restore, read the lockfile | 10 | 9 |
+| Node.js | 26.15.1 | choose the runtime, record the calls | 10 | 7 |
+| npm | 12.2.3 | restore, read the lockfile | 7 | 3 |
+| pnpm | 12.31.0 | restore, run a script, read the lockfile | 10 | 6 |
 | Yarn | 4.19.0 | restore, read the lockfile | 4 | 2 |
 | Bun | 1.5.0 | restore, read the lockfile, record the calls | 7 | 4 |
 | TypeScript | 7.1.2 | read the configuration | 4 | 2 |
-| Next.js | 16.5.3 | list the routes, size the build workers | 33 | 33 |
+| Next.js | 16.5.3 | list the routes, size the build workers | 33 | 32 |
 
-The [register](../../docs/upstream-gaps.md#version-support) gives the result of each combination in words.
+The [register](../../docs/upstream-gaps.md#version-support) gives the results by operation in words. The file has every case.
+
+**Example.** The shop on Node.js 18.17.0 was installed by npm 9.6.7, and Next.js listed its pages. That proves the listing.
+The shop has no lockfile, so the case «npm 9.6.7 installs the releases of the lockfile» still has no proof.
 
 ### Next.js 14, 15 and 16
 
@@ -133,11 +138,12 @@ What the runs also showed:
   keeps that run. pnpm 9 reads the format
   ([decision](../../docs/adr/2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md)), and the second line names
   `9.15.9`, taken from the file pnpm leaves in `node_modules`.
-- **Two builds end with exit 1**, as expected: Next Subscriptions and `js-nextjs` ask for keys or a database. Their
-  routes are compared with the reference and the source, not with a manifest.
+- **The builds of two real projects end with exit 1**, as expected: Next Subscriptions and `js-nextjs` ask for keys or a
+  database. Next.js had already written its manifests, and they serve the listed addresses. A
+  [test](../../tests/test_next_versions.py) repeats that comparison on every retained line that has manifests.
 - **The version of Bun is empty in its line.** The probe looked for it outside the folder of the restore. The restore
   checks `bun --version` against the declared `1.4.5` before it installs, and fails otherwise.
-- The runs went at `476c4f3db`, `fe0099c78` and `72b719cd9`. The reader is the same in the three. Between them changed
+- The runs went at `476c4f3db`, `fe0099c78` and `72b719cdd`. The reader is the same in the three. Between them changed
   the choice of pnpm, the expected file of the conflict and the way the test reads the version of pnpm.
 
 ## Limits
@@ -147,6 +153,9 @@ What the runs also showed:
 - For Next.js, only the listed releases are measured. The functions are internal to Next.js, so a patch between two of
   them can move one. The gap then names the missing function, and from `15.5.0` `next typegen` still gives the TypeScript pages of
   the App Router.
+- `vue` (the npm package) and `vuejs` (the rule for `.vue` files) are one component on two rows. The release is the one
+  of `vue`. The inventory joins the aliases of the integrations, not two IDs of the catalogue.
+- In the workspace the build compared is the one of the `16.5.3` folder.
 - The Next.js runs cover no metadata route, `i18n`, `rewrites`, `redirects` or middleware.
 - The technologies outside the first group have no cases yet: [the order of the groups](../../docs/plans/compatibilita-versioni.md#4-estensione-per-gruppi).
 - The versions of Daodan's own programs (indexers, recorders, Noir) stay in

@@ -503,6 +503,8 @@ def test_a_base_path_is_told_and_not_added(tmp_path):
 @pytest.mark.parametrize("lock, text", [
     ("package-lock.json", json.dumps({"lockfileVersion": 3, "packages": {"": {}, "node_modules/next": {"version": "14.2.3"}}})),
     ("pnpm-lock.yaml", "lockfileVersion: '6.0'\ndependencies:\n  next:\n    specifier: ^14.2.0\n    version: 14.2.3(react@18.3.1)\n"),
+    ("pnpm-lock.yaml", "---\nimporters:\n  .:\n    configDependencies: {}\n---\nimporters:\n  .:\n    dependencies:\n      next:\n"  # pnpm's
+                       "        specifier: ^14.2.0\n        version: 14.2.3\n"),  # own document first
 ])
 def test_an_installed_version_the_lockfile_does_not_select_is_told(tmp_path, lock, text):
     files = {"package.json": OLD.replace('"14.2.3"', '"^14.2.0"'), "app/page.tsx": PAGE, lock: text}

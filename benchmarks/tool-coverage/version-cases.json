@@ -208,7 +208,14 @@
      "expected": "a build before 16.5.0 starts as many processes as the processors of the step",
      "negative": "from 16.5.0 no parameter is given",
      "criterion": "the variable is set for the installed version only",
-     "cases": [{"versions": {"next": "<16.5.0"}, "evidence": ["benchmarks/module-runtime/README.md"]}, {"versions": {"next": ">=16.5.0"}, "evidence": ["tests/test_codebase_map_preparation.py"]}]
+     "cases": [
+      {
+       "versions": {"next": "16.4.6"},
+       "why": "last patch before the change. The test covers the variable; the retained run that counted the processes does not name the release (benchmarks/module-runtime/README.md)",
+       "evidence": []
+      },
+      {"versions": {"next": "16.5.0"}, "why": "first release with the change", "evidence": ["tests/test_codebase_map_preparation.py"]}
+     ]
     }
    ]
   },
@@ -251,7 +258,7 @@
      "criterion": "the recorded places are the ones of the fixture",
      "cases": [
       {"versions": {"node": "20.18.1"}, "why": "before registerHooks: the unit test hides the function on another release", "evidence": []},
-      {"versions": {"node": "unknown"}, "why": "the retained result does not name the Node.js that ran", "evidence": ["benchmarks/tool-coverage/vitest-source-maps.md"]},
+      {"versions": {"node": "unknown"}, "why": "the retained result does not name the Node.js that ran: benchmarks/tool-coverage/vitest-source-maps.md", "evidence": []},
       {"versions": {"node": "26.15.1"}, "why": "latest stable", "evidence": []}
      ]
     }
@@ -280,10 +287,10 @@
      "negative": "an install that fails leaves its cause and no version is called installed",
      "criterion": "the version read from node_modules is the locked one",
      "cases": [
-      {"versions": {"npm": "9.6.7", "node": "18.17.0"}, "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
-      {"versions": {"npm": "10.1.0", "node": "20.9.0"}, "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
-      {"versions": {"npm": "11.21.3", "node": "24.24.0"}, "evidence": ["benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl"]},
-      {"versions": {"npm": "11.21.3", "node": "26.15.1"}, "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"versions": {"npm": "9.6.7", "node": "18.17.0"}, "why": "the retained run installed a project without a lockfile: benchmarks/tool-coverage/results/next-versions.jsonl", "evidence": []},
+      {"versions": {"npm": "10.1.0", "node": "20.9.0"}, "why": "the retained run installed a project without a lockfile: benchmarks/tool-coverage/results/next-versions.jsonl", "evidence": []},
+      {"versions": {"npm": "11.21.3", "node": "24.24.0"}, "why": "the retained run plans the restore and keeps no installed version: benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl", "evidence": []},
+      {"versions": {"npm": "11.21.3", "node": "26.15.1"}, "why": "the control shop, from its lockfile", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
       {"versions": {"npm": "12.2.3"}, "why": "latest stable", "evidence": []}
      ]
     },
@@ -294,7 +301,7 @@
      "negative": "lockfileVersion 1 gives no workspace link, and the gap says so",
      "criterion": "the release and its lockfile are the recorded ones",
      "cases": [
-      {"versions": {"lockfileVersion": "1"}, "evidence": ["tests/test_codebase_map_premap_nextjs.py"]},
+      {"versions": {"lockfileVersion": "1"}, "evidence": ["tests/test_w2_modules.py"]},
       {"versions": {"lockfileVersion": "3"}, "evidence": ["tests/test_codebase_map_premap_nextjs.py", "benchmarks/tool-coverage/results/next-versions.jsonl"]}
      ]
     }
@@ -308,7 +315,7 @@
    "boundaries": [
     {"operation": "read-lockfile", "before": "8.15.9", "since": "9.0.0", "change": "lockfileVersion 9.0; format 5 is no longer read", "source": "https://github.com/pnpm/pnpm/blob/v9.0.0/pnpm/CHANGELOG.md"},
     {"operation": "restore", "before": "9.15.9", "since": "10.0.0", "change": "lockfileVersion 6.0 is refused: the conversion to 9.0 is gone", "source": "https://github.com/pnpm/pnpm/blob/v10.0.0/pnpm/CHANGELOG.md"},
-    {"operation": "restore", "before": "11.5.2", "since": "11.5.3", "until": "11.28.0", "change": "another CI value than the install's makes pnpm install again", "source": "docs/upstream-gaps.md#register-of-forks-and-gaps"}
+    {"operation": "run-script", "before": "11.5.2", "since": "11.5.3", "until": "11.28.0", "change": "another CI value than the install's makes pnpm install again", "source": "docs/upstream-gaps.md#register-of-forks-and-gaps"}
    ],
    "operations": [
     {
@@ -318,14 +325,23 @@
      "negative": "a lockfile this pnpm does not read is a gap",
      "criterion": "the version read from node_modules is the locked one",
      "cases": [
-      {"versions": {"pnpm": "8.15.9", "node": "20.19.0"}, "evidence": ["benchmarks/module-runtime/README.md"]},
-      {"versions": {"pnpm": "9.15.9", "node": "22.14.0"}, "evidence": ["benchmarks/module-runtime/README.md"]},
-      {"versions": {"pnpm": "11.15.1"}, "evidence": ["benchmarks/minimum-product/pilot.md"]},
-      {"versions": {"pnpm": "11.28.0"}, "evidence": ["benchmarks/minimum-product/pilot.md"]},
-      {"versions": {"pnpm": "11.29.1"}, "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"versions": {"pnpm": "8.15.9", "node": "20.19.0"}, "why": "the retained run chose this pnpm; its lockfile lists no package: benchmarks/module-runtime/README.md", "evidence": []},
+      {"versions": {"pnpm": "9.15.9", "node": "22.14.0"}, "why": "the retained run chose this pnpm; its lockfile lists no package: benchmarks/module-runtime/README.md", "evidence": []},
+      {"versions": {"pnpm": "11.29.1"}, "why": "the retained run installed a project without a lockfile: benchmarks/tool-coverage/results/next-versions.jsonl", "evidence": []},
       {"versions": {"pnpm": "9.15.9", "lockfileVersion": "6.0"}, "why": "Next Subscriptions: no pnpm declared, the newest that reads the format", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
       {"versions": {"pnpm": "12.31.0", "lockfileVersion": "6.0"}, "why": "negative: ERR_PNPM_BROKEN_LOCKFILE", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
       {"versions": {"pnpm": "8.15.9", "node": "22.14.0"}, "why": "a pair no run used", "evidence": []}
+     ]
+    },
+    {
+     "id": "run-script",
+     "owner": "daodan/core/preparation/node.py",
+     "expected": "pnpm run uses what the restore installed",
+     "negative": "with another CI value than the restore's, pnpm installs again",
+     "criterion": "the script starts and pnpm installs nothing",
+     "cases": [
+      {"versions": {"pnpm": "11.15.1"}, "why": "the release Paperless declares", "evidence": ["benchmarks/minimum-product/pilot.md"]},
+      {"versions": {"pnpm": "11.28.0"}, "why": "last release with the defect", "evidence": ["benchmarks/minimum-product/pilot.md"]}
      ]
     },
     {
@@ -336,7 +352,7 @@
      "criterion": "the release and its lockfile are the recorded ones",
      "cases": [
       {"versions": {"lockfileVersion": "6.0"}, "evidence": ["tests/test_codebase_map_premap_nextjs.py", "benchmarks/tool-coverage/results/next-versions.jsonl"]},
-      {"versions": {"lockfileVersion": "9.0"}, "evidence": ["tests/test_codebase_map_premap_nextjs.py"]}
+      {"versions": {"lockfileVersion": "9.0"}, "evidence": ["tests/test_codebase_map_premap_nx_lerna.py"]}
      ]
     }
    ]
@@ -353,9 +369,9 @@
      "owner": "daodan/core/preparation/node.py",
      "expected": "the locked releases are installed by the Yarn the folder names",
      "negative": "under Plug'n'Play a tool that looks in node_modules finds nothing, and says so",
-     "criterion": "the version read from node_modules is the declared one",
+     "criterion": "the project's tests run on what was installed",
      "cases": [
-      {"versions": {"yarn": "1.22.22"}, "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl", "benchmarks/tool-coverage/javascript-and-python.md"]},
+      {"versions": {"yarn": "1.22.22"}, "evidence": ["benchmarks/tool-coverage/javascript-and-python.md"]},
       {"versions": {"yarn": "4.19.0", "nodeLinker": "pnp"}, "why": "negative", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]}
      ]
     },
@@ -381,10 +397,10 @@
      "owner": "daodan/core/preparation/node.py",
      "expected": "the locked releases are installed by the Bun the folder names",
      "negative": "install scripts do not run, and the gap says so",
-     "criterion": "the version read from node_modules is the declared one",
+     "criterion": "the project's tests run on what was installed",
      "cases": [
       {"versions": {"bun": "1.3.2"}, "evidence": ["benchmarks/module-runtime/README.md"]},
-      {"versions": {"bun": "1.4.5"}, "evidence": ["benchmarks/module-runtime/README.md", "benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"versions": {"bun": "1.4.5"}, "evidence": ["benchmarks/module-runtime/README.md"]},
       {"versions": {"bun": "1.5.0"}, "why": "latest stable", "evidence": []}
      ]
     },

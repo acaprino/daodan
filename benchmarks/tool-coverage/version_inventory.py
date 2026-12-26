@@ -10,7 +10,7 @@ declares in each of them; `resolved_by` names the ones where a reader also gives
 `toolchains`, the pre-map facet, for a tool Daodan installs. Empty, the range is the most Daodan knows.
 
 **Example.** The shop's `next` is the ID `nextjs`. Its row says that npm's readers resolve it, that `nextjs.py` lists its routes, and
-how many cases are planned. `vcpkg` is no ID of the catalogue: it is `additional`, because Daodan reads and restores it.
+how many cases are written and how many have a proof. `vcpkg` is no ID of the catalogue: it is `additional`, because Daodan reads and restores it.
 """
 from __future__ import annotations
 
@@ -115,7 +115,7 @@ def inventory(rules: list[dict], cases: dict) -> dict:
                                **{name: sorted(ran) for name, ran in sorted(operations[ident].items())}},
                 "resolved_by": [*read, *(["toolchains"] if {"prepare", "restore"} & operations[ident].keys() else [])],
                 **({"dedicated_reader": entry["dedicated_reader"]} if "dedicated_reader" in entry else {}),
-                **({"cases": len(planned)} if planned else {})})
+                **({"cases": len(planned), "with_proof": sum(bool(case["evidence"]) for case in planned)} if planned else {})})
     named = {name for row in review for name in row["operations"].get("list-dependencies", ())}
     same = sorted({tuple(sorted(idents)) for idents in shared.values() if len(idents) > 1})
     kinds = Counter(row["kind"] for row in review)

@@ -474,8 +474,14 @@ def _lerna(text: str) -> dict:
 
 def lock_document(lock: str, lock_name: str) -> dict:
     """An npm or pnpm lockfile as a mapping; `{}` for one that is not."""
-    data = _json_object(lock) if lock_name.endswith(".json") else _load_yaml(lock)
-    return data if isinstance(data, dict) else {}
+    if lock_name.endswith(".json"):
+        return _json_object(lock) or {}
+    from daodan.core.premap import npm_lock
+
+    try:
+        return npm_lock.pnpm_lock(lock)
+    except ValueError:
+        return {}
 
 
 def locked_direct(name: str, data: dict, lock_name: str, importer: str = ".") -> str:
@@ -705,7 +711,7 @@ def pnpm(target_folder: str, manifests: dict, read) -> dict | None:
         if version:
             if isinstance(version, str) and versioning.tool_request(version) == "pin":
                 return {"version": version, "declared_in": posixpath.join(root, "package.json#engines.pnpm")}
-            return None
+            break
     try:
         text = read(posixpath.normpath(f"{target_folder}/pnpm-lock.yaml"))
     except (OSError, KeyError):
@@ -1244,7 +1250,7 @@ def prepared_roots(project_dir: Path, roots, refused_gaps=(), *, runtime_roots=N
     def _read(rel: str) -> str:
         try:
             path = confinement.safe_subpath(project_root, rel)
-            loaded = confinement.read_source(project_root, path, source_files.MAX_PARSE_BYTES)
+            loaded = confinement.read_source(project_root, path, source_files.MAX_FILE_BYTES)  # a lockfile can pass 2 MB
         except (OSError, confinement.ConfinementError):
             return ""
         return loaded[1].decode("utf-8", errors="replace") if loaded is not None else ""

@@ -73,11 +73,14 @@ The committed [`measure.json`](../ui-flows-auth/measure.json) of `ui-flows-auth`
 `restore_failed` gap: `qwik-city-movies` is explored (18 presses, 7 `navigated`), `solid-hackernews` has 0 presses and
 stops after the restore, at `app_not_started`.
 
+Container, measured on 26 December 2026 on GitHub Actions: `next-subscriptions` is refused by pnpm 12.31.0
+(`ERR_PNPM_BROKEN_LOCKFILE`, run `51961158460`) and restored by 9.15.9, the pnpm `PNPM_LINES` chooses (run
+`51963794973`). [Method and result](../tool-coverage/version-support.md#nextjs-14-15-and-16). **The line stays.**
+
 ## Limits
 
 - Not measured: lockfiles outside the root, and whether a range in `engines.pnpm` accepts the latest pnpm.
 - Not measured: whether `umami` passes `ERR_PNPM_UNSUPPORTED_ENGINE` with the version of its `engines.pnpm`.
-- Not measured in the container: `next-subscriptions`, which is not among the cases of
-  [`ui-flows-auth`](../ui-flows-auth/README.md).
+- `solid-hackernews` and `qwik-city-movies` were restored with pnpm 8 only, the choice of that day.
 - In the container run `solid-hackernews` served almost only the files of `public/`, not its screens; the cause is
   not verified.

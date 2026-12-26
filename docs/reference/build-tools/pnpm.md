@@ -29,7 +29,8 @@ Family: [Node.js](families/node.md).
 
 1. Where a manifest of the folder or above declares `packageManager` (or `devEngines.packageManager`), Corepack
    reads it and Daodan chooses nothing.
-2. Else the nearest `engines.pnpm`, when it is an exact version.
+2. Else the nearest `engines.pnpm`, when it is an exact version. A range names no version: rule 3 answers, and pnpm
+   itself refuses a range its release does not satisfy.
 3. Else the newest pnpm that installs the format of the folder's `pnpm-lock.yaml` without writing it: pnpm 9 for format
    6.0, which pnpm 10 and later refuse (`PNPM_LINES`), and `pnpm@latest` for every other lockfile.
 
@@ -39,8 +40,8 @@ packages and leaves the file as it was. With a format 5.4 lockfile the latest pn
 
 A version chosen by rule 2 or 3 is installed with `corepack install -g pnpm@<version>`. In step 7 each folder's
 commands run with its own `COREPACK_HOME` (`/daodan/state/home/corepack/pnpm-<version>`) and
-`COREPACK_DEFAULT_TO_LATEST=0` (`prefix`, `restore_scoped`). In the other steps one restore serves the whole project:
-the version is installed only when every locked pnpm folder without a Corepack declaration asks for the same one.
+`COREPACK_DEFAULT_TO_LATEST=0` (`prefix`, `restore_scoped`). In the other steps too, folders that ask for different
+versions are restored separately, each version with its own `COREPACK_HOME`.
 
 ## Commands Daodan runs
 

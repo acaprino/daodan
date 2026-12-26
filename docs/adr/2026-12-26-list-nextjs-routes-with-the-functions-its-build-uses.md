@@ -14,8 +14,10 @@ It writes a page of the Pages Router without its address. It checks TypeScript o
 Next.js has no other command that lists the routes before a build.
 
 Both `next build` and `next typegen` start from the same list. Next.js makes it before it compiles, with functions of its
-own package that find the folders of the two routers, read the files and turn each one into an address. Their names and
-arguments are the same in the published packages from `14.0.4` to `16.5.3`. Some of them moved to another module.
+own package that find the folders of the two routers, read the files and turn each one into an address. Their names are
+the same in the published packages from `14.0.4` to `16.5.3`. Some of them moved to another module, and
+`createPagesMapping` became asynchronous and gained `appDir` in 15 and `appDirOnly` in 16. The script passes all the
+arguments and awaits the result.
 
 ## Decision
 
@@ -39,8 +41,8 @@ build. The product does not read them.
 
 ## Alternatives considered
 
-- **Read the manifests of a build.** They need a build that succeeds, with the project's services and secrets. They name
-  the compiled file: the source file has to be deduced.
+- **Read the manifests of a build.** They need a build that at least compiles, and a project without its services and
+  secrets ends it with an error. They name the compiled file: the source file has to be deduced.
 - **Deduce the routes from the file names.** It would be a copy of Next.js's own rules, wrong at the first change of
   them.
 - **Install a newer `next` only to run `typegen`.** The answer would be the one of a version the project does not use.

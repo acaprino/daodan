@@ -43,7 +43,8 @@ row in the [register](../upstream-gaps.md#register-of-forks-and-gaps).
 - pnpm 9 asks for Node 18.12 or later. A project that declares an older Node keeps its restore error.
 - Formats 5.x and 6.1 have no line, since no measured project uses them without a declaration. Their restore ends in
   `restore_failed`, with pnpm's own message.
-- A range in `engines.pnpm` still has no resolver.
+- A range in `engines.pnpm` still has no resolver: the lockfile decides, and pnpm reports a range its release does not
+  satisfy.
 
 ## Evidence
 
