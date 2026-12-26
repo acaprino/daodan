@@ -235,7 +235,8 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                    for url, digest, name in needs["files"]}}
 
     codes: dict[str, str] = {}
-    with container.phase_reporting(None, read_status=lambda text: dynamic.capture_codes(codes, text)):
+    with container.phase_reporting(container.phase_listener(),
+                                   read_status=lambda text: dynamic.capture_codes(codes, text)):
         result = container.run_in_container(
             project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir,
             prepare=["sh", "-c", prepare], outputs=[OUT],

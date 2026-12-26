@@ -5,8 +5,8 @@ import type { BadgeTone, IconName } from '@acaprino/sigrid/primitives';
 import { STEPS } from '../pipeline/data.ts';
 import { gapDescription, number, plural } from '../src/words.ts';
 import { isPreparing, preparation } from './repository.ts';
-import { MEMORY_REMEDY, memoryWords, passAlert, passWord } from './notices.ts';
-import type { CommandKind, Plan, PlanAction, PlanStep, Policy, Within } from './server.ts';
+import { MEMORY_REMEDY, memoryWords, modulePhase, passAlert, passWord, toolCount, withinWords } from './notices.ts';
+import type { CommandKind, Plan, PlanAction, PlanStep, Policy } from './server.ts';
 import { complete, ctx, isOpenedFile, pass, slug } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
 
@@ -88,7 +88,8 @@ export function planSteps(s: Run, now = Date.now()): StepRow[] {
   const progress = s.server?.run?.progress;
   return (planOf(s)?.steps ?? []).map((step): StepRow => {
     const { title, what } = wordsOf(step.id);
-    const hasProgress = step.state === 'running' && progress?.step === step.id && Boolean(progress.total);
+    // Once its counted actions are over, what a step still does is not in the count: it is under way with no number.
+    const hasProgress = step.state === 'running' && progress?.step === step.id && progress.done < progress.total;
     const count = hasProgress && progress ? `${progress.done}/${progress.total}` : '';
     const stepProgress = hasProgress && progress ? Math.max(0, Math.min(100, Math.round(100 * progress.done / progress.total))) : undefined;
     const far = count ? ` · ${count}` : '';
@@ -179,13 +180,21 @@ export function actionRow(action: PlanAction): ActionRow {
 }
 export const actionsOf = (s: Run, step: string): ActionRow[] => (planOf(s)?.actions ?? []).filter(action => action.step === step).map(actionRow);
 
-// The action under way, how far it is where the run's progress is of its step, and the phase it has opened (`within`).
-export function currentAction(s: Run): { action: ActionRow; done: number; total: number; within?: Within } | null {
-  const running = planOf(s)?.actions.find(action => action.state === 'running');
-  if (!running) return null;
-  const progress = s.server?.run?.progress;
-  if (!progress || progress.step !== running.step || !progress.total) return { action: actionRow(running), done: 0, total: 0 };
-  return { action: actionRow(running), done: progress.done, total: progress.total, ...(progress.within ? { within: progress.within } : {}) };
+// What a step under way does now, and how far it is at the finest level there is: what its tool counts in the container (`said`), else no
+// number. The step's own count is of its actions (`planSteps`), so it is none of theirs. Whether the container works or stands still is
+// said beside it, whatever the level (`machineWork`). A phase of the modules' run is said in place of the action, of which there is one
+// for each app.
+export type UnderWay = { title: string; percent: number | null; said?: string; phase?: { title: string; since: string } };
+export function underWay(s: Run & Pick<Snapshot, 'events'>, step: string): UnderWay | null {
+  if (!planSteps(s).some(row => row.id === step && row.status === 'running')) return null;
+  const last = s.server?.run?.progress, progress = last?.step === step ? last : null, within = progress?.within, actions = planOf(s)?.actions ?? [];
+  // A tool that asked for a host keeps its container while the person has not answered: its action is the one the progress names.
+  const action = actions.find(one => one.step === step && one.state === 'running')
+    ?? actions.find(one => one.state === 'awaiting_approval' && one.id === `${step}:${progress?.analyzer}`);
+  const started = step === 'run_and_observe' ? modulePhase(s, within?.root) : undefined;
+  const title = started || (action && actionRow(action).title);
+  if (!title) return null;
+  return { title, ...((within && toolCount(within)) ?? { percent: null }), ...(within && !started && { phase: withinWords(within, step) }) };
 }
 
 // What the run says it does not know: the plan's gaps, why a step or an action failed or cannot be done, the pass of the graph of the
@@ -218,12 +227,12 @@ export function planCount(s: Run): string {
   const rows = planSteps(s);
   return `${finished(rows)} di ${rows.length} passi completati`;
 }
-// How far the plan is: its steps done, and the part of the one under way the progress says.
+// How far the plan is: its steps done, and the part of the one under way the progress says, which is never the whole of it.
 export function planPercent(s: Run): number {
   const rows = planSteps(s), progress = s.server?.run?.progress;
   if (!ctx(s) || !rows.length) return 0;
   const running = rows.find(row => row.status === 'running');
-  const part = running && progress?.step === running.id && progress.total ? progress.done / progress.total : 0;
+  const part = running && progress?.step === running.id && progress.total ? Math.min(progress.done, progress.total - 1) / progress.total : 0;
   return Math.round(100 * (finished(rows) + part) / rows.length);
 }
 

@@ -119,27 +119,32 @@ Limits:
 A step that downloads or compiles for minutes must not look stuck, whatever tool works in it
 ([ADR](../../adr/2026-12-25-say-how-a-long-step-goes-with-the-figures-of-its-container.md)).
 
-- **The phase.** Each phase an analyzer's container opens is a `progress` event of the step with `within`
-  (`engine_pass._phases_said`): its name and when it began. No line the container prints reaches the page.
+- **The phase.** Each phase that the container of an analyzer (step 5) or of an observer (step 7) opens is a `progress`
+  event of the step with `within` (`Bus.within`): its name and when it began. Where the tool of that phase says
+  [how far it is](../analysis-playbook.md#report-the-progress-of-a-tool), the same event has it, in numbers alone. No
+  line the container prints reaches the page.
 - **The figures.** While the step runs on the screen the App reads the machine (`Machine.read`) and shows, for each
   container that runs, its CPU, its memory, the bytes it received and the bytes it wrote, as `docker stats` gives them.
   They are on the step's page and in its «Attività». The proxy and the services' network are left out: they only pass
   on what the others do. Nothing is shown while no operation holds the machine, or when a reading fails.
-- **Still or not** (`Machine._quiet`). `quiet` is the seconds in which no running container used at least 1% of a core
-  nor wrote to its disk nor moved 300 kB a minute on the network, counted from the first reading that found them so.
-  After 60 seconds the page says so. Two readings more than 60 seconds apart say nothing of the time between them.
+- **It works or it stands still** (`Machine._quiet`). `quiet` is the seconds in which no running container used at least
+  1% of a core nor wrote to its disk nor moved 300 kB a minute on the network, counted from the first reading that found
+  them so. The page says «Sta lavorando», and from 60 seconds on «Fermo da 1 min», with what is still (`machineWork` in
+  `viewer/app/machine.ts`). A tool's count that has just moved is a movement too: tests that wait for a clock use nothing
+  and go on. `quiet` is null while neither is known, and the page says neither: no reading has seen a movement and a
+  minute has not passed. Two readings more than 60 seconds apart say nothing of the time between them.
   A network is never silent, so the 300 kB leave out what keeps connections alive: a hung `npm install` sends a probe
   a second on each of its connections.
 
 **Example.** The shop's `api` needs a library of 800 MB. Step 5 says «Preparazione degli strumenti e delle
-dipendenze», «Iniziata alle 16:20», and under it «CPU 12%», «Memoria 504MiB di 8GiB», «Scaricati 412MB» and «Scritti
-su disco 398MB», which change at each reading. If the download hangs, after a minute the page adds «Nessuna attività da
-1 min: CPU, rete e disco sono fermi.»
+dipendenze», «Fase iniziata alle 16:20», and under it «Sta lavorando», with «CPU 12%», «Memoria 504MiB di 8GiB», «Scaricati
+412MB» and «Scritti su disco 398MB», which change at each reading. If the download hangs, after a minute the page says
+«Fermo da 1 min» and «CPU, rete e disco sono fermi.»
 
 Limits:
 
-- There is no percentage: the container does not know how much is left. Where a tool
-  states it, [its integration](../analysis-playbook.md#report-the-progress-of-a-tool) returns it; no one does yet.
+- These figures give no percentage: the container does not know how much is left. Only its tool can
+  [say it](../analysis-playbook.md#report-the-progress-of-a-tool).
 - A download under 300 kB a minute counts as still if the CPU is idle too. `docker stats` gives three digits, so past
   100 MB the same holds under 1 MB a minute, and past 1 GB under 10 MB.
 - A process that spins without doing anything useful uses the CPU, and is not said to be still.
@@ -252,11 +257,18 @@ Symbols are in `container.py` unless another module is named.
 decided about, and you answer in the App five minutes later. The five minutes of waiting do not count, so the run
 still has eight.
 
-`run_commands` runs several commands as data in one run; a script longer than `SCRIPT_ARG_CAP` is staged as a file and
-verified by SHA-256 before it runs
-([ADR](../../adr/2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md)). `build_image` builds a project
-image with a rootless BuildKit daemon and `buildctl`, both on the internal network with the run's resolver, so the
-daemon's base-image pulls and each `RUN` ask the proxy ([BuildKit](../../reference/build-tools/buildkit.md),
+In every run a script of the preparation, of the checks before the start or of the execution longer than
+`SCRIPT_ARG_CAP` is staged as a file and verified by SHA-256 before it runs (`staged`,
+[ADR](../../adr/2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md)). Windows takes no command line
+longer than 32,767 characters, and the script of a shared Node restore, which is not staged,
+[can still pass them](../../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
+
+**Example.** The shop adds three services built with Maven beside `billing`. The script that prepares the four is 42,000
+characters long. It travels as a file of the copy, and the command line has its path and its hash.
+
+`run_commands` runs several commands as data in one run. `build_image` builds a project image with a rootless BuildKit
+daemon and `buildctl`, both on the internal network with the run's resolver, so the daemon's base-image pulls and each
+`RUN` ask the proxy ([BuildKit](../../reference/build-tools/buildkit.md),
 [ADR](../../adr/2026-12-06-build-the-dockerfile-stage-a-ci-names-as-a-test-read-with-buildx.md)).
 
 ### Network egress with approval

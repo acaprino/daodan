@@ -1,48 +1,48 @@
 # Avanzamento dichiarato dagli strumenti
 
-[Specifiche](../README.md#proposed) · [Regola e contratto](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) · [Decisione](../../adr/2026-12-25-make-every-integration-check-and-return-the-tools-progress.md) · [Roadmap](../../roadmap.md#stato-generale-dei-filoni)
+[Specifiche](../README.md#proposed) · [Regola e contratto](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) · [Decisione](../../adr/2026-12-25-return-the-finest-progress-each-tool-gives.md) · [Roadmap](../../roadmap.md#stato-generale-dei-filoni)
 
-**Stato · 25 dicembre 2026.** La regola e il contratto sono decisi. Il codice che li esegue non c'è ancora e va approvato.
+**Stato · 25 dicembre 2026.** Il percorso intero è nel codice, dalla riga nel container alla pagina, con quattro lettori:
+pytest, Gradle, Ninja sotto Meson e Cargo. Mancano gli altri strumenti e alcuni passi. Nessun conteggio è stato letto in
+un container vero.
 
 ## In breve
 
-Ogni integrazione di uno strumento verifica se lo strumento dice a un programma quanto ha fatto sul totale, e lo
-restituisce in una riga sempre uguale. La regola, i cinque stati e la forma della riga stanno nella
+La pagina mostra il livello più fine che c'è: il passo lavora o è fermo, quanto ha fatto finora, quanto ha fatto sul
+totale con la percentuale. La regola, i livelli e la forma della riga stanno nella
 [guida di integrazione](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool). Lo stato di ogni
 strumento sta nella sua [scheda](../../reference/build-tools/README.md#capability-matrix) o tra gli
 [strumenti senza scheda](../../reference/languages.md#progress-of-the-tools-without-a-card).
 
-Questa pagina dice che cosa serve nel codice perché la pagina mostri «Test: 612 di 1.840», e in che ordine.
+Questa pagina dice che cosa manca, e in che ordine.
 
-**Esempio.** I test del negozio sono 1.840 e durano sei minuti. Oggi il passo 7 dice che la suite è in corso, con le
-misure del container. Con il primo lettore dice anche «Test: 612 di 1.840».
+**Esempio.** Il `web` del negozio ha 60 test con Playwright, che dice a un reporter quanti sono e quando finisce ognuno.
+Il lettore non c'è ancora, quindi la pagina dice «Sta lavorando» con le misure del container. Con il lettore direbbe
+«14 di 60 test, 23%», senza altre modifiche: né il server né la pagina conoscono lo strumento.
 
-## Che cosa manca nel codice
+## I lettori che mancano
 
-- **La lettura della riga.** `module_runtime.Progress` accetta solo i segni di Daodan che c'erano prima, e solo dalle fasi
-  `prepare` ed `execute`. Ogni segno accettato diventa un evento del giornale: per questo il contratto chiede all'host di
-  tenere l'ultimo valore e aggiornare la pagina al più una volta al secondo.
-- **Chi ascolta nel passo 7.** Il campo `within`, che la pagina mostra sotto l'azione in corso, lo scrive solo il passo 5
-  (`engine_pass._phases_said`). Serve lo stesso intorno a `_observe_tests`, e gli osservatori devono passare
-  `phase_listener()` invece di `None`, come fa già [`indexers/jvm.py`](../../../daodan/core/indexers/jvm.py).
-- **Gli avvii dei moduli** scrivono eventi `log`, che la pagina mostra al posto di `within`.
-- **I reindirizzamenti.** Gli strumenti scrivono in file dentro il container (`tests-<n>.log`, i log dell'installazione):
-  la riga deve uscire dallo standard output della fase, prima di quel reindirizzamento.
-- **I passi 4 e 6** contano le fonti finite sul totale, ma non riportano le fasi del container, e la loro
-  pagina non mostra `within`.
-- **Le esecuzioni con valori privati** fanno uscire l'output solo a fase finita: lì il conteggio non si vede.
-- **La pagina.** La barra di oggi conta fonti e osservatori. Il conteggio dello strumento va sotto, con la parola della sua
-  unità, e non la sostituisce.
+L'ordine è una proposta. Viene prima il lettore che copre più strumenti: le misure non dicono quanto durano i test di
+ciascuno.
 
-## In che ordine
+1. **JUnit Platform.** Un solo lettore per i test di Gradle, Maven, Ant e sbt che la usano.
+2. **Go e .NET.** Per Go i pacchetti, con `go test -json`. Per .NET i test, dove il progetto usa
+   Microsoft.Testing.Platform.
+3. **I test di JavaScript.** Un reporter ciascuno per Vitest, Jest, Playwright e Mocha.
+4. **unittest e Django.** Contano come pytest, ma il comando va avviato da un programma di Daodan.
+5. **Gli altri**, quando si tocca la loro integrazione: i moduli di Maven, i test di Meson e di CTest, gli ambienti di
+   tox, Bazel, Conan, e chi dà solo quanto ha fatto finora (la build e i test di Cargo nel passo 7, Ant, sbt, Autotools,
+   Bun), e ogni altro strumento che, nella sua scheda o tra gli strumenti senza scheda, dà un conteggio non ancora
+   restituito: APT, webpack, Vite, il test runner di Node, Karma con Jasmine.
 
-1. **pytest.** Costruisce il percorso intero, dalla riga nel container alla pagina, con un plugin sui suoi
-   [hook](https://docs.pytest.org/en/stable/reference/reference.html). È tra gli strumenti con i test più lunghi già
-   misurati.
-2. **Gradle e Ninja.** Costano meno: Daodan passa già uno script di init a Gradle, e a Ninja basta una variabile.
-3. **Gli altri `total` e `percent`**, uno alla volta, quando si tocca la loro integrazione.
+Ogni lettore si prova con l'output registrato o con lo strumento stesso, poi su un motore vero quando il proprietario
+chiede la corsa.
 
-Ogni lettore si prova prima con l'output registrato, poi su un motore vero quando il proprietario chiede la corsa.
+## I passi e le esecuzioni che non dicono a che punto sono
+
+- **I passi 4 e 6** contano le fonti finite sul totale, ma non riportano le fasi dei loro container.
+- **Le esecuzioni con valori privati** fanno uscire l'output solo a fase finita.
+- **I test dei moduli sotto tox**: il comando non passa agli ambienti le variabili che servono al lettore di pytest.
 
 ## Che cosa dicono le misure che abbiamo
 
@@ -57,10 +57,12 @@ Ogni lettore si prova prima con l'output registrato, poi su un motore vero quand
   durata di ogni fase (`duration_seconds` in [`container.py`](../../../daodan/core/container.py)), ma i risultati in
   `benchmarks/` non la conservano: conviene tenerla alla prima corsa decisa per altri motivi.
 
-## Scelta aperta (decide il proprietario)
+## Scelte aperte (decide il proprietario)
 
 | Scelta | Che cosa raccomando |
 | --- | --- |
+| Una corsa su un motore vero, per leggere un conteggio in un container | Sì, prima di scrivere altri lettori |
+| Usare anche i numeri che nessuna pagina ufficiale descrive: npm, pnpm, Yarn, BuildKit, Zig, `term.progress` di Cargo | No: possono cambiare senza avviso. Per npm, pnpm e Yarn sarebbe però l'unico modo di dire quanto manca a un'installazione |
 | Mostrare il conteggio nelle esecuzioni con valori privati | No all'inizio. La riga porta solo numeri, ma oggi nessun output esce prima del controllo |
 
 ## Limiti
@@ -68,7 +70,7 @@ Ogni lettore si prova prima con l'output registrato, poi su un motore vero quand
 - **Lo scarico delle dipendenze resta senza percentuale.** Tranne APT, per i pacchetti di sistema, nessun
   gestore che Daodan avvia documenta, mentre scarica, quanto ha fatto sul totale dell'installazione. Lì
   restano le misure del container.
-- Un conteggio fermo non vuol dire bloccato: un test o un file possono durare minuti. Per quello ci sono le misure del
-  container e «Nessuna attività da N min».
-- Le misure del container esistono solo su Windows. Il conteggio degli strumenti varrebbe ovunque ci sia il container:
-  su Windows, e su Linux con Daodan avviato da root.
+- Un conteggio che non cambia non vuol dire bloccato: un test o un file possono durare minuti. Per questo accanto resta
+  «Sta lavorando», o «Fermo da N min».
+- «Sta lavorando» e le misure del container esistono solo su Windows. Il conteggio degli strumenti vale ovunque ci sia
+  il container: su Windows, e su Linux con Daodan avviato da root.

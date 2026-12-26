@@ -80,7 +80,7 @@ from pathlib import Path
 from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
 
 from daodan.core import dynamic
-from daodan.core import preparation
+from daodan.core import preparation, tool_progress
 from daodan.core.indexers import jvm
 from daodan.core.paths import inside
 
@@ -216,13 +216,14 @@ def executed(run: dict) -> list[str]:
 maven_providers = preparation.jvm.maven_providers
 
 
-def scripts(run: dict) -> tuple[str, str]:
+def scripts(run: dict, number: int = 0) -> tuple[str, str]:
     """The preparation's body and the execution's, each after `indexers/jvm.py`'s head (`jvm.script`). The
-    convention's Gradle run takes the Test tasks the preparation named; a declared command runs its own."""
+    convention's Gradle run takes the Test tasks the preparation named; a declared command runs its own. `number` is
+    the run's place in the plan, which how far its build is names (`tool_progress`)."""
     build = " && ".join(shlex.join(command) for command in agent_commands(AGENT, AGENT, bin=IMAGE_JDK))
     # The build compiles as declared; a Gradle one that fails and states a level under 8, which the image's JDK
     # does not compile, compiles once more with the levels raised (`jvm.RAISE_LEVELS`), a declared second attempt.
-    prepare = [f"step agent sh -c {shlex.quote(build)} || exit 70"]
+    prepare = [f"DAODAN_RUN={number}", f"step agent sh -c {shlex.quote(build)} || exit 70"]
     # Ant compiles through the target's dependencies. sbt resolves during preparation.
     if run["tool"] == SBT:
         sbt_compile = ('export SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"; '
@@ -247,7 +248,8 @@ def scripts(run: dict) -> tuple[str, str]:
                *(['export SBT_OPTS="-Xmx1g" JAVA_OPTS="-Xmx1g"']
                  if run["tool"] == SBT else []),
                f'JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -javaagent:{AGENT}/agent.jar=out=$OUT/calls,root=$WORK"',
-               "export JAVA_TOOL_OPTIONS", "touch $OUT/tests.start", *tests,
+               "export JAVA_TOOL_OPTIONS", "touch $OUT/tests.start",
+               tool_progress.watch(number), *tests, tool_progress.UNWATCH,
                "printf 'DAODAN-CODE tests.code %s\\n' \"$(cat $OUT/tests.code)\"",
                "find \"$WORK\" -name 'TEST-*.xml' -newer $OUT/tests.start"
                " -exec grep -h -m1 -o '<testsuite [^>]*>' {} + > $OUT/suites.txt"]
@@ -678,7 +680,7 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                                          for item in attempts):
             continue  # the folder's other build ran the same tests
         work = out_dir / f"build-{number}"
-        prepare, execute = scripts(run)
+        prepare, execute = scripts(run, number)
         prepare = jvm.raise_line(planned.get("toolchains"), run["root"], 8, "levels") + prepare
         extra_hosts = (*planned.get("declared", {}).get("hosts", ()),
                        *(preparation.NEEDS["sbt"]["hosts"] if run["tool"] == SBT else ()))

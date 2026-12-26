@@ -406,7 +406,14 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
 - **`scip-python` looked stuck while it installed libraries (25 December 2026).** On `minimind` step 5 stayed on one line
   while `uv` downloaded `torch` with its CUDA libraries, and the person stopped it. Nothing was added for `uv` or for
   Python: the step under way now shows [what its container does](../architecture/services/container-and-egress.md#how-a-long-step-goes),
-  the same for every tool. A count read from one tool's output does not enter.
+  the same for every tool. A tool's own count enters only through
+  [the contract](../architecture/analysis-playbook.md#report-the-progress-of-a-tool), and `uv` gives none.
+- **A pytest plugin that stopped the tests it counts (25 December 2026).** Named in `PYTEST_PLUGINS`, it made pytest fail
+  wherever the project's command drops `PYTHONPATH`. It is now an installed plugin on that path: without the path pytest
+  does not see it, and only the count is missing. A retry ends the same test twice, so it counts names. Under
+  `pytest --cov` with no source named, coverage.py measured the plugin with the project, whose threshold failed.
+  `pragma: no cover` is not enough, because a project's own `exclude_lines` takes its place: the reader runs under a name
+  no file has, which coverage.py never measures.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -419,9 +426,9 @@ poetry manager now reads `project.requires-python` (then retire `_requires_pytho
 
 **Reference tests.** `tests/test_codebase_map_python_environments.py`, `tests/test_codebase_map_premap_python_tests.py`,
 `tests/test_codebase_map_premap_poetry.py`, `tests/test_codebase_map_premap_tox.py`,
-`tests/test_codebase_map_dynamic_python.py`, `tests/test_kiri_dotenv.py` (gate `DOTENV`), `tests/test_uv_local_paths.py`
-(gate `UV_PATHS`), `tests/test_dynamic_workers.py` (gate `WORKERS`), and `tests/test_real_package_build_tools.py` (gate
-`BUILD_TOOLS`).
+`tests/test_codebase_map_dynamic_python.py`, `tests/test_tool_progress.py`, `tests/test_kiri_dotenv.py` (gate `DOTENV`),
+`tests/test_uv_local_paths.py` (gate `UV_PATHS`), `tests/test_dynamic_workers.py` (gate `WORKERS`), and
+`tests/test_real_package_build_tools.py` (gate `BUILD_TOOLS`).
 
 ---
 
@@ -469,6 +476,14 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
   `container_runner.plan` now uses `wanted_jdk` for JVM pre-map tools and `preparation.jvm.default_java` keeps bundled
   Temurin JDK 17 whenever a `gradle` version is pinned (`for_tool` excludes `gradle` pins from Maven; plugins needing
   JDK `> 17` still retry upward via `gradle.asked_jdk` / `_newer`).
+- **Gradle's total under the configuration cache (25 December 2026).** `taskGraph.whenReady` is not called when the tasks
+  come from the cache, so a total kept in the init script is missing from the second run on. It is now a parameter of the
+  build service that hears the tasks end, which the cache keeps. Gradle 6 does not import `GradleVersion` in an init
+  script: the full class name holds in every version.
+- **Gradle's listener hears more builds than one (25 December 2026).** It hears the tasks of `buildSrc` and of every build
+  taken in with `includeBuild`, which are not in the total: the count went past it and stayed at 100%. Only the tasks of
+  the main build's own graph count now. Gradle 6.1 fails such a build as soon as the listener is there, and 6.9.4 does not:
+  the count starts from 6.9.4.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -482,8 +497,8 @@ plugins (`help 3.5.1`, `dependency 3.8.1`) and `scip-java` still run on the new 
 
 **Reference tests.** `tests/test_codebase_map_premap_maven.py`, `tests/test_codebase_map_premap_versions.py`,
 `tests/test_codebase_map_premap_sbt.py`, `tests/test_codebase_map_dynamic_jvm.py`,
-`tests/test_codebase_map_indexers_jvm.py` (gate `JVM`), `tests/test_real_jvm_build_tools.py`,
-`tests/test_clojure_aliases.py` (gate `BUILD_TOOLS`) and `tests/test_ant_command_nodes.py` (gate `PREMAP`).
+`tests/test_codebase_map_indexers_jvm.py` (gate `JVM`), `tests/test_tool_progress.py` (with a Gradle on the `PATH`),
+`tests/test_real_jvm_build_tools.py`, `tests/test_clojure_aliases.py` (gate `BUILD_TOOLS`) and `tests/test_ant_command_nodes.py` (gate `PREMAP`).
 
 ---
 
@@ -540,7 +555,7 @@ For Zig, check whether `--maxrss` now reads cgroup memory.
 `tests/test_codebase_map_dynamic_go.py`, `tests/test_codebase_map_premap_dotnet.py`,
 `tests/test_codebase_map_indexers_csharp.py`, `tests/test_codebase_map_dynamic_dotnet.py`,
 `tests/test_preparation_pkgconfig.py`, `tests/test_zig_build_steps.py` (gates `BUILD_TOOLS` and `ZIG`),
-`tests/test_toolchain_defaults.py` and `tests/test_real_compiled_build_tools.py`.
+`tests/test_toolchain_defaults.py`, `tests/test_tool_progress.py` and `tests/test_real_compiled_build_tools.py`.
 
 ---
 
@@ -574,8 +589,8 @@ Debug mode.
 **Reference tests.** `tests/test_real_compiled_build_tools.py` (gate `BUILD_TOOLS`), `tests/test_codebase_map_premap_cmake.py`,
 `tests/test_codebase_map_premap_meson.py`, `tests/test_codebase_map_premap_autotools.py`,
 `tests/test_codebase_map_premap_vcpkg.py`, `tests/test_codebase_map_premap_bazel.py`,
-`tests/test_codebase_map_indexers_clang.py` (gate `CLANG`) and `tests/test_codebase_map_dynamic_clang.py`. Re-record
-models with `tests/fixtures/premap/cmake/record.py` or `meson/record.py`.
+`tests/test_codebase_map_indexers_clang.py` (gate `CLANG`), `tests/test_codebase_map_dynamic_clang.py` and
+`tests/test_tool_progress.py`. Re-record models with `tests/fixtures/premap/cmake/record.py` or `meson/record.py`.
 
 ---
 

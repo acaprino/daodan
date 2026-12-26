@@ -944,6 +944,8 @@ class App:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0 or should_stop() or self._stop.is_set():
                     return
+                if found and found["run_events"]["pipeline"].get("has_more"):
+                    continue  # a page of the journal a turn: the rest is there already
                 with self._wake:
                     if self._version == version and not self._stop.is_set():
                         self._wake.wait(min(TURN, remaining))

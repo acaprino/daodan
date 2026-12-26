@@ -60,6 +60,8 @@ if _args[:2] == ["start", "-a"]:
     _command = _json.loads((_box / "command.json").read_text())
     if _command[3:4] == ["daodan-workers"]:
         _command = _command[4:]
+    if _command[4:5] and _command[4].startswith("/daodan/state/commands/"):  # a long script is a file of the copy
+        _command[2] = (_box / "fs" / _command[4].lstrip("/")).read_text(encoding="utf-8")
     if _command[:2] == ["bash", "-c"]:
         with (_state / "calls.jsonl").open("a", encoding="utf-8") as _log:
             _log.write(_json.dumps(_args) + "\n")

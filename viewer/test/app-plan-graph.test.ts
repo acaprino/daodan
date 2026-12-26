@@ -155,14 +155,22 @@ test('a step that failed and stopped the run blocks what reads it, and one the r
 
 test('live progress updates node detail without changing layoutKey when topology is unchanged', () => {
   const base = planGraphOf(of(PLAN))!;
-  const withProgress = planGraphOf(of(PLAN, { progress: { step: 'link_calls', analyzer: 'scip-go', done: 2, total: 5 } }))!;
+  const at = (within?: object) => planGraphOf(of(PLAN, { progress: { step: 'link_calls', analyzer: 'scip-go', done: 2, total: 5, within: { phase: 'execute', ...within } } }))!;
+  const withProgress = at({ unit: 'files', done: 1, total: 3 });
   const donePlan: Plan = {
     ...PLAN,
     actions: PLAN.actions.map(action => (action.id === 'link_calls:scip-go' ? { ...action, state: 'done' as const } : action)),
   };
   const finished = planGraphOf(of(donePlan))!;
 
-  assert.equal(withProgress.nodes.find(n => n.id === 'link_calls:scip-go')?.detail, 'In corso · 2/5 · scip-go · 3 file');
+  // the tool's own count, as finely as it gives it; the step's (2 of its 5 actions) is not the action's
+  assert.deepEqual([withProgress, at({ unit: 'files', done: 1 }), at()].map(g => g.nodes.find(n => n.id === 'link_calls:scip-go')?.detail),
+    ['33% · In corso · scip-go · 3 file', '1 file finora · In corso · scip-go · 3 file', 'In corso · scip-go · 3 file']);
+  // the modules run in one container: the count is of the one its folder names
+  const apps = { ...PLAN, actions: [...PLAN.actions, { ...PLAN.actions.find(action => action.id === 'run_and_observe:app:web')!, id: 'run_and_observe:app:api', target: { root: 'api' } }]
+    .map(action => (action.kind === 'explore' ? { ...action, state: 'running' as const } : action)) };
+  const tested = planGraphOf(of(apps, { progress: { step: 'run_and_observe', analyzer: null, done: 1, total: 1, within: { phase: 'test', root: 'api', unit: 'tests', done: 612, total: 1840 } } }))!;
+  assert.deepEqual(['web', 'api'].map(root => tested.nodes.find(n => n.id === `run_and_observe:app:${root}`)?.detail), ['In corso', '33% · In corso']);
   assert.equal(withProgress.layoutKey, base.layoutKey);
   assert.equal(finished.layoutKey, base.layoutKey);
 });

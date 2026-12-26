@@ -69,11 +69,12 @@ meson compile -C /daodan/state/build/meson-<key>                                
 
 ## Progress
 
-[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool): the build is returned in step 7, the tests not yet.
 
-- **Build.** `meson compile` starts Ninja, which writes the line the caller sets in
-  [`NINJA_STATUS`](https://ninja-build.org/manual.html): `%f` is the steps finished and `%t` the total. The unit is
-  `steps`. The format must begin with `[`: the observer leaves out those lines when it looks for the cause of a failure.
+- **Build.** `meson compile` starts Ninja, whose status line begins with the steps finished and the total, `[%f/%t] `
+  unless [`NINJA_STATUS`](https://ninja-build.org/manual.html) says otherwise. The script of the observer and of a start
+  reads the last one in the log of the build, and says no count once all the steps have ended: under the observer the
+  tests write in the same log. The unit is `steps`.
 - **Tests.** `meson test` writes a line of
   [`testlog.json`](https://mesonbuild.com/Unit-tests.html) as each test ends (`testlog-valgrind.json` under Daodan's
   wrapper). The total is in `meson introspect --tests`, which step 4 already runs.
@@ -113,6 +114,7 @@ meson compile -C /daodan/state/build/meson-<key>                                
 - [`tests/test_codebase_map_premap_meson.py`](../../../tests/test_codebase_map_premap_meson.py)
 - [`tests/test_codebase_map_indexers_clang.py`](../../../tests/test_codebase_map_indexers_clang.py)
 - [`tests/test_codebase_map_dynamic_clang.py`](../../../tests/test_codebase_map_dynamic_clang.py)
+- [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py)
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py)
 - Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/compiled-languages.md)
   ([`lotto3-compiled.json`](../../../benchmarks/tool-coverage/results/lotto3-compiled.json)).

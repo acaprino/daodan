@@ -26,7 +26,7 @@ sections, in this order.
 | At a glance | The support level, the capabilities, the official site, the pinned version with the constant that pins it, the trigger files and the gate in `daodan/data/build-tools.json` |
 | In the pipeline | For each step: where the tool runs (host or container), what Daodan uses it for, what it produces |
 | Commands Daodan runs | The commands as the code writes them |
-| Progress | Whether the tool tells a program how far it is, with the source: one of the [five states](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) |
+| Progress | Whether the tool tells a program how far it is, with the source: one of the [five states](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), and where the page shows it today |
 | Code | The modules that hold the integration |
 | Limits and known gaps | What is not covered, with the gap identifiers ([gap kinds](../gap-kinds.md)) |
 | Tests | The test files, and the benchmark folder that holds a measure on a real project |
@@ -101,7 +101,7 @@ card is complete by itself.
 - *Index*: `partial` where only some targets are indexed.
 - *Run and test*: `partial` where builds and starts run and no observer records the calls of the tests.
 - *Progress*: the best [state](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) among the tool's
-  commands; the card says which ones and when. No integration returns it yet.
+  commands; the card says which ones and when. `returned` where the page shows it today, for at least one of them.
 
 | Tool | Family | Level | Step-3 gate | Read on host | Model source (step 4) | Command nodes | Restore | Index (step 5) | Run and test (step 7) | Progress | Pinned version |
 | --- | --- | :---: | --- | :---: | --- | :---: | :---: | :---: | :---: | --- | --- |
@@ -111,21 +111,21 @@ card is complete by itself.
 | [Bazel](bazel.md) | none | 5 | - | - | `bazel` | yes | yes | partial | yes | `total` | `9.3.1` |
 | [BuildKit](buildkit.md) | Kubernetes profiles | 5 | - | partial | `buildkit` | yes | - | partial | yes | `undocumented` | `v0.35.1` with Buildx `v0.39.1`; the step-7 image by digest |
 | [Bun](bun.md) | Node | 5 | `bunsh` | yes | partial: `npm` | yes | yes | yes | yes | `events` | `1.4.4` where the project pins none |
-| [Cargo](cargo.md) | none | 5 | `cargo` | yes | `cargo` | partial | yes | yes | yes | `events` | `1.99.1` |
+| [Cargo](cargo.md) | none | 5 | `cargo` | yes | `cargo` | partial | yes | yes | yes | `events`, returned | `1.99.1` |
 | [Clojure CLI](clojure-cli.md) | JVM | 4 | - | yes | `clojure` | yes | yes | - | partial | `none` | `1.12.8.1686` |
 | [CMake](cmake.md) | C and C++ | 5 | - | yes | `cmake` | yes | partial | yes | yes | `total` | `4.4.5` (model), `3.28.3` (builds), Ninja `1.13.2` |
 | [Conan](conan.md) | C and C++ | 5 | - | - | partial: `renovate`, `cmake` | - | yes | yes | yes | `total` | `2.34.0` |
 | [Docker Compose](docker-compose.md) | Kubernetes profiles | 5 | - | yes | `compose` | yes | - | - | yes | `none` | `5.6.1` |
 | [.NET](dotnet.md) | none | 5 | - | yes | `dotnet` | partial | yes | yes | yes | `total` | SDK `10.0.404` |
 | [Go](go.md) | none | 5 | `golang` | yes | `go` | partial | yes | yes | yes | `total` | `1.27.3` |
-| [Gradle](gradle.md) | JVM | 5 | `gradle` | yes | `gradle` | partial | yes | yes | yes | `total` | `9.9.1`; the project's wrapper in steps 5 and 7 |
+| [Gradle](gradle.md) | JVM | 5 | `gradle` | yes | `gradle` | partial | yes | yes | yes | `total`, returned | `9.9.1`; the project's wrapper in steps 5 and 7 |
 | [Helm](helm.md) | Kubernetes profiles | 5 | - | - | `profiles` | - | - | - | - | `none` | `4.3.2` |
 | [Just](just.md) | Task runners | 5 | - | yes | `just` | yes | - | - | yes | `none` | `1.59.0` |
 | [Kustomize](kustomize.md) | Kubernetes profiles | 5 | - | - | `profiles` | - | - | - | - | `none` | `5.8.3` |
 | [Lerna](lerna.md) | JavaScript monorepos | 5 | - | yes | `lerna` | yes | yes | yes | yes | `none` | The project's own |
 | [Make](make.md) | Task runners | 5 | - | yes | `make` | yes | - | yes | yes | `none` | `4.3`, the image's own |
 | [Maven](maven.md) | JVM | 5 | `maven` | yes | `maven` | partial | yes | yes | yes | `total` | `3.10.0`; the project's wrapper in steps 5 and 7 |
-| [Meson](meson.md) | C and C++ | 5 | - | - | `meson` | yes | - | yes | yes | `total` | `1.12.1`, Ninja `1.13.2` |
+| [Meson](meson.md) | C and C++ | 5 | - | - | `meson` | yes | - | yes | yes | `total`, returned | `1.12.1`, Ninja `1.13.2` |
 | [mise](mise.md) | Task runners | 5 | - | yes | `mise` | yes | partial | - | yes | `none` | `2026.11.8` |
 | [npm](npm.md) | Node | 5 | `nodejs`, `npm` | yes | `npm` | yes | yes | yes | yes | `undocumented` | Bundled with Node `24.22.3` |
 | [Nx](nx.md) | JavaScript monorepos | 5 | - | yes | `nx` | yes | yes | yes | yes | `none` | The project's own |
@@ -135,7 +135,7 @@ card is complete by itself.
 | [sbt](sbt.md) | JVM | 4 | - | yes | `sbt` | yes | yes | - | yes | `events` | Launcher `1.13.1` |
 | [Skaffold](skaffold.md) | Kubernetes profiles | 5 | - | partial | `profiles` | - | - | - | - | `none` | `2.25.0` |
 | [Task](task.md) | Task runners | 5 | - | yes | `task` | yes | - | - | yes | `none` | `3.55.0` |
-| [tox](tox.md) | Python | 5 | `python` | yes | `tox` | yes | yes | yes | yes | `total` | `4.67.21` |
+| [tox](tox.md) | Python | 5 | `python` | yes | `tox` | yes | yes | yes | yes | `total`, returned | `4.67.21` |
 | [TypeScript (`tsc`)](tsc.md) | Node | 5 | `typescript` | - | `tsc` | yes | yes | yes | yes | `none` | The project's own, else `6.0.3`; scip-typescript `0.6.2` |
 | [Turborepo](turborepo.md) | JavaScript monorepos | 5 | - | yes | `turbo` | yes | yes | yes | yes | `events` | The project's own |
 | [uv](uv.md) | Python | 5 | `uv`, `python` | yes | `uv` | partial | yes | yes | yes | `none` | `0.11.28` |

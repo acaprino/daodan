@@ -91,22 +91,28 @@ gradle <path>:run
 
 ## Progress
 
-[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), returned in steps 5 and 7.
 
-An init script knows the tasks of the build (`gradle.taskGraph.whenReady`) and hears each one end
-([`BuildEventsListenerRegistry`](https://docs.gradle.org/current/javadoc/org/gradle/build/event/BuildEventsListenerRegistry.html),
-Gradle 6.1). The unit is `tasks`. It does not cover:
+An init script in Gradle's user home takes the total from the build's task graph (`gradle.taskGraph.whenReady`) and gives
+it to a build service that hears each task end
+([`BuildEventsListenerRegistry`](https://docs.gradle.org/current/javadoc/org/gradle/build/event/BuildEventsListenerRegistry.html)),
+also when the tasks come from the configuration cache. The unit is `tasks`. It does not cover:
 
 - the restore, whose time goes in downloads: Gradle's Tooling API gives the bytes of one file at a time;
-- a build that takes its tasks from the configuration cache, where the total can be missing;
+- a Gradle older than 6.9.4: before 6.1 there is no such registry, and 6.1 itself fails a build that includes another one
+  once the listener is there;
+- the tasks of a `buildSrc` or of a build taken in with `includeBuild`, which are builds of their own;
 - the tests inside one `test` task. On the JUnit Platform they have
   [a listener of their own](../languages.md#progress-of-the-tools-without-a-card).
+
+**Example.** The shop's `billing` compiles, then tests: `DAODAN-PROGRESS 0 tasks 41 126`, and the page says «41 di 126
+task, 32%». The tests of `billing` are one task, so the count stays where it is until they end, beside «Sta lavorando».
 
 ## Code
 
 - `daodan/core/premap/gradle.py`, `gradle_model.gradle`, `gradle_syntax.py`, `jvm_files.py`
-- `daodan/core/preparation/jvm.py` (`RESTORES["gradle"]`, `android`, `wanted`), `daodan/core/container_runner.py`
-  (`TOOLS["gradle"]`)
+- `daodan/core/preparation/jvm.py` (`RESTORES["gradle"]`, `android`, `wanted`; `GRADLE_PROGRESS` and `GRADLE_TASKS`, the
+  progress), `daodan/core/container_runner.py` (`TOOLS["gradle"]`)
 - `daodan/core/indexers/jvm.py` (`SCIP_GRADLE`, `ANDROID_GRADLE`, `RAISE_LEVELS`), `java.py`, `kotlin.py`
 - `daodan/core/dynamic/jvm.py`, `daodan/core/dynamic/jvm_record/tests.gradle`, `daodan/core/dynamic/runner.py`
 
@@ -149,5 +155,6 @@ Gradle 6.1). The unit is `tasks`. It does not cover:
   `gradle-answers.json`.
 - `tests/test_codebase_map_indexers_jvm.py`
 - `tests/test_codebase_map_dynamic_jvm.py`
+- `tests/test_tool_progress.py`, with a real Gradle where the machine has one
 - `tests/test_real_jvm_build_tools.py`
 - Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/jvm-and-dotnet.md)

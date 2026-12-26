@@ -212,7 +212,10 @@ instead, the report shows where it stopped and no evidence of tests running.
   `result` (state and versions). From the container's phases: `node-restore`, `node-generate`, `prepare`, `execute`.
   From the script's own bounded status lines only: the preparation's phases (`toolchains`, `dependencies`, `jvm`),
   and per module `version` (tool and version in use), `environment_failed`, `build`, `test` (path and outcome:
-  `running`, `passed`, `failed`, or `no_tests` for a code 5 that says no test ran), `start` and `memory`. Each module event carries the module's folder.
+  `running`, `passed`, `failed`, or `no_tests` for a code 5 that says no test ran), `start` and `memory`, and how far the
+  tool of a preparation, a build or a test is (`unit`, `done`, `total`), a `progress` event with `within` beside the
+  step's count ([contract](../architecture/analysis-playbook.md#report-the-progress-of-a-tool)). Each module event carries
+  the module's folder.
 - Versions are reported for `node`, `npm`, `bun`, `pnpm`, `yarn`, `java`, `python` and `pip`.
 - Files of the run: `prepare.log`, `execute.log`, `node-restore.log`, `build-<n>.log`, `verify-<n>-<i>.log`,
   `driver-<n>.log`, `app-<n>.log` and `app-<n>.json` (the driver's record). The record carries the app's

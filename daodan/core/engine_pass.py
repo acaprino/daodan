@@ -735,19 +735,15 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
 
 
 def _phases_said(spec: EngineSpec, manifest: Path):
-    """While an analyzer works in its container, each phase it opens is a `progress` event of the step, with `within`:
-    the phase. How much it downloads and works is the container's own figures, the same for every tool
-    (`machine.Machine.read`). The stage is a process of its own, so it writes
+    """While an analyzer works in its container, each phase it opens is a `progress` event of the step (`Bus.within`),
+    and so is how far its tool is, where the tool says it. How much it downloads and works is the container's own
+    figures, the same for every tool (`machine.Machine.read`). The stage is a process of its own, so it writes
     the run's journal itself. Only Daodan's own markers are read (`module_runtime.Progress`), never the output."""
     from daodan.core import container
     from daodan.core.dynamic import module_runtime
     from daodan.core.pipeline import events
     bus = events.Bus(Path(manifest).with_name(events.JOURNAL))
-
-    def report(phase: str, **data) -> None:
-        bus.emit("progress", f"{spec.name}: {phase}", step=STEP, analyzer=spec.name, within={"phase": phase, **data})
-
-    return container.phase_reporting(module_runtime.Progress([], report))
+    return container.phase_reporting(module_runtime.Progress([], bus.within(STEP, spec.name)))
 
 
 def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path | None) -> dict:

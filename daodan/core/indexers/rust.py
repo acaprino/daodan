@@ -40,7 +40,7 @@ from pathlib import Path, PurePosixPath
 from daodan.core.analysis_services import IndexResult
 
 from daodan.core import code_graph
-from daodan.core import preparation
+from daodan.core import preparation, tool_progress
 from daodan.core.engine_tools import RUST_ANALYZER_RELEASE as INDEX_VERSION
 from daodan.core.languages._treesitter import nodes_of_types
 from daodan.core.paths import inside
@@ -373,15 +373,19 @@ def scripts(boxes: list[str], toolchains: list[dict]) -> tuple[str, str, dict]:
     older = check.replace(" --keep-going", "")
     execute = ["# rust-analyzer execute", "set -u",
                "export CARGO_NET_OFFLINE=true CARGO_TERM_COLOR=never CARGO_TARGET_DIR=/tmp/daodan-rust-target",
-               f"OUT={OUT}", "mkdir -p $OUT", f"printf '%s' {shlex.quote(json.dumps(BOXED))} > $OUT/config.json",
+               f"OUT={OUT}", "mkdir -p $OUT", tool_progress.FUNCTIONS,
+               f"printf '%s' {shlex.quote(json.dumps(BOXED))} > $OUT/config.json",
                f"{ANALYZER} --version > $OUT/version.txt 2>&1",
                'ls "$(rustc --print sysroot)/libexec" > $OUT/libexec.txt 2>&1']
     for number, root in enumerate(boxes):
         folder, n = shlex.quote(posixpath.normpath(f"{container.WORKDIR}/{root}")), number
         execute += [
+            # Cargo's own message for each unit it compiled, whose number it does not say before the end
+            tool_progress.watch(n, f"""echo targets $(grep -c '^{{"reason":"compiler-artifact"' $OUT/check-{n}.json) -"""),
             f"( cd {folder} && {check} > $OUT/check-{n}.json 2> $OUT/check-{n}.err; c=$?;"
             f" if [ $c -ne 0 ] && grep -q -- --keep-going $OUT/check-{n}.err; then"
             f" {older} > $OUT/check-{n}.json 2> $OUT/check-{n}.err; c=$?; fi; exit $c ); echo $? > $OUT/check-{n}.code",
+            tool_progress.UNWATCH,
             f"s=$(date +%s); ( cd {folder} && timeout -k 30 {LIMIT} {ANALYZER} scip . --output $OUT/index-{n}.scip"
             f" --config-path $OUT/config.json > $OUT/scip-{n}.log 2>&1 ); echo $? > $OUT/scip-{n}.code;"
             f" echo $(( $(date +%s) - s )) > $OUT/scip-{n}.seconds"]

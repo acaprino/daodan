@@ -49,7 +49,7 @@ from pathlib import Path
 from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
 
 from daodan.core import dynamic
-from daodan.core import preparation, test_runners, versions
+from daodan.core import preparation, test_runners, tool_progress, versions
 from daodan.core.container import ANSI
 from daodan.core.versions import python_admits as admits
 from daodan.core.dynamic import python_record
@@ -347,20 +347,23 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                *([] if apart else needs["lines"]), preparation.UV_ENV, *([preparation.without(vcs["names"])] if vcs["names"] else []),
                *(preparation.restore(manager, folders) for manager, folders in restores.items())]
 
+    environment = f"PYTHONPATH={SITE}:{tool_progress.READERS} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json"
+
     def function(name: str, command: str) -> list[str]:  # $1 the run, $2 its folder, $3 its Python, then the words
         return [f"{name}() {{", "  n=$1; folder=$2; py=$3; shift 3",
                 '  [ -x "$py" ] || { echo "DAODAN-DYNAMIC $n no-python"; return; }',
                 "  echo \"DAODAN-DYNAMIC $n python $(\"$py\" -c 'import sys; print(\"%d.%d.%d\" % "
                 "sys.version_info[:3], int(hasattr(sys, \"monitoring\")))')\"",
                 "  \"$py\" -c 'import sys; sys.exit(not hasattr(sys, \"monitoring\"))' || return",
-                "  start=$(date +%s)",
+                "  start=$(date +%s)", f"  {tool_progress.watch('$n')}",
                 '  ( cd "/work/$folder" || exit 1',
                 preparation.python.activate('"$py"', "."),
-                f'    exec env PYTHONPATH={SITE} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json'
+                f'    exec env {environment}'
                 f' timeout -s INT -k 30 {LIMIT} {command} ) > {OUT}/tests-$n.log 2>&1',
-                '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', "}"]
+                '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', f"  {tool_progress.UNWATCH}", "}"]
 
     execute = ["set -u", f"mkdir -p {OUT}", f"{PYTHON3} {IN}/{RECORDER.name} site {SITE} || exit 70",
+               tool_progress.FUNCTIONS, tool_progress.pytest_plugin(f"{IN}/{tool_progress.PYTEST.name}"),
                *function("run", '"$py" "$@"'),
                *(function("script", '"$@"')
                  if any(run.get("script") for run in runs) else ()),
@@ -370,13 +373,14 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                   '  echo "DAODAN-DYNAMIC $n python $("$vpy" -c \'import sys; print("%d.%d.%d" % '
                   'sys.version_info[:3], int(hasattr(sys, "monitoring")))\')"',
                   '  "$vpy" -c \'import sys; sys.exit(not hasattr(sys, "monitoring"))\' || return',
-                  "  start=$(date +%s)",
-                  f'  ( cd "/work/$folder" && exec env PYTHONPATH={SITE} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json'
+                  "  start=$(date +%s)", f"  {tool_progress.watch('$n')}",
+                  f'  ( cd "/work/$folder" && exec env {environment}'
                   f' timeout -s INT -k 30 {LIMIT} tox run --workdir "$work" --skip-pkg-install'
                   ' -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT'
+                  f' -x testenv.pass_env+={tool_progress.VARIABLE}'
                   f' -x {preparation.tox.PASS_ENV} "$@" )'
                   f' > {OUT}/tests-$n.log 2>&1',
-                  '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', "}"]
+                  '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', f"  {tool_progress.UNWATCH}", "}"]
                  if has_tox else ())]
 
     def started(number: int, run: dict, line: str) -> str:
@@ -610,7 +614,7 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
     interpreters = {run["root"]: _interpreter(i, run) for i, run in enumerate(runs) if run["runner"] != "tox"}
 
     def inputs() -> dict:
-        return {f"{IN}/{RECORDER.name}": RECORDER,
+        return {f"{IN}/{RECORDER.name}": RECORDER, f"{IN}/{tool_progress.PYTEST.name}": tool_progress.PYTEST,
                 **{f"{IN}/{name}": preparation.fetched(url, digest, name) for url, digest, name in needs["files"]}}
 
     status_lines: list[str] = []
@@ -618,7 +622,8 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
     def read_status(log_text: str) -> None:
         status_lines.extend(line for line in log_text.splitlines() if MARK.match(line))
 
-    with container.phase_reporting(None, read_status=read_status, status_phases=("prepare", "execute")):
+    with container.phase_reporting(container.phase_listener(), read_status=read_status,
+                                   status_phases=("prepare", "execute")):
         result = container.run_in_container(
             project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
             **preparation.resources(preparation.python, project=project, least=MEMORY, env={**preparation.ENV, "LANG": "C.UTF-8"}),

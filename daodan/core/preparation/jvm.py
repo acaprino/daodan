@@ -7,6 +7,7 @@ from pathlib import Path
 import posixpath
 import shlex
 
+from daodan.core import tool_progress
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
 from daodan.core.paths import inside, outermost
@@ -141,6 +142,88 @@ RESTORES = {
     },
 }
 
+# How far a Gradle build is (`tool_progress`): the tasks that ended, of those its graph runs. An init script in Gradle's
+# user home, which every Gradle of the run reads and which does nothing outside a watched step. Gradle hands the end of
+# each task to a build service (docs.gradle.org, `BuildEventsListenerRegistry`), also where the tasks come from the
+# configuration cache. It has the registry from 6.1, which ends a build with an `includeBuild` in a NullPointerException
+# as soon as a listener asks for tasks: the last 6 is the first that counts, an older one stops at the first file and
+# says nothing. A task of `buildSrc` or of a build included with `includeBuild` ends in the same service and is in no
+# graph of the root build (`gradle.parent`): it is not counted. Tried on 5.6.4, 6.1, 6.9.4, 7.6.4, 8.14.9 and 9.2.0.
+# CPU and memory: it counts none and sizes nothing. One short write to a file as each task ends.
+GRADLE_PROGRESS = r'''try {
+    if (System.getenv('@VARIABLE@') && gradle.parent == null
+            && org.gradle.util.GradleVersion.current() >= org.gradle.util.GradleVersion.version('6.9.4')) {
+        apply from: new File(gradle.gradleUserHomeDir, 'daodan-progress.gradle')
+    }
+} catch (Throwable failed) {
+    logger.info('Daodan does not count the tasks of this build', failed)
+}
+'''.replace("@VARIABLE@", tool_progress.VARIABLE)
+GRADLE_TASKS = r'''import java.util.concurrent.atomic.AtomicInteger
+import javax.inject.Inject
+import org.gradle.api.provider.SetProperty
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+import org.gradle.build.event.BuildEventsListenerRegistry
+import org.gradle.tooling.events.FinishEvent
+import org.gradle.tooling.events.OperationCompletionListener
+import org.gradle.tooling.events.task.TaskFinishEvent
+
+interface DaodanGraph extends BuildServiceParameters { SetProperty<String> getTasks() }
+
+abstract class DaodanTasks implements BuildService<DaodanGraph>, OperationCompletionListener, AutoCloseable {
+    private final AtomicInteger done = new AtomicInteger()
+
+    void onFinish(FinishEvent event) {
+        Set<String> tasks = parameters.tasks.get()
+        if (event instanceof TaskFinishEvent && event.descriptor.taskPath in tasks) {
+            say("tasks ${done.incrementAndGet()} ${tasks.size()}")
+        }
+    }
+
+    void close() { say('') }
+
+    void say(String count) {
+        String file = System.getenv('@VARIABLE@')
+        try {
+            if (file) new File(file) << "${count}\n"
+        } catch (IOException ignored) {
+        }
+    }
+}
+
+class DaodanTasksPlugin implements Plugin<Gradle> {
+    private final BuildEventsListenerRegistry events
+
+    @Inject DaodanTasksPlugin(BuildEventsListenerRegistry events) { this.events = events }
+
+    void apply(Gradle gradle) {
+        gradle.taskGraph.whenReady { graph ->
+            events.onTaskCompletion(gradle.sharedServices.registerIfAbsent('daodanTasks', DaodanTasks) {
+                it.parameters.tasks.set(graph.allTasks*.path)
+            })
+        }
+    }
+}
+
+apply plugin: DaodanTasksPlugin
+'''.replace("@VARIABLE@", tool_progress.VARIABLE)
+
+# A step of a script: its seconds and exit code (`jvm.steps`), and how far its tool is while it runs. DAODAN_RUN is the
+# number of the run or of the module it builds, where there is more than one.
+STEP = f"""{tool_progress.FUNCTIONS}
+step() {{
+  local name=$1 code
+  shift
+  echo "DAODAN_STEP begin $name $(date +%s.%N)"
+  {tool_progress.watch('${DAODAN_RUN:-0}')}
+  "$@"
+  code=$?
+  {tool_progress.UNWATCH}
+  echo "DAODAN_STEP end $name $code $(date +%s.%N)"
+  return $code
+}}
+"""
 HEAD = r'''set -u
 export LANG=C.UTF-8 LC_ALL=C.UTF-8
 WORK=${DAODAN_WORK:-/work}${DAODAN_ROOT:+/$DAODAN_ROOT}
@@ -149,16 +232,7 @@ SCIP_JAVA=/app/scip-java/bin/scip-java
 MAVEN_TARGETROOT="$WORK/.daodan-scip-targetroot"  # `SCIP_INDEX`: outside every module's target/
 mkdir -p "$OUT" /app/scip-java/bin "$HOME"
 cd "$WORK" || exit 70
-step() {
-  local name=$1 code
-  shift
-  echo "DAODAN_STEP begin $name $(date +%s.%N)"
-  "$@"
-  code=$?
-  echo "DAODAN_STEP end $name $code $(date +%s.%N)"
-  return $code
-}
-trap 'echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"' EXIT
+''' + STEP + r'''trap 'echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"' EXIT
 export JAVA_HOME=${JAVA_HOME:-/daodan/state/jdk}
 JDK=17
 if [ "${DAODAN_JAVA_EXACT:-}" = 1 ]; then
@@ -202,7 +276,10 @@ for java in /daodan/state/tools/mise/installs/java/*/bin/java; do
 done
 mkdir -p "$GRADLE_USER_HOME" && printf 'org.gradle.java.installations.%s\n' "paths=$paths" auto-download=false \
   > "$GRADLE_USER_HOME/gradle.properties"
-'''
+mkdir -p "$GRADLE_USER_HOME/init.d" && cat > "$GRADLE_USER_HOME/init.d/daodan-progress.gradle" <<'GRADLE'
+''' + GRADLE_PROGRESS + r'''GRADLE
+cat > "$GRADLE_USER_HOME/daodan-progress.gradle" <<'GRADLE'
+''' + GRADLE_TASKS + "GRADLE\n"
 
 ON_PATH = (
     "for tool in /daodan/state/tools/*/*/bin/gradle /daodan/state/tools/*/*/bin/mvn; do\n"
@@ -724,10 +801,11 @@ def jvm_prepared(
     *,
     providers: bool = False,
     restore_fn: Callable[..., str] | None = None,
+    number: int = 0,
 ) -> str:
-    """Build the preparation bash command for one Gradle/Maven project."""
+    """Build the preparation bash command for one Gradle/Maven project; `number` is the module its count is of (`STEP`)."""
     build_restore = restore_fn or (lambda mgr, folders: restore_line(RESTORES, mgr, folders))
-    body = f"{build_restore(tool, ['.'])}\nstep compile {APP_COMPILE[tool]}\n"
+    body = f"DAODAN_RUN={number}\n{build_restore(tool, ['.'])}\nstep compile {APP_COMPILE[tool]}\n"
     if providers:
         body += "\n".join(maven_providers(MAVEN_TEST)) + "\n"
     bash = script(
@@ -782,6 +860,8 @@ def plan(
     builds = {(one["jvm"]["root"], one["family"]): one["jvm"] for one in apps if "jvm" in one}
     if not builds:
         return {}
+    numbers = {(one["jvm"]["root"], one["family"]): one.get("_index", index)  # the first module of each build
+               for index, one in reversed(list(enumerate(apps))) if "jvm" in one}
     maven_tests = {one["jvm"]["root"] for one in apps if one.get("family") == "maven" and one.get("verify")}
     jvm_chains = [jdks(build["jdk"], build["toolchains"], unwrapped(Path(project) / root, tool))
                   for (root, tool), build in builds.items()]
@@ -798,6 +878,7 @@ def plan(
                 root, tool, build, chain,
                 providers=tool == "maven" and root in maven_tests,
                 restore_fn=restore_fn,
+                number=numbers[root, tool],
             )
             for ((root, tool), build), chain in zip(builds.items(), jvm_chains)
         ],

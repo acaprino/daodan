@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { actionsOf, againOff, currentAction, duration, finishedNotice, gapRows, permissions, planCount, planGaps, planPercent, planSteps, recordedStep, runningAnalysis, statusOf, wordsOf } from '../app/plan.ts';
+import { actionsOf, againOff, duration, finishedNotice, gapRows, permissions, planCount, planGaps, planPercent, planSteps, recordedStep, runningAnalysis, statusOf, underWay, wordsOf } from '../app/plan.ts';
 import type { Plan } from '../app/server.ts';
 import type { Snapshot } from '../app/snapshot.ts';
 
@@ -59,7 +59,11 @@ test('a step under way says how far it is, and one that failed says why and what
   assert.deepEqual([rows[4].note, rows[4].said, rows[4].tone, rows[4].count, rows[4].progress], ['In corso · 2/4', 'In corso', 'info', '2/4', 50]);
   assert.deepEqual([rows[3].count, rows[3].progress], ['', undefined]);
   assert.equal(rows[3].why, 'disco pieno · Rimedio: libera spazio');
-  assert.equal(planPercent(of(PLAN, { progress: { step: 'link_calls', done: 2, total: 4 } })), Math.round(100 * 4.5 / PLAN.steps.length));
+  // its counted actions are over and it goes on: no number is said, and the bar of the run keeps the last one, never the whole step
+  const last = planSteps(of(PLAN, { progress: { step: 'link_calls', done: 4, total: 4 } }))[4];
+  assert.deepEqual([last.note, last.count, last.progress], ['In corso', '', undefined]);
+  const whole = (done: number) => planPercent(of(PLAN, { progress: { step: 'link_calls', done, total: 4 } }));
+  assert.deepEqual([2, 3, 4].map(whole), [4.5, 4.75, 4.75].map(steps => Math.round(100 * steps / PLAN.steps.length)));
   assert.equal(duration('2026-11-28T10:00:00Z', undefined, Date.parse('2026-11-28T10:00:09Z')), '9 s');
   assert.equal(duration(undefined, undefined, 0), '');
 });
@@ -108,11 +112,49 @@ test('an action says what it does, where it runs, and an action waiting names it
   const [read] = actionsOf(of(PLAN), 'read_code');
   assert.deepEqual(read.facts, ['Non esegue il codice del progetto', 'Sull’host, senza eseguire nulla', 'Nessuna rete']);
   assert.deepEqual(actionsOf(of(PLAN), 'recognize_stack').map(row => row.detail), ['stack-analyser · 4 tecnologie']);
-  assert.deepEqual(currentAction(of(PLAN, { progress: { step: 'link_calls', done: 1, total: 3 } }))?.action.id, 'link_calls:scip-go');
-  assert.deepEqual(currentAction(of(PLAN, { progress: { step: 'find_modules', done: 1, total: 3 } }))?.total, 0);
-  const within = { phase: 'prepare', at: '2026-12-25T14:17:00Z' };  // of the step under way alone
-  assert.deepEqual(currentAction(of(PLAN, { progress: { step: 'link_calls', done: 0, total: 1, within } }))?.within, within);
-  assert.equal(currentAction(of(PLAN, { progress: { step: 'find_modules', done: 0, total: 1, within } }))?.within, undefined);
+});
+
+// The plan with one step under way, and how far that step says it is.
+const doing = (step: string, actions: Plan['actions'], progress: object = {}) => underWay(of({ ...PLAN, actions,
+  steps: PLAN.steps.map(one => ({ ...one, state: one.id === step ? 'running' as const : 'done' as const })) }, { progress: { step, done: 1, total: 4, ...progress } }), step);
+
+test('the step under way says how far it is at the finest level known: its tool’s count, else no number', () => {
+  const far = (within?: object) => {
+    const { title, percent, said, phase } = doing('link_calls', PLAN.actions, within && { within: { phase: 'execute', ...within } })!;
+    return [title, percent, said, phase?.title];
+  };
+  const title = 'Chiamate: go', phase = 'Ricerca delle chiamate nel codice';
+  assert.deepEqual(far({ unit: 'tasks', done: 9, total: 12 }), [title, 75, '9 di 12 task, 75%', phase]);
+  assert.deepEqual(far({ unit: 'targets', done: 142 }), [title, null, '142 target finora', phase]);
+  assert.deepEqual([far({}), far()], [[title, null, undefined, phase], [title, null, undefined, undefined]]);  // 1 of 4 is of the step’s actions
+  assert.equal(underWay(of(PLAN), 'find_modules'), null);  // of the step under way alone
+});
+
+test('an action whose tool waits for a host goes on being the one under way, with its count', () => {
+  const [gradle, go] = PLAN.actions.filter(action => action.step === 'find_modules');
+  assert.deepEqual([gradle.state, go.state], ['awaiting_approval', 'done']);
+  const within = { phase: 'prepare', unit: 'tasks', done: 9, total: 12 };
+  const now = doing('find_modules', PLAN.actions, { analyzer: 'gradle', within });
+  assert.deepEqual([now?.title, now?.said, now?.phase?.title], ['Modello di build: gradle', '9 di 12 task, 75%', 'Preparazione degli strumenti e delle dipendenze']);
+  // one that works comes first, and one the progress does not name is not under way
+  assert.equal(doing('find_modules', [gradle, { ...go, state: 'running' }], { analyzer: 'go' })?.title, 'Modello di build: go');
+  assert.equal(doing('find_modules', PLAN.actions, { analyzer: 'go' }), null);
+});
+
+test('a phase of the modules’ run is said in place of the action, with the count of its tool and never the step’s', () => {
+  const plan = { ...PLAN, steps: PLAN.steps.map(step => (step.id === 'run_and_observe' ? { ...step, state: 'running' as const } : step)),
+    actions: PLAN.actions.map(action => ({ ...action, state: action.kind === 'explore' ? 'running' as const : 'done' as const })) };
+  const events = [{ kind: 'log', step: 'run_and_observe', analyzer: 'app', data: { phase: 'test', root: 'web', path: 'web/package.json#scripts.test', outcome: 'running' } }];
+  const far = (within?: object, happened: object[] = events) =>
+    underWay({ ...of(plan, { progress: { step: 'run_and_observe', done: 0, total: 0, within } }), events: happened } as unknown as Snapshot, 'run_and_observe');
+  const title = 'web · Test in corso · web/package.json#scripts.test';
+  assert.deepEqual(far({ phase: 'test', root: 'web', unit: 'tests', done: 612, total: 1840 }), { title, percent: 33, said: '612 di 1840 test, 33%' });
+  assert.deepEqual(far(), { title, percent: null });
+  assert.equal(far(undefined, [])?.title, 'Esplorazione dell’app in web');
+  // a phase of every module names no folder: whose the count is, it says
+  const every = [{ kind: 'log', step: 'run_and_observe', analyzer: 'app', data: { phase: 'prepare' } }], words = 'Preparazione di toolchain, dipendenze e prerequisiti in Kiri';
+  assert.deepEqual(far({ phase: 'prepare', root: 'billing', unit: 'tasks', done: 9, total: 12 }, every), { title: `billing · ${words}`, percent: 75, said: '9 di 12 task, 75%' });
+  assert.deepEqual([far({ phase: 'prepare' }, every)?.title, far({ phase: 'prepare', root: '.', unit: 'tasks', done: 9 }, every)?.title], [words, words]);
 });
 
 test('an app\'s exploration and the tests open the window of their command; a stated one says who stated it', () => {

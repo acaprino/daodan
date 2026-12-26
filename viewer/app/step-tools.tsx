@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { ComponentType } from 'react';
 import { useFocusKept } from '@acaprino/sigrid/shell';
-import { Badge, Button, Column, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Progress, Section, Text } from '@acaprino/sigrid/primitives';
+import { Badge, Button, Cluster, Column, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Progress, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, ItemList, ItemRow, Note } from '@acaprino/sigrid/components';
 import { useCommand } from '@acaprino/sigrid/assemblies';
 import { plural } from '../src/words.ts';
@@ -13,7 +13,7 @@ import { useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import { machineWork } from './machine.ts';
 import { REPOSITORY } from './path.ts';
-import { actionsOf, againOff, currentAction, planOf, planSteps } from './plan.ts';
+import { actionsOf, againOff, planOf, planSteps, underWay } from './plan.ts';
 import type { ActionRow } from './plan.ts';
 import { ModulesSource } from './premap-screen.tsx';
 import { ctx } from './snapshot.ts';
@@ -47,18 +47,36 @@ function ActionControl({ row }: { row: ActionRow }) {
     <Icon name="terminal" />Comando</Button>;
 }
 
-// What the containers of the step under way do now: what each uses, how much it has downloaded and written, and whether anything
-// still moves. The machine is read only while that step runs on the screen; a reading that is not of now is not shown.
+// What the step does now, and one bar that says how far it is as finely as is known (`underWay`), the same in the page and in its drawer.
+// `announce`: the page says aloud the action and its phase as they change. The count is never announced: it changes every few seconds.
+export function NowDoing({ stage, announce = false }: { stage: Stage; announce?: boolean }) {
+  const doing = underWay(useModel(), stage), role = announce ? 'status' : undefined;
+  if (!doing) return null;
+  const { title, percent, said, phase } = doing;
+  return <Column>
+    <Text variant="strong" role={role}>{title}</Text>
+    <Progress aria-label="Azione in corso" value={percent} valueText={said} showValue={percent !== null} />
+    {phase && <Column gap="xs">
+      <Text role={role}>{phase.title}</Text>
+      {phase.since && <Text variant="note">{phase.since}</Text>}
+    </Column>}
+  </Column>;
+}
+
+// Whether the containers of the step under way work or stand still, what each uses, and how much it has downloaded and written.
+// The machine is read only while that step runs on the screen; a reading that is not of now is not shown.
 export function ContainerWork({ stage }: { stage: Stage }) {
   const running = useModelSlice(s => s.kept.screen === 'analysis' && planSteps(s).some(row => row.id === stage && row.status === 'running'));
   const machine = useModelSlice(s => (s.machineFresh ? s.machine : null));
+  const progress = useModelSlice(s => s.server?.run?.progress);
   useEffect(() => (running ? model.watchMachine() : undefined), [running]);
-  const work = running ? machineWork(machine) : null;
+  const work = running ? machineWork(machine, progress?.step === stage ? progress.within?.moved : undefined) : null;
   if (!work) return null;
   return <Column gap="xs">
+    {work.said && <Cluster><Badge variant="secondary" tone={work.still ? 'warning' : 'success'}>{work.said}</Badge>
+      {work.still && <Text variant="soft">CPU, rete e disco sono fermi.</Text>}</Cluster>}
     <ItemList aria-label="Container al lavoro">{work.rows.map(row =>
       <ItemRow key={row.name} title={row.title} facts={row.facts.map(text => ({ text, numeric: true }))} />)}</ItemList>
-    {work.still && <Text as="p" tone="warning">{work.still}</Text>}
   </Column>;
 }
 
@@ -74,7 +92,7 @@ const OWN: Record<string, ComponentType | undefined> = { find_modules: ModulesSo
 // What came out of a step, what was done in it and what was noted of it; of the repository, the events of the run.
 export function StepActivity({ stage }: { stage: Stage }) {
   const s = useModel();
-  const Own = OWN[stage], now = currentAction(s);
+  const Own = OWN[stage];
   const { show } = useFrame();
   const rows = actionsOf(s, stage);
   const stageEvents = useMemo(
@@ -83,10 +101,7 @@ export function StepActivity({ stage }: { stage: Stage }) {
   );
   return <Column gap="xl">
     <Outcome stage={stage} />
-    {now && now.action.step === stage && <Column>
-      <Text variant="strong">{now.action.title}</Text>
-      <Progress aria-label="Azione in corso" value={now.total ? Math.round(100 * now.done / now.total) : null} showValue={now.total > 0} />
-    </Column>}
+    <NowDoing stage={stage} />
     <ContainerWork stage={stage} />
     {Own && <Own />}
     {rows.length > 0 && <Section title="Azioni" level={3} icon={<Icon name="tasks" />}>

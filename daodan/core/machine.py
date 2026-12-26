@@ -22,7 +22,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from daodan.core import container, engine_pass
+from daodan.core import container, engine_pass, tool_progress
 from daodan.core.engine_tools import _meminfo
 
 ANSWER = 20  # seconds a reading waits
@@ -160,6 +160,7 @@ class Machine:
         # While no container moves (`_quiet`): what each wrote, its network's bytes and when they were taken (`at`), since
         # when none moves and when that was last read.
         self._still: dict | None = None
+        self._moved = float("-inf")  # when a reading last saw one of them move
         self._empty = False  # the distribution runs with no engine: it goes off by itself if nothing is run in it
 
     def read(self) -> dict:
@@ -212,26 +213,34 @@ class Machine:
         boxes = _containers(parts[1], parts[2])
         return {"state": "on", **found, "containers": boxes, "quiet": self._quiet(boxes)}
 
-    def _quiet(self, boxes: list[dict]) -> int:
+    def _quiet(self, boxes: list[dict]) -> int | None:
         """The seconds in which no running container was seen using the CPU, the network or the disk, counted from
-        the first reading that found them so: what tells a long step from a stuck one, whatever tool works in it. A
-        container `docker stats` gave no figures for counts as moving.
+        the first reading that found them so: what tells a long step from a stuck one, whatever tool works in it. None
+        while neither is known: none runs, `docker stats` gave no figures for one, or the first readings found them
+        still and a minute has not passed.
         shortcut: its figures have three digits, so under 1 MB past the first 100 MB look still, and under 10 MB past
         the first GB. Read the kernel's counters if a slow download is ever said to be still."""
         now, working = time.monotonic(), [box for box in boxes if box["state"] == "running"]
-        if not working or any((cpu := box.get("cpu")) is None or cpu >= IDLE_CPU for box in working):
+        if not working or any(box.get("cpu") is None for box in working):
             self._still = None
+            return None
+        if any(box["cpu"] >= IDLE_CPU for box in working):
+            self._still, self._moved = None, now
             return 0
         disk = {box["name"]: box.get("disk") for box in working}
         network = {box["name"]: _bytes(box.get("network")) for box in working}
-        last = self._still
-        if (last is None or now - last["read"] > APART or disk != last["disk"]
-                or any(abs(network[name] - last["network"][name]) >= IDLE_BYTES for name in network)):
+        last = self._still if self._still and now - self._still["read"] <= APART else None
+        moved = last is not None and (disk != last["disk"] or any(
+            abs(network[name] - last["network"][name]) >= IDLE_BYTES for name in network))
+        if moved:
+            self._moved = now
+        if moved or last is None:
             last = {"disk": disk, "network": network, "at": now, "since": now}
         elif now - last["at"] >= 60:
             last = {**last, "network": network, "at": now}  # the next minute is counted from here
         self._still = {**last, "read": now}
-        return round(now - last["since"])
+        quiet = round(now - last["since"])
+        return quiet if quiet >= 60 or now - self._moved <= APART else None
 
     def log(self, name: str) -> dict:
         """The last lines `name` printed: `shown` with its `text`, or why not: `private` (its run holds values that only
@@ -257,6 +266,7 @@ class Machine:
         if answer.returncode:
             return {"state": "gone"}
         text = container.ANSI.sub("", answer.stdout.decode("utf-8", "replace"))
+        text = tool_progress.unmarked(text).strip("\n") or text  # nothing but counts: it did print something
         checked = container._checked_output([text], None, [])
         return {"state": "withheld"} if checked is None else {"state": "shown", "text": checked[0]}
 

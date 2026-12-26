@@ -367,7 +367,8 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
             shutil.copyfile(bundle, scratch / "docker.tgz")
             bundle = f"{IN}/docker.tgz"
         reader.mkdir()
-        copy = reader / "copy.tar"
+        copy, given = reader / "copy.tar", dict(given or {})
+        command, prepare = (container.staged(argv, reader, given) for argv in (command, prepare))
         digest = container.copy_perimeter(Path(project), copy, given)
         if digest["gaps"] or digest.get("dotenv"):
             result["gaps"] = digest["gaps"]
