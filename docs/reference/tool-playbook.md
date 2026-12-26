@@ -843,6 +843,10 @@ Keep this list handy so rejected detours are never rebuilt:
 
 ## When a tool releases a new version
 
+Use the [manual review procedure and entry layout](../upstream-gaps.md#maintaining-version-support)
+for every affected operation. The [Next.js comparison](../plans/compatibilita-versioni.md#2-prima-misura-con-nextjs)
+shows how to plan cases across a command change. Automatic release detection is proposed.
+
 1. **Read** the tool's card, its section here, its [version evidence](../upstream-gaps.md#version-support)
    and its [gaps](../upstream-gaps.md#register-of-forks-and-gaps).
    Then read the release notes, and the published upstream source where a row names a file.

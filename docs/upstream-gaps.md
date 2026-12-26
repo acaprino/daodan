@@ -114,6 +114,14 @@ For these gaps, capture the tool's version in the same folder and run as the mea
 
 ### Maintaining version support
 
+**Example.** A new Next.js release changes how build workers are counted. Review the build rule
+and its measurements. Keep the route evidence tied to the releases and routers it covers.
+
+Review is manual today. The [proposal](specs/proposed/compatibilita-versioni.md) and
+[implementation plan](plans/compatibilita-versioni.md) cover per-module results and automatic
+detection of releases to review. The [catalog census](../benchmarks/tool-coverage/version-support.md)
+gives the starting scope for that work.
+
 The person changing a tool, framework, library, runtime, toolchain, build tool, reader or launcher updates the
 affected rows **in the same change**, including successful cases. Also review at each upstream release, at least
 monthly and before a Daodan release. Include changes to defaults, dependencies, flags, output formats and regressions.
@@ -138,6 +146,19 @@ For each review, record the date, Daodan revision, scope and outstanding checks 
 Keep earlier results tied to their original versions. For example, closing the Next.js 14 gap requires
 recovering the three known pages in the [benchmark](../benchmarks/minimum-product/w2.md), retaining the
 installed version and testing the failure case when the expected output is missing.
+
+For a new entry, include these details in the relevant table. Give each operation its own outcome.
+
+| Detail | What to record |
+| --- | --- |
+| Technology and operation | ID or package, role, task and expected output |
+| Version evidence | Declared, locked, installed and executed versions, relevant companion versions and platform |
+| Result and limits | Evidence kind, observed result, missing result and known cause |
+| Reproduction and review | Daodan revision, case and revision, retained test or benchmark, run date, review date and next check |
+
+If a review finds no change in behavior, record its scope and date once for the group of rows.
+Keep the original run dates. If a reader changes, identify the affected cases and the evidence
+needed to confirm them on the new revision.
 
 ## Daodan's stack recognizer
 

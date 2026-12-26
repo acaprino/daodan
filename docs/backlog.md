@@ -11,7 +11,7 @@
 - **Kiri 0.3.2 su Windows (verifica host):** il 9 dicembre 2026 Daodan è passato da Kiri 0.3.0 (ritirato da runkiri.com) a 0.3.2 (`daodan/core/container.py`, sha256 da `SHA256SUMS` della release v0.3.2) con `RealEngineSmokeTest` verde su Modal Linux VM (`ap-g0eiOvhLhOaK7pJ33UrfYg`). **Chiuso** il 26 dicembre 2026: la stessa suite è verde sulla distribuzione WSL 2 di un Windows vero ([corsa](https://github.com/acaprino/daodan/actions/runs/51943980665)).
 - **Modello piccolo locale per scegliere i comandi** (candidati: Gemma 3 / FunctionGemma, solo selezione di comandi già nei file, grado `proposto`): richiede prima il benchmark a 4 bracci sul corpus. Fase B, con una spec sua (proprietario, 26 novembre 2026). Il contratto è nel codice dal 4 dicembre 2026 (black box `commands`, [`daodan/core/delegated_tasks`](../daodan/core/delegated_tasks/README.md)), con le etichette del corpus nel suo schema; restano il modello e il benchmark.
 - **Riproduzione finding e indagine nel container** (dopo fix `review-quality-gates`).
-- **Anagrafica globale delle versioni degli strumenti esterni** (nome, versione, origine, sha256 al posto delle ~60 costanti negli adattatori).
+- **Anagrafica globale delle versioni degli strumenti esterni** (nome, versione, origine, sha256 al posto delle ~60 costanti negli adattatori). Riguarda i binari distribuiti con Daodan. Il [registro di compatibilità](upstream-gaps.md#version-support) raccoglie le prove per operazione e versione del progetto.
 - **Contratti aggiuntivi:** forma della risposta contro ciò che il client legge; contratti fra repository; coda di domande imposta dalla macchina, fusione varianti e flussi di interfaccia (ex ondata 8, voci 6, 9, 12).
 
 ### 2. Ricerca, embedding e review (ex ondata 9)
@@ -95,16 +95,19 @@ consenso) resta la lacuna dichiarata, con la causa.
 
 ### 5c. Lacune dei framework sotto la soglia (misurate in `T1.C.14`, 28 novembre 2026)
 
-*Usate da meno di 3 progetti del corpus (`benchmarks/project-model/README.md`, «Le lacune dei framework sul corpus», Modal `ap-qp05LDKvpZZjl0xxLrffh8`). I casi di API e di `pages/` sono contati sulle 122 fixture con i file: «non misurate» sono le clonate che dichiarano il framework. Si riprende quando una misura le porta a 3, prima di tutto clonando quelle fixture.*
-- **Next.js senza `typegen`** (prima della 15.5): 2 (`js-nextjs`, `next-subscriptions`). Fonte ufficiale per quelle versioni: da valutare.
-- **Next.js `pages/`**: 0; non misurate 6. Fonte da provare: ciò che `next typegen` scrive per `pages/` (non misurato).
+La [misura del 28 novembre](../benchmarks/project-model/README.md) contava meno di tre progetti per
+caso. Per le API e `pages/` considerava le 122 fixture con i file. «Non misurate» indica le clonate
+che dichiarano il framework. Dal 26 dicembre [basta un caso per indagare una regola generale](../AGENTS.md).
+
+- **Next.js senza `typegen`** prima della `15.5.0`. Due casi, `js-nextjs` e `next-subscriptions`. Il [piano di compatibilità](plans/compatibilita-versioni.md#2-prima-misura-con-nextjs) valuta i manifesti prodotti dal compilatore in Kiri.
+- **Next.js `pages/`**. Nessun caso nella misura di novembre, sei progetti ancora da misurare allora. Nei [due blocchi registrati con `16.4.6`](upstream-gaps.md#nextjs) manca il percorso. Resta da verificare la copertura del Pages Router con le altre fonti.
 - **React Router `createBrowserRouter`** e **`basename`**: 0 e 0; non misurate 7 (5 senza `@react-router/dev`, che hanno già la lacuna `model_partial` di `react_router`). Fonte: per `basename` il modulo `virtual:react-router/server-build`; per le rotte scritte nel codice nessun comando, l'esplorazione.
 - **SvelteKit 1**: 0. **SvelteKit `actions`**: 0; non misurata 1 (`sveltekit-realworld`). Nessun file di `svelte-kit sync` nomina le azioni (`benchmarks/sveltekit-routes`): fonte da valutare.
 - **Nuxt 2**: 0 (il corpus ha solo Nuxt 4).
 - **Angular `@HostListener` e `host`**: 0; non misurate 3. Fonte: `getHostElement` del controllore dei template (`benchmarks/angular-compiler`).
 - **Astro, `astro:routes:resolved`**: 1 (`astro-paper`). Fonte: `sync()` dell'API con l'hook (`benchmarks/astro-compiler`).
 - **Go senza framework (`net/http`)**: 0; non misurate 11 con l'id `golang`. Fonte: go/types o scip-go sull'ultimo argomento della registrazione.
-- **Wrapper HTTP, client sotto soglia**: `httpx` 1 (`mix-edge-submodules`), `axios` 1 (`mix-php-laravel`): un progetto ciascuno, nessuna riga in `daodan/data/http-clients.json` (`T1.C.15` ha messo solo `requests`, 6). Fonte quando una misura li porta a 3: il simbolo che scip-python scrive per le funzioni di `httpx` e scip-typescript per `AxiosInstance` (`index.d.ts`), letto da un indice registrato come per `requests`.
+- **Wrapper HTTP**. La misura contava un progetto per `httpx` (`mix-edge-submodules`) e uno per `axios` (`mix-php-laravel`). `T1.C.15` aveva inserito solo `requests` in `daodan/data/http-clients.json`. Fonti da valutare in un indice registrato come per `requests` sono il simbolo che scip-python scrive per le funzioni di `httpx` e quello di scip-typescript per `AxiosInstance` (`index.d.ts`).
 - **Wrapper HTTP, parti aperte**: il wrapper di un wrapper (serve la prova del wrapper che chiama); i client di altri linguaggi; in Python l'URL passato per nome (`requests.request(method="POST", url=url)`: una lacuna, perché `flows._value` legge gli argomenti per posto; scip-python nomina già il parametro di ogni parola chiave, `request().(url)`), una funzione decorata (una lacuna: il decoratore decide che cosa passa la chiamata) e i metodi di `requests.Session` (non misurati).
 
 ### 5d. Collegamenti CSS sotto soglia (`T2.B.17`)

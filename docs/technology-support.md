@@ -140,6 +140,7 @@ current gaps. These items have no promised delivery dates.
 
 | Area | Work still open |
 | --- | --- |
+| Version compatibility | Reconcile the [639 catalog entries](../benchmarks/tool-coverage/version-support.md) with Daodan's own tools. [Start with Next.js](plans/compatibilita-versioni.md#2-prima-misura-con-nextjs) and test page discovery on both sides of the `15.5.0` change. [Proposed per-module results](specs/proposed/compatibilita-versioni.md) |
 | Android and Windows | Launch apps in isolation, operate controls and verify the resulting calls. This includes Android targets of Flutter, React Native, Expo, Compose and MAUI, plus WinForms, WPF, WinUI and UWP. |
 | Apple and terminal UI | Native iOS and macOS execution is outside current scope. Interactive terminal control is deferred. |
 | Package advisories | Prioritize Maven, NuGet and Go. Verify Conan, vcpkg and Ubuntu package revisions against the actual binaries. |
