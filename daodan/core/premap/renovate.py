@@ -88,7 +88,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import build_units, python_manifests, test_runners
 from daodan.core.preparation import system_packages
-from daodan.core.premap import compose, npm_lock, npm_tests, poe, shell
+from daodan.core.premap import compose, composer_scripts, npm_lock, npm_tests, poe, shell
 from daodan.core.premap.module_graph import declared_image
 
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
@@ -106,6 +106,7 @@ CACHE_KEYS = (
     "ci-unstarted-services-v1",
     "ci-builds-computed-v1",
     "ci-builds-lookups-v1",
+    "composer-scripts-ci-v1",
 )
 # The report goes to stdout, the log to stderr: nothing else is printed on stdout.
 ENV = {"LOG_LEVEL": "fatal", "LOG_FILE": "/dev/stderr", "LOG_FILE_LEVEL": "warn", "NO_COLOR": "1",
@@ -606,7 +607,7 @@ def _composed_tests(script: str, tests: list[dict], read) -> list[tuple[dict, st
         programs = {word.rsplit("/", 1)[-1] for word in words}
         for entry in tests if words else ():
             rel, _, name = str(entry.get("declared_in") or "").partition("#scripts.")
-            text = read.scripts(rel).get(name) if name else None
+            text = read.scripts(rel).get(name) if name and posixpath.basename(rel) == "package.json" else None
             try:
                 said = shell.commands(text) if isinstance(text, str) else None
                 own = said[0][1] if said and len(said) == 1 else []
@@ -769,7 +770,8 @@ def _gitlab_folders(lines):
 
 def _commands_with_poe(script: str, cwd: str, read) -> list[tuple[str, dict, list[str]]]:
     """Simple commands of `script` (and followed checkout shell scripts), plus commands expanded from Poe the Poet
-    task invocations (`poe`, `poethepoet`, `uv run poe`, `poetry run poe`, `python -m poethepoet`)."""
+    task invocations (`poe`, `poethepoet`, `uv run poe`, `poetry run poe`, `python -m poethepoet`) and Composer
+    script invocations (`composer test`, `composer run <script>`, `composer run-script <script>`)."""
     base = [(sets, command) for text in (script, *map(read, compose.followed(script, cwd, read)))
             for sets, command in compose.assigned(text or "") if not _composed(command)
             and not system_packages.installer(command) and system_packages.requested(command) is None]
@@ -777,15 +779,16 @@ def _commands_with_poe(script: str, cwd: str, read) -> list[tuple[str, dict, lis
     expanded: list[tuple[str, dict, list[str]]] = []
     for sets, command in base:
         expanded.append((cwd, sets, command))
-        for poe_cwd, poe_env, sub_script in poe.expand(command, cwd, read):
-            sub_dir = shell.folder(sub_script, poe_cwd) if has_bash else poe_cwd
+        for sub_cwd, sub_env, sub_script in (*poe.expand(command, cwd, read),
+                                             *composer_scripts.expand(command, cwd, read)):
+            sub_dir = shell.folder(sub_script, sub_cwd) if has_bash else sub_cwd
             if sub_dir is None or sub_dir.startswith(("/", "..")):
                 continue
             for text in (sub_script, *map(read, compose.followed(sub_script, sub_dir, read))):
                 for sub_sets, sub_cmd in compose.assigned(text or ""):
                     if (not _composed(sub_cmd) and not system_packages.installer(sub_cmd)
                             and system_packages.requested(sub_cmd) is None):
-                        expanded.append((sub_dir, {**sets, **poe_env, **sub_sets}, sub_cmd))
+                        expanded.append((sub_dir, {**sets, **sub_env, **sub_sets}, sub_cmd))
     return expanded
 
 
@@ -799,7 +802,10 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
     if cwd is None or "${{" in script:
         return []
     commands = _commands_with_poe(script, cwd, read)
-    invocations = [(cmd_cwd, sets, _runner(command, _runners()), command) for cmd_cwd, sets, command in commands]
+    invocations = [
+        (cmd_cwd, sets, _runner(command, _runners()) or composer_scripts.ci_runner(command, cmd_cwd, read), command)
+        for cmd_cwd, sets, command in commands
+    ]
 
     def starts(name: str, scripts: dict, wireit: dict | None = None) -> set:
         text = scripts.get(name)
@@ -820,6 +826,11 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
         return raw if isinstance(raw, dict) else None
 
     suite_roots = {posixpath.normpath(entry.get("root") or ".") for entry in tests if entry.get("runner") == "pytest"}
+    composer_roots = {
+        posixpath.normpath(entry.get("root") or ".")
+        for entry in tests
+        if entry.get("runner") in test_runners.PHP_RUNNERS
+    }
 
     def pytest_targets(command: list[str], cmd_cwd: str) -> list[str]:
         from daodan.core.premap import python_tests
@@ -847,7 +858,7 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
     found = []
     for entry in tests:
         rel, _, name = str(entry.get("declared_in") or "").partition("#scripts.")
-        if name:
+        if name and posixpath.basename(rel) == "package.json":
             scripts = read.scripts(rel)
             wireit = manifest_wireit(rel)
             running = [sets for cmd_cwd, sets, command in commands
@@ -855,13 +866,18 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
                        for run in [_npm_script(command, scripts)]
                        if run and (run == name or starts(name, scripts, wireit) & starts(run, scripts, wireit))]
         elif entry.get("runner") not in (None, *PACKAGE_MANAGERS):
-            root = entry.get("root") or "."
+            root = posixpath.normpath(entry.get("root") or ".")
             running = []
             for cmd_cwd, sets, runner, command in invocations:
                 if not (_inside(cmd_cwd, root) or _inside(root, cmd_cwd)):
                     continue
                 if entry["runner"] != runner:
                     continue
+                if runner in test_runners.PHP_RUNNERS:
+                    nearest = max((r for r in composer_roots if _inside(cmd_cwd, r)),
+                                  key=lambda r: (r != ".", len(r)), default=None)
+                    if nearest is not None and nearest != root:
+                        continue
                 if runner == test_runners.RUST_RUNNER and (
                         test_runners.cargo_target(entry.get("argv") or (), root)
                         != test_runners.cargo_target(command, cmd_cwd)):

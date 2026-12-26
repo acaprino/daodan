@@ -24,6 +24,8 @@ These readers are the static fallback and supply source lines the native listing
   Poe the Poet's `[tool.poe.tasks]` and standalone `poe_tasks.{toml,yaml,json}` (`premap/poe.py`) are read statically
   too (`poe --help` prints prose without JSON, task bodies or lines); `tomllib`, PyYAML nodes and `json` read values,
   and the `toml` and `json` grammars supply lines.
+- Composer: `composer.json`'s user-callable `"scripts"` (`premap/composer_scripts.py`), read statically with `json` and
+  the `json` grammar, keeping installer and lifecycle event hooks out of project command listings.
 - mise: `mise tasks ls --json`, to try in the container first; it loads the configuration's plugins, templates and
   file tasks. Here: `tomllib` and the `toml` grammar, the tasks of the file alone.
 - Taskfile: `task --list-all --json`, to try in the container first; it resolves `includes` and dynamic variables
@@ -490,6 +492,13 @@ def _poe(file: str, text: str, npm: str):
     return nodes, {}, gaps
 
 
+def _composer(file: str, text: str, npm: str):
+    from daodan.core.premap import composer_scripts
+
+    nodes, gaps = composer_scripts.nodes_of(file, text)
+    return nodes, {}, gaps
+
+
 def _mise(file: str, text: str, npm: str):
     data, lines, gaps = _toml(text)
     nodes = []
@@ -724,6 +733,7 @@ READERS = (
     (("package.json",).__contains__, _npm),
     (("pyproject.toml",).__contains__, _pyproject),
     (poe.POEFILES.__contains__, _poe),
+    (("composer.json",).__contains__, _composer),
     (lambda rel: named(MISEFILES, rel) is not None, _mise),
     (TASKFILES.__contains__, _taskfile),
     (("tox.ini",).__contains__, _tox),

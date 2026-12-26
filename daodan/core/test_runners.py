@@ -22,6 +22,11 @@ SBT_RUNNER = "sbt"  # an sbt build's tests under the JVM observer's agent
 DJANGO_RUNNER = "django test"
 PYTHON_RUNNERS = ("pytest", "unittest", "tox", DJANGO_RUNNER)
 RUST_RUNNER = "cargo test"
+PHPUNIT_RUNNER = "phpunit"
+PEST_RUNNER = "pest"
+PHP_RUNNERS = (PHPUNIT_RUNNER, PEST_RUNNER)
+# Known runners with no dynamic call observer yet: never hijack into another language's observer via `dynamic.scripted`.
+UNOBSERVED_RUNNERS = PHP_RUNNERS
 
 ALL_OBSERVED_RUNNERS = (
     *CLANG_RUNNERS,
