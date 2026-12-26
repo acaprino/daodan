@@ -1556,11 +1556,12 @@ try {
     await page.keyboard.press('Escape');
     for (const card of ['Snodi', 'Dove sta il codice', 'Tecnologie']) await overview.getByText(card, { exact: true }).waitFor();
     // On a phone the project is named once, by the row of the state, and the figures stand in two columns.
-    assert.equal(await overview.getByText('demo/shop', { exact: true }).count(), 1);
+    const named = overview.getByText('demo/shop', { exact: true }).filter({ visible: true });  // the screens left behind stay mounted, unseen
+    assert.equal(await named.count(), 1);
     await page.setViewportSize({ width: 390, height: 820 });
     const figures = overview.getByRole('group', { name: 'Cifre del run', exact: true });
     await figures.waitFor();
-    assert.equal(await overview.getByText('demo/shop', { exact: true }).count(), 0);
+    assert.equal(await named.count(), 0);
     const [first, second] = await Promise.all(['File analizzati', 'Relazioni'].map(name => figures.getByText(name, { exact: true }).boundingBox()));
     assert.ok(second.x > first.x && Math.abs(second.y - first.y) < 1, JSON.stringify([first, second]));
     await page.setViewportSize({ width: 1280, height: 850 });
