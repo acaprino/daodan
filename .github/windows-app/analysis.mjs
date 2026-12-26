@@ -88,6 +88,7 @@ const drawer = page.getByRole('complementary', { name: 'Richieste', exact: true 
 const status = page.getByRole('status').filter({ hasText: 'Analisi in corso' });
 const counts = new Map(), taken = new Set(), hosts = [];
 let last = '', idle = 0, ended = false;
+let stopAt = process.env.STOP_AT ?? '';  // the step in which a person turns the machine off, once
 while (Date.now() - began < Number(minutes) * 60000) {
   await pause(1200);
   // What asks for a host waits for the person: «Consenti», for this analysis alone.
@@ -123,6 +124,28 @@ while (Date.now() - began < Number(minutes) * 60000) {
   const line = `${step} | ${around} | ${said}`;
   if (line !== last) { say('BAR', line); last = line; }
   const work = main.getByRole('list', { name: 'Container al lavoro' });
+  if (stopAt === step && await work.count().catch(() => 0)) {
+    // «Spegni» with an analysis at work: the machine goes off at once, the analysis is stopped and can be started again.
+    stopAt = '';
+    await go('Macchine');
+    await pause(4000);
+    await shot('macchina durante l analisi');
+    const pressed = Date.now();
+    await press('Spegni');
+    await machineIs('Spenta', 60);
+    say('TURNED OFF after', Date.now() - pressed, 'ms');
+    await shot('macchina spenta durante l analisi');
+    await pause(30000);
+    const stopped = (await ask('/api/app/state')).body, machine = (await ask('/api/app/machine')).body;
+    say('STOPPED', JSON.stringify(stopped.run?.pass ?? null).slice(0, 400), 'MACHINE', JSON.stringify(machine).slice(0, 300));
+    assert.equal(machine.state, 'off');
+    await go('Analisi');
+    await shot('analisi fermata');
+    await main.getByRole('button', { name: 'Rianalizza', exact: true }).click();
+    say('PRESS Rianalizza');
+    await pause(8000);
+    continue;
+  }
   if (!taken.has(`${step} work`) && !/\d/.test(said) && await work.count().catch(() => 0) && /Scaricati/.test(await work.innerText().catch(() => ''))) {
     taken.add(`${step} work`);
     await shot(`${step} sta lavorando`);

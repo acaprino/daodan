@@ -7,9 +7,6 @@ on:
     paths: ['.github/workflows/windows-app-temp.yml', '.github/windows-app/**']
 permissions:
   contents: read
-concurrency:
-  group: windows-app-${{ github.ref }}
-  cancel-in-progress: false
 jobs:
   analysis:
     name: ${{ matrix.name }}
@@ -20,11 +17,7 @@ jobs:
       matrix:
         include:
           - {name: normcap, url: 'https://github.com/dynobo/normcap', branch: main}
-          - {name: alacritty, url: 'https://github.com/alacritty/alacritty', branch: master}
-          - {name: klaxon, url: 'https://github.com/cbeust/klaxon', branch: master}
-          - {name: javapoet, url: 'https://github.com/square/javapoet', branch: master}
-          - {name: chi, url: 'https://github.com/go-chi/chi', branch: master}
-          - {name: cleanarchitecture, url: 'https://github.com/ardalis/CleanArchitecture', branch: main}
+          - {name: chi-stop, url: 'https://github.com/go-chi/chi', branch: master, stop: run_and_observe}
     env:
       WSL_UTF8: '1'
       TRIAL: dev-c6f248b
@@ -39,7 +32,11 @@ jobs:
       # A distribution of the user's: with one Daodan's stays between two operations, as on a person's computer.
       - name: WSL 2 with a distribution of the user's
         run: |
-          wsl --install Debian --no-launch
+          foreach ($try in 1..5) {
+            wsl --install Debian --no-launch
+            if (-not $LASTEXITCODE) { break }
+            Start-Sleep 20
+          }
           wsl --version
           wsl --list --verbose
           Get-PSDrive C, D | Format-Table Name, Used, Free
@@ -59,6 +56,8 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright@1.63.0
           if ($LASTEXITCODE) { exit 1 }
       - name: The analysis in the window
+        env:
+          STOP_AT: ${{ matrix.stop }}
         run: |
           $ErrorActionPreference = 'Stop'
           $key = 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
@@ -83,7 +82,7 @@ jobs:
               Where-Object { $_.Length -lt 20MB -and $_.FullName -match 'snapshot|\.log$|state\.json$|runs\.json$' } |
               ForEach-Object {
                 $name = $_.FullName.Substring($env:USERPROFILE.Length).TrimStart('\') -replace '[\\:]', '__'
-                Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $to $name.Substring([Math]::Max(0, $name.Length - 180)))
+                Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $to ('left' + $name.Substring([Math]::Max(0, $name.Length - 150))))
               }
           }
           Get-ChildItem $to | Format-Table Length, Name
