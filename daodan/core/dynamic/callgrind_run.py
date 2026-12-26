@@ -27,7 +27,7 @@ how many its runner did not start, `ending`, the seconds it took to end what the
 and every failure ran out of time and then passed: so Cargo goes on to the next program, as it does without the recorder, and
 an exit code other than 0 means a failure that the recorder does not explain.
 
-While it waits it stands for the recorded program: a signal it is sent goes on to it (`STOPS`), so a script that starts a
+While it waits it stands for the recorded program: a signal that asks it to end goes on to it, so a script that starts a
 server and ends it still does, and it reaps what the tests leave running, as init would. A program that waits for init
 itself to be its parent (`getppid() == 1`) does not see it, and SIGKILL, which no program can pass on, ends this one alone.
 It counts no CPU and no memory: both runs have the container's, and the variables of `preparation.resources`. A program
@@ -50,7 +50,6 @@ READ = 64 * 2**20  # the end of what a program printed: its failures are its las
 LEAST = 10  # seconds: a program that ended sooner under the recorder still leaves its tests the time to start
 ENDING = 30  # seconds between the SIGTERM and the SIGKILL of what a program left, as for the whole run (`timeout -k 30`)
 PR_SET_CHILD_SUBREAPER = 36  # prctl(2), linux/prctl.h
-STOPS = (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)  # the signals that ask a program to end
 
 # Text no grammar reads: a timeout value as its library prints it, for a developer (Debug) and for a person (Display).
 # TimedOut, where Debug writes a value (`kind: TimedOut`, `Err(TimedOut)`), and "timed out" alone: std's
@@ -248,7 +247,9 @@ def main(argv: list[str]) -> int:
     about = os.fstat(1)
     start = about.st_size if stat.S_ISREG(about.st_mode) else None
     receipt, asked = {"program": os.path.basename(command[0]), "at": round(time.time(), 1)}, []
-    stops = [number for number in STOPS if signal.getsignal(number) is not signal.SIG_IGN]  # the program ignores the others too
+    # Named here and not with the module: the host, Windows too, imports it (`dynamic._modules`), and Windows has no SIGHUP.
+    stops = [number for number in (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)
+             if signal.getsignal(number) is not signal.SIG_IGN]  # the program ignores these too
     for number in stops:
         signal.signal(number, lambda sent, _frame: asked.append(sent))
     ctypes.CDLL(None).prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0)  # an orphan of what runs here gets this parent

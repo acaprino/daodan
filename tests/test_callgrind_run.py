@@ -502,9 +502,13 @@ def test_ctest_runs_again_the_test_that_ran_out_of_time_whatever_its_command_cho
 
 
 def test_the_host_loads_every_module_of_the_observers_where_there_is_no_unix_module():
-    """Daodan runs on Windows, and `dynamic.observers` imports the programs of the container too."""
+    """Daodan runs on Windows, and `dynamic.observers` imports the programs of the container too. Windows has neither the
+    modules named here nor most signals: its `signal` keeps the six its documentation lists."""
     missing = ("fcntl", "grp", "pty", "pwd", "resource", "syslog", "termios", "tty")
-    loading = ("import subprocess, sys; sys.modules.update(dict.fromkeys(sys.argv[1:]))\n"  # None: it cannot be imported
+    loading = ("import signal, subprocess, sys; sys.modules.update(dict.fromkeys(sys.argv[1:]))\n"  # None: no import
+               "kept = {'SIGABRT', 'SIGFPE', 'SIGILL', 'SIGINT', 'SIGSEGV', 'SIGTERM'}\n"
+               "[delattr(signal, name) for name in dir(signal) if name.startswith('SIG') and name.isupper()\n"
+               " and '_' not in name and name not in kept]\n"
                "from daodan.core import dynamic; assert dynamic.observers()")
     ended = subprocess.run([sys.executable, "-c", loading, *missing], cwd=Path(__file__).resolve().parents[1],
                            capture_output=True, text=True)
