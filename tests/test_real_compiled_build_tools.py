@@ -297,7 +297,8 @@ def test_real_meson_model_and_callgrind_observe(tmp_path):
     _opus_release_metadata(project)
     manifest = tmp_path / "map" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    record = premap.write(manifest, sources=(premap.meson,), runner=container_runner.runner(manifest))
+    with egress.analysis(str(project), allow_all_hosts=True):
+        record = premap.write(manifest, sources=(premap.meson,), runner=container_runner.runner(manifest))
     meson_tests = [t for t in record.get("tests") or () if t.get("runner") == "meson test"]
     nodes = {n["name"]: n for cf in record.get("command_files") or () for n in cf["nodes"]}
     modeled = bool(meson_tests and meson_tests[0].get("count", 0) >= 1 and "test:test_opus_api" in nodes)
@@ -312,7 +313,8 @@ def test_real_meson_model_and_callgrind_observe(tmp_path):
     focused = {**record, "tests": [{"root": ".", "runner": "meson test", "argv": ["meson", "test", "--print-errorlogs", "test_unit_laplace"],
                                     "declared_in": "meson.build", "by": "user"}]}
     planned = clang_observer.plan(focused, files, read)
-    observed = clang_observer.observe(project, planned, tmp_path / "meson-observe")
+    with egress.analysis(str(project), allow_all_hosts=True):
+        observed = clang_observer.observe(project, planned, tmp_path / "meson-observe")
     ran = bool(observed.get("state") == "ran" and observed.get("runs")
                and observed["runs"][0]["state"] == "ran" and observed["runs"][0]["exit_code"] == 0
                and len(observed.get("sites") or ()) > 0)
