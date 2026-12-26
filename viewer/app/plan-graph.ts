@@ -5,7 +5,7 @@ import type { GraphEdge, GraphLegendEntry, GraphNode, GraphState } from '@acapri
 import type { Layout, LayoutGraph } from '../src/layoutClient.ts';
 import { plural } from '../src/words.ts';
 import { toolCount } from './notices.ts';
-import { actionRow, planOf, planSteps, wordsOf } from './plan.ts';
+import { actionRow, planOf, planSteps, turnedOff, wordsOf } from './plan.ts';
 import type { ActionRow, StepRow } from './plan.ts';
 import type { Plan, PlanAction, PlanGap, PlanStep, RunProgress } from './server.ts';
 import type { Snapshot } from './snapshot.ts';
@@ -128,7 +128,7 @@ function makeStepNode(step: PlanStep, row: StepRow): GraphNode {
 }
 
 function makeActionNode(action: PlanAction, row: ActionRow, leftOutStep: boolean, progress: string): GraphNode {
-  const state = actionState(action.state);
+  const state = turnedOff(action) ? undefined : actionState(action.state);
   const dimmed = leftOutStep && action.state === 'pending';
   const control: Pick<GraphNode, 'actionLabel' | 'actionIcon'> = row.waiting
     ? { actionLabel: 'Approva host', actionIcon: 'check' }

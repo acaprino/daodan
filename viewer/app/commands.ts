@@ -3,6 +3,7 @@
 // commands the analysis found (`run.plan`'s alternatives), grouped by the module that holds them, with what the person picks and what
 // `/api/app/run` is sent (`app.run`). It draws nothing.
 import type { BadgeTone } from '@acaprino/sigrid/primitives';
+import { turnedOff } from './plan.ts';
 import { portError, startPort, startState } from './readiness.ts';
 import type { StartPort, StartState } from './readiness.ts';
 import type {
@@ -373,10 +374,10 @@ export function runOff(server: AppState | null | undefined): string {
   return '';
 }
 // What the list asks: whether to run its commands, or, once this analysis ran them, whether to run them again: then there is nothing
-// left to skip. A step skipped with no cause is up to date, so its commands ran too.
+// left to skip. A step skipped with no cause is up to date, so its commands ran too; one stopped with the machine did not run them all.
 export function runAsk(plan: Plan | null | undefined, picked: number): { text: string; run: string; skip: boolean } {
   const step = plan?.steps.find(one => one.id === 'run_and_observe');
-  const ran = step?.state === 'done' || step?.state === 'failed'
+  const ran = step?.state === 'done' || (step?.state === 'failed' && !turnedOff(step))
     || (step?.state === 'skipped' && step.requested !== false && !step.cause);
   return ran
     ? { text: 'Daodan ha già eseguito i comandi di questa analisi. Puoi cambiarli qui sotto ed eseguirli di nuovo, sempre nel container.',
