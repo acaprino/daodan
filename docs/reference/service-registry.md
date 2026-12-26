@@ -4,6 +4,8 @@
 
 Browse the [Stack Analyzer and UI catalog](stack-catalog.md) for all technologies or check
 [supported workflows](../technology-support.md) for a specific language, build tool or device.
+Use the [version register](../upstream-gaps.md#version-support) to check a particular release. The
+`versions` field identifies the catalog sources. The `support` field rates the available readers.
 
 Daodan maintains [`service-registry.json`](../../daodan/data/service-registry.json) to name frameworks,
 libraries, tools and services on the map. Each entry has an ID and a name. It can also carry a category,
@@ -85,6 +87,8 @@ tests in a cloud session; locally only when the owner asks in the same request.
    negative and the reported location. Vitest snapshots edited by hand are confirmed by the CI run. Review
    step 9 dependency coverage and hand each credential type to [secret-catalog](../../daodan/secrets/README.md#maintenance)
    with the tech ID, its official source and the contexts where the value appears.
+   Record the [versions and operations covered](../upstream-gaps.md#maintaining-version-support) for new or
+   changed integrations. Keep detection separate from any claim about execution.
    Review the [credential probes](../../benchmarks/secret-detection/README.md#stack-analyzer-credential-probes)
    for each new or renamed technology ID. Update the explicit review groups or add a direct fixture in the
    pull request that ships the archive with the ID: CI compares the shipped CLI, the registry and the reviewed

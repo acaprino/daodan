@@ -135,6 +135,7 @@ reasons live here.
 | 2026-12-21 | [Stop native actions when the window changes](2026-12-21-stop-native-actions-when-the-window-changes.md) | Accepted |
 | 2026-12-22 | [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md) | Accepted |
 | 2026-12-23 | [Share the prepared Python environment within each module](2026-12-23-share-the-prepared-python-environment-within-each-module.md) | Accepted |
+| 2026-12-26 | [Record version support by operation](2026-12-26-record-version-support-by-operation.md) | Accepted |
 
 ### Build tools
 

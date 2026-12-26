@@ -123,7 +123,7 @@ To check the shop example, compare the [relation's status](specs/visual-envelope
 | Understand a plugin | [Codebase Map](reference/plugins/codebase-map.md) · [Senior Review catalog](reference/plugins/senior-review-catalog.md) |
 | Investigate a gap | [Gap kinds](reference/gap-kinds.md) · [Upstream gaps](upstream-gaps.md) |
 | Maintain local guidance | [Local agents](development.md#local-agents) · [Repository startup skills](reference/startup-skills.md) |
-| Check technology support | [Coverage and open work](technology-support.md) · [Stack Analyzer and UI catalog](reference/stack-catalog.md) · [UI readers](architecture/services/ui-agent/lettori.md) |
+| Check technology support | [Versions by operation](upstream-gaps.md#version-support) · [Coverage and open work](technology-support.md) · [Stack Analyzer and UI catalog](reference/stack-catalog.md) · [UI readers](architecture/services/ui-agent/lettori.md) |
 | Maintain a technology integration | [Tool playbook](reference/tool-playbook.md) · [Languages and tools](reference/languages.md) · [Build tools](reference/build-tools/README.md) · [Service registry](reference/service-registry.md) · [Planner cards](reference/planner-cards.md) |
 | Trace the tools Daodan reuses | [Upstream repositories](reference/upstream-repositories.md) · Stack Analyzer, GUI exploration, Kiri, ZAP, secret detection and review sources |
 | Compare the map with a real project | [Reference corpus](reference/reference-corpus.md) · [Real cases](real-cases/README.md) |

@@ -17,7 +17,8 @@ lessons and links them:
 
 | To know | Read |
 | --- | --- |
-| The exact commands, pinned version and limits of a tool | its [card](build-tools/README.md) |
+| Which project versions have evidence for a particular operation | the [version register](../upstream-gaps.md#version-support) |
+| The exact commands, version selection and limits of a tool | its [card](build-tools/README.md) |
 | A defect of an official tool and when its workaround goes away | the [register of upstream gaps](../upstream-gaps.md#register-of-forks-and-gaps) |
 | How a build, a test run and a start are ordered and judged | [module preparation and start](../specs/module-preparation-and-start.md) |
 | What passes the network and what does not | [container and egress](../architecture/services/container-and-egress.md#forwarding-rules) |
@@ -360,9 +361,11 @@ and gate `CONTAINER`), and [`pnpm-version`](../../benchmarks/pnpm-version/README
 
 ### Next.js, web frameworks and stylesheets
 
-- **Next.js `< 15.5`** has no `next typegen` (reads it as a folder; distinguished from 0 routes, #140). **Next.js `< 16.5.0`**
-  counts host CPUs (`os.cpus()` -> 19 workers in 10 GB on `chakra-ui`): `VERSION_RULES` sets `CIRCLE_NODE_TOTAL=$(( DAODAN_CPUS + 1 ))`.
-  Recheck on every major Next.js release.
+- **Next.js route discovery.** Check [command availability and both routers](../upstream-gaps.md#nextjs)
+  separately. [Reader tests](../../tests/test_codebase_map_premap_nextjs.py) cover a missing command,
+  a missing validator, paths from the App Router and gaps from the Pages Router.
+- **Next.js build workers.** Below `16.5.0` the build counts host CPUs (`os.cpus()`, 19 workers in 10 GB
+  on `chakra-ui`). `VERSION_RULES` sets `CIRCLE_NODE_TOTAL=$(( DAODAN_CPUS + 1 ))`.
 - **SvelteKit / SSR HTTP 500:** `sveltekit-realworld` returned 500 on `/` without a backend -> now `ready` under RFC 9110 (#71).
 - **Vendored JS/CSS & `stylesheet` analyzer:** Linguist-vendored files stay in the snapshot so `TSX -> CSS -> @import`
   chains survive (#147); 7 CSS/SFC parsers run in one containerized `SandboxSession` (min 1.5 GiB, #24).
@@ -840,7 +843,8 @@ Keep this list handy so rejected detours are never rebuilt:
 
 ## When a tool releases a new version
 
-1. **Read** the tool's card, its section here and its rows in the [register](../upstream-gaps.md#register-of-forks-and-gaps).
+1. **Read** the tool's card, its section here, its [version evidence](../upstream-gaps.md#version-support)
+   and its [gaps](../upstream-gaps.md#register-of-forks-and-gaps).
    Then read the release notes, and the published upstream source where a row names a file.
 2. **Check the four recurring upgrade hazards:**
    - *CPU/memory accounting:* does the new release still follow container affinity/cgroup or regress to `os.cpus()`/`sysinfo`?
@@ -850,13 +854,15 @@ Keep this list handy so rejected detours are never rebuilt:
 
    Then check its [progress](../architecture/analysis-playbook.md#report-the-progress-of-a-tool): has a form appeared,
    changed or been documented?
-3. **Move the pin** with its SHA-256 in every place the card names. If behavior splits across releases, add a
-   [`VERSION_RULES`](../upstream-gaps.md#version-rules-how-they-are-maintained) row with a range — never a project check.
+3. **For a pin change**, move the pin and SHA-256 together in every place the card names. Split the version
+   evidence where behavior changes. For an expert's version-specific parameter, follow the
+   [`VERSION_RULES` protocol](../upstream-gaps.md#version-rules-how-they-are-maintained).
 4. **Re-record fixtures** inside a container whenever command words or tool output changed (`tsc`, `gradle`, `maven`,
    `sbt`, `cmake`, `meson`). The image with these tools waits for its
    [conversion](../backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
-5. **Test** in the ladder below, stopping at the first failing level, then update the check date in the register, the
-   [planner card](planner-cards.md), the tool's card and this page in the same pull request.
+5. **Test** in the ladder below, stopping at the first failing level. [Record the outcome by version](../upstream-gaps.md#maintaining-version-support)
+   even when the update passes or a run is pending. Update the affected [planner card](planner-cards.md),
+   tool card and guidance here in the same pull request.
 
 **Example.** pnpm releases a new major. You check `verifyDepsBeforeRun` and process-group handling, move the pin, pass
 the free tests, and one real project surfaces a new host: you allow it once and document it in the pull request.

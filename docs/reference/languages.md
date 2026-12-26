@@ -6,11 +6,11 @@
 
 For [support percentages](../technology-support.md#languages-and-runtimes) or a
 [framework lookup](stack-catalog.md#frameworks), start with the support guide and catalog.
-This page lists source readers, analyzers, recorders and pinned tool versions. The mechanics
-are in the step pages ([02 read code](../architecture/steps/02-read-code.md),
-[05 link calls](../architecture/steps/05-link-calls.md),
-[07 run and observe](../architecture/steps/07-run-and-observe.md)); the defects of the tools are in the
-[register of upstream gaps](../upstream-gaps.md).
+This page lists source readers, analyzers, recorders and Daodan's own pins. For the versions of tools and
+libraries in the project, see [version support by operation](../upstream-gaps.md#version-support).
+The step pages explain how Daodan [reads code](../architecture/steps/02-read-code.md),
+[links calls](../architecture/steps/05-link-calls.md) and [observes runs](../architecture/steps/07-run-and-observe.md).
+See the [register of upstream gaps](../upstream-gaps.md#register-of-forks-and-gaps) for known defects.
 
 ## Supported languages
 
@@ -179,6 +179,9 @@ See [drivers by interface](../architecture/steps/07-run-and-observe.md#active-su
 and [why Daodan writes its own recorders](../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md).
 
 ### Container engine and toolchains
+
+These are bundled inputs. [Project version selection](tool-playbook.md#how-versions-and-toolchains-are-resolved)
+can give a project command a different release from the one a Daodan helper runs.
 
 | Tool | Version | Pin | Runs |
 |---|---|---|---|

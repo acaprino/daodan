@@ -131,7 +131,7 @@ Which tool gives the entries of a framework:
 
 | Framework | Source | Tool |
 |---|---|---|
-| Next.js | `nextjs.py` (`FRAMEWORK_SOURCES`) | `next typegen`, in the container |
+| Next.js | `nextjs.py` (`FRAMEWORK_SOURCES`) | `next typegen` in the container, then `.next/types/validator.ts`. Check [CLI availability and router support](../../upstream-gaps.md#nextjs). |
 | React Router, Remix | `react_router.py` (`FRAMEWORK_SOURCES`) | `react-router routes --json` or `remix routes --json` |
 | Nuxt | `nuxt.py` (`FRAMEWORK_SOURCES`) | `nuxt prepare`, then Daodan's script `nuxt_pages.mjs` for the pages |
 | SvelteKit | `sveltekit.py` (`FRAMEWORK_SOURCES`) | `svelte-kit sync` |

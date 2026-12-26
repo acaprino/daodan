@@ -42,12 +42,23 @@ Prima di creare o modificare un componente di Senior Review, **leggi e segui il
 selezione, assegnazione degli incarichi, copertura, verifica e rendicontazione. Se manca un dato della
 mappa, segui anche il playbook dei servizi di analisi nel passo che produce quel dato.
 
+## Registro delle versioni supportate (regola del proprietario, 26 dicembre 2026)
+
+Per ogni strumento, framework, libreria, runtime, toolchain e strumento di build, chi introduce o cambia il supporto
+aggiorna nella stessa modifica il [registro per funzione e versione](docs/upstream-gaps.md#version-support).
+Vale anche quando tutto funziona e quando una prova rivela una regressione. Indica versione o intervallo motivato,
+combinazione richiesta, esito, limite, prova rieseguibile, revisione di Daodan e data. Distingui la versione
+dichiarata, quella risolta, quella eseguita e quella degli strumenti interni. Se manca la prova, scrivi «non
+verificato». Il rilevamento, il punteggio e la presenza di un comando da soli non dimostrano la compatibilità.
+Segui il [protocollo](docs/upstream-gaps.md#maintaining-version-support) a ogni uscita a monte, almeno una volta
+al mese e prima di un rilascio di Daodan.
+
 ## Regole per versione degli esperti (la regola del proprietario, 2026-12-11)
 
 «Gli esperti devono saper gestire anche le singole minor e major version con regole apposite», con «un protocollo di manutenzione e aggiornamento man mano che le tecnologie si aggiornano». L'esperto di una tecnologia (il suo specialista in `daodan/core/preparation/`) conosce le versioni del suo strumento: dove un intervallo di versioni si comporta in modo diverso, la regola sta nella tabella dell'esperto (`VERSION_RULES`), una riga per intervallo. È l'eccezione dichiarata alla regola d'oro e al divieto di overfitting: la regola è dello strumento e delle sue versioni, mai del progetto su cui è stata vista.
 
 - Una riga entra solo con tutte e quattro: la versione letta dallo strumento ufficiale (la risoluzione dei moduli di Node, il semver di npm), mai dedotta a mano; un parametro che lo strumento stesso legge, documentato o letto nel suo sorgente pubblicato, con il file scritto accanto; il comportamento misurato su un progetto reale, con il log nel benchmark; un test.
-- Ogni riga ha la sua riga nel registro di [`docs/upstream-gaps.md`](docs/upstream-gaps.md), che porta anche il protocollo («Regole per versione: come si mantengono»): chi aggiorna uno strumento, e comunque una volta al mese, lo segue e aggiorna la data.
+- Ogni riga di `VERSION_RULES` ha la sua voce tra le [lacune a monte](docs/upstream-gaps.md#register-of-forks-and-gaps). Per queste regole segui anche il [protocollo degli esperti](docs/upstream-gaps.md#version-rules-how-they-are-maintained).
 - «La necessità di gestire dimensionamento e visibilità della memoria è fondamentale nella creazione, aggiornamento e manutenzione di un expert/launcher.» Chi crea, aggiorna o mantiene un esperto o un launcher (uno specialista di `daodan/core/preparation/`, un osservatore di `daodan/core/dynamic/`, un analizzatore di `daodan/core/indexers/`) scrive nel suo file tre cose: con che cosa il suo strumento conta CPU e memoria nel container (quelle date al passo o quelle della macchina), quale parametro dello strumento riceve la forma del container (`container.shape`) o perché non serve, e come un processo chiuso per memoria arriva alla persona come causa. Uno strumento che conta quelle della macchina e non ha un parametro è una riga del registro.
 
 ## Evoluzione coordinata del controllo delle dipendenze (la regola del proprietario, 2026-12-13)

@@ -13,7 +13,9 @@
 | Operate a [native Windows window](#interfaces-and-devices) | 0% | Daodan cannot launch the native app or press its controls in Kiri. |
 
 Compare percentages **within each table**. Each table defines its own criteria.
-The scores describe available features. For measured results on specific projects, see the [benchmarks](../benchmarks/README.md).
+The scores describe available features. Check **[version support by operation](upstream-gaps.md#version-support)**
+for exact releases, required combinations, evidence and limits. Unlisted versions remain unverified.
+The [benchmarks](../benchmarks/README.md) give results on specific projects.
 
 The catalog lists ten compatibility names [without detection](reference/stack-catalog.md#without-detection).
 A detected technology can have narrower coverage than its name suggests. For example, an iPhone target
@@ -70,9 +72,10 @@ Stack detection counts for **50%** and a dedicated reader adds **50%**. The exam
 reader covers. Shared [route sources](architecture/steps/06-find-entry-points.md#route-sources) and language
 analysis can still find code in a project with no dedicated reader.
 
-| Technology | Coverage | What Daodan can identify |
+| Technology | Detection and reader | What Daodan can identify |
 | --- | ---: | --- |
-| Next.js, Nuxt.js, SvelteKit | **100%** | Pages and routes from the framework's own tooling |
+| [Next.js](upstream-gaps.md#nextjs) | **100%** | Detection and a reader for `next typegen`. The command requires 15.5.0 or later. On 16.4.6 the App Router fixture yields paths while two Pages Router files lack paths. |
+| [Nuxt.js, SvelteKit](upstream-gaps.md#frameworks-and-libraries) | **100%** | Pages and routes from the framework's own tooling |
 | React Router, Remix | **100%** | Routes from the router CLI |
 | Angular | **100%** | Template events and their bindings |
 | Astro | **100%** | Template events. A handler can still be unresolved. |
@@ -125,7 +128,8 @@ while the .NET SDK earns 5/5 for the C# build path. Package advisories are score
 | Task runners | Make, Just, Task, mise | — |
 | Containers and deployment | Docker Compose, BuildKit, Helm, Kustomize, Skaffold | — |
 
-The [tool cards](reference/build-tools/README.md#capability-matrix) explain partial paths, including Bazel targets
+See [versions checked for each operation](upstream-gaps.md#toolchains-and-build-tools) alongside the
+[tool cards](reference/build-tools/README.md#capability-matrix). The cards explain partial paths, including Bazel targets
 and Ant classpaths. [Ninja, Vite and Webpack](reference/build-tools/README.md#tools-without-a-card) run through
 other tools and have no independent rating.
 

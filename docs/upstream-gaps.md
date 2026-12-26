@@ -1,12 +1,143 @@
-# Official tools: upstream gaps and what Daodan does
+# Version support and upstream gaps
 
 [← Gap kinds](reference/gap-kinds.md) · [L4 · Tools and catalogs](README.md#tools-and-catalogs) · [Tool playbook →](reference/tool-playbook.md)
 
-Daodan takes each fact from the official tool of the analysed technology, at a pinned version and hash. This page is the
-register of the places where such a tool has a measured defect: Daodan either builds the tool from the owner's fork that
-carries the fix, or declares the gap, or sets a parameter for a range of versions. The versions in use are in
-[`reference/languages.md`](reference/languages.md). The problems met with each tool and the tests to run at an update
-are in the [tool playbook](reference/tool-playbook.md).
+[Next.js](#nextjs) · [Frameworks and libraries](#frameworks-and-libraries) · [Toolchains and build tools](#toolchains-and-build-tools) · [Maintenance](#maintaining-version-support) · [Forks and gaps](#register-of-forks-and-gaps)
+
+## Version support
+
+**Example.** The shop locks Next.js to `14.2.3`. Daodan recognizes Next.js, but the command it uses to find pages
+is missing. You see a gap for that folder. The number of pages in the shop remains unknown.
+
+Look up **the operation and the version together**. A [coverage score](technology-support.md) describes the
+features Daodan has. The [tool cards](reference/build-tools/README.md#capability-matrix) and
+[internal pins](reference/languages.md#tools) say how it picks a binary. This [register](adr/2026-12-26-record-version-support-by-operation.md)
+records which results have evidence.
+
+| Evidence | What you can conclude |
+| --- | --- |
+| **Benchmark** | A retained run records the result for this operation and combination. |
+| **Reader test** | A test uses recorded output from the actual tool. The claim covers reading that output. Installation and execution on a new project remain unverified. |
+| **Source** | The official interface or the adapter establishes a requirement or limitation. A command's presence alone leaves the result unverified. |
+| **Unverified** | There is no version-specific result here. This includes every unlisted version, operation or combination in the [catalog](reference/stack-catalog.md), even for a technology marked `full`. |
+
+**Review of existing evidence · 26 December 2026 · [Daodan `bd4ca203c`](https://github.com/acaprino/daodan/tree/bd4ca203c11a8a0f64ca4ae10d4ba02c57461daa).**
+This date applies to the tables in this section. The linked records retain their original runs and revisions where known.
+No tests were rerun for this review. A version from a fixture lockfile identifies that fixture. Only an execution
+record can confirm what ran.
+
+### Next.js
+
+**Example.** The shop uses `16.4.6`. The reader can associate `app/orders/[id]/page.tsx` with `/orders/[id]`.
+For `pages/about.tsx` the same compiler gives the file without a route in its config type. Daodan reports
+that file as a gap and keeps the routes it could read.
+
+The [Daodan 0.1.0 reader](https://github.com/acaprino/daodan/blob/v0.1.0/daodan/core/entry_points/nextjs.py)
+and the [reviewed revision](https://github.com/acaprino/daodan/blob/bd4ca203c11a8a0f64ca4ae10d4ba02c57461daa/daodan/core/entry_points/nextjs.py) use the same `next@daodan/premap/v4`
+implementation. The benchmark below predates the release. Read the command threshold separately from the
+results on individual projects.
+
+| Project version | Operation | Result and evidence |
+| --- | --- | --- |
+| Stable releases before `15.5.0`, including 14.x and 15.0–15.4 | List routes with `next typegen` | **Source · unavailable.** Compare the official CLI in [14.2.3](https://github.com/vercel/next.js/blob/v14.2.3/packages/next/src/bin/next.ts), [14.2.35](https://github.com/vercel/next.js/blob/v14.2.35/packages/next/src/bin/next.ts) and [15.4.10](https://github.com/vercel/next.js/blob/v15.4.10/packages/next/src/bin/next.ts). The [reader](../daodan/core/entry_points/nextjs.py) has no build-manifest fallback. |
+| `14.2.3` declared and locked | Discover three known pages | **Benchmark · blocked.** [Next Subscriptions](../benchmarks/minimum-product/w2.md) at `bdd081320`, Daodan `a6e1af6b8`. [The repeat](../benchmarks/minimum-product/results/native-entries.jsonl) recorded exit 1 for `/work/typegen`. All three pages remained unverified. The installed patch was not logged. |
+| `15.5.0` | Generate route types | **Source · command introduced** in the [official CLI](https://github.com/vercel/next.js/blob/v15.5.0/packages/next/src/bin/next.ts#L387). The result of reading pages on this patch is **unverified**. |
+| `16.4.6` · App Router | Read `.next/types/validator.ts` | **Reader test · supported for the [shop fixture](../tests/fixtures/benchmarks/system-map/real-paths/next-shop/package.json).** The [saved validator](../tests/fixtures/premap/next/validator.ts) supplies three page paths, an API route and a layout. The [test](../tests/test_codebase_map_premap_nextjs.py) keeps the layout out of entry points. |
+| `16.4.6` · Pages Router | Read page and API paths | **Reader test · partial.** In the [two recorded blocks](../tests/test_codebase_map_premap_nextjs.py), `PagesPageConfig` and `ApiRouteConfig` omit the path. Both files get `model_partial`. |
+
+The [build worker rule](#register-of-forks-and-gaps) changes at `16.5.0`. It affects CPU sizing independently
+of route discovery. The [step 6 contract](architecture/steps/06-find-entry-points.md#route-sources) also allows
+other sources to report entries.
+
+### Frameworks and libraries
+
+The [reader catalog](../daodan/core/registry_build.py) identifies dedicated integrations. Versions separated
+by commas are individual cases. A dependency can also appear in the inventory without a dedicated reader.
+
+| Technology | Versions and conditions | Operation and evidence |
+| --- | --- | --- |
+| Nuxt and `@nuxt/kit` | [3.21.11 and 4.6.4](../tests/fixtures/benchmarks/nuxt-routes/fixture/) | **Reader test.** [Nitro server routes and resolved pages](../tests/test_codebase_map_premap_nuxt.py) in the two layouts. |
+| React Router and `@react-router/dev` | [7.18.6](../tests/fixtures/benchmarks/react-router-routes/fixture/framework/package-lock.json) | **Reader test.** [Route tree, files and exports](../tests/test_codebase_map_premap_react_router.py). A custom app directory leaves a gap. |
+| Remix `@remix-run/dev` | [2.17.5](../tests/fixtures/benchmarks/react-router-routes/fixture/remix/package-lock.json) | **Reader test.** [Classic and Vite routes](../tests/test_codebase_map_premap_react_router.py), including one added by configuration. |
+| SvelteKit | [2.0.0, 2.15.0, 2.40.0, 2.70.4](../tests/fixtures/benchmarks/sveltekit-routes/fixture/) | **Reader test.** [Route files from `svelte-kit sync`](../tests/test_codebase_map_premap_sveltekit.py) yield the same rows on these fixtures. |
+| Angular compiler and compiler CLI | [20.3.35, 22.3.0](../tests/fixtures/premap/angular/) | **Reader test.** [Template events and handler bindings](../tests/test_codebase_map_premap_angular.py) agree. Angular CLI builds are a separate operation. |
+| Astro 5.18.2 | `@astrojs/compiler` 2.13.1 on Node 20.20.2 or 24.22.3 | **Reader test.** [Template events](../tests/test_codebase_map_premap_astro.py) agree across the [two Node releases](../tests/fixtures/premap/astro/). |
+| Astro 6.4.8 | `@astrojs/compiler` 4.0.0 on Node 24.22.3 | **Reader test.** [Template events](../tests/fixtures/premap/astro/astro6.json). [Handler resolution can still fail](../tests/test_codebase_map_premap_astro.py). |
+| Astro 7.4.13 | `@astrojs/compiler-rs` 0.5.3 on Node 24.22.3 | **Reader test.** [Template events](../tests/fixtures/premap/astro/astro7.json) with the Rust compiler. |
+| Vue, Svelte | Project releases **unverified** | **Source.** The style readers use [Daodan's own compiler versions](../daodan/core/indexers/css_engines/package.json). These pins identify the parsers only. |
+| Tailwind CSS | 3.x configuration and 4.x CSS entries | **Source.** [Two paths to look up utilities](../daodan/core/indexers/css_tailwind.js). Exact project releases remain **unverified** by the [simulated answers](../tests/test_codebase_map_css_graph.py). |
+| Native libraries | Conan package zlib 1.3.1, vcpkg packages cxxopts `3.3.1#1`, fmt 12.2.1, range-v3 `0.12.0#5` | **Benchmark.** [Restore and identify dependencies for CMake](../benchmarks/tool-coverage/compiled-languages.md#result). These are package revisions, independent of the package managers' releases. |
+
+### Toolchains and build tools
+
+**Example.** The shop declares Go `1.22` in `go.mod`. The saved command reports Go `1.27.3`.
+The map preserves the project's minimum and the recording shows which tool produced the module data.
+This case leaves execution with Go `1.22` unverified.
+
+| Tool or combination | Version | Operation and evidence |
+| --- | --- | --- |
+| Node.js with pnpm | Node 20.19.0 with pnpm 8.15.9, Node 22.14.0 with pnpm 9.15.9 | **Benchmark.** [Each folder kept its own pair](../benchmarks/module-runtime/README.md#the-ci-shell-in-the-module-environment) from CI preparation through tests. |
+| Node.js with npm and pnpm | Node 24.24.0, npm 11.21.3, pnpm 11.15.1 | **Benchmark.** [Paperless UI](../benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl) started and all three UI suites passed on Daodan `7644a8117`. |
+| Python with hiredis | Python 3.15.3, hiredis 3.3.0 | **Benchmark · blocked.** [Package build failed](../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026) before test collection on Daodan `6b2966fe0`. |
+| Python | 3.14.6 | **Benchmark · partial.** [Paperless backend](../benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl) on Daodan `7644a8117` ran with 3,996 tests passing, 141 failing and 13 skipped. |
+| Rust and Cargo | Both 1.91.0 | **Benchmark · partial.** [LLDAP on Daodan `7644a8117`](../benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl) recorded 170 passes and five failures under Callgrind. The source label `cargo@1.99.1` identifies the metadata reader. |
+| Rust and Cargo | Both 1.100.1 | **Benchmark.** [Alacritty on Daodan `fa44b825f`](../benchmarks/minimum-product/results/pilot-2026-12-24-candidate.jsonl) passed 267 workspace tests in release mode. |
+| Go | 1.27.3 | **Reader test.** [Nested modules](../tests/fixtures/premap/outputs/go_nested.json), local dependency and ignored file in the [module reader](../tests/test_codebase_map_premap.py). |
+| Cargo | 1.99.1 | **Reader test.** [Binary targets](../tests/fixtures/premap/outputs/rust_bin.json) become two start commands in the [reader](../tests/test_codebase_map_premap.py). Test tracing has separate requirements. |
+| npm | 11.19.1 | **Reader test.** [Workspace members and entry files](../tests/fixtures/premap/outputs/npm_workspace.json) in the [module reader](../tests/test_codebase_map_premap.py). |
+| pnpm | 11.15.1, 11.28.0 | **Benchmark.** [Reuse the install under CI](../benchmarks/minimum-product/pilot.md#why-pnpm-installed-again) with matching `CI` settings. The [upstream defect](#register-of-forks-and-gaps) spans 11.5.3 through 11.28.0. |
+| Yarn Classic | 1.22.22 | **Benchmark.** [Lockfile restore and Jest](../benchmarks/tool-coverage/javascript-and-python.md#result). Berry uses [different commands](reference/build-tools/yarn.md). |
+| Bun | 1.3.2, 1.4.5 | **Benchmark.** [CI preparation and tests](../benchmarks/module-runtime/README.md#the-ci-shell-in-the-module-environment) on QBit and ConvertX respectively. Both still skipped lifecycle scripts. |
+| Bun | 1.4.4 | **Benchmark.** [Start the development server](../benchmarks/tool-coverage/javascript-and-python.md#result). |
+| TypeScript | 6.0.3 | **Reader test.** [Config references and aliases](../tests/fixtures/premap/outputs/tsc_alias.json), including a failed configuration in the [reader test](../tests/test_codebase_map_premap.py). |
+| TypeScript | 7.0.2 | **Benchmark.** [Project-local compiler](../benchmarks/tool-coverage/results/lotto2-turbo-tsc-bun.json) reports three configs and a compile node. |
+| uv | 0.11.28 | **Reader test.** [Workspace members and dependency](../tests/fixtures/premap/outputs/uv_workspace.json). The [pip path](reference/build-tools/pip.md) uses uv, so this gives no pip CLI version. |
+| Poetry | 2.5.0 | **Benchmark.** [Lockfile restore and wheel build](../benchmarks/tool-coverage/javascript-and-python.md#result). |
+| Ant | 1.10.18 | **Benchmark.** [Read the model and build `ant.jar`](../benchmarks/tool-coverage/jvm-and-dotnet.md#result). |
+| Gradle, Maven | Gradle 9.9.1, Maven 3.10.0 | **Benchmark.** [Module discovery and tests on separate projects](../benchmarks/tool-coverage/results/jvm-real-graph.json). The exact JDK combinations remain unverified. |
+| Java with pinned Gradle | JDK 17 when Java is unspecified | **Source.** [Initial JDK selection](../daodan/core/preparation/jvm.py) can change on a plugin request. Check the [Gradle compatibility matrix](https://docs.gradle.org/current/userguide/compatibility.html#java_runtime) for the actual pair. |
+| sbt | 1.13.1 | **Benchmark.** [Module discovery](../benchmarks/tool-coverage/results/jvm-real-graph.json) and [one test class under the JVM agent](../benchmarks/tool-coverage/jvm-and-dotnet.md#result). |
+| .NET SDK | 10.0.404 | **Benchmark.** [MSBuild, restore and launch](../benchmarks/tool-coverage/jvm-and-dotnet.md#result) of a .NET 7 sample with `DOTNET_ROLL_FORWARD=Major`. |
+| CMake, Meson | CMake 4.4.5, Meson 1.12.1 | **Reader test.** Separate [CMake File API](../tests/test_codebase_map_premap_cmake.py) and [Meson introspection](../tests/test_codebase_map_premap_meson.py) results. |
+| Bazel, GNU Make | Bazel 9.3.1, Make 4.3 | **Reader test.** [Bazel targets and modules](../tests/test_codebase_map_premap_bazel.py) and [Make goals](../tests/test_codebase_map_premap_make.py) on separate fixtures. |
+| Zig | 0.16.0 | **Benchmark.** [Build step discovery](../benchmarks/tool-coverage/zig-build-steps.md#result) passed on both projects. One full test suite had permission failures. |
+| Just, Task | Just 1.59.0, Task 3.55.0 | **Benchmark.** [Start a server with each runner](../benchmarks/tool-coverage/task-runners-and-containers.md#result). |
+| Helm, Kustomize, Skaffold | Helm 4.3.2, Kustomize 5.8.3, Skaffold 2.25.0 | **Benchmark.** [Render offline profiles and link workloads to modules](../benchmarks/project-model/kubernetes-profiles.md#result). |
+
+The remaining [build tool cards](reference/build-tools/README.md#capability-matrix) describe capabilities with
+**unverified project versions** in this register. This includes [Angular CLI, Nx, Lerna, Turborepo and tox](../benchmarks/tool-coverage/javascript-and-python.md#result),
+[Autotools, Conan and vcpkg](../benchmarks/tool-coverage/compiled-languages.md#result),
+[Clojure CLI](../benchmarks/tool-coverage/jvm-and-dotnet.md#result) and
+[mise, Compose and BuildKit](../benchmarks/tool-coverage/task-runners-and-containers.md#result).
+The [selection tests](../tests/test_toolchain_defaults.py) exercise version requests independently of installation.
+For these gaps, capture the tool's version in the same folder and run as the measured operation, then link the result.
+
+### Maintaining version support
+
+The person changing a tool, framework, library, runtime, toolchain, build tool, reader or launcher updates the
+affected rows **in the same change**, including successful cases. Also review at each upstream release, at least
+monthly and before a Daodan release. Include changes to defaults, dependencies, flags, output formats and regressions.
+
+1. Identify the operation, project version or bounded range, relevant companion versions and platform. Keep
+   declarations, locks, actual versions and Daodan's own pins separate. Use the official resolver or the tool's
+   version output. Record an unknown explicitly when the run lacks it.
+2. Read the upstream interface and compare releases on both sides of a change, including patch changes. Split
+   rows where behavior differs. A range needs documented boundaries and evidence at the edges. A list of
+   passing versions establishes only those cases. Keep supported older cases when a new release appears.
+3. Link the retained positive and negative tests or benchmark, the Daodan revision, the result, limitations
+   and review date. Follow the [tool playbook](reference/tool-playbook.md#when-a-tool-releases-a-new-version).
+   Date an individual row when it changes. Preserve the last run date separately. Where evidence is missing
+   or stale, mark the affected operation **unverified** and state what a new run must establish.
+4. Update the [support guide](technology-support.md), affected cards and the [gap or workaround](#register-of-forks-and-gaps)
+   where applicable. Review the [catalog](reference/stack-catalog.md), [tools](reference/languages.md#tools) and
+   [build matrix](reference/build-tools/README.md#capability-matrix) for newly covered operations. A check of the
+   source alone cannot renew a run. [Specialist version rules](#version-rules-how-they-are-maintained) also
+   require their own measurement.
+
+For each review, record the date, Daodan revision, scope and outstanding checks next to the rows reviewed.
+Keep earlier results tied to their original versions. For example, closing the Next.js 14 gap requires
+recovering the three known pages in the [benchmark](../benchmarks/minimum-product/w2.md), retaining the
+installed version and testing the failure case when the expected output is missing.
 
 ## Daodan's stack recognizer
 
