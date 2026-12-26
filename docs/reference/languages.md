@@ -204,20 +204,21 @@ A toolchain is carried into the container only where a command needs it (`NEEDS`
 
 Whether each tool tells a program how far it is, in the
 [five states](../architecture/analysis-playbook.md#report-the-progress-of-a-tool) of every integration. The build tools
-have theirs [on their cards](build-tools/README.md#capability-matrix). Of these, only pytest's is returned today. All
-were checked on the official documentation on 25 December 2026, and only pytest was tried.
+have theirs [on their cards](build-tools/README.md#capability-matrix). Of these, the six marked `returned` have a
+reader, tried on the tools themselves. All were checked on the official documentation on 25 December 2026, and the JUnit
+Platform, Vitest, Jest, Playwright and Node's test runner again the day after.
 
 | Tool | State | What it gives, and the limit |
 |---|---|---|
 | pytest | `total`, returned in step 7 | The [hooks](https://docs.pytest.org/en/stable/reference/reference.html) `pytest_collection_finish` (the tests to run, after the project's selection) and `pytest_runtest_logfinish` (each end, a test tried again once), in a plugin that pytest finds [as an installed one](https://docs.pytest.org/en/stable/how-to/writing_plugins.html) on `PYTHONPATH`. Under pytest-xdist the total comes from xdist's `pytest_xdist_node_collection_finished`. Nothing during the collection. A command that runs pytest twice starts again. The module tests under [tox](build-tools/tox.md#progress) have no count |
 | unittest | `total` | [`countTestCases()`](https://docs.python.org/3/library/unittest.html) of the suite and `stopTest()` of the result. `python -m unittest` has no option for the runner, so Daodan would start `unittest.main` itself |
 | Django | `total` | The same two, in a test runner given with [`--testrunner`](https://docs.djangoproject.com/en/6.1/ref/django-admin/#cmdoption-test-testrunner) that inherits from the project's. Nothing while the test databases are created |
-| JUnit Platform | `total` | A [`TestExecutionListener`](https://docs.junit.org/current/api/org.junit.platform.launcher/org/junit/platform/launcher/TestExecutionListener.html) has the plan and each end, one plan for each test process. Dynamic tests make the total grow. TestNG, and JUnit 4 without the Platform, were not checked |
-| Playwright | `total` | The [reporter](https://playwright.dev/docs/api/class-reporter)'s `onBegin` and `onTestEnd`, added with `--add-reporter` from 1.63. Before, `--reporter` replaces the project's. `onTestEnd` comes at each attempt: the reader counts a test tried again once, by its id |
-| Vitest | `total` | The [reporter](https://vitest.dev/api/advanced/reporters)'s `onTestRunStart` and `onTestModuleEnd`, from Vitest 3. The unit is `files`: the tests of a file are known only when it loads |
-| Jest | `total` | A [reporter](https://jestjs.io/docs/configuration) has `numTotalTestSuites` and a call as each suite ends. The unit is `files` |
+| JUnit Platform | `total`, returned in step 7 under Maven and Gradle | A [`TestExecutionListener`](https://docs.junit.org/current/api/org.junit.platform.launcher/org/junit/platform/launcher/TestExecutionListener.html) has the plan and each end. The Platform [finds it on the class path](https://docs.junit.org/6.0.0/advanced-topics/launcher-api.html) of the tests, so JUnit 5 and later, JUnit 4 through Vintage and every other engine of the Platform count alike. A parameterized method, or another container whose tests are known only as it runs, counts once. There is a count only where one JVM runs all the tests: the cards of [Maven](build-tools/maven.md#progress) and [Gradle](build-tools/gradle.md#progress) say when. [Ant](build-tools/ant.md#progress) and [sbt](build-tools/sbt.md#progress) have none yet. TestNG, and JUnit 4 without the Platform, were not checked |
+| Playwright | `total`, returned in step 7 from 1.63 | The [reporter](https://playwright.dev/docs/api/class-reporter)'s `onBegin` and `onTestEnd` (each attempt, a test tried again once). [`--add-reporter`](https://playwright.dev/docs/test-cli) adds it to the project's. Before 1.63 there is only `--reporter`, which takes their place |
+| Vitest | `total`, returned in step 7 from 3.0 | The [reporter](https://vitest.dev/api/advanced/reporters)'s `onTestRunStart` and `onTestModuleEnd`. The unit is `files`: the tests of a file are known only when it loads. [`--reporter`](https://vitest.dev/guide/reporters) takes the place of the configuration's, which the reader names again as [`resolveConfig`](https://vitest.dev/guide/advanced/) lists them |
+| Jest | `total`, returned in step 7 | A [reporter](https://jestjs.io/docs/configuration) has `numTotalTestSuites` and a call as each suite ends. The unit is `files`. [`--reporters`](https://jestjs.io/docs/cli) takes the place of the configuration's, which the reader names again as `--showConfig` prints them |
 | Mocha | `total` | A reporter named in `MOCHA_OPTIONS` (10.5) or with `--reporter`: [`runner.grepTotal(suite)`](https://legacy.mochajs.org/api/runner) at the start and each `EVENT_TEST_END`. With [`--parallel`](https://mochajs.org/features/parallel-mode/) it is `events`: Mocha does not know the total |
-| Node's test runner | `events` | [`test:enqueue` and `test:complete`](https://nodejs.org/docs/latest-v24.x/api/test.html) to a reporter. The plan comes after the tests |
+| Node's test runner | `total`, returned in step 7 from 22.15, and from 23.11 in Node 23 | The events `test:enqueue` and `test:complete` that a [reporter](https://nodejs.org/docs/latest-v24.x/api/test.html#test-reporters) gets. Each file is a test too, and all the files are in the queue before the first test of theirs. The unit is `files`: the tests of a file are known only when it runs. [More than one](https://nodejs.org/docs/latest-v24.x/api/test.html#multiple-reporters) can be named, each with its destination, and then the usual one runs only if it is named too: the reader names it |
 | webpack | `percent` | The handler of [`ProgressPlugin`](https://webpack.js.org/plugins/progress-plugin/), which must be in the configuration. The page warns that the percentage can be inaccurate |
 | Vite | `events` | The plugin hook [`moduleParsed`](https://rolldown.rs/reference/Interface.Plugin) for each module, with no total. It must be in the configuration |
 | APT | `percent` | [`APT::Status-Fd`](https://salsa.debian.org/apt-team/apt/-/raw/main/doc/progress-reporting.md), from 0 to 100 twice: the downloads, then the installation |
@@ -228,10 +229,26 @@ were checked on the official documentation on 25 December 2026, and only pytest 
 | The `scip-*` indexers and rust-analyzer | `none` | At most a bar or lines for people. scip-java starts the project's [Gradle](build-tools/gradle.md#progress) or [Maven](build-tools/maven.md#progress) |
 | OWASP Noir, Corepack, `playwright install` | `none` | Text for people |
 
-A reporter for Playwright, Vitest or Jest, and for Mocha before 10.5, reaches the runner as an argument after the
-package's script. It goes at the end of the script, so in a chain only the last command gets it. Nx
-[passes on](https://nx.dev/docs/kb/pass-args-to-commands) the options it does not know, and Turborepo what follows a
-[`--`](https://turborepo.dev/docs/reference/run) of its own.
+Vitest, Jest, Playwright and Node's test runner have one reader,
+[`javascript_progress.cjs`](../../daodan/core/dynamic/javascript_progress.cjs). Node loads it with `--require` before the
+tool, whichever package manager runs the script. It adds the option to the tool's own command line and takes it away once
+the tool has read it, so the tests see the command that the project wrote. To say which reporters a configuration has,
+Vitest and Jest read it once more before the run. Node has already read its own options when the reader comes, so the
+same process starts over with the option added
+([`process.execve`](https://nodejs.org/docs/latest-v24.x/api/process.html#processexecvefile-args-env), which Node calls
+experimental). A run has no count, and goes as it would without the reader, where:
+
+- the script names none of the four, or hands the tests to Turborepo, Nx or Lerna, which run more of them at once;
+- the script sets `NODE_OPTIONS` itself, or another program runs the tool in its own process, as `react-scripts` does;
+- the reader cannot name again a reporter of Vitest's or Jest's configuration: one with options of its own («Reporter
+  options are not available via CLI», says Jest), and in Vitest also a relative path or an object;
+- Node's test runner is older, runs all the files in one process (`--test-isolation=none`), or takes options from a
+  configuration file ([`--config-file`](https://nodejs.org/docs/latest-v24.x/api/cli.html#--config-filepath---config-file),
+  once `--experimental-config-file`), which can name reporters of its own.
+
+**Example.** The shop's `admin` runs `jest`, and its configuration has `["jest-junit", { "outputName": "admin.xml" }]`.
+Jest takes no options on its command line, so Daodan adds nothing: the report is written as always, and the page says
+«Sta lavorando». With `"jest-junit"` alone both would run, and the page would say «3 di 12 file, 25%».
 
 ## Cross-language bridges
 

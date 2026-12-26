@@ -91,18 +91,31 @@ resolves it locally offline instead of querying Maven Central.
 
 ## Progress
 
-[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), returned in steps 5 and 7.
 
-A core extension with an
-[`EventSpy`](https://maven.apache.org/ref/current/maven-core/apidocs/org/apache/maven/eventspy/EventSpy.html) knows the
-modules of the build and hears each one end. The unit is `modules`, so a project with one module goes from 0 to 1.
-Downloads have the bytes of one file at a time and no total. Tests on the JUnit Platform have
-[a listener of their own](../languages.md#progress-of-the-tools-without-a-card).
+A [core extension](https://maven.apache.org/guides/mini/guide-using-extensions.html) in the `lib/ext` of the Maven that
+Daodan runs hears each module of the build end
+([`AbstractEventSpy`](https://maven.apache.org/examples/maven-3-lifecycle-extensions.html)). The unit is `modules`, and a
+module that failed or was skipped has ended too. A build of one module has no such count. There the extension adds
+[the listener of the JUnit Platform](../languages.md#progress-of-the-tools-without-a-card) to the class path of the tests
+([`additionalClasspathElements`](https://maven.apache.org/surefire/maven-surefire-plugin/test-mojo.html)), and the unit is
+`tests`. It says nothing of:
+
+- the tests of a build with more modules, whose count is of the modules;
+- the tests of a module that Surefire or Failsafe runs in more than one JVM (`forkCount`, `reuseForks`, `forkMode`), or
+  whose project sets `additionalClasspathElements` itself;
+- the downloads: Maven gives the bytes of one file at a time and no total;
+- a Maven that a build or a test starts: the count under way is of the one that started it.
+
+**Example.** The shop's reactor has four modules. `web` needs `till`, and `till` does not compile: the page still goes to
+«4 di 4 moduli, 100%», because the failed module and the skipped one have ended. `billing` is one module with 60 tests:
+the page says «Sta lavorando» while Maven compiles, then «14 di 60 test, 23%».
 
 ## Code
 
 - `daodan/core/premap/maven.py`, `daodan/core/premap/jvm_files.py`
-- `daodan/core/preparation/jvm.py`, `daodan/core/container_runner.py` (`TOOLS["maven"]`)
+- `daodan/core/preparation/jvm.py` (`MAVEN_READER`, the progress, with the classes of `preparation/jvm_progress/`),
+  `daodan/core/container_runner.py` (`TOOLS["maven"]`)
 - `daodan/core/indexers/jvm.py` (`MAVEN_KOTLIN`, `SCIP_INDEX`), `java.py`, `kotlin.py`
 - `daodan/core/dynamic/jvm.py`, `daodan/core/dynamic/runner.py`
 
@@ -129,4 +142,5 @@ Downloads have the bytes of one file at a time and no total. Tests on the JUnit 
 - `tests/test_codebase_map_indexers_jvm.py`
 - `tests/test_codebase_map_dynamic_jvm.py`
 - `tests/test_real_jvm_build_tools.py`
+- `tests/test_tool_progress.py`
 - Real-project measures: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/jvm-and-dotnet.md)

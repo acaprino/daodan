@@ -2,9 +2,10 @@
 
 [Specifiche](../README.md#proposed) · [Regola e contratto](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) · [Decisione](../../adr/2026-12-25-return-the-finest-progress-each-tool-gives.md) · [Roadmap](../../roadmap.md#stato-generale-dei-filoni)
 
-**Stato · 25 dicembre 2026.** Il percorso intero è nel codice, dalla riga nel container alla pagina, con quattro lettori:
-pytest, Gradle, Ninja sotto Meson e Cargo. Mancano gli altri strumenti e alcuni passi. Nessun conteggio è stato letto in
-un container vero.
+**Stato · 26 dicembre 2026.** Il percorso intero è nel codice, dalla riga nel container alla pagina. Hanno un lettore
+Gradle, Maven, Go, Cargo, Meson e CTest e, per i test, pytest, JUnit Platform, Vitest, Jest, Playwright e il test runner
+di Node. Mancano gli altri strumenti e alcuni passi. Nessun conteggio è stato letto in un container vero: la
+[prova](../../../tests/test_tool_progress.py) è pronta (`real_container`) e aspetta la corsa.
 
 ## In breve
 
@@ -16,24 +17,20 @@ strumento sta nella sua [scheda](../../reference/build-tools/README.md#capabilit
 
 Questa pagina dice che cosa manca, e in che ordine.
 
-**Esempio.** Il `web` del negozio ha 60 test con Playwright, che dice a un reporter quanti sono e quando finisce ognuno.
-Il lettore non c'è ancora, quindi la pagina dice «Sta lavorando» con le misure del container. Con il lettore direbbe
-«14 di 60 test, 23%», senza altre modifiche: né il server né la pagina conoscono lo strumento.
+**Esempio.** I 60 test dei `reports` del negozio usano `unittest`: finché non finiscono, la pagina dice «Sta lavorando».
+`unittest` sa quanti test ci sono e quando finisce ognuno, ma quel lettore non c'è ancora. Con il lettore la pagina
+direbbe «14 di 60 test, 23%», senza altre modifiche: né il server né la pagina conoscono lo strumento.
 
 ## I lettori che mancano
 
-L'ordine è una proposta. Viene prima il lettore che copre più strumenti: le misure non dicono quanto durano i test di
-ciascuno.
+L'ordine segue quanti progetti usano lo strumento, tra i 228 di [`examples/`](../../reference/reference-corpus.md) con un
+comando di test (il `runner` in `commands.json`, contato il 26 dicembre 2026). Quanto durano quei test non è misurato.
 
-1. **JUnit Platform.** Un solo lettore per i test di Gradle, Maven, Ant e sbt che la usano.
-2. **Go e .NET.** Per Go i pacchetti, con `go test -json`. Per .NET i test, dove il progetto usa
-   Microsoft.Testing.Platform.
-3. **I test di JavaScript.** Un reporter ciascuno per Vitest, Jest, Playwright e Mocha.
-4. **unittest e Django.** Contano come pytest, ma il comando va avviato da un programma di Daodan.
-5. **Gli altri**, quando si tocca la loro integrazione: i moduli di Maven, i test di Meson e di CTest, gli ambienti di
-   tox, Bazel, Conan, e chi dà solo quanto ha fatto finora (la build e i test di Cargo nel passo 7, Ant, sbt, Autotools,
-   Bun), e ogni altro strumento che, nella sua scheda o tra gli strumenti senza scheda, dà un conteggio non ancora
-   restituito: APT, webpack, Vite, il test runner di Node, Karma con Jasmine.
+1. **.NET** (15 progetti). I test, dove il progetto usa Microsoft.Testing.Platform.
+2. **unittest e Django** (11). Contano come pytest, ma il comando va avviato da un programma di Daodan.
+3. **Gli altri**, quando si tocca la loro integrazione: Mocha, i test di JUnit sotto Ant e sbt, gli ambienti di tox,
+   Bazel, Conan, chi dà solo quanto ha fatto finora (Ant, sbt, Autotools, Bun) e ogni altro strumento che, nella sua
+   scheda o tra gli strumenti senza scheda, dà un conteggio non ancora restituito: APT, webpack, Vite, Karma con Jasmine.
 
 Ogni lettore si prova con l'output registrato o con lo strumento stesso, poi su un motore vero quando il proprietario
 chiede la corsa.
@@ -43,12 +40,20 @@ chiede la corsa.
 - **I passi 4 e 6** contano le fonti finite sul totale, ma non riportano le fasi dei loro container.
 - **Le esecuzioni con valori privati** fanno uscire l'output solo a fase finita.
 - **I test dei moduli sotto tox**: il comando non passa agli ambienti le variabili che servono al lettore di pytest.
+- **I test di una build della JVM con più moduli, o in più JVM**: la pagina conta i moduli di
+  [Maven](../../reference/build-tools/maven.md#progress) o i task di
+  [Gradle](../../reference/build-tools/gradle.md#progress), dove ci sono, e non i test.
+- **Una parte dei test JavaScript**: quelli affidati a Turborepo, Nx o Lerna, e gli
+  [altri casi](../../reference/languages.md#progress-of-the-tools-without-a-card) in cui il lettore non può entrare senza
+  cambiare la corsa.
 
 ## Che cosa dicono le misure che abbiamo
 
 - **Test.** Una suite di due minuti o più c'è in 10 progetti misurati. Con pytest sono 4:
   [paperless-ngx](../../../benchmarks/minimum-product/pilot.md), linkding, otel-demo (123 secondi) e
   [pywebview](../../../benchmarks/module-runtime/README.md), che però è stata fermata dal limite di 900 secondi.
+  In Rust `cargo test` di [LLDAP](../../../benchmarks/minimum-product/pilot.md) dura 525 secondi, compilazione compresa:
+  quanta parte sia non è misurato.
 - **Preparazione ed esecuzione.** L'unica misura per fase è quella del
   [16 novembre](../../../tests/fixtures/benchmarks/project-model/results/pipeline/2026-11-16-finale.json), su 122 casi:
   8 fasi su 785 durano due minuti o più, in 6 casi. Le più lunghe sono di 486 secondi in esecuzione e 193 in preparazione.
@@ -61,8 +66,8 @@ chiede la corsa.
 
 | Scelta | Che cosa raccomando |
 | --- | --- |
-| Una corsa su un motore vero, per leggere un conteggio in un container | Sì, prima di scrivere altri lettori |
-| Usare anche i numeri che nessuna pagina ufficiale descrive: npm, pnpm, Yarn, BuildKit, Zig, `term.progress` di Cargo | No: possono cambiare senza avviso. Per npm, pnpm e Yarn sarebbe però l'unico modo di dire quanto manca a un'installazione |
+| Una corsa su un motore vero, per leggere un conteggio in un container | Sì: una sola prova tutti i lettori |
+| Usare anche i numeri che nessuna pagina ufficiale descrive: npm, pnpm, Yarn, BuildKit, Zig | No: possono cambiare senza avviso. Per npm, pnpm e Yarn sarebbe però l'unico modo di dire quanto manca a un'installazione |
 | Mostrare il conteggio nelle esecuzioni con valori privati | No all'inizio. La riga porta solo numeri, ma oggi nessun output esce prima del controllo |
 
 ## Limiti

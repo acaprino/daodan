@@ -148,7 +148,13 @@ RESTORES = {
 # configuration cache. It has the registry from 6.1, which ends a build with an `includeBuild` in a NullPointerException
 # as soon as a listener asks for tasks: the last 6 is the first that counts, an older one stops at the first file and
 # says nothing. A task of `buildSrc` or of a build included with `includeBuild` ends in the same service and is in no
-# graph of the root build (`gradle.parent`): it is not counted. Tried on 5.6.4, 6.1, 6.9.4, 7.6.4, 8.14.9 and 9.2.0.
+# graph of the root build (`gradle.parent`): it is not counted. Where the graph has one task of tests, which runs them
+# in one JVM, `Tests` (`READERS`) counts them while it works. It goes on the class path of the tests beside the
+# launcher of the JUnit Platform, never without it: Gradle then takes its own launcher (until 9), whose class loader does
+# not see the project's, and with a listener there a run reported 1 of its 18 tests and still passed (6.9.4, 7.6.4).
+# Whether the launcher is there is asked by a provider: Gradle reads it once the libraries of the tests are built, and
+# keeps it in the configuration cache, which has the class path before any `doFirst` could change it.
+# Tried on 5.6.4, 6.1, 6.9.4, 7.6.4, 8.14.9, 9.2.0 and 9.9.4.
 # CPU and memory: it counts none and sizes nothing. One short write to a file as each task ends.
 GRADLE_PROGRESS = r'''try {
     if (System.getenv('@VARIABLE@') && gradle.parent == null
@@ -202,12 +208,52 @@ class DaodanTasksPlugin implements Plugin<Gradle> {
             events.onTaskCompletion(gradle.sharedServices.registerIfAbsent('daodanTasks', DaodanTasks) {
                 it.parameters.tasks.set(graph.allTasks*.path)
             })
+            List<Test> tests = graph.allTasks.findAll { it instanceof Test }
+            File listener = new File(System.getProperty('user.home'), '.daodan-progress/Tests')
+            if (tests.size() == 1 && listener.directory) countTests(tests[0], listener)
+        }
+    }
+
+    static void countTests(Test test, File listener) {
+        try {
+            if (test.maxParallelForks > 1 || test.forkEvery) return
+            FileCollection own = test.classpath
+            def launcher = own.filter { it.name.startsWith('junit-platform-launcher') }.elements
+            test.classpath = own + test.project.files(launcher.map { it ? [listener] : [] })
+        } catch (Exception failed) {
+            test.logger.info('Daodan does not count the tests of this build', failed)
         }
     }
 }
 
 apply plugin: DaodanTasksPlugin
 '''.replace("@VARIABLE@", tool_progress.VARIABLE)
+# How far a Maven build is, and the tests of the JUnit Platform under Maven and Gradle: the classes of `jvm_progress/`,
+# which say how. `daodan_reader <class> <jars> <file> <words>` compiles one with the image's JDK and the jars of the tool
+# that will load it, for Java 8 as the oldest JVM of the tests, and only then writes the file that names it to that
+# tool: a name without its class would stop the project's build.
+READERS = Path(__file__).with_name("jvm_progress")
+READER = 'mkdir -p "$HOME/.daodan-progress"\n' + "".join(
+    f"cat > \"$HOME/.daodan-progress/{name}.java\" <<'JAVA'\n"
+    + (READERS / f"{name}.java").read_text(encoding="utf-8") + "JAVA\n" for name in ("Count", "Modules", "Tests")
+) + r'''daodan_reader() {
+  local all=$HOME/.daodan-progress
+  rm -rf "$all/$1"
+  [ -n "$2" ] && /daodan/state/jdk/bin/javac --release 8 -nowarn -proc:none -cp "$2" -sourcepath "$all" -d "$all/$1" \
+    "$all/Count.java" "$all/$1.java" 2>/dev/null && mkdir -p "$all/$1/${3%/*}" && printf '%s\n' "$4" > "$all/$1/$3"
+}
+'''
+# Maven's goes in the `lib/ext` of the Maven on the path, wherever that came from: `mvn --version` says its home.
+MAVEN_READER = r'''maven=$(cd / && mvn --version 2>/dev/null | sed -n 's/^Maven home: //p')
+[ -n "$maven" ] && daodan_reader Modules "$maven/lib/*" META-INF/plexus/components.xml "<component-set><components>
+<component><role>org.apache.maven.eventspy.EventSpy</role><role-hint>daodan-progress</role-hint>
+<implementation>daodan.progress.Modules</implementation></component></components></component-set>" \
+  && /daodan/state/jdk/bin/jar cf "$maven/lib/ext/daodan-progress.jar" -C "$HOME/.daodan-progress/Modules" .
+'''
+# The tests' is compiled once the build has fetched what its tests run on.
+TESTS_READER = r'''daodan_reader Tests "$(find "$HOME/.m2/repository/org/junit/platform" \
+  "$GRADLE_USER_HOME/caches/modules-2/files-2.1/org.junit.platform" -name 'junit-platform-*.jar' 2>/dev/null \
+  | tr '\n' ':')" META-INF/services/org.junit.platform.launcher.TestExecutionListener daodan.progress.Tests'''
 
 # A step of a script: its seconds and exit code (`jvm.steps`), and how far its tool is while it runs. DAODAN_RUN is the
 # number of the run or of the module it builds, where there is more than one.
@@ -304,7 +350,7 @@ for tool in /daodan/state/tools/*/*/bin/gradle /daodan/state/tools/*/*/bin/mvn; 
   fi
 done
 export PATH
-'''
+''' + READER + MAVEN_READER
 
 
 def _is_word_version(text: str) -> bool:
@@ -808,6 +854,7 @@ def jvm_prepared(
     body = f"DAODAN_RUN={number}\n{build_restore(tool, ['.'])}\nstep compile {APP_COMPILE[tool]}\n"
     if providers:
         body += "\n".join(maven_providers(MAVEN_TEST)) + "\n"
+    body += TESTS_READER + "\n"
     bash = script(
         "prepare",
         body,

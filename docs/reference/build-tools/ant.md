@@ -47,7 +47,8 @@ The command of a node, a build or a start is `ant <target>`.
 
 A [`BuildListener`](https://ant.apache.org/manual/listeners.html) loaded with `-listener` and `-lib` hears each target
 and task start and end. No event carries a total, and a nested `<ant>` or `<antcall>` adds targets while the build runs.
-Tests on the JUnit Platform have the total of [their own listener](../languages.md#progress-of-the-tools-without-a-card).
+Tests on the JUnit Platform have the total of [a listener](../languages.md#progress-of-the-tools-without-a-card), which
+Daodan does not add under Ant yet.
 
 ## Code
 

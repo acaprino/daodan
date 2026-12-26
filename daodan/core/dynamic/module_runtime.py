@@ -266,12 +266,15 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None) -> l
         cwd = folder(test.get("root") or one["root"])
         if wrap:
             line = wrap(f"cd {cwd} && {line}")
+        log = f"{out}/verify-{number}-{index}.log"
+        node = (f' NODE_OPTIONS="--require {preparation.IN}/{tool_progress.NODE_NAME}${{NODE_OPTIONS:+ $NODE_OPTIONS}}"'
+                if test.get("runner") in tool_progress.NODE_RUNNERS else "")
         lines += [
             f"echo 'DAODAN-MODULE {number} test {index}'",
-            tool_progress.watch(number),
+            tool_progress.watch(number, test.get("runner"), log, argv or (), cwd),
             f"( cd {cwd} && export"
-            f' PYTHONPATH="{tool_progress.READERS}${{PYTHONPATH:+:$PYTHONPATH}}" && {node_runtime.prefix(scope)}{line} )'
-            f" > {out}/verify-{number}-{index}.log 2>&1; t=$?",
+            f' PYTHONPATH="{tool_progress.READERS}${{PYTHONPATH:+:$PYTHONPATH}}"{node} && {node_runtime.prefix(scope)}{line} )'
+            f" > {log} 2>&1; t=$?",
             tool_progress.UNWATCH,
             memory_line(number, "test", index),
             f'echo "DAODAN-MODULE {number} test {index} $t"',

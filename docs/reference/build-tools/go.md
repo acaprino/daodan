@@ -74,6 +74,7 @@ Step 7, in the execution, with `GOPROXY=off`; each module's tests stop after 180
 ```sh
 go build -o daodan-go-record go_record.go      # Daodan's Go, GOTOOLCHAIN=local GOFLAGS= GOWORK=off
 daodan-go-record /work $OUT/table.json <module roots>
+go list -e -f '{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}' ./...     # how many packages have tests
 DAODAN_GO_RECORD=$OUT/calls.tsv go test -vet=off ./...     # or the command a `tests` entry declares
 go run .                                       # the start; `go run ./<dir>` for a package below the module
 ```
@@ -105,15 +106,17 @@ go run .                                       # the start; `go run ./<dir>` for
 
 ## Progress
 
-[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), returned in step 7 for the tests.
 
-The tests only. [`go test -json`](https://pkg.go.dev/cmd/test2json) has an event as each package and each test starts and
-ends, and the number of packages comes from `go list -e -json ./...`, which step 4 already runs. The unit is `packages`.
-The observer reads the plain output of `go test`, so a reader has to give it back from the `Output` fields. A command the
-project declares can select other packages than the list.
+[`go test`](https://pkg.go.dev/cmd/go#hdr-Test_packages) prints a line for each package that ended, `ok` or `FAIL` with
+its name. The observer and the checks before a start count those lines, and ask `go list` just before how many packages
+have a test file. The unit is `packages`.
 
-`go build -v -json` says only when a package starts, and `go mod download -json` writes nothing until all the
-downloads have ended.
+- The total is that of `go test ./...`, with or without `-vet=off`. Another command of the project can choose other
+  packages, with options and patterns of its own: it has the count alone.
+- Go prints the packages in their order, so a long one holds back those that ended after it.
+- `go build -v -json` says only when a package starts, and `go mod download -json` writes nothing until all the
+  downloads have ended.
 
 ## Code
 
@@ -152,6 +155,7 @@ downloads have ended.
 
 - [`tests/test_codebase_map_indexers_go.py`](../../../tests/test_codebase_map_indexers_go.py)
 - [`tests/test_codebase_map_dynamic_go.py`](../../../tests/test_codebase_map_dynamic_go.py)
+- [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py), with a Go on the `PATH`
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py), with the real tools.
 
 Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/compiled-languages.md).

@@ -3,12 +3,23 @@ and what the host believes of it.
 
     python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py
 
-No container: the shell functions run in this machine's `sh`, and pytest and Gradle, where they are, on projects written
-here. To try another version put its Gradle first on PATH, or give the Python that has its pytest:
+No container: the shell functions run in this machine's `sh`, and pytest, Gradle, Go, Cargo and Node, where they are, on
+projects written here. To try another version put its program first on PATH, or give the Python that has its pytest.
+Vitest, Jest and Playwright need a folder that has them (`npm i --prefix <folder> vitest jest @playwright/test`),
+Maven and JUnit the leave to fetch what `~/.m2` lacks:
 
-    DAODAN_TRY_PYTHON=<python> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k pytest"""
+    DAODAN_TRY_PYTHON=<python> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k pytest
+    DAODAN_TRY_NODE=<folder> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k node
+    DAODAN_TRY_JVM=1 python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k jvm
+
+The last test runs each tool in a real container, on Modal:
+
+    modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_tool_progress.py -k real_container -q"
+"""
+import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -16,8 +27,9 @@ from pathlib import Path
 
 import pytest
 
-from daodan.core import container, tool_progress
-from daodan.core.dynamic import clang, jvm, module_runtime, pytest_progress, python, runner
+from daodan.core import container, dynamic, tool_progress
+from daodan.core.dynamic import app, clang, go, javascript, jvm, module_runtime, pytest_progress, python, runner
+from daodan.core.dynamic import rust as rust_tests
 from daodan.core.indexers import rust
 from daodan.core.mcp_service import MapService
 from daodan.core.pipeline import events
@@ -27,6 +39,9 @@ SHELL = shutil.which("sh")
 posix = pytest.mark.skipif(os.name == "nt" or not SHELL, reason="the script of a Linux container")
 GRADLE = shutil.which("gradle")
 PYTHON = os.environ.get("DAODAN_TRY_PYTHON", sys.executable)
+NODE_MODULES = Path(os.environ.get("DAODAN_TRY_NODE", "/nowhere"), "node_modules")
+node = pytest.mark.skipif(not shutil.which("npm"), reason="no Node on this machine")
+JAVAC = shutil.which("javac")
 
 
 def lacks(module: str):
@@ -91,39 +106,82 @@ def test_a_watched_tool_says_how_far_it_is_and_then_that_it_says_it_no_more(tmp_
 
 
 @posix
-def test_a_tool_that_says_nothing_has_no_count_and_a_broken_reader_stops_nothing(tmp_path):
+def test_a_tool_that_says_nothing_has_no_count_and_a_broken_reader_stops_nothing(tmp_path, monkeypatch):
+    monkeypatch.setitem(tool_progress.OUTPUT, "broken", "{")
     ended = script(tmp_path, tool_progress.watch(0), "sleep 0.3", tool_progress.UNWATCH,
-                   tool_progress.watch(1, "exit 3"), "sleep 0.3; c=$?", tool_progress.UNWATCH, 'echo "code $c"')
+                   tool_progress.watch(1, "broken", "tool.log"), "sleep 0.3; c=$?", tool_progress.UNWATCH,
+                   'echo "code $c"')
     assert ended.stdout.splitlines() == ["DAODAN-PROGRESS 0 -", "DAODAN-PROGRESS 1 -", "code 0"]
+
+
+NINJA = ("The Meson build system\n[0/1] Regenerating build files\n[1/12] Compiling C object a.o\n"
+         "../a.c:3:5: warning: unused variable 'x' [-Wunused-variable]\n[2/12] Compiling C object b.o\n")
+MESON = (" 1/12 shop:cart        OK              0.10s\n 2/12 shop:till        FAIL            0.10s   exit status 1\n"
+         ">>> MESON_TEST_ITERATION=1 /usr/bin/sh -c 'echo 1/2 parts'\n")
+CTEST = ("Test project /work/b\n      Start  1: cart\n 1/12 Test  #1: cart .............................   Passed    0.11 sec\n"
+         "      Start  2: till\n      Start  3: stock\n 2/12 Test  #3: stock ............................***Failed    0.01 sec\n")
+COMPILES = ("   Compiling libc v0.2.1\n   Compiling cart v0.1.0 (/work/cart)\nwarning: unused variable: `x`\n"
+            "   Compiling cart v0.2.0 (https://example.com/cart#1a2b3c4d)\n   Compiling cart v0.1.0 (/work/cart)\n")
+CARGO = ("    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.05s\n"
+         "     Running unittests src/lib.rs (target/debug/deps/shop-1)\n\nrunning 3 tests\n"
+         "test cart::sums ... ok\ntest cart::empty - should panic ... FAILED\ntest cart::slow ... ignored, needs a shop\n")
+UNIT = '{"reason":"compiler-artifact","package_id":"%s#1.0.0","target":{"kind":["%s"],"name":"cart"},"fresh":false}\n'
+CHECK = (UNIT % ("libc", "custom-build") + '{"reason":"build-script-executed","package_id":"libc#1.0.0"}\n'
+         + UNIT % ("cart", "lib") + UNIT % ("cart", "test") + '{"reason":"compiler-message","package_id":"till#1.0.0"}\n')
+GO = "ok  \tshop/cart\t0.012s\n?   \tshop/cmd\t[no test files]\n--- FAIL: TestSum (0.00s)\nFAIL\nFAIL\tshop/till\t0.01s\n"
 
 
 @posix
 @pytest.mark.skipif(not shutil.which("awk"), reason="the reader's own program")
-def test_ninja_s_status_line_is_the_count_until_the_build_ends(tmp_path):
-    """The output of Ninja 1.11.1, whole and cut in a line; then Meson's tests, which write in the same file."""
-    log = tmp_path / "tests-0.log"
+@pytest.mark.parametrize(("tool", "output", "listed", "count"), [
+    ("meson", NINJA + "[3/", "", "steps 2 12"),  # cut in a line
+    ("meson", NINJA + "[3/12] Linking target shop\n", "", "steps 3 12"),
+    ("meson", "The Meson build system\n", "", None),
+    ("meson test", NINJA + "[12/12] Linking target tests\n", "", None),  # the build ended, no test yet
+    ("meson test", NINJA + "[12/12] Linking target tests\n" + MESON + " 3/12 shop:sl", "", "tests 2 12"),
+    ("meson test", MESON.replace(" 2/12", " 1/12", 1).replace(" 1/12", " 2/12", 1) + "\nSummary of Failures:\n\n"  # `-v`
+     " 2/12 shop:till        FAIL            0.10s   exit status 1\n", "", "tests 2 12"),
+    ("ctest", CTEST, "", "tests 2 12"),
+    ("ctest", CTEST + "      Start  4: slow\n 3/12 Te", "", "tests 2 12"),
+    ("ctest", "[ 50%] Building C object CMakeFiles/cart.dir/cart.c.o\n1/2 parts of the cart\n", "", None),
+    ("cargo check", CHECK, "", "packages 1 -"),
+    ("cargo check", CHECK + (UNIT % ("libc", "lib"))[:60], "seq 3", "packages 1 3"),
+    ("cargo check", CHECK + UNIT % ("libc", "lib"), "seq 3", "packages 2 3"),
+    ("cargo check", "", "seq 3", "packages 0 3"),
+    ("cargo test", COMPILES, "", "packages 2 -"),  # the third one is under way
+    ("cargo test", COMPILES + "   Compiling sh", "seq 5", "packages 2 5"),
+    ("cargo", COMPILES + "   Compiling shop v0.1.0 (/work)\n", "seq 4", "packages 3 4"),
+    ("cargo", COMPILES, "seq 2", "packages 2 -"),  # not the packages that were listed
+    ("cargo test", COMPILES + CARGO.partition("test cart")[0], "seq 5", None),  # all built, no test yet
+    ("cargo test", COMPILES + CARGO + "test cart::la", "seq 5", "tests 3 -"),
+    ("cargo test", "    Blocking waiting for file lock\nwarning: the test cart::sums ... ok\n", "seq 5", None),
+    ("go test", GO, "", "packages 2 -"),
+    ("go test", GO + "ok  \tshop/st", "seq 3", "packages 3 3"),
+    ("go test", "go: downloading example.com/cart v1.0.0\n", "seq 3", "packages 0 3"),
+    ("go test", "go: downloading example.com/cart v1.0.0\n", "", None),
+    ("go test", GO, "seq 1", "packages 2 -"),  # not the packages that were listed
+    ("go test", GO, "sh -c 'seq 3; exit 1'", "packages 2 -"),  # the list was cut
+])
+def test_what_the_output_of_a_tool_says(tmp_path, monkeypatch, tool, output, listed, count):
+    """Its last count, whole or cut in a line, of as many as the tool's other command listed."""
+    (tmp_path / "output").write_text(output, encoding="utf-8")
+    monkeypatch.setattr(tool_progress, "TOTAL", {("all",): listed})
+    ended = script(tmp_path, tool_progress.watch(0, tool, "tool.log", ["all"] if listed else ["some"], "."),
+                   "cp output tool.log; sleep 0.4", tool_progress.UNWATCH)
+    assert ended.stdout.splitlines() == [*([f"DAODAN-PROGRESS 0 {count}"] if count else []), "DAODAN-PROGRESS 0 -"]
 
-    reader = tool_progress.ninja(str(log)).replace(tool_progress.FILE, f"{tmp_path}/said")
 
-    def read(text: str) -> str:
-        log.write_text(text, encoding="utf-8")
-        return subprocess.run([SHELL, "-c", reader], capture_output=True, text=True).stdout.strip()
-    building = ("The Meson build system\n[0/1] Regenerating build files\n[1/12] Compiling C object a.o\n"
-                "../a.c:3:5: warning: unused variable 'x' [-Wunused-variable]\n[2/12] Compiling C object b.o\n[3/")
-    assert read(building) == "steps 2 12"
-    assert read(building + "12] Linking target shop\n") == "steps 3 12"
-    assert read(building + "12] Linking\n[12/12] Linking target tests\n1/4 cart OK 0.1s\n") == ""
-    assert read("The Meson build system\n") == ""
-    # A test that stands still writes nothing: its log is not read again, or the reader would be what moves.
-    assert read(building) == "steps 2 12"
-    os.utime(log, (0, 0))
-    log.chmod(0)
+@posix
+def test_the_output_of_a_tool_that_stands_still_is_not_read_again(tmp_path):
+    """The reader would be what moves, and the page would say that the container works."""
     (tmp_path / "bin").mkdir()
-    (tmp_path / "bin" / "awk").write_text("#!/bin/sh\necho read again\n", encoding="utf-8")
+    (tmp_path / "bin" / "awk").write_text("#!/bin/sh\necho >> reads\necho tests 1 2\n", encoding="utf-8")
     (tmp_path / "bin" / "awk").chmod(0o755)
-    again = subprocess.run([SHELL, "-c", reader], capture_output=True, text=True,
-                           env={**os.environ, "PATH": f"{tmp_path}/bin:{os.environ['PATH']}"})
-    assert again.stdout == "steps 2 12\n"
+    ended = script(tmp_path, tool_progress.watch(0, "cargo test", "tool.log"), "sleep 0.05; echo > tool.log; sleep 0.4",
+                   "cp reads before; sleep 0.4; cmp before reads && echo still", "echo > tool.log; sleep 0.4",
+                   tool_progress.UNWATCH, "cmp -s before reads || echo read",
+                   PATH=f"{tmp_path}/bin:{os.environ['PATH']}")
+    assert ended.stdout.splitlines() == ["DAODAN-PROGRESS 0 tests 1 2", "still", "DAODAN-PROGRESS 0 -", "read"]
 
 
 SUITE = '''
@@ -238,16 +296,377 @@ def test_gradle_says_how_many_of_its_tasks_have_ended(tmp_path, option):
     assert log.count("Reusing configuration cache") == watched - 1
 
 
+def written(root: Path, files: dict) -> Path:
+    for rel, text in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8", newline="\n")
+    return root
+
+
 @posix
-def test_cargo_s_messages_are_a_count_with_no_total(tmp_path):
-    """The reader of `cargo check --message-format=json`, on its messages: one for each unit it compiled."""
-    line = next(line for line in rust.scripts(["."], [])[1].splitlines() if line.startswith("daodan_watch "))
-    (tmp_path / "check-0.json").write_text(
-        '{"reason":"compiler-artifact","package_id":"a"}\n{"reason":"compiler-message","message":{}}\n'
-        '{"reason":"build-script-executed"}\n{"reason":"compiler-artifact","package_id":"b"}\n{"reason":"compiler-art',
-        encoding="utf-8")
-    ended = script(tmp_path, f"OUT={tmp_path}", line, "sleep 0.3", tool_progress.UNWATCH)
-    assert ended.stdout.splitlines() == ["DAODAN-PROGRESS 0 targets 2 -", "DAODAN-PROGRESS 0 -"]
+@pytest.mark.skipif(not shutil.which("go"), reason="no Go on this machine")
+def test_go_says_how_many_of_the_packages_it_tests_have_ended(tmp_path):
+    """Those with tests, of their own package or beside it, one of which fails; another command line has no total."""
+    test = 'package {0}\n\nimport "testing"\n\nfunc TestIt(t *testing.T) {{ {1} }}\n'
+    shop = written(tmp_path / "shop", {
+        "go.mod": "module shop\n\ngo 1.18\n", "main.go": "package main\n\nfunc main() {}\n",
+        "cart/cart.go": "package cart\n", "cart/cart_test.go": test.format("cart", ""),
+        "till/till.go": "package till\n", "till/till_test.go": test.format("till_test", 't.Fatal("1 != 2")')})
+    for argv, count in ((go.ARGV, "2 2"), (["go", "test", "-short", "./..."], "2 -")):
+        ended = script(tmp_path, tool_progress.watch(0, go.RUNNER, "tool.log", argv, str(shop)),
+                       f"( cd {shop} && exec {shlex.join(argv)} ) > tool.log 2>&1; c=$?", "sleep 0.3",
+                       tool_progress.UNWATCH, 'echo "code $c"')
+        said = ended.stdout.splitlines()
+        assert said[-3:] == [f"DAODAN-PROGRESS 0 packages {count}", "DAODAN-PROGRESS 0 -", "code 1"], (
+            ended.stdout, (tmp_path / "tool.log").read_text(encoding="utf-8"))
+        assert (said[0] == "DAODAN-PROGRESS 0 packages 0 2") is (argv == go.ARGV)
+
+
+@posix
+@pytest.mark.skipif(not shutil.which("cargo"), reason="no Cargo on this machine")
+def test_cargo_says_how_many_tests_have_ended(tmp_path):
+    """Those of the library, of the `tests` folder and of the documentation, whatever their result. With no lockfile the
+    package it compiles before them is one of no total, and the count writes none: the run that follows chooses."""
+    shop = written(tmp_path / "shop", {
+        "Cargo.toml": '[package]\nname = "shop"\nversion = "1.0.0"\nedition = "2021"\n',
+        "src/lib.rs": "/// ```\n/// assert_eq!(shop::total(), 1);\n/// ```\npub fn total() -> u32 { 1 }\n\n"
+                      "#[test]\nfn sums() { println!(\"test of a total ... ok\"); }\n\n"
+                      "#[test]\n#[should_panic]\nfn stops() { panic!() }\n\n"
+                      '#[test]\n#[ignore = "needs a till"]\nfn pays() {}\n',
+        "tests/till.rs": "#[test]\nfn opens() { assert_eq!(shop::total(), 2); }\n"})
+    ended = script(tmp_path, tool_progress.watch(0, rust_tests.RUNNER, "tool.log", rust_tests.ARGV, str(shop)),
+                   f"ls {shop}/Cargo.lock", f"( cd {shop} && exec {shlex.join(rust_tests.ARGV)} ) > tool.log 2>&1; c=$?",
+                   "sleep 0.3", tool_progress.UNWATCH, 'echo "code $c"', CARGO_TARGET_DIR=str(tmp_path / "target"))
+    said = ended.stdout.splitlines()
+    assert said[-3:] == ["DAODAN-PROGRESS 0 tests 5 -", "DAODAN-PROGRESS 0 -", "code 101"], (
+        said, (tmp_path / "tool.log").read_text(encoding="utf-8"))
+    assert not any(line.endswith(("Cargo.lock", " 1")) for line in said)
+
+
+# From 24 Node starts a file of tests with its own options, those of NODE_OPTIONS among them: every preload is there.
+SEEN = ("JSON.stringify([process.argv.slice(2), process.execArgv.filter(word => !word.startsWith('--require=')),"
+        " process.env.NODE_OPTIONS, process.env.DAODAN_PROGRESS || null])")
+
+
+def waiting(milliseconds: int, *names: str, tests: str = "") -> dict:
+    """A workspace of crates, each of which takes that long to compile once the one before it is compiled."""
+    files, before = {"Cargo.toml": f'[workspace]\nmembers = {json.dumps(["wait", *names])}\nresolver = "2"\n'}, ""
+    for name, code in {"wait": "#[proc_macro]\npub fn wait(time: proc_macro::TokenStream) -> proc_macro::TokenStream {\n"
+                               "    std::thread::sleep(std::time::Duration::from_millis(time.to_string().parse().unwrap()));\n"
+                               "    proc_macro::TokenStream::new()\n}\n",
+                       **dict.fromkeys(names, f"wait::wait!({milliseconds});\n{tests}")}.items():
+        files |= {f"{name}/src/lib.rs": code, f"{name}/Cargo.toml":
+                  f'[package]\nname = "{name}"\nversion = "1.0.0"\nedition = "2021"\n\n'
+                  + ("[lib]\nproc-macro = true\n" if name == "wait" else
+                     '[dependencies]\nwait = { path = "../wait" }\n' + before)}
+        before = f'{name} = {{ path = "../{name}" }}\n' if name != "wait" else ""
+    return files
+
+
+@posix
+@pytest.mark.skipif(not shutil.which("cargo"), reason="no Cargo on this machine")
+@pytest.mark.parametrize(("tool", "argv", "first", "second"), [
+    (rust_tests.RUNNER, rust_tests.ARGV, ["packages 5 7", "tests 4 -"], ["packages 2 -", "tests 4 -"]),
+    ("cargo", ["cargo", "build"], ["packages 3 5"], ["packages 1 -"]),
+    ("cargo check", rust.CHECK.split(), ["packages 6 7"], ["packages 6 7"])], ids=["test", "build", "check"])
+def test_cargo_says_how_many_of_the_packages_it_compiles(tmp_path, tool, argv, first, second):
+    """Those of its own selection. `stand`, which `cart` needs for a build script it does not have, is in the total and
+    never compiled, and of a build the package under way as it ends is not counted. The second time a test and a build
+    compile what changed, of which nothing says the total, while a check has a message for the others too."""
+    files = waiting(600, "cart", "till", "shop", "yard", tests="#[test]\nfn sums() {}\n")
+    files["Cargo.toml"] += 'default-members = ["shop"]\nexclude = ["stand", "fair"]\n'
+    files["cart/Cargo.toml"] += '\n[build-dependencies]\nstand = { path = "../stand" }\n'
+    files["shop/Cargo.toml"] += '\n[dev-dependencies]\nfair = { path = "../fair" }\n'
+    for name in ("stand", "fair"):
+        files |= {f"{name}/src/lib.rs": "", f"{name}/Cargo.toml":
+                  f'[package]\nname = "{name}"\nversion = "1.0.0"\nedition = "2021"\n'}
+    shop = written(tmp_path / "shop", files)
+    ended = script(tmp_path, f"( cd {shop} && cargo fetch ) 2> fetch.log", *[line for n in range(2) for line in (
+        tool_progress.watch(n, tool, f"tool-{n}.log", argv, str(shop)),
+        f"( cd {shop} && exec {shlex.join(argv)} ) > tool-{n}.log 2>{'errors.log' if tool == 'cargo check' else '&1'}; c=$?",
+        "sleep 0.3", tool_progress.UNWATCH, f'echo "code $c"; touch {shop}/till/src/lib.rs')])
+    for said, lasts in zip(ended.stdout.split("code 0\n"), (first, second)):
+        counts = {}
+        for words in map(str.split, said.splitlines()):
+            if len(words) == 5:
+                counts.setdefault(words[2], []).append(" ".join(words[2:]))
+        assert [every[-1] for every in counts.values()] == lasts, ended.stdout
+        assert len(counts["packages"]) > 1 and counts["packages"] == sorted(counts["packages"])
+        assert len({line.split()[2] for line in counts["packages"]}) == 1
+
+
+def counted_by_node(tmp_path: Path, shop: Path, command: str) -> tuple[list[str], list[subprocess.CompletedProcess]]:
+    """What the reader of the tools of Node wrote as the project's `command` ran, and the command without and with it: it
+    ends the same, and leaves the same lines in the file `seen`."""
+    (tmp_path / "node_modules").mkdir()
+    reader, said = shutil.copy(tool_progress.NODE, tmp_path / tool_progress.NODE_NAME), tmp_path / "said"
+    ran = []
+    for given in ({}, {tool_progress.VARIABLE: str(said), "NODE_OPTIONS": f"--no-deprecation --require {reader}"}):
+        (shop / "seen").unlink(missing_ok=True)
+        said.write_text("", encoding="utf-8")
+        ended = subprocess.run(["sh", "-c", command], capture_output=True, text=True, timeout=120, cwd=shop,
+                               env={**os.environ, "CI": "true", "NODE_OPTIONS": "--no-deprecation", **given})
+        ran.append((ended, sorted((shop / "seen").read_text(encoding="utf-8").splitlines())))
+    (plain, before), (told, after) = ran
+    assert (plain.returncode, before) == (told.returncode, after) and before, told.stdout + told.stderr
+    return said.read_text(encoding="utf-8").splitlines(), [plain, told]
+
+
+def files_of_tests(head: str) -> dict:
+    """Three, one of which has a test that fails. Each leaves in the file `seen` what it sees."""
+    return {f"part{n}.test.js": f"{head}test('part{n}', () => {{ fs.appendFileSync('seen', '{n}' + {SEEN} + '\\n') }})\n"
+                                + "test('bad', () => { throw new Error('1 != 2') })\n" * (n == 2) for n in range(1, 4)}
+
+
+OWN = "class { constructor() { require('fs').appendFileSync('seen', 'the reporter of the project\\n') } }"
+NODE_SHOPS = {  # the first version that is counted, the test script, the head of a test file, the configuration, the count
+    "vitest": ((3, 0), "vitest run", "import { test } from 'vitest'\nimport fs from 'fs'\n", {
+        "vitest.config.mjs": "export default { test: { reporters: ['default', new URL('own.cjs', import.meta.url).pathname] } }"},
+        ["files 0 3", "files 1 3", "files 2 3", "files 3 3"]),
+    "jest": ((20, 0), "jest --runInBand", "const fs = require('fs')\n", {
+        "jest.config.js": "module.exports = { reporters: ['default', '<rootDir>/own.cjs'] }"},
+        ["files 0 3", "files 1 3", "files 2 3", "files 3 3"]),
+    # the test that fails is tried again, and counts once
+    "playwright": ((1, 63), "playwright test --workers=1", "const { test } = require('@playwright/test')\nconst fs = require('fs')\n", {
+        "playwright.config.js": "module.exports = { retries: 1, reporter: [['list'], ['./own.cjs']] }"},
+        ["tests 0 4", "tests 1 4", "tests 2 4", "tests 3 4", "tests 3 4", "tests 4 4"]),
+}
+
+
+@posix
+@node
+@pytest.mark.parametrize("tool", NODE_SHOPS)
+def test_a_tool_of_node_says_how_many_of_its_tests_have_ended(tmp_path, tool):
+    """From the project's own script, with a reporter of its own and a test that fails. An older version says nothing.
+    Either way the tests see the command line and the options of Node that they see without the reader."""
+    if not (NODE_MODULES / tool).is_dir():
+        pytest.skip(f"no {tool} in DAODAN_TRY_NODE")
+    version = json.loads((NODE_MODULES / tool / "package.json").read_text(encoding="utf-8"))["version"].split(".")
+    since, command, head, configuration, told = NODE_SHOPS[tool]
+    shop = written(tmp_path / "shop", {
+        "package.json": json.dumps({"name": "shop", "scripts": {"test": command}}), "own.cjs": f"module.exports = {OWN}",
+        **configuration, **files_of_tests(head)})
+    (shop / "node_modules").symlink_to(NODE_MODULES)
+    said, (_, ended) = counted_by_node(tmp_path, shop, "npm test")
+    assert said == ([*told, ""] if tuple(map(int, version[:2])) >= since else []), ended.stdout
+
+
+@posix
+@node
+@pytest.mark.parametrize(("tool", "knows", "configured", "words", "after"), [
+    ("vitest", "onTestRunStart", [["dot", {}], ["junit", {}]], "run -- cart",
+     "run --reporter=dot --reporter=junit --reporter=READER -- cart"),
+    ("vitest", "onTestRunStart", [["junit", {"outputFile": "x"}]], "run --reporter dot", "run --reporter dot --reporter=READER"),
+    ("vitest", "onTestRunStart", [["dot", {}], ["junit", {"outputFile": "x"}]], "run", "run"),
+    ("vitest", "onTestRunStart", [["./own.mjs", {}]], "run", "run"),
+    ("vitest", "onTestRunStart", [{"an object": "of the configuration"}], "run", "run"),
+    ("vitest", "onFinished", [["default", {}]], "run", "run"),
+    ("jest", "", None, "--ci", "--ci --reporters=default --reporters=READER"),
+    ("jest", "", [["default", {}], ["/work/own.js", {"to": "x"}]], "--ci", "--ci"),
+    ("playwright", "--add-reporter <reporter>", None, "test --reporter=html", "test --reporter=html --add-reporter=READER"),
+    ("playwright", "--add-reporter <reporter>", None, "show-report", "show-report"),
+    ("playwright", "--reporter <reporter>", None, "test", "test"),
+])
+def test_the_reporter_of_a_tool_of_node_takes_the_place_of_no_other(tmp_path, tool, knows, configured, words, after):
+    """What a tool's command line gets, by what the tool answers of itself: the reporters of the project stay, or there
+    is no count. What the project's configuration prints, or leaves running, does not spoil the answer. A reader that
+    fails stops nothing."""
+    program = (f"if (process.argv.includes('--help')) {{ console.log({json.dumps(knows)}); process.exit() }}\n"
+               "if (process.argv.includes('--showConfig')) {\n  console.log('the configuration says a word')\n"
+               f"  console.log(JSON.stringify({{ globalConfig: {{ reporters: {json.dumps(configured)} }} }}, null, 2)); process.exit()\n}}\n"
+               "console.log(process.argv.slice(2).join(' '))\n"
+               "const own = process.argv.find(word => word.includes('javascript_progress'))\n"
+               "if (own) { const One = require(own.split('=')[1]); const one = new One(); one.onRunStart(); one.onEnd() }\n"
+               f"require('fs').writeFileSync('seen', {SEEN})\n")
+    shop = written(tmp_path / "shop", {
+        f"node_modules/{tool}/package.json": json.dumps({"name": tool, "bin": {tool: "bin/main.js"}}),
+        f"node_modules/{tool}/bin/main.js": program, f"node_modules/{tool}/dist/chunks/cli.js": f"// {knows}\n",
+        f"node_modules/{tool}/dist/node.js": "exports.parseCLI = words => ({ options: words })\nexports.resolveConfig = "
+            "async () => { console.log('the configuration says a word'); setInterval(() => {}, 1000)\n"
+            f"  return {{ test: {{ reporters: {json.dumps(configured)} }} }} }}\n"})
+    said, (_, ended) = counted_by_node(tmp_path, shop, f"node node_modules/{tool}/bin/main.js {words}")
+    reader = str(tmp_path / tool_progress.NODE_NAME)
+    assert ended.stdout == after.replace("READER", reader) + "\n" and said == ([""] if "READER" in after else [])
+
+
+def timeless(text: str) -> str:
+    """What Node printed, without the times it took and the number of its process."""
+    return re.sub(r"(duration_ms:? |time=\"|timestamp=\"|hostname=\"|\(node:|\()[^ \")]+(ms)?", r"\1", text)
+
+
+@posix
+@node
+@pytest.mark.parametrize(("command", "files"), [
+    ("npm test", 3),
+    ("node --test --test-reporter tap empty.js", 1),
+    ("node --test --test-reporter=./own.cjs --test-reporter-destination=stderr -- -odd.js", 1),
+    ("node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout"
+     " --test-reporter-destination=stderr", 3),
+    ("node --test --experimental-test-coverage --test-name-pattern=part", 3),
+    ('NODE_OPTIONS="--test-reporter=dot $NODE_OPTIONS" node --test', 3),
+    ("node --test --test-concurrency=1 part1.test.js stops.js", 2),
+    # no count: Node refuses the first, the tests of the second are in one process, the third can have other reporters
+    ("node --test --test-reporter=spec --test-reporter=tap", 0),
+    ("node --test --experimental-test-isolation=none", 0),
+    ("node --test --experimental-default-config-file", 0),
+], ids=["npm", "reporter", "destination", "two-reporters", "coverage", "environment", "stopped", "refused", "one-process",
+        "configured"])
+def test_the_runner_of_node_says_how_many_of_its_files_have_ended(tmp_path, command, files):
+    """It starts over with one more reporter and prints the same, also when a test stops it. An older Node (before 22.15)
+    cannot, and says nothing."""
+    shop = written(tmp_path / "shop", {
+        "package.json": json.dumps({"name": "shop", "scripts": {"test": "node --test"}}),
+        "node.config.json": json.dumps({"test": {"test-reporter": "dot", "test-reporter-destination": "stdout"}}),
+        "own.cjs": "module.exports = async function* (events) { for await (const { type } of events) yield type + ' ' }\n",
+        "empty.js": "", "-odd.js": "",
+        "stops.js": "const { test } = require('node:test')\ntest('stops', () => { process.kill(process.ppid)\n"
+                    "  return new Promise(done => setTimeout(done, 60000)) })\n",
+        **files_of_tests("const { test } = require('node:test')\nconst fs = require('fs')\n")})
+    said, (plain, told) = counted_by_node(tmp_path, shop, f"{command}; c=$?; echo $c >> seen; exit $c")
+    can = subprocess.run(["node", "-p", "typeof process.execve"], capture_output=True, text=True).stdout == "function\n"
+    assert list(dict.fromkeys(filter(None, said))) == [f"files {n} {files}" for n in range(files + 1)] * (can and files > 0)
+    assert not said or not said[-1] or "stops" in command
+    for before, after in ((plain.stdout, told.stdout), (plain.stderr, told.stderr)):
+        assert timeless(before) == timeless(after)
+
+
+@posix
+@node
+def test_the_runner_of_node_counts_a_file_once_all_its_tests_have_ended(tmp_path):
+    """And says how many files there are before the first test ends."""
+    read = ("async () => { await new Promise(done => setTimeout(done, 400))\n"
+            "  fs.appendFileSync('read', fs.readFileSync('../said') + '-\\n') }")
+    test = f"const {{ test }} = require('node:test')\nconst fs = require('fs')\ntest('one', {read})\ntest('two', {read})\n"
+    shop = written(tmp_path / "shop", {"cart.test.js": test, "till.test.js": test})
+    said, _ = counted_by_node(tmp_path, shop, "node --test --test-concurrency=1; echo $? >> seen")
+    reads = (shop / "read").read_text(encoding="utf-8").split("-\n")[4:-1]  # the first four without the reader
+    assert reads == (["files 0 2\n"] * 2 + ["files 0 2\nfiles 1 2\n"] * 2 if said else [""] * 4)
+
+
+MODULE = """<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
+<groupId>shop</groupId><artifactId>{name}</artifactId><version>1</version><packaging>{packaging}</packaging>
+<properties><maven.compiler.release>17</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
+<build><plugins><plugin><artifactId>maven-resources-plugin</artifactId><version>3.3.1</version></plugin>
+<plugin><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version></plugin>
+<plugin><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version></plugin></plugins></build>{more}</project>
+"""
+NEEDS = ("<dependencies>" + "".join(
+    f"<dependency><groupId>{group}</groupId><artifactId>{name}</artifactId><version>{version}</version></dependency>"
+    for group, name, version in (("org.junit.jupiter", "junit-jupiter", "5.11.4"),
+                                 ("org.junit.platform", "junit-platform-launcher", "1.11.4"))) + "</dependencies>")
+OWN_PATH = ("<profiles><profile><id>own</id><activation><property><name>own</name></property></activation><properties>"
+            "<maven.test.additionalClasspath>${project.basedir}/own</maven.test.additionalClasspath></properties>"
+            "</profile></profiles>")
+JVM_SHOPS = {
+    # five planned: the one with values counts once, the one of a disabled class ends with it, and those that a test
+    # starts, in its JVM or in a Maven, count nothing
+    "tests": {"pom.xml": MODULE.format(name="shop", packaging="jar", more=NEEDS + OWN_PATH), "own/own.txt": "",
+              "inner/pom.xml": MODULE.format(name="inner", packaging="pom", more=""),
+              "settings.gradle": "rootProject.name = 'shop'\n", "build.gradle":
+              "plugins { id 'java' }\nrepositories { mavenLocal(); mavenCentral() }\n"
+              "def launcher = 'org.junit.platform:junit-platform-launcher:1.11.4'\n"
+              "dependencies { testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'; testCompileOnly launcher\n"
+              "  if (!project.hasProperty('bare')) testRuntimeOnly launcher }\n"
+              "tasks.register('again', Test) { classpath = sourceSets.test.runtimeClasspath\n"
+              "  testClassesDirs = sourceSets.test.output.classesDirs }\n"
+              "tasks.withType(Test) { useJUnitPlatform(); maxParallelForks = (findProperty('forks') ?: 1) as int }\n",
+              "src/test/java/shop/CartTest.java": """package shop;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.platform.engine.discovery.DiscoverySelectors.selectMethod;
+
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
+import org.junit.platform.launcher.core.LauncherFactory;
+
+class CartTest {
+    @Test void sums() { assertEquals(System.getProperty("own") != null, getClass().getResource("/own.txt") != null); }
+    @Test void fails() { fail("1 != 2"); }
+    @Disabled @Nested class Later { @Test void waits() { } }
+    @ParameterizedTest @ValueSource(ints = {1, 2, 3}) void each(int n) { }
+    @Test void starts() throws Exception {
+        LauncherFactory.create().execute(LauncherDiscoveryRequestBuilder.request()
+            .selectors(selectMethod("shop.CartTest#sums")).build());
+        new ProcessBuilder("mvn", "-B", "-f", "inner/pom.xml", "validate").redirectErrorStream(true)
+            .redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor();
+    }
+}
+"""},
+    # the first module has a test, the second fails, and the one that needs it is skipped
+    "modules": {"pom.xml": MODULE.format(name="shop", packaging="pom", more="<modules>" + "".join(
+                    f"<module>{name}</module>" for name in ("cart", "till", "web")) + "</modules>"),
+                "cart/pom.xml": MODULE.format(name="cart", packaging="jar", more=NEEDS),
+                "cart/src/test/java/SumTest.java": "class SumTest { @org.junit.jupiter.api.Test void sums() { } }\n",
+                "till/pom.xml": MODULE.format(name="till", packaging="jar", more=""),
+                "till/src/main/java/Till.java": "class Till { not java }\n",
+                "web/pom.xml": MODULE.format(name="web", packaging="jar", more="<dependencies><dependency>"
+                    "<groupId>shop</groupId><artifactId>till</artifactId><version>1</version></dependency></dependencies>")},
+}
+PLANNED = [f"tests {n} 5" for n in range(6)] + ["-"]
+RUN, TASKS = "gradle --no-daemon --console=plain --continue test", [*(f"tasks {n} 7" for n in range(1, 8)), ""]
+
+
+def printed(log: Path) -> list[str]:
+    """The lines of a build's log without its downloads, its seconds and its hour, nor Gradle's of a task, which it
+    prints again when something else comes between, and of its first run."""
+    text = re.sub(r"Welcome to Gradle.*?/release-notes.html", "", log.read_text(encoding="utf-8"), flags=re.S)
+    lines = re.sub(r"[\d.:]+ ?(min|ms|s)\b|(Total time|Finished at): .*", "", text).splitlines()
+    return sorted(line for line in lines if line and not re.match(r"Download|Picked up |> Task ", line))
+
+
+@posix
+@pytest.mark.skipif(os.environ.get("DAODAN_TRY_JVM") != "1" or not JAVAC, reason="DAODAN_TRY_JVM=1 where a JDK is")
+@pytest.mark.parametrize(("shop", "command", "told"), [
+    ("modules", "mvn -B -fae test", ["modules 0 4", "modules 1 4", "modules 2 4", "modules 3 4", "modules 4 4", ""]),
+    ("tests", "mvn -B test", ["-", "-", *PLANNED, "-", ""]),
+    ("tests", "mvn -B test -DforkCount=2", ["-", "-", ""]),  # each of the two JVMs would count its own
+    ("tests", "mvn -B test -Down", ["-", "-", "-", ""]),  # the class path it asks for stays
+    ("tests", RUN, [*TASKS[:-2], *PLANNED, *TASKS[-2:]]),
+    ("tests", f"{RUN} --configuration-cache", [*TASKS[:-2], *PLANNED, *TASKS[-2:]]),
+    ("tests", f"{RUN} -Pforks=2", TASKS),
+    ("tests", f"{RUN} -Pbare", TASKS),  # Gradle's own launcher
+    ("tests", f"{RUN} again", [*(f"tasks {n} 8" for n in range(1, 9)), ""]),
+], ids=["modules", "tests-maven", "forks-maven", "own-maven", "tests-gradle", "cached-gradle", "forks-gradle",
+        "launcher-gradle", "two-gradle"])
+def test_a_build_of_the_jvm_says_how_many_of_its_modules_or_tests_have_ended(tmp_path, shop, command, told):
+    """With the lines that the preparation runs, on a copy of this machine's Maven. The build ends as without the
+    readers, and prints the same."""
+    if not (tool := shutil.which(command.split()[0])):
+        pytest.skip(f"no {command.split()[0]} on this machine")
+    written(tmp_path / "shop", JVM_SHOPS[shop])
+    home, maven = tmp_path / "home", tmp_path / "maven"
+    if shutil.which("mvn"):
+        shutil.copytree(Path(shutil.which("mvn")).resolve().parents[1], maven)
+    written(home / ".gradle", {"init.d/daodan-progress.gradle": jvm_prep.GRADLE_PROGRESS,
+                               "daodan-progress.gradle": jvm_prep.GRADLE_TASKS})
+    (home / ".m2").symlink_to(Path.home() / ".m2")
+    readers = "\n".join((jvm_prep.READER, jvm_prep.MAVEN_READER, jvm_prep.TESTS_READER))
+    ended = script(tmp_path, f"cp -r shop fresh; ( cd shop && {command} ) > plain.log 2>&1; plain=$?",
+                   "rm -rf shop; mv fresh shop", readers.replace(jvm_prep.JDK_HOME, str(Path(JAVAC).resolve().parents[1])),
+                   tool_progress.watch(0), f"( cd shop && {command} ) > tool.log 2>&1; c=$?", "cp said counted",
+                   tool_progress.UNWATCH, 'echo "$plain $c"', HOME=str(home), GRADLE_USER_HOME=str(home / ".gradle"),
+                   PATH=os.pathsep.join((f"{maven}/bin", str(Path(tool).parent), os.environ["PATH"])),
+                   JAVA_TOOL_OPTIONS=f"{os.environ.get('JAVA_TOOL_OPTIONS', '')} -Duser.home={home}")
+    log = (tmp_path / "tool.log").read_text(encoding="utf-8")
+    assert ended.stdout.splitlines()[-1] == "1 1", log
+    assert (tmp_path / "counted").read_text(encoding="utf-8").split("\n")[:-1] == told, log
+    assert printed(tmp_path / "plain.log") == printed(tmp_path / "tool.log")
+
+
+@posix
+@pytest.mark.parametrize(("javac", "jars", "named"), [("true", "a.jar", True), ("false", "a.jar", False), ("true", "", False)])
+def test_a_reader_of_the_jvm_is_named_to_its_tool_only_once_it_is_compiled(tmp_path, javac, jars, named):
+    """A name whose class is not there would stop the tests of the project."""
+    written(tmp_path, {"bin/javac": f"#!/bin/sh\n{javac}\n"})
+    (tmp_path / "bin/javac").chmod(0o755)
+    script(tmp_path, jvm_prep.READER.replace(jvm_prep.JDK_HOME, str(tmp_path)), f"daodan_reader Tests '{jars}' services/Listener Tests",
+           HOME=str(tmp_path))
+    assert (tmp_path / ".daodan-progress/Tests/services/Listener").is_file() is named
 
 
 def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
@@ -258,22 +677,48 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
               {"root": "api", "runner": "tox", "argv": ["tox"], "env": None, "manager": None, "install": False}]
     built = {"root": "web", "argv": ["npm", "start"], "runner": "npm", "mode": "start", "declared_in": "package.json",
              "surface": "web", "port": 3000, "build": {"argv": ["npm", "run", "build"], "runner": "npm"}}
-    linked = {"root": "till", "argv": ["till"], "runner": "meson", "mode": "start", "declared_in": "meson.build",
-              "surface": "cli", "build": {"argv": ["meson", "compile", "-C", "build"], "runner": "meson"}}
+    linked, crate = ({"root": "till", "argv": ["till"], "runner": argv[0], "mode": "start", "declared_in": "meson.build",
+                      "surface": "cli", "build": {"argv": argv, "runner": argv[0]}}
+                     for argv in (["meson", "compile", "-C", "build"], ["cargo", "build"]))
     prepared, tested = jvm.scripts(gradle, 2)
+    checked = [{"path": "t", "runner": "pytest", "argv": ["pytest"]}, {"path": "go.mod", "runner": go.RUNNER, "argv": go.ARGV},
+               {"path": "package.json", "runner": "jest", "script": "test"}]
+    scripted = [{"root": "web", "runner": "vitest", "declared_in": "web/package.json#scripts.test"},
+                {"root": ".", "runner": "turbo", "declared_in": "package.json#scripts.test"},
+                {"root": "till", "runner": "node:test", "declared_in": "till/package.json#scripts.test"}]
     texts = {"cargo": rust.scripts([".", "api"], [])[1], "gradle": tested,
              "meson": clang.scripts({"runs": [meson]}, {})[1],
-             "modules": "\n".join(module_runtime.test_lines({"root": ".", "verify": [{"path": "t", "argv": ["pytest"]}]},
-                                                            1, {}, "/out")),
-             "builds": runner.build_scripts({"apps": [built, linked]}, [])[1],
+             "go": go.scripts({"runs": [{"root": "api", "runner": go.RUNNER, "argv": go.ARGV}]})[1],
+             "rust": rust_tests.scripts({"runs": [{"root": "api", "runner": rust_tests.RUNNER, "argv": rust_tests.ARGV}]})[1],
+             "modules": "\n".join(module_runtime.test_lines({"root": ".", "verify": checked}, 1, {}, "/out")),
+             "node": javascript.scripts({"runs": scripted}, [])[1],
+             "builds": runner.build_scripts({"apps": [built, linked, crate]}, [])[1],
              "pytest": python.scripts({"runs": suites, "gaps": []})[1]}
     for name, text in texts.items():
         lines = [line.strip() for line in text.splitlines()]
         watched = [line for line in lines if line.startswith("daodan_watch ")]
         assert watched and len(watched) == lines.count(tool_progress.UNWATCH), name
     assert "daodan_watch 1 " in texts["cargo"] and "daodan_watch 2 " in tested and "DAODAN_RUN=2" in prepared
-    assert tool_progress.watch(1, tool_progress.ninja(f"{runner.OUT}/build-1.log")) in texts["builds"]
+    assert tool_progress.watch(1, "meson", f"{runner.OUT}/build-1.log") in texts["builds"]
+    assert tool_progress.watch(2, "cargo", f"{runner.OUT}/build-2.log", ["cargo", "build"], "/work/till") in texts["builds"]
+    assert tool_progress.watch(0, "meson", "$OUT/tests-0.log") in texts["meson"]
+    assert tool_progress.watch(0, rust_tests.RUNNER, "$OUT/tests-0.log", rust_tests.ARGV, "/work/api") in texts["rust"]
+    assert tool_progress.watch(1, "cargo check", "$OUT/check-1.json", rust.CHECK.split(), "/work/api") in texts["cargo"]
+    assert tool_progress.watch(0, go.RUNNER, "$OUT/tests-0.log", go.ARGV, "/work/api") in texts["go"]
+    assert tool_progress.watch(1, go.RUNNER, "/out/verify-1-1.log", go.ARGV, "/work") in texts["modules"]
+    assert all("go list" in texts[name] for name in ("go", "modules"))
+    assert all("cargo tree" in texts[name] for name in ("rust", "cargo", "builds"))
+    # The tools of Node one at a time: under Turborepo more of them would count at once.
+    assert [f"daodan_watch {n} " in texts["node"] for n in range(3)] == [True, False, True]
+    assert "${DAODAN_PROGRESS:+ --require /daodan/state/in/node_modules/javascript_progress.cjs}" in texts["node"]
+    assert [tool_progress.NODE_NAME in line for line in texts["modules"].splitlines() if " && timeout -k " in line] == [
+        False, False, True]
     assert jvm_prep.GRADLE_TASKS in jvm_prep.HEAD and tool_progress.FUNCTIONS in jvm_prep.HEAD
+    assert jvm_prep.PREPARE.endswith(jvm_prep.READER + jvm_prep.MAVEN_READER)
+    # The reader of the tests once the build has fetched their launcher, for the builds that have the one or the other.
+    for tool, before in (("gradle", "step compile"), ("maven", "step providers"), ("ant", None), ("sbt", None)):
+        prepared = jvm.scripts({"root": ".", "tool": tool, "runner": tool, "argv": [tool, "test"]})[0]
+        assert (jvm_prep.TESTS_READER in prepared.partition(before)[2]) if before else jvm_prep.TESTS_READER not in prepared
 
 
 def test_the_preparation_of_a_module_counts_for_that_module(tmp_path):
@@ -414,3 +859,132 @@ def test_a_phase_s_log_has_no_count_and_who_listens_heard_it(monkeypatch, tmp_pa
         container.RUN_OUTPUT.reset(token)
     assert any(b"targets 3" in chunk for chunk in heard if chunk)
     assert (tmp_path / "execute.log").read_text(encoding="utf-8") == "compiling\nerror: no such crate\n"
+
+
+# -- in a real container -----------------------------------------------------------------------------------------------
+
+def crate(name: str, before: str, wait: float) -> dict:
+    """A crate that waits for the one before it, and whose build script takes `wait` seconds."""
+    needs = f'[dependencies]\n{before} = {{ path = "../{before}" }}\n' if before else ""
+    return {f"{name}/Cargo.toml": f'[package]\nname = "{name}"\nversion = "1.0.0"\nedition = "2021"\n{needs}',
+            f"{name}/build.rs": f"fn main() {{ std::thread::sleep(std::time::Duration::from_secs_f64({wait})) }}\n",
+            f"{name}/src/lib.rs": "pub fn total() -> u32 { 1 }\n"}
+
+
+CART = "#include <stdlib.h>\n#include <unistd.h>\nint main(int count, char **words) { return sleep(3 * atoi(words[1])); }\n"
+
+
+def packaged(test: str, head: str, **needs: str) -> dict:
+    """A package whose `test` script runs four files, one after the other."""
+    return {"package.json": json.dumps({"name": "shop", "version": "1.0.0", "scripts": {"test": test}, "devDependencies": needs}),
+            **{f"part{n}.test.js": f"{head}test('part{n}', () => new Promise(done => setTimeout(done, 2500)))\n" for n in range(1, 5)}}
+
+
+SLOW = {"src/test/java/CartTest.java":
+        "import org.junit.jupiter.api.Test;\n\nclass CartTest {\n" + "".join(
+            f"    @Test void part{n}() throws Exception {{ Thread.sleep(2500); }}\n" for n in range(1, 5)) + "}\n"}
+SHOPS = {  # each step takes longer than the time between two values
+    "node:test": packaged("node --test --test-concurrency=1", "const { test } = require('node:test')\n"),
+    "vitest": packaged("vitest run --no-file-parallelism", "import { test } from 'vitest'\n", vitest="5.1.2"),
+    "jest": packaged("jest --runInBand", "", jest="30.5.2"),
+    "playwright": packaged("playwright test --workers=1", "const { test } = require('@playwright/test')\n",
+                           **{"@playwright/test": "1.66.1"}),
+    "pytest": {"requirements.txt": "pytest\n", "tests/test_cart.py":
+               "import time\nimport pytest\n\n\n@pytest.mark.parametrize('n', range(6))\ndef test_cart(n):\n"
+               "    time.sleep(2.5)\n"},
+    "gradle": {"settings.gradle": "rootProject.name = 'shop'\n", "build.gradle":
+               "plugins { id 'java' }\nrepositories { mavenCentral() }\n"
+               "dependencies { testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'\n"
+               "  testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4' }\n"
+               "(1..3).each { n -> tasks.register(\"part$n\") { doLast { Thread.sleep(2500) } } }\n"
+               "test { useJUnitPlatform(); dependsOn 'part1', 'part2', 'part3' }\n", **SLOW},
+    "maven": {"pom.xml": MODULE.format(name="shop", packaging="jar", more=NEEDS), **SLOW},
+    "modules": {"pom.xml": MODULE.format(name="shop", packaging="pom", more="<modules>" + "".join(
+                    f"<module>{name}</module>" for name in ("cart", "till", "web")) + "</modules>"),
+                **{f"{name}/{rel}": text for name in ("cart", "till", "web") for rel, text in {
+                    "pom.xml": MODULE.format(name=name, packaging="jar", more=NEEDS), **SLOW}.items()}},
+    "meson": {"cart.c": CART, "meson.build":
+              "project('shop', 'c')\nbefore = []\nforeach n : ['1', '2', '3', '4']\n"
+              "  before = custom_target('part' + n, output: 'part' + n, depends: before, build_by_default: true,\n"
+              "    command: ['sh', '-c', 'sleep 2.5; touch \"$1\"', 'sh', '@OUTPUT@'])\nendforeach\n"
+              "cart = executable('cart', 'cart.c')\n"  # its tests start together, so each one takes longer than the last
+              "foreach n : ['1', '2', '3', '4']\n  test('cart' + n, cart, args: [n])\nendforeach\n"},
+    "cmake": {"cart.c": CART, "CMakeLists.txt":
+              "cmake_minimum_required(VERSION 3.10)\nproject(shop C)\nenable_testing()\nadd_executable(cart cart.c)\n"
+              "foreach(n RANGE 1 4)\n  add_test(NAME cart${n} COMMAND cart 1)\nendforeach()\n"},
+    "cargo": {"Cargo.toml": '[workspace]\nmembers = ["cart", "till", "shop", "stock"]\nresolver = "2"\n',
+              **crate("cart", "", 2.5), **crate("till", "cart", 5.0), **crate("shop", "till", 7.5),
+              **crate("stock", "shop", 10.0)},
+    # Go says a package's result after those of the packages before it, so each one takes longer than the last.
+    "go": {"go.mod": "module shop\n\ngo 1.21\n", **{
+        f"part{n}/part_test.go": f'package part{n}\n\nimport (\n\t"testing"\n\t"time"\n)\n\n'
+                                 f"func TestPart(t *testing.T) {{ time.Sleep({n * 2500} * time.Millisecond) }}\n"
+        for n in range(1, 5)}},
+    "rust": waiting(2500, "cart", "stock", "till", "shop", tests="#[test]\nfn sums() {"
+                    " std::thread::sleep(std::time::Duration::from_millis(2500)) }\n"),
+}
+
+
+def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool, dict]:
+    """The tool in the container of its own integration: whether it ended well there, and what the integration read."""
+    if tool == "cargo":  # step 5
+        with container.phase_reporting(module_runtime.Progress([], report)):
+            seen = rust.index(project, out, roots={"."}, boxes=["."])
+        return [run["returncode"] for run in seen["runs"]] == [0] and not seen.get("gaps"), seen  # a failed check is one
+    suite = {"root": ".", "runner": "pytest", "args": ["tests"], "declared_in": "tests/test_cart.py"}
+    if tool == "module":  # step 7, the check before a start
+        started = {"root": ".", "mode": "start", "runner": "python", "port": None, "needs_build": False,
+                   "argv": ["python", "-m", "http.server", "0", "--bind", "127.0.0.1"],
+                   "declared_in": "package.json#scripts.start"}
+        planned = app.plan({"units": [{"root": ".", "kind": "python-project", "name": "shop"}], "starts": [started],
+                            "tests": [suite]}, project=project, verify=True)
+        seen = app.observe(project, planned, out, report=report)
+        return [test["state"] for one in seen["apps"] for test in one["tests"]] == ["passed"], seen
+    observer, record = {  # step 7, the tests under their observer
+        "pytest": (python, {"tests": [suite]}),
+        "gradle": (jvm, {"units": [{"kind": "gradle-project", "root": ".", "name": ":"}]}),
+        **dict.fromkeys(("maven", "modules"), (jvm, {"units": [{"kind": "maven-module", "root": ".", "name": "shop"}]})),
+        "meson": (clang, {"units": [{"kind": "meson-target", "root": ".", "name": "cart",
+                                     "config": {"sources": ["cart.c"]}}]}),
+        "cmake": (clang, {"units": [{"kind": "cmake-target", "root": ".", "name": "cart",
+                                     "config": {"sources": ["cart.c"]}}]}),
+        "go": (go, {"units": [{"kind": "go-module", "root": ".", "name": "shop"}]}),
+        "rust": (rust_tests, {"units": [{"kind": "cargo-crate", "root": ".", "name": "shop"}]}),
+        **{name: (javascript, {"units": [{"kind": "npm-package", "root": ".", "name": "shop"}], "tests": [
+            {"root": ".", "runner": name, "declared_in": "package.json#scripts.test", "args": []}]})
+           for name in tool_progress.NODE_RUNNERS},
+    }[tool]
+    planned = observer.plan(record, sorted(files), files.get)
+    seen, _ = dynamic._observe_tests(observer, project, project, planned, [], {"env": {}}, out, None, report)
+    return [run.get("exit_code") for run in seen.get("runs", ())] == [0], seen
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_CONTAINER_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.parametrize(("tool", "totals"), [
+    ("pytest", {"tests": 6}), ("module", {"tests": 6}), ("gradle", {"tasks": 10, "tests": 4}), ("maven", {"tests": 4}),
+    ("modules", {"modules": 4}), ("meson", {"steps": 6, "tests": 4}), ("cmake", {"tests": 4}), ("cargo", {"packages": 4}),
+    ("go", {"packages": 4}), ("rust", {"packages": 5, "tests": None}), ("node:test", {"files": 4}), ("vitest", {"files": 4}),
+    ("jest", {"files": 4}), ("playwright", {"tests": 4})])
+def test_from_a_real_container_the_count_reaches_the_journal_while_the_tool_works(tmp_path, tool, totals):
+    """The whole way, from the tool in Daodan's own Kiri to the events the page reads. The counts are printed for the
+    record."""
+    files, journal = SHOPS["pytest" if tool == "module" else tool], tmp_path / events.JOURNAL
+    project = written(tmp_path / "shop", files)
+    well, seen = ran(tool, project, files, tmp_path / "out", events.Bus(journal).within("dynamic", tool))
+    logs = {path.name: path.read_text(encoding="utf-8", errors="replace") for path in (tmp_path / "out").rglob("*.log")}
+    counts = [[]]  # one list for each count, from its first value to what comes after it: a phase, or another unit
+    for within in (event["data"]["within"] for event in events.read(journal)[0]):
+        if counts[-1] and counts[-1][0][0] != within.get("unit"):
+            counts.append([])
+        if within.get("unit"):
+            counts[-1].append((within["unit"], within["done"], within.get("total")))
+    print("COUNTS", tool, counts, flush=True)
+    assert well, ({key: seen.get(key) for key in ("state", "cause", "reason", "runs", "apps", "gaps")},
+                  {name: log[-1500:] for name, log in logs.items()})
+    assert not counts[-1]  # the last one ended
+    longest = {count[0][0]: count for count in sorted(counts, key=len) if count}
+    assert {(unit, total) for count in longest.values() for unit, _, total in count} == set(totals.items())
+    for count in longest.values():
+        done = [value for _, value, _ in count]
+        assert len(done) >= 3 and done == sorted(set(done))
+    assert logs and not [name for name, log in logs.items() if tool_progress.MARK in log]

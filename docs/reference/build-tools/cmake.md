@@ -80,11 +80,12 @@ cmake --build /daodan/state/build/cmake-<key>                                   
 
 ## Progress
 
-[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), returned in step 7 for the tests.
 
-- **Tests.** Only from CMake 4.3, and the builds use `3.28.3` unless the project asks for more:
-  [`cmake-instrumentation`](https://cmake.org/cmake/help/latest/manual/cmake-instrumentation.7.html) writes a file as
-  each test ends, and `ctest --show-only=json-v1`, taken again after the build, has the total. The unit is `tests`.
+- **Tests.** CTest writes a line as each test ends, which begins with how many have ended and how many there are
+  ([` 1/21 Test  #1: SystemInformationNew ......   Passed    5.78 sec`](https://cmake.org/cmake/help/book/mastering-cmake/chapter/Testing%20With%20CMake%20and%20CTest.html)).
+  The observer reads the last one in the log of the run, and the checks before a start too. The unit is `tests`. A
+  command of the project with `--quiet` or `--progress` writes no such line: it has no count.
 - **Build.** Only with the Ninja generator, which has the total of [Ninja](meson.md#progress). The builds Daodan writes
   name no preset and [carry no Ninja](families/c-cpp.md#ninja), so CMake takes Makefiles, its default on Linux, and
   `make` gives nothing.
@@ -135,6 +136,7 @@ cmake --build /daodan/state/build/cmake-<key>                                   
 - [`tests/test_codebase_map_indexers_clang.py`](../../../tests/test_codebase_map_indexers_clang.py)
 - [`tests/test_codebase_map_dynamic_clang.py`](../../../tests/test_codebase_map_dynamic_clang.py)
 - [`tests/test_codebase_map_dynamic_app.py`](../../../tests/test_codebase_map_dynamic_app.py)
+- [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py)
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py)
 - Measures on real projects: [`benchmarks/tool-coverage`](../../../benchmarks/tool-coverage/compiled-languages.md)
   ([`cmake-executables.json`](../../../benchmarks/tool-coverage/results/cmake-executables.json)).

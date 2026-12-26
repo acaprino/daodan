@@ -266,6 +266,8 @@ are owned by [Languages and tools](../../languages.md).
 NODE_OPTIONS="--require /daodan/state/in/javascript_record.js" timeout -k 30 3600 "$3" run "$4"
 ```
 
+- A script of Vitest, Jest, Playwright or Node's test runner also loads the
+  [reader of its count](../../languages.md#progress-of-the-tools-without-a-card).
 - The execution exports `TURBO_ENV_MODE=loose TURBO_FORCE=true TURBO_TELEMETRY_DISABLED=1 NX_DAEMON=false
   NX_NO_CLOUD=true NX_SKIP_NX_CACHE=true`, with `CI=true`.
 - `DYN_TEST_INSPECTOR=1` makes the recorder open Node's inspector on a loopback port in each test process; it is

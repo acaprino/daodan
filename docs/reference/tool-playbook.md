@@ -302,7 +302,9 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
    generates root `tsconfig.json` extending `tsconfig.project.json`, `@vue/language-core@3.3.14` fallback,
    `typescript_unbound.js` capped at 4 regexes #213). Step 7 preloads `NODE_OPTIONS="--require .../javascript_record.js"`
    (`@babel/core@7.29.7`, without breaking serialized `page.evaluate` functions W3 C5) and runs every recorded script with
-   the **restore manager** ([ADR 22/12](../adr/2026-12-22-run-recorded-package-tests-with-the-restore-manager.md)).
+   the **restore manager** ([ADR 22/12](../adr/2026-12-22-run-recorded-package-tests-with-the-restore-manager.md)). A
+   script of Vitest, Jest, Playwright or Node's test runner also gets the
+   [reader of its count](languages.md#progress-of-the-tools-without-a-card).
 
 | Tool | Recognized by | Started with | Correct today |
 | --- | --- | --- | --- |
@@ -328,6 +330,15 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
   (`Running as root without --no-sandbox is not supported`) on `caprine` and `beekeeper-studio` when started without
   browser exploration; fixed by exporting `ELECTRON_DISABLE_SANDBOX=1` and probing the window on `DISPLAY=:99` (see
   [Desktop windows, Electron and Tauri](#desktop-windows-electron-and-tauri)).
+- **A reporter of Daodan's in Vitest and Jest (26 December 2026).** Vitest 3.0.9 with Vite 6 gave a reporter in a plain
+  folder to the project's Vite, which refused a file outside the project, and no test ran. From a folder named
+  `node_modules` Vitest loads it as it is. Their option takes the place of the configuration's reporters, so the reader
+  names those again. With one worker Jest runs the tests in its own process, where they saw the added words in
+  `process.argv`: the reader takes them away.
+- **A reporter of Daodan's in Node's test runner (26 December 2026).** Node reads `--test-reporter` before it loads any
+  file, and one in `NODE_OPTIONS` stopped each script that names its own: Node wants a destination for each. So the
+  reader starts the same process over with `process.execve`. A second process would have needed the signals passed on. A
+  reporter written as an asynchronous generator lost the last lines of a stopped run, and a `Transform` does not.
 
 **Example.** The shop pins Node 18 and says nothing about npm. Daodan installs Node 18 and keeps the npm it ships with.
 Its legacy `ui/` folder has a Yarn 1 lockfile without `.yarnrc.yml`, so Yarn 1 restores it with `--frozen-lockfile` in
@@ -336,13 +347,16 @@ an isolated `COREPACK_HOME` and the lockfile stays untouched.
 **When it changes.** For npm, check the oldest Node it supports (`test_toolchain_defaults.py`). For pnpm, check
 `verifyDepsBeforeRun` and process-group handling. For Yarn/Renovate, check `@yarnpkg/parsers` (`3.1.0` inside Renovate
 `44.239.1`), Classic v1 detection and Corepack strict mode. For `tsc`, re-record `tests/fixtures/premap/outputs/tsc_alias.json`
-in a container. For Bun, check lockfile format and JSC inspector.
+in a container. For Bun, check lockfile format and JSC inspector. For Vitest, Jest and Playwright, run
+`tests/test_tool_progress.py -k node` with `DAODAN_TRY_NODE` on a folder where the new version is installed. For Node's
+test runner, run it with the new Node first on the `PATH`.
 
 **Reference tests.** `tests/test_toolchain_defaults.py`, `tests/test_codebase_map_preparation.py`,
 `tests/test_codebase_map_shared_node.py`, `tests/test_security_sources.py`,
 `test_verified_web_module_follows_its_processes_into_a_process_group_of_their_own` in
 `tests/test_codebase_map_dynamic_app.py`, `tests/test_real_package_build_tools.py`,
-`tests/test_real_monorepo_build_tools.py` (gate `BUILD_TOOLS`), and [`pnpm-version`](../../benchmarks/pnpm-version/README.md).
+`tests/test_real_monorepo_build_tools.py` (gate `BUILD_TOOLS`), `tests/test_tool_progress.py` (with `DAODAN_TRY_NODE`,
+and gate `CONTAINER`), and [`pnpm-version`](../../benchmarks/pnpm-version/README.md).
 
 ### Next.js, web frameworks and stylesheets
 
@@ -426,7 +440,8 @@ poetry manager now reads `project.requires-python` (then retire `_requires_pytho
 
 **Reference tests.** `tests/test_codebase_map_python_environments.py`, `tests/test_codebase_map_premap_python_tests.py`,
 `tests/test_codebase_map_premap_poetry.py`, `tests/test_codebase_map_premap_tox.py`,
-`tests/test_codebase_map_dynamic_python.py`, `tests/test_tool_progress.py`, `tests/test_kiri_dotenv.py` (gate `DOTENV`),
+`tests/test_codebase_map_dynamic_python.py`, `tests/test_tool_progress.py` (gate `CONTAINER`),
+`tests/test_kiri_dotenv.py` (gate `DOTENV`),
 `tests/test_uv_local_paths.py` (gate `UV_PATHS`), `tests/test_dynamic_workers.py` (gate `WORKERS`), and
 `tests/test_real_package_build_tools.py` (gate `BUILD_TOOLS`).
 
@@ -484,6 +499,16 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
   taken in with `includeBuild`, which are not in the total: the count went past it and stayed at 100%. Only the tasks of
   the main build's own graph count now. Gradle 6.1 fails such a build as soon as the listener is there, and 6.9.4 does not:
   the count starts from 6.9.4.
+- **A listener beside Gradle's own JUnit launcher leaves tests out (26 December 2026).** Before Gradle 9, tests on the JUnit
+  Platform run also without `junit-platform-launcher` in the project: Gradle brings one, whose class loader does not see
+  the project's classes. With Daodan's listener on the class path a run then reported 1 of its 18 tests, and passed. The
+  listener goes there only beside the project's own launcher.
+- **Under the configuration cache a `doFirst` cannot change the class path of the tests (26 December 2026).** Gradle fixes it
+  before the task runs and ignores the change without a word. The listener is added when the task graph is ready, as a
+  provider: read at that moment, the class path could ask for the jar of a project not built yet.
+- **The `mvn` on the path is not always in Maven's home (26 December 2026).** Where mise installed Maven, it is a wrapper
+  that Daodan wrote in `/daodan/state/tools/bin`. The `lib/ext` for the extension comes from the home that `mvn --version`
+  says.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -497,8 +522,9 @@ plugins (`help 3.5.1`, `dependency 3.8.1`) and `scip-java` still run on the new 
 
 **Reference tests.** `tests/test_codebase_map_premap_maven.py`, `tests/test_codebase_map_premap_versions.py`,
 `tests/test_codebase_map_premap_sbt.py`, `tests/test_codebase_map_dynamic_jvm.py`,
-`tests/test_codebase_map_indexers_jvm.py` (gate `JVM`), `tests/test_tool_progress.py` (with a Gradle on the `PATH`),
-`tests/test_real_jvm_build_tools.py`, `tests/test_clojure_aliases.py` (gate `BUILD_TOOLS`) and `tests/test_ant_command_nodes.py` (gate `PREMAP`).
+`tests/test_codebase_map_indexers_jvm.py` (gate `JVM`), `tests/test_tool_progress.py` (with a Gradle on the `PATH`, with
+`DAODAN_TRY_JVM=1` for Maven and the JUnit Platform, and gate `CONTAINER`), `tests/test_real_jvm_build_tools.py`,
+`tests/test_clojure_aliases.py` (gate `BUILD_TOOLS`) and `tests/test_ant_command_nodes.py` (gate `PREMAP`).
 
 ---
 
@@ -555,7 +581,8 @@ For Zig, check whether `--maxrss` now reads cgroup memory.
 `tests/test_codebase_map_dynamic_go.py`, `tests/test_codebase_map_premap_dotnet.py`,
 `tests/test_codebase_map_indexers_csharp.py`, `tests/test_codebase_map_dynamic_dotnet.py`,
 `tests/test_preparation_pkgconfig.py`, `tests/test_zig_build_steps.py` (gates `BUILD_TOOLS` and `ZIG`),
-`tests/test_toolchain_defaults.py`, `tests/test_tool_progress.py` and `tests/test_real_compiled_build_tools.py`.
+`tests/test_toolchain_defaults.py`, `tests/test_tool_progress.py` (gate `CONTAINER`) and
+`tests/test_real_compiled_build_tools.py`.
 
 ---
 
@@ -590,7 +617,8 @@ Debug mode.
 `tests/test_codebase_map_premap_meson.py`, `tests/test_codebase_map_premap_autotools.py`,
 `tests/test_codebase_map_premap_vcpkg.py`, `tests/test_codebase_map_premap_bazel.py`,
 `tests/test_codebase_map_indexers_clang.py` (gate `CLANG`), `tests/test_codebase_map_dynamic_clang.py` and
-`tests/test_tool_progress.py`. Re-record models with `tests/fixtures/premap/cmake/record.py` or `meson/record.py`.
+`tests/test_tool_progress.py` (gate `CONTAINER`). Re-record models with `tests/fixtures/premap/cmake/record.py` or
+`meson/record.py`.
 
 ---
 

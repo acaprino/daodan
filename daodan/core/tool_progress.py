@@ -2,11 +2,11 @@
 (docs/architecture/analysis-playbook.md#report-the-progress-of-a-tool).
 
 A tool gives a program one of three things: how much of a whole is done (`tests 612 1840`), only how much is done
-(`targets 142 -`), or nothing, and then the page keeps to whether the container works or stands still. The first two
+(`tests 142 -`), or nothing, and then the page keeps to whether the container works or stands still. The first two
 leave the container as `DAODAN-PROGRESS <run> <unit> <done> <total|->`, which `mark` reads back on the host.
 
 In the container a reader beside the tool, such as `pytest_progress.py`, adds `<unit> <done> <total|->` to the file that
-`VARIABLE` names, or the tool leaves a file a shell command counts. The phase's script watches it (`watch`): it says the
+`VARIABLE` names, or the tool says it in its own output (`OUTPUT`). The phase's script watches it (`watch`): it says the
 latest value on the phase's standard output, which the tool's own redirection does not reach, when it changed and once
 every `EVERY` seconds. So a reader needs no thread and no clock, and its failure stops nothing. `DAODAN-PROGRESS <run> -`
 says that there is no count any more: the tool ended, or its reader says nothing.
@@ -14,6 +14,7 @@ says that there is no count any more: the tool ended, or its reader says nothing
 from __future__ import annotations
 
 import shlex
+from collections.abc import Sequence
 from pathlib import Path
 
 MARK, VARIABLE = "DAODAN-PROGRESS", "DAODAN_PROGRESS"
@@ -22,6 +23,13 @@ EVERY = 2  # seconds between two values: a suite of an hour leaves at most 1,800
 FILE = "/tmp/daodan-progress"
 READERS = "/daodan/progress"  # a folder for PYTHONPATH that holds the readers alone
 PYTEST = Path(__file__).resolve().parent / "dynamic" / "pytest_progress.py"
+# The reader of the tools that Node runs, loaded with its `--require` for the runs of these alone: under a runner of the
+# packages' tests (Turborepo, Nx, Lerna) more of them count at once.
+NODE = Path(__file__).resolve().parent / "dynamic" / "javascript_progress.cjs"
+NODE_RUNNERS = ("vitest", "jest", "playwright", "node:test")
+# In the container's folder of the inputs, as a package's file is: Vitest loads such a reporter as it is, and gives any
+# other to the project's Vite, which can refuse one outside the project (3.0.9 with Vite 6 did).
+NODE_NAME = f"node_modules/{NODE.name}"
 
 FUNCTIONS = f"""daodan_progress() {{
   said=
@@ -45,21 +53,71 @@ daodan_unwatch() {{
 }}"""
 UNWATCH = "daodan_unwatch"
 
+PACKAGES = ' END {if (done || total + 0) print "packages", done + 0, (done > total + 0 ? "-" : total)}'
+# The tools that say how far they are in their own output, in lines their manual shows: for each, by the name its runs
+# have, the awk program that prints the latest `<unit> <done> <total|->` from it. `total` is `TOTAL`'s, empty for none.
+OUTPUT = {
+    # Ninja, which `meson compile` starts: its status line begins with the steps ended and the total, `[%f/%t] ` unless
+    # NINJA_STATUS says otherwise (ninja-build.org/manual.html). Once all have ended, the tests: `meson test` writes in
+    # the same file the number of each, how many there are and its seconds (mesonbuild.com/Unit-tests.html). With `-v`
+    # the number is of its start, and the line of a failed one comes twice: so each is counted once.
+    **dict.fromkeys(("meson", "meson test"),
+                    r'BEGIN {FS = "[][/]"} /^\[[0-9]+\/[0-9]+\] / {done = $2; total = $3}'
+                    r' /^ *[0-9]+\/[0-9]+ .* [0-9.]+s( |$)/ && !seen[$1 + 0]++ {ended++; tests = $2 + 0}'
+                    ' END {if (done + 0 < total + 0) print "steps", done, total; else if (ended) print "tests", ended, tests}'),
+    # A line as each test ends, with how many have and how many there are
+    # (cmake.org/cmake/help/book/mastering-cmake, «Testing With CMake and CTest»).
+    "ctest": r'/^ *[0-9]+\/[0-9]+ Test +#/ {split($1, n, "/")} END {if (n[2]) print "tests", n[1], n[2]}',
+    # `--message-format=json`: a message as each unit of a package ends, or is found compiled
+    # (doc.rust-lang.org/cargo/reference/external-tools.html). The build script of a package comes before the rest of it.
+    "cargo check": r'/^[{]"reason":"compiler-artifact".*[}]$/ && !/"kind":[[]"custom-build"/'
+                   r' && match($0, /"package_id":"[^"]*"/) && !seen[substr($0, RSTART, RLENGTH)]++ {done++}' + PACKAGES,
+    # A line as each package begins, so the one named last has not ended, and another when all are built
+    # (doc.rust-lang.org/book/ch11-01-writing-tests.html). Then "one line per test", in the format the harness has
+    # unless told otherwise (doc.rust-lang.org/rustc/tests).
+    **dict.fromkeys(("cargo", "cargo test"),
+                    r'/^ *Compiling [^ ]+ v[0-9]/ && !seen[$2 $3]++ {named++} /^ *Finished / {built = 1}'
+                    r' /^test .* \.\.\. (ok|FAILED|ignored)/ {tests++}'
+                    ' END {if (tests) print "tests", tests, "-"; else if (named && !built)'
+                    ' print "packages", named - 1, (named > total + 0 ? "-" : total)}'),
+    # "After the package test finishes, go test prints a summary line showing the test status ('ok' or 'FAIL')"
+    # (`go help test`). A package with no test has no such line.
+    "go test": r'/^(ok  |FAIL)\t/ {done++}' + PACKAGES,
+}
+# Cargo's tree has the packages that a command of the same selection compiles, "pretty close"
+# (doc.rust-lang.org/cargo/commands/cargo-tree.html): also those a package needs for a build script it does not have, so
+# a count can end a little below. `--frozen`: the run after it finds the same lockfile, and no connection is opened.
+TREE = "tree=$(cargo tree --frozen --prefix none {}) && printf '%s\\n' \"$tree\" | cut -d ' ' -f 1,2 | sort -u"
+# A build says nothing of what it had compiled before: the tree is its total only while the target folder is not there.
+UNBUILT = ("cargo metadata --no-deps --format-version 1 | python3 -Ic 'import json, os, sys;"
+           " sys.exit(os.path.exists(json.load(sys.stdin)[\"target_directory\"]))' && ")
+# How many there will be, where another command of the tool prints a line for each: for these very command lines, since
+# other options and patterns can choose others. `go help list`: the packages of `./...` that have a test file.
+TOTAL = {
+    **dict.fromkeys([("go", "test", "./..."), ("go", "test", "-vet=off", "./...")],
+                    "go list -e -f '{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}' ./..."),
+    ("cargo", "check", "--quiet", "--workspace", "--message-format=json", "--all-features", "--keep-going",
+     "--all-targets"): TREE.format("--workspace --all-features"),
+    **dict.fromkeys([("cargo", "build"), ("cargo", "build", "--release")], UNBUILT + TREE.format("--edges normal,build")),
+    **dict.fromkeys([("cargo", "test"), ("cargo", "test", "--release")], UNBUILT + TREE.format("")),
+    **dict.fromkeys([("cargo", "test", "--workspace"), ("cargo", "test", "--workspace", "--no-fail-fast")],
+                    UNBUILT + TREE.format("--workspace")),
+}
 
-def watch(run: int | str, read: str = f"tail -n 1 {FILE}") -> str:
-    """The script's line that starts to say how far the run is, and names the readers' file in `VARIABLE`: `read` prints
-    the latest `<unit> <done> <total|->`, by default the last line a reader wrote. The script keeps the exit code of the
-    tool, then says `UNWATCH`."""
-    return f"daodan_watch {run} {shlex.quote(read)}"
 
-
-def ninja(log: str) -> str:
-    """What prints how far a build of Ninja is, from the output in the file `log`: its status line starts with the steps
-    ended and the total, `[%f/%t] ` unless NINJA_STATUS says otherwise (ninja-build.org/manual.html). Nothing once all
-    have ended: what runs after the build writes in the same file. The answer is kept in `FILE`, and the log read again
-    only when it is newer: megabytes read every `EVERY` seconds would make a test that stands still look at work."""
-    program = r'/^\[[0-9]+\/[0-9]+\] / {d = $2; t = $3} END {if (d + 0 < t + 0) print "steps", d, t}'
-    return f"[ {log} -ot {FILE} ] || awk -F '[][/]' {shlex.quote(program)} {log} > {FILE}; tail -n 1 {FILE}"
+def watch(run: int | str, tool: str | None = None, log: str = "", argv: Sequence[str] = (), folder: str = "") -> str:
+    """The script's line that starts to say how far the run is, and names the readers' file in `VARIABLE`: the last value
+    a reader wrote there or, for a `tool` of `OUTPUT`, what its output in the file `log` says, with the `TOTAL` of `argv`
+    in `folder`. The script keeps the exit code of the tool, then says `UNWATCH`."""
+    read, total = f"tail -n 1 {FILE}", ""
+    if tool in OUTPUT:
+        # The log is read again only when it is newer than the last answer: megabytes read every `EVERY` seconds would
+        # make a test that stands still look at work.
+        read = f"[ {log} -ot {FILE} ] || awk -v total=${{3:-}} {shlex.quote(OUTPUT[tool])} {log} > {FILE}; {read}"
+        if command := TOTAL.get(tuple(argv)):
+            total = (f' "$( cd {folder} && timeout 60 sh -c {shlex.quote(command)} > {FILE} 2>/dev/null'
+                     f' && grep -c . {FILE} )"')
+    return f"daodan_watch {run} {shlex.quote(read)}{total}"
 
 
 def pytest_plugin(source: str) -> str:

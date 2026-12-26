@@ -34,7 +34,7 @@ from pathlib import Path
 from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
 
 from daodan.core import dynamic
-from daodan.core import preparation
+from daodan.core import preparation, tool_progress
 from daodan.core.container_runner import IMAGE  # gcc for cgo, git, timeout
 from daodan.core.paths import inside
 
@@ -98,17 +98,20 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     words = " ".join(shlex.quote(root) for root in roots)
     own = "GOTOOLCHAIN=local GOFLAGS= GOWORK=off"  # the recorder's build is no build of the project
     execute = ["# dynamic-go execute", "set -u", "export GOPROXY=off", f"OUT={OUT}", "mkdir -p $OUT",
+               tool_progress.FUNCTIONS,
                f"{{ ( cd {IN} && {own} {T}/go/bin/go build -o {T}/bin/daodan-go-record {RECORDER.name} )"
                f" && daodan-go-record {WORK} $OUT/table.json {words}; }} > $OUT/recorder.log 2>&1",
                "echo $? > $OUT/recorder.code",
                "printf 'DAODAN-CODE recorder.code %s\\n' \"$(cat $OUT/recorder.code)\"",
                'if [ "$(cat $OUT/recorder.code)" = 0 ]; then']
     for number, run in enumerate(planned["runs"]):
-        folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
-        execute += [f"  ( cd {folder} && DAODAN_GO_RECORD=$OUT/calls.tsv exec timeout -k 30 {LIMIT}"
-                    f" {shlex.join(run['argv'])} ) > $OUT/tests-{number}.log 2>&1",
+        folder, log = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}")), f"$OUT/tests-{number}.log"
+        execute += [f"  {tool_progress.watch(number, RUNNER, log, run['argv'], folder)}",
+                    f"  ( cd {folder} && DAODAN_GO_RECORD=$OUT/calls.tsv exec timeout -k 30 {LIMIT}"
+                    f" {shlex.join(run['argv'])} ) > {log} 2>&1",
                     f"  echo $? > $OUT/tests-{number}.code",
-                    f"  printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat $OUT/tests-{number}.code)\""]
+                    f"  printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat $OUT/tests-{number}.code)\"",
+                    f"  {tool_progress.UNWATCH}"]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "fi", "exit 0"]) + "\n",
             {"files": [*needs["files"], *chains["files"]], "hosts": (*needs["hosts"], *chains["hosts"]),
              "gaps": chains["gaps"], "tools": {"lines": needs["lines"], "caps": needs["caps"]}})

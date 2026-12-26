@@ -51,7 +51,7 @@ from pathlib import Path
 from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
 
 from daodan.core import dynamic
-from daodan.core import preparation
+from daodan.core import preparation, tool_progress
 from daodan.core.dynamic import callgrind
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc for linking, dpkg, python3
 from daodan.core.paths import inside
@@ -160,14 +160,15 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     # Test helpers also read Cargo's runner to start child binaries. A second Valgrind would change their command.
     runner = " ".join(["/usr/bin/env", "-u", RUNNER_VARIABLE, callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
     execute = ["# dynamic-rust execute", "set -u", *(f"export {key}={value}" for key, value in ENV.items()),
-               f"export {RUNNER_VARIABLE}={shlex.quote(runner)}", f"OUT={OUT}", "mkdir -p $OUT",
+               f"export {RUNNER_VARIABLE}={shlex.quote(runner)}", f"OUT={OUT}", "mkdir -p $OUT", tool_progress.FUNCTIONS,
                f'export DAODAN_PKG_CONFIG_MISSING="$OUT/{pkgconfig.RECORD}"',
                'rustc -V 2>/dev/null | awk \'NF>=2{print "rustc " $2}\' > $OUT/versions.txt || true',
                'cargo -V 2>/dev/null | awk \'NF>=2{print "cargo " $2}\' >> $OUT/versions.txt || true',
                *callgrind.recorder("$OUT"), 'if [ "$(cat $OUT/recorder.code)" = 0 ]; then']
     for number, run in enumerate(planned["runs"]):
         folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
-        execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(run['argv'])} )")
+        execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(run['argv'])} )",
+                                   RUNNER, run["argv"], folder)
     execute += [f"  {line}" for line in callgrind.symbolize("$OUT")]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "fi", "exit 0"]) + "\n",
             {**chains, "tools": {"lines": [], "caps": []}})
