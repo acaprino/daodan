@@ -1550,6 +1550,12 @@ try {
     await findAction.press('Enter');
     await detail('Azione').getByText('Chiamate: python · Moduli', { exact: true }).waitFor();
     await page.keyboard.press('Escape');
+    // The same plan on one time scale: a step with its time, and the way back to the graph.
+    await button(page, 'Tempi').click();
+    await page.getByRole('tree', { name: 'Analisi', exact: true }).getByRole('treeitem', { name: /^Chiamate, / }).waitFor();
+    await page.getByText(/^Elenco dei file e Lettura del codice: /).waitFor();
+    await button(page.getByRole('region', { name: 'Passo attivo', exact: true }), 'Grafo').click();  // «Grafo» is also a view of the app
+    await planCanvas.waitFor();
     await button(page, 'Torna al passo').click();
     await button(page, 'Grafo del piano').waitFor();
     await tab('Panoramica').click();
