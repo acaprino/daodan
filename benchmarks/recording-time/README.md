@@ -30,6 +30,7 @@ its jobs ended red for the missing number, after every arm had run.
 | `incremental` | Cargo's documented `CARGO_INCREMENTAL=0`: no incremental state is written for a build made once |
 | `fair` | Valgrind's `--fair-sched=try`: its threads take turns in order |
 | `serial` | libtest's documented `RUST_TEST_THREADS=1`: Valgrind runs one thread at a time, so tests at once only share it |
+| `nameless` | Callgrind without the symbols of the dynamic linker |
 
 The observer's time is the sum of these.
 
@@ -119,6 +120,46 @@ runs of one revision.
 Cargo runs one after the other, and leaving child processes unrecorded
 ([measured](../module-runtime/README.md#what-recording-changes-in-cargo-tests): 389 call sites lost on LLDAP's server
 tests).
+
+### Calls through a linkage table
+
+Written on 26 December 2026, before the correction it judges and before any run of it.
+
+A C or C++ program calls a function of a shared library through a small piece of code, a stub, that jumps to the
+function. GCC on Ubuntu puts the stubs in a section of their own, `.plt.sec`. Callgrind knows the older `.plt` alone,
+which it skips, so here it writes two calls: one to a stub with no object and no name, and one from the stub to the
+function. Daodan read only the first.
+
+**When a call goes on to the function.** The trace itself has to say all of this. In every other case the call stays as
+it was, external and with an address for a name.
+
+1. Callgrind gives what was called neither an object nor a name.
+2. It was left as many times as it was entered, always from one instruction and to one function.
+3. No instruction of it after that one ever ran: it jumped there and nothing came back to it. A function that calls
+   another one and returns runs at least its own return.
+
+The dynamic linker's resolver (`_dl_runtime_resolve`, the name Callgrind itself looks for) is never what was called.
+
+**What enters.** All of these hold.
+
+1. On TinyXML2 and zlib every call site and callee of the version before is still there, but the callees with no object.
+2. No callee without an object is left there.
+3. No test changes its outcome.
+4. ripgrep and Indicatif keep the same calls, and Axum too but for those that differ between two runs of one revision.
+5. The command and the reading of ripgrep, the panel's project with the most processes, take at most 5% longer than in
+   the arm `nameless` of the same job.
+
+The symbols of the dynamic linker, one more download, enter only if `nameless` loses calls that `recorded` has.
+
+**What is refused from the start.**
+
+- `LD_BIND_NOW=1` makes the dynamic linker find every function before the program starts, so its resolver never runs.
+  It also changes what the program does: a plugin that needs a function nobody defines, and never calls it, loads
+  without the variable and not with it. A recorder must not break a test.
+- Callgrind's `--fn-skip=0x*` skips what has an address for a name. It cannot tell a stub from a function of a library
+  without symbols, and the calls to those would be gone: 198 in ripgrep, 415 in LLDAP and 568 in Axum.
+- Callgrind's `--separate-callers2=0x*` keeps apart the callers of each function without a name, the resolver included.
+  On a Python 3 program that compresses a list the trace is 2.3 times as large and the run takes 17% longer.
 
 ## Result
 
