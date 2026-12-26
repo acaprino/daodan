@@ -98,7 +98,19 @@ def test_python_tests_discovers_unittest_inside_poe_tasks_and_preparation_routes
     })
     ctx = SimpleNamespace(inventory=inv, graph={"modules": []})
     result = python_tests.run(ctx)
-    assert result == {"facts": {"tests": [{"root": ".", "runner": "unittest", "declared_in": "pyproject.toml"}]}}
+    assert result == {
+        "facts": {
+            "tests": [
+                {
+                    "root": ".",
+                    "runner": "unittest",
+                    "declared_in": "pyproject.toml",
+                    "args": ["discover", "-s", "tests"],
+                }
+            ]
+        },
+        "gaps": [],
+    }
 
     # Negative: non-test Poe tasks do not fabricate a Python test suite.
     inv_no_test = _FakeInventory({
