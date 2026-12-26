@@ -50,15 +50,17 @@ export function duration(from: string | undefined, to: string | undefined, now: 
 }
 
 // The person turned the Linux machine off (`STOPPED` of daodan/core/app.py): what was under way did not fail by itself.
-const TURNED_OFF = 'the analysis was stopped: the person turned the Linux machine off', STOPPED = 'Fermata';
+export const turnedOff = ({ cause }: Pick<PlanStep, 'cause'>) => cause === 'the analysis was stopped: the person turned the Linux machine off';
+export const STOPPED = 'Fermata';
 const cause = (entry: Pick<PlanStep, 'cause' | 'remedy'> & Pick<PlanAction, 'memory'>) =>
-  (entry.cause === TURNED_OFF ? ['Hai spento la macchina Linux. Per rifare l’analisi premi «Rianalizza».']
+  (turnedOff(entry) ? ['Hai spento la macchina Linux. Per rifare l’analisi premi «Rianalizza».']
     : entry.memory ? [memoryWords(entry.memory), `Rimedio: ${MEMORY_REMEDY}`] : [entry.cause, entry.remedy && `Rimedio: ${entry.remedy}`]).filter(Boolean).join(' · ');
 
 // A step that ended says how its actions did: all of them, some, or none.
 const PARTLY = 'Completata in parte';
 const OUTCOME = { total: 'Esito totale', partial: 'Esito parziale', none: 'Esito nullo' };
 function ended(step: PlanStep, actions: readonly PlanAction[]): { status: PathStatus; said: string; why: string; tone: BadgeTone | undefined } | null {
+  if (turnedOff(step)) return { status: 'todo', said: STOPPED, why: cause(step), tone: 'warning' };
   if (step.requested === false && step.state === 'skipped') return { status: 'skipped', said: NOT_RUN, why: 'Analisi dinamica disattivata.', tone: undefined };
   if (step.state === 'done' && step.security) {
     const { state, findings, registry } = step.security;
@@ -99,7 +101,7 @@ export function planSteps(s: Run, now = Date.now()): StepRow[] {
     const far = count ? ` · ${count}` : '';
     const left = step.state === 'skipped' && Boolean(step.cause), plain = STATUS[step.state] ?? 'todo';
     const { status, said, why, tone } = ended(step, planOf(s)?.actions ?? []) ?? {
-      status: plain, said: left ? LEFT_OUT : step.cause === TURNED_OFF ? STOPPED : step.state === 'pending' && complete(s) ? NOT_RUN : SAID[step.state],
+      status: plain, said: left ? LEFT_OUT : step.state === 'pending' && complete(s) ? NOT_RUN : SAID[step.state],
       why: step.state === 'failed' || left ? cause(step) : '', tone: left ? undefined : TONE[plain],
     };
     return { id: step.id, label: title, what, status, note: [said + far, why].filter(Boolean).join(' · '), brief: said + far, said, why, tone,
@@ -164,7 +166,7 @@ export function actionRow(action: PlanAction): ActionRow {
   const adapter = action.id.startsWith(action.step + ':') ? action.id.slice(action.step.length + 1) : '';
   const tools = action.tools?.length ? action.tools.join(', ') : adapter;
   const [state, tone] = action.state === 'skipped' && action.cause ? [NOT_RUN, undefined] as const
-    : action.cause === TURNED_OFF ? [STOPPED, 'warning'] as const
+    : turnedOff(action) ? [STOPPED, 'warning'] as const
     : action.state === 'done' && action.outcome === 'partial' ? [PARTLY, 'warning'] as const
     : action.state === 'done' && action.outcome === 'none' ? [OUTCOME.none, 'danger'] as const
     : ACTION_STATE[action.state] ?? [action.state, undefined];

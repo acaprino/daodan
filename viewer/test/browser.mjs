@@ -616,7 +616,8 @@ try {
     // turned off with the machine it is over, and is made again from here
     await serve({ run: { pass: { state: 'stopped' }, plan: failing('link_calls', 'the analysis was stopped: the person turned the Linux machine off') } });
     await line('Analisi fermata').filter({ hasText: 'Per rifarla premi «Rianalizza»' }).waitFor();
-    await alertIn(run, 'Il passo non è riuscito.').filter({ hasText: 'Hai spento la macchina Linux.' }).waitFor();
+    await says(run, /Il passo è stato fermato\.$/);
+    assert.equal(await alertIn(run, 'Il passo non è riuscito.').count(), 0);
     assert.ok(await again.isEnabled());
     await serve({ run: { pass: { state: 'failed', reason: 'memoria' }, plan: failing('link_calls') } });
     await page.reload();

@@ -153,6 +153,16 @@ test('a step that failed and stopped the run blocks what reads it, and one the r
   assert.deepEqual(blocked(failedAt('recognize_stack')), []);
 });
 
+test('a step stopped with the machine did not fail: nothing of it is marked, and it blocks nothing', () => {
+  const stop = <T extends { id: string }>(one: T): T => (one.id === 'find_modules' || one.id === 'find_modules:gradle'
+    ? { ...one, state: 'failed', cause: 'the analysis was stopped: the person turned the Linux machine off' } : one);
+  const g = planGraphOf(of({ ...PLAN, steps: PLAN.steps.map(stop), actions: PLAN.actions.map(stop) }))!;
+  const node = (id: string) => g.nodes.find(item => item.id === id);
+  assert.deepEqual([node('step:find_modules')?.state, node('find_modules:gradle')?.state], [undefined, undefined]);
+  assert.match(node('find_modules:gradle')?.detail ?? '', /^Fermata/);
+  assert.deepEqual(lines(g, 'dashed'), ['link_calls:scip-python->run_and_observe:pytest']);  // what the calls that failed by themselves block
+});
+
 test('live progress updates node detail without changing layoutKey when topology is unchanged', () => {
   const base = planGraphOf(of(PLAN))!;
   const at = (within?: object) => planGraphOf(of(PLAN, { progress: { step: 'link_calls', analyzer: 'scip-go', done: 2, total: 5, within: { phase: 'execute', ...within } } }))!;

@@ -76,7 +76,7 @@ test('an analysis stopped with the machine is over: nothing of it waits, and it 
   assert.deepEqual(statusOf(s), { state: 'Analisi fermata', tone: 'warning', text: 'Per rifarla premi «Rianalizza»', percent: null });
   assert.deepEqual([runningAnalysis(s), againOff(s), finishedNotice(s)?.title], [false, '', 'Analisi fermata.']);
   const why = 'Hai spento la macchina Linux. Per rifare l’analisi premi «Rianalizza».';
-  assert.equal(planSteps(s)[4].note, `Fermata · ${why}`);
+  assert.deepEqual([planSteps(s)[4].note, planSteps(s)[4].status, planSteps(s)[4].tone], [`Fermata · ${why}`, 'todo', 'warning']);
   assert.deepEqual(planSteps(s).slice(5).map(row => row.said), Array(4).fill('Non eseguita'));
   assert.deepEqual(actionsOf(s, 'link_calls').filter(action => action.state === 'Fermata').map(action => action.note), [why]);
 });
