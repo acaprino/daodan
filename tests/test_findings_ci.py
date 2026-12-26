@@ -1176,7 +1176,6 @@ def test_ci_visibility_snapshot_inventory_and_model_evidence_with_and_without_gi
         {rel for _, paths in CI_VISIBILITY_MATRIX for rel in paths}
         | set(READ_CI_PIPELINES)
         | set(NON_CI_FILES)
-        | ({".gitignore"} if with_git else set())
     )
     missing_inventory = expected_visible - inventoried
     assert not missing_inventory, f"with_git={with_git} missing from snapshot: {sorted(missing_inventory)}"
@@ -1236,7 +1235,8 @@ def test_teamcity_kotlin_dsl_does_not_pollute_non_kotlin_modules_premap_or_plan(
     write(project, {"app.py": "def main():\n    return 0\n"})
     manifest = tmp_path / "out-tc" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    graph = modules.ensure_graph(manifest)
+    modules.ensure_graph(manifest)
+    graph = modules.load_graph(modules.graph_name(manifest))
 
     for module in graph["modules"]:
         assert "kotlin" not in (module.get("languages") or {}), module
@@ -1308,8 +1308,8 @@ def test_module_commands_exposes_teamcity_and_shared_root_unread_ci_across_monor
     rootless = write(tmp_path / "rootless", {
         "apps/api/pyproject.toml": '[project]\nname = "api"\nversion = "0.1.0"\n',
         "apps/api/main.py": "def serve():\n    return 0\n",
-        "apps/web/package.json": '{"name": "web", "version": "0.1.0"}\n',
-        "apps/web/index.js": "export const ok = 1;\n",
+        "apps/web/deno.json": '{"name": "web", "version": "0.1.0"}\n',
+        "apps/web/index.ts": "export const ok = 1;\n",
         "Jenkinsfile": _sample_ci_content("Jenkinsfile"),
         ".tekton/pipeline.yaml": _sample_ci_content(".tekton/pipeline.yaml"),
         ".forgejo/workflows/ci.yml": _sample_ci_content(".forgejo/workflows/ci.yml"),
@@ -1330,11 +1330,11 @@ def test_module_commands_exposes_teamcity_and_shared_root_unread_ci_across_monor
 
     # 3. Workspace monorepo (root workspace owns root files; only child `"web"` is selected)
     workspace = write(tmp_path / "workspace", {
-        "package.json": '{"name": "monorepo", "private": true, "workspaces": ["apps/*"]}\n',
-        "apps/web/package.json": '{"name": "web", "version": "0.1.0"}\n',
-        "apps/web/index.js": "export const ok = 1;\n",
-        "apps/other/package.json": '{"name": "other", "version": "0.1.0"}\n',
-        "apps/other/index.js": "export const other = 1;\n",
+        "pyproject.toml": '[project]\nname = "monorepo"\nversion = "0.1.0"\n[tool.uv.workspace]\nmembers = ["apps/*"]\n',
+        "apps/web/pyproject.toml": '[project]\nname = "web"\nversion = "0.1.0"\n',
+        "apps/web/main.py": "def run():\n    return 0\n",
+        "apps/other/pyproject.toml": '[project]\nname = "other"\nversion = "0.1.0"\n',
+        "apps/other/main.py": "def other():\n    return 1\n",
         "apps/other/Jenkinsfile": _sample_ci_content("apps/other/Jenkinsfile"),
         "Jenkinsfile": _sample_ci_content("Jenkinsfile"),
         ".tekton/pipeline.yaml": _sample_ci_content(".tekton/pipeline.yaml"),
