@@ -3315,11 +3315,18 @@
    "by": "model"
   },
   {
+   "id": "hatch",
+   "site": "https://hatch.pypa.io",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "hatchling",
    "by": "corpus",
    "name": "Hatchling",
    "kind": "project",
    "type": "altro",
+   "site": "https://hatch.pypa.io",
    "category": "tool"
   },
   {
@@ -5303,6 +5310,12 @@
    "by": "model"
   },
   {
+   "id": "pdm",
+   "site": "https://pdm-project.org",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "pebble",
    "by": "corpus",
    "name": "Pebble",
@@ -5492,6 +5505,7 @@
   },
   {
    "id": "pipenv",
+   "site": "https://pipenv.pypa.io",
    "category": "tool",
    "by": "catalog"
   },
@@ -7363,6 +7377,12 @@
    "id": "task",
    "by": "catalog",
    "site": "https://taskfile.dev"
+  },
+  {
+   "id": "taskipy",
+   "site": "https://github.com/taskipy/taskipy",
+   "category": "tool",
+   "by": "catalog"
   },
   {
    "id": "tauri",

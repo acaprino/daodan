@@ -261,9 +261,25 @@ def run(context: FactContext) -> FactResult | None:
 
     for rel in inventory.files:
         name = PurePosixPath(rel).name
-        if name not in ("pyproject.toml", "setup.cfg", "setup.py"):
+        if name not in ("pyproject.toml", "hatch.toml", "Pipfile", "setup.cfg", "setup.py"):
             continue
         root = PurePosixPath(rel).parent.as_posix() if "/" in rel else "."
+        if name in ("hatch.toml", "Pipfile"):
+            if _join(root, "pyproject.toml") not in locked:
+                continue
+            try:
+                data = python_manifests.document(inventory, rel, inventory.text(rel))
+                parsed = (
+                    build_units.hatch_toml_dependencies(data, inventory, rel)
+                    if name == "hatch.toml"
+                    else build_units.pipfile_dependencies(data, inventory, rel)[:3]
+                )
+                declarations(rel, parsed)
+            except ValueError as error:
+                gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
+                             "detail": build_units.parse_error(error),
+                             "remedy": "Check the manifest syntax and dependency entries."})
+            continue
         config = configs.setdefault(root, {})
         try:
             text = inventory.text(rel)

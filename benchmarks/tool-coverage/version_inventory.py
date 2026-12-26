@@ -40,7 +40,7 @@ LANGUAGES = {"cpp": "cplusplus", "go": "golang", "svelte": "sveltejs", "styleshe
 IDS = {"angular-workspace": ("angular",), "autotools-model": ("autotools",), "buildkit": ("docker",), "bun": ("bunsh",),
        "compose": ("docker-compose",), "go": ("golang",), "image": ("docker",), "jvm-files": ("gradle", "maven"), "next": ("nextjs",),
        "node": ("nodejs",), "nuxt": ("nuxtjs",), "nx": ("nxjs",), "poe": ("poethepoet",), "profiles": ("helm",), "profiles-files": ("helm",),
-       "pyproject": ("python",), "python-build": ("python",), "react-router": ("reactrouterdom", "remixrun"),
+       "pyproject": ("python", "poetry", "poethepoet", "hatch", "pdm", "taskipy"), "python-build": ("python",), "react-router": ("reactrouterdom", "remixrun"),
        "script": ("nodejs",), "taskfile": ("task",), "turbo": ("turborepo",), "cmdline-tools": ("android",),
        # the ecosystem of a manifest `build_units.py` reads
        "composer": ("phpcomposer",), "pub": ("dart",), "rubygems": ("ruby",)}
