@@ -29,7 +29,7 @@ CARGO = {"lldap": (rust.ARGV, RUST_1_91), "ripgrep": (["cargo", "test", "--works
          "axum": (["cargo", "test", "-p", "axum", "--all-features"], []), "indicatif": (["cargo", "test"], [])}
 CTEST = ("tinyxml2", "zlib")
 OPTIMIZED = '[profile.dev.package."*"]\\nopt-level = 1\\n'
-ARMS = ("plain", "recorded", "dependencies", "incremental", "fair")
+ARMS = ("plain", "recorded", "dependencies", "incremental", "fair", "serial")
 # Text no grammar reads: Cargo's `Finished` line (cargo::util::elapsed) and CTest's summary (cmCTestTestHandler.cxx).
 FINISHED = re.compile(r"^ *Finished .* in (?:(\d+)m )?([\d.]+)s$", re.M)
 CTEST_TIME = re.compile(r"^Total Test time \(real\) = +([\d.]+) sec$", re.M)
@@ -55,6 +55,8 @@ def _arm(monkeypatch, arm: str) -> None:
             *recorder(out), f"printf '{OPTIMIZED}' >> \"$CARGO_HOME/config.toml\""])
     elif arm == "incremental":
         monkeypatch.setitem(rust.ENV, "CARGO_INCREMENTAL", "0")
+    elif arm == "serial":
+        monkeypatch.setitem(rust.ENV, "RUST_TEST_THREADS", "1")
     elif arm == "fair":
         monkeypatch.setattr(callgrind, "OPTIONS", [*callgrind.OPTIONS, "--fair-sched=try"])
 
@@ -83,8 +85,8 @@ def _phases(entry: dict, log: str, phases: str) -> dict:
 def test_what_recording_costs(tmp_path, monkeypatch, case, arm):
     from real_build_tools import checkout_source
 
-    if case in CTEST and arm in ("dependencies", "incremental"):
-        pytest.skip("Cargo's own setting")
+    if case in CTEST and arm in ("dependencies", "incremental", "serial"):
+        pytest.skip("Cargo's or libtest's own setting")
     source = json.loads((HERE.parent / "examples" / case / "source.json").read_text(encoding="utf-8"))
     checkout_source(tmp_path / "project", source)
     observer = clang if case in CTEST else rust

@@ -33,7 +33,8 @@ import sys
 PAGE = 4096
 OUTSIDE, NO_LOAD, NO_LINE = "made outside the project", "no load address of the object", "no line in the object's DWARF"
 # A call with its cost line, or a name that holds from here on: `<key>=(<number>) <name>`, the name only the first time.
-RECORD = re.compile(r"^(?:calls=(\d+) (0x[0-9a-f]+).*\n(0x[0-9a-f]+)|(c?ob|f[lien]|cf[inl])=(?:\((\d+)\) ?)?(.*))", re.M)
+# The line end before it, not `^`: `re` looks for a pattern's first character much faster than for the start of a line.
+RECORD = re.compile(r"\n(?:calls=(\d+) (0x[0-9a-f]+).*\n(0x[0-9a-f]+)|(c?ob|f[lien]|cf[inl])=(?:\((\d+)\) ?)?(.*))")
 POSITIONS = re.compile(r"^positions: (.*)$", re.M)
 SHARED = {"ob": "ob", "cob": "ob", "fl": "fl", "fi": "fl", "fe": "fl", "cfi": "fl", "cfl": "fl", "fn": "fn",
           "cfn": "fn"}  # the name each specification compresses into
