@@ -322,6 +322,9 @@ def test_ci_steps_use_only_their_folders_prepared_tools_without_overwriting_expl
     assert bound == {**step, "run": "export " + preparation.node.prefix(scope).rstrip() + "\n" + step["run"]}
     assert others == untouched
     assert step["run"] == "bun install\npnpm run build"
+    # APT's names are installed apart: the rest of their step gets the same tools
+    [mixed] = preparation.node.scoped_steps([{**step, "packages": ["libvips-dev"]}], scopes)
+    assert mixed == {**bound, "packages": ["libvips-dev"]}
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")

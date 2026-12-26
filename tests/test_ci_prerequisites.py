@@ -79,6 +79,73 @@ def test_the_test_steps_own_install_on_another_ubuntu_release_is_kept():
     assert step["packages"] == ["liba"] and "ubuntu-22.04" in step["name"] and plan["gaps"] == []
 
 
+@pytest.mark.parametrize("steps", [
+    # held back after another command, offered at the suite's second run
+    [{"run": "pip install -r requirements.txt"}, {"run": "sudo apt-get install -y python3.8-dev"}, {"run": "pytest"}],
+    # its condition is the CI's: only offered
+    [{"daodanUbuntu": None, "run": "sudo apt-get install -y python3.8-dev"}, {"run": "pytest"}],
+    # in the tests' own step, after another command of the job
+    [{"run": "pip install tox"}, {"run": "sudo apt-get install -y python3.8-dev\npytest"}],
+])
+def test_an_install_daodan_does_not_run_says_the_ci_release_once_and_never_that_it_was_installed(steps):
+    """The job runs on `ubuntu-20.04` and Daodan does not run its APT line. Correct: a gap names the CI's release,
+    since the package may not exist on Ubuntu 24.04, and no text says that Daodan installs it there."""
+    record = workflow([{"daodanUbuntu": True, **step} for step in steps], runs_on="ubuntu-20.04")
+    plan = dynamic.ci_steps(record, [TEST])
+    said = [gap["detail"] for gap in (*record["gaps"], *plan["gaps"])]
+    assert sum("APT targets ubuntu-20.04" in detail for detail in said) == 1
+    assert not any("the CI installs on" in detail for detail in said)
+    assert not any(step.get("packages") for step in plan["steps"])
+
+
+def test_a_job_whose_packages_another_job_installs_says_nothing_of_its_image():
+    """Two `ubuntu-22.04` jobs install the same library, one runs the tests. Correct: the first job's step installs and
+    checks it, so the second one has no offer and no sentence about its release. An unresolved condition keeps its own."""
+    install = {"daodanUbuntu": True, "run": "sudo apt-get install -y libpq-dev"}
+
+    def record(**second):
+        doc = {"jobs": {"unit": {"runs-on": "ubuntu-22.04", "daodanUbuntu": True,
+                                 "steps": [install, {"daodanUbuntu": True, "run": "pytest"}]},
+                        "lint": {"runs-on": "ubuntu-22.04", "daodanUbuntu": True,
+                                 "steps": [{**install, **second}, {"daodanUbuntu": True, "run": "ruff check ."}]}}}
+        facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n",
+                                          "stderr": ""}, lambda _: None, [TEST])
+        return [step for step in facts["ci_steps"] if step.get("optional")], [gap["detail"] for gap in gaps]
+
+    assert record() == ([], [])
+    offers, said = record(run="sudo apt-get install -y libxml2-dev")
+    assert [offer["packages"] for offer in offers] == [["libxml2-dev"]]
+    assert sum("APT targets ubuntu-22.04" in detail for detail in said) == 1
+    assert record(daodanUbuntu=None) == ([], [renovate.UNRESOLVED])
+
+
+def test_a_gitlab_setup_that_installs_after_another_command_names_its_image():
+    """The job runs on `python:3.12`; its `before_script` prints the version, then installs a library and the project.
+    Correct: the lines run in their own shell on Ubuntu 24.04, and the step's name says the job's image."""
+    lines = ["python --version", "apt-get update", "apt-get install -y libasound2", "pip install -r requirements.txt"]
+    record = gitlab(unit={"image": "python:3.12", "before_script": lines, "script": ["pytest"]})
+    plan = dynamic.ci_steps(record, [TEST])
+    [step] = plan["steps"]
+    assert step["run"] == "\n".join(lines) and "packages" not in step
+    assert "python:3.12" in step["name"]
+    [gap] = plan["gaps"]
+    assert "libasound2" in gap["detail"] and "APT targets python:3.12" in gap["detail"]
+    [same] = dynamic.ci_steps(gitlab(unit={"image": "ubuntu:24.04", "before_script": lines, "script": ["pytest"]}),
+                              [TEST])["steps"]
+    assert same["name"] == "unit"
+
+
+def test_a_gap_and_a_step_of_one_ci_line_are_both_kept():
+    """The setup installs a library after another command (a gap), and the tests' line installs a tool first (a step),
+    both at that line. Correct: the tool is installed and the gap is said; one never hides the other."""
+    record = gitlab(unit={"image": "ubuntu:24.04", "before_script": ["python --version", "apt-get install -y liba"],
+                          "script": ["pip install pytest-cov && pytest"]})
+    plan = dynamic.ci_steps(record, [TEST])
+    assert [step["run"] for step in plan["steps"]] == ["python --version\napt-get install -y liba",
+                                                       "pip install pytest-cov"]
+    assert [gap["kind"] for gap in plan["gaps"]] == ["ci_step_not_run"] and "liba" in plan["gaps"][0]["detail"]
+
+
 def test_conditional_install_without_a_matching_runner_needs_a_folder_specific_choice():
     record = workflow([{"daodanUbuntu": True, "if": "startsWith(matrix.os, 'ubuntu')",
                         "run": "sudo apt-get install \\\n tesseract-ocr \\\n tesseract-ocr-eng\necho never"},
@@ -459,20 +526,28 @@ def test_a_gitlab_test_line_names_its_own_install_when_the_setup_before_it_does_
 
 
 @pytest.mark.skipif(os.name == "nt", reason="a POSIX shell")
-def test_the_check_of_an_install_finds_the_package_an_install_suffix_names(tmp_path):
-    """APT reads `curl+` as «install curl» and `g++` as a name; dpkg knows `curl` and `g++`."""
-    query = tmp_path / "dpkg-query"
-    query.write_text('#!/bin/sh\nfor name; do :; done\ncase "$name" in curl|g++) printf installed;; *) exit 1;; esac\n')
-    query.chmod(0o755)
+@pytest.mark.skipif(not all(map(os.path.exists, ("/usr/bin/dpkg-query", "/usr/bin/dpkg-checkbuilddeps"))),
+                    reason="needs dpkg and dpkg-dev, which the preparation image has")
+def test_the_check_of_an_install_is_dpkgs_own_on_what_the_image_has(tmp_path):
+    """APT reads `curl+` as «install curl» and `g++` as a name, and installs `libssl3t64` for `libssl3`, which Ubuntu
+    24.04 renamed. Correct: a name is there when its package, or one that provides it, is installed; one that is
+    neither is named. The programs are dpkg's, on a database of three packages."""
+    fields = "Status: install ok installed\nArchitecture: amd64\nMaintainer: x\nDescription: x\n"
+    (tmp_path / "status").write_text("\n".join(f"Package: {name}\nVersion: 3.0\n{fields}{more}" for name, more in (
+        ("curl", ""), ("g++", ""), ("libssl3t64", "Provides: libssl3 (= 3.0)\n"))))
 
     def checked(*names):
-        command = system_packages.checked_install(list(names)).replace("/usr/bin/dpkg-query", str(query))
+        command = system_packages.checked_install(list(names))
+        for program in ("/usr/bin/dpkg-query", "/usr/bin/dpkg-checkbuilddeps"):
+            command = command.replace(program, f"{program} --admindir={tmp_path}")
         assert (installed := system_packages.install(list(names))) in command
         return subprocess.run(["sh", "-c", command.replace(installed, "true")], capture_output=True, text=True, timeout=30)
 
-    assert checked("curl+", "g++").returncode == 0
-    missing = checked("curl", "wget+")
-    assert missing.returncode == 1 and "Package not installed: wget+" in missing.stderr
+    done = checked("curl+", "g++", "libssl3", "libssl3t64")
+    assert done.returncode == 0 and done.stderr == ""
+    for name in ("wget+", "libasound2", "clang++"):
+        missing = checked("curl", name)
+        assert missing.returncode == 1 and missing.stderr == f"Package not installed: {name}\n"
 
 
 def test_a_github_expression_is_one_word_and_stops_what_is_read_after_it():

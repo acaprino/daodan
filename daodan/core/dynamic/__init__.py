@@ -1083,7 +1083,8 @@ def ci_steps(record: dict, runs: list[dict]) -> dict:
     steps, seen, env, apart = [], set(), {}, set()
     linked = (item for item in record.get("ci_steps") or () if item.get("tests") in wanted and not item.get("optional"))
     for item in sorted(linked, key=_step_order):
-        identity = item["declared_in"], bool(item.get("test"))
+        # One line of the CI may install before its tests, lose an install and run them: a step, a gap and the tests.
+        identity = item["declared_in"], bool(item.get("test")), bool(item.get("cause"))
         if identity in seen:
             continue
         seen.add(identity)

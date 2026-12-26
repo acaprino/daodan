@@ -92,12 +92,16 @@ def install(names: list[str], *, recommends: bool = True) -> str:
 
 
 def checked_install(names: list[str], *, recommends: bool = True) -> str:
-    """APT can exit zero for a name with no exact match. Check dpkg's state inside this step's subshell."""
-    command, status = install(names, recommends=recommends), "/usr/bin/dpkg-query -W -f='${db:Status-Status}' --"
-    # dpkg knows no `curl+`, APT's way to ask for `curl`; it knows `g++`, which is tried first.
+    """APT can exit zero for a name with no exact match. Check dpkg's state inside this step's subshell: the package
+    of that name, or one that provides it (`libssl3t64` for `libssl3`, which Ubuntu 24.04 renamed), as dpkg-dev's own
+    check of a dependency answers (dpkg-checkbuilddeps(1); `preparation.IMAGE` has it)."""
+    command = install(names, recommends=recommends)
+    # Neither knows `curl+`, APT's way to ask for `curl`; both know `g++`, which is tried first.
     return (f"({command} && for pkg in {shlex.join(list(dict.fromkeys(names)))}; do "
-            f"""state=$({status} "$pkg" 2>/dev/null || {status} "${{pkg%+}}") && """
-            '[ "$state" = installed ] || { echo "Package not installed: $pkg" >&2; exit 1; }; done)')
+            """for name in "$pkg" "${pkg%+}"; do """
+            """[ "$(/usr/bin/dpkg-query -W -f='${db:Status-Status}' -- "$name" 2>/dev/null)" = installed ] || """
+            """/usr/bin/dpkg-checkbuilddeps -I -d "$name" -c "" /dev/null 2>/dev/null && continue 2; done; """
+            'echo "Package not installed: $pkg" >&2; exit 1; done)')
 
 
 # Other installers run as literal argument vectors at the usual CI step boundary, only on the person's choice.

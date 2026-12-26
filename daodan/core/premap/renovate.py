@@ -94,7 +94,7 @@ from daodan.core.premap.module_graph import declared_image
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
     "npm-registry-aliases-v3",
-    "ci-prerequisites-v10",
+    "ci-prerequisites-v11",
     "workflow-triggers-v4",
     "yarn-origins-v5",
     "cargo-renamed-crates-v1",
@@ -954,8 +954,12 @@ def _install_step(step: dict, packages: list[str], remainder: str, target: str |
     the job's image where it is not Daodan's (`_apt_target`), is said in the name, which a failed step's gap carries:
     dpkg checks each name on the image (`system_packages.checked_install`)."""
     return {**step, "packages": packages, "run": remainder,
-            "name": f"{step.get('name') or step['declared_in']} · apt install {' '.join(packages)}"
-                    + (f" · the CI installs on {target}, Daodan on Ubuntu 24.04" if target else "")}
+            "name": f"{step.get('name') or step['declared_in']} · apt install {' '.join(packages)}{_on_image(target)}"}
+
+
+def _on_image(target: str | None) -> str:
+    """The end of the name of a step whose job installs on another image (`_apt_target`)."""
+    return f" · the CI installs on {target}, Daodan on Ubuntu 24.04" if target else ""
 
 
 def _ubuntu(step: dict, cwd: str, default_shell: str | None):
@@ -990,7 +994,9 @@ def _unlinked(place: str, cwd: str, install: tuple[list[str], str], cause: str |
     for words in system_packages.declared({"packages": packages, "run": run}):
         if cause and not said:
             said = True
-            yield {"declared_in": place, "cause": cause}
+            # What the CI decides stays said; the image only while the offer it stands beside is there (`_workflows`).
+            yield {"declared_in": place, "cause": cause,
+                   **({} if cause in (UNRESOLVED, GITLAB_UNRESOLVED) else {"beside": True})}
         if step := system_packages.option(cwd, words, place):
             yield {**step, **({"tests": tests} if tests else {}), **({"unresolved": True} if cause else {}),
                    **({"project": True} if project and step.get("packages") else {})}
@@ -1018,15 +1024,16 @@ def _apt_target(job, gitlab=None) -> str | None:
 
 
 def _apt_platform(target: str | None) -> str | None:
-    """What is said beside the APT offers of a job on another image (`_apt_target`), which Daodan does not select."""
+    """What is said beside the APT packages a job on another image (`_apt_target`) names and Daodan does not install."""
     return target and f"APT targets {target}, while Daodan prepares Ubuntu 24.04. Check the package names on this image."
 
 
-def _apt_gap(step, names):
-    """Keep the original site for the suite without moving an install across a job boundary."""
+def _apt_gap(step, names, target=None):
+    """Keep the original site for the suite without moving an install across a job boundary. `target`: the job's image
+    where it is not Daodan's (`_apt_target`)."""
     return {**{key: step[key] for key in ("declared_in", "tests", "name") if key in step},
             "cause": f"Cannot prepare APT packages {' '.join(names)} before the restore. "
-                     "Another command in the job comes first."}
+                     "Another command in the job comes first." + (f" {_apt_platform(target)}" if target else "")}
 
 
 def _other_commands(script):
@@ -1048,7 +1055,7 @@ def _inline_setup(place, script, cwd, entry, target=None):
         return None
     step = {"declared_in": place, "tests": entry["declared_in"], "cwd": cwd, "run": "\n".join(commands) or ":"}
     if not ordered:
-        return _apt_gap(step, names)
+        return _apt_gap(step, names, target)
     return _install_step(step, list(dict.fromkeys(names)), step["run"], target) if names else step
 
 
@@ -1175,10 +1182,10 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                 unread(index, runs=index <= last_test)
             if "daodanUbuntu" in steps[index] and index > last_test:
                 reason = (platform if installs[index][0] else None) if eligible else UNRESOLVED
-                target = folders[index]
-                if target is not None:
-                    facts.extend(_unlinked(here, target, installs[index], reason,
-                                           project=reason is None and index <= first_other and target in projects))
+                cwd = folders[index]
+                if cwd is not None:
+                    facts.extend(_unlinked(here, cwd, installs[index], reason,
+                                           project=reason is None and index <= first_other and cwd in projects))
             for entry, service, command, sets in [(entry, None, None, sets) for entry, sets in tested[index]] + [
                     (*item, {}) for item in inside[index]]:
                 if entry["declared_in"] in claimed:
@@ -1213,11 +1220,11 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                         # APT already updates the indexes before installing, even for an update in a separate step.
                         fact["run"] = remainder
                     if fact and packages and not why and number > first_other:
-                        fact = _apt_gap(fact, packages)
+                        fact = _apt_gap(fact, packages, target)
                     elif fact and packages and not why and (steps[number].get("daodanUbuntu") is not True
                                                          or steps[index].get("daodanUbuntu") is not True):
                         # Its literal installations stay an offer beside the cause, never selected.
-                        offer(number, entry["declared_in"])
+                        offer(number, entry["declared_in"], platform)
                         fact = {"declared_in": fact["declared_in"], "cause": UNRESOLVED}
                     elif fact and packages and not why:
                         place = fact["declared_in"]
@@ -1242,7 +1249,8 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                 if steps[index].get("daodanUbuntu") is True and installs[index] != ([], ""):
                     inline = _inline_setup(here, steps[index]["run"], cwds[index], entry, target)
                     if inline and inline.get("packages") and index > first_other:
-                        inline = _apt_gap(inline, inline["packages"])
+                        inline = _apt_gap({"declared_in": here, "tests": entry["declared_in"], **name},
+                                          inline["packages"], target)
                     if inline:
                         facts.append(inline)
                 env = {key: _text(value) for key, value in {**top, **_env(job), **_env(steps[index])}.items()}
@@ -1510,6 +1518,8 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
                     # A GitLab setup runs in a single shell. APT left in its body followed a different command.
                     late = [pkg for _, words in system_packages.literal(setup["run"])
                             for pkg in system_packages.requested(words) or ()]
+                if late and not setup.get("packages"):  # `_install_step` names the image of the names it moves
+                    setup["name"] += _on_image(target)
                 if setup and number and prior != lines[:number]:
                     setup["declared_in"] = prior[-1][0]
                 if setup:
@@ -1518,10 +1528,10 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
                 if inline and inline.get("packages") and ("cause" in setup
                                                           or any(_other_commands(text) for _, text in prior)):
                     # One gap for the site, with those the lines before it install after another command.
-                    inline, late = _apt_gap(inline, [*late, *inline["packages"]]), []
+                    inline, late = _apt_gap({**name, "declared_in": here}, [*late, *inline["packages"]], target), []
                 if late:
                     # The original shell still owns these lines. Its exit code cannot prove each installation.
-                    facts.append(_apt_gap({**name, "declared_in": here}, late))
+                    facts.append(_apt_gap({**name, "declared_in": here}, late, target))
                 if inline:
                     if "cause" not in setup or "cause" in inline:  # with a setup that does not run, only what is lost
                         facts.append(inline)
@@ -1688,17 +1698,19 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
                             if isinstance(step, dict) and isinstance(step.get("run"), str))
                 _alternatives(summary, commands, job.get("daodanMatrix"))
                 jobs.append(summary)
+    rows, (before, prepares) = before, system_packages.installations(
+        [item for item in before if ("cause" not in item or item.get("tests"))
+         and "wrapped" not in item and "unread" not in item], [*tests, *declared])
+    offered = {item["site"] for item in before if item.get("optional")}
     # A setup step without a test binding has no observer to report it.
     gaps.extend({"kind": "model_partial", "path": item["declared_in"], "detail": item["cause"]}
-                for item in before if "cause" in item and not item.get("tests"))
+                for item in rows if "cause" in item and not item.get("tests")
+                and not (item.get("beside") and item["declared_in"] not in offered))
     gaps.extend({"kind": "model_partial", "path": item["declared_in"], "detail": (
                     f"Cannot prepare APT packages {' '.join(item['unread']) or 'of this step'} before the restore. It "
                     "installs them after another command, with a condition, a redirection or a computed word, or in a "
-                    "shell or a folder Daodan does not run. Check that they are there when the tests run.")} for item in before if "unread" in item)
-    wrapped = [item for item in before if "wrapped" in item]
-    before = [item for item in before if ("cause" not in item or item.get("tests"))
-              and "wrapped" not in item and "unread" not in item]
-    before, prepares = system_packages.installations(before, [*tests, *declared])
+                    "shell or a folder Daodan does not run. Check that they are there when the tests run.")} for item in rows if "unread" in item)
+    wrapped = [item for item in rows if "wrapped" in item]
     gaps.extend(_wrapped(wrapped, prepares))
     untested = {item["declared_in"]: {"tests": False, **{key: item[key] for key in ("job_env", "env_roots")
                                                           if key in item}} for item in wrapped}

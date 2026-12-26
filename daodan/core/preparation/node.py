@@ -819,7 +819,7 @@ def scoped_steps(steps: list[dict], scopes: dict) -> list[dict]:
         explicit = {
             "PATH", "COREPACK_HOME", "COREPACK_DEFAULT_TO_LATEST", "COREPACK_ENABLE_STRICT",
         }.intersection(step.get("env") or {})
-        if not step.get("run") or step.get("packages") or explicit or scope.get("conflict"):
+        if not step.get("run") or explicit or scope.get("conflict"):
             bound.append(step)
             continue
         if env := prefix(scope):
