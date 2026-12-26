@@ -238,18 +238,19 @@ def test_real_kiri_an_install_after_a_repository_step_keeps_its_place_in_the_job
 
 
 @NEEDS_KIRI
-def test_real_kiri_a_job_on_another_ubuntu_release_is_not_installed_on_the_image_s_release(pre):
-    """Job `legacy`: `runs-on: ubuntu-20.04`, `apt-get install -y python3.8-dev`. Correct: the evaluator does not
-    take a job of another release as runnable on the image; its step has a cause (the release), not `packages`."""
+def test_real_kiri_a_job_on_another_ubuntu_release_installs_on_the_image_beside_its_release(pre):
+    """Job `legacy`: `runs-on: ubuntu-20.04`, `apt-get install -y python3.8-dev`. Correct: the step runs on the image
+    with its name as `packages`, which dpkg checks there, and its name says the job's release."""
     steps = steps_of(pre["record"], "legacy.yml")
-    assert not [s for s in steps if "python3.8-dev" in (s.get("packages") or ()) and not s.get("cause")], steps
+    assert [s for s in steps if "python3.8-dev" in (s.get("packages") or ()) and not s.get("cause")
+            and "ubuntu-20.04" in s.get("name", "")], steps
 
 
 @NEEDS_KIRI
 def test_real_kiri_a_job_of_another_ubuntu_release_ends_with_a_cause_naming_its_release(pre, tmp_path):
     """The `legacy` suite's CI steps as step 7 takes them (`dynamic.ci_steps`), run as it runs them (`container.beside`
-    and `run_in_container`). Correct: a gap or a cause names the job's release (20.04), whether the step is held back
-    or fails. An exit 0 is no proof: APT exits 0 there without installing the package (see the test below)."""
+    and `run_in_container`). Correct: the step fails on the name Ubuntu 24.04 lacks, and its gap names the job's
+    release (20.04). An exit 0 is no proof: APT exits 0 there without installing the package (see the test below)."""
     legacy = [test for test in pre["record"].get("tests") or () if test.get("root") == "legacy"]
     if not legacy:
         pytest.fail(f"setup: the pre-map found no suite in legacy/: {pre['record'].get('tests')}")
@@ -267,9 +268,10 @@ def test_real_kiri_a_job_of_another_ubuntu_release_ends_with_a_cause_naming_its_
         stepped, log = said.ci_steps, tail(tmp_path / "legacy" / "prepare.log")
     told = [*(g for g in pre["record"].get("gaps") or () if "legacy.yml" in json.dumps(g)), *given["gaps"],
             *dynamic._step_gaps(stepped), {"cause": result.get("cause")}]
-    assert "20.04" in json.dumps(told), {"steps": given["steps"], "told": told, "stepped": stepped,
-                                         "result": {k: result.get(k) for k in ("state", "exit_code", "cause")},
-                                         "prepare_log": log}
+    failed = [g for g in told if g.get("kind") == "ci_step_failed" and "python3.8-dev" in g.get("detail", "")]
+    assert failed and "20.04" in failed[0]["detail"], {
+        "steps": given["steps"], "told": told, "stepped": stepped,
+        "result": {k: result.get(k) for k in ("state", "exit_code", "cause")}, "prepare_log": log}
 
 
 @pytest.fixture(scope="module")

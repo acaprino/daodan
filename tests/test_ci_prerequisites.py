@@ -16,9 +16,9 @@ WORKFLOW = ".github/workflows/tests.yml"
 TEST = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}
 
 
-def workflow(steps, *, tests=(TEST,)):
+def workflow(steps, *, tests=(TEST,), runs_on="ubuntu-latest"):
     # The fixture stands in for workflow_linux.mjs. A resolved step also needs a resolved job.
-    doc = {"jobs": {"check": {"runs-on": "ubuntu-latest", "daodanUbuntu": True, "steps": steps}}}
+    doc = {"jobs": {"check": {"runs-on": runs_on, "daodanUbuntu": True, "steps": steps}}}
     facts, gaps = renovate._workflows({"returncode": 0, "stdout": f"{WORKFLOW}\n{json.dumps(doc)}\n",
                                       "stderr": ""}, lambda _: None, list(tests))
     return {"tests": list(tests), "gaps": gaps, **facts}
@@ -37,6 +37,46 @@ def test_mixed_install_before_a_test_reaches_the_start_and_observer_once():
     assert "apt-get" not in step["run"]
     assert [entry["argv"] for entry in commands.declared(record)["prepares"]] == [
         ["apt-get", "install", *step["packages"]], ["uv", "sync"]]
+
+
+def test_a_job_on_another_ubuntu_release_runs_its_whole_step_and_names_the_release():
+    """The job runs on `ubuntu-26.04`; one step installs three libraries with APT and the tests' tools with pip.
+    Correct: the names go to the preparation, where dpkg checks each on Ubuntu 24.04; the pip lines stay in the step;
+    the step's name says the CI's release, so a name the image lacks fails beside it."""
+    steps = [{"daodanUbuntu": True, "name": "Install Dependencies", "run": "sudo apt-get update -qq\n"
+              "sudo apt-get install -y libcurl4-openssl-dev libpython3-dev libssl-dev\n"
+              "pip install -r requirements.txt\npip install coverage coveralls"},
+             {"daodanUbuntu": True, "run": "pytest"}]
+    record = workflow(steps, runs_on="ubuntu-26.04")
+    plan = dynamic.ci_steps(record, [TEST])
+    [step] = plan["steps"]
+    assert step["packages"] == ["libcurl4-openssl-dev", "libpython3-dev", "libssl-dev"]
+    assert step["run"] == ":\n:\npip install -r requirements.txt\npip install coverage coveralls"
+    assert "ubuntu-26.04" in step["name"] and record["gaps"] == [] and plan["gaps"] == []
+    [failed] = dynamic._step_gaps([{"declared_in": step["declared_in"], "name": step["name"], "outcome": "exited",
+                                    "exit_code": 1, "cause": "APT could not install libssl-dev"}])
+    assert failed["kind"] == "ci_step_failed" and "ubuntu-26.04" in failed["detail"]
+    # the image's own release needs no word
+    [same] = dynamic.ci_steps(workflow(steps), [TEST])["steps"]
+    assert same["packages"] == step["packages"] and same["run"] == step["run"] and "ubuntu" not in same["name"]
+
+
+def test_another_ubuntu_release_does_not_lift_an_install_over_the_command_before_it():
+    """The order guard is the image's own: a PPA added first may be the only source of the name."""
+    record = workflow([{"daodanUbuntu": True, "run": run} for run in (
+        "sudo add-apt-repository -y ppa:team/tools", "sudo apt-get install -y custom-tool", "pytest")],
+        runs_on="ubuntu-22.04")
+    plan = dynamic.ci_steps(record, [TEST])
+    assert not any(step.get("packages") for step in plan["steps"])
+    [gap] = plan["gaps"]
+    assert gap["kind"] == "ci_step_not_run" and "custom-tool" in gap["detail"] and "Another command" in gap["detail"]
+
+
+def test_the_test_steps_own_install_on_another_ubuntu_release_is_kept():
+    record = workflow([{"daodanUbuntu": True, "run": "sudo apt-get install -y liba\npytest"}], runs_on="ubuntu-22.04")
+    plan = dynamic.ci_steps(record, [TEST])
+    [step] = plan["steps"]
+    assert step["packages"] == ["liba"] and "ubuntu-22.04" in step["name"] and plan["gaps"] == []
 
 
 def test_conditional_install_without_a_matching_runner_needs_a_folder_specific_choice():
@@ -324,7 +364,7 @@ def test_the_offers_of_a_suites_other_job_are_in_the_folder_its_shell_is_in():
 
 
 def test_an_install_lost_before_a_suites_first_run_is_still_offered_at_its_second():
-    """After another command, or for another Ubuntu, Daodan does not run it: the person can still choose it."""
+    """After another command Daodan does not run it: the person can still choose it."""
     steps = [{"daodanUbuntu": True, "run": run} for run in ("pip install -r requirements.txt", "sudo apt-get install -y libpq-dev",
                                                             "pytest tests/unit", "pytest tests/integration")]
     record = workflow(steps)
@@ -399,11 +439,17 @@ def test_a_second_job_of_a_suite_offers_what_its_test_step_installs_first():
 
 
 def test_a_gitlab_test_line_names_its_own_install_when_the_setup_before_it_does_not_run():
-    doc = {"unit": {"image": "debian:12", "before_script": ["apt-get install -y a1"],
+    doc = {"unit": {**GITLAB_DEFAULTS, "before_script": ["docker compose up -d"],
                     "script": ["apt-get install -y b1 && pytest"]}}
     causes = [step["cause"] for step in renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
               if step.get("cause")]
-    assert len(causes) == 2 and "a1" in causes[0] and "b1" in causes[1]
+    assert len(causes) == 2 and "docker compose" in causes[0] and "b1" in causes[1]
+    # A job on another APT image keeps both: each name is checked on Daodan's image, beside the job's.
+    doc = {"unit": {"image": "debian:12", "before_script": ["apt-get install -y a1"],
+                    "script": ["apt-get install -y b1 && pytest"]}}
+    steps = renovate._gitlab_steps(".gitlab-ci.yml", doc, [TEST], lambda _: None, set())
+    assert [step["packages"] for step in steps if "packages" in step] == [["a1"], ["b1"]]
+    assert not any("cause" in step for step in steps) and all("debian:12" in step["name"] for step in steps[:2])
     # Both lost at the test's own line: one gap for it, as one place has one.
     doc = {"unit": {**GITLAB_DEFAULTS, "before_script": ["echo hi", "apt-get install -y a1"],
                     "script": ["apt-get install -y b1 && pytest"]}}

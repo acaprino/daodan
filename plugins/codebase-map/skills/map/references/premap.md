@@ -127,6 +127,7 @@ Each literal APT package contributes a `packages` entry at the same root and wor
 the dependency to a unique module even when its workflow is shared. The stack keeps the workflow as evidence.
 For these `ci_steps`, `packages` lists the literal names to install before restore. The remaining `run` text
 stays in its original phase. GitHub's expression evaluator checks the runner and Linux conditions.
+A job on another Ubuntu release or APT image installs on Daodan's image too: the step's `name` says the job's.
 An installation without an identified test has `optional: true` on its step, command, package and stack entry.
 It stays out of the module's confirmed dependency list. It runs only
 when selected, as does a proposal added by the model after the pre-map.

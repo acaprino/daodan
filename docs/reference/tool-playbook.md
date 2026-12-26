@@ -707,10 +707,18 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   recommended packages) are verified with `dpkg-query` inside the CI job and attached to the suite they precede, one
   step at a time (a refused package fails only its step as `ci_step_failed`). An install depending on an earlier shell
   setup is not moved ahead of it. Unreadable installs or exports emit explicit gaps.
+- **A job on another release or APT image (26 December 2026):** `runs-on: ubuntu-22.04`, `ubuntu-26.04` or a GitLab
+  `image: debian:12` installs on Daodan's Ubuntu 24.04 image like any other job, and the step keeps its other commands.
+  The step's name ends with «the CI installs on `<image>`, Daodan on Ubuntu 24.04» (`renovate._apt_target`,
+  `_install_step`), so a name the image lacks fails beside the job's image. Only the offers of a job that is not the
+  suite's keep the sentence «APT targets `<image>`» (`_apt_platform`).
 - **Known limits & problems met:**
   - `GITHUB_ENV`, `GITHUB_PATH` and `GITHUB_OUTPUT` only work on GitHub's runner -> writing them emits `ci_step_incomplete`.
   - GitLab jobs with `tags` get no verdict and only offer installs.
-  - `healthchecks` targets `ubuntu-26.04` -> step skipped (`ci_step_not_run`), leaving `coverage` missing.
+  - `healthchecks` targets `ubuntu-26.04`: until 26 December 2026 the whole step was held back (`ci_step_not_run`)
+    for its release, and its `pip install coverage` with it, so the tests exited 127. Holding a step back for its
+    release loses its other commands: dpkg's check of each name is what protects from a wrong one.
+  - A name both releases have installs Ubuntu 24.04's version, not the job's: nothing compares the versions.
   - `alacritty` lost a Linux-passing suite declared only inside a Windows/macOS job (kept on purpose).
   - Task runners pass no `-j`/concurrency flag (`mise` defaults to 8, `task`/`just [parallel]` unbounded); only `taskset`
     and container RAM bound them.
@@ -718,6 +726,11 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
 **Example.** The shop's CI runs `sudo apt-get install -qqy libvips-dev` before image tests. Daodan verifies and installs
 `libvips-dev` before that suite. If the line instead runs `apt-get install $PACKAGES`, Daodan does not guess and shows a
 gap quoting that line.
+
+**Example.** The shop's job runs on `ubuntu-22.04`, and one step installs `libssl-dev` with APT and `coverage` with pip.
+Daodan installs `libssl-dev` on Ubuntu 24.04, checks it and runs the pip line. Had the step asked for `libasound2`,
+which Ubuntu 24.04 lacks, the person would see that step failed, with the name and the job's release, and the tests
+would still run.
 
 **Reference tests.** `tests/test_findings_system_packages.py`, `tests/test_findings_ci.py` (gate `MODULE_RUNTIME`),
 `tests/test_ci_prerequisites.py` (gates `CI_PACKAGES`, `NORMCAP`, `NORMCAP_DBUS`), `tests/test_command_nodes.py`,

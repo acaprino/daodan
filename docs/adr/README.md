@@ -160,7 +160,6 @@ reasons live here.
 | 2026-12-21 | [Query Node projects at their declared workspace scope](2026-12-21-query-node-projects-at-their-declared-workspace-scope.md) | Accepted |
 | 2026-12-22 | [Run recorded package tests with the manager that restored the package](2026-12-22-run-recorded-package-tests-with-the-restore-manager.md) | Accepted |
 | 2026-12-22 | [Offer Dockerfile packages only by explicit selection](2026-12-22-offer-dockerfile-packages-only-by-explicit-selection.md) | Accepted |
-| 2026-12-22 | [Verify APT installs within their CI job](2026-12-22-verify-apt-installs-within-their-ci-job.md) | Accepted |
 | 2026-12-22 | [Separate process outcomes from observation coverage](2026-12-22-separate-process-outcomes-from-observation-coverage.md) | Accepted |
 | 2026-12-22 | [Bind web responses to browser requests within one press](2026-12-22-bind-web-responses-to-browser-requests-within-one-press.md) | Accepted |
 | 2026-12-22 | [Resolve desktop wheel libraries from Ubuntu dependencies](2026-12-22-resolve-desktop-wheel-libraries-from-ubuntu-dependencies.md) | Accepted |
@@ -172,6 +171,7 @@ reasons live here.
 | 2026-12-23 | [Verify Gradle and Maven wrapper distributions and resolve unwrapped builds](2026-12-23-verify-gradle-and-maven-wrappers-and-resolve-unwrapped-builds.md) | Accepted |
 | 2026-12-24 | [Start a Cargo binary with the subcommand the project's own systemd service gives it](2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md) | Accepted |
 | 2026-12-25 | [Return the finest progress each tool gives](2026-12-25-return-the-finest-progress-each-tool-gives.md) | Accepted |
+| 2026-12-26 | [Install a CI job's APT names on Daodan's image and check each one](2026-12-26-install-a-ci-jobs-apt-names-on-daodans-image-and-check-each-one.md) | Accepted |
 
 ### Models
 

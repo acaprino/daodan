@@ -988,8 +988,10 @@ On Healthchecks both visits above recorded the gap on `docker/docker-compose.yml
 The web image answered HTTP 400. The [standalone observer](../module-runtime/observer_suites.py)
 tried the selected Django suite. The installation in `coverage.yml#jobs.test.steps.2`
 requests APT packages for Ubuntu 26.04, while Kiri prepares Ubuntu 24.04.
-The [APT rule](../../docs/adr/2026-12-22-verify-apt-installs-within-their-ci-job.md)
-skipped that step, including [installation of coverage](../../examples/healthchecks/commands.json#L194-L217).
+The APT rule of those runs skipped that step, including
+[installation of coverage](../../examples/healthchecks/commands.json#L194-L217). The
+[rule now in force](../../docs/adr/2026-12-26-install-a-ci-jobs-apt-names-on-daodans-image-and-check-each-one.md)
+runs it on the image. No pilot run has measured it yet.
 The next step exited 127 with no test process. Restoring that executable alone would
 leave the image check unresolved.
 
