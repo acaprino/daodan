@@ -37,9 +37,9 @@ MAKEFILES = re.compile(_register["makefiles"])  # a file name has no grammar: a 
 BUILD_FOLDERS = frozenset(_register["build_folders"])
 # Never descended into, never opened.
 DEPENDENCY_DIRECTORIES = frozenset(_register["dependency_directories"])
-# The dot directories the walk enters: the ones whose files stack-analyser reads (its `IGNORED_DIVE_PATHS` keeps
-# `.github` "to detect github actions"; its `githubActions` and `maestro` readers open `.github/workflows/*.yml` and
-# `.maestro/**/*.yml`), `.config`, the project configuration folder tools read (mise's `.config/mise/config.toml`,
-# `premap.task_commands`), and `.mise`, mise's own (`.mise/config.toml`, `command_nodes.MISEFILES`). Every other dot
-# directory (`.git`, caches, environments, tools' output) stays out.
+# The dot directories the walk enters: the CI and test configuration folders (`READ_DOT_DIRECTORIES`, including
+# `.github`, `.builds`, `.buildkite`, `.circleci`, `.azuredevops`, `.forgejo`, `.gitea`, `.jenkins`, `.tekton`,
+# `.woodpecker`, `.crow`, `.semaphore`, `.teamcity`, `.pipelines`, `.maestro`), `.config` (mise's
+# `.config/mise/config.toml`, `premap.task_commands`), `.mise` (`.mise/config.toml`, `command_nodes.MISEFILES`),
+# and `.mvn`. Every other dot directory (`.git`, `.daodan`, caches, environments, tools' output) stays out.
 READ_DOT_DIRECTORIES = frozenset(_register["read_dot_directories"])
