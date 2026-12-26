@@ -470,18 +470,22 @@ chmod 755 "$prefix/bin/corepack"
 """
 
 
-def test_a_pnpm_folder_without_a_version_uses_latest_independently_of_lock_format():
-    default = "corepack install -g pnpm@latest >&2 || echo 'DAODAN-MISSING pnpm@latest' >&2; "
+def test_a_pnpm_folder_without_a_version_uses_the_newest_pnpm_that_reads_its_lockfile():
+    default, last = (f"corepack install -g pnpm@{version} >&2 || echo 'DAODAN-MISSING pnpm@{version}' >&2; " for version in ("latest", "9"))
 
     def lines(files, old=("pnpm-lock.yaml",), manifest="{}"):
         return preparation.node_prepare(files, lambda rel: manifest if rel.endswith(".json") else (
             "lockfileVersion: '6.0'\n\nimporters:\n  .: {}\n" if rel in old else "lockfileVersion: '9.0'\n"))["lines"]
 
-    [line] = lines(["package.json", "pnpm-lock.yaml"])
-    assert f"{preparation.COREPACK}; {default}{preparation.COREPACK}; for f in '.'; do" in line
-    assert line.index(preparation.COREPACK_INSTALL) < line.index(default)  # with the corepack the line installs
+    [line] = lines(["package.json", "pnpm-lock.yaml"])  # pnpm 10 and later refuse format 6.0
+    assert f"{preparation.COREPACK}; {last}{preparation.COREPACK}; for f in '.'; do" in line
+    assert line.index(preparation.COREPACK_INSTALL) < line.index(last)  # with the corepack the line installs
     assert default in lines(["package.json", "pnpm-lock.yaml"], old=())[0]
-    assert default in lines(["package.json", "pnpm-lock.yaml", "docs/package.json", "docs/pnpm-lock.yaml"])[0]
+    both = "\n".join(lines(["package.json", "pnpm-lock.yaml", "docs/package.json", "docs/pnpm-lock.yaml"]))
+    assert all(f"corepack/pnpm-{own} " in both and f"corepack install -g pnpm@{own} " in both for own in ("9", "latest"))
+    for unread in ("lockfileVersion: 5.4\n", "lockfileVersion: '6.1'\n", "lockfileVersion: '13'\n", ": : :\n", ""):
+        assert preparation.node.pnpm(".", {".": {}}, {"pnpm-lock.yaml": unread}.get) == {"version": "latest"}  # no measured line
+    assert preparation.node.pnpm(".", {".": {}}, {"package.json": "{}"}.get) == {"version": "latest"}
     for others in (lines(["package.json", "pnpm-lock.yaml"], manifest='{"packageManager": "pnpm@8.6.0"}'),
                    lines(["package.json", "pnpm-lock.yaml"], manifest='{"devEngines": {"packageManager": {"name": "pnpm"}}}')):
         assert all("corepack install -g" not in line for line in others)

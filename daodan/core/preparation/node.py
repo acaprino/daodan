@@ -688,8 +688,15 @@ def yarn_lock_classic(text: str) -> bool:
     )
 
 
+# The lockfile formats the latest pnpm refuses, each with the newest line that installs it frozen, so without writing it: the owner's
+# rule for a tool's versions (AGENTS.md, «Regole per versione degli esperti»), one line of the register each. pnpm 10 «Removed conversion
+# from lockfile v6 to v9. If you need v6-to-v9 conversion, use pnpm CLI v9» (pnpm/CHANGELOG.md at v10.0.0); pnpm 9 takes a format "6.0"
+# under --frozen-lockfile (`needsFullResolution` in dist/pnpm.cjs of 9.15.9). pnpm has no command that names the formats it reads.
+PNPM_LINES = {"6.0": "9"}
+
+
 def pnpm(target_folder: str, manifests: dict, read) -> dict | None:
-    """Let Corepack handle packageManager. A lockfile format is not a version of pnpm."""
+    """The pnpm of a folder where Corepack finds no declaration: an exact `engines.pnpm`, else the newest that reads its lockfile."""
     if corepack_names(target_folder, manifests, "pnpm"):
         return None
     for root in _parents(target_folder, manifests):
@@ -699,7 +706,11 @@ def pnpm(target_folder: str, manifests: dict, read) -> dict | None:
             if isinstance(version, str) and versioning.tool_request(version) == "pin":
                 return {"version": version, "declared_in": posixpath.join(root, "package.json#engines.pnpm")}
             return None
-    return {"version": "latest"}
+    try:
+        text = read(posixpath.normpath(f"{target_folder}/pnpm-lock.yaml"))
+    except (OSError, KeyError):
+        text = ""
+    return {"version": PNPM_LINES.get(pnpm_lock_version(text or "") or "", "latest")}
 
 
 def yarn(target_folder: str, manifests: dict, read, files=()) -> dict | None:
