@@ -54,9 +54,8 @@ lint = "ruff check ."
 test = { cmd = "pytest ${MARK}", cwd = "backend", deps = ["lint"], args = [{ name = "MARK" }] }
 cicd-check = ["lint", "test"]
 """
-    entry = command_nodes.read("pyproject.toml", pyproject)
-    assert entry is not None
-    nodes = {node["id"]: node for node in entry["nodes"]}
+    raw_nodes, _vars, raw_gaps = command_nodes.read("pyproject.toml", pyproject)
+    nodes = {node["id"]: node for node in raw_nodes}
     assert "pyproject.toml:_private" not in nodes
     # Entry-point `serve` keeps `pyproject.toml:serve`; colliding Poe task gets `poe:serve`.
     assert nodes["pyproject.toml:serve"]["call"] == ["serve"]
@@ -67,30 +66,31 @@ cicd-check = ["lint", "test"]
     assert test_node["needs"] == ["lint"]
     assert test_node["params"] == ["MARK"]
     assert test_node["open"] == ["${…}"]
-    assert any("include = 'extra_tasks.toml'" in gap for gap in entry["gaps"])
+    assert any("include = 'extra_tasks.toml'" in gap for gap in raw_gaps)
 
-    yaml_entry = command_nodes.read(
+    yaml_nodes, _, _ = command_nodes.read(
         "poe_tasks.yaml",
         "tasks:\n  unit:\n    shell: pytest -q\n",
     )
-    assert yaml_entry is not None
-    assert [n["call"] for n in yaml_entry["nodes"]] == [["poe", "unit"]]
+    assert [n["call"] for n in yaml_nodes] == [["poe", "unit"]]
 
-    json_entry = command_nodes.read(
+    json_nodes, _, _ = command_nodes.read(
         "poe_tasks.json",
         json.dumps({"tasks": {"check": {"sequence": [{"cmd": "pytest -k fast"}]}}}),
     )
-    assert json_entry is not None
-    assert [n["call"] for n in json_entry["nodes"]] == [["poe", "check"]]
+    assert [n["call"] for n in json_nodes] == [["poe", "check"]]
 
     # Negative: unrelated `[tool.other.tasks]` produces no nodes.
-    empty = command_nodes.read("pyproject.toml", '[project]\nname = "plain"\n[tool.other.tasks]\ntest = "pytest"\n')
-    assert empty is None
+    empty_nodes, _, _ = command_nodes.read(
+        "pyproject.toml",
+        '[project]\nname = "plain"\n[tool.other.tasks]\ntest = "pytest"\n',
+    )
+    assert empty_nodes == []
 
 
 def test_python_tests_discovers_unittest_inside_poe_tasks_and_preparation_routes_poe_to_python() -> None:
-    assert python_prep.family({"runner": "poe"}) == "python"
-    assert python_prep.family({"runner": "poethepoet"}) == "python"
+    assert python_prep.family({"runner": "poe"}, {}) == "python"
+    assert python_prep.family({"runner": "poethepoet"}, {}) == "python"
 
     inv = _FakeInventory({
         "pyproject.toml": '[project]\nname = "stdlib-app"\n[tool.poe.tasks]\nunit = "python -m unittest discover -s tests"\n',

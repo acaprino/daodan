@@ -59,24 +59,30 @@ def _ref_target(text: str) -> tuple[str | None, list[str]]:
     return (words[0], words[1:]) if words else (None, [])
 
 
-def _step_entry(step: object, line: int | None, default_item: str) -> tuple[list[tuple[int | None, str]], list[tuple[str, str | list[str]]]]:
+def _step_entry(
+    step: object,
+    line: int | None,
+    default_item: str,
+) -> tuple[list[tuple[int | None, str]], list[tuple[str, str | list[str], dict[str, str], str | None]]]:
     """Return `(runs_lines, actions)` for one task or sequence item.
 
-    Each action is `("cmd", text)` for `cmd`/`shell` or `("ref", [task_name, *extra_args])` for task references.
+    Each action is `(kind, payload, step_env, step_cwd)` where `kind` is `"cmd"` or `"ref"`.
     """
     if isinstance(step, str):
         if default_item in ("cmd", "shell"):
-            return [(line, step)], [("cmd", step)]
+            return [(line, step)], [("cmd", step, {}, None)]
         target, extra = _ref_target(step)
-        return [(line, f"ref: {step}")], ([("ref", [target, *extra])] if target else [])
+        return [(line, f"ref: {step}")], ([("ref", [target, *extra], {}, None)] if target else [])
     if not isinstance(step, dict):
         return [], []
+    step_env = _str_env(step.get("env"))
+    step_cwd = step["cwd"] if isinstance(step.get("cwd"), str) else None
     for key in ("cmd", "shell"):
         if isinstance(step.get(key), str):
-            return [(line, step[key])], [("cmd", step[key])]
+            return [(line, step[key])], [("cmd", step[key], step_env, step_cwd)]
     if isinstance(step.get("ref"), str):
         target, extra = _ref_target(step["ref"])
-        return [(line, f"ref: {step['ref']}")], ([("ref", [target, *extra])] if target else [])
+        return [(line, f"ref: {step['ref']}")], ([("ref", [target, *extra], step_env, step_cwd)] if target else [])
     for key in ("script", "expr"):
         if isinstance(step.get(key), str):
             return [(line, f"{key}: {step[key]}")], []
@@ -141,14 +147,14 @@ def parse_config(file: str, text: str) -> tuple[dict[str, dict], list[tuple[int 
         t_prefix = (*prefix, "tasks", name)
         line = lines.get(t_prefix) or lines.get((*prefix, "tasks")) or 1
         runs: list[tuple[int | None, str]] = []
-        actions: list[tuple[str, str | list[str]]] = []
+        actions: list[tuple[str, str | list[str], dict[str, str], str | None]] = []
         deps: list[str] = []
         params: list[str] = []
         cwd: str | None = None
         env = dict(global_env)
 
         if isinstance(spec, str):
-            runs, actions = [(line, spec)], [("cmd", spec)]
+            runs, actions = [(line, spec)], [("cmd", spec, {}, None)]
         elif isinstance(spec, list):
             for item in spec:
                 r_part, a_part = _step_entry(item, line, array_default)
@@ -351,13 +357,17 @@ def expand(words: list[str], cwd: str, read) -> list[tuple[str, dict[str, str], 
             if task_dir.startswith(("/", "..")):
                 return
             actions = task["actions"]
-            for idx, (kind, payload) in enumerate(actions):
+            for idx, (kind, payload, step_env, step_cwd) in enumerate(actions):
+                eff_env = {**env, **step_env}
+                eff_dir = posixpath.normpath(posixpath.join(task_dir, step_cwd)) if step_cwd else task_dir
+                if eff_dir.startswith(("/", "..")):
+                    continue
                 if kind == "cmd" and isinstance(payload, str):
                     line = f"{payload} {shlex.join(call_args)}" if call_args and len(actions) == 1 and idx == 0 else payload
-                    emitted.append((task_dir, env, line))
+                    emitted.append((eff_dir, eff_env, line))
                 elif kind == "ref" and isinstance(payload, list) and payload:
                     ref_args = [*payload[1:], *(call_args if len(actions) == 1 else ())]
-                    walk(payload[0], ref_args, env, depth + 1)
+                    walk(payload[0], ref_args, eff_env, depth + 1)
         finally:
             visiting.discard(name)
 
