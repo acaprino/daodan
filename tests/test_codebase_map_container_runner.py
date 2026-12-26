@@ -12,6 +12,7 @@ import shutil
 from unittest import mock
 
 import pytest
+from secret_formats import BY_NAME
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -333,6 +334,21 @@ def test_a_failed_setup_fails_the_source(tmp_path, no_download):
             **fake(*a, **k), "results": [{"returncode": 2, "stdout": "", "stderr": "tar: go.tar.gz: not found"}, {}]}):
         with pytest.raises(RuntimeError, match="not found"):
             container_runner.runner(manifest)([command("go")])
+
+
+@pytest.mark.parametrize("at", (0, 20))  # a cut that falls between two tokens in one falls in a token in the other
+@pytest.mark.parametrize("code, printed", [
+    (2, "{}"), (0, "DAODAN-RESTORE-FAILED npm .\n{}\nDAODAN-RESTORE-END\n"), (0, "DAODAN-MISSING rust@1.99.9 {}\n")])
+def test_a_secret_in_what_the_setup_says_is_masked_before_a_gap_shortens_it(tmp_path, no_download, code, printed, at):
+    _, manifest = manifest_of(tmp_path, {"Cargo.toml": "[package]\nname = 'a'\nversion = '0.1.0'\n"})
+    token = BY_NAME["github-classic-pat"].value("setup")
+    setup = {"returncode": code, "stdout": "", "stderr": printed.format(f"{'x' * at}{f' {token}' * 40} {'y' * at}")}
+    _, fake = recorder()
+    with mock.patch.object(container, "run_commands", lambda *given, **options: {
+            **(result := fake(*given, **options)), "results": [setup, *result["results"][1:]]}):
+        record = premap.write(manifest, sources=(premap.cargo,), runner=container_runner.runner(manifest))
+    kept = json.dumps([record["gaps"], record["sources"]])
+    assert "*" * len(token) in kept and token[:4] not in kept and token[-4:] not in kept
 
 
 def test_installed_packages_use_the_restore_in_kiri(tmp_path, no_download):

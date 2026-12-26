@@ -33,7 +33,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core.entry_points import frameworks
 
-NAME, VERSION, RANK = "angular", "daodan/premap/v2", "scanner"
+NAME, VERSION, RANK = "angular", "daodan/premap/v3", "scanner"  # v3: an error is checked for secrets before it is cut
 ENTRY_KIND = "template"
 SCRIPT = "daodan-angular"  # what `container_runner.TOOLS` installs: `angular_templates.mjs` run by the container's Node
 PACKAGES = ("@angular/core", "@angular/compiler")
@@ -265,6 +265,7 @@ def _types(result: dict | None, seconds: str, folder: str, gaps: list[dict]) -> 
         else:
             if not cause:
                 return resolved, None
+            cause = frameworks.shortened(cause)
     gaps.append({"kind": "model_partial", "path": folder, "detail": f"the receivers of calls on another object are not resolved: {cause}"})
     return {}, cause
 
@@ -297,7 +298,7 @@ def _rows(context, folder: str, job: dict, component: dict, event: dict, types: 
             if answer is None:
                 row["type"] = {"missing": types[1] or "the type-checker's answer lacks this call"}
             elif answer["error"]:
-                row["type"] = {"error": answer["error"]}
+                row["type"] = {"error": frameworks.shortened(answer["error"])}
             else:
                 decl = answer["decl"]
                 row["type"] = {"file": posixpath.normpath(posixpath.join(folder, decl["f"])), "name": decl["n"], "line": decl["l"]}
@@ -386,7 +387,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             path = posixpath.normpath(posixpath.join(folder, job["f"]))
             if template is None or "error" in template:
                 gaps.append({"kind": "model_failed", "path": path, "detail": f"parseTemplate gave nothing for {path}: "
-                                                                            f"{template['error'] if template else 'it is not in the answer'}"})
+                                                                            f"{frameworks.shortened(template['error']) if template else 'it is not in the answer'}"})
                 continue
             if template.get("errors"):
                 gaps.append({"kind": "model_partial", "path": path, "detail": f"parseTemplate reported {len(template['errors'])} errors in "

@@ -13,6 +13,7 @@ import re
 import shlex
 
 from daodan.core import versions
+from daodan.core.analysis_services import quoted
 from daodan.core.versions import narrow_prefix as _fuzzy, release_order as _release
 
 from . import (
@@ -619,7 +620,7 @@ def failure_gaps(stderr: str) -> tuple[list[dict], list[dict]]:
     """Return restore and generation failures separately, counting a failed install only once."""
     found = {"RESTORE": [], "PARTIAL": [], "VCS": [], "GENERATE": []}
     for phase, manager, folder, lines in FAILURE.findall(stderr or ""):
-        detail = " | ".join(line.strip() for line in lines.splitlines() if line.strip())[:600]
+        detail = " | ".join(line.strip() for line in quoted(lines).splitlines() if line.strip())[:600]
         found[phase].append((manager, folder, detail))
     restore = [
         *({"kind": "restore_failed", "manager": manager, "path": folder, "detail": detail}
@@ -671,7 +672,7 @@ def missing(stderr: str) -> list[dict]:
             "tool": tool,
             "version": version,
             "detail": f"{tool} {version}: "
-                      + (why[:600] or "the preparation could not install it (its output is in the run's log)"),
+                      + (quoted(why)[:600] or "the preparation could not install it (its output is in the run's log)"),
         }
         for (tool, version), why in said.items()
     ]

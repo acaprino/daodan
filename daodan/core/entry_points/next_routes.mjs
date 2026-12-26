@@ -19,7 +19,7 @@ const folder = process.cwd();
 const require = createRequire(`${folder}/`);
 const answer = { node: process.versions.node };
 const end = (code) => process.stdout.write(`${JSON.stringify(answer)}\n`, () => process.exit(code));
-const first = (error) => String(error?.message ?? error).split('\n')[0]; // whole: a cut here would hide a secret from the check that reads it
+const first = (error) => String(error?.message ?? error).split('\n')[0]; // the whole line: the host does not recognize a secret already cut
 
 class Stop extends Error {
   constructor(message, code) {

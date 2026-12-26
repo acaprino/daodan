@@ -34,7 +34,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 SCRIPTS = SCRIPT_DIR / "entry_points"  # Daodan's own files a tool carries (no URL: the `.mjs` scripts), beside their sources
 BUILD_SCRIPTS = SCRIPT_DIR / "premap"  # the same, beside the pre-map's sources (`dockerfile_stages.go`)
 
-from daodan.core.analysis_services import CommandResult, CommandRunner, NativeCommand
+from daodan.core.analysis_services import CommandResult, CommandRunner, NativeCommand, quoted
 from daodan.core import preparation  # noqa: E402
 from daodan.core import node_preparation  # noqa: E402
 from daodan.core.preparation import go_modules  # noqa: E402
@@ -361,7 +361,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
         answers = result.get("results") or []
         if not answers or answers[0]["returncode"] != 0:
             raise RuntimeError(f"the {tool} setup failed: "
-                               f"{(answers[0]['stderr'] if answers else '').strip()[-400:] or 'no answer'}")
+                               f"{quoted(answers[0]['stderr'] if answers else '')[-400:] or 'no answer'}")
         # the preparation's gaps ride on the first answer, the tools' and the lifecycle scripts' (`generate`) on the log
         # of the preparation
         began = Path(result["record"]).parent / "prepare.log" if result.get("record") else None

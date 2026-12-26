@@ -38,7 +38,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core.entry_points import frameworks
 
-NAME, VERSION, RANK = "nuxt", "daodan/premap/v3", "scanner"  # v3: the route's `schema`, a page is `page`
+NAME, VERSION, RANK = "nuxt", "daodan/premap/v4", "scanner"  # v4: an error is checked for secrets before it is cut
 ENTRY_KIND = "route"
 PACKAGES = ("nuxt",)  # the package a folder's `package.json` declares: the source runs there
 SCRIPTS = ("typescript", "javascript")  # the snapshot's languages of the files a handler import names, written with no extension

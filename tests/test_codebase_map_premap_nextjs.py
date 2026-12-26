@@ -623,9 +623,9 @@ def test_the_script_that_stops_says_why_and_the_version_it_found(tmp_path, chang
 @needs_node
 def test_a_secret_in_the_message_of_the_config_is_masked_wherever_a_gap_would_cut_it(tmp_path):
     token = "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"
-    files = {"next.config.js": f"throw new Error('{'x' * 240} {token} {'y' * 400}');", "app/page.tsx": PAGE}
-    code, _, error = script_on(tmp_path, files=files)
-    assert code == 5 and token in error  # the script cuts nothing: the check on the host reads the token whole
+    message = f"{'x' * 240} {token} {'y' * 400}"
+    code, _, error = script_on(tmp_path, files={"next.config.js": f"throw new Error('{message}');", "app/page.tsx": PAGE})
+    assert code == 5 and message in error  # the script cuts nothing: the check on the host reads the token whole
     said = entry_points.frameworks.stopped({"returncode": code, "stdout": "", "stderr": error}, "daodan-next", "60", 3)
     assert "ghp_" not in said and len(said) < 700
 

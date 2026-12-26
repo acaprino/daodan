@@ -70,8 +70,16 @@ to see which implementations the project needs. A plan alone grants no permissio
   Validate the fields the join needs inside the source boundary. Units require a `kind` and a `root`,
   packages an `ecosystem` and a `name`. The join owns `sources`, `_from` and `conflicts`. A malformed
   report produces a `source_failed` gap and the other sources continue. A gap that quotes part of a command's output
-  takes it from `quoted(output)`, which checks it whole for secrets before the cut. Entry sources declare `ENTRY_KIND`
-  as `scanner`, `route` or `template` and implement `from_record`.
+  takes it from `quoted(output)`, which checks it whole for secrets before the cut. So does a fact that keeps a
+  tool's words, as the record checks only its gaps. A script of Daodan's that runs in the container does not shorten
+  the line of an error it prints, and takes the tool's message rather than a printed form the tool has already cut:
+  the check runs on the host and does not recognise a token cut in two. What is still cut first is a
+  [known hole](services/secrets-and-masking.md#known-secret-holes). Entry sources declare `ENTRY_KIND` as `scanner`,
+  `route` or `template` and implement `from_record`.
+
+  **Example.** Angular's compiler stops on a template of the shop with an error of 310 characters, and the last 40 are
+  a token. If the script kept the first 300, the gap would show 30 characters of the token. The script prints them all,
+  and the gap shows asterisks in place of the token.
 - **Freshness.** Keep implementation revisions in `VERSION`, extra tool identities in `CACHE_KEYS` and
   stack-dependent evidence in `stack_inputs(stack)`. The cache key includes source order, rank and
   execution mode. Existing pre-map and entry records refresh once when upgrading to these keys.

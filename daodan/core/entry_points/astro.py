@@ -35,7 +35,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core.entry_points import frameworks
 
-NAME, VERSION, RANK = "astro", "daodan/premap/v2", "scanner"
+NAME, VERSION, RANK = "astro", "daodan/premap/v3", "scanner"  # v3: an error is checked for secrets before it is cut
 ENTRY_KIND = "template"
 SCRIPT = "daodan-astro"  # what `container_runner.TOOLS` installs: `astro_templates.mjs` run by the container's Node
 PACKAGES = ("astro",)
@@ -177,7 +177,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             item = answered.get(file)
             if item is None or "error" in item:
                 gaps.append({"kind": "model_failed", "path": path,
-                             "detail": f"parse gave nothing for {path}: {item['error'] if item else 'it is not in the answer'}"})
+                             "detail": f"parse gave nothing for {path}: "
+                                       f"{frameworks.shortened(item['error']) if item else 'it is not in the answer'}"})
                 continue
             if item.get("errors"):
                 gaps.append({"kind": "model_partial", "path": path, "detail": f"parse reported {len(item['errors'])} errors in {path}, "

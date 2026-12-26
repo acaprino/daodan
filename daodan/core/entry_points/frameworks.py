@@ -168,11 +168,16 @@ def folder_of(folders: list[str], file: str) -> str | None:
     return next((folder for folder in folders if inside(file, folder)), None)
 
 
-def excerpt(result: dict) -> str:
-    """What the tool said: both ends when it is long, the cause is first in React Router's and the stack after it, and Remix
-    writes its warnings first."""
-    text = quoted(result["stderr"] or result["stdout"])
+def shortened(text: str) -> str:
+    """A text of the tool, checked whole for secrets (`quoted`), then both ends of it when it is long: the cause is first in React
+    Router's and the stack after it, and Remix writes its warnings first."""
+    text = quoted(text)
     return text if len(text) <= 600 else f"{text[:300]} [...] {text[-300:]}"
+
+
+def excerpt(result: dict) -> str:
+    """What the tool said."""
+    return shortened(result["stderr"] or result["stdout"])
 
 
 def stopped(result: dict, script: str, seconds: str, least: int) -> str:
