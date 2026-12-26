@@ -64,7 +64,7 @@ import tomllib
 from daodan.core.build_units import parse_error
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
-from daodan.core.premap import compose, make, poe, shell
+from daodan.core.premap import compose, make, npm_wrappers, poe, shell
 
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
                 "profiles")  # a service's `runs`
@@ -357,10 +357,56 @@ def _npm(file: str, text: str, npm: str):
     root, said, _ = _tree("json", text)
     pairs = partial(_pairs, said=said)
     top = next((part for part in root.named_children if part.type == "object"), None)
-    scripts = {key: value for key, value, _ in pairs(top)}.get("scripts")
-    declared = {name: (script, line) for name, script, line in pairs(scripts)}  # JSON's last value for a duplicate key
-    nodes = [_node(file, line, name, [npm, "run", name], [(line, json.loads(said(script)))])
-             for name, (script, line) in declared.items() if script.type == "string"]
+    top_fields = {key: value for key, value, _ in pairs(top)}
+    declared = {name: (script, line) for name, script, line in pairs(top_fields.get("scripts"))}  # JSON's last value
+    script_texts: dict[str, str] = {}
+    for name, (script, _line) in declared.items():
+        if found := json_strings(script, said):
+            script_texts[name] = found[0]
+
+    wireit_specs: dict[str, tuple[tuple[int, str] | None, list[str]]] = {}
+    for w_name, w_spec, _w_line in pairs(top_fields.get("wireit")):
+        if w_spec.type != "object":
+            continue
+        w_fields = {key: (val, ln) for key, val, ln in pairs(w_spec)}
+        cmd_info: tuple[int, str] | None = None
+        if "command" in w_fields and (cmd_found := json_strings(w_fields["command"][0], said)):
+            if cmd_found[0].strip():
+                cmd_info = (w_fields["command"][1], cmd_found[0])
+        w_deps: list[str] = []
+        if "dependencies" in w_fields and w_fields["dependencies"][0].type == "array":
+            for item in w_fields["dependencies"][0].named_children:
+                raw_dep: str | None = None
+                if item.type == "string":
+                    found = json_strings(item, said)
+                    raw_dep = found[0] if len(found) == 1 else None
+                elif item.type == "object":
+                    dep_fields = {k: v for k, v, _ in pairs(item)}
+                    found = json_strings(dep_fields.get("script"), said)
+                    raw_dep = found[0] if len(found) == 1 else None
+                if raw_dep is not None and (parsed_dep := npm_wrappers.parse_wireit_dependency(raw_dep)) is not None:
+                    w_deps.append(parsed_dep[0])
+        wireit_specs[w_name] = (cmd_info, w_deps)
+
+    nodes = []
+    for name, (script, line) in declared.items():
+        if script.type != "string" or name not in script_texts:
+            continue
+        body = script_texts[name]
+        runs: list[tuple[int, str]] = [(line, body)]
+        needs: list[str] = []
+        invokes_wireit = any(
+            npm_wrappers.wireit_invocation(words) is not None
+            for _, words in shell.commands(body) or ()
+        )
+        if invokes_wireit and name in wireit_specs:
+            cmd_info, w_deps = wireit_specs[name]
+            if cmd_info is not None and cmd_info not in runs:
+                runs.append(cmd_info)
+                needs.extend(npm_wrappers.wrapper_needs(name, cmd_info[1], script_texts))
+            needs.extend(dep for dep in w_deps if dep != name)
+        needs.extend(npm_wrappers.wrapper_needs(name, body, script_texts))
+        nodes.append(_node(file, line, name, [npm, "run", name], runs, needs=needs))
     return nodes, {}, _errors(root)
 
 

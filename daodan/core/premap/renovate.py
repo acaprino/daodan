@@ -801,10 +801,23 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
     commands = _commands_with_poe(script, cwd, read)
     invocations = [(cmd_cwd, sets, _runner(command, _runners()), command) for cmd_cwd, sets, command in commands]
 
-    def starts(name: str, scripts: dict) -> set:
+    def starts(name: str, scripts: dict, wireit: dict | None = None) -> set:
         text = scripts.get(name)
-        return {(where, runner) for where, runner, _, _ in npm_tests._starts(text, scripts)} if isinstance(text, str) \
-            else set()
+        return {(where, runner) for where, runner, _, _ in npm_tests._starts(text, scripts, wireit=wireit, name=name)} \
+            if isinstance(text, str) else set()
+
+    def manifest_wireit(rel: str) -> dict | None:
+        if hasattr(read, "wireit"):
+            return read.wireit(rel) or None
+        body = read(rel) if callable(read) else None
+        if not isinstance(body, str):
+            return None
+        try:
+            doc = json.loads(body)
+        except ValueError:
+            return None
+        raw = doc.get("wireit") if isinstance(doc, dict) else None
+        return raw if isinstance(raw, dict) else None
 
     suite_roots = {posixpath.normpath(entry.get("root") or ".") for entry in tests if entry.get("runner") == "pytest"}
 
@@ -836,10 +849,11 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
         rel, _, name = str(entry.get("declared_in") or "").partition("#scripts.")
         if name:
             scripts = read.scripts(rel)
+            wireit = manifest_wireit(rel)
             running = [sets for cmd_cwd, sets, command in commands
                        if posixpath.normpath(posixpath.join(cmd_cwd, "package.json")) == rel
                        for run in [_npm_script(command, scripts)]
-                       if run and (run == name or starts(name, scripts) & starts(run, scripts))]
+                       if run and (run == name or starts(name, scripts, wireit) & starts(run, scripts, wireit))]
         elif entry.get("runner") not in (None, *PACKAGE_MANAGERS):
             root = entry.get("root") or "."
             running = []
