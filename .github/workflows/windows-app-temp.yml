@@ -16,12 +16,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: javapoet, url: 'https://github.com/square/javapoet', branch: master, no_total: 'yes'}
-          - {name: cleanarchitecture, url: 'https://github.com/ardalis/CleanArchitecture', branch: main}
           - {name: chi-stop, url: 'https://github.com/go-chi/chi', branch: master, stop: run_and_observe}
     env:
       WSL_UTF8: '1'
-      TRIAL: dev-e4cb1bc
+      TRIAL: dev-5f05448
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
