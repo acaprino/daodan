@@ -31,7 +31,7 @@ function Starts({ graph }: { graph: Graph }) {
   const largest = [...graph.nodes].sort((a, b) => b.files.length - a.files.length).slice(0, 3);
   return <Section title="Da dove cominciare" level={3} icon={<Icon name="layers" />}>
     {!largest.length ? <Text as="p" variant="muted">Nessun gruppo nel grafo.</Text>
-      : <ItemList aria-label="Da dove cominciare">{largest.map(n =>
+      : <ItemList flush aria-label="Da dove cominciare">{largest.map(n =>
         <ItemRow key={n.id} title={nodeName(n)} wrapTitle leading={<Mark image={model.markUrl(markOf(n))} icon={iconOf(n)} />} description={n.responsibility}
           facts={[{ text: nodeFacts(n) }]} onClick={() => go(() => model.showNode(n.id))} />)}</ItemList>}
   </Section>;
@@ -46,7 +46,7 @@ function Uncertain({ graph }: { graph: Graph }) {
   const rest = edges.length - FIRST;
   if (!edges.length) return null;
   return <Section title="Collegamenti incerti" level={3} icon={<Icon name="alert" />}>
-    <ItemList aria-label="Collegamenti incerti">{edges.slice(0, FIRST).map(({ edge, id }) =>
+    <ItemList flush aria-label="Collegamenti incerti">{edges.slice(0, FIRST).map(({ edge, id }) =>
       <ItemRow key={id} title={relationName(graph, edge)} wrapTitle description={relationWords(edge)} onClick={() => show(relationDetail(graph, edge, id))} />)}</ItemList>
     {rest > 0 && <Text as="p" variant="note">{MORE.uncertain(rest)} sul grafo, tratteggiate.</Text>}
   </Section>;

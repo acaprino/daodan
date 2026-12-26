@@ -75,7 +75,7 @@ export function ContainerWork({ stage }: { stage: Stage }) {
   return <Column gap="xs">
     {work.said && <Cluster><Badge variant="secondary" tone={work.still ? 'warning' : 'success'}>{work.said}</Badge>
       {work.still && <Text variant="soft">CPU, rete e disco sono fermi.</Text>}</Cluster>}
-    <ItemList aria-label="Container al lavoro">{work.rows.map(row =>
+    <ItemList flush aria-label="Container al lavoro">{work.rows.map(row =>
       <ItemRow key={row.name} title={row.title} facts={row.facts.map(text => ({ text, numeric: true }))} />)}</ItemList>
   </Column>;
 }
@@ -105,7 +105,7 @@ export function StepActivity({ stage }: { stage: Stage }) {
     <ContainerWork stage={stage} />
     {Own && <Own />}
     {rows.length > 0 && <Section title="Azioni" level={3} icon={<Icon name="tasks" />}>
-      <ItemList aria-label="Azioni del passo">{rows.map(row =>
+      <ItemList flush aria-label="Azioni del passo">{rows.map(row =>
         <ItemRow key={row.id} title={row.title} wrapTitle description={row.note ? <Text pre>{row.note}</Text> : row.detail}
           facts={[...row.facts, row.command].filter(Boolean).map(text => ({ text }))} end={<Badge variant="secondary" tone={row.tone}>{row.state}</Badge>}
           onClick={() => show(actionDetail(row))}

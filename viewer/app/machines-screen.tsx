@@ -57,7 +57,7 @@ function Boxes({ machine }: { machine: Machine }) {
   if (!rows.length) return <Empty title="Nessun container" description={machine.busy ? 'L’analisi non ne ha ancora creati.' : 'Compaiono qui mentre un’analisi lavora.'} />;
   return <>
     {left && <Text as="p" variant="note">Nessuna analisi li usa: li ha lasciati una interrotta, e la prossima li toglie.</Text>}
-    <ItemList aria-label="Container della macchina">{rows.map(box =>
+    <ItemList flush aria-label="Container della macchina">{rows.map(box =>
       <ItemRow key={box.name} title={box.title} description={box.image} facts={box.uses.map(text => ({ text, numeric: true }))}
         end={<Badge variant="secondary" tone={box.running ? 'info' : undefined}>{box.said}</Badge>} current={detail?.id === BOX && detail.key === box.name}
         onClick={() => show({ id: BOX, key: box.name, title: 'Container', icon: 'package', name: box.title, content: <Box name={box.name} /> })} />)}

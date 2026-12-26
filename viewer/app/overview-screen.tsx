@@ -1,7 +1,6 @@
 // The overview: the run at a glance, before any of it is read closely. How much there is, how sure the relations are, where the code
 // is, and the ways in: the groups the most relations go through, the flows, the files.
 import { useMemo } from 'react';
-import { useMedia } from '@acaprino/sigrid';
 import { Badge, Button, Card, Cell, Cluster, Column, Grid, Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Empty, ItemList, ItemRow, Metric, Note } from '@acaprino/sigrid/components';
 import { BarChart, FileMap, PieChart } from '@acaprino/sigrid/chart';
@@ -23,6 +22,7 @@ import { complete, ctx, isOpenedFile, slug } from './snapshot.ts';
 import type { Premap } from './snapshot.ts';
 import { GraphFailed, NoGroups } from './states.tsx';
 import { model, useModelSlice } from './use-model.ts';
+import { useNarrow } from './work.tsx';
 
 const FLOWS = 6, TECHNOLOGIES = 8;
 const muted = (text: string) => <Text as="p" variant="muted">{text}</Text>;
@@ -48,7 +48,7 @@ function Attention({ graph }: { graph: Graph | null }) {
   const uncertain = graph?.edges.filter(isUncertain).length ?? 0;
   const problems = () => go(() => model.showCode('problems'));
   return <Section title="Da guardare" level={3} gap="xs">
-    <ItemList aria-label="Da guardare" divided>
+    <ItemList flush aria-label="Da guardare" divided>
       {review.length > 0 && <ItemRow leading={<Icon name="alert" />} title={plural(review.length, 'problema dalla review', 'problemi dalla review')} description={problemSummary(review)} onClick={problems} />}
       {error && <ItemRow leading={<Icon name="alert" />} title="Risultati delle review non letti" description={error} onClick={problems} />}
       {advisories > 0 && <ItemRow leading={<Icon name="package" />} title={plural(advisories, 'avviso sulle dipendenze', 'avvisi sulle dipendenze')} description="Pacchetti con una segnalazione pubblicata" onClick={problems} />}
@@ -63,14 +63,16 @@ function Attention({ graph }: { graph: Graph | null }) {
 
 function Figures({ graph, premap }: { graph: Graph; premap: Premap | null }) {
   const flows = useModelSlice(s => s.flows.length);
-  const narrow = useMedia('(width < 620px)');
+  const narrow = useNarrow();
   const external = graph.nodes.filter(node => node.location === 'external').length;
   const figures: [string, number][] = [
     ['File analizzati', graph.files], ['Nodi interni', graph.nodes.length - external], ['Nodi esterni', external],
     ['Relazioni', graph.edges.length], ['Flussi', flows],
   ];
   if (premap) figures.push(['Linguaggi', premap.languages.length]);
-  return narrow ? <DescriptionList aria-label="Cifre del run" values="end" items={figures.map(([name, value]) => ({ name, value: number(value) }))} />
+  const half = Math.ceil(figures.length / 2);
+  return narrow ? <Grid role="group" aria-label="Cifre del run" min="xs" maxColumns={2} gap="lg">{[figures.slice(0, half), figures.slice(half)].map((part, at) =>
+      <DescriptionList key={at} values="end" items={part.map(([name, value]) => ({ name, value: number(value) }))} />)}</Grid>
     : <Grid min="xs" gap="md">{figures.map(([name, value]) => <Metric key={name} variant="plain" label={name} value={number(value)} />)}</Grid>;
 }
 
@@ -108,7 +110,7 @@ function Hubs({ graph }: { graph: Graph }) {
   const { go } = useFrame();
   const rows = useMemo(() => hubs(graph), [graph]);
   return <Card title="Snodi" description="I nodi con più collegamenti">
-    {rows.length > 0 ? <ItemList aria-label="Snodi">{rows.map(hub =>
+    {rows.length > 0 ? <ItemList flush aria-label="Snodi">{rows.map(hub =>
       <ItemRow key={hub.id} leading={<Mark image={model.markUrl(hub.mark)} icon={hub.external ? 'globe' : 'structure'} />} title={hub.name}
         description={[hub.external ? 'esterno' : plural(hub.files, 'file', 'file'), `${hub.incoming} in entrata`, `${hub.outgoing} in uscita`].join(' · ')}
         onClick={() => go(() => model.showNode(hub.id))} />)}</ItemList> : muted('Nessun gruppo è collegato a un altro.')}
@@ -123,7 +125,7 @@ function Flows() {
     end={flows.length > FLOWS && <Button variant="ghost" size="sm" onClick={() => go(() => model.showFullGraph())}>Tutti i {number(flows.length)}</Button>}>
     {error ? <Failed title="Flussi non letti." cause={error} retry={model.retryFlows} />
       : loading && !flows.length ? <Loading label="Lettura dei flussi…" />
-      : flows.length > 0 ? <ItemList aria-label="Flussi">{flows.slice(0, FLOWS).map(flow => {
+      : flows.length > 0 ? <ItemList flush aria-label="Flussi">{flows.slice(0, FLOWS).map(flow => {
       const site = opened ? null : siteOf(flow.site);
       return <ItemRow key={flow.ref} leading={<Icon name={FLOW_ICON} />} title={flow.name}
         description={`${flowLine(flow)} · ${plural(flow.steps, 'passo', 'passi')}`}
@@ -151,9 +153,9 @@ export function OverviewScreen() {
   const read = useModelSlice(s => s.server !== null), serverError = useModelSlice(s => s.serverError);
   const context = useModelSlice(ctx), opened = useModelSlice(isOpenedFile);
   const graph = useModelSlice(s => s.graph), error = useModelSlice(s => s.graphError);
-  const plan = useModelSlice(planOf);
+  const plan = useModelSlice(planOf), narrow = useNarrow();
   const premap = useModelSlice(s => s.premap), premapError = useModelSlice(s => s.premapError);
-  return <ScreenPanel title="Panoramica" subtitle={context ? slug(context) : undefined}
+  return <ScreenPanel title="Panoramica" subtitle={!narrow && context ? slug(context) : undefined}
     actions={read && context && <GraphLinks graph={error ? null : graph} />}>
     {!read ? !serverError && <Column pad="lg"><Loading label="Lettura dello stato del server…" /></Column>
       : !context ? <Empty fill title="Nessun progetto" description="Seleziona una repository oppure apri un file .daodan: qui ne vedi il quadro d’insieme."
