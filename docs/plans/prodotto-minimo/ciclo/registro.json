@@ -7142,7 +7142,7 @@
    "blocca_cancello": false,
    "proposta": "Nessun codice per un solo progetto: resta lacuna classificata con casi: 1.",
    "classe": "lacuna",
-   "destinazione": "parcheggio"
+   "destinazione": "parte dei timeout chiusa il 26 dicembre 2026 con il rilancio unico a velocità normale (introdotto da `fef57eac`, misurato alla revisione `4dbf0ff8`): i 5 test falliscono solo sotto Callgrind e nel rilancio passano (benchmarks/recording-time/README.md#result); restano in parcheggio T11–T15, `LLDAP_JWT_SECRET` e `gpg --recv-keys`"
   },
   {
    "id": "R-0013",

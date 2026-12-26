@@ -41,10 +41,11 @@ it. The figures are measured again with a full run at `develop`.
 
 ## Open after later runs
 
-Source: the native run of 100 corpus projects on 24 December 2026 and the `D28.6` candidate run, as the
-[tool playbook](../../docs/reference/tool-playbook.md) recorded them through `601849ce`. The counts are the ones
-written then, not measured again. A class leaves this section in the pull request that corrects it, which writes the
-problem and the rule that holds in the playbook.
+Source: the native run of 100 corpus projects on 24 December 2026 and the `D28.6` candidate run, as the [tool
+playbook](../../docs/reference/tool-playbook.md) recorded them through `601849ce`. Their counts are the ones written
+then, not measured again. The rows on step 7 come from the [cost of recording](../recording-time/README.md) and from a
+review, both of 26 December 2026. The other later rows carry their own date. A class leaves this section in the pull
+request that corrects it, which writes the problem and the rule that holds in the playbook.
 
 | Class | Projects | What settles it | Test to add |
 | --- | --- | --- | --- |
@@ -54,11 +55,11 @@ problem and the rule that holds in the playbook.
 | Images: unset `ARG`s that make the invalid base tag `rust:-alpine` (`lapce`); `redis:8.4` and its `setpriv` cap (`bakerydemo`); `EADDRINUSE` in a pod on shared ports (`robot-shop`); `gpg --recv-keys` over `hkp` (`lldap`); a BuildKit `RUN` sees the host's CPUs and its OOM surfaces as `image_build_failed` | as named | | |
 | Step 5: `scip-python` installs `torch` with its CUDA libraries, a long download that a static index may not need; and the one `uv pip install -r` failed, so the libraries were installed one at a time | `minimind` (seen on 25 December 2026) | The cause in the command's output, and an official way to choose the CPU build | |
 | Windows: a script over the 32,767 characters of a command line. The shared Node restore (`node-restore` and `node-generate` in `daodan/core/node_preparation.py`) and the lifecycle scripts of a preparation (`generate` in `container.run_once`) are not staged, and grow by about 1,000 characters for each Node folder with its own lockfile | none yet: at 28 folders the restore of step 5 has a command line of 33,071 characters (counted on 26 December 2026, not run on Windows) | `container.staged` for these scripts too, with one restore still shared by all who ask for it: the key of the seed hashes the copy, dates included | these phases in `test_no_script_of_a_run_is_longer_than_a_command_line_takes` |
-| Step 7, C and C++: a call that goes through a stub of GCC's linkage table (`.plt.sec`) has the callee `???`. So the calls from a test to the project's own shared library are external, with no gap | zlib (195 of its 319 calls), TinyXML2 (92 of 2,115), 26 December 2026: `tests/test_recording_time.py -k "costs and zlib and recorded"`, `calls.log` | In `callgrind_sites.py`, follow the calls the same trace has from the stub, without the dynamic linker's resolver | A trace with a `.plt.sec` stub, in `tests/test_codebase_map_dynamic_clang.py` |
+| Step 7, C and C++: a call that goes through a stub of GCC's linkage table (`.plt.sec`) has an address in place of the callee's name and `???` as its package. So the calls from a test to the project's own shared library are external, with no gap | zlib (195 of its 319 calls), TinyXML2 (92 of 2,115), 26 December 2026: `tests/test_recording_time.py -k "costs and zlib and recorded"`, `calls.log` | In `callgrind_sites.py`, follow the calls the same trace has from the stub, without the dynamic linker's resolver | A trace with a `.plt.sec` stub, in `tests/test_codebase_map_dynamic_clang.py` |
 | Step 7, Rust, C and C++: the traces are read once, after the last run. A later run that builds another program at the same path gives the first one's calls other lines, and a run stopped at its limit is read while Valgrind may still write | none yet: found by a review on 26 December 2026 | Read the traces of each run before the next one starts, once Valgrind's processes have ended | Two runs with one program path and two line tables |
 | Step 7, Rust, C and C++: the calls of a program with no line table (`cargo test --release`, a Makefile without `-g`) are counted as `made outside the project`, with no gap | none yet: the same review | A cause of its own for a program in the copy, and `CARGO_PROFILE_RELEASE_DEBUG=line-tables-only`, measured on the build's time | A trace whose program is in the copy and whose files are `???` |
 | Step 7, Rust: what the library does when a doctest calls it is not observed, since rustdoc deletes the doctest's program. The gap `recorder_messages` counts them | Axum (108 programs), Indicatif (10), ripgrep (5) | Keep a hard link of each program until the traces are read, and measure what reading them costs | |
-| Step 7, Rust: with the dependencies optimized the slow projects take a quarter to two fifths less, and one whose compilation weighs more takes half as long again | LLDAP, ripgrep and Bottom against Axum ([measures](../recording-time/README.md#result)) | A way to know before the run which of the two a project is, and calls that keep their package | |
+| Step 7, Rust: with the dependencies optimized three projects take a quarter to two fifths less. Two take longer, because their compilation grows by more than their tests save: one over half as long again, the other more than twice as long | LLDAP, ripgrep and Bottom against Axum and Indicatif, 26 December 2026 ([measures](../recording-time/README.md#result)) | A way to know before the run how much the compilation grows and how much the tests save, and calls that keep their package | |
 
 Verified on 25 December 2026 (closed from the open list above):
 

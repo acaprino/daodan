@@ -166,13 +166,13 @@ Every observer runs in the container. The resolver of its rows is `NAME@VERSION`
 
 | Observer (`NAME`) | `VERSION` | Recorder and its pinned parts | Pin | Licence |
 |---|---|---|---|---|
-| `dynamic-record-python` | `1` | Daodan's recorder on `sys.monitoring`; needs Python 3.12 or later | `VERSION` in `dynamic/python_record.py`; `MONITORING` in `dynamic/python.py` | — |
+| `dynamic-record-python` | `4+2` | Daodan's recorder on `sys.monitoring`; needs Python 3.12 or later | `VERSION` in `dynamic/python_record.py`; `MONITORING` in `dynamic/python.py` | — |
 | `dynamic-record-javascript` | `3` | Daodan's Babel plugin, printed with `@babel/core` `7.29.7` | `BABEL` in `dynamic/javascript.py` | `@babel/core`: MIT |
 | `dynamic-record-go` | `1` | Daodan's rewrite of the copy's sources (`go_record.go`), built with Daodan's Go | `dynamic/go.py` | — |
-| `dynamic-record-jvm` | `1` | Daodan's Java agent on ASM `9.11.1`, class files for Java 8 | `ASM`, `RELEASE` in `dynamic/jvm.py` | ASM: BSD-3-Clause |
+| `dynamic-record-jvm` | `3` | Daodan's Java agent on ASM `9.11.1`, class files for Java 8 | `ASM`, `RELEASE` in `dynamic/jvm.py` | ASM: BSD-3-Clause |
 | `dynamic-record-dotnet` | `1` | Daodan's assembly rewriter on Mono.Cecil `0.11.6` and a startup hook | `CECIL` in `dynamic/dotnet.py` | Mono.Cecil: MIT |
-| `dynamic-callgrind-rust` | `3.22.0+4` | Valgrind Callgrind `3.22.0`; elfutils `0.194` reads the symbols and the line tables | `VALGRIND`, `ELFUTILS` in `dynamic/callgrind.py` | Valgrind: GPL-2.0-or-later; elfutils: GPL-3.0-or-later for the tools, LGPL-3.0-or-later or GPL-2.0-or-later for the libraries |
-| `dynamic-callgrind-clang` | `3.22.0+3` | as above | as above | as above |
+| `dynamic-callgrind-rust` | `3.22.0+5` | Valgrind Callgrind `3.22.0`; elfutils `0.194` reads the line tables | `VALGRIND`, `ELFUTILS` in `dynamic/callgrind.py` | Valgrind: GPL-2.0-or-later; elfutils: GPL-3.0-or-later for the tools, LGPL-3.0-or-later or GPL-2.0-or-later for the libraries |
+| `dynamic-callgrind-clang` | `3.22.0+4` | as above | as above | as above |
 
 Web and Electron exploration uses Playwright `1.64.1` (`PLAYWRIGHT` in `dynamic/app.py`).
 See [drivers by interface](../architecture/steps/07-run-and-observe.md#active-surfaces)

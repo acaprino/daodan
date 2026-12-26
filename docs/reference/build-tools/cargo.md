@@ -13,7 +13,7 @@ The problems met with it, the rule that holds today and the tests to run when it
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | Read on host: yes. Model: yes. Command nodes: partial (no `command_files`; the model states `starts`, `builds` and `tests`). Restore: yes. Index: yes. Run and test: yes |
 | Official site | [doc.rust-lang.org/cargo](https://doc.rust-lang.org/cargo/) |
-| Bundled tools | Rust and Cargo `1.99.1` (`VERSION` in `daodan/core/preparation/rust.py`; the same in `daodan/core/premap/cargo.py`), rust-analyzer `2026-11-09` (`RUST_ANALYZER_RELEASE` in `daodan/core/engine_tools.py`), Valgrind `3.22.0` (`VALGRIND_VERSION` in `daodan/core/dynamic/callgrind.py`) |
+| Bundled tools | Rust and Cargo `1.99.1` (`VERSION` in `daodan/core/preparation/rust.py`; the same in `daodan/core/premap/cargo.py`), rust-analyzer `2026-11-09` (`RUST_ANALYZER_RELEASE` in `daodan/core/engine_tools.py`), Valgrind `3.22.0` and elfutils `0.194` (`VALGRIND_VERSION` and `ELFUTILS_VERSION` in `daodan/core/dynamic/callgrind.py`) |
 | Trigger files | `Cargo.toml` (model, restore), `Cargo.lock` (locked restore), `rust-toolchain`, `rust-toolchain.toml` (toolchain), `*.service` (the subcommand of a second start) |
 | Gate | `"cargo": ["cargo"]` in `daodan/data/build-tools.json`: the model source runs when [step 3](../../architecture/steps/03-recognize-stack.md) names `cargo` |
 
@@ -93,16 +93,17 @@ Cargo knows no program's arguments. The `<word>` is the subcommand that the proj
 
 ## CPU and memory in the container
 
-- **What Cargo counts.** Daodan passes Cargo no job count and no memory setting. The step-4 run, the analyzer and the
-  observer start their container with a memory limit and no CPU limit, so Cargo and rustc size their parallelism by
-  the CPUs the container shows. Only the builds and starts of `dynamic/runner.py` run on the CPUs of the run's shape:
-  the script is pinned to them with `taskset` and receives their number as `DAODAN_CPUS`.
-- **Which parameter receives `container.shape`.** None of Cargo's own. `container.shape` gives a memory to each run
-  over the least its module states: 2 GB at step 4 (`container_runner.py`), 8 GB for the analyzer (`MEMORY` in
-  `indexers/rust.py`), 6 GB for the observer (`MEMORY` in `dynamic/rust.py`). The runner takes the whole shape, CPUs
-  and memory ([Size project containers like a CI runner](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)).
-  Cargo has no entry in `VERSION_RULES`
-  ([Version rules: how they are maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
+- **What Cargo counts.** Daodan passes Cargo no job count and no memory setting. Every run has the CPUs of its shape.
+  The step-4 container has them as its limit (`--cpus`). The scripts of the analyzer, of the observer and of the builds
+  and starts of `dynamic/runner.py` are pinned to them with `taskset` and receive their number as `DAODAN_CPUS`, so
+  Cargo and rustc count those alone. `RUST_TEST_THREADS` gets the same number, unless a smaller one is set.
+- **Which parameter receives `container.shape`.** None of Cargo's own. `container.shape` gives a memory to each run over
+  the least its module states: 2 GB at step 4 (`container_runner.py`), 8 GB for the analyzer (`MEMORY` in
+  `indexers/rust.py`), 6 GB for the observer (`MEMORY` in `dynamic/rust.py`). Every run takes its CPUs as well as its
+  memory ([Size project containers like a CI
+  runner](../../adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)). Cargo has no entry in
+  `VERSION_RULES` ([Version rules: how they are
+  maintained](../../upstream-gaps.md#version-rules-how-they-are-maintained)).
 - **How a process killed for memory reaches the person.**
   - Step 4: the killed command is a `model_failed` gap with the end of its error output, and a second one on its
     folder whose cause names the memory limit of its run in GB.
@@ -180,13 +181,15 @@ Other forms are not used:
   reads the crate as with build scripts or procedural macros off.
 - Step 7 does not observe a closure the standard library calls, or a closure made a function pointer. Nor does it
   observe what a doctest calls: rustdoc deletes its program before the traces are read, and the gap `recorder_messages`
-  counts these programs. Of a test that runs `cargo` itself, the programs that Cargo builds are not recorded. A root whose crates hold no test is `no_tests`; the other outcomes are `tests_not_started`, `tests_failed`,
+  counts these programs. Of a test that runs `cargo` itself, the programs that this Cargo starts are not recorded. A
+  root whose crates hold no test is `no_tests`; the other outcomes are `tests_not_started`, `tests_failed`,
   `tests_timeout` and `tests_killed`.
-- A test that fails under Callgrind with an error that holds the words of a timeout runs once more, alone, at normal speed
-  ([decision](../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). One that
+- A test that fails under Callgrind with an error that holds the words of a timeout runs once more, alone, at normal
+  speed ([decision](../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). One that
   passes is `recorder_timeouts`. libtest has no status for a timeout: a test that reports one in words of its own is
   `tests_failed`. So is a doctest, and a test whose command asks for `--nocapture`: libtest then prints no error of its
-  own for it. In edition 2024 rustdoc joins the doctests in one program that cannot run one alone, so none runs again.
+  own for it. In edition 2024 rustdoc joins the doctests in one program that cannot run one alone. After a timeout it
+  starts once more and runs them all. That counts as `not_run`, and the failure stays `tests_failed`.
 - A binary that needs a subcommand which no systemd service of the project gives ends with its usage: the gap of the
   start is `app_not_started`, with what the program printed.
 - A toolchain that is a range, or that no installer has, is `toolchain_unavailable`; a failed `cargo fetch` is

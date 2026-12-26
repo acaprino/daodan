@@ -55,7 +55,7 @@ Step 7, tests (`<b>` is `/daodan/state/build/meson-<key>`, `<valgrind>` the fami
 line under `timeout -k 30 3600`):
 
 ```sh
-meson setup --buildtype=debug --wrap-mode nodownload <b> && meson compile -C <b> -j "$(nproc)" \
+meson setup --buildtype=debug --wrap-mode nodownload <b> && meson compile -j "$DAODAN_CPUS" -C <b> \
   && meson test -C <b> --no-rebuild --timeout-multiplier=0 --wrapper='<valgrind>' --print-errorlogs
 ```
 
@@ -63,7 +63,7 @@ Step 7, start of an executable:
 
 ```sh
 meson setup --buildtype=debug --wrap-mode nodownload /daodan/state/build/meson-<key>   # preparation
-meson compile -C /daodan/state/build/meson-<key>                                       # execution
+meson compile -j "$DAODAN_CPUS" -C /daodan/state/build/meson-<key>                     # execution
 /daodan/state/build/meson-<key>/<artifact>
 ```
 

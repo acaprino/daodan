@@ -62,11 +62,11 @@ A root whose FetchContent hosts are all allowed is configured again in the prepa
 dependencies' files are dropped from the database.
 
 Step 7, tests (`dynamic/clang.py`; `<valgrind>` is the family's Callgrind command, the whole line under
-`timeout -k 30 3600`):
+`timeout -k 30 3600`; the build takes its jobs from `CMAKE_BUILD_PARALLEL_LEVEL`, the CPUs of the run):
 
 ```sh
 cmake [-C "$i"] -S . -B /daodan/state/build/<key> -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON \
-  && cmake --build /daodan/state/build/<key> -j "$(nproc)" && cd /daodan/state/build/<key> \
+  && cmake --build /daodan/state/build/<key> && cd /daodan/state/build/<key> \
   && callgrind_run.py ctest ... <valgrind> "$CTEST" --output-on-failure --timeout 1800
 ```
 

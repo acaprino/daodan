@@ -556,7 +556,7 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
 
 | Tool | Recognized by | Started with | Correct today |
 | --- | --- | --- | --- |
-| [Cargo](build-tools/cargo.md#commands-daodan-runs) (5/5) | `Cargo.toml`, `Cargo.lock`, `rust-toolchain(.toml)`, `*.service` (gate `cargo`) | `cargo locate-project` for the workspace root; one locked `cargo metadata` per workspace; `cargo fetch`; `cargo test`; `cargo run` of the named binary, with the subcommand a `.service` file gives | Dep tables come from Stack Analyzer (#38). Refused lock keeps `--no-deps` with cause. Agreed systemd `.service` adds higher-priority subcommand start (#219). `scip-rust` needs **8 GB** min. Callgrind strips its own runner env before launching test binaries, and a test whose own output holds a timeout's words runs once more at normal speed ([ADR 26/12](../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). `WORKERS=("RUST_TEST_THREADS",)`, `WORKER_OVERRIDES=("CARGO_BUILD_JOBS",)` |
+| [Cargo](build-tools/cargo.md#commands-daodan-runs) (5/5) | `Cargo.toml`, `Cargo.lock`, `rust-toolchain(.toml)`, `*.service` (gate `cargo`) | `cargo locate-project` for the workspace root; one locked `cargo metadata` per workspace; `cargo fetch`; `cargo test`; `cargo run` of the named binary, with the subcommand a `.service` file gives | Dep tables come from Stack Analyzer (#38). Refused lock keeps `--no-deps` with cause. Agreed systemd `.service` adds higher-priority subcommand start (#219). `scip-rust` needs **8 GB** min. Cargo's runner variable is removed before a test program starts, and a test runs once more at normal speed when the error it ended with holds a timeout's words ([ADR 26/12](../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). `WORKERS=("RUST_TEST_THREADS",)`, `WORKER_OVERRIDES=("CARGO_BUILD_JOBS",)` |
 | [Go](build-tools/go.md#commands-daodan-runs) (5/5) | `go.mod` (nested too), `go.work` (gate `golang`) | `go env`; `go work edit` and `go mod edit` as JSON; `go list` of modules and packages; `go mod download`; `go test` with vet off; `go run` | `GOFLAGS=-mod=readonly GOTOOLCHAIN=local GOTELEMETRY=off`. `go` line is a minimum (`MINIMUMS`). `scip-go` runs up to 8 `GOOS`/`GOARCH`/tag configs + Bear for cgo (`go↔c` `not-joined`). AST rewriter (`go_record.go`) streams TSV so partial calls survive OOM. `WORKERS=("GOMAXPROCS",)` |
 | [.NET](build-tools/dotnet.md#commands-daodan-runs) (5/5 C#) | `.sln`, `.slnx`, `.csproj`, `.fsproj`, `.vbproj`, `nuget.config`, `global.json` | `dotnet msbuild` property and item queries (plus **inner builds** per `TargetFrameworks`, #111); `dotnet sln list`; `dotnet nuget list source`; `dotnet restore`; `dotnet test` without a rebuild; `dotnet run` | `scip-dotnet 0.2.16` builds from owner's fork `daodan-0.2.16` (`35d118a0e6d3`: PRs `#138` + `#140`, raising eShop resolution 84.7% -> 92.1%). IL rewriter uses `Mono.Cecil 0.11.6` + `DOTNET_STARTUP_HOOKS` (`PIDS=4096`). Aspire/Testcontainers skipped (`tests_need_container_engine`). `WORKERS=("DOTNET_PROCESSOR_COUNT",)` |
 | [Zig](build-tools/zig.md#commands-daodan-runs) (4/5) | `build.zig`, `build.zig.zon` | `zig version`; the step list of `zig build` (min 4 GB); `zig build` of a step | Parses 28-column step table (`model_partial` on ambiguous row). No step 5 indexer, no step 7 call observer. No `-j`/`--maxrss` passed: Zig `0.16.0` reads host RAM via `sysinfo` (documented shortcut) |
@@ -588,13 +588,15 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
 - **Alacritty** loads `libXcursor.so.1` dynamically at startup.
 - **Callgrind slows server tests until they time out (LLDAP).** Read the error the failed test ended with, not its name,
   its seconds or what it logged before: reqwest says `TimedOut` or `Status(408)`, Tokio `Elapsed(())`. Such a test runs
-  again alone, without Callgrind. End what the first run left running before that: LLDAP's server still held its ports,
-  and the second run failed with `Address already in use` ([measures](../../benchmarks/recording-time/README.md#result)).
-- **A program that ends with 101 can be right (Axum).** Cargo passes its runner to rustdoc too, and the program of a
-  `should_panic` doctest ends with 101. Which one failed is said by who reads its output: libtest's own lines in the
-  log, or rustdoc for a program whose output is a pipe.
-- **Optimizing the dependencies is no default (Axum).** With `opt-level = 1` the tests of LLDAP, ripgrep and Bottom take a
-  quarter to two fifths less, but Axum's command takes over half as long again, and some calls change package
+  again alone, without Callgrind. End what the first run left running before that: LLDAP's server stays up when its test
+  fails, and holds its ports. In the recorded run itself the next server then failed with `Address already in use`
+  ([rule](../../benchmarks/recording-time/README.md#decision-rule)).
+- **A program that ends with 101 can be right (Axum).** Since 1.89 Cargo gives its runner to rustdoc too, and the
+  program of a `should_panic` doctest ends with 101. So a program's exit code counts only where the program writes to
+  the run's log. Where rustdoc reads the output, rustdoc's own lines say which example failed.
+- **Optimizing the dependencies is no default (Axum).** With `opt-level = 1` compiling, testing and reading together
+  take a quarter to two fifths less on LLDAP, ripgrep and Bottom. On Axum they take over half as long again, on
+  Indicatif more than twice as long, and some calls change package
   ([measures](../../benchmarks/recording-time/README.md#result)).
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
@@ -624,9 +626,11 @@ Cards: [C and C++ family](build-tools/families/c-cpp.md) · [CMake](build-tools/
 [Make](build-tools/make.md) · [Autotools](build-tools/autotools.md) · [Bazel](build-tools/bazel.md) ·
 [Conan](build-tools/conan.md) · [vcpkg](build-tools/vcpkg.md)
 
-All C/C++ build systems converge on one shared artifact — **`compile_commands.json`** — which feeds **`scip-clang v0.4.1`**
-(Clang `21.1.8` builtin headers, min 2 GiB; known upstream gaps: `extern "C"` `#544`/`#548` and `SymbolInformation.kind == 0`)
-and **`dynamic-callgrind-clang`** (Valgrind `3.22.0` + elfutils `0.194`, min 6 GiB, always built `Debug` `-g -O0`).
+All C/C++ build systems converge on one shared artifact — **`compile_commands.json`** — which feeds **`scip-clang
+v0.4.1`** (Clang `21.1.8` builtin headers, min 2 GiB; known upstream gaps: `extern "C"` `#544`/`#548` and
+`SymbolInformation.kind == 0`) and **`dynamic-callgrind-clang`** (Valgrind `3.22.0` + elfutils `0.194`, min 6 GiB).
+CMake, Meson, Autotools and Bazel are built for debugging. Make and a project's own script keep their flags, with `-g`
+only in the environment.
 
 | Tool | Recognized by | Model & preparation | Correct today & traps |
 | --- | --- | --- | --- |
@@ -648,12 +652,16 @@ by the kernel surface as `tests_killed`.
 - Use the addresses as they are. Callgrind has already taken away where the process had the object mapped, a
   position-independent program included (`callgrind/dump.c`, `get_debug_pos`).
 - Compare two measures only in containers with the same CPUs and memory (`commands.set_memory_gb`). What a run gets follows
-  the memory that is free as it starts, so the second of two runs on one machine had fewer CPUs.
+  the memory that is free as it starts, so the second of two runs on one machine had fewer CPUs. And compare them inside
+  one job: each job of GitHub Actions gets another machine, and the same tests took 1.6 times as long on one of them.
 - Take elfutils from Ubuntu 26.04's archive. Version 0.190, the one of the image's Ubuntu 24.04, finds no line in an object
   without `.debug_aranges`, which clang does not write ([0.191's NEWS](https://sourceware.org/git/?p=elfutils.git;a=blob;f=NEWS)).
 - Pass `--debuginfo-path=` empty. With the C library's debug package installed, every first call through the dynamic
   linker would otherwise appear as a call to its resolver.
 - A trace without `totals:` at its end was cut short. One such trace made Bottom lose every call until 26 December 2026.
+- Name what only Unix has (`fcntl`, `resource`, `signal.SIGHUP`) inside the function that uses it. `callgrind_run.py` runs in
+  the container, but the host loads it with every other module of `daodan/core/dynamic/`. On 26 December 2026 one such name
+  at its top stopped the dynamic step on Windows.
 
 **Example.** The shop's label printer has a `CMakeLists.txt` and a `vcpkg.json`. vcpkg restores the libraries into
 `init.cmake`, CMake writes `compile_commands.json`, `scip-clang` links its calls, and `ctest` runs under Callgrind in
