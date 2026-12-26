@@ -94,7 +94,7 @@ from daodan.core.premap.module_graph import declared_image
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
     "npm-registry-aliases-v3",
-    "ci-prerequisites-v11",
+    "ci-prerequisites-v12",
     "workflow-triggers-v4",
     "yarn-origins-v5",
     "cargo-renamed-crates-v1",
@@ -400,54 +400,75 @@ def ci_file(rel: str) -> bool:
             or (path.parent == PurePosixPath(WORKFLOWS) and path.suffix in (".yml", ".yaml")))
 
 
+# Declarative CI pipeline patterns where Renovate's default `managerFilePatterns` (`daodan/data/ci-managers.json`)
+# are absent, target non-pipeline files (`jenkins` plugin lists), or anchor to the root only (`travis`, `woodpecker`,
+# `crow`):
+# - appveyor: `stack-analyzer/src/rules/ci/appveyor.ts` (`.appveyor.{yml,yaml}`) and AppVeyor `appveyor.yml` spec
+# - aws-codebuild: AWS CodeBuild build spec reference (`buildspec.yml`, `buildspec.yaml`)
+# - cirrus: `stack-analyzer/src/rules/ci/cirrusci.ts` and Cirrus CI spec (`.cirrus.yml`, `.cirrus.yaml`)
+# - concourse: `stack-analyzer/src/rules/ci/concourseci.ts` (`concourse-ci/`) and Concourse YAML pipeline spec
+# - crow: Crow CI workflow syntax (`.crow.yml`, `.crow.yaml`, `.crow/**/*.yml`, `.crow/**/*.yaml`)
+# - droneci: `stack-analyzer/src/rules/ci/droneci.ts` and Drone CI pipeline spec (`.drone.yml`, `.drone.yaml`)
+# - jenkins: `daodan/formats/data/linguist-catalog.json` (`Jenkinsfile`), `stack-analyzer/src/rules/ci/jenkins.ts`
+#   (`Jenkinsfile`, `.jenkins/`), and Jenkins Pipeline SCM spec (replaces Renovate's `plugins.{txt,yml,yaml}`)
+# - semaphore: Semaphore pipeline YAML reference (`.semaphore/semaphore.yml` and pipeline YAMLs in `.semaphore/`)
+# - teamcity: `stack-analyzer/src/rules/ci/teamcity.ts` (`.teamcity/`), `linguist-catalog.json` (`(^|/)\.teamcity/`),
+#   and TeamCity versioned settings spec (`.teamcity/settings.kts` and XML configs, excluding Maven's `pom.xml`)
+# - tekton: Tekton Pipelines-as-Code repository spec (`.tekton/*.yaml`, `.tekton/*.yml`; Renovate's default is empty)
+# - travis: `stack-analyzer/src/rules/ci/travisci.ts` (`.travis.yml`, `.travis.yaml`, root and nested folders)
+# - woodpecker: Woodpecker CI workflow syntax (`.woodpecker.yml`, `.woodpecker.yaml`, `.woodpecker/**/*.{yml,yaml}`)
+CI_PIPELINE_PATTERNS: dict[str, tuple[str, ...]] = {
+    "appveyor": ("/(^|/)\\.?appveyor\\.ya?ml$/",),
+    "aws-codebuild": ("/(^|/)buildspec\\.ya?ml$/",),
+    "cirrus": ("/(^|/)\\.cirrus\\.ya?ml$/",),
+    "concourse": ("/(^|/)concourse-ci/.+\\.ya?ml$/",),
+    "crow": ("/(^|/)\\.crow(?:/.+)?\\.ya?ml$/",),
+    "droneci": ("/(^|/)\\.drone\\.ya?ml$/",),
+    "jenkins": ("/(^|/)Jenkinsfile$/", "/(^|/)\\.jenkins/.+\\.(?:groovy|ya?ml)$/"),
+    "semaphore": ("/(^|/)\\.semaphore/.+\\.ya?ml$/",),
+    "teamcity": ("/(^|/)\\.teamcity/(?:.+/)?(?!pom\\.xml$)[^/]+\\.(?:kts|xml|ya?ml)$/",),
+    "tekton": ("/(^|/)\\.tekton/.+\\.ya?ml$/",),
+    "travis": ("/(^|/)\\.travis\\.ya?ml$/",),
+    "woodpecker": ("/(^|/)\\.woodpecker(?:/.+)?\\.ya?ml$/",),
+}
+
+
 @lru_cache(maxsize=1)
-def _ci_patterns():
-    # Filename patterns from Renovate's pinned schema and manager categories (ci_managers.py).
+def _ci_patterns() -> dict[str, list[re.Pattern[str]]]:
+    # Filename patterns from Renovate's pinned schema (`ci_managers.py`), supplemented by `CI_PIPELINE_PATTERNS`.
     data = json.loads((Path(__file__).parents[2] / "data" / "ci-managers.json").read_text(encoding="utf-8"))
     if data["renovate"] != VERSION:
         raise ValueError("Refresh Renovate's CI manager snapshot")
+    merged = {**data["managers"], **CI_PIPELINE_PATTERNS}
     return {name: [re.compile(pattern[1:-1] if pattern.startswith("/") else translate(pattern.removeprefix("**/")))
-                   for pattern in patterns] for name, patterns in data["managers"].items()}
+                   for pattern in patterns] for name, patterns in sorted(merged.items())}
 
 
-def _other_ci(context):
-    # The snapshot may omit hidden files and folders. As for .gitlab-ci.yml, inspect names only.
+def matching_ci_managers(rel: str) -> list[str]:
+    """The unread CI managers whose pipeline file pattern matches `rel`; empty for pipelines Daodan reads."""
+    if ci_file(rel):
+        return []
+    return [name for name, patterns in _ci_patterns().items() if any(p.search(rel) for p in patterns)]
+
+
+def unread_ci_file(rel: str) -> bool:
+    """Whether `rel` matches a recognized CI pipeline pattern that Daodan does not read."""
+    return bool(matching_ci_managers(rel))
+
+
+def _other_ci(context: FactContext):
+    from daodan.core import source_files
+
     files = set(context.inventory.files)
     root = Path(context.root)
     if root.is_dir():
-        try:
-            entries = list(root.iterdir())
-        except OSError:
-            entries = []
-        for entry in entries:
-            if not entry.name.startswith(".") or entry.is_symlink() or entry.name in (".git", ".daodan"):
-                continue
-            if entry.is_file():
-                files.add(entry.name)
-            elif entry.is_dir():
-                try:
-                    children = list(entry.iterdir())
-                except OSError:
-                    continue
-                for child in children:
-                    if child.is_symlink():
-                        continue
-                    rel = f"{entry.name}/{child.name}"
-                    if child.is_file():
-                        files.add(rel)
-                    elif child.is_dir():
-                        try:
-                            nested = list(child.iterdir())
-                        except OSError:
-                            continue
-                        for leaf in nested:
-                            if not leaf.is_symlink() and leaf.is_file():
-                                files.add(f"{rel}/{leaf.name}")
+        root_res = root.resolve()
+        rel_target = getattr(context.inventory, "target", None) or "."
+        target = (root_res / rel_target).resolve()
+        if target.is_dir() or target.is_file():
+            files.update(source_files.relative_to_root(path, root_res) for path in source_files.iter_walked(target))
     for path in sorted(files):
-        if ci_file(path):
-            continue
-        matching = [name for name, patterns in _ci_patterns().items() if any(p.search(path) for p in patterns)]
-        if matching:
+        if matching := matching_ci_managers(path):
             yield {"kind": "ci_not_read", "path": path,
                    "detail": f"Matches a CI file pattern ({', '.join(matching)}). Check commands and services manually."}
 
