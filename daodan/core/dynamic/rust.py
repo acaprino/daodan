@@ -29,17 +29,18 @@ execution, behind the run's proxy: Cargo runs each test executable under Callgri
 `CARGO_TARGET_<triple>_RUNNER`, which `cargo test` applies to the executables it runs, never to build scripts),
 with line tables in every build (`ENV`), each root stopped after `LIMIT` seconds; Valgrind writes its trace
 when the process ends, a stopped one included. The runner removes its own Cargo setting before the test sees it.
-Callgrind follows child processes itself. A test whose own output holds the words of a timeout runs once more, alone
-and without Callgrind (`callgrind_run.py`); one that then passes is a `recorder_timeouts` gap, not a failure of the
-project, and every other failure stays `tests_failed`. The traces are read in the container (`callgrind.symbolize`).
+Callgrind follows child processes itself, but not Daodan's own Cargo and what it starts: a test that runs `cargo` has
+its own calls recorded, and not those of the program it builds. A test whose error holds the words of a timeout runs once
+more, alone and without Callgrind (`callgrind_run.py`); one that then passes is a `recorder_timeouts` gap, not a failure
+of the project, and every other failure stays `tests_failed`. The traces are read in the container (`callgrind.symbolize`).
 
 `preparation.resources` uses Kiri's CPU grant for RUST_TEST_THREADS and caps CARGO_BUILD_JOBS overrides.
 Cargo's default follows available parallelism. The build and tests share the container's memory limit.
 `callgrind.stopped` reports a killed process as tests_killed with the run's memory allowance.
 
 A crate's root is the folder the pre-map names, `.` or the empty path for the project's. Not observed, beside
-what `callgrind.py` says: a doctest's calls (its code is in a doc comment, where no call expression is read); a
-closure that the standard library calls (its call site is there: the closure is entered with no site); a closure
+what `callgrind.py` says: a doctest's calls (its code is in a doc comment, where no call expression is read, and
+rustdoc deletes its program before the traces are read, with the line table of the library in it); a closure that the standard library calls (its call site is there: the closure is entered with no site); a closure
 made a function pointer, which a shim of `core` enters (the site's callee is the shim, external).
 """
 from __future__ import annotations
@@ -212,8 +213,10 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY,
         entry["state"] = "no_tests"
         return entry, [gap("no_tests", f"{command} built no test executable to run")]
     entry["state"] = "ran"
-    # the log can hold the failure of a run that a test itself started: which program failed, its receipt says
-    if entry["exit_code"] or (callgrind.unexplained(receipts) if receipts else tests["failed"]):
+    # A program's own lines can hold the failure of a run that one of its tests started: its receipt says whether it failed.
+    # A failure in no receipt's lines is one that Cargo or rustdoc says, as for a doctest that does not compile.
+    elsewhere = tests["failed"] - sum(row.get("printed", 0) for row in receipts)
+    if entry["exit_code"] or callgrind.unexplained(receipts) or elsewhere > 0:
         return entry, [gap("tests_failed", f"{command}: recorded run exited {entry['exit_code']} "
                                            f"with {tests['failed']} reported test failures. {callgrind.checked(entry)}. "
                                            f"Calls before the failure are retained: {tail}"), *late]

@@ -21,11 +21,12 @@ The traces are independent, and so are the objects: as many of each are read at 
 container's (`sched_getaffinity`). What it holds in memory is one trace and its calls for each. Killed for its memory, it
 writes nothing, and its exit code says that no call was read (`callgrind.gaps`).
 
-Written: `{"processes", "cut", "calls", "unread"}`, a call `[file, line, column, callee file, line, column, callee,
+Written: `{"processes", "cut", "gone", "calls", "unread"}`, a call `[file, line, column, callee file, line, column, callee,
 callee object, count]` per call site and callee, lines and columns from 1 as DWARF numbers them, 0 where none is given. A
 call is kept when its site is in a file under the copy root; a callee there is placed by its object's line table at the
-address it was entered, any other by Callgrind's file, with no line. `cut` counts the traces cut short, `unread` the calls
-left out by cause. An object that elfutils cannot read is named in what this program prints.
+address it was entered, any other by Callgrind's file, with no line. `cut` counts the traces cut short, `gone` the objects
+that are no longer there (rustdoc deletes the program of a documentation example as it ends), `unread` the calls left out
+by cause. An object that is there and that elfutils cannot read is named in what this program prints.
 """
 from __future__ import annotations
 
@@ -146,6 +147,8 @@ def document(parts, root: str, lines, workers: int = 1) -> dict:
         obj, _file, at, callee_obj, callee_file, callee, address = call
         site = place(obj, at)
         end = place(callee_obj, address) if inside[callee_file] else (callee_file, 0, 0)
+        if end is None and not callee_file.startswith("/") and not _inside(callee_obj, root):
+            end = callee_file, 0, 0  # the system's: Valgrind read its name in a debug package (`./malloc/malloc.c`)
         if NO_OBJECT in (site, end):
             unread[NO_OBJECT] += records[call]
         elif site is None or end is None:
@@ -156,11 +159,15 @@ def document(parts, root: str, lines, workers: int = 1) -> dict:
             "unread": dict(sorted(unread.items()))}
 
 
-def elf(tools: str):
-    """The objects' line tables as elfutils, unpacked in `tools`, reads them: `lines` of `document`."""
+def elf(tools: str, gone: list[str]):
+    """The objects' line tables as elfutils, unpacked in `tools`, reads them: `lines` of `document`. The objects that are no
+    longer there go into `gone`."""
     env = {**os.environ, "LD_LIBRARY_PATH": f"{tools}/usr/lib/x86_64-linux-gnu"}
 
     def lines(path: str, addresses: list[int]) -> dict | None:
+        if not os.path.exists(path):
+            gone.append(path)
+            return None
         # the object's own DWARF alone: with the C library's debug package, each first call would enter its resolver
         done = subprocess.run([f"{tools}/usr/bin/eu-addr2line", "--debuginfo-path=", "-e", path], env=env,
                               input="".join(f"{address:#x}\n" for address in addresses), capture_output=True,
@@ -191,11 +198,11 @@ def _read(paths: list[str]) -> tuple:
 def main(argv: list[str]) -> int:
     tools, folder, root, out = argv
     traces = [os.path.join(folder, name) for name in sorted(os.listdir(folder)) if name.startswith("callgrind.out.")]
-    workers = len(os.sched_getaffinity(0))
+    workers, gone = len(os.sched_getaffinity(0)), []
     with ProcessPoolExecutor(workers) as pool:
-        found = document(pool.map(_read, [traces[n:n + 8] for n in range(0, len(traces), 8)]), root, elf(tools), workers)
+        found = document(pool.map(_read, [traces[n:n + 8] for n in range(0, len(traces), 8)]), root, elf(tools, gone), workers)
     with open(out, "w", encoding="utf-8") as stream:
-        json.dump(found, stream)
+        json.dump({**found, "gone": len(gone)}, stream)
     return 0
 
 

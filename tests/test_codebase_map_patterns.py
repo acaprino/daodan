@@ -22,7 +22,7 @@ ALLOWED = {
     "change_set.py": 4, "classifier.py": 1, "code_graph.py": 1,
     "comment_rewriter.py": 39, "container.py": 7, "doc_review.py": 18, "docker_build.py": 12,
     "dynamic/__init__.py": 2, "dynamic/callgrind.py": 4, "dynamic/clang.py": 1, "dynamic/dotnet.py": 6,
-    "dynamic/callgrind_run.py": 4,  # what libtest and CTest print, and a timeout's words in it
+    "dynamic/callgrind_run.py": 5,  # what libtest and CTest print, and a timeout's words in it
     "dynamic/callgrind_sites.py": 3,  # Callgrind's output format and what elfutils prints: no grammar has them
     "dynamic/go.py": 1, "dynamic/javascript.py": 5, "dynamic/jvm.py": 4, "dynamic/python.py": 7, "dynamic/rust.py": 1,
     "engine_tools.py": 1, "flows.py": 4, "import_resolution.py": 1, "link_types.py": 3, "indexers/clang.py": 12,

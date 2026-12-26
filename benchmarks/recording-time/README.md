@@ -72,7 +72,13 @@ Four more projects keep the choice from fitting it: ripgrep (a process per test)
 *(added)* The words count only in the error the test ended with: the message of its last panic, or the `Error: ` it
 returned. A review of the first form of the rule, which read all that the failed test had printed, found real failures it
 would have run again: a test that logs a retry after `timed out` and then fails for a wrong total, and an assertion that
-wants a timeout and does not get one. An assertion never counts, whatever its text says.
+wants a timeout and does not get one. An assertion that Rust words (`assertion ... failed`) never counts.
+
+*(added)* A second review narrowed it twice more. `timed out` counts where a value prints it: alone, after a colon, or as
+`operation timed out` and `connection timed out`. So an `assert!` with a message such as `the payment should have timed
+out` is not read as a timeout. One whose message holds a value's own words still is: libtest prints nothing that tells
+the two apart. And only the first line of the message counts, with the causes listed under it: Rust writes its closing
+note once for each program, so below a later message is the test's own log.
 
 *(added)* Before the second run, what the recorded program left running is ended. LLDAP's tests start a server and
 do not stop it when they fail early. It still held the ports in the first run: `Address already in use`.

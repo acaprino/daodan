@@ -465,13 +465,17 @@ def test_the_report_says_the_memory_the_projects_containers_were_given(tmp_path,
     assert SUMMARY(tmp_path, first, tmp_path / "report")["memoria_gb"] == 12
 
 
-@pytest.mark.parametrize("failed, again, passed", [(0, [], "1"), (1, [], "0"), (1, ["passed"], "1"),
-                                                   (2, ["passed", "failed"], "0"), (1, ["timeout"], "0")])
-def test_a_run_of_native_code_passed_where_each_failure_was_the_recorders_slowness(tmp_path, runs, failed, again, passed):
+@pytest.mark.parametrize("kind, said, passed", [
+    (None, "", "1"), ("recorder_timeouts", "cargo test in .: 1 of its tests ran out of time", "1"),
+    ("tests_failed", "cargo test in .: recorded run exited 0 with 1 reported test failures", "0"),
+    ("tests_failed", "cargo test -p shop in .: recorded run exited 101 with 1 reported test failures", "1"),  # another run
+    ("tests_failed", "cargo test in ./shop: recorded run exited 101 with 1 reported test failures", "1")])
+def test_a_command_that_ends_well_passed_unless_the_observer_says_it_failed(tmp_path, runs, kind, said, passed):
+    """A program that crashed, beside `|| true`, leaves no failed test in the counts."""
     first, _ = runs
-    second = [{"program": "app", "again": [{"test": "pays", "state": state} for state in again]}] if again else []
-    run = {"state": "ran", "exit_code": 0, "tests": {"passed": 3, "failed": failed}, "normal_speed": second}
-    shard(first, {"alpha": {"commit": "alpha", "state": "ran", "test_only": [{"runs": [run]}]}})
+    run = {"root": ".", "argv": ["cargo", "test"], "state": "ran", "exit_code": 0, "tests": {"passed": 3, "failed": 0}}
+    suite = {"runs": [run], "gaps": [{"kind": kind, "path": ".", "detail": said}] if kind else []}
+    shard(first, {"alpha": {"commit": "alpha", "state": "ran", "test_only": [suite]}})
     SUMMARY(tmp_path, first, tmp_path / "report", only="alpha")
     with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8", newline="") as stream:
         [entry] = csv.DictReader(stream)

@@ -219,7 +219,7 @@ Gap kinds are defined in [gap kinds](../../gap-kinds.md).
 | `tests_failed`, `tests_timeout`, `tests_killed` | the outcome of a run under Callgrind |
 | `recorder_timeouts` | tests CTest stopped for time under Callgrind, which passed alone at normal speed |
 | `not_observed` | a Make run ended well and recorded no call in its folder |
-| `recorder_failed`, `recorder_messages` | Valgrind did not run, the traces were not read, or one was cut short |
+| `recorder_failed`, `recorder_messages` | Valgrind did not run, the traces or a program's line table were not read, or a trace was cut short |
 | `approval_required`, `host_denied` | a host outside the registries that nobody allowed, or that the person refused |
 
 ## Code

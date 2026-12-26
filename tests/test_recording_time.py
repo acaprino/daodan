@@ -77,8 +77,8 @@ def _phases(entry: dict, phases: str, observer: float) -> dict:
 
 
 def _shape(record: str) -> tuple:
-    """The CPUs and the memory of the container that ran the tests, from the runner's own record."""
-    return next(((row["limits"].get("cpus"), row["limits"].get("memory")) for row in map(json.loads, record.splitlines())
+    """The CPUs the tests were pinned to and the memory of their container, from the runner's own record."""
+    return next(((row["limits"]["workers"]["count"], row["limits"]["memory"]) for row in map(json.loads, record.splitlines())
                  if row["phase"] == "execute" and "limits" in row), ())
 
 
@@ -136,6 +136,6 @@ def test_a_phase_nothing_timed_is_none_and_the_others_add_up():
 
 
 def test_the_shape_is_the_one_of_the_container_that_ran_the_tests():
-    rows = [{"phase": "prepare", "limits": {"cpus": 4, "memory": 1}}, {"phase": "execute", "outcome": "gap"},
-            {"phase": "execute", "limits": {"cpus": 2, "memory": 3}}]
+    rows = [{"phase": "prepare", "limits": {"workers": {"count": 4}, "memory": 1}}, {"phase": "execute", "outcome": "gap"},
+            {"phase": "execute", "limits": {"workers": {"count": 2}, "memory": 3, "cpus": None}}]
     assert _shape("\n".join(map(json.dumps, rows))) == (2, 3) and _shape("") == ()

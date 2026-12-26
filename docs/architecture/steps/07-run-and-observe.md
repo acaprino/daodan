@@ -99,11 +99,12 @@ The [Cargo runner removes its own setting](../../adr/2026-12-26-run-a-test-that-
 before starting the test. A failed suite reports its recorded outcome, and its recorded calls are kept.
 
 Callgrind slows a program tens of times, so a deadline of the project can pass for that alone. Where the tool itself says
-that a test ran out of time (CTest's `Timeout`, the words of a timeout value in what a Rust test printed),
+that a test ran out of time (CTest's `Timeout`, the words of a timeout value in the error a Rust test ended with),
 `dynamic/callgrind_run.py` runs that test once more, alone and without Callgrind, in the same container. No limit gets
-longer, and the command is not repeated. The two outcomes stay apart: `tests` and `exit_code` are the recorded run's, and
-`normal_speed` has each second one. A test that then passes is named by the gap `recorder_timeouts`. Every other failure
-stays `tests_failed`.
+longer, and the command is not repeated. The two outcomes stay apart: `tests` are the recorded run's, and `normal_speed`
+has each second one beside the exit code its program had under Callgrind. A test that then passes is named by the gap
+`recorder_timeouts`. Every other failure stays `tests_failed`. The run's `exit_code` is 0 only where the second runs
+explain every failure.
 
 **Example.** Cedar's test gives the shop server five seconds to answer. Under Callgrind it fails with `operation timed
 out`. It runs again at normal speed and passes, so you read that Callgrind made it late, not that the shop is broken.

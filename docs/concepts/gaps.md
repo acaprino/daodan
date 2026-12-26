@@ -216,8 +216,8 @@ in the App.
 
 - `tests_timeout`, `tests_killed`, `memory_limit_reached`: a run stopped at its time or memory limit; what ran until
   then is kept.
-- `recorder_timeouts`: a test ran out of time only because the recorder slows it. It passed alone at normal speed, and
-  its calls after the deadline are missing ([decision](../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)).
+- `recorder_timeouts`: a test ran out of time only because the recorder slows it. It passed alone at normal speed. Its
+  calls after the deadline are missing, and all its calls where CTest killed it there ([decision](../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)).
 - `file_too_large`: a file over the inventory's size limit has no row.
 - `limit`: an answer was cut at its limit and says how much was omitted.
 

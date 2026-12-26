@@ -454,7 +454,7 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY,
     if STARTED not in log and not (run.get("script") and entry["exit_code"] == 0):  # a script's output is its own
         return entry, [gap("tests_not_started", f"the configure or the build of {run['root']} failed (exit code "
                                                 f"{entry['exit_code']}), so no test ran: {tail}")]
-    if NONE in log:
+    if NONE in log and not found:  # else a CTest that a test ran says so
         entry["state"] = "no_tests"
         return entry, [gap("no_tests", f"{command}: the build declares no test with the options given "
                                        "(BUILD_TESTING on, the project's defaults otherwise)")]

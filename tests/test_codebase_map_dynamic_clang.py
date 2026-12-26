@@ -561,7 +561,7 @@ class ObserveTest(unittest.TestCase):
                 ("not_run", 0, 8, ["tests_failed"], "1 did not run"),
                 # `--stop-on-failure`: what passed explains the failure, and not the tests that never started
                 ("passed", 3, 8, ["tests_failed", "recorder_timeouts"], "1 passed. 3 more tests did not start")):
-            again = {"program": "ctest", "at": 1010.2, "seconds": 90.5, "exit_code": 8, "failed": 1, "left": left,
+            again = {"program": "ctest", "at": 1010.9, "seconds": 90.5, "exit_code": 8, "failed": 1, "left": left,
                      "ending": 0.0, "again": [{"test": "2 other", "state": state, "seconds": 1.5}]}
             self.play_run(log, **{"tests-0.code": f"{code} 100 1000\n", "again-0.jsonl": json.dumps(again) + "\n"})
             result = self.observe()
@@ -592,6 +592,8 @@ class ObserveTest(unittest.TestCase):
             self.assertIn(f"/again-{number}.jsonl", self.script("execute"))
 
     def test_a_build_that_declares_no_test_with_its_options_is_a_gap(self):
+        self.play_run(f"Test project {BUILD}\nNo tests were found!!!\n\n100% tests passed, 0 tests failed out of 4\n", 0)
+        self.assertEqual(self.observe()["runs"][0]["state"], "ran")  # a CTest that a test ran said it
         self.play_run(f"Test project {BUILD}\nNo tests were found!!!\n", 0)
         result = self.observe()
         [gap] = result["gaps"]

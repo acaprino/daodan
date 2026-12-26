@@ -27,7 +27,7 @@ with open("runs", "a") as runs:
 tests = {TESTS}
 chosen = {name: said for name, said in tests.items() if alone is None or name in alone and said[1] != "gone"}
 failed = {name: said[0 if recorded else 1] for name, said in chosen.items() if said[0 if recorded else 1] is not None}
-print(f"\\nrunning {len(chosen)} tests", flush=True)
+print(f"\\nrunning {len(chosen)} test{'s' * (len(chosen) != 1)}", flush=True)
 if "hang" in failed.values():
     os.system("sleep 60")
 if "slow" in chosen:
@@ -50,7 +50,7 @@ if "deaf" in tests and recorded:  # a server that does not end when it is asked 
     while not os.path.exists("deaf"):
         time.sleep(0.01)
 if "leaves" in tests:  # a server the recorded test does not stop, with its lock
-    if recorded:
+    if not os.path.exists("lock") and (recorded or "leaves too" in tests):
         server = subprocess.Popen([sys.executable, "-c", SERVER], start_new_session=True)
         while not os.path.exists("lock"):
             time.sleep(0.01)
@@ -63,7 +63,8 @@ if failed:
     print("\\nfailures:")
     for name in failed:
         print(f"    {name}")
-print(f"\\ntest result: {'FAILED' if failed else 'ok'}. {len(chosen) - len(failed)} passed; {len(failed)} failed; 0 ignored")
+print(f"\\ntest result: {'FAILED' if failed else 'ok'}. {len(chosen) - len(failed)} passed; {len(failed)} failed; "
+      "0 ignored; 0 measured; 0 filtered out; finished in 0.01s")
 if "aborts" in tests:
     sys.stdout.flush()
     os.abort()
@@ -135,7 +136,7 @@ def test_an_error_with_no_timeout_runs_nothing_again(tmp_path):
 def test_a_program_that_passes_leaves_its_time_alone(tmp_path):
     code, [receipt], runs, _log = run(tmp_path, {"adds": (None, WRONG)})
     assert code == 0 and runs == ["recorded "]
-    assert set(receipt) == {"program", "at", "seconds", "exit_code"}
+    assert set(receipt) == {"program", "at", "seconds", "exit_code", "printed"}
 
 
 def test_the_second_runs_share_the_time_of_the_recorded_one(tmp_path):
@@ -157,8 +158,16 @@ def test_the_second_runs_end_before_the_whole_run_is_stopped_and_the_receipt_is_
     assert code == 101 and states(receipt) == {"pays": "timeout", "ships": "not_run"}
     assert receipt["again"][0]["seconds"] < 4
     (tmp_path / "again.jsonl").unlink()
-    code, [receipt], _runs, _log = run(tmp_path, {"ships": (LATE, None)}, until=20)  # less than the margin is left
-    assert code == 101 and states(receipt) == {"ships": "not_run"}
+    code, [receipt], _runs, _log = run(tmp_path, {"leaves": (LATE, None)}, until=20)  # less than the margin is left
+    assert code == 101 and states(receipt) == {"leaves": "not_run"}
+    [server] = running(tmp_path)  # nothing runs again, so nothing had to make room for it
+    os.kill(server, signal.SIGTERM)
+
+
+def test_what_a_second_run_leaves_running_has_the_time_to_end_before_the_next(tmp_path):
+    """Killed at once, a server would leave its lock, and the next test would find it."""
+    code, [receipt], _runs, _log = run(tmp_path, {"leaves": (LATE, None), "leaves too": (LATE, None)})
+    assert code == 0 and set(states(receipt).values()) == {"passed"} and not (tmp_path / "lock").exists()
 
 
 def test_a_second_run_has_the_environment_and_the_folder_of_the_first(tmp_path):
@@ -196,7 +205,35 @@ def test_what_a_program_with_no_timeout_leaves_running_is_not_touched(tmp_path):
 
 def test_an_output_that_is_no_file_says_nothing_and_runs_nothing_again(tmp_path):
     code, [receipt], runs, _log = run(tmp_path, {"pays": (LATE, None)}, stdout=subprocess.PIPE)
-    assert code == 101 and "again" not in receipt and len(runs) == 1
+    assert code == 101 and not {"again", "printed"} & set(receipt) and len(runs) == 1
+
+
+def test_the_receipt_counts_the_failures_in_the_programs_own_lines(tmp_path):
+    """Those of a run that a test started too: what the log says beyond them, no program with a receipt said."""
+    inner = libtest(2, "    a\n    b\n", {})
+    _code, [receipt], _runs, _log = run(tmp_path, {"adds": (f"{inner}\n{WRONG}", None)})
+    assert (receipt["exit_code"], receipt["printed"]) == (101, 3)
+
+
+@pytest.mark.parametrize("sent", [signal.SIGTERM, signal.SIGINT, signal.SIGHUP])
+def test_a_signal_sent_to_the_program_reaches_it_and_its_end_is_not_a_failure(tmp_path, sent):
+    """A script that starts a server with `cargo run &` and ends it by its number: the number is this program's."""
+    said = libtest(1, "    pays\n", {"pays": PANIC})  # and what it says as it ends asks for no second run
+    server = ("import signal, sys, time; signal.signal(int(sys.argv[1]), lambda *_: (print(sys.argv[2], flush=True), sys.exit(101)));"
+              "print('ready', flush=True); time.sleep(60)")
+    with open(tmp_path / "tests.log", "ab") as log:
+        started = subprocess.Popen([sys.executable, "-I", callgrind_run.__file__, str(time.time() + 3600), "libtest",
+                                    str(tmp_path / "again.jsonl"), str(len(RECORDER)), *RECORDER, sys.executable, "-c", server,
+                                    str(int(sent)), said], cwd=tmp_path, stdout=log)
+    until = time.monotonic() + 20
+    while b"ready" not in (tmp_path / "tests.log").read_bytes():
+        assert time.monotonic() < until
+        time.sleep(0.02)
+    started.send_signal(sent)
+    assert started.wait(timeout=20) == 101 and running(tmp_path) == []
+    assert (tmp_path / "tests.log").read_text(encoding="utf-8") == f"ready\n{said}\n"
+    [receipt] = [json.loads(line) for line in (tmp_path / "again.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert receipt["exit_code"] == 101 and not {"again", "printed"} & set(receipt)
 
 
 def test_each_program_is_read_from_where_it_starts_in_the_log(tmp_path):
@@ -262,6 +299,19 @@ def running(folder: Path) -> list[int]:
     ('reqwest::Error { kind: Status(400), url: "http://localhost/login" }', False),
     ("assertion `left == right` failed", False),
     ("the timeout was 30, expected 40", False),  # a value named so is not one that passed
+    ("408 Request Timeout", True),
+    ('reqwest::Error { kind: Status(504), url: "http://localhost/orders" }', True),
+    ("called `Result::unwrap()` on an `Err` value: TimedOut", True),
+    ("called `Result::unwrap()` on an `Err` value: Client(TimedOut, 3)", True),
+    ('called `Result::unwrap()` on an `Err` value: Io(Custom { kind: TimedOut, error: "no answer" })', True),
+    ("no order came: timed out", True),
+    ("the call should have timed out", False),  # an assertion's own words, which want a timeout
+    ("the order is TimedOut", False),
+    ("the first call has not timed out", False),
+    # Rust says its note once for each program: below the message is the test's own log
+    ("the order is lost\nWARN shop: operation timed out", False),
+    ("the order is lost\n\nCaused by:\n    0: sending it\n    1: operation timed out\nINFO bye", True),
+    ("the order is lost\n\nCaused by:\n    no such order\nWARN shop: operation timed out", False),
     ("server not ready after 10 attempts", False),  # it gave up without a timeout's words
     ("Elapsed(5)", False),
     ("killed by signal 9", False),
@@ -286,6 +336,8 @@ def test_only_the_words_of_a_timeout_value_say_that_a_libtest_test_ran_out_of_ti
     ("thread 'worker' panicked at src/lib.rs:3:5:\noperation timed out\nthread 'times_out' panicked at src/lib.rs:9:5:\n"
      "the order is lost", False),
     ("operation timed out", False),  # no error of the test at all
+    # a limit: `assert!(sent.is_err(), "no order: operation timed out")` prints its own words and nothing of itself
+    ("thread 'times_out' panicked at src/lib.rs:9:5:\nno order: operation timed out", True),
     # what a test returned (std's Termination), and the causes anyhow writes below it
     ('Error: Custom { kind: TimedOut, error: "no answer" }', True),
     ("Error: the order was not sent\n\nCaused by:\n    operation timed out", True),
@@ -299,20 +351,62 @@ def test_a_libtest_test_ran_out_of_time_where_the_error_it_ended_with_says_so(sa
     assert ended_with(said) is late
 
 
+PANIC = LATE.replace("\\n", "\n")  # as a program prints it
+RESULT = "test result: {}. {} passed; {} failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n"
+
+
+def libtest(failed: int, names: str, outputs: dict[str, str], passed: int = 0, running: int | None = None) -> str:
+    """What a libtest program prints whose `failed` tests wrote `outputs`, with `names` as its last list."""
+    said = "".join(f"---- {name} stdout ----\n{output}\n\n" for name, output in outputs.items())
+    return (f"\nrunning {failed + passed if running is None else running} tests\n\nfailures:\n\n{said}\nfailures:\n{names}\n"
+            + RESULT.format("FAILED", passed, failed))
+
+
 def ended_with(said: str) -> bool:
     """Whether a failed test that printed `said` ran out of time, beside one that did not."""
-    text = (f"\nfailures:\n\n---- times_out stdout ----\n{said}\n\n---- other stdout ----\nboom\n\n\nfailures:\n"
-            "    other\n    times_out\n\ntest result: FAILED. 0 passed; 2 failed\n")
-    failed, late, left = callgrind_run.libtest(text)
+    failed, late, left = callgrind_run.libtest(libtest(2, "    other\n    times_out\n", {"times_out": said, "other": "boom"}))
     assert failed == 2 and left == 0 and set(late) <= {"times_out"}
     return bool(late)
 
 
 def test_the_words_of_a_timeout_outside_a_failed_tests_output_say_nothing():
-    text = ("test waits ... ok\nWARN request timed out\n\nfailures:\n\n---- adds stdout ----\nboom\n\n\nfailures:\n    adds\n\n"
-            "test result: FAILED. 1 passed; 1 failed\n\nerror: timed out\n")
-    assert callgrind_run.libtest(text) == (1, [], 0)
+    text = libtest(1, "    adds\n", {"adds": "boom"}, passed=1)
+    text = text.replace("\n\nfailures", "\ntest waits ... ok\nWARN timed out\n\nfailures", 1)
+    assert callgrind_run.libtest(f"{text}\nerror: timed out\n") == (1, [], 0)
     assert callgrind_run.libtest("error: could not compile `shop`: timed out\n") == (0, [], 0)
+
+
+def test_a_failure_whose_name_a_running_program_wrote_into_is_counted_and_stays_a_failure():
+    """libtest writes each name of its last list by itself, and what a test left running shares its output."""
+    said = {"pays": PANIC, "adds": "boom"}
+    assert callgrind_run.libtest(libtest(2, "    pays\n    aserver: stopped\ndds\n", said)) == (2, ["pays"], 0)
+    assert callgrind_run.libtest(libtest(2, "server: stopped\n    adds\n    pays\n", said)) == (2, [], 0)
+
+
+def test_what_libtest_did_not_start_is_counted():
+    """`--fail-fast` (library/test/src/lib.rs, run_tests): it stops at the first failure and says nothing of the others."""
+    assert callgrind_run.libtest(libtest(1, "    pays\n", {"pays": PANIC}, passed=2, running=5)) == (1, ["pays"], 2)
+
+
+def test_what_a_run_that_a_test_started_says_is_not_what_the_program_says():
+    inner = libtest(3, "    a\n    b\n    c\n", dict.fromkeys("abc", PANIC), running=9)
+    said = f"{inner}\n{PANIC}".replace("Elapsed(())", "Empty")
+    assert callgrind_run.libtest(libtest(1, "    adds\n", {"adds": said}, passed=1)) == (1, [], 0)
+
+
+@pytest.mark.parametrize("said, code, state", [
+    ("\nrunning 1 test\ntest pays ... ok\n\n" + RESULT.format("ok", 1, 0), 0, "passed"),
+    ("\nrunning 1 test\ntest pays ... FAILED\n\n" + RESULT.format("FAILED", 0, 1), 101, "failed"),
+    ("\nrunning 1 test\ntest pays ... ignored\n\n" + RESULT.format("ok", 0, 0), 0, "failed"),
+    ("\nrunning 1 test\n", -signal.SIGABRT, "failed"),
+    ("\nrunning 0 tests\n\n" + RESULT.format("ok", 0, 0), 0, "not_run"),
+    # rustdoc's one program for the doctests of a crate (edition 2024) reads no argument: it ran them all
+    ("\nrunning 3 tests\n\n" + RESULT.format("ok", 3, 0), 0, "not_run"),
+    ("\nrunning 3 tests\n\n" + RESULT.format("FAILED", 1, 2), 101, "not_run"),
+    ("error: Unrecognized option: 'exact'\n", 1, "not_run"),
+])
+def test_the_second_run_of_a_libtest_test_is_the_test_alone(said, code, state):
+    assert callgrind_run.libtest_again(said, code, "pays") == state
 
 
 CTEST = """Test project /shop
@@ -335,7 +429,24 @@ Errors while running CTest
 def test_ctest_says_itself_which_tests_ran_out_of_time_and_how_many_it_did_not_reach():
     rest = " 3/4 Test  #1: adds .............................   Passed    0.01 sec\n 4/4 Test  #3: pays ....***Skipped   0.00 sec"
     assert callgrind_run.ctest(CTEST.replace("{REST}", rest)) == (2, ["2 cart (slow)"], 0)
-    assert callgrind_run.ctest(CTEST.replace("{REST}", "")) == (2, ["2 cart (slow)"], 2)  # `--stop-on-failure`
+    stopped = CTEST.replace("{REST}", "").replace("50% tests passed, 2 tests failed out of 4",
+                                                  "0% tests passed, 2 tests failed out of 2")
+    assert callgrind_run.ctest(stopped) == (2, ["2 cart (slow)"], 2)  # `--stop-on-failure`: it counts those it ran
+
+
+def test_the_lists_of_a_ctest_that_a_test_ran_are_not_those_of_the_run():
+    """A build system's own suite runs CTest in its tests, and prints it where one fails."""
+    inner = CTEST.replace("{REST}", "").replace("cart (slow)", "inner")
+    outer = (" 1/3 Test  #1: runs ctest ..................***Failed    0.01 sec\n" + inner
+             + " 2/3 Test  #2: adds .......................   Passed    0.01 sec\n"
+             " 3/3 Test  #3: off ........................***Not Run (Disabled)   0.00 sec\n\n"
+             "50% tests passed, 1 tests failed out of 2\n\nTotal Test time (real) =   0.02 sec\n\n"
+             "The following tests did not run:\n\t  3 - off (Disabled)\n\n"
+             "The following tests FAILED:\n\t  1 - runs ctest (Failed)\nErrors while running CTest\n")
+    assert callgrind_run.ctest(outer) == (1, [], 0)
+    assert callgrind_run.ctest(outer.replace("runs ctest (Failed)", "runs ctest (Timeout)")) == (1, ["1 runs ctest"], 0)
+    stopped = outer[:outer.index(" 2/3")] + "\n0% tests passed, 1 tests failed out of 1" + outer[outer.index("\n\nTotal Test time (real) =   0.02"):]
+    assert callgrind_run.ctest(stopped.replace("\t  3 - off (Disabled)\n", "")) == (1, [], 2)  # the last line is the inner one's
 
 
 @pytest.mark.parametrize("line, code, state", [

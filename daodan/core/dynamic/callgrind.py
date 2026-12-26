@@ -159,18 +159,22 @@ def symbolize(out: str) -> list[str]:
 
 
 def gaps(back: Path, codes: dict[str, str] | None = None, facts: dict | None = None) -> list[dict]:
-    """What the recorder's own files say went wrong: the reading of the traces, the programs it could not read, the traces
-    cut short (`read`'s `facts`), Valgrind's messages."""
+    """What the recorder's own files say went wrong: the reading of the traces, the programs it could not read, those
+    gone and the traces cut short (`read`'s `facts`), Valgrind's messages."""
     out = []
-    lines = _text(back / "sites.log").strip().splitlines()
-    said = " | ".join(lines[-6:])[-600:]
+    lines, facts = _text(back / "sites.log").strip().splitlines(), facts or {}
+    said = " | ".join(line[-400:] for line in lines[-3:])
     if dynamic.read_code(back / "sites.code", codes).split()[:1] != ["0"]:
         out.append({"kind": "recorder_failed", "detail": f"the traces were not read, so no call is observed: {said}"})
     elif said:
         out.append({"kind": "recorder_messages",
                     "detail": f"the line tables of {len(lines)} programs or libraries were not read, so their calls are not "
                               f"observed: {said}"})
-    if cut := (facts or {}).get("cut"):
+    if gone := facts.get("gone"):
+        out.append({"kind": "recorder_messages",
+                    "detail": f"{gone} programs were no longer there when the traces were read, so their calls are not observed: "
+                              "rustdoc, for one, deletes the program of each documentation example as it ends"})
+    if cut := facts.get("cut"):
         out.append({"kind": "recorder_messages",
                     "detail": f"{cut} of {facts['processes']} programs were killed, or became another program, before Callgrind "
                               "had written their whole trace: their other calls are not observed"})
@@ -259,6 +263,7 @@ def receipts(path: Path) -> list[dict]:
         except ValueError:
             continue
         if (_shaped(row, program=str, at=(int, float), seconds=(int, float), exit_code=int)
+                and ("printed" not in row or _shaped(row, printed=int))
                 and ("again" not in row or _shaped(row, failed=int, left=int, ending=(int, float), again=list) and all(
                     _shaped(test, test=str, state=str, seconds=(int, float)) and test["state"] in AGAIN
                     for test in row["again"]))):
@@ -280,7 +285,7 @@ def retold(entry: dict, given: str, rows: list[dict]) -> list[str]:
     runs explain every failure) and the outcome of each second run. The tests that then passed."""
     started = given.split()[2:3]
     if rows and started and started[0].isdigit():
-        entry["build_seconds"] = max(0, round(min(row["at"] for row in rows)) - int(started[0]))
+        entry["build_seconds"] = max(0, int(min(row["at"] for row in rows)) - int(started[0]))  # whole, as `date +%s` says it
     again = [{key: row[key] for key in ("program", "exit_code", "seconds", "failed", "left", "ending", "again")}
              for row in rows if row.get("again")]
     if again:
@@ -289,9 +294,11 @@ def retold(entry: dict, given: str, rows: list[dict]) -> list[str]:
 
 
 def unexplained(rows: list[dict]) -> bool:
-    """Whether a program of `rows` failed for more than the recorder's slowness, as `callgrind_run.py` says by its exit code."""
-    return any(row["exit_code"] and not (row.get("again") and not row["left"] and len(row["again"]) == row["failed"]
-                                         and all(test["state"] == "passed" for test in row["again"])) for row in rows)
+    """Whether a program of `rows` failed for more than the recorder's slowness. One whose receipt has no `printed` is judged
+    by the program that read its output: a doctest that should panic ends with a code of failure and passes."""
+    return any(row["exit_code"] and "printed" in row and not (
+        row.get("again") and not row["left"] and len(row["again"]) == row["failed"]
+        and all(test["state"] == "passed" for test in row["again"])) for row in rows)
 
 
 def explained(entry: dict, passed: list[str]) -> list[dict]:
@@ -422,8 +429,8 @@ class _Source:
 def read(folder: Path, project: Path, root: str = WORK, codes: dict[str, str] | None = None) -> tuple[list[dict], dict]:
     """The sites of an observation, `calls.json` in `folder` as `callgrind_sites.py` wrote it, placed on the
     sources of `project`; and what it says of itself: the traced `processes`, the `calls` read, the calls with no
-    site by cause (`unplaced`, the container's causes among them), the traces `cut` short, the seconds their reading
-    took (`read_seconds`). The file is untrusted (`dynamic.recorded`): one that is no such table reads as none, a call
+    site by cause (`unplaced`, the container's causes among them), the traces `cut` short, the programs `gone`, the
+    seconds their reading took (`read_seconds`). The file is untrusted (`dynamic.recorded`): one that is no such table reads as none, a call
     of another shape is counted `MALFORMED`, and a file name that leaves `project` (`confinement.safe_subpath`) is
     `OUTSIDE`."""
     try:
@@ -480,9 +487,9 @@ def read(folder: Path, project: Path, root: str = WORK, codes: dict[str, str] | 
     sites = [{"file": rel, "line": row, "column": col, "name": name, "role": "call",
               "callees": [end for _key, end in sorted(ends.items())]}
              for (rel, row, col, name), ends in sorted(found.items())]
-    processes, cut = data.get("processes", 0), data.get("cut", 0)
+    processes = data.get("processes", 0)
     taken = dynamic.read_code(Path(folder) / "sites.code", codes).split()[1:2]
     return sites, {"processes": processes if type(processes) is int else 0, "calls": len(data["calls"]),
                    "unplaced": dict(sorted(unplaced.items())),
-                   **({"cut": cut} if type(cut) is int and cut else {}),
+                   **{key: data[key] for key in ("cut", "gone") if type(data.get(key)) is int and data[key]},
                    **({"read_seconds": int(taken[0])} if taken and taken[0].isdigit() else {})}

@@ -586,12 +586,16 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   `nearest_toolchains` scopes Go/.NET/Node per folder honoring `root` and `.github/workflows/`, and `_compatible_pin`
   drops satisfied second pins.
 - **Alacritty** loads `libXcursor.so.1` dynamically at startup.
-- **Callgrind slows server tests until they time out (LLDAP).** Read the failed test's own output, not its name or its
-  seconds: reqwest says `TimedOut` or `Status(408)`, Tokio `Elapsed(())`. Such a test runs again alone, without
-  Callgrind. End what the first run left running before that: LLDAP's server still held its ports, and the second run
-  failed with `Address already in use` ([measures](../../benchmarks/recording-time/README.md#result)).
-- **Optimizing the dependencies does not pay (LLDAP, Indicatif).** With `opt-level = 1` the tests take half the time and
-  the compilation four times as long.
+- **Callgrind slows server tests until they time out (LLDAP).** Read the error the failed test ended with, not its name,
+  its seconds or what it logged before: reqwest says `TimedOut` or `Status(408)`, Tokio `Elapsed(())`. Such a test runs
+  again alone, without Callgrind. End what the first run left running before that: LLDAP's server still held its ports,
+  and the second run failed with `Address already in use` ([measures](../../benchmarks/recording-time/README.md#result)).
+- **A program that ends with 101 can be right (Axum).** Cargo passes its runner to rustdoc too, and the program of a
+  `should_panic` doctest ends with 101. Which one failed is said by who reads its output: libtest's own lines in the
+  log, or rustdoc for a program whose output is a pipe.
+- **Optimizing the dependencies is no default (Axum).** With `opt-level = 1` the tests of LLDAP, ripgrep and Bottom take a
+  quarter to two fifths less, but Axum's command takes over half as long again, and some calls change package
+  ([measures](../../benchmarks/recording-time/README.md#result)).
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -604,6 +608,7 @@ binary and stopping at its usage text.
 For Zig, check whether `--maxrss` now reads cgroup memory.
 
 **Reference tests.** `tests/test_cargo_resolution.py`, `tests/test_codebase_map_dynamic_rust.py` (gate `CARGO_RUNNER`),
+`tests/test_callgrind_run.py`, `tests/test_recording_time.py` (gate `RECORDING_TIME`),
 `tests/test_codebase_map_indexers_rust.py`, `tests/test_codebase_map_indexers_go.py`,
 `tests/test_codebase_map_dynamic_go.py`, `tests/test_codebase_map_premap_dotnet.py`,
 `tests/test_codebase_map_indexers_csharp.py`, `tests/test_codebase_map_dynamic_dotnet.py`,
@@ -638,8 +643,12 @@ by the kernel surface as `tests_killed`.
 
 **Reading Callgrind's traces.**
 
-- Keep `--dump-line=no --compress-pos=no` in `callgrind.OPTIONS`: `callgrind_sites.py` refuses a trace whose positions are
-  not whole addresses alone, because a relative one would give wrong places and no error.
+- Keep `--dump-line=no --compress-pos=no` in `callgrind.OPTIONS`: `callgrind_sites.py` reads whole addresses alone and
+  refuses any other trace, whose calls it would otherwise lose without an error.
+- Use the addresses as they are. Callgrind has already taken away where the process had the object mapped, a
+  position-independent program included (`callgrind/dump.c`, `get_debug_pos`).
+- Compare two measures only in containers with the same CPUs and memory (`commands.set_memory_gb`). What a run gets follows
+  the memory that is free as it starts, so the second of two runs on one machine had fewer CPUs.
 - Take elfutils from Ubuntu 26.04's archive. Version 0.190, the one of the image's Ubuntu 24.04, finds no line in an object
   without `.debug_aranges`, which clang does not write ([0.191's NEWS](https://sourceware.org/git/?p=elfutils.git;a=blob;f=NEWS)).
 - Pass `--debuginfo-path=` empty. With the C library's debug package installed, every first call through the dynamic
@@ -653,8 +662,8 @@ Debug mode.
 **Reference tests.** `tests/test_real_compiled_build_tools.py` (gate `BUILD_TOOLS`), `tests/test_codebase_map_premap_cmake.py`,
 `tests/test_codebase_map_premap_meson.py`, `tests/test_codebase_map_premap_autotools.py`,
 `tests/test_codebase_map_premap_vcpkg.py`, `tests/test_codebase_map_premap_bazel.py`,
-`tests/test_codebase_map_indexers_clang.py` (gate `CLANG`), `tests/test_codebase_map_dynamic_clang.py` and
-`tests/test_tool_progress.py` (gate `CONTAINER`). Re-record models with `tests/fixtures/premap/cmake/record.py` or
+`tests/test_codebase_map_indexers_clang.py` (gate `CLANG`), `tests/test_codebase_map_dynamic_clang.py`,
+`tests/test_callgrind_run.py` and `tests/test_tool_progress.py` (gate `CONTAINER`). Re-record models with `tests/fixtures/premap/cmake/record.py` or
 `meson/record.py`.
 
 ---

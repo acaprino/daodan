@@ -178,13 +178,15 @@ Other forms are not used:
 - Step 5: a build script that fails is `build_script_failed`, a procedural macro that does not build is
   `proc_macro_not_built`, a sysroot without the proc-macro server is `proc_macros_not_expanded`. rust-analyzer then
   reads the crate as with build scripts or procedural macros off.
-- Step 7 does not observe a doctest's calls, a closure the standard library calls, or a closure made a function
-  pointer. A root whose crates hold no test is `no_tests`; the other outcomes are `tests_not_started`, `tests_failed`,
+- Step 7 does not observe a closure the standard library calls, or a closure made a function pointer. Nor does it
+  observe what a doctest calls: rustdoc deletes its program before the traces are read, and the gap `recorder_messages`
+  counts these programs. Of a test that runs `cargo` itself, the programs that Cargo builds are not recorded. A root whose crates hold no test is `no_tests`; the other outcomes are `tests_not_started`, `tests_failed`,
   `tests_timeout` and `tests_killed`.
-- A test that fails under Callgrind with the words of a timeout in its own output runs once more, alone, at normal speed
+- A test that fails under Callgrind with an error that holds the words of a timeout runs once more, alone, at normal speed
   ([decision](../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). One that
   passes is `recorder_timeouts`. libtest has no status for a timeout: a test that reports one in words of its own is
-  `tests_failed`.
+  `tests_failed`. So is a doctest, and a test whose command asks for `--nocapture`: libtest then prints no error of its
+  own for it. In edition 2024 rustdoc joins the doctests in one program that cannot run one alone, so none runs again.
 - A binary that needs a subcommand which no systemd service of the project gives ends with its usage: the gap of the
   start is `app_not_started`, with what the program printed.
 - A toolchain that is a range, or that no installer has, is `toolchain_unavailable`; a failed `cargo fetch` is
@@ -198,6 +200,7 @@ Other forms are not used:
 - [`tests/test_cargo_resolution.py`](../../../tests/test_cargo_resolution.py)
 - [`tests/test_codebase_map_indexers_rust.py`](../../../tests/test_codebase_map_indexers_rust.py)
 - [`tests/test_codebase_map_dynamic_rust.py`](../../../tests/test_codebase_map_dynamic_rust.py)
+- [`tests/test_callgrind_run.py`](../../../tests/test_callgrind_run.py): the second run at normal speed
 - [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py), with a Cargo on the `PATH`
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py), with the real tools.
 
