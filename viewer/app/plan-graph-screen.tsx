@@ -1,10 +1,12 @@
 // The live preview and progress graph of the analysis plan inside `Analisi`: every step, active adapter, what each one reads,
-// upstream block and declared gap, laid out by ELK and drawn with Sigrid's `GraphCanvas`.
-import { useCallback, useEffect, useMemo } from 'react';
+// upstream block and declared gap, laid out by ELK and drawn with Sigrid's `GraphCanvas`. Its other view, «Tempi», reads the same plan
+// by its time with Sigrid's `RunTimeline`: where the analysis is, what is left and which steps and tools the time went to.
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useMedia } from '@acaprino/sigrid';
-import { Button, Cluster, Column, Icon, Progress, Text } from '@acaprino/sigrid/primitives';
+import { Button, Cluster, Column, Icon, Progress, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Empty } from '@acaprino/sigrid/components';
+import { RunTimeline } from '@acaprino/sigrid/assemblies';
 import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
 import { useLayout } from '../src/useLayout.ts';
 import { ScreenPanel, useFrame } from './frame.tsx';
@@ -13,6 +15,7 @@ import { pathRows, REPOSITORY } from './path.ts';
 import { planCount, planPhase } from './plan.ts';
 import { layoutGraphOf, placedIn, planGraphOf, upstreamOf } from './plan-graph.ts';
 import type { PlanGraph, PlanNodeMeta } from './plan-graph.ts';
+import { planTimesOf } from './plan-times.ts';
 import { StepTools, useAdvice } from './step-tools.tsx';
 import { model, useModel, useModelSlice } from './use-model.ts';
 import { useNarrow } from './work.tsx';
@@ -127,6 +130,22 @@ function PlanCanvas({ graph, selected, onSelect, onOpen, onAction }: {
     selected={selected} onSelect={onSelect} onOpen={onOpen} onAction={onAction} />;
 }
 
+// The plan on a time scale. The steps the journal gives no time to are named under it, so their absence is not read as a step left out.
+function PlanTimes() {
+  const plan = useModelSlice(s => s.server?.run?.plan ?? null);
+  const times = useMemo(() => (plan ? planTimesOf({ server: { run: { plan, progress: null } } }) : null), [plan]);
+  const steps = useMemo(() => (times?.steps ?? []).map(({ icon, ...step }) => ({ ...step, icon: <Icon name={icon} /> })), [times]);
+  if (!times) return null;
+  return <Column pad="lg" gap="md">
+    <RunTimeline title="Analisi" steps={steps} startedAt={times.startedAt} />
+    {times.untimed.length > 0 && <Text as="p" variant="muted">
+      {times.untimed.join(' e ')}: il registro dell’analisi non ne ha gli orari, quindi non sono su questa scala.
+    </Text>}
+  </Column>;
+}
+
+type View = 'graph' | 'times';
+
 export function PlanGraphScreen({ path }: { path?: ReactNode }) {
   const s = useModel();
   const graph = usePlanGraph();
@@ -135,7 +154,8 @@ export function PlanGraphScreen({ path }: { path?: ReactNode }) {
   const stage = s.kept.analysisStage;
   const stageName = pathRows(s).find(row => row.id === stage)?.label ?? stage;
   const advice = useAdvice(stage);
-  useEffect(() => close, []);  // details belong to the plan graph view
+  const [view, setView] = useState<View>('graph');
+  useEffect(() => close, [view]);  // details belong to the plan graph view
 
   const selected = detail?.id === DETAIL_ID ? detail.key ?? null : null;
   const choose = useCallback((id: string | null) => {
@@ -159,15 +179,22 @@ export function PlanGraphScreen({ path }: { path?: ReactNode }) {
   }, [graph, ask]);
 
   const summary = graph ? `${planCount(s)} · ${planPhase(s)}` : '';
-  return <ScreenPanel title="Grafo del piano" subtitle={!narrow && summary} tools={path}
-    actions={<StepTools stage={stage} name={stageName} advice={advice} />}>
-    <Column id="step" role="group" aria-label="Grafo del piano" tabIndex={-1} fill>
+  const views = graph && graph.nodes.length > 0 && <ToggleGroup aria-label="Che cosa mostra" value={view} onValueChange={setView}>
+    <ToggleGroupItem value="graph">Grafo</ToggleGroupItem>
+    <ToggleGroupItem value="times">Tempi</ToggleGroupItem>
+  </ToggleGroup>;
+  const title = view === 'times' ? 'Tempi del piano' : 'Grafo del piano';
+  return <ScreenPanel title={title} subtitle={!narrow && summary} tools={path}
+    actions={<>{!narrow && views}<StepTools stage={stage} name={stageName} advice={advice} /></>}>
+    <Column id="step" role="group" aria-label={title} tabIndex={-1} fill={view === 'graph'}>
       {!graph || !graph.nodes.length ? <Empty fill title="Nessun piano disponibile" description="Seleziona una repository per vedere il grafo del piano e il suo avanzamento."
         action={<Button variant="outline" size="sm" onClick={() => model.selectStage(REPOSITORY)}>Vai al repository</Button>} />
         : <>
-          {narrow && summary && <Cluster pad="xs"><Text variant="soft">{summary}</Text></Cluster>}
-          <PlanCanvas graph={graph} selected={selected} onSelect={choose} onOpen={openStep} onAction={triggerAction} />
-          {graph.legend.length > 0 && <Cluster pad="xs"><GraphLegend aria-label="Tipi di collegamento" entries={graph.legend} /></Cluster>}
+          {narrow && <Cluster pad="xs">{views}{summary && <Text variant="soft">{summary}</Text>}</Cluster>}
+          {view === 'times' ? <PlanTimes /> : <>
+            <PlanCanvas graph={graph} selected={selected} onSelect={choose} onOpen={openStep} onAction={triggerAction} />
+            {graph.legend.length > 0 && <Cluster pad="xs"><GraphLegend aria-label="Tipi di collegamento" entries={graph.legend} /></Cluster>}
+          </>}
         </>}
     </Column>
   </ScreenPanel>;
