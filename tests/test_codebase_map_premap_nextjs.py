@@ -468,11 +468,13 @@ def test_what_the_config_prints_before_the_list_is_not_read(tmp_path):
 
 
 def test_two_files_for_one_address_are_a_gap_and_a_slot_is_not_one_of_them(tmp_path):
-    files = {"package.json": OLD, **{rel: PAGE for rel in ("app/(a)/page.tsx", "pages/index.tsx", "app/@team/page.tsx", "app/ok/page.tsx")}}
+    files = {"package.json": OLD, **{rel: PAGE for rel in (
+        "app/(a)/page.tsx", "pages/index.tsx", "app/@team/page.tsx", "app/ok/page.tsx", "app/@team/ok/page.tsx")}}
     record, [gap], _ = read(tmp_path, files, {".": failed("", listed(
         ("PagesPageConfig", "/", "pages/index.tsx"), ("AppPageConfig", "/", "app/(a)/page.tsx"),
-        ("AppPageConfig", "/", "app/@team/page.tsx", True), ("AppPageConfig", "/ok", "app/ok/page.tsx")))})
-    assert set(found(record)) == {"app/@team/page.tsx", "app/ok/page.tsx"}
+        ("AppPageConfig", "/", "app/@team/page.tsx", True), ("AppPageConfig", "/ok", "app/ok/page.tsx"),
+        ("AppPageConfig", "/ok", "app/@team/ok/page.tsx", True)))})
+    assert set(found(record)) == {"app/@team/page.tsx", "app/ok/page.tsx", "app/@team/ok/page.tsx"}
     assert gap["kind"] == "model_partial" and "app/(a)/page.tsx" in gap["detail"] and "pages/index.tsx" in gap["detail"]
 
 

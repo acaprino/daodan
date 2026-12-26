@@ -22,7 +22,8 @@ from daodan.core import container_runner, egress, entry_points, premap, snapshot
 from daodan.core.entry_points import nextjs
 
 ROOT = Path(__file__).resolve().parents[1]
-PLAN = json.loads((ROOT / "benchmarks/tool-coverage/version-cases.json").read_text(encoding="utf-8"))["nextjs"]
+[PLAN] = [operation for operation in json.loads((ROOT / "benchmarks/tool-coverage/version-cases.json").read_text(
+    encoding="utf-8"))["technologies"]["nextjs"]["operations"] if operation["id"] == "list-routes"]
 CASES = {case["id"]: {**PLAN["projects"].get(case["project"], {}), **case} for case in PLAN["cases"]}
 FIXTURES = {"next-shop": ROOT / "tests/fixtures/benchmarks/system-map/real-paths/next-shop",
             "js-nextjs": ROOT / "tests/fixtures/benchmarks/project-model/fixtures/js-nextjs"}
