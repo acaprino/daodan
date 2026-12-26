@@ -178,9 +178,6 @@ def test_a_partial_host_review_does_not_rerun_find_modules_forever(real_stack, s
     assert passes[1:] == ["step.skipped", "step.skipped"] and len(engine.tasks) == 1, {"passes": passes, "calls": len(engine.tasks)}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "The fast scan (`fast_scan=True`, for hooks) asks the model of the host review when only the shared "
-    "`DAODAN_TASK` setting is set (F10, R2-2)"))
 def test_the_fast_scan_asks_no_model_for_the_host_review(real_stack, secretlint_token, tmp_path, monkeypatch):
     """`DAODAN_TASK` (shared, set for the commands task) and a fast scan, «reader-only scan without container
     commands, for interactive/hook callers». Correct: no model call in the fast scan."""
@@ -193,6 +190,72 @@ def test_the_fast_scan_asks_no_model_for_the_host_review(real_stack, secretlint_
     if end not in ("step.finished", "step.skipped"):
         pytest.fail(f"setup: find_modules did not run: {end}")
     assert engine.tasks == [], [task["system"][:80] for task in engine.tasks]
+
+
+def test_fast_scan_defers_shared_step4_models_and_preserves_full_pass_records(tmp_path, monkeypatch):
+    """Without `real_stack`: `fast_scan=True` with shared `DAODAN_TASK` calls no Step 4 model (`hosts`, `stack_review`,
+    `runnable`, `ui_context`) and skips on the second fast scan; `fast_scan=False` then runs the configured tasks, and a
+    later `fast_scan=True` keeps those `ran` records intact."""
+    from daodan.core import technologies
+    from daodan.core.delegated_tasks import runnable, stack_review
+    unmasked(monkeypatch)
+    project = files(tmp_path / "proj", {"pyproject.toml": '[project]\nname = "demo"\nversion = "0.1.0"\n',
+                                        "app.py": "x = 1\n"})
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    tech_record = {
+        "schema": technologies.SCHEMA, "inputs_digest": "tech-1",
+        "checkers": [{"checker": "stack-analyser", "state": "ran"}],
+        "mentioned": [{"id": "telegram", "signs": [{"sign": "host", "value": "api.telegram.org",
+                                                    "path": "app.py", "line": 1, "strength": "mentioned",
+                                                    "source": "stack-analyser", "scan": "tech-1"}]}],
+        "technologies": [], "modules": [], "units": [], "gaps": [],
+    }
+    monkeypatch.setattr(technologies, "ensure", lambda _m, **_kw: tech_record)
+    monkeypatch.setattr(technologies, "fresh", lambda _m, **_kw: tech_record)
+    monkeypatch.setattr(technologies, "recorded", lambda _m: tech_record)
+
+    class Router:
+        NAME = "router"
+
+        def __init__(self):
+            self.tasks = []
+
+        def run(self, task, *args, **kwargs):
+            self.tasks.append(task)
+            props = (task.get("schema") or {}).get("properties") or {}
+            if "reviews" in props:
+                item_props = (((props["reviews"].get("items") or {}).get("properties")) or {})
+                body = {"reviews": [{"site": 1, "context": "test"}] if "site" in item_props else []}
+            elif "modules" in props:
+                body = {"modules": [{"unit": "demo", "category": "module", "kind": "library",
+                                     "surfaces": [], "runnable": False, "description": "Demo lib"}]}
+            else:
+                body = {"targets": []}
+            return {"state": "done", "text": json.dumps(body), "session": None, "cause": None}
+
+    engine = Router()
+    monkeypatch.setattr(delegated_tasks, "engine_of", lambda *_a, **_kw: engine)
+    for key in ("DAODAN_TASK_HOSTS", "DAODAN_TASK_STACK_REVIEW", "DAODAN_TASK_RUNNABLE", "DAODAN_UI_ENGINE",
+                "DAODAN_PROFILE", "DAODAN_ENGINE"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("DAODAN_TASK", '{"engine":"remote","endpoint":"analysis"}')
+
+    first = find_modules_pass(manifest)
+    second = find_modules_pass(manifest)
+    assert (first, second) == ("step.finished", "step.skipped") and engine.tasks == []
+
+    pipeline.run(manifest, start="find_modules", stop="find_modules", fast_scan=False)
+    assert len(engine.tasks) >= 2
+    assert hosts.recorded(manifest, tech_record)["state"] == "ran"
+    assert runnable.recorded(manifest)["state"] == "ran"
+    assert stack_review.recorded(manifest)["state"] == "ran"
+
+    calls_after_full = len(engine.tasks)
+    after = find_modules_pass(manifest)
+    assert after == "step.skipped" and len(engine.tasks) == calls_after_full
+    assert hosts.recorded(manifest, tech_record)["state"] == "ran"
+    assert runnable.recorded(manifest)["state"] == "ran"
 
 
 # ------------------------------------------------------------------------------------------- interfaces
@@ -284,9 +347,6 @@ def test_a_proposal_whose_words_no_cited_text_holds_is_dropped(tmp_path):
         *[f"{box.WHOLE}: {INSTALLED}"] * (1 + len(INSTALLATIONS)), f"{box.WHOLE}: '--index-url' is no APT package name"]
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "An installation the model cites from the CI and one it invents become two steps with the same fields and the "
-    "same «Proposta» label: nothing tells which was checked against the project's text (C05.2, R1-D.2)"))
 def test_a_cited_install_is_told_apart_from_an_invented_one():
     """`apt-get install jq` cited from the CI, `apt-get install pandoc` invented on README.md:1. Correct: a field
     tells them apart."""
@@ -298,6 +358,9 @@ def test_a_cited_install_is_told_apart_from_an_invented_one():
     kept = [{key: value for key, value in step.items() if key not in ("declared_in", "site", "name", "packages", "run", "cwd")}
             for step in steps]
     assert len(kept) == 2 and kept[0] != kept[1], steps
+    assert [step.get("cited") for step in steps] == [True, False], steps
+    offered = dynamic.variables_of({"ci_steps": steps}, None, "starts", ".")["ci_steps"]
+    assert [step.get("cited") for step in offered] == [True, False], offered
 
 
 def planned(**plans) -> dict:
@@ -305,10 +368,6 @@ def planned(**plans) -> dict:
     return {"state": "ran", "output": {"base": "r1", "modules": {unit: {"plan": plan} for unit, plan in plans.items()}}}
 
 
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
-    "v9 as v8: packages cited from the CI and packages resting on the README become two steps with the same fields "
-    "and the same «Proposta» label (`module_commands.merged` offers v8's installation): nothing tells which was "
-    "checked against the project's text (C05.2, R1-D.2)"))
 def test_v9_a_cited_packages_item_is_told_apart_from_a_resting_one():
     """`jq` cited from the CI, `pandoc` resting on README.md:1. Correct: a field tells them apart."""
     cited = module_commands.item("packages", ".", names=["jq"], declared_in=".github/workflows/ci.yml:7",
@@ -321,6 +380,7 @@ def test_v9_a_cited_packages_item_is_told_apart_from_a_resting_one():
     placed = ("declared_in", "site", "name", "packages", "run", "cwd")
     kept = [{key: value for key, value in step.items() if key not in placed} for step in steps]
     assert len(kept) == 2 and kept[0] != kept[1], steps
+    assert [step.get("cited") for step in steps] == [True, False], steps
 
 
 def test_a_confirmation_and_a_gap_of_the_task_leave_a_trace_or_are_not_asked():
