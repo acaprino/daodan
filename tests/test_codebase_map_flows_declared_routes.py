@@ -78,7 +78,7 @@ def links(tmp_path_factory):
     def run(commands):
         if commands[0]["tool"] == "noir":
             return [{"root": "/work", "returncode": 0, "stdout": json.dumps(NOIR), "stderr": ""}]
-        return [{"root": "/work", "returncode": 0, "stderr": "", "stdout": "" if c["argv"][0] == "npx" else TYPEGEN}
+        return [{"root": "/work", "returncode": 0, "stderr": "", "stdout": TYPEGEN if c["argv"][0] == "cat" else ""}
                 for c in commands]
     _, manifest = manifest_of(tmp_path_factory.mktemp("declared-routes"), FILES)
     premap.write(manifest)

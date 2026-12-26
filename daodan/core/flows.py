@@ -1774,6 +1774,7 @@ def _links_reader_digest() -> str:
                  *(Path(source.__file__) for source in (*FRAMEWORK_SOURCES, *TEMPLATE_SOURCES)),
                  SCRIPT_DIR / "entry_points" / "angular_templates.mjs",
                  SCRIPT_DIR / "entry_points" / "astro_templates.mjs",
+                 SCRIPT_DIR / "entry_points" / "next_routes.mjs",
                  SCRIPT_DIR / "entry_points" / "nuxt_pages.mjs",
                  SCRIPT_DIR / "technologies.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",

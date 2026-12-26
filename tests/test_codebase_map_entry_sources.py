@@ -140,6 +140,7 @@ def test_the_entry_points_keep_direct_framework_declarations_even_when_the_stack
     """Only a change in effective sources invalidates the record."""
     from daodan.core import stack_recognition
     from daodan.core.snapshot_store import inventory_digest, open_snapshot
+    from test_codebase_map_premap_nextjs import listed
     _, manifest = manifest_of(tmp_path, {"web/package.json": '{"dependencies": {"next": "15.0.0"}}\n'})
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
@@ -147,9 +148,8 @@ def test_the_entry_points_keep_direct_framework_declarations_even_when_the_stack
 
     def run(commands):
         asked.extend(command["tool"] for command in commands)
-        return [{"root": "/work", "returncode": 0,
-                 "stdout": '{"endpoints": []}' if command["tool"] == "noir" else "", "stderr": ""}
-                for command in commands]
+        return [{"root": "/work", **({"returncode": 0, "stdout": '{"endpoints": []}', "stderr": ""} if command["tool"] == "noir"
+                                     else listed())} for command in commands]
 
     def stack(ids, inventory=digest, ran="ran", strength="declared"):
         stack_recognition._publish(manifest, {
@@ -279,7 +279,7 @@ def test_entry_points_inputs_track_helper_scripts_and_queries(monkeypatch):
     assert isinstance(entry_points._READER_ROUTER, CatalogRouter)
     base = entry_points._inputs("d", "/root", "p", entry_points.SOURCES)
     real_read_bytes = Path.read_bytes
-    for name in ("angular_templates.mjs", "astro_templates.mjs", "nuxt_pages.mjs", "entry-queries.json"):
+    for name in ("angular_templates.mjs", "astro_templates.mjs", "next_routes.mjs", "nuxt_pages.mjs", "entry-queries.json"):
         monkeypatch.setattr(
             Path, "read_bytes",
             lambda self, target=name: b"modified" if self.name == target else real_read_bytes(self),

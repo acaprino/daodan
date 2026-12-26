@@ -101,6 +101,8 @@ from .node import (
     corepack_prepare,
     is_node_app,
     lerna_major,
+    lock_document,
+    locked_direct,
     node_prepare,
     node_restores,
     pnpm_lock_version,

@@ -1,0 +1,195 @@
+{
+ "schema": "daodan/version-cases/v1",
+ "reviewed": "2026-12-26",
+ "nextjs": {
+  "package": "next",
+  "releases": "https://registry.npmjs.org/next",
+  "latest": "16.5.3",
+  "minimum": {
+   "14": {"node": ">=18.17.0", "react": "^18.2.0"},
+   "15": {"node": "^18.18.0 || ^19.8.0 || >= 20.0.0", "react": "^18.2.0 || ^19.0.0"},
+   "16": {"node": ">=20.9.0", "react": "^18.2.0 || ^19.0.0"}
+  },
+  "projects": {
+   "routers": {
+    "expected": [
+     ["/", "app/page.tsx"],
+     ["/cart", "app/(shop)/cart/page.tsx"],
+     ["/orders/[id]", "app/orders/[id]/page.tsx"],
+     ["/docs/[...slug]", "app/docs/[...slug]/page.jsx"],
+     ["/photo/[id]", "app/photo/[id]/page.tsx"],
+     ["/photo/[id]", "app/@modal/(.)photo/[id]/page.tsx"],
+     ["/api/pay", "app/api/pay/route.ts"],
+     ["/api/health", "app/api/health/route.js"],
+     ["/about", "pages/about.jsx"],
+     ["/legacy/[slug]", "pages/legacy/[slug].tsx"],
+     ["/api/ping", "pages/api/ping.ts"]
+    ]
+   }
+  },
+  "cases": [
+   {"id": "routers-14.0.4", "project": "routers", "next": "14.0.4", "why": "last patch of 14.0"},
+   {"id": "routers-14.1.4", "project": "routers", "next": "14.1.4", "why": "last patch of 14.1"},
+   {"id": "routers-14.2.35", "project": "routers", "next": "14.2.35", "why": "last patch of 14"},
+   {"id": "routers-15.0.8", "project": "routers", "next": "15.0.8", "why": "last patch of 15.0"},
+   {"id": "routers-15.1.12", "project": "routers", "next": "15.1.12", "why": "last patch of 15.1"},
+   {"id": "routers-15.2.9", "project": "routers", "next": "15.2.9", "why": "last patch of 15.2"},
+   {"id": "routers-15.3.9", "project": "routers", "next": "15.3.9", "why": "last patch of 15.3"},
+   {"id": "routers-15.4.11", "project": "routers", "next": "15.4.11", "why": "last patch without next typegen"},
+   {"id": "routers-15.5.0", "project": "routers", "next": "15.5.0", "why": "first patch with next typegen"},
+   {"id": "routers-15.5.31", "project": "routers", "next": "15.5.31", "why": "last patch of 15"},
+   {"id": "routers-16.0.11", "project": "routers", "next": "16.0.11", "why": "last patch of 16.0"},
+   {"id": "routers-16.1.7", "project": "routers", "next": "16.1.7", "why": "last patch of 16.1"},
+   {"id": "routers-16.2.12", "project": "routers", "next": "16.2.12", "why": "last patch of 16.2"},
+   {"id": "routers-16.3.8", "project": "routers", "next": "16.3.8", "why": "last patch of 16.3"},
+   {
+    "id": "routers-16.4.6",
+    "project": "routers",
+    "next": "16.4.6",
+    "why": "last patch of 16.4, before the change of the build workers"
+   },
+   {"id": "routers-16.5.3", "project": "routers", "next": "16.5.3", "why": "latest stable"},
+   {
+    "id": "routers-14.2.35-node-minimum",
+    "project": "routers",
+    "next": "14.2.35",
+    "why": "the lowest Node.js that next 14 declares",
+    "manifest": {"engines": {"node": "18.17.0"}},
+    "toolchain": true
+   },
+   {
+    "id": "routers-16.5.3-node-minimum",
+    "project": "routers",
+    "next": "16.5.3",
+    "why": "the lowest Node.js that next 16 declares",
+    "manifest": {"engines": {"node": "20.9.0"}},
+    "toolchain": true
+   },
+   {
+    "id": "routers-14.2.35-distdir",
+    "project": "routers",
+    "next": "14.2.35",
+    "why": "another distDir, no next typegen",
+    "config": "distDir: \"out/next\"",
+    "dist": "out/next"
+   },
+   {
+    "id": "routers-16.5.3-distdir",
+    "project": "routers",
+    "next": "16.5.3",
+    "why": "another distDir: next typegen writes its file elsewhere",
+    "config": "distDir: \"out/next\"",
+    "dist": "out/next"
+   },
+   {
+    "id": "routers-16.5.3-pnpm",
+    "project": "routers",
+    "next": "16.5.3",
+    "why": "installed by pnpm",
+    "manager": "pnpm",
+    "manifest": {"packageManager": "pnpm@11.29.1"},
+    "toolchain": true
+   },
+   {
+    "id": "routers-16.5.3-yarn-classic",
+    "project": "routers",
+    "next": "16.5.3",
+    "why": "installed by Yarn Classic",
+    "manager": "yarn",
+    "manifest": {"packageManager": "yarn@1.22.22"},
+    "toolchain": true
+   },
+   {
+    "id": "routers-16.5.3-bun",
+    "project": "routers",
+    "next": "16.5.3",
+    "why": "installed by Bun",
+    "manager": "bun",
+    "manifest": {"packageManager": "bun@1.4.5"},
+    "toolchain": true
+   },
+   {
+    "id": "routers-16.5.3-yarn-pnp",
+    "project": "routers",
+    "next": "16.5.3",
+    "why": "negative: Plug'n'Play, the default of Yarn 4, leaves no node_modules",
+    "manager": "yarn",
+    "manifest": {"packageManager": "yarn@4.19.0"},
+    "toolchain": true,
+    "expected": [],
+    "gaps": [["model_failed", "routes", "."], ["model_failed", "typegen", "."]]
+   },
+   {
+    "id": "routers-absent",
+    "project": "routers",
+    "next": "14.2.999",
+    "why": "negative: a release that does not exist, so nothing is installed",
+    "expected": [],
+    "gaps": [["model_failed", "routes", "."], ["model_failed", "typegen", "."]]
+   },
+   {
+    "id": "conflict-14.2.35",
+    "project": "conflict",
+    "next": "14.2.35",
+    "why": "negative: two files for /about, which next build refuses",
+    "build": 1,
+    "expected": [["/", "app/page.tsx"]],
+    "gaps": [["model_partial", null, "app/about/page.tsx"]]
+   },
+   {
+    "id": "conflict-16.5.3",
+    "project": "conflict",
+    "next": "16.5.3",
+    "why": "negative: two files for /about, which next build refuses",
+    "build": 1,
+    "expected": [["/", "app/page.tsx"]],
+    "gaps": [["model_partial", null, "app/about/page.tsx"]]
+   },
+   {
+    "id": "workspace",
+    "project": "workspace",
+    "folder": "apps/admin",
+    "next": "16.5.3",
+    "also": {"folder": "apps/web", "declares": "~14.2.0", "next": "~14.2.0"},
+    "why": "two versions side by side; the folder whose configuration throws is a gap and its neighbours are whole",
+    "expected": [
+     ["/", "apps/web/app/page.tsx"],
+     ["/orders", "apps/web/app/orders/page.tsx"],
+     ["/", "apps/admin/app/page.tsx"],
+     ["/users", "apps/admin/app/users/page.tsx"]
+    ],
+    "gaps": [["model_failed", "routes", "apps/broken"], ["model_failed", "typegen", "apps/broken"]]
+   },
+   {
+    "id": "next-shop",
+    "project": "next-shop",
+    "next": "16.4.6",
+    "why": "the control shop, from its lockfile: three pages and one API route, no layout",
+    "expected": [
+     ["/", "app/page.tsx"],
+     ["/checkout", "app/checkout/page.tsx"],
+     ["/orders/[id]", "app/orders/[id]/page.tsx"],
+     ["/api/pay", "app/api/pay/route.ts"]
+    ]
+   },
+   {
+    "id": "js-nextjs",
+    "project": "js-nextjs",
+    "next": "14.2.15",
+    "toolchain": true,
+    "build": null,
+    "why": "a second project without next typegen; its build needs a database",
+    "expected": [["/", "app/page.tsx"], ["/api/health", "app/api/health/route.ts"]]
+   },
+   {
+    "id": "next-subscriptions",
+    "project": "next-subscriptions",
+    "next": "14.2.3",
+    "manager": "pnpm",
+    "toolchain": true,
+    "build": null,
+    "why": "the project that lost its pages; its build needs the keys of Supabase and Stripe. The expected routes are the ones of examples/next-subscriptions/graph.json"
+   }
+  ]
+ }
+}

@@ -188,6 +188,7 @@ EVIDENCE = {
     # step 6, `entry_points`: the facets of `entry_points.IDENTITY`
     "entry-points.json noir_entries": _NOT + "the HTTP routes Noir finds: a route is no start (`commands.entries`)",
     "entry-points.json framework_entries": _PART + "ENTRY has the entries that start something; a route is no start",
+    "entry-points.json tool_versions": _NOT + "the versions of a framework's tool in a folder; UNIT has the toolchains",
     "entry-points.json gaps": _GAPS,
     "entry-points.json declared_entries": _PART + "ENTRY uses the step 4 declarations behind these rows",
     "entry-points.json declaration_gaps": _GAPS,
