@@ -69,8 +69,9 @@ ELFUTILS = tuple(((f"https://archive.ubuntu.com/ubuntu/pool/main/e/elfutils/{nam
                      ("libelf1t64", "c2feae172b14d2a8317348023c5e0b6572314c097a9f7b8225c62b0988cc8d92")))
 # The symbols of the image's own dynamic linker, one file of the C library's debug package. Callgrind tells its resolver by
 # its name, which the image's file does not have, and without it gives the resolver the first call of each function of a
-# shared library (`callgrind_sites.py`). The version is the one of the image's libc6: another `IMAGE` needs its own, and
-# says so (`SETUP`). The archive's pool keeps the last version alone: Launchpad's librarian and Ubuntu's snapshots have it.
+# shared library (`callgrind_sites.py`). The version is the one of the image's libc6: another `IMAGE` needs its own. The
+# archive's pool keeps the last version alone: Launchpad's librarian and Ubuntu's snapshots have it. A package of the
+# project's CI can bring a later libc6. Where it is `valgrind`, APT brings that one's symbols too, and Valgrind finds them.
 LOADER_VERSION = "2.39-0ubuntu8.9"
 LOADER = ((f"https://launchpad.net/ubuntu/+archive/primary/+files/libc6-dbg_{LOADER_VERSION}_amd64.deb",
            f"https://snapshot.ubuntu.com/ubuntu/20261112T000000Z/pool/main/g/glibc/libc6-dbg_{LOADER_VERSION}_amd64.deb"),
@@ -95,7 +96,7 @@ SETUP = (f"{{ mkdir -p {T}/valgrind && dpkg-deb -x {IN}/valgrind.deb {T}/valgrin
          "{ so=$(readlink -f /lib64/ld-linux-x86-64.so.2) && id=$(readelf -n \"$so\" | sed -n 's/.*Build ID: ..//p')"
          f" && dpkg-deb -x {IN}/{LOADER[2]} {T}/libc6-dbg && mkdir -p \"{T}/loader$(dirname \"$so\")\""
          f" && cp {T}/libc6-dbg/usr/lib/debug/.build-id/??/\"$id\".debug \"{T}/loader$(dirname \"$so\")/\" ; }} >&2"
-         f" || echo 'DAODAN-MISSING libc6-dbg@{LOADER_VERSION}' >&2")
+         f" || echo 'libc6-dbg {LOADER_VERSION} has no symbols for the dynamic linker of this image' >&2")
 SYMBOLIZE = 900  # the seconds the reading of the traces may take
 LANGUAGE = {".rs": "rust", ".c": "c", **{suffix: "cpp" for suffix in (
     ".cc", ".cpp", ".cxx", ".c++", ".h", ".hh", ".hpp", ".hxx", ".h++", ".inl", ".ipp", ".tpp", ".cppm", ".ixx")}}
@@ -131,9 +132,15 @@ def fetched(sources, digest: str, name: str) -> Path:
 
 def inputs() -> dict:
     """What the copy carries: the reader of the traces and the runner of the tests, Valgrind, elfutils and the dynamic
-    linker's symbols, downloaded once and checked."""
-    return {f"{IN}/{READER.name}": READER, f"{IN}/{RUN.name}": RUN,
-            **{f"{IN}/{package[2]}": fetched(*package) for package in (VALGRIND, *ELFUTILS, LOADER)}}
+    linker's symbols, downloaded once and checked. Without the last the tests run all the same: `gaps` says what is lost."""
+    from daodan.core import container
+    found = {f"{IN}/{READER.name}": READER, f"{IN}/{RUN.name}": RUN,
+             **{f"{IN}/{package[2]}": fetched(*package) for package in (VALGRIND, *ELFUTILS)}}
+    try:
+        found[f"{IN}/{LOADER[2]}"] = fetched(*LOADER)
+    except container.Gap:
+        pass
+    return found
 
 
 def recorder(out: str) -> list[str]:
@@ -193,6 +200,11 @@ def gaps(back: Path, codes: dict[str, str] | None = None, facts: dict | None = N
         out.append({"kind": "recorder_messages",
                     "detail": f"{cut} of {facts['processes']} programs were killed, or became another program, before Callgrind "
                               "had written their whole trace: their other calls are not observed"})
+    if nameless := facts.get("nameless"):
+        out.append({"kind": "recorder_messages",
+                    "detail": f"{nameless} calls of the project enter code with no name, so the function they reach is not known: "
+                              "the table that links a shared library, where the symbols of the container's dynamic linker "
+                              "(libc6-dbg) were not found, or code made as the program runs"})
     text = _text(back / "valgrind.log")
     said = [line.strip() for line in text.splitlines() if line.strip()]
     if said:
@@ -444,10 +456,11 @@ class _Source:
 def read(folder: Path, project: Path, root: str = WORK, codes: dict[str, str] | None = None) -> tuple[list[dict], dict]:
     """The sites of an observation, `calls.json` in `folder` as `callgrind_sites.py` wrote it, placed on the
     sources of `project`; and what it says of itself: the traced `processes`, the `calls` read, the calls with no
-    site by cause (`unplaced`, the container's causes among them), the traces `cut` short, the programs `gone`, the
-    seconds their reading took (`read_seconds`). The file is untrusted (`dynamic.recorded`): one that is no such table reads as none, a call
-    of another shape is counted `MALFORMED`, and a file name that leaves `project` (`confinement.safe_subpath`) is
-    `OUTSIDE`."""
+    site by cause (`unplaced`, the container's causes among them), the sites that enter code with neither a name nor an
+    object, or the dynamic linker's with no name (`nameless`), the traces `cut` short, the programs `gone`, the seconds
+    their reading took (`read_seconds`). The file is untrusted (`dynamic.recorded`): one that is no such table reads as
+    none, a call of another shape is counted `MALFORMED`, and a file name that leaves `project`
+    (`confinement.safe_subpath`) is `OUTSIDE`."""
     try:
         data = dynamic.decoded(dynamic.recorded(Path(folder) / "calls.json"))
     except (OSError, ValueError):
@@ -502,9 +515,12 @@ def read(folder: Path, project: Path, root: str = WORK, codes: dict[str, str] | 
     sites = [{"file": rel, "line": row, "column": col, "name": name, "role": "call",
               "callees": [end for _key, end in sorted(ends.items())]}
              for (rel, row, col, name), ends in sorted(found.items())]
+    nameless = sum(any(end["kind"] == "external" and end["name"].startswith("0x")
+                       and end["module"].startswith(("???", "ld-linux")) for end in ends.values()) for ends in found.values())
     processes = data.get("processes", 0)
     taken = dynamic.read_code(Path(folder) / "sites.code", codes).split()[1:2]
     return sites, {"processes": processes if type(processes) is int else 0, "calls": len(data["calls"]),
                    "unplaced": dict(sorted(unplaced.items())),
+                   **({"nameless": nameless} if nameless else {}),
                    **{key: data[key] for key in ("cut", "gone") if type(data.get(key)) is int and data[key]},
                    **({"read_seconds": int(taken[0])} if taken and taken[0].isdigit() else {})}

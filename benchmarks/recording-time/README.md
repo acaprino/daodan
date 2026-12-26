@@ -140,6 +140,14 @@ it was, external and with an address for a name.
 
 The dynamic linker's resolver (`_dl_runtime_resolve`, the name Callgrind itself looks for) is never what was called.
 
+*(added)* A review of the first form of the reader, while its first runs were going, made three points more exact.
+
+- "After that one" is the instruction that follows in memory, the one a call comes back to. The first form wanted the jump
+  to be the function's last instruction. So it left out a stub that jumps to another stub at a lower address, as happens
+  with a program linked with `-no-pie`.
+- The trace has to hold all the function did, in one place. Callgrind can write a function in two, and a trace can be cut.
+- Without the symbols of the dynamic linker the resolver has no name. A call that would go to it stays as it was.
+
 **What enters.** All of these hold.
 
 1. On TinyXML2 and zlib every call site and callee of the version before is still there, but the callees with no object.
@@ -150,6 +158,10 @@ The dynamic linker's resolver (`_dl_runtime_resolve`, the name Callgrind itself 
    the arm `nameless` of the same job.
 
 The symbols of the dynamic linker, one more download, enter only if `nameless` loses calls that `recorded` has.
+
+*(added)* The tests run without them too. A host may reach neither of the two sites that have them, and a package of the
+project's CI may bring another version of the C library. The calls that then have no function are counted in a gap, and no
+test runs again for that.
 
 **What is refused from the start.**
 

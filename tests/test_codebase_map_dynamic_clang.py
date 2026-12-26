@@ -247,6 +247,8 @@ TOTAL = f"cob=(3) {SHARED}\ncfi=(3) /work/{LIB}\ncfn=(3) total\ncalls=%d 0x1120\
 RESOLVED = "cob=(4) /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2\ncfi=(4) ./elf/../sysdeps/x86_64/dl-trampoline.h\n" \
            "cfn=(4) _dl_runtime_resolve_xsavec\ncalls=1 0x152f0\n0x109284 1015\n0x109284 5\n"
 JUMP = "0x109280 3\n0x109284 3\n"
+NAMELESS = RESOLVED.replace("_dl_runtime_resolve_xsavec", "0x00000000000152f0")  # without the linker's symbols
+AGAIN = "cob=(3)\ncfi=(3)\ncfn=(%s\ncalls=1 0x1120\n0x109284 9\n"
 TWICE = "cob=(3)\ncfi=(3)\ncfn=(5) twice\ncalls=1 0x1110\n0x109284 6\n"
 REACHED = [f"/work/{MAIN}", 7, 15, f"/work/{LIB}", 10, 5, "total", SHARED, 3]
 NOWHERE = [f"/work/{MAIN}", 7, 15, "???", 0, 0, "0x0000000000109280", "???", 3]
@@ -255,21 +257,47 @@ NOWHERE = [f"/work/{MAIN}", 7, 15, "???", 0, 0, "0x0000000000109280", "???", 3]
 @pytest.mark.parametrize(("stub", "call", "outside"), [
     (JUMP + TOTAL % 3, REACHED, 0),
     (JUMP + TOTAL % 3 + RESOLVED, REACHED, 0),
-    (JUMP + TOTAL % 2 + "cob=(3)\ncfi=(3)\ncfn=(5) total'2\ncalls=1 0x1120\n0x109284 9\n", REACHED, 0),
+    (JUMP + TOTAL % 2 + AGAIN % "5) total'2", REACHED, 0),
+    (JUMP + (TOTAL % 2).replace("(3) total", "(5) total'2") + AGAIN % "3) total", REACHED, 0),
+    ("0x4010 3\n0x4014 3\n" + (TOTAL % 3).replace("0x109284", "0x4014") + JUMP, REACHED, 0),
     (JUMP + TOTAL % 3 + "0x109289 3\n0x10928a 3\n", NOWHERE, 1),
+    (JUMP + TOTAL % 3 + "\nfn=(6) 0x0000000000109300\n0x109300 3\n\nfn=(2)\n0x109289 3\n", NOWHERE, 1),
+    (JUMP + TOTAL % 1 + (JUMP + TOTAL % 2).replace("0x10928", "0x1092a"), NOWHERE, 2),
     (JUMP + TOTAL % 2, NOWHERE, 1),
     (JUMP + TOTAL % 2 + TWICE, NOWHERE, 2),
     (JUMP, NOWHERE, 0),
     (JUMP + "cfn=(5) 0x0000000000209280\ncalls=3 0x209280\n0x109284 9\n", NOWHERE, 1),
+    (JUMP + NAMELESS.replace("calls=1", "calls=3"), NOWHERE, 1),
 ], ids=["bound as the program starts", "bound at its first call", "to a function that calls itself",
-        "a function that calls and returns", "a function that calls at times", "a function that calls two",
-        "a function that calls none", "to code with no object"])
+        "to a function that calls itself more often", "through a stub of the program", "a function that calls and returns",
+        "a function that calls and returns, in two places", "a function that calls from two places",
+        "a function that calls at times", "a function that calls two", "a function that calls none",
+        "to code with no object", "to a resolver with no name"])
 def test_a_call_through_a_linkage_stub_is_the_one_to_its_function(stub, call, outside):
     """Only where the trace says that the code with no name jumps to one function and does nothing else; the dynamic
     linker's resolver, which the first call of a stub goes through, is never what was called."""
     found = callgrind_sites.document([callgrind_sites.counted([through(stub)])], "/work", lines)
     assert found["calls"] == [call]
     assert found["unread"] == ({"made outside the project": outside} if outside else {})
+
+
+def test_a_stub_whose_end_was_not_written_keeps_its_call():
+    """What it did after its jump can be in what is missing."""
+    cut = through(JUMP + TOTAL % 3).split("\nob=(3) ")[0]
+    found = callgrind_sites.document([callgrind_sites.counted([cut])], "/work", lines)
+    assert (found["calls"], found["cut"]) == ([NOWHERE], 1)
+
+
+def test_the_calls_to_code_with_no_name_are_counted_and_said(tmp_path):
+    """Without the linker's symbols a call stays at the stub, or goes to the resolver: a call, but not to what it reaches."""
+    project = write_project(tmp_path / "project")
+    resolver = [*CALLS[3][:3], "???", 0, 0, "0x00000000000152f0", "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2", 1]
+    for calls, nameless in ([NOWHERE, CALLS[3]], 1), ([NOWHERE, resolver], 2), (CALLS, None):
+        sites, facts = callgrind.read(observation(tmp_path / "observed", calls), project)
+        assert facts.get("nameless") == nameless and len(sites) == len(calls)
+        said = [gap["detail"] for gap in callgrind.gaps(tmp_path / "observed", {"sites.code": "0 1"}, facts)]
+        assert [text for text in said if "no name" in text] == ([] if nameless is None else [said[0]])
+        assert nameless is None or said[0].startswith(f"{nameless} calls of the project enter code with no name")
 
 
 def test_a_function_with_a_name_and_no_object_keeps_its_call():
@@ -295,12 +323,21 @@ SHOP = {
                       "add_library(kiosk SHARED kiosk.c)\ntarget_compile_options(kiosk PRIVATE -fcf-protection=none)\n"
                       "target_link_libraries(till PRIVATE price)\ntarget_link_libraries(kiosk PRIVATE price)\n"
                       "add_executable(test_shop test_shop.c)\ntarget_link_libraries(test_shop PRIVATE till kiosk price)\n"
-                      "add_test(NAME shop COMMAND test_shop)\n",
+                      "add_test(NAME shop COMMAND test_shop)\n"
+                      "add_library(counter SHARED counter.c)\ntarget_link_libraries(counter PRIVATE price)\n"
+                      "add_executable(test_fixed test_fixed.c)\ntarget_compile_options(test_fixed PRIVATE -fno-pie)\n"
+                      "target_link_options(test_fixed PRIVATE -no-pie -Wl,-z,lazy)\n"
+                      "target_link_libraries(test_fixed PRIVATE counter price)\n"
+                      "add_test(NAME fixed COMMAND test_fixed)\n",
     "price.c": "int price_of(int item) { return item * 3; }\n"
                "int price_total(int items) {\n    int sum = 0;\n    while (items > 0)\n        sum += price_of(items--);\n"
                "    return sum;\n}\n",
     "till.c": "int price_total(int items);\nint receipt(int items) { return price_total(items) + 1; }\n",
     "kiosk.c": "int price_of(int item);\nint ticket(int item) { return price_of(item) - 1; }\n",
+    "counter.c": "int price_of(int item);\nint (*rule_of(void))(int) { return price_of; }\n"
+                 "int sale(int item) { return price_of(item) + 5; }\n",
+    "test_fixed.c": "int price_of(int), sale(int);\n"
+                    "int main(void) {\n    int (*rule)(int) = price_of;\n    return sale(2) + rule(1) != 14;\n}\n",
     "test_shop.c": "#include <stdio.h>\nint receipt(int), ticket(int), price_total(int), price_of(int);\n"
                    "__attribute__((section(\"apart\"), noinline)) static int gift(int item) { return price_of(item) + 2; }\n"
                    "int main(void) {\n    int sum = receipt(3);\n    sum += ticket(4);\n    sum += price_total(2);\n"
@@ -308,29 +345,48 @@ SHOP = {
 
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_LINKAGE_SMOKE"), reason="needs CMake, GCC and Valgrind in Kiri")
-def test_the_calls_to_a_projects_shared_libraries_reach_their_functions(tmp_path):
+@pytest.mark.parametrize("packages", [[], ["valgrind"], ["gcc-multilib"]], ids=["image", "valgrind", "multilib"])
+def test_the_calls_to_a_projects_shared_libraries_reach_their_functions(tmp_path, packages):
     """The calls of a program bound as it starts (GCC's own setting for one on Ubuntu) and of libraries bound at the first
-    call, which for `receipt` is the only one; those of `kiosk`, built with no `.plt.sec`, Callgrind follows itself. The
-    function in a section of its own is no stub: the call to it stays where Callgrind has it, and is never one to
-    `price_of`, which it calls."""
+    call, which for `receipt` is the only one; those of `kiosk`, built with no `.plt.sec`, Callgrind follows itself.
+    `counter` takes the address of `price_of` too, which in `test_fixed` is the one of the program's own stub: its stub
+    jumps to that one. The function in a section of its own is no stub: the call to it stays where Callgrind has it, and
+    is never one to `price_of`, which it calls.
+
+    A package of the project's CI can bring a later C library than the image's: `valgrind` with its symbols, `gcc-multilib`
+    without. There the calls bound at the first call have no function, and a gap says so. No test runs again for that."""
     project = write_project(tmp_path / "project", SHOP)
+    step = {"declared_in": "ci.yml#jobs.test.steps.1", "cwd": ".", "packages": packages}
     planned = {"runs": [{"root": ".", "runner": observer.RUNNER, "argv": observer.ARGV}], "toolchains": [], "gaps": []}
-    with egress.analysis(str(project), allow_all_hosts=True), egress.asking(observer.NAME), egress.within(str(project)):
+    with egress.analysis(str(project), allow_all_hosts=True), egress.asking(observer.NAME), egress.within(str(project)), \
+            container.beside([], {}, [step] if packages else []) as said:
         result = observer.observe(project, planned, tmp_path / "out")
     found = {(site["file"], site["name"]): [(end["kind"], end.get("file") or end["module"], end["name"])
                                             for end in site["callees"]] for site in result["sites"]}
-    print("LINKAGE", json.dumps([result["gaps"], result["facts"], sorted(map(str, found.items()))]), flush=True)
-    assert [(run["exit_code"], run["tests"]) for run in result["runs"]] == [(0, {"passed": 1, "failed": 0})]
+    print("LINKAGE", packages, json.dumps([said.ci_steps, result["gaps"], result["facts"], sorted(map(str, found.items()))]),
+          flush=True)
+    assert [(run["exit_code"], run["tests"]) for run in result["runs"]] == [(0, {"passed": 2, "failed": 0})]
     apart = found.pop(("test_shop.c", "gift"))
     assert [end[:2] for end in apart] == [("external", "???")]
-    assert found == {
+    late = {("till.c", "price_total"), ("kiosk.c", "price_of"), ("counter.c", "price_of"), ("test_fixed.c", "sale")}
+    if packages == ["gcc-multilib"]:
+        assert {place for place, ends in found.items() if any(end[2].startswith("0x") for end in ends)} == late
+        assert [gap["kind"] for gap in result["gaps"]] == ["recorder_messages"] and result["facts"]["nameless"] == len(late)
+        found = {place: ends for place, ends in found.items() if place not in late}
+    else:
+        assert result["gaps"] == [] and "nameless" not in result["facts"]
+        late = set()
+    assert found == {place: ends for place, ends in {
         ("price.c", "price_of"): [("project", "price.c", "price_of")],
         ("till.c", "price_total"): [("project", "price.c", "price_total")],
         ("kiosk.c", "price_of"): [("project", "price.c", "price_of")],
         ("test_shop.c", "receipt"): [("project", "till.c", "receipt")],
         ("test_shop.c", "ticket"): [("project", "kiosk.c", "ticket")],
         ("test_shop.c", "price_total"): [("project", "price.c", "price_total")],
-        ("test_shop.c", "printf"): [("external", "libc.so.6", "printf")]}
+        ("counter.c", "price_of"): [("project", "price.c", "price_of")],
+        ("test_fixed.c", "sale"): [("project", "counter.c", "sale")],
+        ("test_fixed.c", "rule"): [("project", "price.c", "price_of")],
+        ("test_shop.c", "printf"): [("external", "libc.so.6", "printf")]}.items() if place not in late}
 
 
 def test_a_call_through_a_function_pointer_is_a_site_at_its_field_with_the_function_it_reached(tmp_path):
@@ -610,8 +666,11 @@ class ObserveTest(unittest.TestCase):
         self.assertTrue(execute[execute.index("--network") + 1].startswith("daodan-net-"))  # behind the proxy (T1.F.3)
         prepared, executed = self.script("prepare"), self.script("execute")
         self.assertIn("cmake-3.28.3-linux-x86_64", prepared)
-        for name in ("valgrind.deb", *(name for *_, name in callgrind.ELFUTILS)):
+        for name in ("valgrind.deb", *(name for *_, name in callgrind.ELFUTILS), callgrind.LOADER[2]):
             self.assertIn(f"dpkg-deb -x {preparation.IN}/{name} ", prepared)
+        self.assertIn(f'"--extra-debuginfo-path={preparation.T}/loader"', executed)
+        self.assertIn(f'.debug "{preparation.T}/loader$(dirname "$so")/"', prepared)
+        self.assertNotIn("DAODAN-MISSING libc6-dbg", prepared)  # the tests run without it, and again would change nothing
         self.assertIn("-DCMAKE_BUILD_TYPE=Debug", executed)
         self.assertIn(f"{BUILD}", executed)
         self.assertIn("--tool=callgrind", executed)

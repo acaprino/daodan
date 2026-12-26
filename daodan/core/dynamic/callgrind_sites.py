@@ -22,7 +22,8 @@ Callgrind skips the stubs of the section `.plt` (`--skip-plt`) and, up to its ve
 one (m_debuginfo/readelf.c). In GCC's `.plt.sec` a stub is for it a function with no object and no name, called by the
 caller and calling the function: `_through` gives the caller's call to that function, as Callgrind does for `.plt`.
 The resolver of the dynamic linker, which a stub's first call enters, is no call of the program: it is left out by
-the name Callgrind itself knows it by (callgrind/fn.c).
+the name Callgrind itself knows it by (callgrind/fn.c). Without the linker's symbols it has none, and Callgrind takes it
+for the caller of the function: the calls of that stub stay as they are.
 
 The traces are independent, and so are the objects: as many of each are read at the same time as this program has CPUs, the
 container's (`sched_getaffinity`). What it holds in memory is one trace and its calls for each. Killed for its memory, it
@@ -46,6 +47,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 NOWHERE, RESOLVER = "???", "_dl_runtime_resolve"  # what Callgrind calls an object it does not know; fn.c, `pop_on_jump`
+LOADER = "/ld-linux"  # the file of glibc's dynamic linker
 OUTSIDE, NO_OBJECT, NO_LINE = "made outside the project", "an object that was not read", "no line in the object's DWARF"
 # A call with its cost line, or a name that holds from here on: `<key>=(<number>) <name>`, the name only the first time.
 # The line end before it, not `^`: `re` looks for a pattern's first character much faster than for the start of a line.
@@ -70,6 +72,7 @@ def parse(text: str) -> collections.Counter:
     names: dict = {"ob": {}, "fl": {}, "fn": {}}
     calls, target = collections.Counter(), {}
     into, out = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    blocks = collections.Counter()  # how many times the trace comes to each function
     obj = own = file = function = ""
     for count, entered, at, key, number, name in RECORD.findall(text):
         if count:
@@ -96,13 +99,14 @@ def parse(text: str) -> collections.Counter:
             obj = name
         elif key == "fn":
             file, function = own, (number, name)
+            blocks[number] += 1
         else:
             file = name
             if key == "fl":
                 own = name
     if not calls and text.count("\ncalls=") > 1:  # one alone can be the line a trace was cut in
         raise ValueError("a trace whose addresses are relative to the ones before: `--compress-pos=no` was not asked")
-    _through(text, calls, into, out)
+    _through(text, calls, into, {function: left for function, left in out.items() if blocks[function[0]] == 1})
     return calls
 
 
@@ -110,18 +114,25 @@ def _through(text: str, calls: collections.Counter, into: dict, out: dict) -> No
     """Gives, in `calls`, each call of a stub to the function the stub jumps to. `into` and `out` are the calls to and
     from the functions with no object, the first by the function's name, the second by its number and name, as `text`
     has them. A stub has an address for a name and is told by what it did: it was left as often as it was entered, from
-    one instruction and to one function, and ran none after that one, as a function does when what it calls comes back.
-    Any other code with no object (made as the program runs, or in a section of its own) keeps the calls to it."""
+    one instruction and to one function, and the instruction that follows never ran, as it does when what a function calls
+    comes back. Any other code with no object (made as the program runs, or in a section of its own) keeps the calls to
+    it, and so does a function whose instructions `text` has in two places or not to the end: it is not in `out`, or no
+    empty line closes it."""
     end = 0
     for (number, name), left in out.items():  # in the order of `text`, which is gone through once
-        [(_obj, _file, at, *to), *others] = sorted(left, key=left.get, reverse=True)
+        [(_obj, _file, at, *to), *others] = sorted(left, key=lambda call: call[5])  # `f` before `f'2`, `f` called by itself
         if not name.startswith("0x") or to[0] == NOWHERE or sum(left.values()) != sum(into[name].values()):
             continue
-        if any((call[2], call[3], call[6]) != (at, to[0], to[3]) for call in others):  # `f'2`, `f` called by itself, is `f`
+        if LOADER in to[0] and to[2].startswith("0x"):  # the resolver, where its symbols were not found
+            continue
+        if any((call[2], call[3], call[6]) != (at, to[0], to[3]) for call in others):
             continue
         start = text.index(f"\nfn=({number})", end)
         end = text.find("\n\n", start)
-        if at != max(int(line.split()[0], 16) for line in text[start:end].split("\n") if line.startswith("0x")):
+        if end < 0:
+            return
+        # x86-64's longest instruction has 15 bytes. A stub can jump to a stub of another object, at any address.
+        if any(at < int(line.split()[0], 16) <= at + 15 for line in text[start:end].split("\n") if line.startswith("0x")):
             continue
         for call, count in into[name].items():
             del calls[call]
@@ -184,12 +195,14 @@ def document(parts, root: str, lines, workers: int = 1) -> dict:
 
     out = collections.Counter()
     for call in kept:
-        obj, _file, at, callee_obj, callee_file, callee, address = call
+        obj, file, at, callee_obj, callee_file, callee, address = call
         site = place(obj, at)
         end = place(callee_obj, address) if inside[callee_file] else (callee_file, 0, 0)
         if end is None and not callee_file.startswith("/") and not _inside(callee_obj, root):
             end = callee_file, 0, 0  # the system's: Valgrind read its name in a debug package (`./malloc/malloc.c`)
-        if NO_OBJECT in (site, end):
+        if site is None and not file.startswith("/") and not _inside(obj, root):
+            unread[OUTSIDE] += records[call]  # the same, of a caller
+        elif NO_OBJECT in (site, end):
             unread[NO_OBJECT] += records[call]
         elif site is None or end is None:
             unread[NO_LINE] += records[call]
@@ -208,7 +221,7 @@ def elf(tools: str, gone: list[str]):
         if not os.path.exists(path):
             gone.append(path)
             return None
-        # the object's own DWARF alone: with the C library's debug package, each first call would enter its resolver
+        # the object's own DWARF alone: a debug package in the image would give the system's functions a line, and none has one
         done = subprocess.run([f"{tools}/usr/bin/eu-addr2line", "--debuginfo-path=", "-e", path], env=env,
                               input="".join(f"{address:#x}\n" for address in addresses), capture_output=True,
                               encoding="utf-8", errors="replace")

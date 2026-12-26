@@ -334,6 +334,10 @@ def test_a_callee_of_the_system_with_a_debug_package_stays_the_call_it_is():
     # a file Valgrind left relative in an object of the project can be the project's own
     found = document([ACROSS.format("/work/libb.so", "src/b.c")], look)
     assert (found["calls"], found["unread"]) == ([], {"no line in the object's DWARF": 1})
+    # and a call one of them makes is not the project's, as without the package
+    found = document([ACROSS.replace("/work/a.out", "/usr/lib/ld-linux-x86-64.so.2").replace("/work/a.c", "./elf/dl-open.c")
+                      .format("/usr/lib/libc.so.6", file)], look)
+    assert (found["calls"], found["unread"]) == ([], {"made outside the project": 1})
 
 
 def elfutils(folder: Path, body: str) -> Path:
@@ -732,6 +736,19 @@ def test_valgrind_comes_from_the_archives_pool_and_from_launchpad_when_the_pool_
     assert raised.value.remedy == "check the network"
 
 
+def test_the_tests_run_without_the_symbols_of_the_dynamic_linker(tmp_path):
+    """They only say where some calls go: a host that reaches neither of their sources keeps the rest."""
+    def fetched(url, digest, name):
+        if url in callgrind.LOADER[0]:
+            raise container.Gap(f"{url} could not be downloaded and verified: 403", "check the network")
+        return tmp_path / name
+
+    with mock.patch.object(preparation, "fetched", side_effect=fetched):
+        carried = callgrind.inputs()
+    assert f"{preparation.IN}/{callgrind.LOADER[2]}" not in carried
+    assert {f"{preparation.IN}/valgrind.deb", *(f"{preparation.IN}/{name}" for *_, name in callgrind.ELFUTILS)} <= set(carried)
+
+
 @pytest.mark.skipif(not os.environ.get("DAODAN_CARGO_RUNNER_SMOKE"), reason="needs Cargo and Valgrind in Kiri")
 def test_the_cargo_runner_stays_out_of_a_real_suites_child_commands(tmp_path):
     """assert_cmd uses Cargo's runner again if it reaches the suite. Its empty-environment fixture then fails."""
@@ -850,7 +867,7 @@ class ObserveTest(unittest.TestCase):
         self.assertEqual(execute[execute.index("--network") + 1], prepare[prepare.index("--network") + 1])  # T1.F.3
         prepared, executed = self.script("prepare"), self.script("execute")
         self.assertIn("cargo fetch", prepared)
-        for name in ("valgrind.deb", *(name for *_, name in callgrind.ELFUTILS)):  # unpacked, never installed in the system
+        for name in ("valgrind.deb", *(name for *_, name in callgrind.ELFUTILS), callgrind.LOADER[2]):  # unpacked, never installed in the system
             self.assertIn(f"dpkg-deb -x {preparation.IN}/{name} ", prepared)
         for missing in (f"valgrind@{callgrind.VALGRIND_VERSION}", f"elfutils@{callgrind.ELFUTILS_VERSION}"):
             self.assertIn(f"DAODAN-MISSING {missing}", prepared)
@@ -880,7 +897,7 @@ class ObserveTest(unittest.TestCase):
         carried = self.state / "containers" / prepare[prepare.index("--name") + 1] / "fs"
         for asset in (callgrind.READER, callgrind.RUN):
             self.assertEqual((carried / preparation.IN.lstrip("/") / asset.name).read_bytes(), asset.read_bytes())
-        for name in ("valgrind.deb", *(name for *_, name in callgrind.ELFUTILS), "mise"):
+        for name in ("valgrind.deb", *(name for *_, name in callgrind.ELFUTILS), callgrind.LOADER[2], "mise"):
             self.assertTrue((carried / preparation.IN.lstrip("/") / name).is_file(), name)
         self.assertEqual((carried / "work/src/lib.rs").read_text(encoding="utf-8"), SOURCE)
         prepared = self.script("prepare")
