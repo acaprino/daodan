@@ -43,7 +43,7 @@ The command of a node, a build or a start is `ant <target>`.
 
 ## Progress
 
-[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
 
 A [`BuildListener`](https://ant.apache.org/manual/listeners.html) loaded with `-listener` and `-lib` hears each target
 and task start and end. No event carries a total, and a nested `<ant>` or `<antcall>` adds targets while the build runs.

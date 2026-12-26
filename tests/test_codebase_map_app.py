@@ -2310,6 +2310,29 @@ def test_the_stream_reads_the_run_again_only_when_one_of_its_journals_changes(tm
     assert reads == [1, 6]
 
 
+def test_the_stream_gives_a_long_journal_with_no_wait_between_its_pages(tmp_path, monkeypatch):
+    """An hour of counted tests is 1,800 events, a hundred a turn: the last gap of the run is behind them."""
+    class Service:
+        root = tmp_path / "map"
+
+        def status(self, run_id, *, delivery=True):
+            return {"engine": {"state": "fresh", "reason": None}}
+
+    asked = []
+
+    def explorer(query, should_stop):
+        asked.append(query["pipeline_after"])
+        [(name, found)] = quiet(query, should_stop)
+        found["run_events"]["pipeline"] = {"events": [], "next_cursor": 100 * len(asked), "has_more": len(asked) < 4}
+        return [(name, found)]
+
+    monkeypatch.setattr(launcher, "TURN", 60)
+    app = launcher.App(tmp_path / "work", environment={})
+    app.service, app.context = Service(), {"run_id": "r", "path": str(tmp_path / "checkout")}
+    list(app.stream(explorer)({"run": "r", "max_seconds": "0.5"}, lambda: False))
+    assert asked == [0, 100, 200, 300, 400]  # the last one after the wait
+
+
 def test_a_busy_project_is_no_failure_the_stream_skips_a_turn_and_a_read_answers_busy(tmp_path, monkeypatch):
     """Another helper holding the project's lock is busy now: the stream reads again at its next turn and a route
     answers 503, which the page reads as «Daodan è occupato»."""

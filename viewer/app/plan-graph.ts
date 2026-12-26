@@ -4,6 +4,7 @@ import type { IconName } from '@acaprino/sigrid/primitives';
 import type { GraphEdge, GraphLegendEntry, GraphNode, GraphState } from '@acaprino/sigrid/graph';
 import type { Layout, LayoutGraph } from '../src/layoutClient.ts';
 import { plural } from '../src/words.ts';
+import { toolCount } from './notices.ts';
 import { actionRow, planOf, planSteps, wordsOf } from './plan.ts';
 import type { ActionRow, StepRow } from './plan.ts';
 import type { Plan, PlanAction, PlanGap, PlanStep, RunProgress } from './server.ts';
@@ -98,20 +99,21 @@ function stepState(step: PlanStep, row: StepRow): { state: GraphState | undefine
   return { state: undefined, dimmed: false };
 }
 
-function progressTag(action: PlanAction, progress: RunProgress | null | undefined, runningInStep: number): string {
-  if (action.state !== 'running' || !progress || progress.step !== action.step || !progress.total) return '';
-  if (progress.analyzer && adapterOf(action) !== progress.analyzer) return '';
-  if (!progress.analyzer && runningInStep > 1) return '';
-  return `${progress.done}/${progress.total}`;
+// How far the tool of an action under way says it is (`underWay`), as short as its line in the node: the percentage, or how much it has done
+// where it does not know the whole. The modules of the apps run in one container, each an action of its own: the folder says whose it is.
+function progressTag(action: PlanAction, progress: RunProgress | null | undefined): string {
+  if (action.state !== 'running' || progress?.step !== action.step || !progress.within) return '';
+  const { analyzer, within } = progress, told = toolCount(within);
+  if (!told || adapterOf(action) !== (action.kind === 'explore' ? `${analyzer}:${within.root}` : analyzer)) return '';
+  return told.percent === null ? told.said : `${told.percent}%`;
 }
 
 function actionDetail(action: PlanAction, row: ActionRow, progress: string): string {
   if (row.waiting) return `Attende risposta · ${plural(row.hosts.length, 'host', 'host')}`;
   const files = action.target.files !== undefined ? plural(action.target.files, 'file', 'file')
     : action.target.technologies !== undefined ? plural(action.target.technologies, 'tecnologia', 'tecnologie') : '';
-  const head = progress ? `${row.state} · ${progress}` : row.state;
   const tool = action.kind === 'resolve' || action.kind === 'observe' ? (action.tools?.[0] || adapterOf(action)) : '';
-  return [head, tool, files].filter(Boolean).join(' · ');
+  return [progress, row.state, tool, files].filter(Boolean).join(' · ');  // the line is cut at its end
 }
 
 function makeStepNode(step: PlanStep, row: StepRow): GraphNode {
@@ -194,11 +196,10 @@ function addPrimaryNodes(b: Builder, progress: RunProgress | null | undefined) {
     }
     const holder = FRAMED.has(step.id) && acts.length > 1 ? pushStepNode(b, step, true) : undefined;
     const leftOut = step.state === 'skipped' && Boolean(step.cause);
-    const runningInStep = acts.filter(action => action.state === 'running').length;
     const ids: string[] = [];
     for (const action of acts) {
       const aRow = actionRow(action);
-      const node = makeActionNode(action, aRow, leftOut, progressTag(action, progress, runningInStep));
+      const node = makeActionNode(action, aRow, leftOut, progressTag(action, progress));
       pushNode(b, holder ? { ...node, label: action.target.source ?? node.label, group: holder } : node,
         { kind: 'action', stepId: step.id, action, row: aRow });
       ids.push(node.id);

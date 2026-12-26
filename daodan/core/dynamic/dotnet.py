@@ -459,7 +459,8 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
             line for line in log_text.splitlines() if line.startswith(("DAODAN_STEP ", "DAODAN_PEAK "))
         ))
 
-    with container.phase_reporting(None, read_status=read_status, status_phases=("prepare", "execute")):
+    with container.phase_reporting(container.phase_listener(), read_status=read_status,
+                                   status_phases=("prepare", "execute")):
         result = container.run_in_container(
             Path(project), ["bash", "-c", execute], image=csharp.IMAGE, out_dir=work, prepare=["bash", "-c", prepare],
             outputs=[OUT], **preparation.resources(preparation.dotnet, project=project, least=csharp.MIN_FREE, env=csharp.ENV),

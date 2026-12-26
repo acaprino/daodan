@@ -68,12 +68,13 @@ export function NowDoing({ stage, announce = false }: { stage: Stage; announce?:
 export function ContainerWork({ stage }: { stage: Stage }) {
   const running = useModelSlice(s => s.kept.screen === 'analysis' && planSteps(s).some(row => row.id === stage && row.status === 'running'));
   const machine = useModelSlice(s => (s.machineFresh ? s.machine : null));
+  const progress = useModelSlice(s => s.server?.run?.progress);
   useEffect(() => (running ? model.watchMachine() : undefined), [running]);
-  const work = running ? machineWork(machine) : null;
+  const work = running ? machineWork(machine, progress?.step === stage ? progress.within?.moved : undefined) : null;
   if (!work) return null;
   return <Column gap="xs">
-    <Cluster><Badge variant="secondary" tone={work.still ? 'warning' : 'success'}>{work.said}</Badge>
-      {work.still && <Text variant="soft">CPU, rete e disco sono fermi.</Text>}</Cluster>
+    {work.said && <Cluster><Badge variant="secondary" tone={work.still ? 'warning' : 'success'}>{work.said}</Badge>
+      {work.still && <Text variant="soft">CPU, rete e disco sono fermi.</Text>}</Cluster>}
     <ItemList aria-label="Container al lavoro">{work.rows.map(row =>
       <ItemRow key={row.name} title={row.title} facts={row.facts.map(text => ({ text, numeric: true }))} />)}</ItemList>
   </Column>;

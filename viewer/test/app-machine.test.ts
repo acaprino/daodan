@@ -47,6 +47,16 @@ test('the step under way says what its containers do, whatever tool works in the
     { name: 'daodan-bkd-0123456789ab', title: 'Costruzione delle immagini', facts: ['CPU 3%', 'Scritti su disco 40MB'] }] });
   const how = (quiet: number) => { const work = machineWork({ state: 'on', busy: true, quiet, containers: [box()] }); return [work?.still, work?.said]; };
   assert.deepEqual([0, 60, 200, 3725].map(how), [[false, 'Sta lavorando'], [true, 'Fermo da 1 min'], [true, 'Fermo da 3 min'], [true, 'Fermo da 1 h 2 min']]);
+  // no reading says it moved, or stands still, yet: nothing is said, and what each container uses stays
+  const first = machineWork({ state: 'on', busy: true, quiet: null, containers: [box()] });
+  assert.deepEqual([first?.still, first?.said, first?.rows.length], [false, '', 1]);
+  // a count that goes on is a movement the figures do not see, and one that stopped counts from when it did
+  const now = Date.parse('2026-12-25T14:40:00Z'), moved = (seconds: number, quiet: number | null = 200) => {
+    const work = machineWork({ state: 'on', busy: true, quiet, containers: [box()] }, new Date(now - 1000 * seconds).toISOString(), now);
+    return [work?.still, work?.said];
+  };
+  assert.deepEqual([moved(5), moved(5, null), moved(90), moved(300)], [[false, 'Sta lavorando'], [false, 'Sta lavorando'], [true, 'Fermo da 1 min'], [true, 'Fermo da 3 min']]);
+  assert.deepEqual(moved(300, null), [false, '']);
   // nothing to say: no machine here, none read yet, only what passes on the others' traffic, or what an interrupted analysis left
   assert.deepEqual([machineWork(null), machineWork({ state: 'unavailable' }), machineWork({ state: 'on', busy: true, containers: [proxy] }),
     machineWork({ state: 'on', busy: false, quiet: 200, containers: [box()] })], [null, null, null, null]);

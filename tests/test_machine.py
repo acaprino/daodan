@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from daodan.core import app, container, engine_pass, machine, mcp_service
+from daodan.core.dynamic import clang, dotnet, go, javascript, python, rust
 from daodan.core.indexers import jvm
 from daodan.core.pipeline import events
 
@@ -101,7 +102,7 @@ def test_a_reading_says_for_how_long_nothing_moved_in_the_containers_that_run(ws
         clock[0] += seconds
         return one.read()["quiet"]
     one = machine.Machine()
-    assert one.read()["quiet"] == 0  # the first reading: nothing is known of before
+    assert one.read()["quiet"] == 0  # its first reading finds it at work
     used()
     assert (after(10), after(30)) == (0, 30)  # still since the first reading that found it so
     used(network="1.3GB / 3MB")
@@ -112,14 +113,16 @@ def test_a_reading_says_for_how_long_nothing_moved_in_the_containers_that_run(ws
     used(cpu="1.50%", disk="2.5MB / 4kB")
     assert after(50) == 0  # it computes
     used(disk="2.5MB / 4kB")
-    assert (after(20), after(machine.APART + 1)) == (0, 0)  # nobody read it meanwhile: what happened is not known
+    assert after(20) == 0
+    # Nobody read it meanwhile: what happened is not known, nor whether it works, until a minute passes with no movement.
+    assert (after(machine.APART + 1), after(40), after(20), after(5)) == (None, None, 60, 65)
     for figures in ([], [{"Name": BOX, "CPUPerc": "--", "MemPerc": "--", "MemUsage": "-- / --", "NetIO": "--", "BlockIO": "--"}]):
         wsl.answer = wsl.reading(LISTED, figures)  # no figures of it, or `docker stats`'s dashes: never said to be still
-        assert (after(10), after(10)) == (0, 0)
+        assert (after(10), after(10)) == (None, None)
         shown = next(box for box in one.read()["containers"] if box["name"] == BOX)
         assert not any(shown.get(key) for key in ("cpu", "memory_used", "network", "disk"))
     wsl.answer = wsl.reading([LISTED[1]], [])  # none runs
-    assert (after(10), after(10)) == (0, 0)
+    assert (after(10), after(10)) == (None, None)
 
 
 def test_the_bytes_that_keep_a_connection_alive_do_not_hide_a_container_that_stands_still(monkeypatch):
@@ -143,11 +146,14 @@ def test_the_bytes_that_keep_a_connection_alive_do_not_hide_a_container_that_sta
         return found
     asleep = [(0, 266), (2, 516), (5, 586), (12, 656), (28, 726)]
     for before in (0, 137_490, 5_234_950):  # the last ones: 70 bytes more change the last digit
-        assert quiet(lambda passed: before + max(count for at, count in asleep if at <= passed)) == list(range(0, 601, 3))
+        slept = quiet(lambda passed: before + max(count for at, count in asleep if at <= passed))
+        assert slept == [None] * 20 + list(range(60, 601, 3))  # not said to work in the first minute either
     for connections in (1, 5, 15):  # a hung npm: a probe of 66 bytes and its answer, a second
         assert quiet(lambda passed: 30_000 + 132 * connections * passed)[-1] == 600
         assert quiet(lambda passed: 30_000 + 132 * connections * passed, every=50)[-1] == 600
-    assert max(quiet(lambda passed: 10_000 * passed)) < 60  # a slow download is not said to be still
+    slow = quiet(lambda passed: 10_000 * passed)
+    assert slow[0] is None and max(filter(None, slow)) < 60  # a slow download is not said to be still
+    assert None not in slow[10:]  # and works from the first 300 kB on
     assert quiet(lambda passed: 5_200 + 400_000 * (passed >= 540))[180:182] == [0, 3]  # nor one that starts again
 
 
@@ -221,6 +227,16 @@ def test_the_lines_of_a_container_pass_the_check_of_the_secrets(wsl, docker):
     docker.text = f"\x1b[32mResolved 12 packages\x1b[0m\n{key}\n".encode()
     found = machine.Machine().log(BOX)
     assert found["state"] == "shown" and found["text"].startswith("Resolved 12 packages\n") and key not in found["text"]
+
+
+def test_the_lines_that_say_how_far_a_tool_is_leave_room_for_what_it_prints(wsl, docker):
+    """The page says the count in its own words. Where nothing else is left the lines stay: the container did print."""
+    held()
+    count = b"DAODAN-PROGRESS 0 tasks 1 9\n"
+    docker.text = b"> Task :compileJava\n" + count + b"warning: [deprecation]\n" + count
+    assert machine.Machine().log(BOX) == {"state": "shown", "text": "> Task :compileJava\nwarning: [deprecation]"}
+    docker.text = count * 2
+    assert machine.Machine().log(BOX) == {"state": "shown", "text": (count * 2).decode()}
 
 
 def test_lines_that_cannot_be_checked_or_belong_to_no_run_are_never_read(wsl, docker, monkeypatch):
@@ -476,17 +492,34 @@ def test_the_phases_of_an_analyzer_reach_the_state_without_moving_its_count(tmp_
     assert "within" not in mcp_service.MapService._progress(events.read(manifest.with_name(events.JOURNAL))[0])
 
 
-def test_a_jvm_build_keeps_the_listener_of_who_asked_for_it(tmp_path, monkeypatch):
-    """It reads the status of its steps in a scope of its own, which once hid the page's listener."""
+TESTED = {
+    clang: {"runner": "meson", "argv": ["meson", "test"], "build": "meson"},
+    dotnet: {"runner": "dotnet test", "argv": ["dotnet", "test"], "project": "shop.csproj"},
+    go: {"runner": go.RUNNER, "argv": go.ARGV},
+    javascript: {"runner": "vitest", "argv": ["npm", "run", "test"], "script": False, "declared_in": "package.json"},
+    python: {"runner": "pytest", "argv": ["-m", "pytest"], "env": None, "manager": None, "install": False},
+    rust: {"runner": "cargo", "argv": ["cargo", "test"]},
+}
+
+
+@pytest.mark.parametrize("tool", [*TESTED, jvm], ids=lambda module: module.__name__.rpartition(".")[2])
+def test_a_build_and_the_tests_keep_the_listener_of_who_asked_for_them(tmp_path, monkeypatch, tool):
+    """Each reads the status of its commands in a scope of its own, which once hid the page's listener: the phases and
+    how far the tool is would reach nobody. Java's tests run through the build of its index (`jvm.run`)."""
     heard = []
 
     def run_in_container(*args, **options):
         heard.append(container.phase_listener())
         raise container.Gap("stop here", "")
     monkeypatch.setattr(container, "run_in_container", run_in_container)
+    project, work = tmp_path / "project", tmp_path / "work"
+    project.mkdir()
     listener = lambda phase, chunk: None
-    with container.phase_reporting(listener), contextlib.suppress(Exception):
-        jvm.run(tmp_path, tmp_path / "work", "true", "true", memory=2**30)
+    with container.phase_reporting(listener), contextlib.suppress(container.Gap):
+        if tool is jvm:
+            jvm.run(project, work, "true", "true", memory=2**30)
+        else:
+            tool.observe(project, {"runs": [{"root": ".", **TESTED[tool]}], "gaps": []}, work)
     assert heard == [listener]
 
 
@@ -545,4 +578,4 @@ def test_the_figures_of_a_real_container_move_while_it_downloads_and_stop_while_
     for name, _role, _cpu, network, *_ in (row for _, boxes in readings for row in boxes if row[1] == "phase"):
         received.setdefault(name, set()).add((network or "").split(" / ")[0])
     assert max(map(len, received.values()), default=0) > 3, readings  # the figure of the one that downloads moved
-    assert max(quiet for quiet, _ in readings) >= 30, readings  # and the sleep of 40 seconds was seen as one
+    assert max(quiet or 0 for quiet, _ in readings) >= 30, readings  # and the sleep of 40 seconds was seen as one

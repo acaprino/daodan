@@ -5,18 +5,22 @@
 
 ## Context
 
-`container.run_commands` hands each phase its commands as one `sh -c` script, on the engine's command line. The
-Windows command line and Linux's limit per argument cap the size of that script. A longer script has to reach the
-container as a file. The preparation runs project code and can write the state volume, which the execution reads.
+A phase of a run is one `sh -c` script on the engine's command line: the commands of `container.run_commands`, or the
+preparation and the tests that an analyzer and step 7 write. The Windows command line and Linux's limit per argument cap
+the size of that script: the one that prepares four modules on the JVM does not fit in a Windows command line. A longer
+script has to reach the container as a file. The preparation runs project code and can write the state volume, which the
+execution reads.
 
 ## Decision
 
-- A phase script larger than `container.SCRIPT_ARG_CAP` (8 KiB) is written to a file outside the project. The run's
-  inputs carry that file to `/daodan/state/commands/<uuid>/` (`container.run_commands`).
-- The phase's command is `sh -c SCRIPT_VERIFY sh <path> <sha256>`, with the hash in the command line itself.
+- In every run, a script of the preparation, of the checks before the start or of the execution larger than
+  `container.SCRIPT_ARG_CAP` (8 KiB) is written to a file outside the project. The run's inputs carry that file to
+  `/daodan/state/commands/<sha256>.sh` (`container.staged`, called by `container.run_once`).
+- The phase's command is `sh -c SCRIPT_VERIFY sh <path> <sha256>`, or the same with `bash`, with the hash in the command
+  line itself.
 - The shell reads the file once and hashes the bytes it holds with the image's `sha256sum` (`PATH=/usr/bin:/bin`). It
-  runs those bytes only when the hash matches. Otherwise it exits with `SCRIPT_REFUSED` (125), and a refused
-  execution script ends the run as `failed` with that cause.
+  runs those bytes only when the hash matches. Otherwise it exits with `SCRIPT_REFUSED` (125), and a refused script of
+  the execution or of its checks ends the run as `failed` with that cause.
 
 ## Alternatives considered
 
@@ -25,7 +29,9 @@ None recorded.
 ## Consequences
 
 - A preparation that changes the staged execution script stops the execution instead of running its code
-  (`test_preparation_cannot_change_a_staged_execute_script`).
+  (`test_preparation_cannot_change_a_staged_execute_script`, `test_a_script_the_preparation_changed_ends_the_run_with_its_cause`).
+- The command line of a run no longer grows with its modules (`test_no_script_of_a_run_is_longer_than_a_command_line_takes`).
+- The record of a phase (`container-run.jsonl`) has the hash of a staged script, not its text.
 - The check relies on the image's own `cat` and `sha256sum`, not on the project's tool path.
 
 ## Evidence

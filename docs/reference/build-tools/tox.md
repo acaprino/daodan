@@ -57,9 +57,10 @@ Step 7, tests under the recorder (`daodan/core/dynamic/python.py`):
 # preparation; `-e <env>` only when the entry's command names an environment
 tox run --workdir /daodan/state/tox-work-<n> [-e <env>] --notest
 # execution
-env PYTHONPATH=/daodan/site DYN_ROOT=/work DYN_OUT=/daodan/out/observed-<n>-%p.json \
+env PYTHONPATH=/daodan/site:/daodan/progress DYN_ROOT=/work DYN_OUT=/daodan/out/observed-<n>-%p.json \
   timeout -s INT -k 30 3600 tox run --workdir /daodan/state/tox-work-<n> --skip-pkg-install \
   -x testenv.pass_env+=PYTHONPATH -x testenv.pass_env+=DYN_ROOT -x testenv.pass_env+=DYN_OUT \
+  -x testenv.pass_env+=DAODAN_PROGRESS \
   -x testenv.pass_env+=PYTHON_CPU_COUNT,PYTEST_XDIST_AUTO_NUM_WORKERS,UV_CONCURRENT_BUILDS [-e <env>]
 ```
 
@@ -78,12 +79,14 @@ module does: tox hands a command only the variables its `pass_env` names. `TOX_O
 
 ## Progress
 
-[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool): the tests are returned in step 7, the environments not yet.
 
-The [hooks](https://tox.wiki/en/stable/plugin/howto.html) of a plugin hear each environment install, run and end, and
-[`EnvSelector.iter()`](https://tox.wiki/en/stable/plugin/api.html) gives the environments of the run. The unit is `tasks`.
-A command that names one environment with `-e` goes from 0 to 1, and the tests inside it have the total of
-[pytest](../languages.md#progress-of-the-tools-without-a-card).
+- **Tests.** Under the observer, the tests inside an environment have the count of
+  [pytest](../languages.md#progress-of-the-tools-without-a-card), which starts again at each environment. The module
+  tests of the same step pass neither `PYTHONPATH` nor `DAODAN_PROGRESS` into the environment, so they have no count.
+- **Environments.** The [hooks](https://tox.wiki/en/stable/plugin/howto.html) of a plugin hear each one install, run and
+  end, and [`EnvSelector.iter()`](https://tox.wiki/en/stable/plugin/api.html) gives those of the run. The unit would be
+  `tasks`. A command that names one environment with `-e` would go from 0 to 1.
 
 ## Code
 

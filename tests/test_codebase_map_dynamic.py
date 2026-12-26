@@ -1557,18 +1557,25 @@ def test_suites_that_ask_different_pythons_are_all_offered_and_each_runs_in_a_co
     record = {"tests": [{"root": root, "runner": "pytest", "declared_in": f"{root}/requirements.txt"} for root in "abc"],
               "toolchains": [{"tool": "python", "version": version, "declared_in": f"{root}/.python-version"}
                              for root, version in (("a", "3.12"), ("b", "3.13"), ("c", "3.13"))]}
+    def observe(root, batch, out, engine):
+        container.phase_listener()("execute", None)
+        return {"state": "ran", "sites": [], "gaps": [], "runs": [{**run, "state": "ran"} for run in batch["runs"]]}
+
     stub = fake({})
     stub.plan = python.plan
-    stub.observe = mock.Mock(side_effect=lambda root, batch, out, engine: {
-        "state": "ran", "sites": [], "gaps": [], "runs": [{**run, "state": "ran"} for run in batch["runs"]]})
+    stub.observe = mock.Mock(side_effect=observe)
     with mock.patch.object(premap, "current", return_value=record), \
             mock.patch.object(dynamic, "observers", return_value=[stub]):
         step(manifest, run_commands="none")
         offered = dynamic.offered_of(manifest)
         assert [one["root"] for one in offered[stub.NAME]] == ["a", "b", "c"]
         commands.choose(str(project.resolve()), dynamic.all_commands(offered, offered[stub.NAME]))
-        result, _, _ = step(manifest, run_commands="chosen")
+        result, seen, _ = step(manifest, run_commands="chosen")
     assert result["outcome"] == "total"
+    # The step's own count before each container: until the second one opens a phase, nothing says that the first one works.
+    said = [event["data"] for event in seen if event["kind"] == "progress" and event.get("analyzer") == stub.NAME]
+    assert [data.get("phase") or data["within"] for data in said] == [
+        "plan", "tests", {"phase": "execute"}, "tests", {"phase": "execute"}, "join"]
     assert [[(run["root"], [item["version"] for item in run.get("toolchains", ())]) for run in call.args[1]["runs"]]
             for call in stub.observe.call_args_list] == [[("a", ["3.12"])], [("b", ["3.13"]), ("c", ["3.13"])]]
 

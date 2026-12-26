@@ -72,7 +72,7 @@ make -C <b> -j2 all                                                             
 
 ## Progress
 
-[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
 
 Only for `make check` of an Automake project: the parallel test harness writes one
 [`.trs` file](https://www.gnu.org/software/automake/manual/html_node/Log-files-generation-and-test-results-recording.html)

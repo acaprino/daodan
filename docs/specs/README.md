@@ -44,7 +44,7 @@ and its state is one row of the [roadmap](../roadmap.md#stato-generale-dei-filon
 | [Investigating uncertain paths](proposed/uncertain-paths.md) | Give an LLM a bounded subgraph with the alternatives and their evidence, using 0–1 BFS |
 | [Access and credentials](proposed/access-and-credentials.md) | Recognizing access barriers from protocol signals, passing them the project's way first, then with test credentials a person gives |
 | [ZAP passive scan](proposed/zap-passive-scan.md) | A passive proxy inside Kiri. Live capture remains disabled. The [project file](project-file.md#technical_records) defines the saved evidence Daodan can read today. [Implementation plan](../plans/zap-passive-scan.md) |
-| [Progress the tools declare](proposed/avanzamento-degli-strumenti.md) | Show «done of total» in a long step where the tool states it. The rule and the contract are decided; this is the code they need, and its order |
+| [Progress the tools declare](proposed/avanzamento-degli-strumenti.md) | The tools, steps and runs that do not say yet how far they are, and in which order to add them. The contract and the readers of pytest, Gradle, Ninja under Meson and Cargo are in the code |
 | [Live stream of the exploration](proposed/stream-live-esplorazione.md) | Show in the App the continuous video of the explored app's screen while the exploration works. The video never leaves the computer, is not sent to a model and is not kept |
 
 ---

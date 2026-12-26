@@ -581,7 +581,7 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                             if MARK.match(line) or line.startswith(module_runtime.CPUS_MARK + " "))
 
     browser_needed = any(run["runner"] == "playwright" for run in runs)
-    with container.phase_reporting(None, read_status=read_status):
+    with container.phase_reporting(container.phase_listener(), read_status=read_status):
         result = container.run_in_container(
             project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
             outputs=[OUT], **preparation.resources(preparation.node, shape=fits,

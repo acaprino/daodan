@@ -1688,12 +1688,14 @@ def _control_counts(tests: list[dict]) -> list[dict]:
             for test in tests if test.get("runner") == "playwright" and "controls" in test]
 
 
-def _observe_tests(module: Observer, root, project, planned, services, context, output, engine):
+def _observe_tests(module: Observer, root, project, planned, services, context, output, engine, report=None):
     from daodan.core import container, egress
+    from . import module_runtime
 
     said = container.Said([], [], [])
     try:
-        with container.beside(services, **context) as said, egress.asking(module.NAME), egress.within(project):
+        with container.beside(services, **context) as said, egress.asking(module.NAME), egress.within(project), \
+                container.phase_reporting(module_runtime.Progress(planned["runs"], report) if report else None):
             result = module.observe(root, planned, output, engine)
     except Exception as error:  # noqa: BLE001 - a broken batch leaves its peers' observations intact
         cause = f"{type(error).__name__}: {error}"
@@ -1934,8 +1936,6 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                 if "gap" in asked:
                     result = {"state": "gap", "cause": asked["gap"].cause, "remedy": asked["gap"].remedy}
             if result is None:
-                bus.progress(STEP, number, len(waiting), analyzer=entry, phase="tests",
-                             message=f"{entry}: {len(retry)} runs of the tests in the container")
                 # Preserve raw outputs from each batch and attempt.
                 output = folder / f"retry-{cached['attempt'] + 1}" if cached else folder
                 # One container for the runs of one environment that ask the same toolchains, whichever file says it.
@@ -1944,6 +1944,8 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                     (item["tool"], str(item["version"])) for item in planned["runs"][index].get("toolchains", ())}))]
                 attempt_results, batch_gaps = [], []
                 for indices in batches:
+                    bus.progress(STEP, number, len(waiting), analyzer=entry, phase="tests",  # ends what the last one said
+                                 message=f"{entry}: {len(retry)} runs of the tests in the container")
                     batch = {**planned, "runs": [planned["runs"][i] for i in indices]}
                     context, _ = contexts[indices[0]]
                     declared = by_root[roots[indices[0]]]
@@ -1952,7 +1954,7 @@ def run(manifest: Path, bus, run_commands: str = DEFAULT) -> dict:
                             say(gap["detail"], gap, entry)
                     current, said = _observe_tests(module, snapshot.root, project, batch, declared["services"], context,
                                                    output / f"batch-{indices[0]}" if len(batches) > 1 else output,
-                                                   asked.pop("engine", None))
+                                                   asked.pop("engine", None), bus.within(STEP, entry))
                     attempt_results.append(current)
                     if malformed(current):
                         continue
@@ -2206,7 +2208,9 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
 
     def report(phase, **data):
         """A phase of the modules' run with its data (`module_runtime.Progress`, `runner.run_and_observe`): the
-        interface writes the words."""
+        interface writes the words. How far a tool is belongs beside the step's count, not in the chronicle."""
+        if "unit" in data:
+            return bus.within(STEP, APP)(phase, **data)
         bus.emit("log", " ".join((phase, *([data["root"]] if data.get("root") else ()))), step=STEP, analyzer=APP,
                  phase=phase, **data)
 

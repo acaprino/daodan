@@ -54,7 +54,7 @@ $SBT update compile
 
 ## Progress
 
-[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
 
 sbt's server tells a client of the
 [Build Server Protocol](https://build-server-protocol.github.io/docs/specification) when the compilation of each target

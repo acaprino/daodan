@@ -204,12 +204,12 @@ A toolchain is carried into the container only where a command needs it (`NEEDS`
 
 Whether each tool tells a program how far it is, in the
 [five states](../architecture/analysis-playbook.md#report-the-progress-of-a-tool) of every integration. The build tools
-have theirs [on their cards](build-tools/README.md#capability-matrix). None is returned yet. Checked on the official
-documentation on 25 December 2026, and not tried in the container.
+have theirs [on their cards](build-tools/README.md#capability-matrix). Of these, only pytest's is returned today. All
+were checked on the official documentation on 25 December 2026, and only pytest was tried.
 
 | Tool | State | What it gives, and the limit |
 |---|---|---|
-| pytest | `total` | The [hooks](https://docs.pytest.org/en/stable/reference/reference.html) `pytest_report_collectionfinish` (the tests to run) and `pytest_runtest_logfinish` (each end), in a plugin named by `PYTEST_PLUGINS`. Nothing during the collection. Under pytest-xdist the total comes from a hook of xdist |
+| pytest | `total`, returned in step 7 | The [hooks](https://docs.pytest.org/en/stable/reference/reference.html) `pytest_collection_finish` (the tests to run, after the project's selection) and `pytest_runtest_logfinish` (each end, a test tried again once), in a plugin that pytest finds [as an installed one](https://docs.pytest.org/en/stable/how-to/writing_plugins.html) on `PYTHONPATH`. Under pytest-xdist the total comes from xdist's `pytest_xdist_node_collection_finished`. Nothing during the collection. A command that runs pytest twice starts again. The module tests under [tox](build-tools/tox.md#progress) have no count |
 | unittest | `total` | [`countTestCases()`](https://docs.python.org/3/library/unittest.html) of the suite and `stopTest()` of the result. `python -m unittest` has no option for the runner, so Daodan would start `unittest.main` itself |
 | Django | `total` | The same two, in a test runner given with [`--testrunner`](https://docs.djangoproject.com/en/6.1/ref/django-admin/#cmdoption-test-testrunner) that inherits from the project's. Nothing while the test databases are created |
 | JUnit Platform | `total` | A [`TestExecutionListener`](https://docs.junit.org/current/api/org.junit.platform.launcher/org/junit/platform/launcher/TestExecutionListener.html) has the plan and each end, one plan for each test process. Dynamic tests make the total grow. TestNG, and JUnit 4 without the Platform, were not checked |

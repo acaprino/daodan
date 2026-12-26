@@ -104,15 +104,24 @@ in the same change.
 
 ### Report the progress of a tool
 
-Every integration of a build tool, toolchain, package manager, test runner or analyzer checks whether the tool tells a
-program how far it is, and returns it where it does
-([ADR](../adr/2026-12-25-make-every-integration-check-and-return-the-tools-progress.md)). On Windows the step also shows
-the [figures of its container](services/container-and-egress.md#how-a-long-step-goes), whatever the tool says.
+Every integration of a build tool, toolchain, package manager, test runner or analyzer checks how finely the tool tells
+a program how far it is, and returns the best it gives
+([ADR](../adr/2026-12-25-return-the-finest-progress-each-tool-gives.md)). The page shows the finest of
+three levels:
 
-**Example.** The shop's `api` has 1,840 tests under pytest, which tells a plugin how many tests it collected and when
-each one ends. Once it has a reader, the integration returns `DAODAN-PROGRESS 0 tests 612 1840` and the page says
-«Test: 612 di 1.840». The same `api` installs its packages with uv, which tells a program nothing. Its card says `none`
-and the page keeps «Scaricati 412MB».
+| Level | The page says | Where it comes from |
+| --- | --- | --- |
+| It works or it stands still | «Sta lavorando», or «Fermo da 3 min» | The [figures of its container](services/container-and-egress.md#how-a-long-step-goes), whatever the tool. On Windows |
+| How much so far | «142 target finora» | The tool's count, with no total |
+| How much of the whole | «612 di 1840 test, 33%» and the bar | The tool's count and its total |
+
+The first stays beside the other two: a count that does not move may be one long test.
+
+**Example.** The shop's `api` has 1,840 tests under pytest, which tells a plugin how many tests it will run and when
+each one ends. The integration returns `DAODAN-PROGRESS 0 tests 612 1840` and the page says «612 di 1840 test, 33%».
+The shop's `inventory` is in Rust, and `cargo check` writes a message for each target it has compiled, never how many
+there will be: `DAODAN-PROGRESS 0 targets 142 -`, «142 target finora». The `api` installs its packages with uv, which
+tells a program nothing. Its card says `none` and the page keeps «Sta lavorando» and «Scaricati 412MB».
 
 1. **Check.** For each command that can last (restore, build, tests, index), read the official documentation of the
    version the integration runs. Write the state in the `Progress` section of the tool's
@@ -120,43 +129,65 @@ and the page keeps «Scaricati 412MB».
    [tools without a card](../reference/languages.md#progress-of-the-tools-without-a-card), with the source and the limit.
 
    | State | What the tool gives a program | Returned |
-   | --- | --- | :---: |
-   | `total` | How much is done and the total, of a whole the page can name: a suite, a module, a build | yes |
-   | `percent` | Only the percentage of such a whole | yes |
-   | `events` | Documented signs of activity, with no total of the whole | no |
-   | `undocumented` | Numbers in a form no official page describes | no |
-   | `none` | Nothing, or text written for people | no |
+   | --- | --- | --- |
+   | `total` | How much is done and the total, of a whole the page can name: a suite, a module, a build | Done and total |
+   | `percent` | Only the percentage of such a whole | Done, of 100 |
+   | `events` | Documented signs of activity, with no total of the whole | Done, where each sign is one thing done |
+   | `undocumented` | Numbers in a form no official page describes | Nothing |
+   | `none` | Nothing, or text written for people | Nothing |
 
    A card takes the best state among the tool's commands, as Daodan can run them: in a container, with no terminal. The
    total may come from a second official command over the same selection, such as `meson introspect --tests`. A total
    that starts again at each file is not the total of a whole.
-2. **Return.** A reader in the container, beside the tool, writes one line on the standard output of the phase:
+2. **Return.** The phase's script says it on its standard output, in one form for every tool
+   ([`tool_progress.py`](../../daodan/core/tool_progress.py)):
 
    ```text
-   DAODAN-PROGRESS <run> <unit> <done> <total>
+   DAODAN-PROGRESS <run> <unit> <done> <total|->
+   DAODAN-PROGRESS <run> -
    ```
 
    | Field | Value |
    | --- | --- |
-   | `run` | The number of the suite or module, the first one in Daodan's own marks of that phase (`DAODAN-DYNAMIC <n>`, `DAODAN-MODULE <n>`). `0` where the phase has none. The suites of a module run one at a time, and the last `DAODAN-MODULE` line says which |
-   | `unit` | `tests`, `files`, `tasks`, `steps`, `modules`, `targets`, `packages`, `bytes` or `percent` |
-   | `done`, `total` | Whole numbers, with `0 <= done <= total` and `total > 0`. The total may grow. For `percent` it is `100` |
+   | `run` | The number of the suite or module, the first one in Daodan's own marks of that phase (`DAODAN-DYNAMIC <n>`, `DAODAN-MODULE <n>`). `0` in step 5. In a preparation of step 7, whose marks have no number, the number of a suite or module that the container runs and the tool works for: the host drops any other |
+   | `unit` | `tests`, `files`, `tasks`, `steps`, `modules`, `targets`, `packages`, `bytes` or `percent`. A new one enters in `UNITS` (`daodan/core/tool_progress.py`), which the host checks, and with its words in the page (`toolCount` in `viewer/app/notices.ts`) |
+   | `done`, `total` | Whole numbers, with `0 <= done <= total` and `total > 0`. `-` where the tool does not know the total. The total may grow. For `percent` it is `100` |
 
-   - Turn it on with the option, variable or plugin the tool documents. It leaves the tool's exit code and the output
-     that other readers use as they are, and the tool goes on when the reader fails.
-   - Write at most one line a second, and always the last one.
+   The second line says that there is no count any more: the tool ended, or its reader says nothing.
+
+   The script defines `tool_progress.FUNCTIONS` once. `tool_progress.watch(run)` goes before the tool's command.
+   `UNWATCH` goes after it, once the script has kept the tool's exit code, because `UNWATCH` replaces `$?`. In between, a
+   reader beside the tool adds `<unit> <done> <total|->` to the file that `DAODAN_PROGRESS` names. Where the tool leaves a
+   file that a shell command can count, that command is the reader (`watch(run, read)`). The script looks every two
+   seconds and says the value if it changed, so a reader has no clock and no thread.
+
+   - Turn the reader on with the option, variable or plugin the tool documents. It leaves the tool's exit code and the
+     output that other readers use as they are, and the tool goes on when the reader fails.
    - Only numbers and the unit leave the container. Names, paths, addresses and output stay in it.
    - Do not estimate. No count of Daodan's in the place of the tool's, no time left, no reading of a bar.
-3. **Show.** The project's code can write the line too, so the host drops one that breaks the form, keeps the last value
-   and updates the page at most once a second. The page shows the count under the action in progress, with the word of its
-   unit. Neither knows the tool.
-4. **Prove.** A test gives the reader the recorded output of the tool, whole and cut. The run on a real engine, when the
-   owner asks for one, keeps its log.
+3. **Show.** Nothing here knows the tool. The project's code can write the line too, so the host drops one that breaks
+   the form (`tool_progress.mark`), and `module_runtime.Progress` reports the last value at most once a second. It
+   becomes a `progress` event with `within`: the phase, and in it `unit`, `done` and `total`. The page puts the finest
+   level in the one bar of the action in progress (`underWay` in `viewer/app/plan.ts`), and in short in the drawing of
+   the plan (`progressTag` in `viewer/app/plan-graph.ts`). The step's own count is of its actions: it stays beside the
+   name of the step («In corso · 1/4»), never as the percentage of an action, and is not said once they are all over.
+4. **Prove.** A test gives the reader the recorded output of the tool, whole and cut, or the tool itself where it is
+   installed ([`tests/test_tool_progress.py`](../../tests/test_tool_progress.py)). The run on a real engine, when the
+   owner asks for one, keeps its journal (`pipeline-events.jsonl`), where each count is a `progress` event with `within`:
+   the phase's log leaves these lines out.
 5. **Keep.** [Check the state again](../reference/tool-playbook.md#when-a-tool-releases-a-new-version) at each release.
 
-**Today** the states are written and the line is not read: `module_runtime.Progress` accepts only the marks Daodan had
-before, and no integration returns it. [What is missing](../specs/proposed/avanzamento-degli-strumenti.md) comes with the
-first reader. Until then a card with `total` or `percent` says «not returned yet».
+**Today** four tools have a reader:
+[pytest](../reference/languages.md#progress-of-the-tools-without-a-card),
+[Gradle](../reference/build-tools/gradle.md#progress), Ninja under [Meson](../reference/build-tools/meson.md#progress)
+and [Cargo](../reference/build-tools/cargo.md#progress). The card of any other says «not returned yet» where it could
+be. [What is missing](../specs/proposed/avanzamento-degli-strumenti.md) is in one place.
+
+Limits:
+
+- A run with private values says nothing until its phase ends, because its output leaves the container only then.
+- Steps 4 and 6 do not say the phases of their containers, so they have no count.
+- A suite that starts pytest twice counts twice from zero.
 
 ### Give the planner guidance for a technology
 

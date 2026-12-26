@@ -63,7 +63,7 @@ bun run tauri dev --no-watch
 
 ## Progress
 
-[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
 
 - **Tests.** `bun test` tells a debugger, through the
   [`TestReporter`](https://bun.com/docs/test/reporters) messages of its inspector, when it finds a test, starts it and

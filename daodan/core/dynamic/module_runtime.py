@@ -4,19 +4,22 @@ from __future__ import annotations
 import posixpath
 import shlex
 import string
+import time
 from pathlib import Path
 
-from daodan.core import confinement, preparation, test_runners
+from daodan.core import confinement, preparation, test_runners, tool_progress
 from daodan.core.commands import GRADES
 from daodan.core.paths import inside
 from daodan.core.preparation.base import folder
 from daodan.core.preparation import node_runtime
+from daodan.core.tool_progress import count as _count
 
 TEST_TIMEOUT = 900
 TIMED_OUT = 124  # the status `timeout` (coreutils) gives when the command did not end in time
 # The script's own status lines, read word by word (`module_mark`, `version_mark`, `environment_failed`): a line of
 # a log has no grammar to parse, and each word is bounded before it is believed.
 MARK, VERSION_MARK, ENVIRONMENT_MARK = "DAODAN-MODULE", "DAODAN-VERSION", "DAODAN-ENVIRONMENT"
+COUNT = tool_progress.MARK.encode() + b" "
 STEPS = ("build", "test", "start")
 # A command may finish or stay alive without serving HTTP. A required check can leave any start unverified.
 STARTED = ("ready", "completed", "running", "not_verified")
@@ -265,17 +268,15 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None) -> l
             line = wrap(f"cd {cwd} && {line}")
         lines += [
             f"echo 'DAODAN-MODULE {number} test {index}'",
-            f"( cd {cwd} && {node_runtime.prefix(scope)}{line} )"
+            tool_progress.watch(number),
+            f"( cd {cwd} && export"
+            f' PYTHONPATH="{tool_progress.READERS}${{PYTHONPATH:+:$PYTHONPATH}}" && {node_runtime.prefix(scope)}{line} )'
             f" > {out}/verify-{number}-{index}.log 2>&1; t=$?",
+            tool_progress.UNWATCH,
             memory_line(number, "test", index),
             f'echo "DAODAN-MODULE {number} test {index} $t"',
         ]
     return lines
-
-
-def _count(word: str, digits: int = 5) -> int | None:
-    """The number a word of a status line states, None unless it is one to `digits` ASCII digits."""
-    return int(word) if word.isascii() and word.isdigit() and len(word) <= digits else None
 
 
 def module_mark(line: str) -> tuple[int, str, int | None, int | None] | None:
@@ -392,47 +393,75 @@ def versions(log: str, number: int) -> dict:
 
 class Progress:
     """Translate only Daodan's bounded status markers into `report(phase, **data)`: the phase and its data, no
-    sentence (the words are the interface's, `viewer/app/notices.ts`). Raw container output stays in the run log."""
+    sentence (the words are the interface's, `viewer/app/notices.ts`). Raw container output stays in the run log.
+    How far the tool of the phase is (`tool_progress.mark`) is the same phase again, with `unit`, `done` and, where the
+    tool knows it, `total`: the last value of what came, at most once in `COUNTED` seconds, whoever printed it. When the
+    count ends inside the phase, `unit` is None once."""
+
+    COUNTED = 1  # the script says one every `tool_progress.EVERY` seconds: faster is a project that prints the line
 
     def __init__(self, apps: list[dict], report):
         self.apps = {one.get("_index", index): one for index, one in enumerate(apps)}
         self.report = report
         self.pending = b""
         self.kills: int | None = None  # the kernel's count at the last memory mark (`memory_mark`)
+        self.opened: tuple[str, dict] = ("", {})  # the phase under way
+        self.counted, self.counting = float("-inf"), False
+
+    def _open(self, phase: str, **data) -> None:
+        self.opened, self.counting = (phase, data), False
+        self.report(phase, **data)
+
+    def _far(self, run: int, how: dict) -> None:
+        """The phase under way again, with how far the tool of `run` is, or that it says it no more."""
+        now = time.monotonic()
+        if (now - self.counted < self.COUNTED if how else not self.counting) or (self.apps and run not in self.apps):
+            return
+        self.counted, self.counting = now if how else self.counted, bool(how)
+        phase, data = self.opened
+        root = {"root": self.apps[run]["root"] or "."} if self.apps and how else {}  # the next suite may count nothing
+        self.report(phase, **{**root, **data, **(how or {"unit": None})})
 
     def __call__(self, phase: str, chunk: bytes | None) -> None:
         if chunk is None:
-            self.pending = b""
-            if phase in PHASES:
-                self.report(phase)
+            # The two phases that make a container are its preparation, said once: what the last one did is over.
+            phase = "prepare" if phase in ("own", "tools") else phase
+            said = self.opened == (phase, {}) and not self.counting
+            self.pending, self.opened, self.counting = b"", (phase, {}), False
+            if phase in PHASES and not said:
+                self._open(phase)
             return
         if phase not in ("prepare", "execute"):
             return
         *lines, self.pending = (self.pending + chunk).split(b"\n")
         self.pending = self.pending[-256:]
+        far = None
         for line in lines:
+            if line.startswith(COUNT):
+                far = tool_progress.mark(line.decode("ascii", errors="replace")) or far
+                continue
             if phase == "prepare":
                 if operation := PREPARATION.get(line):
-                    self.report(operation)
+                    self._open(operation)
                 continue
             status = line.decode("ascii", errors="replace")
             if version := version_mark(status):
                 if one := self.apps.get(version[0]):
                     root = one["root"] or "."
-                    self.report("version", root=root, tool=version[1], version=version[2])
+                    self._open("version", root=root, tool=version[1], version=version[2])
                 continue
             if (failed := environment_failed(status)) is not None:
                 if one := self.apps.get(failed):
                     root = one["root"] or "."
-                    self.report("environment_failed", root=root)
+                    self._open("environment_failed", root=root)
                 continue
             if mark := memory_mark(status):
                 number, step, index, count = mark
                 one = self.apps.get(number)
                 if one and self.kills is not None and count > self.kills:
                     tests = one.get("verify") or ()
-                    self.report("memory", root=one["root"] or ".", during=step,
-                                **({"path": tests[index]["path"]} if index is not None and index < len(tests) else {}))
+                    self._open("memory", root=one["root"] or ".", during=step,
+                               **({"path": tests[index]["path"]} if index is not None and index < len(tests) else {}))
                 self.kills = count
                 continue
             module = module_mark(status)
@@ -441,8 +470,11 @@ class Progress:
                 continue
             root, (_, step, index, code) = one["root"] or ".", module
             if step != "test":
-                self.report(step, root=root)
+                self._open(step, root=root)
             elif index is not None and index < len(one.get("verify") or ()):
                 test = one["verify"][index]
                 outcome = "no_tests" if code == 5 and quits_empty(test) else OUTCOMES.get(code, "failed")
-                self.report("test", root=root, path=test["path"], outcome=outcome)
+                self._open("test", root=root, path=test["path"], outcome=outcome)
+            far = None
+        if far:
+            self._far(*far)

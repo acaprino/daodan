@@ -50,7 +50,7 @@ from pathlib import Path
 from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
 
 from daodan.core import dynamic
-from daodan.core import preparation
+from daodan.core import preparation, tool_progress
 from daodan.core.dynamic import callgrind
 from daodan.core.paths import inside, outermost
 from daodan.core.indexers import clang as index
@@ -291,7 +291,8 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
                CMAKE_SETUP, callgrind.SETUP, *chains["lines"],
                *(item["line"] for item in restored.values()), *bazel_fetches]
     valgrind = shlex.join([callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
-    execute = ["# dynamic-clang execute", "set -u", f"OUT={OUT}", "mkdir -p $OUT", *callgrind.recorder("$OUT"),
+    execute = ["# dynamic-clang execute", "set -u", f"OUT={OUT}", "mkdir -p $OUT", tool_progress.FUNCTIONS,
+               *callgrind.recorder("$OUT"),
                'if [ "$(cat $OUT/recorder.code)" = 0 ]; then',
                f"  CTEST=$(ls -d {preparation.T}/mise/installs/cmake/*/bin/ctest 2>/dev/null | head -n 1)",
                f'  [ -n "$CTEST" ] || CTEST={preparation.T}/cmake/bin/ctest; export CTEST']
@@ -346,7 +347,11 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
                      f' && cmake --build {shlex.quote(build)} && cd {shlex.quote(build)}'
                      f' && {valgrind} "$CTEST" {shlex.join(run["argv"][1:])}')
             words = ["sh", "-c", steps]
-        execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(words)} )")
+        timed = callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(words)} )")
+        if kind == "meson":  # `meson compile` starts Ninja, whose status line says how far the build is
+            timed = [f"  {tool_progress.watch(number, tool_progress.ninja(f'$OUT/tests-{number}.log'))}", *timed,
+                     f"  {tool_progress.UNWATCH}"]
+        execute += timed
     execute += [f"  {line}" for line in callgrind.symbolize("$OUT")]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "fi", "exit 0"]) + "\n",
             {"files": [CMAKE, *chains["files"]], "hosts": (*hosts, *chains["hosts"]),
@@ -478,7 +483,8 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
 
     env = {**preparation.ENV, **({"USER": "daodan"} if any(r.get("build") == "bazel" for r in runs) else {})}
     codes: dict[str, str] = {}
-    with container.phase_reporting(None, read_status=lambda text: dynamic.capture_codes(codes, text)):
+    with container.phase_reporting(container.phase_listener(),
+                                   read_status=lambda text: dynamic.capture_codes(codes, text)):
         result = container.run_in_container(
             project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
             **preparation.resources(preparation.cmake, preparation.meson, project=project, least=MEMORY, env=env),

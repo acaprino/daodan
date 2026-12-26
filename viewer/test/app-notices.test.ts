@@ -25,7 +25,7 @@ test('execution shows the current Kiri phase and leaves out events from an earli
 });
 
 test('the phase of an analyzer’s container is said in words, with when it began', () => {
-  const at = '2026-12-25T14:17:00Z', since = `Iniziata alle ${new Date(at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
+  const at = '2026-12-25T14:17:00Z', since = `Fase iniziata alle ${new Date(at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
   assert.deepEqual(withinWords({ phase: 'prepare', at }, 'link_calls'), { title: 'Preparazione degli strumenti e delle dipendenze', since });
   assert.deepEqual(withinWords({ phase: 'execute' }, 'link_calls'), { title: 'Ricerca delle chiamate nel codice', since: '' });
   assert.equal(withinWords({ phase: 'node-restore', at: 'never' }, 'link_calls').title, 'Installazione delle dipendenze Node in Kiri');
@@ -41,6 +41,7 @@ test('how far a tool is: how much of the whole and its percentage, or how much s
   assert.deepEqual(far('targets', 142), { percent: null, said: '142 target finora' });
   assert.deepEqual([far('steps', 0, 1)?.said, far('steps', 1)?.said, far('modules', 1, 12)?.said], ['0 di 1 passo di build, 0%', '1 passo di build finora', '1 di 12 moduli, 8%']);
   assert.deepEqual([far('percent', 45, 100), far('bytes', 120e6, 540.4e6)?.said], [{ percent: 45, said: '45%' }, '120 di 540 MB, 22%']);
+  assert.deepEqual([far('bytes', 0, 0.45e6)?.said, far('bytes', 1.234e6)?.said], ['0 di 0,45 MB, 0%', '1,23 MB finora']);  // a small one is not «0 di 0»
   assert.deepEqual([far(), toolCount({ phase: 'prepare', root: 'api' })], [null, null]);
 });
 

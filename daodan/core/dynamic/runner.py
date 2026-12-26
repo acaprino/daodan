@@ -27,7 +27,7 @@ from daodan.core.analysis_services import StageResult
 
 from daodan import secrets
 from daodan.core import container
-from daodan.core import preparation
+from daodan.core import preparation, tool_progress
 from daodan.core.preparation import node_runtime, pkgconfig
 from daodan.core.preparation.base import OUT, folder
 from daodan.core.dynamic import module_runtime
@@ -280,6 +280,9 @@ def build_scripts(
         *extra_execute, *technologies,
         module_runtime.MEMORY_FUNCTION, module_runtime.memory_line(None, "begin"),
         module_runtime.CPUS_LINE,
+        tool_progress.FUNCTIONS,
+        *([tool_progress.pytest_plugin(f"{IN}/{tool_progress.PYTEST.name}")]
+          if any(one.get("verify") for one in planned["apps"]) else ()),
     ]
     # A passive process app is served once more after the execution, by this same script in a phase of its own with
     # `DAODAN_SERVE=<n>` (`passive_run`): there it runs its module's lines, its build and its start alone.
@@ -320,7 +323,9 @@ def build_scripts(
             execute += [
                 'if [ "$c" = 0 ]; then',
                 f"echo 'DAODAN-MODULE {number} build -'",
+                tool_progress.watch(number),
                 f"( cd {cwd} && {command} ) > {OUT}/build-{number}.log 2>&1; c=$?",
+                tool_progress.UNWATCH,
                 module_runtime.memory_line(number, "build"),
                 f'echo "DAODAN-APP {number} build $c $(( $(date +%s) - s ))"',
                 "fi",
@@ -1026,6 +1031,8 @@ def run_processes(
         def inputs() -> dict:
             base = {
                 f"{IN}/{DRIVER.name}": DRIVER,
+                **({f"{IN}/{tool_progress.PYTEST.name}": tool_progress.PYTEST}
+                   if any(one.get("verify") for one in run_plan["apps"]) else {}),
                 **({f"{IN}/{file.name}": file for file in (WINDOW_PROBE, WINDOW_READER, WINDOW_TK)}
                    if any(by_window(one) for one in run_plan["apps"]) else {}),
                 **(extra_inputs_fn() if callable(extra_inputs_fn) else (extra_inputs_fn or {})),

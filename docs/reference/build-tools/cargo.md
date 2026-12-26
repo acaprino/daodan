@@ -116,10 +116,12 @@ Cargo knows no program's arguments. The `<word>` is the subcommand that the proj
 
 ## Progress
 
-[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool).
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), returned in step 5.
 
-[`--message-format=json`](https://doc.rust-lang.org/cargo/reference/external-tools.html), which Daodan already passes
-where it reads the build, has one message for each compiled unit and no total. Two other forms are not used:
+[`--message-format=json`](https://doc.rust-lang.org/cargo/reference/external-tools.html) has one `compiler-artifact`
+message for each unit it compiled, a build script or a unit already compiled among them, and no total. Step 5 counts
+those of its `cargo check`; the unit is `targets`. The builds and the tests of step 7 do not pass the option, so they
+return nothing yet. Two other forms are not used:
 
 - [`term.progress`](https://doc.rust-lang.org/cargo/reference/config.html) with `term-integration`, `when=always` and a
   `width` (Cargo 1.87) writes a percentage of the units to the error output, without a terminal too. The manual does not
@@ -167,6 +169,7 @@ where it reads the build, has one message for each compiled unit and no total. T
 - [`tests/test_cargo_resolution.py`](../../../tests/test_cargo_resolution.py)
 - [`tests/test_codebase_map_indexers_rust.py`](../../../tests/test_codebase_map_indexers_rust.py)
 - [`tests/test_codebase_map_dynamic_rust.py`](../../../tests/test_codebase_map_dynamic_rust.py)
+- [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py)
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py), with the real tools.
 
 Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/compiled-languages.md).

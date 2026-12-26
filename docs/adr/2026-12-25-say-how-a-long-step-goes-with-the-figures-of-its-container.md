@@ -16,9 +16,12 @@ The step under way shows what its containers do, read from the engine and not fr
 
 - **One measure for every tool.** CPU, memory, bytes received and bytes written of each running container, and for how
   long none of them moved (`machine.Machine.read`, `_quiet`). No reader of a tool's output is written for this.
-- **The phase by name.** The phase of an analyzer's container (step 5) and the time it began are a `progress` event with
-  `within` (`engine_pass._phases_said`).
-- **No percentage** where nothing gives a total.
+- **It works or it stands still**, in words (`machineWork` in `viewer/app/machine.ts`): the least that is known of any
+  long step, and said beside whatever more its tool counts. A tool's count that has just moved is a movement too. Where
+  neither is known yet, neither is said.
+- **The phase by name.** The phase that the container of an analyzer (step 5) or of an observer (step 7) is in, and the
+  time it began, are a `progress` event with `within` (`Bus.within`).
+- **No percentage** from these figures: they do not know how much is left.
 
 ## Alternatives considered
 
@@ -31,8 +34,8 @@ The step under way shows what its containers do, read from the engine and not fr
 
 - A long download and a stuck one are told apart on every step that runs in a container.
 - The figures have the precision of `docker stats`, and exist where the machine's page does: on Windows.
-- A tool's own count is a matter of
-  [its integration](2026-12-25-make-every-integration-check-and-return-the-tools-progress.md), and never of these figures.
+- A tool's own count is a matter of [its integration](2026-12-25-return-the-finest-progress-each-tool-gives.md), and never
+  of these figures.
 
 ## Evidence
 
@@ -44,5 +47,5 @@ The step under way shows what its containers do, read from the engine and not fr
 
 ## Related
 
-- [Make every integration check and return the tool's progress](2026-12-25-make-every-integration-check-and-return-the-tools-progress.md)
+- [Return the finest progress each tool gives](2026-12-25-return-the-finest-progress-each-tool-gives.md)
 - [Let a person turn Daodan's Linux machine on and off by hand](2026-12-25-let-a-person-turn-the-linux-machine-on-and-off-by-hand.md)

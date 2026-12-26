@@ -2198,18 +2198,60 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(result["state"], "done", result)
         self.assertEqual(opened, [True])
         self.assertEqual(len(result["results"]), len(commands))
-        for phase, call in zip(("prepare", "execute"), self.ran(), strict=True):
+        self.assertEqual(len(self.ran()), 2)
+        for call in self.ran():
             box = call[call.index("--name") + 1]
             filesystem = self.state / "containers" / box / "fs"
             self.assertEqual(call[-6:-2], ["sh", "-c", container.SCRIPT_VERIFY, "sh"])
             path, digest = call[-2:]
-            self.assertTrue(path.startswith(f"{container.STATE}/commands/"))
-            self.assertTrue(path.endswith(f"/{phase}.sh"))
+            self.assertEqual(path, f"{container.STATE}/commands/{digest}.sh")
             script = (filesystem / path.lstrip("/")).read_text(encoding="utf-8")
             self.assertEqual(script.count("env printf"), 140)
             self.assertGreater(len(script.encode("utf-8")), 128 * 1024)
             self.assertEqual(digest, hashlib.sha256(script.encode("utf-8")).hexdigest())
             self.assertEqual((filesystem / container.STATE.lstrip("/") / "in/tool.txt").read_bytes(), b"caller input")
+
+    def test_no_script_of_a_run_is_longer_than_a_command_line_takes(self):
+        """Four services on the JVM repeat their setup in one script of over 42,000 characters: Windows takes 32,767."""
+        def script(name: str) -> str:
+            return f"echo {name}\n" * container.SCRIPT_ARG_CAP
+
+        result = self.run_operation(["bash", "-c", script("start")], prepare=["sh", "-c", script("prepare")],
+                                    before_start=["bash", "-c", script("checks")])
+        self.assertEqual((result["state"], result["exit_code"]), ("done", 0), result)
+        self.assertEqual(len(self.ran()), 3)
+        for call, shell, name in zip(self.ran(), ("sh", "bash", "bash"), ("prepare", "checks", "start")):
+            self.assertLess(len(subprocess.list2cmdline(call)), 2 * container.SCRIPT_ARG_CAP)
+            self.assertEqual(call[-6:-2], [shell, "-c", container.SCRIPT_VERIFY, shell])
+            box = self.state / "containers" / call[call.index("--name") + 1]
+            self.assertEqual((box / "fs" / call[-2].lstrip("/")).read_text(encoding="utf-8"), script(name))
+
+    def test_a_script_the_preparation_changed_ends_the_run_with_its_cause(self):
+        long = ["sh", "-c", "true\n" * container.SCRIPT_ARG_CAP]
+        for command, cause in ((long, "could not verify the staged execution script; see execute.log"),
+                               (["sh", "-c", "exit 125"], None)):  # the tool's own code
+            with self.subTest(cause=cause), \
+                    mock.patch.object(container, "attached", side_effect=[0, container.SCRIPT_REFUSED]):
+                result = self.run_operation(command, prepare=["prepare"])
+                self.assertEqual((result["state"], result.get("cause"), result["exit_code"]),
+                                 ("failed" if cause else "done", cause, container.SCRIPT_REFUSED))
+
+    @unittest.skipIf(os.name == "nt", "a POSIX shell runs the script")
+    def test_a_staged_script_runs_as_on_the_command_line_and_only_with_its_hash(self):
+        body = 'set -u\ntrap "echo left" EXIT\necho "$0 $#"\ncat\ncat <<\'END\'\nwritten\nEND\nexit 3\n\n'
+        for shell in filter(shutil.which, ("sh", "bash")):
+            files: dict[str, Path] = {}
+            argv = container.staged([shell, "-c", body + "#" * container.SCRIPT_ARG_CAP], self.scratch, files)
+            [(path, file)] = files.items()
+            argv[argv.index(path)] = str(file)
+            for script, code, said in ((argv, 3, f"{shell} 0\ngiven\nwritten\nleft\n"),
+                                       ([shell, "-c", body], 3, f"{shell} 0\ngiven\nwritten\nleft\n")):
+                done = subprocess.run(script, input="given\n", capture_output=True, text=True)
+                self.assertEqual((done.returncode, done.stdout, done.stderr), (code, said, ""))
+            file.write_text("echo changed\n", encoding="utf-8")
+            done = subprocess.run(argv, input="given\n", capture_output=True, text=True)
+            self.assertEqual((done.returncode, done.stdout), (container.SCRIPT_REFUSED, ""))
+            self.assertIn("could not verify the staged command script", done.stderr)
 
     def test_a_command_outside_the_copy_or_with_an_unknown_phase_is_refused(self):
         for command in ({"argv": ["ls"], "cwd": "../elsewhere"}, {"argv": ["ls"], "cwd": "/etc"},
@@ -2807,7 +2849,7 @@ class RealEngineSmokeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="daodan-staged-command-") as scratch:
             project, out = Path(scratch) / "project", Path(scratch) / "out"
             project.mkdir()
-            rewrite = (f"for file in {container.STATE}/commands/*/execute.sh; do "
+            rewrite = (f"for file in {container.STATE}/commands/*.sh; do "
                        "printf 'exit 0\\n' > \"$file\" || exit 1; done")
             commands = [{"argv": ["sh", "-c", rewrite], "phase": "prepare"},
                         *({"argv": ["printf", "%s", "word " * 500]} for _ in range(8))]

@@ -91,7 +91,7 @@ export function withinWords({ phase, at, root }: Within, step: string): { title:
   const words = step === 'run_and_observe' && phase === 'execute' ? TEST.running : ANALYZER[phase] ?? PHASE[phase] ?? 'Lavoro nel container';
   return {
     title: root && root !== '.' ? `${root} · ${words}` : words,
-    since: from && !Number.isNaN(from.getTime()) ? `Iniziata alle ${from.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}` : '',
+    since: from && !Number.isNaN(from.getTime()) ? `Fase iniziata alle ${from.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}` : '',
   };
 }
 
@@ -105,7 +105,7 @@ export function toolCount({ unit = '', done, total }: Within): { percent: number
   if (done === undefined) return null;
   const percent = total ? Math.floor(100 * done / total) : null;
   if (unit === 'percent') return { percent, said: `${percent}%` };
-  const [one, many] = UNIT[unit] ?? ['', ''], size = (n: number) => (unit === 'bytes' ? Math.round(n / 1e6) : n);
+  const [one, many] = UNIT[unit] ?? ['', ''], size = (n: number) => (unit === 'bytes' ? Number((n / 1e6).toPrecision(3)) : n);
   return { percent, said: total ? `${number(size(done))} di ${plural(size(total), one, many)}, ${percent}%` : `${plural(size(done), one, many)} finora` };
 }
 
@@ -118,7 +118,11 @@ function phasesOfRun(s: Pick<Snapshot, 'events' | 'server'>): RunEvent[] {
   return s.events.filter(event => isModulePhase(event) && event.kind === 'log'
     && (!started || (event.at && Date.parse(event.at) >= Date.parse(started))));
 }
-export const modulePhase = (s: Pick<Snapshot, 'events' | 'server'>): string | undefined => phasesOfRun(s).map(said).at(-1);
+// The phase under way, in words. `root`: the folder of what its tool counts, for a phase of every module, which names none.
+export function modulePhase(s: Pick<Snapshot, 'events' | 'server'>, root?: string): string | undefined {
+  const last = phasesOfRun(s).at(-1);
+  return last && said(root && root !== '.' ? { ...last, data: { root, ...last.data } } : last);
+}
 // The steps of that run that ended with a process killed at the container's memory limit, each once, in words.
 export const memoryKills = (s: Pick<Snapshot, 'events' | 'server'>): string[] =>
   [...new Set(phasesOfRun(s).filter(event => event.data?.phase === 'memory').map(said))];

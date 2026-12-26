@@ -538,7 +538,7 @@ try {
     ]);
     await step('Chiamate').getByText('In corso · 1/4', { exact: true }).waitFor();  // the path says how far the step under way is
     const doing = run.getByRole('progressbar', { name: 'Azione in corso', exact: true });  // and the step, which action
-    assert.equal(await doing.getAttribute('aria-valuetext'), '25%');
+    assert.equal(await doing.getAttribute('aria-valuetext'), 'In corso');  // 1 of 4 is of the step's actions, and its tool counts nothing
     await run.getByText('Chiamate: go', { exact: true }).first().waitFor();
     const work = run.getByRole('list', { name: 'Container al lavoro', exact: true });
     assert.match(await work.innerText(), /Preparazione di strumenti e dipendenze[\s\S]*CPU 0%[\s\S]*Scaricati 1\.2GB[\s\S]*Scritti su disco 1\.1GB/);
@@ -557,7 +557,7 @@ try {
     await far({ phase: 'execute', root: 'web', unit: 'tests', done: 612, total: 1840 }, '612 di 1840 test, 33%', '33');
     await says(run, '612 di 1840 test, 33%');
     await far({ phase: 'execute', root: 'web', unit: 'targets', done: 142 }, '142 target finora', null);
-    await far(undefined, '25%', '25');
+    await far(undefined, 'In corso', null);
     assert.match(await actions.innerText(), /Chiamate: python[\s\S]*no container engine answers · Rimedio: run the analysis on Windows with WSL 2[\s\S]*Non possibile/);
     await says(run, /1 azione non conclusa: il risultato è parziale\.$/);  // what the step cannot do, a fact of it: a note's title follows its tone's word
     await forward('Continua').and(page.locator(':enabled')).waitFor();  // a step goes on to the next one, under way or not

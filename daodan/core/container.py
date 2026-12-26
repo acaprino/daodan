@@ -99,7 +99,7 @@ from daodan import secrets  # noqa: E402
 from daodan.core import compose_env, confinement  # noqa: E402
 from daodan.core import egress  # noqa: E402
 from daodan.core import egress_proxy  # noqa: E402
-from daodan.core import run_store  # noqa: E402
+from daodan.core import run_store, tool_progress  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
 from daodan.core.engine_tools import engine_room  # noqa: E402
 from daodan.core.paths import inside  # noqa: E402
@@ -1893,7 +1893,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         row["duration_seconds"] = round(time.monotonic() - started, 3)
     if active:
         if row.get("log") and pending.is_file():
-            row["log_text"] = _log_text(pending.read_bytes(), active.gaps if private else None)
+            row["log_text"] = tool_progress.unmarked(
+                _log_text(pending.read_bytes(), active.gaps if private else None))
             if name == "execute":
                 row["_passive_turns"] = sorted({
                     int(parts[1]) for parts in (line.split() for line in row["log_text"].splitlines())
@@ -2956,6 +2957,22 @@ def _check_out_dir(project: Path, out_dir: Path) -> None:
         raise ValueError("the output folder must be outside the project")
 
 
+def staged(argv: list[str] | None, folder: Path, inputs: dict[str, Path]) -> list[str] | None:
+    """`argv`, or, where its script is longer than a command line takes (`SCRIPT_ARG_CAP`), the same shell on that
+    script as a file of the run's `inputs`, written in `folder`: it runs the file only with the hash in the command."""
+    if not argv or len(argv) != 3 or argv[0] not in ("sh", "bash") or argv[1] != "-c":
+        return argv
+    script = argv[2].encode("utf-8")
+    if len(script) <= SCRIPT_ARG_CAP:
+        return argv
+    digest = hashlib.sha256(script).hexdigest()
+    file, path = folder / f"{digest}.sh", f"{STATE}/commands/{digest}.sh"
+    file.write_bytes(script)
+    file.chmod(0o644)
+    inputs[path] = file
+    return [argv[0], "-c", SCRIPT_VERIFY, argv[0], path, digest]
+
+
 def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, prepare: list[str] | None = None,
              outputs: Outputs = (), env: dict[str, str] | None = None, timeout: float = 600,
              prepare_timeout: float = 1800, memory: int = LEAST, pids: int = 1024,
@@ -2984,7 +3001,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
 
     `inputs` maps a container path to a host file the copy carries there, or is a function returning that map,
     called once an engine answers, which may raise Gap. With `prepare`, inputs lie under /work or /daodan/state
-    and outputs outside them (the engine copies no file out of a volume): ValueError otherwise. `engine` is an
+    and outputs outside them (the engine copies no file out of a volume): ValueError otherwise. A long script of
+    `command`, `prepare` or `before_start` travels as one of them (`staged`). `engine` is an
     Engine, or None (or "daodan", the same) for Daodan's own (`find_engine`). Within `beside`, its services start
     in the pod the execution joins and its variables reach both phases under `env`. The result's `state` is
     `done` (the command exited, `exit_code` says how), `timeout`, `failed` (with `cause`) or `gap`
@@ -3100,8 +3118,10 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
         pinned, served = [], []
         with run_scratch() as scratch:
             copy = Path(scratch) / "copy.tar"
-            given = inputs() if callable(inputs) else inputs
-            if prepare and not all(kept(path) for path in given or {}):
+            given = dict((inputs() if callable(inputs) else inputs) or {})
+            command, prepare, before_start = (
+                staged(argv, Path(scratch), given) for argv in (command, prepare, before_start))
+            if prepare and not all(kept(path) for path in given):
                 raise ValueError(f"with a preparation, inputs lie under {WORKDIR} or {STATE}, which execution sees")
             digest = copy_perimeter(project, copy, given)
             if digest["gaps"] or digest.get("dotenv"):  # the reader can add gaps to the copy
@@ -3390,6 +3410,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                             limits=limits, timeout=timeout, copy=run_copy, outputs=outputs, out_dir=folder,
                             volumes=mounts, flags=execute_flags, paused=paused(), entrypoint=entrypoint,
                             **({"exchange": exchange} if not checking and exchange is not None else {}))
+                if row.get("exit_code") == SCRIPT_REFUSED and SCRIPT_VERIFY in (before_start if checking else command):
+                    row.update(outcome="failed", cause="could not verify the staged execution script; see execute.log")
                 turns = row.pop("_passive_turns", None)
                 if not checking and turns is not None:
                     passive_turns = turns
@@ -3521,33 +3543,11 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
     scripts = {"execute": carry + command_lines(late, RESULTS)}
     if early:
         scripts["prepare"] = command_lines(early, kept_results)
-    argv = {name: ["sh", "-c", script] for name, script in scripts.items()}
-    large = {name: script for name, script in scripts.items() if len(script.encode("utf-8")) > SCRIPT_ARG_CAP}
     out_dir = Path(out_dir)
     shutil.rmtree(out_dir / Path(RESULTS).name, ignore_errors=True)
-    with tempfile.TemporaryDirectory(prefix="daodan-commands-") if large else contextlib.nullcontext() as scratch:
-        if large:
-            carried = options.get("inputs")
-            staged = {}
-            destination = f"{STATE}/commands/{uuid.uuid4().hex}"
-            for name, script in large.items():
-                path = Path(scratch) / f"{name}.sh"
-                encoded = script.encode("utf-8")
-                path.write_bytes(encoded)
-                path.chmod(0o644)
-                staged_at = f"{destination}/{path.name}"
-                staged[staged_at] = path
-                argv[name] = ["sh", "-c", SCRIPT_VERIFY, "sh", staged_at, hashlib.sha256(encoded).hexdigest()]
-
-            def inputs() -> dict[str, Path]:
-                given = carried() if callable(carried) else carried
-                return {**(given or {}), **staged}
-
-            options["inputs"] = inputs
-        result = run_in_container(project, argv["execute"], image=image, out_dir=out_dir, outputs=[RESULTS],
-                                  blind=not values, helper_values=values, prepare=argv.get("prepare"), **options)
-    if "execute" in large and result.get("exit_code") == SCRIPT_REFUSED:
-        result.update(state="failed", cause="could not verify the staged execution script; see execute.log")
+    result = run_in_container(project, ["sh", "-c", scripts["execute"]], image=image, out_dir=out_dir,
+                              outputs=[RESULTS], blind=not values, helper_values=values,
+                              prepare=["sh", "-c", scripts["prepare"]] if early else None, **options)
     folder, results = out_dir / Path(RESULTS).name, []
     for number in range(len(commands)):
         read = {name: (folder / str(number) / name).read_text(encoding="utf-8", errors="replace")
