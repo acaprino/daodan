@@ -205,6 +205,13 @@ def test_a_validator_that_typegen_did_not_write_is_a_gap_naming_the_likely_cause
     assert "framework_entries" not in record
 
 
+def test_the_validator_of_an_earlier_run_is_not_read_when_typegen_failed(tmp_path):
+    """`.next/types/validator.ts` committed with the project: `cat` prints it although this run wrote nothing."""
+    record, [gap], _ = read(tmp_path, SHOP, {".": (*failed("Error: the configuration throws")[:2], done()[2])})
+    assert (gap["kind"], gap["stage"]) == ("model_failed", "typegen")
+    assert "framework_entries" not in record
+
+
 def test_a_validator_cut_in_the_middle_of_a_block_is_a_gap_and_no_candidate_from_that_file(tmp_path):
     cut = VALIDATOR[:VALIDATOR.index('typeof import("../../app/orders') + 20]  # the first block is whole
     record, [gap], _ = read(tmp_path, SHOP, {".": done(cut)})
