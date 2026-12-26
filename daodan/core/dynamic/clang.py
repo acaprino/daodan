@@ -34,7 +34,10 @@ root's dependencies restored as the C and C++ analyzer restores them (`indexers.
 the pre-map's choice). The
 execution, behind the run's proxy: per root a Debug build (`-g -O0`, so calls stay calls and have lines) outside the
 copy, then CTest under Callgrind, which traces each test it starts (`--trace-children`), stopped after `LIMIT`
-seconds; then the traces are read in the container (`callgrind.symbolize`).
+seconds; a test whose status is CTest's `Timeout` runs once more, alone and without Callgrind (`callgrind_run.py`), and
+one that then passes is a `recorder_timeouts` gap, not a failure; then the traces are read in the container
+(`callgrind.symbolize`). Meson has no time limit under the recorder (`--timeout-multiplier=0`); of Bazel, of Make's
+goals and of a script that starts CTest itself no test runs again: a timeout there is `tests_failed`.
 
 Not observed, beside what `callgrind.py` says: a test CTest runs through a shell or an interpreter (Valgrind
 skips the system's programs and what they start); a test CTest stops at its own `TIMEOUT` (killed, it writes no
@@ -45,6 +48,7 @@ from __future__ import annotations
 import posixpath
 import re
 import shlex
+from collections.abc import Sequence
 from pathlib import Path
 
 from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
@@ -62,7 +66,7 @@ from daodan.core.premap import meson as premap_meson
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc, g++, make, dpkg, python3
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-NAME, VERSION, LANGUAGES = "dynamic-callgrind-clang", f"{callgrind.VALGRIND_VERSION}+2", ("c", "cpp")
+NAME, VERSION, LANGUAGES = "dynamic-callgrind-clang", f"{callgrind.VALGRIND_VERSION}+3", ("c", "cpp")
 # What an arbitrary command's own configure reads from its environment beside the emulator (CMake's environment
 # variable, from CMake 3.28; a build tree keeps what its first configure read): a build with debug information.
 EMULATED = ("CFLAGS=-g", "CXXFLAGS=-g")
@@ -345,7 +349,7 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
             configure = preparation.cmake.debug_configure(build, restored.get(run["root"]))
             steps = (f'{configure} -DBUILD_TESTING=ON'
                      f' && cmake --build {shlex.quote(build)} && cd {shlex.quote(build)}'
-                     f' && {valgrind} "$CTEST" {shlex.join(run["argv"][1:])}')
+                     f' && {shlex.join(callgrind.recorded("ctest", OUT, number))} "$CTEST" {shlex.join(run["argv"][1:])}')
             words = ["sh", "-c", steps]
         execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(words)} )",
                                    MESON_RUNNER if kind == "meson" else RUNNER)
@@ -359,14 +363,17 @@ def _text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
-def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:
-    """One root's entry and its gaps, from its exit code and its log: CTest says `Test project` when it starts
-    and ends with a summary line; before it, the configure's and the build's words."""
+def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY,
+             receipts: Sequence[dict] = ()) -> tuple[dict, list[dict]]:
+    """One root's entry and its gaps, from its exit code, its log and CTest's `receipts`: CTest says `Test project` when
+    it starts and ends with a summary line; before it, the configure's and the build's words. The entry's `tests` are the
+    recorded run's."""
     found = SUMMARY.findall(log)
     failed, total = (int(found[-1][1]), int(found[-1][2])) if found else (0, 0)
     entry = {"root": run["root"], "runner": run["runner"], "argv": run["argv"], "state": "not_started",
              "tests": {"passed": total - failed, "failed": failed}}
-    stop = callgrind.stopped(entry, code, LIMIT, memory)
+    stop, passed = callgrind.stopped(entry, code, LIMIT, memory), callgrind.retold(entry, code, receipts)
+    late = callgrind.explained(entry, passed)
     command = f"{' '.join(run['argv'])} in {run['root']}"
     tail = " | ".join(line.strip() for line in log.strip().splitlines()
                       if line.strip() and not line.startswith(NOISE))[-600:]
@@ -442,7 +449,7 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -
     if stop:
         if STARTED not in log:  # stopped in the configure or the build: no test ran
             entry["state"] = "not_started"
-        return entry, [stop]
+        return entry, [stop, *late]
     if STARTED not in log and not (run.get("script") and entry["exit_code"] == 0):  # a script's output is its own
         return entry, [gap("tests_not_started", f"the configure or the build of {run['root']} failed (exit code "
                                                 f"{entry['exit_code']}), so no test ran: {tail}")]
@@ -451,10 +458,11 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -
         return entry, [gap("no_tests", f"{command}: the build declares no test with the options given "
                                        "(BUILD_TESTING on, the project's defaults otherwise)")]
     entry["state"] = "ran"
-    if failed or entry["exit_code"]:
-        return entry, [gap("tests_failed", f"{command}: {failed} tests failed, and a test that fails may stop "
-                                           f"before its calls: {tail}")]
-    return entry, []
+    if entry["exit_code"] or failed > len(passed):
+        return entry, [gap("tests_failed", f"{command}: {failed} tests failed, {len(passed)} of them only out of time "
+                                           f"under Callgrind, and a test that fails may stop before its calls: {tail}"),
+                       *late]
+    return entry, late
 
 
 def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None) -> Observation | ObservationFailure:
@@ -505,12 +513,12 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
     for number, run in enumerate(runs):
         entry, own = _outcome(run, dynamic.read_code(back / f"tests-{number}.code", codes),
                               _text(back / f"tests-{number}.log"), result["state"],
-                              result.get("memory", MEMORY))
+                              result.get("memory", MEMORY), callgrind.receipts(back / f"again-{number}.jsonl"))
         entries.append(entry)
         gaps += own
-    sites, facts = callgrind.read(back, project)
+    sites, facts = callgrind.read(back, project, codes=codes)
     gaps += _unobserved(runs, entries, sites)
-    return {"state": "ran", "sites": sites, "runs": entries, "gaps": [*gaps, *callgrind.gaps(back, codes)], "facts": facts}
+    return {"state": "ran", "sites": sites, "runs": entries, "gaps": [*gaps, *callgrind.gaps(back, codes, facts)], "facts": facts}
 
 
 def _unobserved(runs: list[dict], entries: list[dict], sites: list[dict]) -> list[dict]:

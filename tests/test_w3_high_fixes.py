@@ -464,10 +464,10 @@ def test_a8_callgrind_load_address_streaming_compression_and_sigkill():
     # `min(entered)` (`0x100010`) is an unsymbolized PLT stub; sampling across `entered` still resolves `0x200000`.
     assert callgrind_sites.load_address({0x100010, 0x201000, 0x202000}, {0x1000, 0x2000}) == 0x200000
     assert callgrind_sites.document((t for t in ()), "/work", lambda _p: None) == {
-        "processes": 0, "calls": [], "unread": {},
+        "processes": 0, "cut": 0, "calls": [], "unread": {},
     }
     assert "--compress-strings=no" not in callgrind.OPTIONS
-    assert "--compress-pos=no" not in callgrind.OPTIONS
+    assert "--compress-pos=no" in callgrind.OPTIONS  # a fifth more to write, a fifth of the time to read
 
     sigkill_entry = {"root": ".", "argv": ["cargo", "test"]}
     sigkill_gap = callgrind.stopped(sigkill_entry, "137 60", 60, 2**30)
