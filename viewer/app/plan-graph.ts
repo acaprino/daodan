@@ -51,7 +51,7 @@ const ACTION_ICON: Record<PlanAction['kind'], IconName> = {
   read: 'code', recognize: 'package', model: 'structure', entries: 'gateway',
   resolve: 'link', observe: 'terminal', explore: 'globe', assemble: 'graph', security: 'security',
 };
-const STEP_ICON: Record<string, IconName> = {
+export const STEP_ICON: Record<string, IconName> = {
   list_files: 'folder', read_code: 'code', recognize_stack: 'package', find_modules: 'structure',
   find_entry_points: 'gateway', link_calls: 'link', run_and_observe: 'terminal', assemble_graph: 'graph', check_dependencies: 'security',
 };
@@ -60,7 +60,8 @@ const NODE_WIDTH = 224, NODE_HEIGHT = 56;
 const adapterOf = (action: PlanAction): string =>
   (action.id.startsWith(`${action.step}:`) ? action.id.slice(action.step.length + 1) : '');
 
-function actionLabel(action: PlanAction): string {
+// An action in a few words, for where there is little room: a node of the graph, a lane of the times.
+export function actionLabel(action: PlanAction): string {
   const langs = action.target.languages?.join(', ');
   switch (action.kind) {
     case 'read': return langs ? `Lettura: ${langs}` : 'Lettura: altri file';
