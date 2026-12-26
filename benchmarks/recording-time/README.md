@@ -261,7 +261,8 @@ None enters.
 **Example.** The shop's test calls `price_total` in the shop's library. Before, the map had a call to an address outside
 the project. Now it has a call to `price_total`, in `price.c`.
 
-`d2b0237f` is the product with the [rule above](#calls-through-a-linkage-table), `4dbf0ff8` the one before it.
+`067bfc3a` is the product with the [rule above](#calls-through-a-linkage-table), `4dbf0ff8` the one before it. `239c4794` and
+`d2b0237f` in the results are its earlier forms, with the same calls in all these projects.
 
 | Project | Calls before | Calls after | No object before | No object after | To the project's functions before | After |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -276,9 +277,9 @@ It enters. Point by point:
 2. No callee without an object is left. In zlib 107 calls more reach the project's functions and 65 reach the C library.
    All 92 of TinyXML2 reach the C library.
 3. The tests pass as before.
-4. ripgrep keeps its 12,972 calls, Indicatif its 1,189 and Axum its 7,781.
-5. On ripgrep the command and the reading take 526 seconds against the 518 of `nameless`, 1.5% more. This was measured on
-   `239c4794`, the form before the review.
+4. ripgrep keeps its 12,972 calls, Indicatif its 1,189 and Axum its 7,781. LLDAP and Bottom were not measured again.
+5. On ripgrep the command and the reading take 304 seconds against the 314 of `nameless`. On `239c4794` it was 526 against
+   518, 1.5% more. Both are within the 5%.
 
 The symbols of the dynamic linker enter too. Without them 90 calls of zlib, from 89 call sites, still have no function,
 and the gap counts the 89 sites.
