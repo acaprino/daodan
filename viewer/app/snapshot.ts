@@ -119,7 +119,7 @@ export type Snapshot = Readonly<{
 }>;
 
 type Run = Pick<Snapshot, 'server'>;
-const FINAL: readonly unknown[] = ['fresh', 'partial', 'unavailable', 'failed', 'off'];  // the same as `FINAL` of daodan/core/app.py
+const FINAL: readonly unknown[] = ['fresh', 'partial', 'unavailable', 'failed', 'off', 'stopped'];  // the same as `FINAL` of daodan/core/app.py
 export const ctx = (s: Run): Context | null => s.server?.context ?? null;
 export const isOpenedFile = (s: Run) => Boolean(ctx(s)?.opened_file);
 // The server remembers the head at opening. The working copy's project.head advances with local edits.

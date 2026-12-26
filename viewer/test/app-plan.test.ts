@@ -68,6 +68,19 @@ test('a step under way says how far it is, and one that failed says why and what
   assert.equal(duration(undefined, undefined, 0), '');
 });
 
+test('an analysis stopped with the machine is over: nothing of it waits, and it can be made again', () => {
+  const stop = { state: 'failed' as const, cause: 'the analysis was stopped: the person turned the Linux machine off', remedy: 'write the snapshot again to analyze again' };
+  const at = <T extends object>(all: readonly T[], here: (one: T) => boolean) => all.map(one => (here(one) ? { ...one, ...stop } : one));
+  const s = of({ ...PLAN, steps: at(PLAN.steps, step => step.id === 'link_calls'), actions: at(PLAN.actions, action => action.state === 'running') },
+    { pass: { state: 'stopped', reason: 'stopped: the person turned the Linux machine off' } });
+  assert.deepEqual(statusOf(s), { state: 'Analisi fermata', tone: 'warning', text: 'Per rifarla premi «Rianalizza»', percent: null });
+  assert.deepEqual([runningAnalysis(s), againOff(s), finishedNotice(s)?.title], [false, '', 'Analisi fermata.']);
+  const why = 'Hai spento la macchina Linux. Per rifare l’analisi premi «Rianalizza».';
+  assert.equal(planSteps(s)[4].note, `Fermata · ${why}`);
+  assert.deepEqual(planSteps(s).slice(5).map(row => row.said), Array(4).fill('Non eseguita'));
+  assert.deepEqual(actionsOf(s, 'link_calls').filter(action => action.state === 'Fermata').map(action => action.note), [why]);
+});
+
 test('a step that is done says so only when its actions are', () => {
   const link = (...states: Plan['actions'][number]['state'][]) => planSteps(of({ ...PLAN,
     steps: PLAN.steps.map(step => (step.id === 'link_calls' ? { ...step, state: 'done' as const } : step)),

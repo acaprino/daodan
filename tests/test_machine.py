@@ -444,6 +444,8 @@ def test_turning_the_machine_off_ends_the_analysis_that_works_in_it(tmp_path, mo
     assert one.machine_state({})["analysis"] is True
     answer = one.machine_stop({})
     assert stopped == [("snapshot.sqlite", app.STOPPED)] and (answer["state"], answer["analysis"]) == ("off", False)
+    words = Path(__file__).parents[1] / "viewer" / "app" / "plan.ts"
+    assert f"'the analysis was stopped: {app.STOPPED}'" in words.read_text(encoding="utf-8")  # the cause `stop_pass` writes
 
 
 def test_an_analysis_that_does_not_end_keeps_the_machine_on_no_longer(tmp_path, monkeypatch, wsl, lock):

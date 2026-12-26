@@ -2371,7 +2371,7 @@ def test_a_busy_project_is_no_failure_the_stream_skips_a_turn_and_a_read_answers
         server.server_close()
 
 
-@pytest.mark.parametrize("state", ["fresh", "partial", "unavailable", "failed", "off"])
+@pytest.mark.parametrize("state", ["fresh", "partial", "unavailable", "failed", "off", "stopped"])
 def test_the_stream_reads_a_pass_that_is_over_once(tmp_path, monkeypatch, state):
     """A pass that is over, also with a graph an engine left partial, is not read again until a journal changes."""
     class Service:
