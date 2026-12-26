@@ -5,8 +5,8 @@ the fake Docker-compatible command line of `test_codebase_map_container.py`.
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_dynamic_rust.py
 
 The observation is written by hand in the recorders' formats: a Callgrind output of the small crate below
-(cl-format.html, `--dump-instr=yes --compress-strings=no --compress-pos=no`), and the calls the container's
-reader makes of it. Where Valgrind, Cargo and pyelftools are installed (never downloaded here), the crate's test
+(cl-format.html, `--dump-instr=yes --dump-line=no --compress-strings=no --compress-pos=no`), and the calls the container's
+reader makes of it. Where Valgrind, Cargo and elfutils are installed (never downloaded here), the crate's test
 runs under Callgrind for real: its calls must be the hand-written ones. The fake container never runs a command.
 """
 from __future__ import annotations
@@ -112,7 +112,7 @@ desc: LL cache:
 desc: Timerange: Basic block 0 - 52031
 desc: Trigger: Program termination
 
-positions: instr line
+positions: instr
 events: Ir
 summary: 412305
 
@@ -120,78 +120,78 @@ summary: 412305
 ob={OBJECT}
 fl={RUSTC}/test/src/lib.rs
 fn=test::__rust_begin_short_backtrace
-0x111000 600 4
+0x111000 4
 cfi=/work/{LIB}
 cfn=shapes::tests::totals
-calls=1 0x10a400 33
-0x111010 610 3120
+calls=1 0x10a400
+0x111010 3120
 
 fl=/work/{LIB}
 fn=shapes::tests::totals
-0x10a400 33 6
+0x10a400 6
 cfn=shapes::total
-calls=1 0x10a200 23
-0x10a420 35 1800
+calls=1 0x10a200
+0x10a420 1800
 cfi={RUSTC}/core/src/ptr/mod.rs
 cfn=core::ptr::drop_in_place<alloc::vec::Vec<alloc::boxed::Box<dyn shapes::Shape>>>
-calls=1 0x10d300 523
-0x10a4f0 36 240
+calls=1 0x10d300
+0x10a4f0 240
 
 fn=shapes::total
-0x10a200 23 8
+0x10a200 8
 cfi={RUSTC}/core/src/slice/mod.rs
 cfn=core::slice::<impl [T]>::iter
-calls=1 0x10d000 1031
-0x10a210 24 12
+calls=1 0x10d000
+0x10a210 12
 cfi={RUSTC}/core/src/iter/traits/iterator.rs
 cfn=core::iter::traits::iterator::Iterator::map
-calls=1 0x10d100 765
-0x10a218 24 9
+calls=1 0x10d100
+0x10a218 9
 cfi={RUSTC}/core/src/iter/traits/iterator.rs
 cfn=core::iter::traits::iterator::Iterator::sum
-calls=1 0x10d200 3538
-0x10a220 24 640
+calls=1 0x10d200
+0x10a220 640
 cfn=shapes::apply
-calls=1 0x10a100 19
-0x10a230 25 30
+calls=1 0x10a100
+0x10a230 30
 cfn=shapes::double
-calls=1 0x10a000 15
-0x10a240 25 7
+calls=1 0x10a000
+0x10a240 7
 cfn=shapes::apply
-calls=1 0x10a100 19
-0x10a248 25 31
+calls=1 0x10a100
+0x10a248 31
 cfn=shapes::helper
-calls=1 0x10a050 30
-0x10a250 25 9
+calls=1 0x10a050
+0x10a250 9
 
 fn=shapes::apply
-0x10a100 19 4
+0x10a100 4
 cfn=shapes::double
-calls=1 0x10a000 15
-0x10a108 20 7
+calls=1 0x10a000
+0x10a108 7
 cfn=shapes::total::{{{{closure}}}}
-calls=1 0x109e00 25
-0x10a108 20 8
+calls=1 0x109e00
+0x10a108 8
 
 fl={RUSTC}/core/src/iter/adapters/map.rs
 fn=<core::iter::adapters::map::Map<I,F> as core::iter::traits::iterator::Iterator>::next
-0x10d400 100 5
+0x10d400 5
 cfi=/work/{LIB}
 cfn=shapes::total::{{{{closure}}}}
-calls=1 0x109d00 24
-0x10d410 103 14
+calls=1 0x109d00
+0x10d410 14
 
 fl=/work/{LIB}
 fn=shapes::total::{{{{closure}}}}
-0x109d00 24 3
+0x109d00 3
 cfn=<shapes::Square as shapes::Shape>::area
-calls=1 0x109f00 10
-0x109d08 24 9
+calls=1 0x109f00
+0x109d08 9
 
 ob=/usr/lib/x86_64-linux-gnu/libc.so.6
 fl=???
 fn=malloc
-0x4a2b000 0 20
+0x4a2b000 20
 
 totals: 412305
 """
@@ -204,7 +204,7 @@ SYMBOLS = {0x2400, 0x2200, 0x2100, 0x2000, 0x2050, 0x1f00, 0x1e00, 0x1d00, 0x500
 
 
 def objects(path: str):
-    """The test binary's symbols and line table, as `callgrind_sites._elf` reads them."""
+    """The test binary's symbols and line table, as `callgrind_sites.elf` reads them."""
     if path != OBJECT:
         return None
     return SYMBOLS, lambda offsets: {offset: (f"/work/{LIB}", *LINE[offset]) for offset in offsets if offset in LINE}
@@ -214,17 +214,17 @@ def objects(path: str):
 CALLS = sorted([
     [f"/work/{LIB}", 20, 5, f"/work/{LIB}", 15, 1, "shapes::double", OBJECT, 1],
     [f"/work/{LIB}", 20, 5, f"/work/{LIB}", 25, 32, "shapes::total::{{closure}}", OBJECT, 1],
-    [f"/work/{LIB}", 24, 20, f"{RUSTC}/core/src/slice/mod.rs", 1031, 0, "core::slice::<impl [T]>::iter", OBJECT, 1],
-    [f"/work/{LIB}", 24, 20, f"{RUSTC}/core/src/iter/traits/iterator.rs", 765, 0,
+    [f"/work/{LIB}", 24, 20, f"{RUSTC}/core/src/slice/mod.rs", 0, 0, "core::slice::<impl [T]>::iter", OBJECT, 1],
+    [f"/work/{LIB}", 24, 20, f"{RUSTC}/core/src/iter/traits/iterator.rs", 0, 0,
      "core::iter::traits::iterator::Iterator::map", OBJECT, 1],
-    [f"/work/{LIB}", 24, 20, f"{RUSTC}/core/src/iter/traits/iterator.rs", 3538, 0,
+    [f"/work/{LIB}", 24, 20, f"{RUSTC}/core/src/iter/traits/iterator.rs", 0, 0,
      "core::iter::traits::iterator::Iterator::sum", OBJECT, 1],
     [f"/work/{LIB}", 24, 42, f"/work/{LIB}", 10, 5, "<shapes::Square as shapes::Shape>::area", OBJECT, 1],
     [f"/work/{LIB}", 25, 5, f"/work/{LIB}", 19, 1, "shapes::apply", OBJECT, 1],
     [f"/work/{LIB}", 25, 26, f"/work/{LIB}", 19, 1, "shapes::apply", OBJECT, 1],
     [f"/work/{LIB}", 25, 43, f"/work/{LIB}", 15, 1, "shapes::double", OBJECT, 1],
     [f"/work/{LIB}", 35, 20, f"/work/{LIB}", 23, 1, "shapes::total", OBJECT, 1],
-    [f"/work/{LIB}", 36, 5, f"{RUSTC}/core/src/ptr/mod.rs", 523, 0,
+    [f"/work/{LIB}", 36, 5, f"{RUSTC}/core/src/ptr/mod.rs", 0, 0,
      "core::ptr::drop_in_place<alloc::vec::Vec<alloc::boxed::Box<dyn shapes::Shape>>>", OBJECT, 1]])
 UNREAD = {"made outside the project": 2, "no line in the object's DWARF": 1}
 
@@ -252,29 +252,48 @@ def by_place(sites: list[dict]) -> dict:
 
 def test_a_call_is_read_with_its_instructions_address_and_the_address_its_callee_was_entered_at():
     calls = callgrind_sites.parse(CALLGRIND)
-    assert len(calls) == 14
-    [call] = [call for call in calls if call["callee"] == "<shapes::Square as shapes::Shape>::area"]
-    assert call == {"object": OBJECT, "file": f"/work/{LIB}", "function": "shapes::total::{{closure}}",
-                    "at": 0x109d08, "line": 24, "callee_object": OBJECT, "callee_file": f"/work/{LIB}",
-                    "callee": "<shapes::Square as shapes::Shape>::area", "entered": 0x109f00, "entered_line": 10,
-                    "count": 1}
-    [drop] = [call for call in calls if call["callee"].startswith("core::ptr")]
-    assert drop["callee_file"] == f"{RUSTC}/core/src/ptr/mod.rs"  # `cfi=` holds for its call only
-    assert [call["callee_file"] for call in calls if call["callee"] == "shapes::double"] == [f"/work/{LIB}"] * 2
+    assert len(calls) == 14 and set(calls.values()) == {1}
+    ends = {(at, callee): (obj, file, callee_obj, callee_file, entered)
+            for obj, file, at, callee_obj, callee_file, callee, entered in calls}
+    assert ends[0x109d08, "<shapes::Square as shapes::Shape>::area"] == (
+        OBJECT, f"/work/{LIB}", OBJECT, f"/work/{LIB}", 0x109f00)
+    [drop] = [end for (_at, callee), end in ends.items() if callee.startswith("core::ptr")]
+    assert drop[3] == f"{RUSTC}/core/src/ptr/mod.rs"  # `cfi=` holds for its call only
+    assert [end[3] for (_at, callee), end in ends.items() if callee == "shapes::double"] == [f"/work/{LIB}"] * 2
 
 
-def test_compressed_names_and_relative_positions_are_read_as_callgrind_writes_them_by_default():
-    text = ("positions: instr line\nevents: Ir\nob=(1) /work/a.out\nfl=(1) /work/a.c\nfn=(1) main\n0x401000 3 2\n"
-            "cfn=(2) helper\ncalls=2 0x401100 9\n+8 +1 40\nfn=(2)\n0x401100 9 3\ncfn=(1)\ncalls=1 0x401000 3\n"
-            "* * 7\n")
-    first, second = callgrind_sites.parse(text)
-    assert (first["callee"], first["at"], first["line"], first["count"]) == ("helper", 0x401008, 4, 2)
-    assert (second["function"], second["callee"], second["at"], second["callee_object"]) == (
-        "helper", "main", 0x401100, "/work/a.out")
+COMPRESSED = ("positions: instr\nevents: Ir\nob=(1) /work/a.out\nfl=(1) /work/a.c\nfn=(1) main\n0x401000 2\n"
+              "cfn=(2) helper\ncalls=2 0x401100\n0x401008 40\nfn=(2)\n0x401100 3\ncfn=(1)\ncalls=1 0x401000\n"
+              "0x401100 7\n\ntotals: 52\n")
+
+
+def test_names_are_read_as_callgrind_compresses_them_and_positions_as_the_options_ask():
+    a = ("/work/a.out", "/work/a.c")
+    assert callgrind_sites.parse(COMPRESSED) == {(*a, 0x401008, *a, "helper", 0x401100): 2,
+                                                 (*a, 0x401100, *a, "main", 0x401000): 1}
+    assert {"--dump-instr=yes", "--dump-line=no", "--compress-pos=no"} <= set(callgrind.OPTIONS)
+    with pytest.raises(ValueError, match="instr line"):  # relative ones would give other addresses, not none
+        callgrind_sites.parse(COMPRESSED.replace("positions: instr", "positions: instr line"))
+
+
+def test_a_trace_cut_short_gives_the_calls_of_its_whole_lines_and_is_counted():
+    """Bottom's tests, 26 December 2026: they kill the program they start, and one half-written trace lost every call."""
+    def read(*texts):
+        return callgrind_sites.document(texts, "/work", lambda path: ({0x1000, 0x1100}, lambda offsets: {
+            offset: ("/work/a.c", offset, 1) for offset in offsets}))
+
+    whole = read(COMPRESSED)
+    assert (whole["processes"], whole["cut"], [call[6] for call in whole["calls"]]) == (1, 0, ["helper", "main"])
+    for end in ("0x4011", "calls=1 0x401000\n0x40", "0x401100 7\n"):  # in the site's address, and between two lines
+        found = read(COMPRESSED, COMPRESSED[:COMPRESSED.rindex(end) + len(end)])
+        assert (found["processes"], found["cut"]) == (2, 1)
+        assert {call[6]: call[8] for call in found["calls"]} == {"helper": 4, "main": 2 if end[-1] == "\n" else 1}
+    empty = read(COMPRESSED, "")  # killed before it wrote any
+    assert (empty["processes"], empty["cut"], empty["calls"]) == (2, 1, whole["calls"])
 
 
 def test_an_objects_load_address_makes_the_entered_addresses_its_function_symbols():
-    entered = {call["entered"] for call in callgrind_sites.parse(CALLGRIND) if call["callee_object"] == OBJECT}
+    entered = {call[6] for call in callgrind_sites.parse(CALLGRIND) if call[3] == OBJECT}
     assert callgrind_sites.load_address(entered, SYMBOLS) == BASE
     assert callgrind_sites.load_address({0x401000}, {0x401000, 0x5000}) == 0  # not position-independent
     assert callgrind_sites.load_address(set(), SYMBOLS) is None
@@ -284,12 +303,45 @@ def test_an_objects_load_address_makes_the_entered_addresses_its_function_symbol
 
 def test_the_calls_made_in_the_copy_are_kept_with_their_columns_and_the_others_counted():
     assert callgrind_sites.document([CALLGRIND], "/work", objects) == {
-        "processes": 1, "calls": [[*call] for call in CALLS], "unread": UNREAD}
+        "processes": 1, "cut": 0, "calls": [[*call] for call in CALLS], "unread": UNREAD}
 
 
 def test_an_object_that_cannot_be_read_counts_its_calls_unread():
     found = callgrind_sites.document([CALLGRIND], "/work", lambda path: None)
     assert found["calls"] == [] and found["unread"]["no load address of the object"] == 12
+
+
+SYMTAB = """
+Symbol table [35] '.symtab' contains 4 entries:
+    0: 0000000000000000      0 NOTYPE  LOCAL  DEFAULT    UNDEF
+   11: 0000000000001f00     22 FUNC    LOCAL  DEFAULT       15 _ZN6shapes4area17h1E
+   12: 0000000000004000      8 OBJECT  LOCAL  DEFAULT       23 _ZN6shapes5TABLE17h2E
+   13: 0000000000000000      0 FUNC    GLOBAL DEFAULT    UNDEF malloc@GLIBC_2.2.5 (3)
+"""
+
+
+def test_an_objects_symbols_and_lines_are_what_elfutils_says_of_it(tmp_path):
+    """The two tools as scripts that answer in elfutils' words and keep what they were asked."""
+    tools, binary = tmp_path / "elfutils/usr/bin", tmp_path / "a.out"
+    tools.mkdir(parents=True)
+    binary.write_bytes(b"\x7fELF")
+    (tmp_path / "symtab").write_text(SYMTAB, encoding="utf-8")
+    (tmp_path / "places").write_text("/work/src/lib.rs:10:5\n/work/build/../src/a.c:7\n??:0\n/work/a dir/b.c:3:1\n",
+                                     encoding="utf-8")
+    for name, body in (("eu-readelf", f"[ \"$2\" = '{binary}' ] && cat '{tmp_path}/symtab'"),
+                       ("eu-addr2line", f"echo \"$@\" > '{tmp_path}/asked'\ncat > '{tmp_path}/given'\n"
+                                        f"cat '{tmp_path}/places'")):
+        (tools / name).write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
+        (tools / name).chmod(0o755)
+    objects = callgrind_sites.elf(str(tmp_path / "elfutils"))
+    symbols, lines = objects(str(binary))
+    assert symbols == {0x1f00}
+    assert lines([0x1f00, 0x1f10, 0x1f20, 0x1f30]) == {
+        0x1f00: ("/work/src/lib.rs", 10, 5), 0x1f10: ("/work/src/a.c", 7, 0), 0x1f30: ("/work/a dir/b.c", 3, 1)}
+    assert (tmp_path / "given").read_text(encoding="utf-8") == "0x1f00\n0x1f10\n0x1f20\n0x1f30\n"
+    assert (tmp_path / "asked").read_text(encoding="utf-8") == f"--debuginfo-path= -e {binary}\n"
+    (tmp_path / "script").write_text("no object\n", encoding="utf-8")
+    assert objects(str(tmp_path / "script")) is None and objects(str(tmp_path / "gone")) is None
 
 
 # ------------------------------------------------------------------ the host's reader
@@ -550,11 +602,7 @@ def test_the_toolchain_a_rustup_file_names_is_the_runs_and_rust_version_is_only_
 
 @pytest.fixture(scope="module")
 def recorded(tmp_path_factory):
-    tools = {name: shutil.which(name) for name in ("valgrind", "cargo")}
-    try:
-        import elftools  # noqa: F401
-    except ImportError:
-        tools["pyelftools"] = None
+    tools = {name: shutil.which(name) for name in ("valgrind", "cargo", "eu-readelf", "eu-addr2line")}
     missing = sorted(name for name, found in tools.items() if found is None)
     if missing:
         pytest.skip(f"{', '.join(missing)} not installed here: the real recorder runs where they are")
@@ -569,7 +617,7 @@ def recorded(tmp_path_factory):
     done = subprocess.run(observer.ARGV, cwd=copy, env=env, capture_output=True, text=True, timeout=900)
     assert done.returncode == 0, done.stdout + done.stderr
     texts = [path.read_text(encoding="utf-8") for path in sorted(traces.glob("callgrind.out.*"))]
-    return copy, callgrind_sites.document(texts, copy.as_posix(), callgrind_sites._elf)
+    return copy, callgrind_sites.document(texts, copy.as_posix(), callgrind_sites.elf(""))
 
 
 def test_the_recorded_run_reads_as_the_hand_written_one(recorded, tmp_path):
@@ -702,7 +750,7 @@ class ObserveTest(unittest.TestCase):
                          (".", "cargo test", observer.ARGV, "ran", 0))
         self.assertEqual(run["tests"], {"passed": 1, "failed": 0})
         self.assertEqual(result["facts"]["processes"], 1)
-        self.assertIn('echo "$? $(( $(date +%s) - s ))" > $OUT/tests-0.code', self.script("execute"))
+        self.assertIn('echo "$? $(( $(date +%s) - s )) $s" > $OUT/tests-0.code', self.script("execute"))
 
     def test_what_the_copy_of_the_project_left_out_is_a_gap_of_the_run(self):
         """A link Git tracks to outside the project stays out of the copy (`container.copy_perimeter`)."""
@@ -737,7 +785,8 @@ class ObserveTest(unittest.TestCase):
         self.assertNotIn("cargo fetch", executed)
         runner = "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="
         setting = executed.split(runner, 1)[1].split("\n", 1)[0]
-        self.assertIn("/usr/bin/env -u " + observer.RUNNER_VARIABLE + " " + callgrind.VALGRIND_BIN, setting)
+        self.assertIn(f"/usr/bin/env -u {observer.RUNNER_VARIABLE} /usr/bin/python3 -I {preparation.IN}/callgrind_run.py "
+                      f"libtest {observer.OUT}/again-0.jsonl {len(callgrind.OPTIONS) + 1} {callgrind.VALGRIND_BIN}", setting)
         self.assertIn("--tool=callgrind", setting)
         self.assertIn("--trace-children=yes", setting)
         self.assertLess(executed.index("recorder.code"), executed.index("cargo test --workspace"))
@@ -750,9 +799,9 @@ class ObserveTest(unittest.TestCase):
         self.assertEqual(tree_digest(self.project), before)
         prepare = self.created()[0]  # `own`: the copy goes in there, given to 65532
         carried = self.state / "containers" / prepare[prepare.index("--name") + 1] / "fs"
-        self.assertEqual((carried / preparation.IN.lstrip("/") / "callgrind_sites.py").read_bytes(),
-                         callgrind.READER.read_bytes())
-        for name in ("valgrind.deb", "pyelftools.whl", "mise"):
+        for asset in (callgrind.READER, callgrind.RUN):
+            self.assertEqual((carried / preparation.IN.lstrip("/") / asset.name).read_bytes(), asset.read_bytes())
+        for name in ("valgrind.deb", *(name for *_, name in callgrind.ELFUTILS), "mise"):
             self.assertTrue((carried / preparation.IN.lstrip("/") / name).is_file(), name)
         self.assertEqual((carried / "work/src/lib.rs").read_text(encoding="utf-8"), SOURCE)
         prepared = self.script("prepare")
@@ -787,6 +836,49 @@ class ObserveTest(unittest.TestCase):
         self.assertEqual((result["runs"][0]["state"], result["runs"][0]["tests"]), ("ran", {"passed": 1, "failed": 1}))
         self.assertTrue(result["sites"])
 
+    def test_tests_out_of_time_only_under_the_recorder_are_no_failure_and_stay_beside_the_recorded_run(self):
+        """What `callgrind_run.py` leaves: the recorded run said two failures, and each passed alone at normal speed."""
+        self.play_run(self.LATE, **{"tests-0.code": "0 900 1000\n", "sites.code": "0 7\n", "again-0.jsonl": "\n".join([
+            json.dumps({"program": "shapes-1a", "at": 1100.4, "seconds": 700.0, "exit_code": 101, "failed": 2, "again": [
+                {"test": "tests::totals", "state": "passed", "seconds": 0.4},
+                {"test": "tests::ships", "state": "passed", "seconds": 0.5}]}),
+            json.dumps({"program": "shapes-2b", "at": 1810.0, "seconds": 20.0, "exit_code": 0})])})
+        result = self.observe()
+        self.assertIsNone(dynamic.malformed(result))
+        [gap] = result["gaps"]
+        self.assertEqual((gap["kind"], gap["path"]), ("recorder_timeouts", "."))
+        self.assertIn("2 tests", gap["detail"])
+        self.assertIn("tests::totals, tests::ships", gap["detail"])
+        [run] = result["runs"]
+        self.assertEqual((run["state"], run["tests"], run["seconds"], run["build_seconds"]),
+                         ("ran", {"passed": 1, "failed": 2}, 900, 100))  # the recorded run's, as it was
+        [program] = run["normal_speed"]
+        self.assertEqual((program["program"], program["exit_code"], program["failed"], len(program["again"])),
+                         ("shapes-1a", 101, 2, 2))
+        self.assertEqual(result["facts"]["read_seconds"], 7)
+        self.assertTrue(result["sites"])
+
+    def test_a_failure_the_second_run_does_not_explain_is_a_failure(self):
+        """One that failed again, and one whose receipt is missing, forged or of another shape: never hidden."""
+        again = {"program": "shapes-1a", "at": 1100.4, "seconds": 700.0, "exit_code": 101, "failed": 2, "again": [
+            {"test": "tests::totals", "state": "passed", "seconds": 0.4},
+            {"test": "tests::ships", "state": "failed", "seconds": 0.5}]}
+        for receipts, code, kinds in (
+                (json.dumps(again), 101, ["tests_failed", "recorder_timeouts"]),
+                (None, 101, ["tests_failed"]), (None, 0, ["tests_failed"]),
+                ("{not json}\n[]\n" + json.dumps({**again, "again": [{"test": 1, "state": "passed", "seconds": 0}]}), 0,
+                 ["tests_failed"]),
+                (json.dumps({**again, "again": [{"test": "tests::totals", "state": "fine", "seconds": 0}]}), 0,
+                 ["tests_failed"])):
+            self.play_run(self.LATE, code, **{"again-0.jsonl": receipts or ""})
+            result = self.observe()
+            self.assertEqual([gap["kind"] for gap in result["gaps"]], kinds)
+            self.assertEqual(result["runs"][0]["tests"], {"passed": 1, "failed": 2})
+            self.assertEqual("normal_speed" in result["runs"][0], len(kinds) == 2)
+
+    LATE = ("running 3 tests\ntest tests::a ... ok\ntest tests::totals ... FAILED\ntest tests::ships ... FAILED\n\n"
+            "test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.02s\n")
+
     def test_a_run_that_outlasts_its_time_is_a_gap_and_keeps_what_it_recorded(self):
         self.play_run("running 1 test\n", 124)
         result = self.observe()
@@ -815,13 +907,25 @@ class ObserveTest(unittest.TestCase):
         self.assertIn('if [ "$(cat $OUT/recorder.code)" = 0 ]', self.script("execute"))
 
     def test_traces_that_could_not_be_read_and_valgrinds_messages_are_gaps(self):
-        self.play_run(**{"sites.code": "1\n", "sites.log": "ModuleNotFoundError: No module named 'elftools'\n",
+        self.play_run(**{"sites.code": "1\n", "sites.log": "ValueError: a trace whose positions are line\n",
                          "calls.json": None, "valgrind.log": "vex amd64->IR: unhandled instruction bytes\n"})
         result = self.observe()
         self.assertEqual([gap["kind"] for gap in result["gaps"]], ["recorder_failed", "recorder_messages"])
-        self.assertIn("elftools", result["gaps"][0]["detail"])
+        self.assertIn("positions are line", result["gaps"][0]["detail"])
         self.assertIn("unhandled instruction", result["gaps"][1]["detail"])
         self.assertNotIn("SEGV_ACCERR", result["gaps"][1]["detail"])
+
+    def test_a_trace_cut_short_is_a_gap_and_the_other_calls_are_kept(self):
+        calls = {"processes": 73, "calls": CALLS, "unread": {}}
+        self.play_run(**{"calls.json": json.dumps({**calls, "cut": 1})})
+        result = self.observe()
+        [gap] = result["gaps"]
+        self.assertEqual((gap["kind"], result["facts"]["cut"]), ("recorder_messages", 1))
+        self.assertIn("1 of 73 programs", gap["detail"])
+        self.assertTrue(result["sites"])
+        for cut in (0, "many", True, None):  # none, and the file is the project's to forge
+            self.play_run(**{"calls.json": json.dumps({**calls, "cut": cut})})
+            self.assertEqual(self.observe()["gaps"], [])
 
     def test_a_valgrind_that_cannot_grow_the_main_stack_under_gvisor_names_the_cause(self):
         """What a Modal Sandbox gives (measured on 16 November 2026): the traced `true` dies in ld.so."""

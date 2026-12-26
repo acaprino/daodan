@@ -10,6 +10,7 @@ traces? Which failures does the recorder's slowness cause, and what makes the wh
 | Part | Code |
 | --- | --- |
 | The recorder | `daodan/core/dynamic/callgrind.py`, `callgrind_sites.py` |
+| The second run | `daodan/core/dynamic/callgrind_run.py` |
 | Its observers | `daodan/core/dynamic/rust.py`, `clang.py` |
 | The proof | [`tests/test_recording_time.py`](../../tests/test_recording_time.py), started by [`windows-containers.yml`](../../.github/workflows/windows-containers.yml) |
 
@@ -41,7 +42,8 @@ faster reader would.
 
 ## Decision rule
 
-Written on 26 December 2026, before the first run.
+Written on 26 December 2026, before the first run. After the runs of `d5560c87` and before any run of the change, three
+points were added. They are marked *(added)*, with what made them necessary.
 
 **The panel.** LLDAP (`cargo test --workspace --no-fail-fast`), where R-0012 was seen, has the servers its tests start.
 Four more projects keep the choice from fitting it: ripgrep (a process per test), Bottom (a terminal program), Axum
@@ -53,6 +55,12 @@ Four more projects keep the choice from fitting it: ripgrep (a process per test)
 - libtest has no such status. The failed test's own output, the part libtest prints under `---- <name> stdout ----`,
   holds the words of a timeout value: `timed out` or `TimedOut` (the standard library's `io::ErrorKind::TimedOut` and
   `mpsc::RecvTimeoutError`, the C library's `ETIMEDOUT`, reqwest), `deadline has elapsed` or `Elapsed(())` (Tokio).
+- *(added)* HTTP's own two statuses for it, as the `http` crate and reqwest print them: `408 Request Timeout` and
+  `504 Gateway Timeout` ([RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#section-15.5.9)). Two of LLDAP's five
+  failures say `Status(408)`: the server gave up on the client, not the client on the server.
+
+*(added)* Before the second run, what the recorded program left running is ended. LLDAP's tests start a server and
+do not stop it when they fail early. It still held the ports in the first run: `Address already in use`.
 
 Anything else is not: an assertion that gave up waiting without one of these words, a wrong value, a crash, a test
 stopped by the memory limit. The project's name, its test names and the time a test took say nothing.
@@ -64,7 +72,11 @@ stopped by the memory limit. The project's name, its test names and the time a t
 3. No test that passed under the recorder fails.
 4. Every call of `recorded` is still there, but those that also differ between two runs of `recorded`.
 
-A faster reader has a stricter rule: from the same traces it writes the same bytes.
+A faster reader has a stricter rule in place of the first two points: from the same traces it writes the same bytes.
+
+*(added)* The reader built after the first runs asks Callgrind for another form of trace, so no trace is read by both.
+Its rule is then the calls: every call `recorded` had before the change is still there, but those that differ between two
+runs of one revision.
 
 **What is refused from the start.** A longer limit for a run or a test, running at the same time test programs that Cargo
 runs one after the other, and leaving child processes unrecorded
