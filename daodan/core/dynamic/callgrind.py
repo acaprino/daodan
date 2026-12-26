@@ -39,7 +39,7 @@ from pathlib import Path
 
 from daodan.core import confinement
 from daodan.core import dynamic
-from daodan.core import preparation
+from daodan.core import preparation, tool_progress
 
 VALGRIND_VERSION = "3.22.0"
 VALGRIND = (("https://archive.ubuntu.com/ubuntu/pool/main/v/valgrind/valgrind_3.22.0-0ubuntu3_amd64.deb",
@@ -159,12 +159,15 @@ def _text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
-def timed(number: int, line: str) -> list[str]:
-    """Run `number`'s execution lines: `line`, its output in `tests-<number>.log`, then its exit code and its
-    seconds in `tests-<number>.code`."""
-    return [f"  s=$(date +%s); {line} > $OUT/tests-{number}.log 2>&1",
+def timed(number: int, line: str, tool: str) -> list[str]:
+    """Run `number`'s execution lines: `line`, its output in `tests-<number>.log` and, as it runs, how far `tool` says
+    there that it is (`tool_progress`), then its exit code and its seconds in `tests-<number>.code`."""
+    log = f"$OUT/tests-{number}.log"
+    return [f"  {tool_progress.watch(number, tool, log)}",
+            f"  s=$(date +%s); {line} > {log} 2>&1",
             f'  echo "$? $(( $(date +%s) - s ))" > $OUT/tests-{number}.code',
-            f"  printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat $OUT/tests-{number}.code)\""]
+            f"  printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat $OUT/tests-{number}.code)\"",
+            f"  {tool_progress.UNWATCH}"]
 
 
 def stopped(entry: dict, given: str, limit: int, memory: int) -> dict | None:

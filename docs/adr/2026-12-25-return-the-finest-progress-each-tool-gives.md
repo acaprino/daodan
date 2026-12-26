@@ -26,7 +26,7 @@ toolchain, package manager, test runner or analyzer, new or changed
   the action in progress. The step's own count is of its actions, so it is never the percentage of one of them.
 - **Never made up.** Where the tool gives nothing, the step says that it works or stands still, from the
   [figures of its container](2026-12-25-say-how-a-long-step-goes-with-the-figures-of-its-container.md). Nothing is
-  estimated, and nothing is read whose form no official page describes.
+  estimated, and nothing is read whose form no official page describes or shows.
 
 ## Alternatives considered
 
@@ -41,8 +41,8 @@ toolchain, package manager, test runner or analyzer, new or changed
 ## Consequences
 
 - Each card has a `Progress` section, checked again at every release of the tool.
-- pytest, Gradle, Ninja under Meson and Cargo have a reader. The other tools that give a count, and the steps that do not
-  listen yet, are in the [specification](../specs/proposed/avanzamento-degli-strumenti.md).
+- The cards say which tools have a reader. Those that give a count and have none yet, and the steps that do not listen
+  yet, are in the [specification](../specs/proposed/avanzamento-degli-strumenti.md).
 - The count is the tool's: all of its tests done is not the end of the step.
 - Only APT, for the system packages, documents how much of a whole download is done. With the other package managers
   that wait keeps to the container's figures.
@@ -53,8 +53,9 @@ toolchain, package manager, test runner or analyzer, new or changed
   [tools without a card](../reference/languages.md#progress-of-the-tools-without-a-card), checked on the official
   documentation on 25 December 2026.
 - [`tests/test_tool_progress.py`](../../tests/test_tool_progress.py): the line, the readers and what the page is told.
-  It passes with pytest 5.4.3, 6.2.5, 8.4.0 and 9.2.0, also under pytest-xdist 3.9.0 and pytest-cov 7.1.0, and with
-  Gradle 6.9.4, 7.6.4, 8.14.9 and 9.2.0. No count has been read from a real container yet.
+  It passes with pytest 5.4.3, 6.2.5, 8.4.0 and 9.2.0, also under pytest-xdist 3.9.0 and pytest-cov 7.1.0, with Gradle
+  6.9.4, 7.6.4, 8.14.9 and 9.2.0, with Go 1.27.5 and Cargo 1.100.1, and on the output of CTest 3.28.3 and Meson 1.13.1.
+  No count has been read from a real container yet.
 - `viewer/test/app-notices.test.ts`, `viewer/test/app-plan.test.ts`, `viewer/test/browser.mjs`.
 
 ## Related

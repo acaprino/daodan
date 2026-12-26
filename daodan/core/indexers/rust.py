@@ -380,8 +380,7 @@ def scripts(boxes: list[str], toolchains: list[dict]) -> tuple[str, str, dict]:
     for number, root in enumerate(boxes):
         folder, n = shlex.quote(posixpath.normpath(f"{container.WORKDIR}/{root}")), number
         execute += [
-            # Cargo's own message for each unit it compiled, whose number it does not say before the end
-            tool_progress.watch(n, f"""echo targets $(grep -c '^{{"reason":"compiler-artifact"' $OUT/check-{n}.json) -"""),
+            tool_progress.watch(n, "cargo check", f"$OUT/check-{n}.json"),
             f"( cd {folder} && {check} > $OUT/check-{n}.json 2> $OUT/check-{n}.err; c=$?;"
             f" if [ $c -ne 0 ] && grep -q -- --keep-going $OUT/check-{n}.err; then"
             f" {older} > $OUT/check-{n}.json 2> $OUT/check-{n}.err; c=$?; fi; exit $c ); echo $? > $OUT/check-{n}.code",

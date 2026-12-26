@@ -347,11 +347,8 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
                      f' && cmake --build {shlex.quote(build)} && cd {shlex.quote(build)}'
                      f' && {valgrind} "$CTEST" {shlex.join(run["argv"][1:])}')
             words = ["sh", "-c", steps]
-        timed = callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(words)} )")
-        if kind == "meson":  # `meson compile` starts Ninja, whose status line says how far the build is
-            timed = [f"  {tool_progress.watch(number, tool_progress.ninja(f'$OUT/tests-{number}.log'))}", *timed,
-                     f"  {tool_progress.UNWATCH}"]
-        execute += timed
+        execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(words)} )",
+                                   MESON_RUNNER if kind == "meson" else RUNNER)
     execute += [f"  {line}" for line in callgrind.symbolize("$OUT")]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "fi", "exit 0"]) + "\n",
             {"files": [CMAKE, *chains["files"]], "hosts": (*hosts, *chains["hosts"]),

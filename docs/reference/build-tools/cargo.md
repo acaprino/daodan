@@ -116,12 +116,19 @@ Cargo knows no program's arguments. The `<word>` is the subcommand that the proj
 
 ## Progress
 
-[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), returned in step 5.
+[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), returned in step 5 and, for the tests,
+in step 7.
 
-[`--message-format=json`](https://doc.rust-lang.org/cargo/reference/external-tools.html) has one `compiler-artifact`
-message for each unit it compiled, a build script or a unit already compiled among them, and no total. Step 5 counts
-those of its `cargo check`; the unit is `targets`. The builds and the tests of step 7 do not pass the option, so they
-return nothing yet. Two other forms are not used:
+- **The check of step 5.** [`--message-format=json`](https://doc.rust-lang.org/cargo/reference/external-tools.html) has
+  one `compiler-artifact` message for each unit it compiled, a build script or a unit already compiled among them, and no
+  total. The unit is `targets`.
+- **The tests of step 7.** The test program prints [one line per test](https://doc.rust-lang.org/rustc/tests/index.html),
+  `test <name> ... ok`, `FAILED` or `ignored`. The observer and the checks before a start count them. The unit is
+  `tests`. There is no total: only the test programs know it, and asking them (`-- --list`) would run twice one that
+  has a harness of its own.
+- **The builds of step 7** do not pass the option, so they return nothing, nor does the build before the tests.
+
+Two other forms are not used:
 
 - [`term.progress`](https://doc.rust-lang.org/cargo/reference/config.html) with `term-integration`, `when=always` and a
   `width` (Cargo 1.87) writes a percentage of the units to the error output, without a terminal too. The manual does not
@@ -169,7 +176,7 @@ return nothing yet. Two other forms are not used:
 - [`tests/test_cargo_resolution.py`](../../../tests/test_cargo_resolution.py)
 - [`tests/test_codebase_map_indexers_rust.py`](../../../tests/test_codebase_map_indexers_rust.py)
 - [`tests/test_codebase_map_dynamic_rust.py`](../../../tests/test_codebase_map_dynamic_rust.py)
-- [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py)
+- [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py), with a Cargo on the `PATH`
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py), with the real tools.
 
 Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/compiled-languages.md).

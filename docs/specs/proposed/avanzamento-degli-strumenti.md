@@ -2,9 +2,9 @@
 
 [Specifiche](../README.md#proposed) · [Regola e contratto](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) · [Decisione](../../adr/2026-12-25-return-the-finest-progress-each-tool-gives.md) · [Roadmap](../../roadmap.md#stato-generale-dei-filoni)
 
-**Stato · 26 dicembre 2026.** Il percorso intero è nel codice, dalla riga nel container alla pagina, con quattro lettori:
-pytest, Gradle, Ninja sotto Meson e Cargo. Mancano gli altri strumenti e alcuni passi. Nessun conteggio è stato letto in
-un container vero: la [prova](../../../tests/test_tool_progress.py) è pronta (`real_container`) e aspetta la corsa.
+**Stato · 26 dicembre 2026.** Il percorso intero è nel codice, dalla riga nel container alla pagina. Hanno un lettore
+pytest, Gradle, Go, Cargo, Meson e CTest. Mancano gli altri strumenti e alcuni passi. Nessun conteggio è stato letto in un
+container vero: la [prova](../../../tests/test_tool_progress.py) è pronta (`real_container`) e aspetta la corsa.
 
 ## In breve
 
@@ -22,18 +22,18 @@ Il lettore non c'è ancora, quindi la pagina dice «Sta lavorando» con le misur
 
 ## I lettori che mancano
 
-L'ordine è una proposta. Viene prima il lettore che copre più strumenti: le misure non dicono quanto durano i test di
-ciascuno.
+L'ordine segue quanti progetti usano lo strumento, tra i 228 di [`examples/`](../../reference/reference-corpus.md) con un
+comando di test (il `runner` in `commands.json`, contato il 26 dicembre 2026). Quanto durano quei test non è misurato.
 
-1. **JUnit Platform.** Un solo lettore per i test di Gradle, Maven, Ant e sbt che la usano.
-2. **Go e .NET.** Per Go i pacchetti, con `go test -json`. Per .NET i test, dove il progetto usa
-   Microsoft.Testing.Platform.
-3. **I test di JavaScript.** Un reporter ciascuno per Vitest, Jest, Playwright e Mocha.
-4. **unittest e Django.** Contano come pytest, ma il comando va avviato da un programma di Daodan.
-5. **Gli altri**, quando si tocca la loro integrazione: i moduli di Maven, i test di Meson e di CTest, gli ambienti di
-   tox, Bazel, Conan, e chi dà solo quanto ha fatto finora (la build e i test di Cargo nel passo 7, Ant, sbt, Autotools,
-   Bun), e ogni altro strumento che, nella sua scheda o tra gli strumenti senza scheda, dà un conteggio non ancora
-   restituito: APT, webpack, Vite, il test runner di Node, Karma con Jasmine.
+1. **I test di JavaScript** (76 progetti con Vitest, Playwright o Jest). Un reporter ciascuno, poi Mocha.
+2. **Il test runner di Node** (25). Solo quanti finora.
+3. **JUnit Platform** (24). Un solo lettore per i test di Gradle, Maven, Ant e sbt che la usano.
+4. **.NET** (15). I test, dove il progetto usa Microsoft.Testing.Platform.
+5. **unittest e Django** (11). Contano come pytest, ma il comando va avviato da un programma di Daodan.
+6. **Gli altri**, quando si tocca la loro integrazione: i moduli di Maven, gli ambienti di tox, Bazel, Conan, e chi dà
+   solo quanto ha fatto finora (la build di Cargo nel passo 7, Ant, sbt, Autotools, Bun), e ogni altro strumento che,
+   nella sua scheda o tra gli strumenti senza scheda, dà un conteggio non ancora restituito: APT, webpack, Vite, Karma con
+   Jasmine.
 
 Ogni lettore si prova con l'output registrato o con lo strumento stesso, poi su un motore vero quando il proprietario
 chiede la corsa.
@@ -61,7 +61,7 @@ chiede la corsa.
 
 | Scelta | Che cosa raccomando |
 | --- | --- |
-| Una corsa su un motore vero, per leggere un conteggio in un container | Sì, prima di scrivere altri lettori |
+| Una corsa su un motore vero, per leggere un conteggio in un container | Sì: una sola prova tutti i lettori |
 | Usare anche i numeri che nessuna pagina ufficiale descrive: npm, pnpm, Yarn, BuildKit, Zig, `term.progress` di Cargo | No: possono cambiare senza avviso. Per npm, pnpm e Yarn sarebbe però l'unico modo di dire quanto manca a un'installazione |
 | Mostrare il conteggio nelle esecuzioni con valori privati | No all'inizio. La riga porta solo numeri, ma oggi nessun output esce prima del controllo |
 

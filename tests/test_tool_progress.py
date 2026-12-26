@@ -3,8 +3,8 @@ and what the host believes of it.
 
     python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py
 
-No container: the shell functions run in this machine's `sh`, and pytest and Gradle, where they are, on projects written
-here. To try another version put its Gradle first on PATH, or give the Python that has its pytest:
+No container: the shell functions run in this machine's `sh`, and pytest, Gradle, Go and Cargo, where they are, on
+projects written here. To try another version put its program first on PATH, or give the Python that has its pytest:
 
     DAODAN_TRY_PYTHON=<python> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k pytest
 
@@ -14,6 +14,7 @@ The last test runs each tool in a real container, on Modal:
 """
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -22,7 +23,8 @@ from pathlib import Path
 import pytest
 
 from daodan.core import container, dynamic, tool_progress
-from daodan.core.dynamic import app, clang, jvm, module_runtime, pytest_progress, python, runner
+from daodan.core.dynamic import app, clang, go, jvm, module_runtime, pytest_progress, python, runner
+from daodan.core.dynamic import rust as rust_tests
 from daodan.core.indexers import rust
 from daodan.core.mcp_service import MapService
 from daodan.core.pipeline import events
@@ -96,39 +98,70 @@ def test_a_watched_tool_says_how_far_it_is_and_then_that_it_says_it_no_more(tmp_
 
 
 @posix
-def test_a_tool_that_says_nothing_has_no_count_and_a_broken_reader_stops_nothing(tmp_path):
+def test_a_tool_that_says_nothing_has_no_count_and_a_broken_reader_stops_nothing(tmp_path, monkeypatch):
+    monkeypatch.setitem(tool_progress.OUTPUT, "broken", "{")
     ended = script(tmp_path, tool_progress.watch(0), "sleep 0.3", tool_progress.UNWATCH,
-                   tool_progress.watch(1, "exit 3"), "sleep 0.3; c=$?", tool_progress.UNWATCH, 'echo "code $c"')
+                   tool_progress.watch(1, "broken", "tool.log"), "sleep 0.3; c=$?", tool_progress.UNWATCH,
+                   'echo "code $c"')
     assert ended.stdout.splitlines() == ["DAODAN-PROGRESS 0 -", "DAODAN-PROGRESS 1 -", "code 0"]
+
+
+NINJA = ("The Meson build system\n[0/1] Regenerating build files\n[1/12] Compiling C object a.o\n"
+         "../a.c:3:5: warning: unused variable 'x' [-Wunused-variable]\n[2/12] Compiling C object b.o\n")
+MESON = (" 1/12 shop:cart        OK              0.10s\n 2/12 shop:till        FAIL            0.10s   exit status 1\n"
+         ">>> MESON_TEST_ITERATION=1 /usr/bin/sh -c 'echo 1/2 parts'\n")
+CTEST = ("Test project /work/b\n      Start  1: cart\n 1/12 Test  #1: cart .............................   Passed    0.11 sec\n"
+         "      Start  2: till\n      Start  3: stock\n 2/12 Test  #3: stock ............................***Failed    0.01 sec\n")
+CARGO = ("   Compiling shop v0.1.0 (/work)\n     Running unittests src/lib.rs (target/debug/deps/shop-1)\n\nrunning 3 tests\n"
+         "test cart::sums ... ok\ntest cart::empty - should panic ... FAILED\ntest cart::slow ... ignored, needs a shop\n")
+GO = "ok  \tshop/cart\t0.012s\n?   \tshop/cmd\t[no test files]\n--- FAIL: TestSum (0.00s)\nFAIL\nFAIL\tshop/till\t0.01s\n"
 
 
 @posix
 @pytest.mark.skipif(not shutil.which("awk"), reason="the reader's own program")
-def test_ninja_s_status_line_is_the_count_until_the_build_ends(tmp_path):
-    """The output of Ninja 1.11.1, whole and cut in a line; then Meson's tests, which write in the same file."""
-    log = tmp_path / "tests-0.log"
+@pytest.mark.parametrize(("tool", "output", "listed", "count"), [
+    ("meson", NINJA + "[3/", "", "steps 2 12"),  # cut in a line
+    ("meson", NINJA + "[3/12] Linking target shop\n", "", "steps 3 12"),
+    ("meson", "The Meson build system\n", "", None),
+    ("meson test", NINJA + "[12/12] Linking target tests\n", "", None),  # the build ended, no test yet
+    ("meson test", NINJA + "[12/12] Linking target tests\n" + MESON + " 3/12 shop:sl", "", "tests 2 12"),
+    ("meson test", MESON.replace(" 2/12", " 1/12", 1).replace(" 1/12", " 2/12", 1) + "\nSummary of Failures:\n\n"  # `-v`
+     " 2/12 shop:till        FAIL            0.10s   exit status 1\n", "", "tests 2 12"),
+    ("ctest", CTEST, "", "tests 2 12"),
+    ("ctest", CTEST + "      Start  4: slow\n 3/12 Te", "", "tests 2 12"),
+    ("ctest", "[ 50%] Building C object CMakeFiles/cart.dir/cart.c.o\n1/2 parts of the cart\n", "", None),
+    ("cargo check", '{"reason":"compiler-artifact","package_id":"a"}\n{"reason":"compiler-message","message":{}}\n'
+     '{"reason":"build-script-executed"}\n{"reason":"compiler-artifact","package_id":"b"}\n{"reason":"compiler-art', "",
+     "targets 2 -"),
+    ("cargo test", CARGO + "test cart::la", "", "tests 3 -"),
+    ("cargo test", "   Compiling shop v0.1.0 (/work)\nwarning: the test cart::sums ... ok\n", "", None),
+    ("go test", GO, "", "packages 2 -"),
+    ("go test", GO + "ok  \tshop/st", "seq 3", "packages 3 3"),
+    ("go test", "go: downloading example.com/cart v1.0.0\n", "seq 3", "packages 0 3"),
+    ("go test", "go: downloading example.com/cart v1.0.0\n", "", None),
+    ("go test", GO, "seq 1", "packages 2 -"),  # not the packages that were listed
+    ("go test", GO, "sh -c 'seq 3; exit 1'", "packages 2 -"),  # the list was cut
+])
+def test_what_the_output_of_a_tool_says(tmp_path, monkeypatch, tool, output, listed, count):
+    """Its last count, whole or cut in a line, of as many as the tool's other command listed."""
+    (tmp_path / "output").write_text(output, encoding="utf-8")
+    monkeypatch.setattr(tool_progress, "TOTAL", {("all",): listed})
+    ended = script(tmp_path, tool_progress.watch(0, tool, "tool.log", ["all"] if listed else ["some"], "."),
+                   "cp output tool.log; sleep 0.4", tool_progress.UNWATCH)
+    assert ended.stdout.splitlines() == [*([f"DAODAN-PROGRESS 0 {count}"] if count else []), "DAODAN-PROGRESS 0 -"]
 
-    reader = tool_progress.ninja(str(log)).replace(tool_progress.FILE, f"{tmp_path}/said")
 
-    def read(text: str) -> str:
-        log.write_text(text, encoding="utf-8")
-        return subprocess.run([SHELL, "-c", reader], capture_output=True, text=True).stdout.strip()
-    building = ("The Meson build system\n[0/1] Regenerating build files\n[1/12] Compiling C object a.o\n"
-                "../a.c:3:5: warning: unused variable 'x' [-Wunused-variable]\n[2/12] Compiling C object b.o\n[3/")
-    assert read(building) == "steps 2 12"
-    assert read(building + "12] Linking target shop\n") == "steps 3 12"
-    assert read(building + "12] Linking\n[12/12] Linking target tests\n1/4 cart OK 0.1s\n") == ""
-    assert read("The Meson build system\n") == ""
-    # A test that stands still writes nothing: its log is not read again, or the reader would be what moves.
-    assert read(building) == "steps 2 12"
-    os.utime(log, (0, 0))
-    log.chmod(0)
+@posix
+def test_the_output_of_a_tool_that_stands_still_is_not_read_again(tmp_path):
+    """The reader would be what moves, and the page would say that the container works."""
     (tmp_path / "bin").mkdir()
-    (tmp_path / "bin" / "awk").write_text("#!/bin/sh\necho read again\n", encoding="utf-8")
+    (tmp_path / "bin" / "awk").write_text("#!/bin/sh\necho >> reads\necho tests 1 2\n", encoding="utf-8")
     (tmp_path / "bin" / "awk").chmod(0o755)
-    again = subprocess.run([SHELL, "-c", reader], capture_output=True, text=True,
-                           env={**os.environ, "PATH": f"{tmp_path}/bin:{os.environ['PATH']}"})
-    assert again.stdout == "steps 2 12\n"
+    ended = script(tmp_path, tool_progress.watch(0, "cargo test", "tool.log"), "sleep 0.05; echo > tool.log; sleep 0.4",
+                   "cp reads before; sleep 0.4; cmp before reads && echo still", "echo > tool.log; sleep 0.4",
+                   tool_progress.UNWATCH, "cmp -s before reads || echo read",
+                   PATH=f"{tmp_path}/bin:{os.environ['PATH']}")
+    assert ended.stdout.splitlines() == ["DAODAN-PROGRESS 0 tests 1 2", "still", "DAODAN-PROGRESS 0 -", "read"]
 
 
 SUITE = '''
@@ -243,16 +276,48 @@ def test_gradle_says_how_many_of_its_tasks_have_ended(tmp_path, option):
     assert log.count("Reusing configuration cache") == watched - 1
 
 
+def written(root: Path, files: dict) -> Path:
+    for rel, text in files.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(text, encoding="utf-8", newline="\n")
+    return root
+
+
 @posix
-def test_cargo_s_messages_are_a_count_with_no_total(tmp_path):
-    """The reader of `cargo check --message-format=json`, on its messages: one for each unit it compiled."""
-    line = next(line for line in rust.scripts(["."], [])[1].splitlines() if line.startswith("daodan_watch "))
-    (tmp_path / "check-0.json").write_text(
-        '{"reason":"compiler-artifact","package_id":"a"}\n{"reason":"compiler-message","message":{}}\n'
-        '{"reason":"build-script-executed"}\n{"reason":"compiler-artifact","package_id":"b"}\n{"reason":"compiler-art',
-        encoding="utf-8")
-    ended = script(tmp_path, f"OUT={tmp_path}", line, "sleep 0.3", tool_progress.UNWATCH)
-    assert ended.stdout.splitlines() == ["DAODAN-PROGRESS 0 targets 2 -", "DAODAN-PROGRESS 0 -"]
+@pytest.mark.skipif(not shutil.which("go"), reason="no Go on this machine")
+def test_go_says_how_many_of_the_packages_it_tests_have_ended(tmp_path):
+    """Those with tests, of their own package or beside it, one of which fails; another command line has no total."""
+    test = 'package {0}\n\nimport "testing"\n\nfunc TestIt(t *testing.T) {{ {1} }}\n'
+    shop = written(tmp_path / "shop", {
+        "go.mod": "module shop\n\ngo 1.18\n", "main.go": "package main\n\nfunc main() {}\n",
+        "cart/cart.go": "package cart\n", "cart/cart_test.go": test.format("cart", ""),
+        "till/till.go": "package till\n", "till/till_test.go": test.format("till_test", 't.Fatal("1 != 2")')})
+    for argv, count in ((go.ARGV, "2 2"), (["go", "test", "-short", "./..."], "2 -")):
+        ended = script(tmp_path, tool_progress.watch(0, go.RUNNER, "tool.log", argv, str(shop)),
+                       f"( cd {shop} && exec {shlex.join(argv)} ) > tool.log 2>&1; c=$?", "sleep 0.3",
+                       tool_progress.UNWATCH, 'echo "code $c"')
+        said = ended.stdout.splitlines()
+        assert said[-3:] == [f"DAODAN-PROGRESS 0 packages {count}", "DAODAN-PROGRESS 0 -", "code 1"], (
+            ended.stdout, (tmp_path / "tool.log").read_text(encoding="utf-8"))
+        assert (said[0] == "DAODAN-PROGRESS 0 packages 0 2") is (argv == go.ARGV)
+
+
+@posix
+@pytest.mark.skipif(not shutil.which("cargo"), reason="no Cargo on this machine")
+def test_cargo_says_how_many_tests_have_ended(tmp_path):
+    """Those of the library, of the `tests` folder and of the documentation, whatever their result."""
+    shop = written(tmp_path / "shop", {
+        "Cargo.toml": '[package]\nname = "shop"\nversion = "1.0.0"\nedition = "2021"\n',
+        "src/lib.rs": "/// ```\n/// assert_eq!(shop::total(), 1);\n/// ```\npub fn total() -> u32 { 1 }\n\n"
+                      "#[test]\nfn sums() { println!(\"test of a total ... ok\"); }\n\n"
+                      "#[test]\n#[should_panic]\nfn stops() { panic!() }\n\n"
+                      '#[test]\n#[ignore = "needs a till"]\nfn pays() {}\n',
+        "tests/till.rs": "#[test]\nfn opens() { assert_eq!(shop::total(), 2); }\n"})
+    ended = script(tmp_path, tool_progress.watch(0, rust_tests.RUNNER, "tool.log"),
+                   f"( cd {shop} && exec {shlex.join(rust_tests.ARGV)} ) > tool.log 2>&1; c=$?", "sleep 0.3",
+                   tool_progress.UNWATCH, 'echo "code $c"', CARGO_TARGET_DIR=str(tmp_path / "target"))
+    assert ended.stdout.splitlines()[-3:] == ["DAODAN-PROGRESS 0 tests 5 -", "DAODAN-PROGRESS 0 -", "code 101"], (
+        ended.stdout, (tmp_path / "tool.log").read_text(encoding="utf-8"))
 
 
 def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
@@ -266,10 +331,12 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
     linked = {"root": "till", "argv": ["till"], "runner": "meson", "mode": "start", "declared_in": "meson.build",
               "surface": "cli", "build": {"argv": ["meson", "compile", "-C", "build"], "runner": "meson"}}
     prepared, tested = jvm.scripts(gradle, 2)
+    checked = [{"path": "t", "runner": "pytest", "argv": ["pytest"]}, {"path": "go.mod", "runner": go.RUNNER, "argv": go.ARGV}]
     texts = {"cargo": rust.scripts([".", "api"], [])[1], "gradle": tested,
              "meson": clang.scripts({"runs": [meson]}, {})[1],
-             "modules": "\n".join(module_runtime.test_lines({"root": ".", "verify": [{"path": "t", "argv": ["pytest"]}]},
-                                                            1, {}, "/out")),
+             "go": go.scripts({"runs": [{"root": "api", "runner": go.RUNNER, "argv": go.ARGV}]})[1],
+             "rust": rust_tests.scripts({"runs": [{"root": "api", "runner": rust_tests.RUNNER, "argv": rust_tests.ARGV}]})[1],
+             "modules": "\n".join(module_runtime.test_lines({"root": ".", "verify": checked}, 1, {}, "/out")),
              "builds": runner.build_scripts({"apps": [built, linked]}, [])[1],
              "pytest": python.scripts({"runs": suites, "gaps": []})[1]}
     for name, text in texts.items():
@@ -277,7 +344,12 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
         watched = [line for line in lines if line.startswith("daodan_watch ")]
         assert watched and len(watched) == lines.count(tool_progress.UNWATCH), name
     assert "daodan_watch 1 " in texts["cargo"] and "daodan_watch 2 " in tested and "DAODAN_RUN=2" in prepared
-    assert tool_progress.watch(1, tool_progress.ninja(f"{runner.OUT}/build-1.log")) in texts["builds"]
+    assert tool_progress.watch(1, "meson", f"{runner.OUT}/build-1.log") in texts["builds"]
+    assert tool_progress.watch(0, "meson", "$OUT/tests-0.log") in texts["meson"]
+    assert tool_progress.watch(0, rust_tests.RUNNER, "$OUT/tests-0.log") in texts["rust"]
+    assert tool_progress.watch(0, go.RUNNER, "$OUT/tests-0.log", go.ARGV, "/work/api") in texts["go"]
+    assert tool_progress.watch(1, go.RUNNER, "/out/verify-1-1.log", go.ARGV, "/work") in texts["modules"]
+    assert all("go list" in texts[name] for name in ("go", "modules"))
     assert jvm_prep.GRADLE_TASKS in jvm_prep.HEAD and tool_progress.FUNCTIONS in jvm_prep.HEAD
 
 
@@ -431,6 +503,7 @@ def crate(name: str, before: str, wait: float) -> dict:
             f"{name}/src/lib.rs": "pub fn total() -> u32 { 1 }\n"}
 
 
+CART = "#include <stdlib.h>\n#include <unistd.h>\nint main(int count, char **words) { return sleep(3 * atoi(words[1])); }\n"
 SHOPS = {  # each step takes longer than the time between two values
     "pytest": {"requirements.txt": "pytest\n", "tests/test_cart.py":
                "import time\nimport pytest\n\n\n@pytest.mark.parametrize('n', range(6))\ndef test_cart(n):\n"
@@ -443,14 +516,26 @@ SHOPS = {  # each step takes longer than the time between two values
                "src/test/java/CartTest.java":
                "import org.junit.Test;\n\npublic class CartTest {\n"
                "    @Test public void sums() throws Exception { Thread.sleep(2500); }\n}\n"},
-    "meson": {"cart.c": "int main(void) { return 0; }\n", "meson.build":
+    "meson": {"cart.c": CART, "meson.build":
               "project('shop', 'c')\nbefore = []\nforeach n : ['1', '2', '3', '4']\n"
               "  before = custom_target('part' + n, output: 'part' + n, depends: before, build_by_default: true,\n"
               "    command: ['sh', '-c', 'sleep 2.5; touch \"$1\"', 'sh', '@OUTPUT@'])\nendforeach\n"
-              "test('cart', executable('cart', 'cart.c'))\n"},
+              "cart = executable('cart', 'cart.c')\n"  # its tests start together, so each one takes longer than the last
+              "foreach n : ['1', '2', '3', '4']\n  test('cart' + n, cart, args: [n])\nendforeach\n"},
+    "cmake": {"cart.c": CART, "CMakeLists.txt":
+              "cmake_minimum_required(VERSION 3.10)\nproject(shop C)\nenable_testing()\nadd_executable(cart cart.c)\n"
+              "foreach(n RANGE 1 4)\n  add_test(NAME cart${n} COMMAND cart 1)\nendforeach()\n"},
     "cargo": {"Cargo.toml": '[workspace]\nmembers = ["cart", "till", "shop", "stock"]\nresolver = "2"\n',
               **crate("cart", "", 2.5), **crate("till", "cart", 5.0), **crate("shop", "till", 7.5),
               **crate("stock", "shop", 10.0)},
+    # Go says a package's result after those of the packages before it, so each one takes longer than the last.
+    "go": {"go.mod": "module shop\n\ngo 1.21\n", **{
+        f"part{n}/part_test.go": f'package part{n}\n\nimport (\n\t"testing"\n\t"time"\n)\n\n'
+                                 f"func TestPart(t *testing.T) {{ time.Sleep({n * 2500} * time.Millisecond) }}\n"
+        for n in range(1, 5)}},
+    "rust": {"Cargo.toml": '[package]\nname = "shop"\nversion = "1.0.0"\nedition = "2021"\n',
+             "src/lib.rs": "".join(f"#[test]\nfn part{n}() {{ std::thread::sleep(std::time::Duration::from_millis("
+                                   f"{n * 2500})) }}\n" for n in range(1, 5))},
 }
 
 
@@ -474,6 +559,10 @@ def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool,
         "gradle": (jvm, {"units": [{"kind": "gradle-project", "root": ".", "name": ":"}]}),
         "meson": (clang, {"units": [{"kind": "meson-target", "root": ".", "name": "cart",
                                      "config": {"sources": ["cart.c"]}}]}),
+        "cmake": (clang, {"units": [{"kind": "cmake-target", "root": ".", "name": "cart",
+                                     "config": {"sources": ["cart.c"]}}]}),
+        "go": (go, {"units": [{"kind": "go-module", "root": ".", "name": "shop"}]}),
+        "rust": (rust_tests, {"units": [{"kind": "cargo-crate", "root": ".", "name": "shop"}]}),
     }[tool]
     planned = observer.plan(record, sorted(files), files.get)
     seen, _ = dynamic._observe_tests(observer, project, project, planned, [], {"env": {}}, out, None, report)
@@ -481,16 +570,14 @@ def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool,
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_CONTAINER_SMOKE") != "1", reason="requires Kiri in a Modal VM")
-@pytest.mark.parametrize(("tool", "unit", "total"), [
-    ("pytest", "tests", 6), ("module", "tests", 6), ("gradle", "tasks", 10), ("meson", "steps", 6),
-    ("cargo", "targets", None)])
-def test_from_a_real_container_the_count_reaches_the_journal_while_the_tool_works(tmp_path, tool, unit, total):
+@pytest.mark.parametrize(("tool", "totals"), [
+    ("pytest", {"tests": 6}), ("module", {"tests": 6}), ("gradle", {"tasks": 10}), ("meson", {"steps": 6, "tests": 4}),
+    ("cmake", {"tests": 4}), ("cargo", {"targets": None}), ("go", {"packages": 4}), ("rust", {"tests": None})])
+def test_from_a_real_container_the_count_reaches_the_journal_while_the_tool_works(tmp_path, tool, totals):
     """The whole way, from the tool in Daodan's own Kiri to the events the page reads. The counts are printed for the
     record."""
-    files, project, journal = SHOPS["pytest" if tool == "module" else tool], tmp_path / "shop", tmp_path / events.JOURNAL
-    for rel, text in files.items():
-        (project / rel).parent.mkdir(parents=True, exist_ok=True)
-        (project / rel).write_text(text, encoding="utf-8", newline="\n")
+    files, journal = SHOPS["pytest" if tool == "module" else tool], tmp_path / events.JOURNAL
+    project = written(tmp_path / "shop", files)
     well, seen = ran(tool, project, files, tmp_path / "out", events.Bus(journal).within("dynamic", tool))
     logs = {path.name: path.read_text(encoding="utf-8", errors="replace") for path in (tmp_path / "out").rglob("*.log")}
     counts = [[]]  # one list for each count, from its first value to the phase that comes after it
@@ -503,8 +590,9 @@ def test_from_a_real_container_the_count_reaches_the_journal_while_the_tool_work
     assert well, ({key: seen.get(key) for key in ("state", "cause", "reason", "runs", "apps", "gaps")},
                   {name: log[-1500:] for name, log in logs.items()})
     assert not counts[-1]  # the last one ended
-    longest = max(counts, key=len)
-    assert {(said, whole) for said, _, whole in longest} == {(unit, total)}
-    done = [value for _, value, _ in longest]
-    assert len(done) >= 3 and done == sorted(set(done))
+    longest = {count[0][0]: count for count in sorted(counts, key=len) if count}
+    assert {(unit, total) for count in longest.values() for unit, _, total in count} == set(totals.items())
+    for count in longest.values():
+        done = [value for _, value, _ in count]
+        assert len(done) >= 3 and done == sorted(set(done))
     assert logs and not [name for name, log in logs.items() if tool_progress.MARK in log]

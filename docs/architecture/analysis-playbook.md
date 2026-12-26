@@ -133,12 +133,12 @@ tells a program nothing. Its card says `none` and the page keeps «Sta lavorando
    | `total` | How much is done and the total, of a whole the page can name: a suite, a module, a build | Done and total |
    | `percent` | Only the percentage of such a whole | Done, of 100 |
    | `events` | Documented signs of activity, with no total of the whole | Done, where each sign is one thing done |
-   | `undocumented` | Numbers in a form no official page describes | Nothing |
+   | `undocumented` | Numbers in a form no official page describes or shows | Nothing |
    | `none` | Nothing, or text written for people | Nothing |
 
    A card takes the best state among the tool's commands, as Daodan can run them: in a container, with no terminal. The
-   total may come from a second official command over the same selection, such as `meson introspect --tests`. A total
-   that starts again at each file is not the total of a whole.
+   total may come from a second official command over the same selection, such as `go list` for `go test`. A total that
+   starts again at each file is not the total of a whole.
 2. **Return.** The phase's script says it on its standard output, in one form for every tool
    ([`tool_progress.py`](../../daodan/core/tool_progress.py)):
 
@@ -156,12 +156,20 @@ tells a program nothing. Its card says `none` and the page keeps «Sta lavorando
    The second line says that there is no count any more: the tool ended, or its reader says nothing.
 
    The script defines `tool_progress.FUNCTIONS` once. `tool_progress.watch(run)` goes before the tool's command.
-   `UNWATCH` goes after it, once the script has kept the tool's exit code, because `UNWATCH` replaces `$?`. In between, a
-   reader beside the tool adds `<unit> <done> <total|->` to the file that `DAODAN_PROGRESS` names. Where the tool leaves a
-   file that a shell command can count, that command is the reader (`watch(run, read)`). The script looks every two
-   seconds and says the value if it changed, so a reader has no clock and no thread.
+   `UNWATCH` goes after it, once the script has kept the tool's exit code, because `UNWATCH` replaces `$?`. In between the
+   script looks for the count every two seconds and says it if it changed, so a reader has no clock and no thread. The
+   count comes from one of two places:
 
-   - Turn the reader on with the option, variable or plugin the tool documents. It leaves the tool's exit code and the
+   - **The tool's own output**, where its manual describes or shows the line it writes as each thing ends. `OUTPUT` has,
+     by the name of the runner, the `awk` program that counts those lines in the log: `watch(run, tool, log)`. Where
+     another command of the tool lists how many there will be, `TOTAL` has it for the exact command lines it is true of:
+     `watch(run, tool, log, argv, folder)`.
+   - **A reader beside the tool**, where its output does not say it: a plugin, a listener or an init script that adds
+     `<unit> <done> <total|->` to the file that `DAODAN_PROGRESS` names.
+
+   The rules hold for both:
+
+   - Turn a reader on with the option, variable or plugin the tool documents. It leaves the tool's exit code and the
      output that other readers use as they are, and the tool goes on when the reader fails.
    - Only numbers and the unit leave the container. Names, paths, addresses and output stay in it.
    - Do not estimate. No count of Daodan's in the place of the tool's, no time left, no reading of a bar.
@@ -178,11 +186,10 @@ tells a program nothing. Its card says `none` and the page keeps «Sta lavorando
    out.
 5. **Keep.** [Check the state again](../reference/tool-playbook.md#when-a-tool-releases-a-new-version) at each release.
 
-**Today** four tools have a reader:
-[pytest](../reference/languages.md#progress-of-the-tools-without-a-card),
-[Gradle](../reference/build-tools/gradle.md#progress), Ninja under [Meson](../reference/build-tools/meson.md#progress)
-and [Cargo](../reference/build-tools/cargo.md#progress). The card of any other says «not returned yet» where it could
-be. [What is missing](../specs/proposed/avanzamento-degli-strumenti.md) is in one place.
+**Today** the tools with a reader are those marked `returned` in the
+[capability matrix](../reference/build-tools/README.md#capability-matrix) and among the
+[tools without a card](../reference/languages.md#progress-of-the-tools-without-a-card). The card of any other says «not
+returned yet» where it could be. [What is missing](../specs/proposed/avanzamento-degli-strumenti.md) is in one place.
 
 Limits:
 

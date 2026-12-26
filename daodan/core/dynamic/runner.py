@@ -321,12 +321,10 @@ def build_scripts(
             if "jvm" in one and posixpath.basename(one["build"]["runner"]) in JVM:
                 command = jvm_started(one["jvm"], f"cd {cwd} && {command}")
             log = f"{OUT}/build-{number}.log"
-            # `meson compile` starts Ninja, whose status line says how far the build is
-            read = (tool_progress.ninja(log),) if one["build"]["runner"] == "meson" else ()
             execute += [
                 'if [ "$c" = 0 ]; then',
                 f"echo 'DAODAN-MODULE {number} build -'",
-                tool_progress.watch(number, *read),
+                tool_progress.watch(number, one["build"]["runner"], log),
                 f"( cd {cwd} && {command} ) > {log} 2>&1; c=$?",
                 tool_progress.UNWATCH,
                 module_runtime.memory_line(number, "build"),
