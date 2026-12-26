@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import posixpath
 
-from daodan.core.premap.command_nodes import TASKFILES
-
 from .base import IN, T, invocations
 
 # Guidance for the experimental planner, keyed by the program its commands start with.
@@ -41,6 +39,8 @@ def used(one: dict) -> bool:
         return False
     if one.get("family") != "python":
         return True
+    from daodan.core.premap.command_nodes import TASKFILES
+
     return any(
         posixpath.basename(str(hit.get("declared_in") or "").split(":", 1)[0].split("#", 1)[0]) in TASKFILES
         for hit in hits
