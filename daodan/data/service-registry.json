@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.27",
+  "stack-analyser": "1.27.6-daodan.28",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -13615,6 +13615,20 @@
    "support": "none"
   },
   {
+   "id": "hatch",
+   "name": "Hatch",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://hatch.pypa.io",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "hatchet",
    "name": "Hatchet",
    "kind": "project",
@@ -13631,7 +13645,7 @@
    "name": "Hatchling",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://hatch.pypa.io",
    "mark": null,
    "from": [
     "additions",
@@ -24182,6 +24196,21 @@
    "support": "full"
   },
   {
+   "id": "pdm",
+   "name": "PDM",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://pdm-project.org",
+   "mark": "marks/pdm.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "pebble",
    "name": "Pebble",
    "kind": "project",
@@ -24688,7 +24717,7 @@
    "name": "pipenv",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://pipenv.pypa.io",
    "mark": null,
    "from": [
     "additions",
@@ -29986,9 +30015,10 @@
    "kind": "service",
    "type": "servizio o API",
    "site": "https://builds.sr.ht",
-   "mark": null,
+   "mark": "marks/sourcehut.svg",
    "from": [
     "additions",
+    "simple-icons",
     "stack-analyser"
    ],
    "category": "service",
@@ -31790,6 +31820,20 @@
    "category": "tool",
    "support": "full",
    "card": "preparation/task.py"
+  },
+  {
+   "id": "taskipy",
+   "name": "Taskipy",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/taskipy/taskipy",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "tata-communications-vayu-kubernetes-service",

@@ -22,7 +22,7 @@ REGISTRY = {
     "npm": Ecosystem(aliases=("yarn", "pnpm", "bun"),
                      readers=("npm", "npm-files", "npm-installed", "npm-tests", "npm-start"),
                      osv="npm", purl="npm"),
-    "pypi": Ecosystem(aliases=("python", "pip", "poetry", "uv"),
+    "pypi": Ecosystem(aliases=("python", "pip", "poetry", "uv", "pdm", "pipenv", "hatch"),
                       readers=("requirements", "uv", "uv-pip", "poetry", "python-build", "python-tests", "tox"),
                       osv="PyPI", purl="pypi"),
     "crates": Ecosystem(aliases=("cargo", "crates.io"), readers=("cargo",), osv="crates.io", purl="cargo"),

@@ -1,10 +1,11 @@
 # Task runners
 
 A task runner is a tool that runs named commands a project file declares: the targets of a `Makefile`, the recipes of
-a `justfile`, the tasks of a `Taskfile.yml`, of a `mise.toml`, or of Poe the Poet (`[tool.poe.tasks]` in
-`pyproject.toml` and `poe_tasks.{toml,yaml,json}`). This page states once what [GNU Make](../make.md),
-[Just](../just.md), [Task](../task.md) and [mise](../mise.md) share, and how Poe the Poet differs as a Python-venv
-task runner. Each card keeps only its differences.
+a `justfile`, the tasks of a `Taskfile.yml`, of a `mise.toml`, or of Python script runners — Poe the Poet
+(`[tool.poe.tasks]` in `pyproject.toml` and `poe_tasks.{toml,yaml,json}`), Hatch (`[tool.hatch.envs.*.scripts]` and
+`hatch.toml`), PDM (`[tool.pdm.scripts]`), Taskipy (`[tool.taskipy.tasks]`) and Pipenv (`Pipfile` `[scripts]`). This
+page states once what [GNU Make](../make.md), [Just](../just.md), [Task](../task.md) and [mise](../mise.md) share, and
+how the Python-venv script runners differ. Each card keeps only its differences.
 
 A task runner restores no dependencies and no analyzer of [step 5](../../../architecture/steps/05-link-calls.md)
 reads its files. Make's second role, building C and C++ under Bear for the compilation database, belongs to
@@ -59,6 +60,10 @@ variable, parameter or include, and say so in `open` and in their gaps.
 | Taskfile | PyYAML nodes (`yaml.compose`), with a guard against an alias that repeats a list or a mapping |
 | mise configuration | `tomllib`, with the tree-sitter grammar `toml` for the lines |
 | Poe the Poet (`pyproject.toml`, `poe_tasks.{toml,yaml,json}`) | `tomllib` + tree-sitter `toml`, alias-guarded `yaml.compose`, or `json` + tree-sitter `json` (`premap/poe.py`) |
+| Hatch (`pyproject.toml` `[tool.hatch.envs.*]`, `hatch.toml` `[envs.*]`) | `tomllib` + tree-sitter `toml` (`premap/python_scripts.py`) |
+| PDM (`pyproject.toml` `[tool.pdm.scripts]`) | `tomllib` + tree-sitter `toml` (`premap/python_scripts.py`) |
+| Taskipy (`pyproject.toml` `[tool.taskipy.*]`) | `tomllib` + tree-sitter `toml` (`premap/python_scripts.py`) |
+| Pipenv (`Pipfile` `[scripts]`) | `tomllib` + tree-sitter `toml` (`premap/python_scripts.py`) |
 
 **Example.** The shop defines `[tool.poe.tasks]` with `check = ["lint", "test"]` and `test = "pytest -q"`, and its CI
 runs `uv run poe check` after `apt-get install -y tesseract-ocr`. Daodan reads the Poe tasks statically without running
@@ -66,9 +71,11 @@ Python on the host, follows `check` -> `test` -> `pytest`, attaches `tesseract-o
 selected `poe` command inside the Python virtual environment in step 7 (`preparation/python.py`).
 
 A native listing replaces the static nodes of its file. The static nodes fill in where the listing is absent, partial
-or cites a file that changed (`delegated_tasks/module_commands.py`, `_nodes`). Poe the Poet has no machine-readable
-`--json` listing CLI (`poe --help` prints human prose and imports the project environment), so its declarative config
-tables are read statically by `premap/poe.py`.
+or cites a file that changed (`delegated_tasks/module_commands.py`, `_nodes`). Poe the Poet, Hatch, PDM, Taskipy and
+Pipenv load or create a Python environment when listing commands and omit declaration line numbers, so their declarative
+TOML/YAML/JSON tables are read statically by `premap/poe.py` and `premap/python_scripts.py`. Because Taskipy shares the
+`task` executable name with Go Task (`Taskfile.yml`), Daodan routes `task <name>` to Taskipy only when `pyproject.toml`
+declares `[tool.taskipy.tasks]` and skips unpacking Go Task onto `PATH` for Python-family modules (`preparation/task.py`).
 
 ## Who reads the command nodes
 
@@ -134,8 +141,10 @@ runners start what the recipe says. The register of version rules is in
 
 - [`daodan/core/premap/make.py`](../../../../daodan/core/premap/make.py),
   [`task_commands.py`](../../../../daodan/core/premap/task_commands.py): the model sources.
-- [`daodan/core/premap/command_nodes.py`](../../../../daodan/core/premap/command_nodes.py): the static readers and
-  the shape of a node.
+- [`daodan/core/premap/command_nodes.py`](../../../../daodan/core/premap/command_nodes.py),
+  [`poe.py`](../../../../daodan/core/premap/poe.py),
+  [`python_scripts.py`](../../../../daodan/core/premap/python_scripts.py): the static readers, Python task-runner
+  CI expanders and the shape of a node.
 - [`daodan/core/preparation/`](../../../../daodan/core/preparation/) (`make.py`, `just.py`, `task.py`, `mise.py`): the
   pins and what each runner needs in a container run.
 - [`daodan/core/dynamic/runner.py`](../../../../daodan/core/dynamic/runner.py): families, the run's shape, the
