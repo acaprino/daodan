@@ -40,6 +40,9 @@ These readers are the static fallback and supply source lines the native listing
   each task of a target a line of its body.
 - Turborepo: `turbo run <tasks> --dry=json` (`premap/turbo.py` runs it in the container). It resolves task graphs,
   workspace filters and `extends`. Here: grammar `json`, the `tasks` (v2) or `pipeline` (v1) keys of the file alone.
+- Procfile (`Procfile`, `Procfile.dev`): process declarations for Foreman, Honcho, Overmind and Heroku
+  (`premap/procfile.py`). `foreman check` and `honcho check` print only process names without commands or lines. Here:
+  each `<process_type>: <command>` entry is a node with its command read from the `bash` grammar (`shell`).
 - Shell script (`SCRIPTS`): a launch file, a source of commands by the owner's rule of 18 December 2026
   (`docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md`). No tool lists what a script runs
   without running it. Here: grammar `bash` (`shell.run_lines`), one node for the file, `bash <path>` with the words
@@ -66,7 +69,7 @@ import tomllib
 from daodan.core.build_units import parse_error
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
-from daodan.core.premap import compose, make, npm_wrappers, poe, shell
+from daodan.core.premap import compose, make, npm_wrappers, poe, procfile, shell
 
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
                 "profiles")  # a service's `runs`
@@ -499,6 +502,11 @@ def _composer(file: str, text: str, npm: str):
     return nodes, {}, gaps
 
 
+def _procfile(file: str, text: str, npm: str):
+    nodes, gaps = procfile.nodes_of(file, text)
+    return nodes, {}, gaps
+
+
 def _mise(file: str, text: str, npm: str):
     data, lines, gaps = _toml(text)
     nodes = []
@@ -740,6 +748,7 @@ READERS = (
     (compose.is_compose_file, _compose),
     (("build.xml",).__contains__, _ant),
     (TURBOFILES.__contains__, _turbo),
+    (procfile.PROCFILES.__contains__, _procfile),
     (is_script, _script),
     (is_python, _python),
 )

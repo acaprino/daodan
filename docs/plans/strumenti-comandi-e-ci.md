@@ -175,6 +175,16 @@ Il risultato atteso è poter risalire alla suite e alle variabili d’ambiente d
 Un [file tracciato da Git](../../tests/test_findings_reuse.py) può già arrivare al modello.
 Il lettore proposto mostrerebbe separatamente il comando del server e quello che aggiorna i fogli di stile.
 
+**Stato del Lotto 5 (`Procfile` e `Procfile.dev`).** Con `Procfile` e `Procfile.dev` registrati in `manifests`
+([`file-formats.json`](../../daodan/formats/data/file-formats.json), escludendo il falso avviso `no_analyzer` per la voce
+Linguist `"Procfile"`), il lettore statico [`procfile.py`](../../daodan/core/premap/procfile.py) (`procfile@daodan/premap/v1`)
+e [`command_nodes.py`](../../daodan/core/premap/command_nodes.py) distinguono `web:` (unico processo promosso in `starts`
+con `mode` `start` o `dev`, porta letterale estratta dall'AST Bash e `port: None` quando la porta arriva da `$PORT`) da
+`release:` e dai processi ausiliari o watcher degli asset (`worker:`, `webpack:`, `js:`, `css:`, mantenuti come nodi
+comando distinti con riga esatta, vedi [`test_procfile.py`](../../tests/test_procfile.py) sui casi Bakerydemo, DocuSeal e Linkding).
+In Stack Analyzer e nel registro servizi l'ID `foreman` resta assegnato a The Foreman, mentre gli avviatori Procfile sono
+tracciati separatamente (`foreman-procfile`, `honcho`, `overmind`).
+
 | # | Strumento | Dove cercare | Che cosa manca |
 | ---: | --- | --- | --- |
 | 27 | Procfile (Foreman, Honcho, Overmind) | `Procfile`, `Procfile.dev` | Distinguere `web:`, `worker:`, `js:` e `css:`. L’ID `foreman` del registro indica [un altro progetto](https://theforeman.org/). |
@@ -212,6 +222,15 @@ di un README restano materiale per il modello, secondo la [decisione sulle fonti
 **Esempio.** Nel negozio, `"test": "wireit"` rimanda a `wireit.test.command`, che contiene `vitest run`.
 Il [lettore npm](../../daodan/core/premap/npm_tests.py) vede lo script `test`. Per mostrare anche
 la suite Vitest e le sue dipendenze occorre seguire il rimando a Wireit.
+
+**Stato del Lotto 3 (`Wireit`, `npm-run-all` / `npm-run-all2`, `Concurrently`).** Il modulo statico
+[`npm_wrappers.py`](../../daodan/core/premap/npm_wrappers.py), collegato a [`command_nodes.py`](../../daodan/core/premap/command_nodes.py),
+[`npm_tests.py`](../../daodan/core/premap/npm_tests.py) (`v10`), [`npm_start.py`](../../daodan/core/premap/npm_start.py) (`v9`) e
+[`renovate.py`](../../daodan/core/premap/renovate.py), risolve `wireit.<script>.command`, `dependencies` (locali, con prefisso `:` e
+tra pacchetti) e `service`, espande in ordine `run-s`, `run-p` e `npm-run-all` con globbing per segmento `:` e argomenti
+inoltrati, ed espande `concurrently` (abbreviazioni `<pm>:<pattern>` con esclusioni `(!...)` e comandi shell paralleli),
+distinguendo il server applicativo dai watcher/checker secondari ([`test_npm_script_wrappers.py`](../../tests/test_npm_script_wrappers.py)
+sui casi Blueprint e Bootzooka). L'esecuzione diretta in Kiri resta da misurare per versione.
 
 | # | Strumento | Dove cercare | Che cosa manca |
 | ---: | --- | --- | --- |
@@ -259,6 +278,17 @@ e da quale file proviene.
 **Esempio.** Nel negozio `composer test` richiama PHPUnit tramite `scripts` in `composer.json`.
 Daodan legge le dipendenze Composer. Il lettore proposto mostrerebbe il comando della suite e terrebbe
 distinti gli script eseguiti durante l’installazione.
+
+**Stato del Lotto 4 (`Composer Scripts`).** Il lettore statico [`composer_scripts.py`](../../daodan/core/premap/composer_scripts.py)
+(`composer-scripts@daodan/premap/v1`), collegato a [`command_nodes.py`](../../daodan/core/premap/command_nodes.py),
+[`renovate.py`](../../daodan/core/premap/renovate.py) (`composer-scripts-ci-v1`) e [`dynamic/__init__.py`](../../daodan/core/dynamic/__init__.py),
+risolve gli script utente di `composer.json` (`@php`, `@composer`, `@putenv`, catene `@<script>`), collega `composer test` /
+`composer run[-script]` e `./vendor/bin/phpunit` / `php artisan test` / `vendor/bin/pest` alle suite PHPUnit e Pest (inclusi
+prerequisiti APT e servizi CI come MySQL in BookStack), estrae gli avvii `dev`/`serve`/`start` ignorando
+`Composer\Config::disableProcessTimeout` e i callback statici PHP (`Vendor\Class::method`), e mantiene separati tutti i
+26 hook del ciclo di installazione Composer e le mappe plugin come `auto-scripts` ([`test_composer_scripts.py`](../../tests/test_composer_scripts.py)).
+Nel passo 7 `phpunit` e `pest` emettono `runner_not_observed` senza essere dirottati sugli osservatori Node/Python nei
+progetti poliglotti.
 
 | # | Strumento | Dove cercare | Che cosa manca |
 | ---: | --- | --- | --- |
