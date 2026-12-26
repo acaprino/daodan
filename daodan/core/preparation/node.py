@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import posixpath
 import shlex
 
@@ -472,31 +472,55 @@ def _lerna(text: str) -> dict:
     }
 
 
+def lock_document(lock: str, lock_name: str) -> dict:
+    """An npm or pnpm lockfile as a mapping; `{}` for one that is not."""
+    if lock_name.endswith(".json"):
+        return _json_object(lock) or {}
+    from daodan.core.premap import npm_lock
+
+    try:
+        return npm_lock.pnpm_lock(lock)
+    except ValueError:
+        return {}
+
+
+def locked_direct(name: str, data: dict, lock_name: str, importer: str = ".") -> str:
+    """The version of the direct dependency `name` that the npm or pnpm lockfile `data` (`lock_document`) selects for the package
+    in the folder `importer`, relative to the lockfile's; "" where the lockfile says none for that package. In npm's `packages`
+    it is the nearest `node_modules/<name>` at or above the folder, as Node resolves it."""
+    if lock_name.endswith(".json"):
+        packages = data.get("packages")
+        if not isinstance(packages, dict):  # lockfile v1: the root's own, in a table with no folders
+            table = data.get("dependencies")
+            packages = {f"node_modules/{name}": table.get(name)} if importer == "." and isinstance(table, dict) else {}
+        if importer != "." and importer not in packages:
+            return ""
+        folder = PurePosixPath(importer)
+        places = ((above / "node_modules" / name).as_posix() for above in (folder, *folder.parents))
+        entry = next((packages[place] for place in places if isinstance(packages.get(place), dict)), {})
+        return str(entry.get("version") or "")
+    importers = data.get("importers")
+    package = importers.get(importer) if isinstance(importers, dict) else data if importer == "." else None
+    for field in ("devDependencies", "dependencies", "optionalDependencies"):
+        table = package.get(field) if isinstance(package, dict) else None
+        entry = table.get(name) if isinstance(table, dict) else None
+        entry = entry.get("version") if isinstance(entry, dict) else entry
+        if isinstance(entry, str):
+            return entry.split("(")[0].split("_")[0]  # the peers of the choice, `(react@…)` or, up to lockfile 5, `_react@…`
+    return ""
+
+
 def _locked_lerna_version(lock: str, lock_name: str = "package-lock.json", declared: str = "") -> str:
     """Lerna's version in the root's lockfile. In a `yarn.lock`, where the root declares a range, the entry whose
     descriptor is that range (`lerna@<range>`, Berry's `lerna@npm:<range>`), as Yarn resolves it; else the first."""
     if not lock:
         return ""
-    if lock_name in NPM_LOCKS or lock_name.endswith(".json"):
-        data = _json_object(lock) or {}
-        for table, name in (("packages", "node_modules/lerna"), ("dependencies", "lerna")):
-            entries = data.get(table)
-            if isinstance(entries, dict) and isinstance(locked := entries.get(name), dict):
-                return str(locked.get("version") or "")
-        return ""
+    if lock_name.endswith(".json"):
+        return locked_direct("lerna", lock_document(lock, lock_name), lock_name)
     if lock_name == "pnpm-lock.yaml":
-        data = _load_yaml(lock)
-        if not isinstance(data, dict):
-            return ""
-        importers = data.get("importers")
-        root = importers.get(".") if isinstance(importers, dict) else data
-        if isinstance(root, dict):
-            for field in ("devDependencies", "dependencies", "optionalDependencies"):
-                entry = (root.get(field) or {}).get("lerna") if isinstance(root.get(field), dict) else None
-                if isinstance(entry, dict) and isinstance(entry.get("version"), str):
-                    return entry["version"].split("(")[0]
-                if isinstance(entry, str):
-                    return entry.split("(")[0]
+        data = lock_document(lock, lock_name)
+        if found := locked_direct("lerna", data, lock_name):
+            return found
         packages = data.get("packages")
         if isinstance(packages, dict):
             for key in packages:
@@ -670,8 +694,15 @@ def yarn_lock_classic(text: str) -> bool:
     )
 
 
+# The lockfile formats the latest pnpm refuses, each with the newest line that installs it frozen, so without writing it: the owner's
+# rule for a tool's versions (AGENTS.md, «Regole per versione degli esperti»), one line of the register each. pnpm 10 «Removed conversion
+# from lockfile v6 to v9. If you need v6-to-v9 conversion, use pnpm CLI v9» (pnpm/CHANGELOG.md at v10.0.0); pnpm 9 takes a format "6.0"
+# under --frozen-lockfile (`needsFullResolution` in dist/pnpm.cjs of 9.15.9). pnpm has no command that names the formats it reads.
+PNPM_LINES = {"6.0": "9"}
+
+
 def pnpm(target_folder: str, manifests: dict, read) -> dict | None:
-    """Let Corepack handle packageManager. A lockfile format is not a version of pnpm."""
+    """The pnpm of a folder where Corepack finds no declaration: an exact `engines.pnpm`, else the newest that reads its lockfile."""
     if corepack_names(target_folder, manifests, "pnpm"):
         return None
     for root in _parents(target_folder, manifests):
@@ -680,8 +711,12 @@ def pnpm(target_folder: str, manifests: dict, read) -> dict | None:
         if version:
             if isinstance(version, str) and versioning.tool_request(version) == "pin":
                 return {"version": version, "declared_in": posixpath.join(root, "package.json#engines.pnpm")}
-            return None
-    return {"version": "latest"}
+            break
+    try:
+        text = read(posixpath.normpath(f"{target_folder}/pnpm-lock.yaml"))
+    except (OSError, KeyError):
+        text = ""
+    return {"version": PNPM_LINES.get(pnpm_lock_version(text or "") or "", "latest")}
 
 
 def yarn(target_folder: str, manifests: dict, read, files=()) -> dict | None:
@@ -1215,7 +1250,7 @@ def prepared_roots(project_dir: Path, roots, refused_gaps=(), *, runtime_roots=N
     def _read(rel: str) -> str:
         try:
             path = confinement.safe_subpath(project_root, rel)
-            loaded = confinement.read_source(project_root, path, source_files.MAX_PARSE_BYTES)
+            loaded = confinement.read_source(project_root, path, source_files.MAX_FILE_BYTES)  # a lockfile can pass 2 MB
         except (OSError, confinement.ConfinementError):
             return ""
         return loaded[1].decode("utf-8", errors="replace") if loaded is not None else ""

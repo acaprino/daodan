@@ -375,7 +375,8 @@ pins Next.js 14.2.3. The [reader](../../daodan/core/entry_points/nextjs.py) requ
 The [14.2.3 CLI](https://github.com/vercel/next.js/blob/v14.2.3/packages/next/src/bin/next.ts)
 lacks that command. The [15.5.0 CLI](https://github.com/vercel/next.js/blob/v15.5.0/packages/next/src/bin/next.ts#L387)
 includes it. The saved source state `ran` establishes that the reader ran. The record lacks the command's
-exit status and diagnostic, so the precise failure in this run remains unverified.
+exit status and diagnostic, so the precise failure in this run remains unverified. Since 26 December 2026 the
+reader finds all three ([later result](w2.md#entries-d062)).
 
 ### W1 native measurements
 

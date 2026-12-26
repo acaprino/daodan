@@ -117,6 +117,7 @@ nothing: the repository is public and the runners are the standard ones.
 | --- | --- |
 | Real containers on Windows: how far each of 17 tools is, «Avvia» and «Spegni» | `gh workflow run windows-containers.yml --ref develop` |
 | One of those tools | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_tool_progress.py -k "real_container and maven"'` |
+| Next.js routes, one version ([all the cases](../benchmarks/tool-coverage/version-cases.json)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_next_versions.py -k "routers-14.2.35"'` |
 | Daodan's own container engine | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_codebase_map_container.py -k RealEngineSmokeTest'` |
 | What Callgrind costs, by phase, on one project ([README](../benchmarks/recording-time/README.md)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_recording_time.py -k "lldap and recorded"'` |
 | Daodan's window on a real project ([README](../benchmarks/app-on-windows/README.md)) | `gh workflow run windows-app.yml --ref develop -f version=<release>` |

@@ -42,6 +42,7 @@ SCANNERS = tuple(s for s in SOURCES if s.ENTRY_KIND == "scanner")
 IDENTITY = {  # individual observations: no two rows are one fact
     "noir_entries": (),  # of a single scanner
     "framework_entries": (),  # of a framework's own tool (`next`, `react-router`, `angular`)
+    "tool_versions": (),  # what a source knows of its tool's version in a folder: declared, resolved, installed, executed
 }
 
 
@@ -79,6 +80,7 @@ def __getattr__(name: str):
 _INPUT_FILES = (
     Path(__file__).resolve().with_name("angular_templates.mjs"),
     Path(__file__).resolve().with_name("astro_templates.mjs"),
+    Path(__file__).resolve().with_name("next_routes.mjs"),
     Path(__file__).resolve().with_name("nuxt_pages.mjs"),
     SCRIPT_DIR.parent / "data" / "entry-queries.json",
 )

@@ -376,7 +376,7 @@ SMOKE = os.environ.get("DAODAN_PREMAP_SMOKE") == "1"
 CORPUS = ROOT / "tests/fixtures/benchmarks/project-model/fixtures"
 CASES = {  # tool -> (corpus fixture, or the folder of one, the source), one project each
     "noir": ("js-nextjs", entry_points.noir),
-    "next": (ROOT / "tests/fixtures/benchmarks/system-map/real-paths/next-shop", entry_points.nextjs),  # js-nextjs is Next.js 14: no typegen
+    "next": (ROOT / "tests/fixtures/benchmarks/system-map/real-paths/next-shop", entry_points.nextjs),  # every version: test_next_versions.py
     "react-router": (ROOT / "tests/fixtures/benchmarks/react-router-routes/fixture/framework", entry_points.react_router),
     "nuxt": (ROOT / "tests/fixtures/benchmarks/nuxt-routes/fixture/nuxt3", entry_points.nuxt),
     "go": ("sys-go-buildtags", premap.go), "cargo": ("sys-rust-features", premap.cargo),

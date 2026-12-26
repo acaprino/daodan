@@ -210,9 +210,12 @@ could not find, not an identifier of this list (`daodan/core/delegated_tasks/com
 | `noir_unavailable` | `daodan/core/entry_points/noir.py` | the record of the entry points holds no Noir run or cannot be read; a run of Noir that fails is `source_failed` | refresh the entry points in Daodan's container |
 | `declared_entries_unavailable` | `daodan/core/entry_points/flow_entries.py` | the pre-map's declared entries could not be read | refresh the pre-map for this snapshot |
 
-**Example.** One page of the web app is written in `page.mdx`, a format Daodan does not read. The framework's own
-command lists the page, and Daodan has no file to open for it. That page is missing from the entry points, and
-`outside_snapshot` gives its address and folder. Look at it by hand.
+**Example.** One page of the web app is written in `page.mdx`, a format Daodan does not read. Next.js lists the page with
+its file. That page is missing from the entry points, and `model_partial` gives its address and file. If the file were
+missing from the snapshot (a folder the project ignores), the gap would be `outside_snapshot`. Look at both by hand.
+
+**Example.** The shop has `app/orders/page.tsx` and `pages/orders.tsx`. Both answer `/orders`, and `next build` stops there.
+Daodan gives no row for `/orders` and one `model_partial` with the two files. Delete one of them.
 
 ## `link_calls`
 

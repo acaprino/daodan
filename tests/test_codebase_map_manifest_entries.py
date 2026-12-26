@@ -97,7 +97,7 @@ def next_links(tmp_path, files, noir_report=None):
     def run(commands):
         if commands[0]["tool"] == "noir":
             return [{"root": "/work", "returncode": 0, "stdout": json.dumps(noir_report), "stderr": ""}]
-        return [{"root": "/work", "returncode": 0, "stderr": "", "stdout": "" if c["argv"][0] == "npx" else VALIDATOR}
+        return [{"root": "/work", "returncode": 0, "stderr": "", "stdout": VALIDATOR if c["argv"][0] == "cat" else ""}
                 for c in commands]
     _, manifest = manifest_of(tmp_path, files)
     premap.write(manifest)

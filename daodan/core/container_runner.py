@@ -117,9 +117,13 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
     "tsc": {"files": [NODE], "setup": [UNPACK["node"], _npm(f"typescript@{tsc.VERSION}"), TSC_WRAPPER],
             "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     # the project's own `next` is in the packages the setup restores: no install of its own, but a preparation, where
-    # an analysis' shared restore is taken (`node_preparation.clone`)
-    "next": {"files": [NODE], "setup": [UNPACK["node"]], "registries": True, "runs_on": ("node",),
-             "restores": "node", "memory": 3},
+    # an analysis' shared restore is taken (`node_preparation.clone`); Daodan's script (beside this module) calls the functions
+    # `next build` lists the pages with, run as `daodan-next` (`entry_points/nextjs.py`)
+    "next": {"files": [NODE, (None, None, "next_routes.mjs")],
+             "setup": [UNPACK["node"], f"cp {IN}/next_routes.mjs {T}/next_routes.mjs"
+                                       f" && printf '%s\\n' '#!/bin/sh' 'exec node {T}/next_routes.mjs \"$@\"' > {T}/bin/daodan-next"
+                                       f" && chmod 755 {T}/bin/daodan-next"],
+             "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     # the project's own `react-router` or `remix` command (`@react-router/dev`, `@remix-run/dev`) is in the packages the setup
     # restores: no install of its own, and a preparation, where an analysis' shared restore is taken (`entry_points/react_router.py`)
     "react-router": {"files": [NODE], "setup": [UNPACK["node"]], "registries": True, "runs_on": ("node",),

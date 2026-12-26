@@ -52,9 +52,11 @@ def entries(run_dir) -> dict:
     """The rows of the step that finds the entry points, as soon as it has written them: what starts each, where, and the
     function that answers."""
     from daodan.core.entry_points import flow_entries
+    from daodan.core.link_types import ANY_METHOD
     rows, _gaps = flow_entries.evidence(_manifest(run_dir))
     return {"entries": [{"kind": row.get("kind") or "", "name": row.get("label") or row.get("path") or row["shape"],
-                         "method": row.get("method") or "", "site": row["site"], "handler": row.get("handler") or ""}
+                         "method": "" if row.get("method") == ANY_METHOD else row.get("method") or "", "site": row["site"],
+                         "handler": row.get("handler") or ""}
                         for row in rows]}
 
 

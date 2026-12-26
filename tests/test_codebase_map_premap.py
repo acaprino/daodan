@@ -397,7 +397,7 @@ def test_no_source_of_the_premap_writes_the_rows_of_the_entry_points(tmp_path):
     """Noir and the frameworks' own tools are `find_entry_points`' (`entry_points.SOURCES`, `entry-points.json`): the pre-map has
     no facet for their rows, so a source of it that stated one fails as a source does, and the pre-map holds none."""
     from daodan.core import entry_points
-    rows = {"noir_entries", "framework_entries"}
+    rows = {"noir_entries", "framework_entries", "tool_versions"}
     assert not rows & set(premap.IDENTITY) and set(entry_points.IDENTITY) == rows
     assert not set(premap.SOURCES) & set(entry_points.SOURCES)
     stray = fake("stray", "reader", lambda context: {"facts": {"noir_entries": [{"site": "app.py:1"}]}})
