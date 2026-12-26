@@ -260,6 +260,10 @@ NOWHERE = [f"/work/{MAIN}", 7, 15, "???", 0, 0, "0x0000000000109280", "???", 3]
     (JUMP + TOTAL % 2 + AGAIN % "5) total'2", REACHED, 0),
     (JUMP + (TOTAL % 2).replace("(3) total", "(5) total'2") + AGAIN % "3) total", REACHED, 0),
     ("0x4010 3\n0x4014 3\n" + (TOTAL % 3).replace("0x109284", "0x4014") + JUMP, REACHED, 0),
+    (JUMP + (TOTAL % 3).replace("(3) total", "(5) apart").replace(f"(3) {SHARED}", "(2)").replace(f"(3) /work/{LIB}", "(2)"),
+     [*NOWHERE[:6], "apart", "???", 3], 0),
+    ("0x109280 3\n0x109283 30\n0x109286 30\n0x109288 30\n0x10928a 3\n" + (TOTAL % 3).replace("0x109284", "0x10928a"),
+     NOWHERE, 1),
     (JUMP + TOTAL % 3 + "0x109289 3\n0x10928a 3\n", NOWHERE, 1),
     (JUMP + TOTAL % 3 + "\nfn=(6) 0x0000000000109300\n0x109300 3\n\nfn=(2)\n0x109289 3\n", NOWHERE, 1),
     (JUMP + TOTAL % 1 + (JUMP + TOTAL % 2).replace("0x10928", "0x1092a"), NOWHERE, 2),
@@ -269,7 +273,8 @@ NOWHERE = [f"/work/{MAIN}", 7, 15, "???", 0, 0, "0x0000000000109280", "???", 3]
     (JUMP + "cfn=(5) 0x0000000000209280\ncalls=3 0x209280\n0x109284 9\n", NOWHERE, 1),
     (JUMP + NAMELESS.replace("calls=1", "calls=3"), NOWHERE, 1),
 ], ids=["bound as the program starts", "bound at its first call", "to a function that calls itself",
-        "to a function that calls itself more often", "through a stub of the program", "a function that calls and returns",
+        "to a function that calls itself more often", "through a stub of the program", "to a function in a section of its own",
+        "a function that works and then jumps", "a function that calls and returns",
         "a function that calls and returns, in two places", "a function that calls from two places",
         "a function that calls at times", "a function that calls two", "a function that calls none",
         "to code with no object", "to a resolver with no name"])
@@ -281,11 +286,13 @@ def test_a_call_through_a_linkage_stub_is_the_one_to_its_function(stub, call, ou
     assert found["unread"] == ({"made outside the project": outside} if outside else {})
 
 
-def test_a_stub_whose_end_was_not_written_keeps_its_call():
+def test_a_stub_whose_end_was_not_written_keeps_its_call(tmp_path):
     """What it did after its jump can be in what is missing."""
     cut = through(JUMP + TOTAL % 3).split("\nob=(3) ")[0]
     found = callgrind_sites.document([callgrind_sites.counted([cut])], "/work", lines)
     assert (found["calls"], found["cut"]) == ([NOWHERE], 1)
+    # and the gap has that cause among its own
+    assert "cut short" in callgrind.gaps(tmp_path, {"sites.code": "0 1"}, {"processes": 1, "cut": 1, "nameless": 1})[1]["detail"]
 
 
 def test_the_calls_to_code_with_no_name_are_counted_and_said(tmp_path):
@@ -332,16 +339,17 @@ SHOP = {
     "price.c": "int price_of(int item) { return item * 3; }\n"
                "int price_total(int items) {\n    int sum = 0;\n    while (items > 0)\n        sum += price_of(items--);\n"
                "    return sum;\n}\n",
-    "till.c": "int price_total(int items);\nint receipt(int items) { return price_total(items) + 1; }\n",
+    "till.c": "int price_total(int items);\nint receipt(int items) { return price_total(items) + 1; }\n"
+              "__attribute__((section(\"apart\"))) int wrap(int item) { return item * 2; }\n",
     "kiosk.c": "int price_of(int item);\nint ticket(int item) { return price_of(item) - 1; }\n",
     "counter.c": "int price_of(int item);\nint (*rule_of(void))(int) { return price_of; }\n"
                  "int sale(int item) { return price_of(item) + 5; }\n",
     "test_fixed.c": "int price_of(int), sale(int);\n"
                     "int main(void) {\n    int (*rule)(int) = price_of;\n    return sale(2) + rule(1) != 14;\n}\n",
-    "test_shop.c": "#include <stdio.h>\nint receipt(int), ticket(int), price_total(int), price_of(int);\n"
+    "test_shop.c": "#include <stdio.h>\nint receipt(int), ticket(int), price_total(int), price_of(int), wrap(int);\n"
                    "__attribute__((section(\"apart\"), noinline)) static int gift(int item) { return price_of(item) + 2; }\n"
                    "int main(void) {\n    int sum = receipt(3);\n    sum += ticket(4);\n    sum += price_total(2);\n"
-                   "    sum += gift(5);\n    printf(\"%d\\n\", sum);\n    return 0;\n}\n"}
+                   "    sum += gift(5);\n    sum += wrap(6);\n    printf(\"%d\\n\", sum);\n    return 0;\n}\n"}
 
 
 @pytest.mark.skipif(not os.environ.get("DAODAN_LINKAGE_SMOKE"), reason="needs CMake, GCC and Valgrind in Kiri")
@@ -350,8 +358,8 @@ def test_the_calls_to_a_projects_shared_libraries_reach_their_functions(tmp_path
     """The calls of a program bound as it starts (GCC's own setting for one on Ubuntu) and of libraries bound at the first
     call, which for `receipt` is the only one; those of `kiosk`, built with no `.plt.sec`, Callgrind follows itself.
     `counter` takes the address of `price_of` too, which in `test_fixed` is the one of the program's own stub: its stub
-    jumps to that one. The function in a section of its own is no stub: the call to it stays where Callgrind has it, and
-    is never one to `price_of`, which it calls.
+    jumps to that one. A function in a section of its own has a name and no object: the call to `gift` stays where Callgrind
+    has it, and is never one to `price_of`, which it calls; the one to `wrap`, of a library, goes from the stub to that name.
 
     A package of the project's CI can bring a later C library than the image's: `valgrind` with its symbols, `gcc-multilib`
     without. There the calls bound at the first call have no function (`late`), and a gap says so: no test runs again for
@@ -367,8 +375,8 @@ def test_the_calls_to_a_projects_shared_libraries_reach_their_functions(tmp_path
     print("LINKAGE", packages, json.dumps([said.ci_steps, result["gaps"], result["facts"], sorted(map(str, found.items()))]),
           flush=True)
     assert [(run["exit_code"], run["tests"]) for run in result["runs"]] == [(0, {"passed": 2, "failed": 0})]
-    apart = found.pop(("test_shop.c", "gift"))
-    assert [end[:2] for end in apart] == [("external", "???")]
+    assert [found.pop(("test_shop.c", name)) for name in ("gift", "wrap")] == [
+        [("external", "???", name)] for name in ("gift", "wrap")]
     late = {("till.c", "price_total"), ("price.c", "price_of"), ("kiosk.c", "price_of"), ("counter.c", "price_of"),
             ("test_fixed.c", "sale")}
     if packages == ["gcc-multilib"]:

@@ -66,7 +66,7 @@ from daodan.core.premap import meson as premap_meson
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc, g++, make, dpkg, python3
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-NAME, VERSION, LANGUAGES = "dynamic-callgrind-clang", f"{callgrind.VALGRIND_VERSION}+6", ("c", "cpp")
+NAME, VERSION, LANGUAGES = "dynamic-callgrind-clang", f"{callgrind.VALGRIND_VERSION}+7", ("c", "cpp")
 # What an arbitrary command's own configure reads from its environment beside the emulator (CMake's environment
 # variable, from CMake 3.28; a build tree keeps what its first configure read): a build with debug information.
 EMULATED = ("CFLAGS=-g", "CXXFLAGS=-g")

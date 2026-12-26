@@ -171,8 +171,8 @@ Every observer runs in the container. The resolver of its rows is `NAME@VERSION`
 | `dynamic-record-go` | `1` | Daodan's rewrite of the copy's sources (`go_record.go`), built with Daodan's Go | `dynamic/go.py` | — |
 | `dynamic-record-jvm` | `3` | Daodan's Java agent on ASM `9.11.1`, class files for Java 8 | `ASM`, `RELEASE` in `dynamic/jvm.py` | ASM: BSD-3-Clause |
 | `dynamic-record-dotnet` | `1` | Daodan's assembly rewriter on Mono.Cecil `0.11.6` and a startup hook | `CECIL` in `dynamic/dotnet.py` | Mono.Cecil: MIT |
-| `dynamic-callgrind-rust` | `3.22.0+7` | Valgrind Callgrind `3.22.0`; elfutils `0.194` reads the line tables; `libc6-dbg` `2.39-0ubuntu8.9` names the dynamic linker's functions | `VALGRIND`, `ELFUTILS`, `LOADER` in `dynamic/callgrind.py` | Valgrind: GPL-2.0-or-later; elfutils: GPL-3.0-or-later for the tools, LGPL-3.0-or-later or GPL-2.0-or-later for the libraries; glibc: LGPL-2.1-or-later |
-| `dynamic-callgrind-clang` | `3.22.0+6` | as above | as above | as above |
+| `dynamic-callgrind-rust` | `3.22.0+8` | Valgrind Callgrind `3.22.0`; elfutils `0.194` reads the line tables; `libc6-dbg` `2.39-0ubuntu8.9` names the dynamic linker's functions | `VALGRIND`, `ELFUTILS`, `LOADER` in `dynamic/callgrind.py` | Valgrind: GPL-2.0-or-later; elfutils: GPL-3.0-or-later for the tools, LGPL-3.0-or-later or GPL-2.0-or-later for the libraries; glibc: LGPL-2.1-or-later |
+| `dynamic-callgrind-clang` | `3.22.0+7` | as above | as above | as above |
 
 Web and Electron exploration uses Playwright `1.64.1` (`PLAYWRIGHT` in `dynamic/app.py`).
 See [drivers by interface](../architecture/steps/07-run-and-observe.md#active-surfaces)
