@@ -59,14 +59,19 @@ toolchain, package manager, test runner or analyzer, new or changed
 - [`tests/test_tool_progress.py`](../../tests/test_tool_progress.py): the line, the readers and what the page is told.
   It passes with pytest 5.4.3, 6.2.5, 7.4.4, 8.4.0 and 9.2.0, also under pytest-xdist 3.9.0 and pytest-cov 7.1.0, with
   unittest of Python 3.8 to 3.14, with Django 2.2, 3.2, 4.2, 5.2 and 6.0, with Gradle 6.9.4, 7.6.4, 8.14.9, 9.2.0 and
-  9.9.4, with Maven 3.6.3, 3.8.8, 3.9.11, 3.10.0 and 4.0.0-rc-7, both on tests of JUnit 5.11.4, with Go 1.27.5, with
-  Cargo 1.74.1, 1.89.0 and 1.100.1, and on the output of CTest 3.28.3 and Meson 1.13.1.
+  9.9.4, with Maven 3.6.3, 3.8.8, 3.9.11, 3.10.0 and 4.0.0-rc-7, both on tests of JUnit 5.11.4, with Surefire 3.5.2 and
+  3.7.0 on tests of JUnit 4 and 5, the second also on TestNG 7.10.2, with Go 1.27.5, with Cargo 1.74.1, 1.89.0 and
+  1.100.1, and on the output of CTest 3.28.3 and Meson 1.13.1.
   It passes with the last release of each major version of Jest from 20 to 30, with sixteen of Vitest from 0.10 to 5.1
   (the six from 3.0 have a count) and with Playwright 1.50, 1.62 and 1.66 (the last has one). It passes with Node
   18.20.8, 20.20.2, 22.24.0, 24.24.0, 25.9.0 and 26.15.1 (the last four have a count of its test runner), and with the
-  SDKs 6.0.428, 8.0.428, 9.0.321 and 10.0.404 of .NET, on tests of xUnit, NUnit and MSTest. In Daodan's own Kiri, on
-  Windows with WSL 2 (26 December 2026), the counts of Cargo, of Go, of Cargo's tests, of Vitest, Jest and Node's test
-  runner reached the journal while the tools worked.
+  SDKs 6.0.428, 8.0.428, 9.0.321 and 10.0.404 of .NET, on tests of xUnit, NUnit and MSTest.
+- In Daodan's own Kiri, on Windows with WSL 2, the count of every reader reached the journal while its tool worked
+  ([26 December 2026](https://github.com/acaprino/daodan/actions/runs/51931221576)).
+- In Daodan's window on Windows, the page showed the count during the analysis of
+  [chi, Klaxon, CleanArchitecture and Alacritty](https://github.com/acaprino/daodan/actions/runs/51931954785), of
+  [NormCap](https://github.com/acaprino/daodan/actions/runs/51933760359) and of
+  [JavaPoet](https://github.com/acaprino/daodan/actions/runs/51936559504), whose tests of JUnit 4 have no total.
 - `viewer/test/app-notices.test.ts`, `viewer/test/app-plan.test.ts`, `viewer/test/browser.mjs`.
 
 ## Related

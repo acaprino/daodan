@@ -4,9 +4,10 @@
 
 **Stato · 26 dicembre 2026.** Il percorso intero è nel codice, dalla riga nel container alla pagina. Hanno un lettore
 Gradle, Maven, Go, Cargo, Meson e CTest e, per i test, pytest, unittest, Django, JUnit Platform, VSTest, Vitest, Jest,
-Playwright e il test runner di Node. Mancano gli altri strumenti e alcuni passi. In un container vero, su Windows, si sono letti i
-conteggi di Cargo, Go, Vitest, Jest e del test runner di Node: per gli altri la
-[prova](../../../tests/test_tool_progress.py) è pronta (`real_container`) e aspetta la corsa.
+Playwright e il test runner di Node. Su Windows i loro conteggi sono arrivati tutti da un container vero, e la
+pagina li ha mostrati durante l'analisi di sei progetti, con Maven, Gradle, Go, Cargo, `dotnet test` e pytest
+([prove](../../adr/2026-12-25-return-the-finest-progress-each-tool-gives.md#evidence)). Mancano gli altri strumenti e
+alcuni passi.
 
 ## In breve
 

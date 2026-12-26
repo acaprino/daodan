@@ -53,7 +53,11 @@ under `/api/app/machine` in `daodan/core/app.py`).
 - [`tests/test_machine.py`](../../tests/test_machine.py): `wsl.exe` is a function of the test; only the engine's lock is
   the real one, on Windows.
 - On the owner's PC, on 25 December 2026: turned on in about 4 s, consumption and lines read, an invented token masked,
-  turned off. «Spegni» during a real analysis has not been tried yet.
+  turned off.
+- On another Windows with WSL 2, on [26 December 2026](https://github.com/acaprino/daodan/actions/runs/51931221576): on by
+  hand and still on after 90 seconds, off by hand, taken over by an operation and off at its end.
+- In Daodan's window there, [«Spegni» in step 7 of the analysis of chi](https://github.com/acaprino/daodan/actions/runs/51936559504):
+  the machine was off in 0.9 seconds, the page said «Analisi fermata», and «Rianalizza» made the analysis to its end.
 
 ## Related
 

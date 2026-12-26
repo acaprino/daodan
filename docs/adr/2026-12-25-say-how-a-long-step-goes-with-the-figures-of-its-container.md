@@ -42,7 +42,8 @@ The step under way shows what its containers do, read from the engine and not fr
 - [`tests/test_machine.py`](../../tests/test_machine.py): `test_a_reading_says_for_how_long_nothing_moved_in_the_containers_that_run`,
   `test_the_bytes_that_keep_a_connection_alive_do_not_hide_a_container_that_stands_still`, and on a real engine
   `test_the_figures_of_a_real_container_move_while_it_downloads_and_stop_while_it_sleeps`
-  (`modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_machine.py -k real_container -q -s"`).
+  (`DAODAN_CONTAINER_SMOKE=1 python -B -m pytest -q -s -p no:cacheprovider tests/test_machine.py -k real_container`),
+  green on Windows with WSL 2 on [26 December 2026](https://github.com/acaprino/daodan/actions/runs/51931221576).
 - `viewer/test/app-machine.test.ts`, `viewer/test/app-model.test.ts`, `viewer/test/browser.mjs`.
 
 ## Related
