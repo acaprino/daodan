@@ -214,8 +214,9 @@ RESTORES = {
 }
 
 
+PYTHON_TASK_RUNNERS = ("poe", "poethepoet", "hatch", "pdm", "pipenv", "taskipy")
 PYTHON_PROGRAMS = (
-    "python", "python3", "pip3", "django-admin",
+    "python", "python3", "pip3", "django-admin", *PYTHON_TASK_RUNNERS,
     *(runner for runner in PYTHON_RUNNERS if runner != "tox" and " " not in runner),
 )
 # The newest final CPython of uv's list on stdin (`uv python list --output-format json`, `PrintData` in uv's
@@ -272,13 +273,61 @@ def used(one: dict) -> bool:
     return _direct(one) or _playwright_verify(one)
 
 
-def family(entry: dict, _record: dict) -> str | None:
+def _taskipy_owns_task(root: str, record: dict) -> bool:
+    """Whether `task <name>` in `root` targets Taskipy rather than Go Task (`Taskfile.*`)."""
+    from daodan.core import ecosystems
+    from daodan.core.premap import command_nodes
+
+    norm = posixpath.normpath(root or ".")
+    taskfile_dirs: list[str] = []
+    taskipy_dirs: list[str] = []
+    for item in record.get("command_files") or ():
+        path = str(item.get("path") or "")
+        base = posixpath.basename(path)
+        folder = posixpath.dirname(path) or "."
+        if not inside(norm, folder):
+            continue
+        if base in command_nodes.TASKFILES:
+            taskfile_dirs.append(folder)
+        elif base == "pyproject.toml" and any(
+            (node.get("call") or ("",))[0] == "task" for node in item.get("nodes") or ()
+        ):
+            taskipy_dirs.append(folder)
+    for pkg in record.get("packages") or ():
+        if (
+            ecosystems.canonical(str(pkg.get("ecosystem") or "")) == "pypi"
+            and canonicalize_name(str(pkg.get("name") or "")) == "taskipy"
+        ):
+            decl_file = str(pkg.get("declared_in") or "").split("#", 1)[0]
+            folder = posixpath.dirname(decl_file) or "."
+            if inside(norm, folder):
+                taskipy_dirs.append(folder)
+    if not taskipy_dirs:
+        return False
+    nearest_taskipy = max(taskipy_dirs, key=lambda d: (-1 if d == "." else len(d)))
+    nearest_taskfile = max(taskfile_dirs, key=lambda d: (-1 if d == "." else len(d)), default=None)
+    if nearest_taskfile is not None:
+        tf_depth = -1 if nearest_taskfile == "." else len(nearest_taskfile)
+        tp_depth = -1 if nearest_taskipy == "." else len(nearest_taskipy)
+        if tf_depth >= tp_depth:
+            return False
+    return True
+
+
+def family(entry: dict, record: dict) -> str | None:
+    from daodan.core.premap import command_nodes
+
     runner = entry["runner"]
-    if runner in (*RESTORES, "python", "python3", "poe", "poethepoet", "hatch", "pdm", "pipenv", "taskipy"):
+    if runner in (*RESTORES, "python", "python3", *PYTHON_TASK_RUNNERS):
         return "python"
     if runner == "task":
         declared = str(entry.get("declared_in") or "").split(":", 1)[0].split("#", 1)[0]
-        if posixpath.basename(declared) == "pyproject.toml":
+        base = posixpath.basename(declared)
+        if base == "pyproject.toml":
+            return "python"
+        if base in command_nodes.TASKFILES:
+            return None
+        if _taskipy_owns_task(entry.get("root") or ".", record):
             return "python"
     return None
 

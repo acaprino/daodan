@@ -1,7 +1,11 @@
 """`task` (go-task) task runner in a container run: its pin and unpack onto `PATH`."""
 from __future__ import annotations
 
-from .base import IN, T, runs
+import posixpath
+
+from daodan.core.premap.command_nodes import TASKFILES
+
+from .base import IN, T, invocations
 
 # Guidance for the experimental planner, keyed by the program its commands start with.
 PLANNING = {
@@ -30,4 +34,14 @@ ENV = None
 
 
 def used(one: dict) -> bool:
-    return one.get("family") != "python" and runs(one, "task")
+    if one.get("family") == "task":
+        return True
+    hits = invocations(one, "task")
+    if not hits:
+        return False
+    if one.get("family") != "python":
+        return True
+    return any(
+        posixpath.basename(str(hit.get("declared_in") or "").split(":", 1)[0].split("#", 1)[0]) in TASKFILES
+        for hit in hits
+    )

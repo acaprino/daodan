@@ -22,17 +22,19 @@ import json
 from pathlib import PurePosixPath
 import posixpath
 import shlex
+import tomllib
 
 HATCHFILES = ("hatch.toml",)
 PIPFILES = ("Pipfile",)
 DEPTH = 8
+MAX_VAR_LEN = 8192
 
 HATCH_GLOBAL_VALUED = frozenset({"-e", "--env", "-p", "--project", "--data-dir", "--cache-dir", "--config"})
 HATCH_ENV_RUN_VALUED = frozenset({"-e", "--env", "-i", "--include", "-x", "--exclude", "-f", "--filter"})
-HATCH_TEST_VALUED = frozenset({"-p", "--python", "-i", "--include", "-x", "--exclude", "-r", "--retries", "--retry-delay"})
+HATCH_TEST_VALUED = frozenset({"-p", "--python", "-i", "--include", "-x", "--exclude", "--retries", "--retry-delay"})
 PDM_GLOBAL_VALUED = frozenset({"-p", "--project", "-c", "--config"})
-PDM_RUN_VALUED = frozenset({"-p", "--project", "--venv", "-k", "--skip"})
-PIPENV_VALUED = frozenset({"--python", "--site-packages", "--pypi-mirror"})
+PDM_RUN_VALUED = frozenset({"-p", "--project", "-c", "--config", "--venv", "-k", "--skip"})
+PIPENV_VALUED = frozenset({"--python", "--pypi-mirror"})
 HELP_STOP = frozenset({"-h", "--help", "-V", "--version"})
 TASKIPY_STOP = HELP_STOP | frozenset({"-l", "--list"})
 
@@ -52,6 +54,23 @@ def _split_words(text: str) -> list[str]:
         return shlex.split(text)
     except ValueError:
         return text.split()
+
+
+def _single_command_words(text: str) -> list[str] | None:
+    """Words of `text` only when the bash grammar parses it as one simple command without operators or assignments."""
+    from daodan.core.premap import shell
+
+    stripped = text.strip()
+    if not stripped:
+        return None
+    try:
+        parsed = shell.written(stripped, strict=True, single=True)
+    except ValueError:
+        return None
+    if not parsed or len(parsed) != 1:
+        return None
+    assigned, words, _, whole = parsed[0]
+    return words if whole and not assigned and words else None
 
 
 def _has_dynamic_char(text: str | None) -> bool:
@@ -75,7 +94,11 @@ def _join_rel(base: str, child: str | None) -> str | None:
 
 
 def _replace_braces(text: str, resolver: Callable[[str], str | None]) -> tuple[str, bool]:
-    """Substitute non-shell `{placeholder}` spans using `resolver` without regular expressions."""
+    """Substitute non-shell `{placeholder}` spans using `resolver` without regular expressions.
+
+    Preserves `${...}` / `${{...}}` shell and CI expressions untouched and unescapes Python `str.format` `{{literal}}`
+    double braces without passing `literal` to `resolver`.
+    """
     out: list[str] = []
     changed = False
     i, n = 0, len(text)
@@ -85,9 +108,25 @@ def _replace_braces(text: str, resolver: Callable[[str], str | None]) -> tuple[s
             out.append(text[i:])
             break
         if start > 0 and text[start - 1] == "$":
-            out.append(text[i:start + 1])
-            i = start + 1
+            if start + 1 < n and text[start + 1] == "{":
+                close_expr = text.find("}}", start + 2)
+                stop = close_expr + 2 if close_expr != -1 else start + 2
+                out.append(text[i:stop])
+                i = stop
+            else:
+                out.append(text[i:start + 1])
+                i = start + 1
             continue
+        if start + 1 < n and text[start + 1] == "{":
+            close2 = text.find("}}", start + 2)
+            if close2 != -1 and "{" not in text[start + 2:close2] and "}" not in text[start + 2:close2]:
+                out.append(text[i:start])
+                out.append("{")
+                out.append(text[start + 2:close2])
+                out.append("}")
+                changed = True
+                i = close2 + 2
+                continue
         out.append(text[i:start])
         end = text.find("}", start + 1)
         if end == -1:
@@ -110,17 +149,53 @@ def _replace_braces(text: str, resolver: Callable[[str], str | None]) -> tuple[s
 
 
 def _has_args_placeholder(text: str) -> bool:
-    _, found = _replace_braces(text, lambda inner: "" if inner == "args" or inner.startswith("args:") else None)
+    found = False
+
+    def probe(inner: str) -> str | None:
+        nonlocal found
+        if inner == "args" or inner.startswith("args:"):
+            found = True
+        return None
+
+    _replace_braces(text, probe)
     return found
 
 
-def _opens_of(runs: list[tuple[int | None, str]], extra: tuple[str, ...] = ()) -> list[str]:
+def _has_unresolved_brace(text: str) -> bool:
+    found = False
+
+    def probe(_inner: str) -> str | None:
+        nonlocal found
+        found = True
+        return None
+
+    _replace_braces(text, probe)
+    return found
+
+
+def _opens_of(runs: list[tuple[int | None, str]], extra: tuple[str, ...] = (), *, braces: bool = True) -> list[str]:
     opens = list(extra)
     if any("${" in line for _, line in runs):
         opens.append("${…}")
-    if any("{" in line.replace("${", "") for _, line in runs):
+    if braces and any(_has_unresolved_brace(line) for _, line in runs):
         opens.append("{…}")
     return opens
+
+
+def _allocate_node_names(
+    raw_names: list[str],
+    prefix: str,
+    existing: set[str] | frozenset[str],
+) -> tuple[dict[str, str], set[str]]:
+    taken = set(existing)
+    mapping: dict[str, str] = {}
+    for raw in raw_names:
+        cand = raw
+        while cand in taken:
+            cand = f"{prefix}:{cand}"
+        taken.add(cand)
+        mapping[raw] = cand
+    return mapping, taken
 
 
 def _format_cmd_string(
@@ -164,32 +239,47 @@ def _format_cmd_string(
     return rendered
 
 
-def _format_cmd_argv(items: list[str], call_args: list[str]) -> str:
+def _format_arg_tokens(
+    items: list[str],
+    call_args: list[str],
+    *,
+    default_args: list[str] = (),
+    env: dict[str, str] | None = None,
+    matrix_vars: dict[str, str] | None = None,
+    hatch_fields: bool = False,
+    append_args: bool = True,
+) -> list[str]:
     out: list[str] = []
     saw_args = False
+    chosen_args = call_args if call_args else list(default_args)
     for item in items:
         if item == "{args}" or (item.startswith("{args:") and item.endswith("}") and "{" not in item[1:]):
             saw_args = True
             fallback = item[6:-1] if item.startswith("{args:") else ""
-            if call_args:
-                out.extend(call_args)
+            if chosen_args:
+                out.extend(chosen_args)
             elif fallback:
                 out.extend(_split_words(fallback))
             continue
-        rendered, had = _replace_braces(
-            item,
-            lambda inner: (
-                (shlex.join(call_args) if call_args else (inner[5:] if inner.startswith("args:") else ""))
-                if inner == "args" or inner.startswith("args:")
-                else None
-            ),
-        )
-        if had:
+        if _has_args_placeholder(item):
             saw_args = True
+        rendered = _format_cmd_string(
+            item,
+            call_args,
+            default_args=default_args,
+            env=env,
+            matrix_vars=matrix_vars,
+            hatch_fields=hatch_fields,
+            append_args=False,
+        )
         out.append(rendered)
-    if not saw_args and call_args:
+    if not saw_args and append_args and call_args:
         out.extend(call_args)
-    return shlex.join(out)
+    return out
+
+
+def _format_cmd_argv(items: list[str], call_args: list[str]) -> str:
+    return shlex.join(_format_arg_tokens(items, call_args))
 
 
 def _unwrap_outer_runners(words: list[str], keep: frozenset[str]) -> tuple[list[str], bool]:
@@ -198,7 +288,7 @@ def _unwrap_outer_runners(words: list[str], keep: frozenset[str]) -> tuple[list[
 
     cur = npm_tests._program(list(words))
     wrapped = False
-    while len(cur) >= 2 and cur[1] == "run":
+    while cur:
         prog = PurePosixPath(cur[0]).name
         if prog in keep or prog not in python_tests.ENV_RUN_VALUED:
             break
@@ -229,11 +319,19 @@ def _python_module_tail(words: list[str], modules: tuple[str, ...]) -> list[str]
     return None
 
 
-def _load_toml(file: str, text: str, parsed: tuple[dict, dict, list[str]] | None) -> tuple[dict, dict, list[str]]:
+def _load_toml(
+    file: str,
+    text: str,
+    parsed: tuple[dict, dict, list[str]] | None,
+    *,
+    need_lines: bool = True,
+) -> tuple[dict, dict, list[str]]:
     from daodan.core.premap import command_nodes
 
     if parsed is not None:
         return parsed
+    if not need_lines:
+        return tomllib.loads(text), {}, []
     return command_nodes._toml(text)
 
 
@@ -242,6 +340,7 @@ def _load_toml(file: str, text: str, parsed: tuple[dict, dict, list[str]] | None
 # ---------------------------------------------------------------------------
 
 def _hatch_raw_scripts(
+    env_name: str,
     raw_env: dict,
     lines: dict[tuple, int],
     env_prefix: tuple[str, ...],
@@ -256,11 +355,17 @@ def _hatch_raw_scripts(
         for name, val in tbl.items():
             if not isinstance(name, str) or not name or name.startswith("_"):
                 continue
-            cmd_list = [val] if isinstance(val, str) else [x for x in val if isinstance(x, str)] if isinstance(val, list) else []
+            cmd_list = (
+                [val]
+                if isinstance(val, str)
+                else [x for x in val if isinstance(x, str)]
+                if isinstance(val, list)
+                else []
+            )
             if not cmd_list:
                 continue
             line = lines.get((*env_prefix, table_key, name)) or tbl_line
-            out[name] = {"name": name, "line": line, "commands": cmd_list}
+            out[name] = {"name": name, "line": line, "commands": cmd_list, "defined_in": env_name}
     return out
 
 
@@ -281,13 +386,14 @@ def _hatch_matrix(raw_matrix: object) -> list[dict[str, list[str]]]:
     return out
 
 
-def parse_hatch(
+def _extract_hatch_raw_envs(
     file: str,
     text: str,
     parsed: tuple[dict, dict, list[str]] | None = None,
+    *,
+    need_lines: bool = True,
 ) -> tuple[dict[str, dict], list[str]]:
-    """Parse Hatch environments with `template` / `default` inheritance, `detached`, `env-vars`, `scripts` and `matrix`."""
-    data, lines, gaps = _load_toml(file, text, parsed)
+    data, lines, gaps = _load_toml(file, text, parsed, need_lines=need_lines)
     standalone = PurePosixPath(file).name in HATCHFILES
     tool_hatch = (data.get("tool") or {}).get("hatch") if isinstance(data.get("tool"), dict) else None
     if isinstance(tool_hatch, dict):
@@ -306,26 +412,32 @@ def parse_hatch(
         if not isinstance(env_name, str) or not isinstance(raw_env, dict):
             continue
         env_prefix = (*prefix, "envs", env_name)
-        detached = bool(raw_env.get("detached") is True)
+        detached = raw_env.get("detached") if isinstance(raw_env.get("detached"), bool) else None
         explicit_tpl = raw_env.get("template") if isinstance(raw_env.get("template"), str) else None
-        if explicit_tpl:
-            parent = None if explicit_tpl == env_name else explicit_tpl
-        elif detached or env_name == "default":
-            parent = None
-        else:
-            parent = "default"
         raw_da = raw_env.get("default-args")
         default_args = [s for s in raw_da if isinstance(s, str)] if isinstance(raw_da, list) else None
         own_by_env[env_name] = {
-            "parent": parent,
+            "explicit_tpl": explicit_tpl,
             "detached": detached,
             "own_env": _str_env(raw_env.get("env-vars")),
-            "own_scripts": _hatch_raw_scripts(raw_env, lines, env_prefix),
+            "own_scripts": _hatch_raw_scripts(env_name, raw_env, lines, env_prefix),
             "own_default_args": default_args,
             "own_matrix": _hatch_matrix(raw_env.get("matrix")) if "matrix" in raw_env else None,
         }
+    return own_by_env, list(gaps)
 
+
+def _resolve_hatch_envs(own_by_env: dict[str, dict]) -> dict[str, dict]:
     resolved: dict[str, dict] = {}
+
+    def parent_of(name: str, raw: dict) -> str | None:
+        explicit_tpl = raw["explicit_tpl"]
+        detached = bool(raw["detached"] is True)
+        if explicit_tpl:
+            return None if explicit_tpl == name else explicit_tpl
+        if detached or name == "default":
+            return None
+        return "default"
 
     def resolve_env(name: str, trail: frozenset[str]) -> dict:
         if name in resolved:
@@ -333,7 +445,7 @@ def parse_hatch(
         raw = own_by_env.get(name)
         if raw is None or name in trail:
             return {"env": {}, "scripts": {}, "own_scripts": {}, "default_args": [], "matrix": [], "detached": False}
-        parent_name = raw["parent"]
+        parent_name = parent_of(name, raw)
         base = (
             resolve_env(parent_name, trail | {name})
             if parent_name and parent_name not in trail
@@ -341,7 +453,7 @@ def parse_hatch(
         )
         merged = {
             "name": name,
-            "detached": raw["detached"],
+            "detached": bool(raw["detached"] is True),
             "env": {**base["env"], **raw["own_env"]},
             "own_scripts": raw["own_scripts"],
             "scripts": {**base["scripts"], **raw["own_scripts"]},
@@ -354,11 +466,63 @@ def parse_hatch(
 
     for env_name in own_by_env:
         resolved[env_name] = resolve_env(env_name, frozenset())
-    return resolved, list(gaps)
+    return resolved
+
+
+def parse_hatch(
+    file: str,
+    text: str,
+    parsed: tuple[dict, dict, list[str]] | None = None,
+    *,
+    need_lines: bool = True,
+) -> tuple[dict[str, dict], list[str]]:
+    """Parse Hatch environments with `template` / `default` inheritance, `detached`, `env-vars`, `scripts` and `matrix`."""
+    own_by_env, gaps = _extract_hatch_raw_envs(file, text, parsed, need_lines=need_lines)
+    return _resolve_hatch_envs(own_by_env), gaps
 
 
 def _hatch_strip_ignore(cmd: str) -> str:
     return cmd[1:].lstrip() if cmd.startswith("-") else cmd.strip()
+
+
+def _hatch_raw_node_key(env_name: str, script_name: str) -> tuple[str, list[str]]:
+    if env_name == "default":
+        return script_name, ["hatch", "run", script_name]
+    if env_name == "hatch-test" and script_name == "run":
+        return "hatch-test:run", ["hatch", "test"]
+    return f"{env_name}:{script_name}", ["hatch", "run", f"{env_name}:{script_name}"]
+
+
+def _hatch_matrix_singletons(matrix: list[dict[str, list[str]]], selectors: dict[str, str]) -> dict[str, str]:
+    if not matrix:
+        return {}
+    compatible: list[dict[str, list[str]]] = []
+    for row in matrix:
+        matches = True
+        for axis, sel_val in selectors.items():
+            if axis in ("py", "python"):
+                row_vals = row.get("py") if "py" in row else row.get("python")
+                if row_vals is not None and sel_val not in row_vals:
+                    matches = False
+                    break
+            elif axis in row and sel_val not in row[axis]:
+                matches = False
+                break
+        if matches:
+            compatible.append(row)
+    if not compatible:
+        return {}
+    distinct: dict[str, set[str]] = {}
+    for row in compatible:
+        for axis, vals in row.items():
+            if vals:
+                distinct.setdefault(axis, set()).update(vals)
+    singletons = {axis: next(iter(vals)) for axis, vals in distinct.items() if len(vals) == 1}
+    if "python" in singletons:
+        singletons.setdefault("py", singletons["python"])
+    if "py" in singletons:
+        singletons.setdefault("python", singletons["py"])
+    return singletons
 
 
 def hatch_nodes(
@@ -371,31 +535,30 @@ def hatch_nodes(
     from daodan.core.premap import command_nodes
 
     envs, gaps = parse_hatch(file, text, parsed)
-    nodes: list[dict] = []
-    taken = set(existing_names)
+    entries: list[tuple[str, str, dict, str, list[str]]] = []
     for env_name, env in envs.items():
-        all_scripts = env["scripts"]
         for script_name, spec in env["own_scripts"].items():
-            if env_name == "default":
-                raw_name, call = script_name, ["hatch", "run", script_name]
-            elif env_name == "hatch-test" and script_name == "run":
-                raw_name, call = "hatch-test:run", ["hatch", "test"]
-            else:
-                raw_name, call = f"{env_name}:{script_name}", ["hatch", "run", f"{env_name}:{script_name}"]
-            node_name = f"hatch:{raw_name}" if raw_name in taken else raw_name
-            taken.add(node_name)
+            raw_name, call = _hatch_raw_node_key(env_name, script_name)
+            entries.append((env_name, script_name, spec, raw_name, call))
 
-            runs = [(spec["line"], line_text) for line_text in spec["commands"]]
-            needs: list[str] = []
-            for raw_cmd in spec["commands"]:
-                words = _split_words(_hatch_strip_ignore(raw_cmd))
-                if words and words[0] in all_scripts and words[0] != script_name:
-                    needs.append(words[0] if env_name == "default" else f"{env_name}:{words[0]}")
-            params = ["args"] if any(_has_args_placeholder(c) for c in spec["commands"]) else []
-            nodes.append(command_nodes._node(
-                file, spec["line"], node_name, call, runs,
-                needs=needs, opens=_opens_of(runs), params=params,
-            ))
+    name_map, _ = _allocate_node_names([item[3] for item in entries], "hatch", existing_names)
+    nodes: list[dict] = []
+    for env_name, script_name, spec, raw_name, call in entries:
+        all_scripts = envs[env_name]["scripts"]
+        runs = [(spec["line"], line_text) for line_text in spec["commands"]]
+        needs: list[str] = []
+        for raw_cmd in spec["commands"]:
+            words = _single_command_words(_hatch_strip_ignore(raw_cmd))
+            if words and words[0] in all_scripts and words[0] != script_name:
+                owner_env = all_scripts[words[0]].get("defined_in") or env_name
+                dep_raw, _ = _hatch_raw_node_key(owner_env, words[0])
+                if dep_raw in name_map:
+                    needs.append(name_map[dep_raw])
+        params = ["args"] if any(_has_args_placeholder(c) for c in spec["commands"]) else []
+        nodes.append(command_nodes._node(
+            file, spec["line"], name_map[raw_name], call, runs,
+            needs=needs, opens=_opens_of(runs), params=params,
+        ))
     return nodes, gaps
 
 
@@ -488,12 +651,16 @@ def hatch_invocation(words: list[str]) -> tuple[str, str, list[str], dict[str, s
             elif opt.startswith(("--env=", "-e=")):
                 selected_env = opt.partition("=")[2]
                 i += 1
-            elif opt in ("-i", "--include") and i + 1 < len(rest):
+            elif opt in ("-i", "--include"):
+                if i + 1 >= len(rest) or _has_dynamic_char(rest[i + 1]):
+                    return None
                 k, _, v = rest[i + 1].partition("=")
-                if k and not _has_dynamic_char(v):
+                if k:
                     selectors[k] = v
                 i += 2
             elif "=" not in opt and opt in HATCH_ENV_RUN_VALUED:
+                if i + 1 >= len(rest) or _has_dynamic_char(rest[i + 1]):
+                    return None
                 i += 2
             else:
                 i += 1
@@ -513,8 +680,8 @@ def hatch_invocation(words: list[str]) -> tuple[str, str, list[str], dict[str, s
             if opt in ("-c", "--cover"):
                 cover = True
                 i += 1
-            elif opt in ("-p", "--python") and i + 1 < len(rest):
-                if _has_dynamic_char(rest[i + 1]):
+            elif opt in ("-p", "--python"):
+                if i + 1 >= len(rest) or _has_dynamic_char(rest[i + 1]):
                     return None
                 selectors["py"] = selectors["python"] = rest[i + 1]
                 i += 2
@@ -525,6 +692,8 @@ def hatch_invocation(words: list[str]) -> tuple[str, str, list[str], dict[str, s
                 selectors["py"] = selectors["python"] = val
                 i += 1
             elif "=" not in opt and opt in HATCH_TEST_VALUED:
+                if i + 1 >= len(rest) or _has_dynamic_char(rest[i + 1]):
+                    return None
                 i += 2
             else:
                 i += 1
@@ -547,24 +716,39 @@ def _locate_hatch(start_dir: str, read) -> tuple[str, dict[str, dict], bool] | N
     if chain is None:
         return None
     for folder in chain:
-        merged: dict[str, dict] = {}
+        merged_raw: dict[str, dict] = {}
         saw_hatch_project = False
-        for candidate in ("hatch.toml", "pyproject.toml"):
+        # Read `pyproject.toml` first and overlay `hatch.toml` before inheritance resolution so `[envs.lint]` in
+        # `hatch.toml` still inherits `[tool.hatch.envs.default]` declared in `pyproject.toml`.
+        for candidate in ("pyproject.toml", "hatch.toml"):
             rel = candidate if folder == "." else f"{folder}/{candidate}"
             body = read(rel)
             if body is None:
                 continue
-            if candidate in ("hatch.toml", "pyproject.toml"):
-                saw_hatch_project = True
+            saw_hatch_project = True
             try:
-                envs, _ = parse_hatch(rel, body)
+                raw_envs, _ = _extract_hatch_raw_envs(rel, body, need_lines=False)
             except (ValueError, LookupError):
                 continue
-            if envs:
-                for k, v in envs.items():
-                    merged.setdefault(k, v)
-        if merged or saw_hatch_project:
-            return folder, merged, saw_hatch_project
+            for env_name, raw_env in raw_envs.items():
+                if env_name not in merged_raw:
+                    merged_raw[env_name] = dict(raw_env)
+                else:
+                    prev = merged_raw[env_name]
+                    merged_raw[env_name] = {
+                        "explicit_tpl": raw_env["explicit_tpl"] or prev["explicit_tpl"],
+                        "detached": raw_env["detached"] if raw_env["detached"] is not None else prev["detached"],
+                        "own_env": {**prev["own_env"], **raw_env["own_env"]},
+                        "own_scripts": {**prev["own_scripts"], **raw_env["own_scripts"]},
+                        "own_default_args": (
+                            raw_env["own_default_args"]
+                            if raw_env["own_default_args"] is not None
+                            else prev["own_default_args"]
+                        ),
+                        "own_matrix": raw_env["own_matrix"] if raw_env["own_matrix"] is not None else prev["own_matrix"],
+                    }
+        if saw_hatch_project:
+            return folder, _resolve_hatch_envs(merged_raw), True
     return None
 
 
@@ -592,23 +776,47 @@ def _expand_hatch(words: list[str], cwd: str, read) -> list[tuple[str, dict[str,
 
     scripts = dict(env["scripts"])
     if env_name == "hatch-test":
-        scripts.setdefault("run", {"name": "run", "line": 1, "commands": ["pytest{env:HATCH_TEST_ARGS:} {args}"]})
+        scripts.setdefault(
+            "run",
+            {"name": "run", "line": 1, "commands": ["pytest{env:HATCH_TEST_ARGS:} {args}"], "defined_in": "hatch-test"},
+        )
+        scripts.setdefault(
+            "run-cov",
+            {
+                "name": "run-cov",
+                "line": 1,
+                "commands": ["coverage run -m pytest{env:HATCH_TEST_ARGS:} {args}"],
+                "defined_in": "hatch-test",
+            },
+        )
+        scripts.setdefault(
+            "cov-combine",
+            {"name": "cov-combine", "line": 1, "commands": ["coverage combine"], "defined_in": "hatch-test"},
+        )
         scripts.setdefault(
             "cov",
-            {"name": "cov", "line": 1, "commands": ["coverage run -m pytest{env:HATCH_TEST_ARGS:} {args}"]},
+            {
+                "name": "cov",
+                "line": 1,
+                "commands": ["run-cov", "cov-combine", "coverage report"],
+                "defined_in": "hatch-test",
+            },
         )
     if root_script not in scripts:
         return []
 
-    matrix_vars = dict(selectors)
-    for row in env["matrix"]:
-        for axis, vals in row.items():
-            if len(vals) == 1:
-                matrix_vars.setdefault(axis, vals[0])
+    matrix_vars = {**_hatch_matrix_singletons(env["matrix"], selectors), **selectors}
+    raw_env_vars = dict(env["env"])
+    env_vars: dict[str, str] = {}
+    for k, v in raw_env_vars.items():
+        formatted_v = _format_cmd_string(
+            v, [], env=raw_env_vars, matrix_vars=matrix_vars, hatch_fields=True, append_args=False
+        )
+        if not _has_unresolved_brace(formatted_v):
+            env_vars[k] = formatted_v
 
     emitted: list[tuple[str, dict[str, str], str]] = []
     visiting: set[str] = set()
-    env_vars = dict(env["env"])
     default_args = list(env["default_args"])
 
     def walk(name: str, call_args: list[str], depth: int) -> None:
@@ -623,10 +831,10 @@ def _expand_hatch(words: list[str], cwd: str, read) -> list[tuple[str, dict[str,
             any_args = any(_has_args_placeholder(c) for c in commands)
             for raw_cmd in commands:
                 stripped = _hatch_strip_ignore(raw_cmd)
-                tokens = _split_words(stripped)
+                tokens = _single_command_words(stripped)
                 if tokens and tokens[0] in scripts and tokens[0] != name:
-                    ref_tail = _format_cmd_string(
-                        " ".join(tokens[1:]),
+                    forwarded = _format_arg_tokens(
+                        tokens[1:],
                         call_args,
                         default_args=default_args,
                         env=env_vars,
@@ -634,7 +842,7 @@ def _expand_hatch(words: list[str], cwd: str, read) -> list[tuple[str, dict[str,
                         hatch_fields=True,
                         append_args=not any_args,
                     )
-                    walk(tokens[0], _split_words(ref_tail) if ref_tail else [], depth + 1)
+                    walk(tokens[0], forwarded, depth + 1)
                 else:
                     rendered = _format_cmd_string(
                         stripped,
@@ -661,8 +869,11 @@ def _expand_hatch(words: list[str], cwd: str, read) -> list[tuple[str, dict[str,
 def _pdm_env_file(raw: object) -> str | None:
     if isinstance(raw, str) and raw.strip():
         return raw.strip()
-    if isinstance(raw, dict) and isinstance(raw.get("override"), str) and raw["override"].strip():
-        return raw["override"].strip()
+    if isinstance(raw, dict):
+        for key in ("override", "default"):
+            val = raw.get(key)
+            if isinstance(val, str) and val.strip():
+                return val.strip()
     return None
 
 
@@ -670,9 +881,11 @@ def parse_pdm(
     file: str,
     text: str,
     parsed: tuple[dict, dict, list[str]] | None = None,
+    *,
+    need_lines: bool = True,
 ) -> tuple[dict[str, dict], list[tuple[int | None, str]], list[str]]:
     """Parse `[tool.pdm.scripts]` from `pyproject.toml`, returning `(scripts, env_files, gaps)`."""
-    data, lines, gaps = _load_toml(file, text, parsed)
+    data, lines, gaps = _load_toml(file, text, parsed, need_lines=need_lines)
     if PurePosixPath(file).name != "pyproject.toml":
         return {}, [], list(gaps)
     tool_pdm = (data.get("tool") or {}).get("pdm") if isinstance(data.get("tool"), dict) else None
@@ -738,7 +951,7 @@ def parse_pdm(
                     if not isinstance(item, str) or not item.strip():
                         continue
                     runs.append((c_line, item))
-                    words = _split_words(item)
+                    words = _single_command_words(item)
                     if words and words[0] in declared_names:
                         actions.append(("ref", words))
                         if not words[0].startswith("_"):
@@ -785,17 +998,16 @@ def pdm_nodes(
     from daodan.core.premap import command_nodes
 
     scripts, env_files, gaps = parse_pdm(file, text, parsed)
+    public_names = [name for name, spec in scripts.items() if not spec["private"]]
+    name_map, _ = _allocate_node_names(public_names, "pdm", existing_names)
     nodes: list[dict] = []
-    taken = set(existing_names)
-    for name, spec in scripts.items():
-        if spec["private"]:
-            continue
-        node_name = f"pdm:{name}" if name in taken else name
-        taken.add(node_name)
+    for name in public_names:
+        spec = scripts[name]
         more = {"dir": spec["cwd"]} if spec["cwd"] else {}
+        mapped_needs = [name_map.get(dep, dep) for dep in spec["needs"]]
         nodes.append(command_nodes._node(
-            file, spec["line"], node_name, ["pdm", "run", name], spec["runs"],
-            needs=spec["needs"], opens=spec["opens"], params=spec["params"], **more,
+            file, spec["line"], name_map[name], ["pdm", "run", name], spec["runs"],
+            needs=mapped_needs, opens=spec["opens"], params=spec["params"], **more,
         ))
     for ef_line, ef_path in env_files:
         gaps.append(f"line {ef_line}: `env_file = {ef_path!r}` is not read in static file node")
@@ -820,15 +1032,19 @@ def pdm_invocation(words: list[str]) -> tuple[str | None, str, list[str], frozen
     i = 0
     while i < len(rest) and rest[i].startswith("-"):
         opt = rest[i]
-        if opt in HELP_STOP:
+        if opt in HELP_STOP or opt in ("-g", "--global"):
             return None
-        if opt in ("-p", "--project") and i + 1 < len(rest):
+        if opt in ("-p", "--project"):
+            if i + 1 >= len(rest):
+                return None
             directory = rest[i + 1]
             i += 2
         elif opt.startswith(("--project=", "-p=")):
             directory = opt.partition("=")[2]
             i += 1
         elif "=" not in opt and opt in PDM_GLOBAL_VALUED:
+            if i + 1 >= len(rest) or _has_dynamic_char(rest[i + 1]):
+                return None
             i += 2
         else:
             i += 1
@@ -838,24 +1054,30 @@ def pdm_invocation(words: list[str]) -> tuple[str | None, str, list[str], frozen
     skipped: set[str] = set()
     while i < len(rest) and rest[i].startswith("-"):
         opt = rest[i]
-        if opt in HELP_STOP or opt in ("-l", "--list", "-j", "--json"):
+        if opt in HELP_STOP or opt in ("-g", "--global", "-l", "--list", "-j", "--json"):
             return None
         if opt == "--":
             i += 1
             break
-        if opt in ("-p", "--project") and i + 1 < len(rest):
+        if opt in ("-p", "--project"):
+            if i + 1 >= len(rest):
+                return None
             directory = rest[i + 1]
             i += 2
         elif opt.startswith(("--project=", "-p=")):
             directory = opt.partition("=")[2]
             i += 1
-        elif opt in ("-k", "--skip") and i + 1 < len(rest):
+        elif opt in ("-k", "--skip"):
+            if i + 1 >= len(rest):
+                return None
             skipped.update(part.strip() for part in rest[i + 1].split(",") if part.strip())
             i += 2
         elif opt.startswith(("--skip=", "-k=")):
             skipped.update(part.strip() for part in opt.partition("=")[2].split(",") if part.strip())
             i += 1
         elif "=" not in opt and opt in PDM_RUN_VALUED:
+            if i + 1 >= len(rest) or _has_dynamic_char(rest[i + 1]):
+                return None
             i += 2
         else:
             i += 1
@@ -881,12 +1103,11 @@ def _expand_pdm(words: list[str], cwd: str, read) -> list[tuple[str, dict[str, s
         if body is None:
             continue
         try:
-            scripts, _, _ = parse_pdm(rel, body)
+            scripts, _, _ = parse_pdm(rel, body, need_lines=False)
         except (ValueError, LookupError):
-            continue
-        if scripts:
-            located = (folder, scripts)
-            break
+            return []
+        located = (folder, scripts)
+        break
     if located is None:
         return []
     project_dir, scripts = located
@@ -922,10 +1143,7 @@ def _expand_pdm(words: list[str], cwd: str, read) -> list[tuple[str, dict[str, s
                             emitted.append((eff_dir, dict(eff_env), rendered))
                     elif kind == "ref" and isinstance(payload, list) and payload:
                         ref_target = payload[0]
-                        ref_args = [*payload[1:], *(call_args if len(actions) == 1 and not _has_args_placeholder(" ".join(payload[1:])) else ())]
-                        if len(payload) > 1 and any(_has_args_placeholder(tok) for tok in payload[1:]):
-                            formatted_tail = _format_cmd_argv(payload[1:], call_args)
-                            ref_args = _split_words(formatted_tail)
+                        ref_args = _format_arg_tokens(payload[1:], call_args, append_args=len(actions) == 1)
                         walk(ref_target, ref_args, eff_env, depth + 1)
             post = spec["post"]
             if post and ":post" not in skipped and ":all" not in skipped and post not in skipped:
@@ -944,37 +1162,65 @@ def _expand_pdm(words: list[str], cwd: str, read) -> list[tuple[str, dict[str, s
 def _resolve_taskipy_variables(raw_vars: object) -> dict[str, str]:
     if not isinstance(raw_vars, dict):
         return {}
-    values: dict[str, str] = {}
+    raw_values: dict[str, str] = {}
     recursive_keys: set[str] = set()
     for key, entry in raw_vars.items():
         if not isinstance(key, str):
             continue
         if isinstance(entry, (str, int, float, bool)):
-            values[key] = json.dumps(entry) if isinstance(entry, bool) else str(entry)
+            raw_values[key] = json.dumps(entry) if isinstance(entry, bool) else str(entry)
         elif isinstance(entry, dict) and isinstance(entry.get("var"), (str, int, float, bool)):
             val = entry["var"]
-            values[key] = json.dumps(val) if isinstance(val, bool) else str(val)
+            raw_values[key] = json.dumps(val) if isinstance(val, bool) else str(val)
             if entry.get("recursive") is True:
                 recursive_keys.add(key)
-    for _ in range(DEPTH):
-        any_changed = False
-        for key in recursive_keys:
-            updated, changed = _replace_braces(values[key], lambda name: values.get(name))
-            if changed and updated != values[key]:
-                values[key] = updated
-                any_changed = True
-        if not any_changed:
-            break
-    return values
+
+    memo: dict[str, str] = {}
+
+    def resolve_var(key: str, visiting: frozenset[str], depth: int) -> str | None:
+        if key not in raw_values:
+            return None
+        if key in memo:
+            return memo[key]
+        raw_val = raw_values[key]
+        if key not in recursive_keys or depth > DEPTH:
+            return raw_val
+        if key in visiting:
+            return None
+        next_visiting = visiting | {key}
+        aborted = False
+
+        def sub(inner: str) -> str | None:
+            nonlocal aborted
+            if aborted or inner in next_visiting:
+                return None
+            val = resolve_var(inner, next_visiting, depth + 1)
+            if val is not None and len(val) > MAX_VAR_LEN:
+                aborted = True
+                return None
+            return val
+
+        expanded, _ = _replace_braces(raw_val, sub)
+        if aborted or len(expanded) > MAX_VAR_LEN:
+            result = raw_val
+        else:
+            result = expanded
+        if not visiting:
+            memo[key] = result
+        return result
+
+    return {key: resolve_var(key, frozenset(), 0) or raw_values[key] for key in raw_values}
 
 
 def parse_taskipy(
     file: str,
     text: str,
     parsed: tuple[dict, dict, list[str]] | None = None,
+    *,
+    need_lines: bool = True,
 ) -> tuple[dict[str, dict], dict, list[str]]:
     """Parse `[tool.taskipy.tasks]`, `[tool.taskipy.variables]` and `[tool.taskipy.settings]` from `pyproject.toml`."""
-    data, lines, gaps = _load_toml(file, text, parsed)
+    data, lines, gaps = _load_toml(file, text, parsed, need_lines=need_lines)
     if PurePosixPath(file).name != "pyproject.toml":
         return {}, {}, list(gaps)
     tool_taskipy = (data.get("tool") or {}).get("taskipy") if isinstance(data.get("tool"), dict) else None
@@ -1020,7 +1266,6 @@ def parse_taskipy(
         pre_hook = f"pre_{name}" if not is_hook and f"pre_{name}" in declared_names else None
         post_hook = f"post_{name}" if not is_hook and f"post_{name}" in declared_names else None
         needs = [hook for hook in (pre_hook, post_hook) if hook]
-        runs = [(line, raw_cmd)]
         tasks[name] = {
             "name": name,
             "line": line,
@@ -1047,15 +1292,16 @@ def taskipy_nodes(
     from daodan.core.premap import command_nodes
 
     tasks, _, gaps = parse_taskipy(file, text, parsed)
+    task_names = list(tasks)
+    name_map, _ = _allocate_node_names(task_names, "taskipy", existing_names)
     nodes: list[dict] = []
-    taken = set(existing_names)
-    for name, task in tasks.items():
-        node_name = f"taskipy:{name}" if name in taken else name
-        taken.add(node_name)
+    for name in task_names:
+        task = tasks[name]
         more = {"dir": task["cwd"]} if task["cwd"] else {}
+        mapped_needs = [name_map.get(dep, dep) for dep in task["needs"]]
         nodes.append(command_nodes._node(
-            file, task["line"], node_name, ["task", name], [(task["line"], task["raw_cmd"])],
-            needs=task["needs"], opens=task["opens"], **more,
+            file, task["line"], name_map[name], ["task", name], [(task["line"], task["raw_cmd"])],
+            needs=mapped_needs, opens=task["opens"], **more,
         ))
     return nodes, gaps
 
@@ -1086,7 +1332,7 @@ def taskipy_invocation(words: list[str]) -> tuple[str, list[str], bool] | None:
 
 
 def _locate_taskipy(start_dir: str, read, *, explicit_module: bool) -> tuple[str, dict[str, dict], dict] | None:
-    """Find `[tool.taskipy.tasks]` at or above `start_dir`.
+    """Find `[tool.taskipy.tasks]` at the nearest `pyproject.toml` at or above `start_dir`.
 
     When `explicit_module` is `False` (the `task` binary name shared with Go Task), yield to Go Task whenever a
     reached folder declares a `Taskfile.*` without declaring `[tool.taskipy.tasks]` in that same folder.
@@ -1101,11 +1347,10 @@ def _locate_taskipy(start_dir: str, read, *, explicit_module: bool) -> tuple[str
         body = read(rel)
         if body is not None:
             try:
-                tasks, settings, _ = parse_taskipy(rel, body)
+                tasks, settings, _ = parse_taskipy(rel, body, need_lines=False)
             except (ValueError, LookupError):
-                tasks, settings = {}, {}
-            if tasks:
-                return folder, tasks, settings
+                return None
+            return (folder, tasks, settings) if tasks else None
         if not explicit_module:
             has_go_taskfile = any(
                 read(tf if folder == "." else f"{folder}/{tf}") is not None
@@ -1146,7 +1391,8 @@ def _expand_taskipy(words: list[str], cwd: str, read) -> list[tuple[str, dict[st
             eff_dir = _join_rel(project_dir, task["cwd"])
             if eff_dir is not None:
                 cmd_line = f"{task['cmd']} {shlex.join(call_args)}".strip() if call_args else task["cmd"].strip()
-                nested = taskipy_invocation(_split_words(cmd_line))
+                single_words = _single_command_words(cmd_line)
+                nested = taskipy_invocation(single_words) if single_words is not None else None
                 if nested is not None and nested[0] in tasks:
                     walk(nested[0], nested[1], eff_env, depth + 1)
                 elif cmd_line:
@@ -1169,9 +1415,11 @@ def parse_pipenv(
     file: str,
     text: str,
     parsed: tuple[dict, dict, list[str]] | None = None,
+    *,
+    need_lines: bool = True,
 ) -> tuple[dict[str, dict], list[str]]:
     """Parse `[scripts]` from `Pipfile`."""
-    data, lines, gaps = _load_toml(file, text, parsed)
+    data, lines, gaps = _load_toml(file, text, parsed, need_lines=need_lines)
     if PurePosixPath(file).name not in PIPFILES:
         return {}, list(gaps)
     scripts_tbl = data.get("scripts")
@@ -1210,7 +1458,7 @@ def parse_pipenv(
             "line": line,
             "runs": runs,
             "actions": actions,
-            "opens": _opens_of(runs),
+            "opens": _opens_of(runs, braces=False),
         }
     return scripts, list(gaps)
 
@@ -1251,6 +1499,8 @@ def pipenv_invocation(words: list[str]) -> tuple[str, list[str]] | None:
         if opt in HELP_STOP or opt in ("--where", "--venv", "--py", "--envs", "--rm", "--man", "--support"):
             return None
         if "=" not in opt and opt in PIPENV_VALUED:
+            if i + 1 >= len(rest) or _has_dynamic_char(rest[i + 1]):
+                return None
             i += 2
         else:
             i += 1
@@ -1280,9 +1530,9 @@ def _expand_pipenv(words: list[str], cwd: str, read) -> list[tuple[str, dict[str
         if body is None:
             continue
         try:
-            scripts, _ = parse_pipenv(rel, body)
+            scripts, _ = parse_pipenv(rel, body, need_lines=False)
         except (ValueError, LookupError):
-            continue
+            return []
         located = (folder, scripts)
         break
     if located is None:
@@ -1299,7 +1549,7 @@ def _expand_pipenv(words: list[str], cwd: str, read) -> list[tuple[str, dict[str
             if cmd_line:
                 emitted.append((project_dir, {}, cmd_line))
         elif kind == "argv" and isinstance(payload, list):
-            cmd_line = _format_cmd_argv(payload, extra_args)
+            cmd_line = shlex.join([*payload, *extra_args])
             if cmd_line:
                 emitted.append((project_dir, {}, cmd_line))
     return emitted
@@ -1310,39 +1560,54 @@ def _expand_pipenv(words: list[str], cwd: str, read) -> list[tuple[str, dict[str
 # ---------------------------------------------------------------------------
 
 def declared_shell_commands(file: str, text: str) -> list[str]:
-    """Return raw shell command strings declared in Hatch, PDM, Taskipy or Pipenv tables of `file`
+    """Return formatted shell command strings declared in Hatch, PDM, Taskipy or Pipenv tables of `file`
     (never Python `{call = \"mod:fn\"}` entries), for static `unittest` discovery in `python_tests`."""
     base = PurePosixPath(file).name
     if base not in ("pyproject.toml", *HATCHFILES, *PIPFILES):
         return []
-    parsed = _load_toml(file, text, None)
+    parsed = _load_toml(file, text, None, need_lines=False)
     commands: list[str] = []
     if base in ("pyproject.toml", *HATCHFILES):
-        envs, _ = parse_hatch(file, text, parsed)
+        envs, _ = parse_hatch(file, text, parsed, need_lines=False)
         for env in envs.values():
             all_scripts = env["scripts"]
+            singletons = _hatch_matrix_singletons(env["matrix"], {})
             for script_name, spec in env["own_scripts"].items():
                 for raw_cmd in spec["commands"]:
                     stripped = _hatch_strip_ignore(raw_cmd)
-                    tokens = _split_words(stripped)
+                    tokens = _single_command_words(stripped)
                     if not (tokens and tokens[0] in all_scripts and tokens[0] != script_name):
-                        commands.append(stripped)
+                        formatted = _format_cmd_string(
+                            stripped,
+                            [],
+                            default_args=env["default_args"],
+                            env=env["env"],
+                            matrix_vars=singletons,
+                            hatch_fields=True,
+                            append_args=False,
+                        )
+                        if formatted:
+                            commands.append(formatted)
     if base == "pyproject.toml":
-        pdm_scripts, _, _ = parse_pdm(file, text, parsed)
+        pdm_scripts, _, _ = parse_pdm(file, text, parsed, need_lines=False)
         for spec in pdm_scripts.values():
             for kind, payload in spec["actions"]:
                 if kind == "cmd" and isinstance(payload, str):
-                    commands.append(payload)
+                    formatted = _format_cmd_string(payload, [], append_args=False)
+                    if formatted:
+                        commands.append(formatted)
                 elif kind == "argv" and isinstance(payload, list):
-                    commands.append(shlex.join(payload))
-        taskipy_tasks, settings, _ = parse_taskipy(file, text, parsed)
+                    formatted = _format_cmd_argv(payload, [])
+                    if formatted:
+                        commands.append(formatted)
+        taskipy_tasks, settings, _ = parse_taskipy(file, text, parsed, need_lines=False)
         runner_prefix = settings.get("runner") or ""
         for task in taskipy_tasks.values():
             cmd_line = task["cmd"].strip()
             if cmd_line:
                 commands.append(f"{runner_prefix} {cmd_line}".strip() if runner_prefix else cmd_line)
     if base in PIPFILES:
-        pipenv_scripts, _ = parse_pipenv(file, text, parsed)
+        pipenv_scripts, _ = parse_pipenv(file, text, parsed, need_lines=False)
         for spec in pipenv_scripts.values():
             for kind, payload in spec["actions"]:
                 if kind == "cmd" and isinstance(payload, str):

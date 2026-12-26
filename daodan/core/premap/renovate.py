@@ -778,12 +778,14 @@ def _commands_with_poe(script: str, cwd: str, read) -> list[tuple[str, dict, lis
     visiting: set[tuple[str, tuple[str, ...]]] = set()
 
     def walk_command(cur_cwd: str, cur_sets: dict, command: list[str], depth: int) -> None:
-        expanded.append((cur_cwd, cur_sets, command))
         call_key = (cur_cwd, tuple(command))
-        if depth >= 4 or call_key in visiting:
-            return
-        sub_runs = poe.expand(command, cur_cwd, read) or python_scripts.expand(command, cur_cwd, read)
+        sub_runs = (
+            (poe.expand(command, cur_cwd, read) or python_scripts.expand(command, cur_cwd, read))
+            if (depth < 4 and call_key not in visiting)
+            else []
+        )
         if not sub_runs:
+            expanded.append((cur_cwd, cur_sets, command))
             return
         visiting.add(call_key)
         try:
@@ -908,20 +910,17 @@ def _declared_all(here: str, script: str, cwd: str, tests: list[dict], read, run
     held = {_test_slot(entry.get("root") or ".", entry.get("runner"), entry.get("argv") or ()) for entry in tests}
     candidates: list[tuple[str, str, list[str]]] = []
     for _, command in compose.assigned(script):
-        runner = _runner(command, runners)
-        if runner is not None:
-            slot = _test_slot(cwd, runner, command)
-            if slot not in held and not _tests_of(shlex.join(command), cwd, tests, read):
-                held.add(slot)
-                candidates.append((cwd, runner, command))
-        elif poe.invocation(command) is not None or python_scripts.has_invocation(command):
-            for sub_cwd, _, sub_cmd in _commands_with_poe(shlex.join(command), cwd, read)[1:]:
-                sub_runner = _runner(sub_cmd, runners)
-                if sub_runner is not None:
-                    slot = _test_slot(sub_cwd, sub_runner, sub_cmd)
-                    if slot not in held and not _tests_of(shlex.join(sub_cmd), sub_cwd, tests, read):
-                        held.add(slot)
-                        candidates.append((sub_cwd, sub_runner, sub_cmd))
+        if poe.invocation(command) is not None or python_scripts.has_invocation(command):
+            sub_commands = _commands_with_poe(shlex.join(command), cwd, read)
+        else:
+            sub_commands = [(cwd, {}, command)]
+        for sub_cwd, _, sub_cmd in sub_commands:
+            sub_runner = _runner(sub_cmd, runners)
+            if sub_runner is not None:
+                slot = _test_slot(sub_cwd, sub_runner, sub_cmd)
+                if slot not in held and not _tests_of(shlex.join(sub_cmd), sub_cwd, tests, read):
+                    held.add(slot)
+                    candidates.append((sub_cwd, sub_runner, sub_cmd))
     if not candidates or (not any(r == test_runners.RUST_RUNNER for _, r, _ in candidates)
                           and _tests_of(script, cwd, tests, read)):
         return []

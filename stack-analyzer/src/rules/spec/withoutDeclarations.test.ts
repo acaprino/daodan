@@ -423,11 +423,21 @@ describe('local dependencies inside and outside the copy', () => {
     expect(tables.techs.has('hatchling')).toBe(false);
 
     const standalone = await scan({
-      'sub/hatch.toml': '[envs.default.scripts]\ntest = "pytest"\n',
+      'sub/hatch.toml': [
+        '[envs.default]',
+        'dependencies = ["pytest>=8"]',
+        '[envs.lint]',
+        'extra-dependencies = ["ruff>=0.6"]',
+        '[envs.default.scripts]',
+        'test = "pytest"',
+      ].join('\n'),
       'api/pdm.lock': 'lock_version = "4.5"\n',
+      'web/Pipfile.lock': '{"_meta": {"hash": {"sha256": "0"}}}\n',
     });
 
-    expect([...standalone.techs]).toStrictEqual(expect.arrayContaining(['hatch', 'pdm']));
+    expect([...standalone.techs]).toStrictEqual(
+      expect.arrayContaining(['hatch', 'pdm', 'pipenv', 'pytest', 'ruff'])
+    );
 
     const negatives = await scan({
       'pyproject.toml': [

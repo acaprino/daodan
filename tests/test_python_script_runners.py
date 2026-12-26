@@ -505,9 +505,279 @@ def test_preparation_family_and_security_ecosystem_aliases_cover_all_four_runner
     assert python_prep.family({"runner": "task", "declared_in": "pyproject.toml:14"}, {}) == "python"
     assert python_prep.family({"runner": "task", "declared_in": "Taskfile.yml:4"}, {}) is None
 
-    # Go Task archive is not unpacked onto PATH when a module runs `task` inside the Python family (Taskipy).
-    assert task_prep.used({"family": "python", "start": {"argv": ["task", "serve"]}}) is False
-    assert task_prep.used({"family": "task", "start": {"argv": ["task", "serve"]}}) is True
+    # Planned `module_commands` / `commands` starts carry `commands-box.json#...`, not `pyproject.toml:14`.
+    taskipy_record = {
+        "packages": [{"ecosystem": "pypi", "name": "taskipy", "declared_in": "pyproject.toml#L8"}],
+        "command_files": [{"path": "pyproject.toml", "nodes": [{"name": "serve", "call": ["task", "serve"]}]}],
+    }
+    assert python_prep.family(
+        {"runner": "task", "root": ".", "declared_in": "commands-box.json#s1"}, taskipy_record
+    ) == "python"
+    # A closer subfolder `Taskfile.yml` keeps Go Task ownership for `go-svc`.
+    mixed_record = {
+        **taskipy_record,
+        "command_files": [
+            *taskipy_record["command_files"],
+            {"path": "go-svc/Taskfile.yml", "nodes": [{"name": "serve", "call": ["task", "serve"]}]},
+        ],
+    }
+    assert python_prep.family(
+        {"runner": "task", "root": "go-svc", "declared_in": "commands-box.json#s2"}, mixed_record
+    ) is None
+
+    # Go Task archive is skipped for Taskipy invocations on Python modules, but unpacked when a Python module's
+    # `build` or `verify` step explicitly runs a `Taskfile.yml` target.
+    assert task_prep.used({"family": "python", "argv": ["task", "serve"], "declared_in": "pyproject.toml:14"}) is False
+    assert task_prep.used({"family": "python", "argv": ["task", "serve"], "declared_in": "commands-box.json#s1"}) is False
+    assert task_prep.used({
+        "family": "python",
+        "argv": ["uvicorn", "app:app"],
+        "build": {"runner": "task", "argv": ["task", "codegen"], "declared_in": "Taskfile.yml:4"},
+    }) is True
+    assert task_prep.used({"family": "task", "argv": ["task", "serve"]}) is True
+    assert python_prep.used({"family": "node", "verify": [{"runner": "pdm", "argv": ["pdm", "run", "test"]}]}) is True
 
     for alias in ("pdm", "pipenv", "hatch"):
         assert ecosystems.canonical(alias) == "pypi"
+
+
+def test_taskipy_self_recursive_variables_avoid_exponential_blowup_and_preserve_escaped_braces() -> None:
+    bomb = """\
+[tool.taskipy.settings]
+use_vars = true
+
+[tool.taskipy.variables]
+a = { var = "{a}{a}{a}{a}{a}{a}{a}{a}{a}{a}", recursive = true }
+msg = "literal {{a}}"
+
+[tool.taskipy.tasks]
+t = "echo {a} {msg} {{kept}}"
+"""
+    nodes, _, gaps = command_nodes.read("pyproject.toml", bomb)
+    assert gaps == []
+    assert len(nodes) == 1
+    expanded = python_scripts.expand(["task", "t"], ".", _make_reader({"pyproject.toml": bomb}))
+    assert expanded == [(".", {}, "echo {a}{a}{a}{a}{a}{a}{a}{a}{a}{a} literal {a} {kept}")]
+
+
+def test_compound_shell_scripts_and_quoted_sibling_args_expand_via_bash_syntax_tree() -> None:
+    taskipy_compound = """\
+[tool.taskipy.tasks]
+lint = "ruff check ."
+test = "pytest tests/api"
+ci = "task lint && task test"
+"""
+    suite = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml#tool.pytest.ini_options"}
+    wf = {
+        "jobs": {
+            "ci": {
+                "runs-on": "ubuntu-24.04",
+                "daodanUbuntu": True,
+                "steps": [
+                    {"daodanUbuntu": True, "run": "sudo apt-get install -y libpq-dev"},
+                    {"daodanUbuntu": True, "run": "task ci"},
+                ],
+            }
+        }
+    }
+    facts, gaps = _workflows({"pyproject.toml": taskipy_compound}, (".github/workflows/ci.yml", wf), tests=[suite])
+    assert gaps == []
+    assert [p["name"] for p in facts["packages"] if not p.get("optional")] == ["libpq-dev"]
+
+    hatch_quoted = """\
+[tool.hatch.envs.default.scripts]
+pytest = "pytest {args}"
+unit = 'pytest -m "not slow"'
+"""
+    assert python_scripts.expand(["hatch", "run", "unit"], ".", _make_reader({"pyproject.toml": hatch_quoted})) == [
+        (".", {}, "pytest -m 'not slow'"),
+    ]
+
+
+def test_parameterized_hatch_and_pdm_unittest_scripts_do_not_poison_step9_security_coverage() -> None:
+    from daodan.security import coverage as sec_coverage
+
+    pyproject = """\
+[project]
+name = "unit-demo"
+
+[tool.pdm.scripts]
+unit = "python -m unittest {args:discover -s tests}"
+
+[tool.hatch.envs.default.scripts]
+check = "python -m unittest {args}"
+"""
+    inv = _FakeInventory({"pyproject.toml": pyproject, "tests/test_u.py": "import unittest\n"})
+    res = python_tests.run(SimpleNamespace(inventory=inv, graph={"modules": []}))
+    assert res is not None
+    assert res["gaps"] == []
+    assert res["facts"]["tests"] == [
+        {"root": ".", "runner": "unittest", "declared_in": "pyproject.toml", "args": []}
+    ]
+
+    pdm_only = '[project]\nname = "u2"\n[tool.pdm.scripts]\nunit = "python -m unittest {args:discover -s tests}"\n'
+    pdm_res = python_tests.run(
+        SimpleNamespace(inventory=_FakeInventory({"pyproject.toml": pdm_only}), graph={"modules": []})
+    )
+    assert pdm_res is not None and pdm_res["gaps"] == []
+    assert pdm_res["facts"]["tests"] == [
+        {"root": ".", "runner": "unittest", "declared_in": "pyproject.toml", "args": ["discover", "-s", "tests"]}
+    ]
+
+    # Even an unexpanded shell variable in a test script emits `manifest_partial`, never `manifest_unreadable` in Step 9.
+    dyn_inv = _FakeInventory({
+        "pyproject.toml": '[project]\nname = "dyn"\n[tool.pdm.scripts]\nunit = "python -m unittest $UNIT_ARGS"\n',
+    })
+    dyn_res = python_tests.run(SimpleNamespace(inventory=dyn_inv, graph={"modules": []}))
+    assert dyn_res is not None
+    assert [g["kind"] for g in dyn_res["gaps"]] == ["manifest_partial"]
+    tagged_gaps = [{**g, "source": f"{python_tests.NAME}@{python_tests.VERSION}"} for g in dyn_res["gaps"]]
+    assert list(sec_coverage.coverage_gaps({}, {"gaps": tagged_gaps})) == []
+
+
+def test_renovate_suppresses_outer_wrapper_when_pdm_script_named_pytest_changes_cwd_or_runs_linter() -> None:
+    monorepo_files = {
+        "pyproject.toml": (
+            '[project]\nname = "root"\n[tool.pdm.scripts]\n'
+            'pytest = { cmd = "pytest", working_dir = "api", env = { API_DB = "1" } }\n'
+        ),
+        "api/pyproject.toml": '[project]\nname = "api"\n[tool.pytest.ini_options]\n',
+        "worker/pyproject.toml": '[project]\nname = "worker"\n[tool.pytest.ini_options]\n',
+    }
+    suites = [
+        {"runner": "pytest", "root": "api", "declared_in": "api/pyproject.toml#tool.pytest.ini_options"},
+        {"runner": "pytest", "root": "worker", "declared_in": "worker/pyproject.toml#tool.pytest.ini_options"},
+    ]
+    wf = {
+        "jobs": {
+            "api": {
+                "runs-on": "ubuntu-24.04",
+                "daodanUbuntu": True,
+                "steps": [
+                    {"daodanUbuntu": True, "run": "sudo apt-get install -y libxml2-dev"},
+                    {"daodanUbuntu": True, "run": "pdm run pytest"},
+                ],
+            }
+        }
+    }
+    facts, gaps = _workflows(monorepo_files, (".github/workflows/ci.yml", wf), tests=suites)
+    assert gaps == []
+    test_steps = [s for s in facts["ci_steps"] if s.get("test")]
+    assert [s["tests"] for s in test_steps] == ["api/pyproject.toml#tool.pytest.ini_options"]
+    assert test_steps[0]["env"] == {"API_DB": "1"}
+
+    # A script named `pytest` that runs a linter must not bind as a pytest execution.
+    lint_only = {'pyproject.toml': '[project]\nname = "x"\n[tool.pdm.scripts]\npytest = "ruff check ."\n'}
+    l_facts, _ = _workflows(lint_only, (".github/workflows/ci.yml", wf), tests=[suites[0]])
+    assert [s for s in l_facts.get("ci_steps", ()) if s.get("test")] == []
+
+
+def test_cli_boolean_flags_multi_row_hatch_matrix_cross_file_inheritance_and_manifest_units(tmp_path) -> None:
+    from daodan.core import module_derive, snapshot
+    from daodan.formats import register
+
+    # `Pipfile.lock` is admitted as a manifest for Stack Analyzer input.
+    assert "Pipfile.lock" in register.MANIFESTS
+
+    # CLI flags: `hatch test -r` (boolean `--randomize`), `hatch test --cover` (custom `run-cov`),
+    # `pipenv --site-packages run`, `pdm -p api run -v pytest`, and `pdm -g run` rejection.
+    files = {
+        "pyproject.toml": """\
+[tool.hatch.envs.default]
+env-vars = { BASE_FLAG = "1", UNRESOLVED_ROOT = "{root}/src" }
+scripts = { base_lint = "ruff check ." }
+
+[tool.hatch.envs.hatch-test]
+extra-scripts = { run-cov = "coverage run --parallel-mode -m pytest {args}" }
+
+[[tool.hatch.envs.ci.matrix]]
+python = ["3.11"]
+django = ["4.2"]
+
+[[tool.hatch.envs.ci.matrix]]
+python = ["3.13"]
+django = ["5.1"]
+
+[tool.hatch.envs.ci.scripts]
+test = "pytest --ds=settings_{matrix:django}"
+""",
+        "hatch.toml": """\
+[envs.lint.scripts]
+check = ["base_lint", "mypy ."]
+""",
+        "Pipfile": '[scripts]\nunit = ["pytest", "-q"]\n',
+        "api/pyproject.toml": '[project]\nname = "api"\n',
+    }
+    reader = _make_reader(files)
+    assert python_scripts.expand(["hatch", "test", "-r", "tests/unit"], ".", reader) == [
+        (".", {"BASE_FLAG": "1"}, "pytest tests/unit"),
+    ]
+    assert python_scripts.expand(["hatch", "test", "--cover", "tests/unit"], ".", reader)[0] == (
+        ".", {"BASE_FLAG": "1"}, "coverage run --parallel-mode -m pytest tests/unit"
+    )
+    # Cross-file inheritance: `hatch.toml` `lint:check` inherits `default` (`BASE_FLAG` & `base_lint`) from `pyproject.toml`.
+    assert python_scripts.expand(["hatch", "run", "lint:check"], ".", reader) == [
+        (".", {"BASE_FLAG": "1"}, "ruff check ."),
+        (".", {"BASE_FLAG": "1"}, "mypy ."),
+    ]
+    # Multi-row Hatch matrix: unselected `django` stays unresolved `{matrix:django}`; `+py=3.13` selects `"5.1"`.
+    assert python_scripts.expand(["hatch", "run", "ci:test"], ".", reader) == [
+        (".", {"BASE_FLAG": "1"}, "pytest --ds=settings_{matrix:django}"),
+    ]
+    assert python_scripts.expand(["hatch", "run", "+py=3.13", "ci:test"], ".", reader) == [
+        (".", {"BASE_FLAG": "1"}, "pytest --ds=settings_5.1"),
+    ]
+    assert python_scripts.expand(["pipenv", "--site-packages", "run", "unit", "tests/a.py"], ".", reader) == [
+        (".", {}, "pytest -q tests/a.py"),
+    ]
+    assert python_scripts.pdm_invocation(["pdm", "-g", "run", "test"]) is None
+    assert python_tests.runner(["pdm", "-p", "api", "run", "-v", "pytest", "-q"]) == ("pytest", ["-q"])
+    assert python_tests.runner(["hatch", "run", "+py=3.13", "pytest", "-q"]) == ("pytest", ["-q"])
+
+    # Nearest-manifest stop: `api/pyproject.toml` has no `[tool.pdm.scripts]`, so `pdm run` in `api` does not bind root.
+    root_with_pdm = {**files, "pyproject.toml": PDM_PYPROJECT}
+    assert python_scripts.expand(["pdm", "run", "test"], "api", _make_reader(root_with_pdm)) == []
+
+    # Collision-prefixed `needs`, inherited Hatch `needs`, and PDM `env_file = { default = ".env.def" }`.
+    collision_toml = """\
+[project]
+name = "demo"
+scripts = { lint = "demo.cli:lint" }
+
+[tool.pdm.scripts]
+lint = { cmd = "ruff check .", env_file = { default = ".env.def" } }
+check = { composite = ["lint", "pytest"] }
+
+[tool.hatch.envs.default.scripts]
+shared = "ruff format --check"
+
+[tool.hatch.envs.qa.scripts]
+verify = ["shared", "pytest"]
+"""
+    c_nodes, _, c_gaps = command_nodes.read("pyproject.toml", collision_toml)
+    c_by_id = {n["id"]: n for n in c_nodes}
+    assert c_by_id["pyproject.toml:check"]["needs"] == ["pdm:lint"]
+    assert c_by_id["pyproject.toml:qa:verify"]["needs"] == ["shared"]
+    assert any(".env.def" in g for g in c_gaps)
+
+    # `build_units.py` extracts standalone `hatch.toml` dependencies and subfolder `Pipfile` units in polyglot repos.
+    proj = tmp_path / "poly"
+    for rel, body in {
+        "package.json": '{"name": "web", "version": "1.0.0"}\n',
+        "hatch-svc/hatch.toml": '[envs.default]\ndependencies = ["httpx>=0.27"]\n[envs.lint]\nextra-dependencies = ["ruff>=0.8"]\n',
+        "hatch-svc/app.py": "import httpx\n",
+        "pipenv-svc/Pipfile": '[packages]\nflask = ">=3.0"\nlocal_lib = { path = "../shared" }\n[dev-packages]\npytest = "*"\n',
+        "pipenv-svc/server.py": "import flask\n",
+    }.items():
+        target = proj / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(body, encoding="utf-8", newline="\n")
+    manifest_db = tmp_path / "manifest.sqlite"
+    snapshot.read_project(proj, manifest_db)
+    graph = module_derive.build_graph(module_derive._Inventory(manifest_db))
+    pkg_tuples = {(p["name"], p.get("version"), p["declared_in"].split("#")[0]) for p in graph["packages"]}
+    assert ("httpx", ">=0.27", "hatch-svc/hatch.toml") in pkg_tuples
+    assert ("ruff", ">=0.8", "hatch-svc/hatch.toml") in pkg_tuples
+    assert ("flask", ">=3.0", "pipenv-svc/Pipfile") in pkg_tuples
+    assert ("pytest", None, "pipenv-svc/Pipfile") in pkg_tuples
+    assert not any(p["name"] == "local_lib" for p in graph["packages"])

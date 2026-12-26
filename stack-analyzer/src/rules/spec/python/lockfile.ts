@@ -116,7 +116,10 @@ export const detectPythonLockfile: ComponentMatcher = async (files, provider) =>
       parseRequirementsTxt(content, { pl, file: file.fp });
 
       manifests.push(pl);
-    } else if (file.type === 'file' && ['Pipfile', 'setup.cfg', 'setup.py'].includes(file.name)) {
+    } else if (
+      file.type === 'file' &&
+      ['Pipfile', 'hatch.toml', 'setup.cfg', 'setup.py'].includes(file.name)
+    ) {
       const content = await provider.open(file.fp);
       if (!content) continue;
       const pl = new Payload({ name: null, folderPath: path.dirname(file.fp) });
@@ -124,9 +127,11 @@ export const detectPythonLockfile: ComponentMatcher = async (files, provider) =>
       const read =
         file.name === 'Pipfile'
           ? pipfile(content, site)
-          : file.name === 'setup.cfg'
-            ? setupCfg(content, site)
-            : setupPy(content, site);
+          : file.name === 'hatch.toml'
+            ? hatchToml(content, site)
+            : file.name === 'setup.cfg'
+              ? setupCfg(content, site)
+              : setupPy(content, site);
       if (read.length === 0) continue;
       pl.dependencies = read;
       pl.addDependencyTechs(
@@ -220,6 +225,23 @@ function pipfile(content: string, { pl, file }: { pl: Payload; file: string }): 
     }
   }
   return dependencies;
+}
+
+/** Hatch's standalone `hatch.toml` `[envs.*.{dependencies,extra-dependencies}]` PEP 508 arrays. */
+function hatchToml(content: string, site: { pl: Payload; file: string }): Dependency[] {
+  let json: Record<string, unknown>;
+  try {
+    json = parseToml(content);
+  } catch {
+    return [];
+  }
+  const envs = isRecord(json.envs) ? json.envs : undefined;
+  if (!envs) return [];
+  const groups: unknown[] = [];
+  for (const env of Object.values(envs)) {
+    if (isRecord(env)) groups.push(env.dependencies, env['extra-dependencies']);
+  }
+  return requirements(groups.filter((group) => Array.isArray(group)).flat(), site);
 }
 
 /**

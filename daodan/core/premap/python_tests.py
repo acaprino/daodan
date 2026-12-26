@@ -34,7 +34,7 @@ from daodan.core.paths import inside, outermost
 # v9: also reads literal unittest commands and pytest declarations from Hatch, PDM, Taskipy and Pipenv
 NAME, VERSION, RANK = "python-tests", "daodan/premap/v9", "reader"
 CONFIGS = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml")
-MANIFESTS = ("pyproject.toml", "setup.cfg", "Pipfile")
+MANIFESTS = ("pyproject.toml", "setup.cfg", "Pipfile", *python_scripts.HATCHFILES)
 LISTS = (("dependency-groups.", "groups"), ("project.optional-dependencies.", "extras"))  # installed by their name
 
 
@@ -116,9 +116,9 @@ ENV_RUN_VALUED = {
         "--override", "--build-constraint",
     }),
     "poetry": frozenset({"-C", "--directory", "-P", "--project"}),
-    "pdm": frozenset({"-p", "--project", "-g", "--global", "-v", "--venv"}),
-    "pipenv": frozenset(),
-    "hatch": frozenset({"-e", "--env", "-p", "--project"}),
+    "pdm": frozenset({"-p", "--project", "-c", "--config", "--venv", "-k", "--skip"}),
+    "pipenv": frozenset({"--python", "--pypi-mirror"}),
+    "hatch": frozenset({"-e", "--env", "-p", "--project", "--data-dir", "--cache-dir", "--config"}),
 }
 # Coverage.py's official `coverage run` options taking a separate argument (`coverage/cmdline.py`, `CMDS["run"]`).
 COVERAGE_RUN_VALUED = frozenset({
@@ -136,20 +136,45 @@ def _is_python_program(program: str) -> bool:
 
 
 def _unwrap_env_run(words: list[str]) -> list[str]:
-    """Strip an environment manager's `run [options]` prefix (`uv run`, `poetry run`, `pdm run`, `pipenv run`, `hatch run`)."""
-    if len(words) < 2 or words[1] != "run":
+    """Strip an environment manager's `[global_opts] run [run_opts]` prefix (`uv`, `poetry`, `pdm`, `pipenv`, `hatch`)."""
+    if len(words) < 2:
         return words
     program = PurePosixPath(words[0]).name
     valued = ENV_RUN_VALUED.get(program)
     if valued is None:
         return words
-    i = 2
+    i = 1
     while i < len(words) and words[i].startswith("-"):
-        if words[i] == "--":
-            return words[i + 1:]
-        if "=" in words[i]:
+        tok = words[i]
+        if program == "pdm" and tok in ("-g", "--global"):
+            return words
+        if "=" in tok:
             i += 1
-        elif words[i] in valued:
+        elif tok in valued:
+            if i + 1 >= len(words):
+                return words
+            i += 2
+        else:
+            i += 1
+    if i >= len(words) or words[i] != "run":
+        return words
+    i += 1
+    while i < len(words):
+        tok = words[i]
+        if tok == "--":
+            return words[i + 1:]
+        if program == "pdm" and tok in ("-g", "--global"):
+            return words
+        if program == "hatch" and tok.startswith("+") and "=" in tok:
+            i += 1
+            continue
+        if not tok.startswith("-"):
+            break
+        if "=" in tok:
+            i += 1
+        elif tok in valued:
+            if i + 1 >= len(words):
+                return words
             i += 2
         else:
             i += 1
@@ -321,8 +346,13 @@ def _commands(rel: str, text: str):
         raise ValueError(f"{errors[0]}. Check the makefile or run its build model.")
 
 
+class _UnexpandedUnittestError(ValueError):
+    """A unittest command line uses shell variables or unexpanded placeholders."""
+
+
 def _unittest(rel: str, text: str) -> list[str] | None:
     """The arguments of the first literal Python unittest command in a recipe or a tox command setting."""
+    saw_unexpanded = False
     for words in _commands(rel, text):
         unwrapped = _unwrap_env_run(words)
         name, args = runner(unwrapped)
@@ -331,8 +361,13 @@ def _unittest(rel: str, text: str) -> list[str] | None:
         if PurePosixPath(rel).name == "tox.ini":
             args = [word for word in args if word != "{posargs}"]
         if any(any(c in word for c in "$`{}") for word in [unwrapped[0], *args]):
-            raise ValueError("The unittest command needs expansion. Supply literal arguments or run its build model.")
+            saw_unexpanded = True
+            continue
         return args
+    if saw_unexpanded:
+        raise _UnexpandedUnittestError(
+            "The unittest command needs expansion. Supply literal arguments or run its build model."
+        )
     return None
 
 
@@ -376,6 +411,10 @@ def run(context: FactContext) -> FactResult | None:
                 or name in poe.POEFILES or name in python_scripts.HATCHFILES):
             try:
                 args = _unittest(rel, text)
+            except _UnexpandedUnittestError as error:
+                gaps.append({"kind": "manifest_partial", "path": rel, "cause": "ValueError",
+                             "detail": parse_error(error),
+                             "remedy": "Check the command syntax and use literal arguments."})
             except (ValueError, configparser.Error, LookupError) as error:
                 gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
                              "detail": parse_error(error),

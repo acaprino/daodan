@@ -1,6 +1,6 @@
 # Roadmap della copertura delle dipendenze
 
-Stato del codice al **13 dicembre 2026** · [Roadmap generale](../roadmap.md) · [Schede degli strumenti](../reference/build-tools/README.md) · [Linguaggi](../reference/languages.md)
+Stato del codice al **26 dicembre 2026** · [Roadmap generale](../roadmap.md) · [Schede degli strumenti](../reference/build-tools/README.md) · [Linguaggi](../reference/languages.md)
 
 Questa pagina raccoglie le lacune note per le famiglie considerate. Un gestore assente dalla tabella resta
 da valutare. La copertura effettiva di un progetto si legge nel suo rapporto e dipende anche da piattaforma,
@@ -53,7 +53,8 @@ L'esecuzione di un comando da sola non fornisce un indice o una registrazione de
 Alcuni casi richiedono di distinguere lo strumento dai file che produce.
 
 - Per **Python** Daodan legge dipendenze dichiarate, nodi comando statici ed espansione CI degli script per Pipenv
-  (`Pipfile`), PDM (`[tool.pdm.*]`, rilevando `pdm.lock` nello stack) e Hatch (`[tool.hatch.*]`, `hatch.toml`), oltre a
+  (`Pipfile`, con `Pipfile.lock` riconosciuto nello stack), PDM (`[tool.pdm.*]`, rilevando `pdm.lock` nello stack) e
+  Hatch (`[tool.hatch.*]`, `hatch.toml`, incluse le dipendenze `[envs.*.{dependencies,extra-dependencies}]`), oltre a
   Taskipy (`[tool.taskipy.*]`). Restano da verificare la risoluzione nativa dei lockfile `pdm.lock` e `Pipfile.lock`, il
   ripristino nativo in Kiri e la corrispondenza tra i loro ambienti e quello osservato. Conda e Mamba richiedono un
   percorso dedicato per canale, build e piattaforma.

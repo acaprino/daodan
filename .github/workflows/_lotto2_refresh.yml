@@ -27,6 +27,8 @@ jobs:
       - name: Refresh service registry, catalog, pipeline tree, viewer pages and run pytest checks
         run: |
           python -m pip install -q pytest hypothesis==6.177.1 -r daodan/core/requirements.txt
+          python -m daodan formats build
+          python -m daodan formats check
           python -m daodan.core.registry_build build --out daodan/data/service-registry.json
           python -m daodan.core.registry_build check daodan/data/service-registry.json
           python -m daodan.core.registry_catalog
@@ -37,7 +39,6 @@ jobs:
           (cd viewer && npm ci && npm run build)
           python -I benchmarks/secret-detection/stack_coverage.py --out "$RUNNER_TEMP/stack-coverage.json"
           python - <<'PY'
-          from pathlib import Path
           from tests.test_codebase_map_patterns import CORE, uses
           assert uses(CORE / "premap/python_scripts.py") == 0
           PY
@@ -45,6 +46,7 @@ jobs:
             tests/test_python_script_runners.py \
             tests/test_poe_and_sourcehut.py \
             tests/test_findings_ci.py \
+            tests/test_codebase_map_file_formats.py \
             tests/test_codebase_map_premap_python_tests.py \
             tests/test_command_nodes.py \
             tests/test_codebase_map_pipeline_tree.py \
@@ -56,6 +58,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           git status --porcelain -uall -- \
+            daodan/formats/data/linguist-catalog.json \
             daodan/data/service-registry.json \
             daodan/data/marks \
             docs/reference/stack-catalog.md \

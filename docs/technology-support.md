@@ -121,7 +121,7 @@ while the .NET SDK earns 5/5 for the C# build path. Package advisories are score
 | Role | 100% · level 5 | 80% · level 4 |
 | --- | --- | --- |
 | Node and monorepos | npm, pnpm, Yarn, Bun, TypeScript (tsc), Angular CLI, Nx, Turborepo, Lerna | — |
-| Python | pip, Poetry, uv, tox, Poe the Poet, Taskipy | Hatch, PDM, Pipenv (static scripts and CI unwrapping) |
+| Python | pip, Poetry, uv, tox | — |
 | JVM | Maven, Gradle | Ant, sbt, Clojure CLI |
 | Compilers and builds | .NET SDK (C#), Go, Cargo, CMake, Meson, Autotools, Bazel | Zig |
 | Native packages | Conan, vcpkg | — |
@@ -130,7 +130,7 @@ while the .NET SDK earns 5/5 for the C# build path. Package advisories are score
 
 See [versions checked for each operation](upstream-gaps.md#toolchains-and-build-tools) alongside the
 [tool cards](reference/build-tools/README.md#capability-matrix). The cards explain partial paths, including Bazel targets
-and Ant classpaths. [Ninja, Vite and Webpack](reference/build-tools/README.md#tools-without-a-card) run through
+and Ant classpaths. [Ninja, Vite, Webpack and the Python script runners Poe the Poet, Hatch, PDM, Taskipy and Pipenv](reference/build-tools/README.md#tools-without-a-card) run through
 other tools and have no independent rating.
 
 ## Open work
