@@ -219,7 +219,7 @@ def tree(decl: dict) -> dict:
     row("s5", "p5", "lettore dell'indice", "code_graph.py", "regola", "host", "Codice nostro, con tree-sitter per il nodo di ogni occorrenza", "Trasforma un indice SCIP in archi e buchi, uguale per ogni linguaggio.", all=True)
 
     # 6 punti di ingresso (find_entry_points)
-    F = [("next", "nextjs.py", "Il comando del progetto: next typegen", "Ogni rotta con il file che la serve.", ["next"], JS),
+    F = [("next", "nextjs.py", "Il next del progetto: l'elenco da cui parte next build, e next typegen per i layout", "Ogni rotta con il file che la serve.", ["next"], JS),
          ("react-router", "react_router.py", "react-router routes --json, remix routes --json", "Le rotte di React Router e Remix.", ["react-router"], JS),
          ("nuxt", "nuxt.py", "nuxt prepare e @nuxt/kit del progetto", "Rotte server di Nitro e pagine.", ["nuxt"], JS + ["vue"]),
          ("sveltekit", "sveltekit.py", "svelte-kit sync", "I file di ogni rotta.", ["sveltekit"], JS + ["svelte"]),

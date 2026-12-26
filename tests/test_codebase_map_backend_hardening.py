@@ -623,7 +623,6 @@ def test_canonical_daodan_core_imports_and_single_module_identity():
         item.name for item in core.iterdir()
         if item.is_dir() and (item / "__init__.py").is_file()
     }
-    allowed_syspath = {"dynamic/callgrind_sites.py"}
     bare_imports = []
     syspath_inserts = []
 
@@ -639,8 +638,7 @@ def test_canonical_daodan_core_imports_and_single_module_identity():
                 if node.module.split(".")[0] in core_names:
                     bare_imports.append(f"{rel}:{node.lineno}: from {node.module} import ...")
             elif (
-                rel not in allowed_syspath
-                and isinstance(node, ast.Call)
+                isinstance(node, ast.Call)
                 and isinstance(node.func, ast.Attribute)
                 and node.func.attr == "insert"
                 and isinstance(node.func.value, ast.Attribute)

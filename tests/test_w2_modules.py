@@ -237,16 +237,16 @@ def test_workspace_identity_follows_evidence_across_names_and_layouts():
 
 def test_pnpm_distinguishes_the_environment_from_the_project():
     import pytest
-    from daodan.core.premap.npm_lock import _pnpm_lock
+    from daodan.core.premap.npm_lock import pnpm_lock
 
     tools = "---\nimporters: {'.': {configDependencies: {}, packageManagerDependencies: {pnpm: 12}}}\n"
     graph = "---\nimporters: {widget: {dependencies: {ui: {version: 'link:../ui'}}}}\n"
-    assert _pnpm_lock(tools) == {}
-    assert _pnpm_lock(tools + graph) == _pnpm_lock(graph)
-    assert _pnpm_lock(graph)["importers"]["widget"]["dependencies"]["ui"]["version"] == "link:../ui"
+    assert pnpm_lock(tools) == {}
+    assert pnpm_lock(tools + graph) == pnpm_lock(graph)
+    assert pnpm_lock(graph)["importers"]["widget"]["dependencies"]["ui"]["version"] == "link:../ui"
     for bad in (graph + graph, tools + graph + graph, tools + "---\n[broken"):
         with pytest.raises(ValueError):
-            _pnpm_lock(bad)
+            pnpm_lock(bad)
 
 
 def test_stale_link_for_another_request_does_not_confirm_a_workspace_edge():

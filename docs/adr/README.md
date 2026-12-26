@@ -83,7 +83,6 @@ reasons live here.
 | 2026-12-22 | [Scope host decisions and waiting to one analysis](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md) | Accepted |
 | 2026-12-23 | [Build a start recipe before every start, and record its prediction beside the outcome](2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md) | Accepted |
 | 2026-12-23 | [Offer unbound CI job settings only for explicit test selections](2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md) | Accepted |
-| 2026-12-23 | [Keep Cargo's recorder setting out of test processes](2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md) | Accepted |
 | 2026-12-24 | [Give a start what its Kubernetes manifests declare, only over an exact image link](2026-12-24-give-a-start-what-its-kubernetes-manifests-declare-only-over-an-exact-image-link.md) | Accepted |
 | 2026-12-24 | [Give a start the file a person chooses for a path its manifests name](2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md) | Accepted |
 | 2026-12-24 | [Make the run's proxy the transparent gateway of its network](2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md) | Accepted |
@@ -91,6 +90,7 @@ reasons live here.
 | 2026-12-24 | [Keep what a person gives in one file their password opens](2026-12-24-keep-what-a-person-gives-in-one-file-their-password-opens.md) | Accepted |
 | 2026-12-25 | [Let a person turn Daodan's Linux machine on and off by hand](2026-12-25-let-a-person-turn-the-linux-machine-on-and-off-by-hand.md) | Accepted |
 | 2026-12-25 | [Say how a long step goes with the figures of its container](2026-12-25-say-how-a-long-step-goes-with-the-figures-of-its-container.md) | Accepted |
+| 2026-12-26 | [Run a test that timed out under Callgrind once more at normal speed, and keep both outcomes](2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md) | Accepted |
 
 ### Pipeline and tools
 
@@ -135,6 +135,7 @@ reasons live here.
 | 2026-12-21 | [Stop native actions when the window changes](2026-12-21-stop-native-actions-when-the-window-changes.md) | Accepted |
 | 2026-12-22 | [Run independent checks within the selected analysis steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md) | Accepted |
 | 2026-12-23 | [Share the prepared Python environment within each module](2026-12-23-share-the-prepared-python-environment-within-each-module.md) | Accepted |
+| 2026-12-26 | [List Next.js routes with the functions its build uses](2026-12-26-list-nextjs-routes-with-the-functions-its-build-uses.md) | Accepted |
 | 2026-12-26 | [Record version support by operation](2026-12-26-record-version-support-by-operation.md) | Accepted |
 
 ### Build tools
@@ -167,11 +168,11 @@ reasons live here.
 | 2026-12-22 | [Offer local setup scripts by citation and content](2026-12-22-offer-local-setup-scripts-by-citation-and-content.md) | Accepted |
 | 2026-12-22 | [Request a private display from Cargo and event loop evidence](2026-12-22-request-a-private-display-from-cargo-and-event-loop-evidence.md) | Accepted |
 | 2026-12-23 | [Resolve project toolchains in Kiri and use the latest stable release by default](2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md) | Accepted |
-| 2026-12-23 | [Use pnpm declarations and keep lockfile formats separate](2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md) | Accepted |
 | 2026-12-23 | [Use the project's CMake requirement or the latest stable release](2026-12-23-use-the-projects-cmake-requirement-or-the-latest-stable-release.md) | Accepted |
 | 2026-12-23 | [Verify Gradle and Maven wrapper distributions and resolve unwrapped builds](2026-12-23-verify-gradle-and-maven-wrappers-and-resolve-unwrapped-builds.md) | Accepted |
 | 2026-12-24 | [Start a Cargo binary with the subcommand the project's own systemd service gives it](2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md) | Accepted |
 | 2026-12-25 | [Return the finest progress each tool gives](2026-12-25-return-the-finest-progress-each-tool-gives.md) | Accepted |
+| 2026-12-26 | [Let the lockfile format bound a pnpm the project does not declare](2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md) | Accepted |
 | 2026-12-26 | [Install a CI job's APT names on Daodan's image and check each one](2026-12-26-install-a-ci-jobs-apt-names-on-daodans-image-and-check-each-one.md) | Accepted |
 
 ### Models

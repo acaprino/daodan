@@ -92,8 +92,8 @@ profile for a cart test. The app start and the other tests receive no such setti
   preparation has 3600 s.
 - Node: each folder has its own scope (Node or Bun, package manager). A folder takes the nearest runtime declaration at
   or above it. The pnpm version comes from Corepack's `packageManager` declaration, else from an exact `engines.pnpm`,
-  and defaults to the latest stable release when neither declares a version
-  ([ADR](../adr/2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md)).
+  else from the lockfile: the newest release that reads its format
+  ([ADR](../adr/2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md)).
 - JVM: each build has one JDK, chosen from what the build states. The same JDK runs its build, its tests and its start.
   For Maven starts, preparation runs `mvn -B -DskipTests install` so multi-module reactors install sibling JARs into
   `$HOME/.m2` before `mvn -pl <module> spring-boot:run`.

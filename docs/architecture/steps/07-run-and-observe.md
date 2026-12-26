@@ -63,7 +63,7 @@ The departures of the `commands` task itself are in
 | Module | Role |
 |---|---|
 | `dynamic/__init__.py` | The step (`run`), the alternatives (`offered`, `preselected`, `picked`), CI services and steps (`services`, `ci_steps`), the join by position (`join`), the observer contract (`malformed`) |
-| `dynamic/python.py`, `javascript.py`, `jvm.py`, `go.py`, `dotnet.py`, `rust.py`, `clang.py` | One observer per technology, with its recorder beside it (`python_record.py`, `javascript_record.js`, `jvm_record/`, `go_record.go`, `dotnet_record/`, `callgrind.py`) |
+| `dynamic/python.py`, `javascript.py`, `jvm.py`, `go.py`, `dotnet.py`, `rust.py`, `clang.py` | One observer per technology, with its recorder beside it (`python_record.py`, `javascript_record.js`, `jvm_record/`, `go_record.go`, `dotnet_record/`, `callgrind.py` with `callgrind_run.py` and `callgrind_sites.py`) |
 | `dynamic/runner.py`, `module_runtime.py`, `app.cjs` | The container run of a build, test or start: runner families, preparation scripts, readiness, memory accounting |
 | `dynamic/app.py`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs`, `window_probe.py`, `window_reader.py`, `window_tk.py` | Surface planning and the exploration of a started app |
 | `dynamic/recipe.py` | What each selected start gets beside its command (`Needs`, for the plan and the run), said before it runs, and the record of prediction and outcome |
@@ -95,9 +95,23 @@ no call site
 Cargo starts the test under Callgrind once. The child is followed by that recorder
 even if the test starts it with a clean environment.
 
-The [Cargo runner removes its own setting](../../adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md)
-before starting the test. A failed suite reports its recorded outcome. Instrumentation
-can affect timed assertions. Daodan keeps the recorded calls and does not repeat the command.
+The [Cargo runner removes its own setting](../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)
+before starting the test. A failed suite reports its recorded outcome, and its recorded calls are kept.
+
+Callgrind slows a program tens of times, so a deadline of the project can pass for that alone. Where CTest gives a test
+the status `Timeout`, or the error a Rust test ended with holds the words of a timeout value, `dynamic/callgrind_run.py`
+runs that test once more, alone and without Callgrind, in the same container. No test of Bazel, Make, Autotools or a C
+or C++ script runs again: a timeout there is `tests_failed`. Meson has no time limit under Callgrind. No limit gets
+longer, and the command is not repeated. The two outcomes stay apart: `tests` are the recorded run's, and `normal_speed`
+has each second one beside the exit code its program had under Callgrind. A test that then passes is named by the gap
+`recorder_timeouts`. Every other failure stays `tests_failed`. The run's `exit_code` is the one its command ends with.
+Cargo and CTest end with 0 where the second runs explain every failure. A script can also go on after a failed test and
+end with 0: the gap is then still `tests_failed`.
+
+**Example.** Cedar's test gives the shop server five seconds to answer. Under Callgrind it fails with `operation timed
+out`. It runs again at normal speed and passes, so you read that Callgrind made it late, not that the shop is broken.
+What it would have called after those five seconds is missing from the map, and the gap says so. A test that fails with
+`left: 3, right: 4` does not run again.
 
 ### The run
 
@@ -202,14 +216,14 @@ from Kiri and keeps its first execution if network approval arrives late.
 Preparation can still retry. An exploration with explicit choices bypasses
 the exploration result cache for both reading and writing.
 
-**Reuse and retry** (`execution_cache.py`,
-[Retry observation failures caused by the environment](../../adr/2026-12-22-retry-observation-failures-caused-by-the-environment.md)).
-A run whose tests ended `ran`, whatever their exit code, is reused on the same key even if it placed no row. Every
-other outcome, and a run with an unplanned gap of `execution_cache.RETRIED` (`service_unavailable`, `ci_step_failed`,
-`ci_step_not_run`, `approval_required`, `host_unreachable`, `host_denied`, `toolchain_unavailable`,
-`memory_limit_reached`, `passive_scan_not_started`, `passive_scan_not_finished`),
-runs again at the next analysis where its slot is picked. So does a run
-whose observed rows a rebuild of the static graph replaced.
+**Reuse and retry** (`execution_cache.py`, [Retry observation failures caused by the
+environment](../../adr/2026-12-22-retry-observation-failures-caused-by-the-environment.md)). A run whose tests ended
+`ran`, whatever their exit code, is reused on the same key even if it placed no row. Every other outcome, and a run with
+an unplanned gap of `execution_cache.RETRIED` (`service_unavailable`, `ci_step_failed`, `ci_step_not_run`,
+`approval_required`, `host_unreachable`, `host_denied`, `toolchain_unavailable`, `memory_limit_reached`,
+`passive_scan_not_started`, `passive_scan_not_finished`, `proxy_connections_full`, `execution_not_repeated`,
+`display_failed`), runs again at the next analysis where its slot is picked. So does a run whose observed rows a rebuild
+of the static graph replaced.
 
 **Example.** One test of the shop fails. The suite still ran to its end, so the next analysis of the same code does
 not run it again: Daodan expects the same result. A suite stopped by the time limit or by lack of memory does run

@@ -873,7 +873,7 @@ def merged(record: dict, box_record: dict | None) -> dict:
             if one.get("script_offer"):
                 # The reader owns the executable and its digest. Never generate a script step from model output.
                 out["ci_steps"] = [
-                    {**step, **_graded()} if step.get("optional") and step.get("declared_in") == one["script_offer"]
+                    {**step, "cited": True, **_graded()} if step.get("optional") and step.get("declared_in") == one["script_offer"]
                     and step.get("cwd") == one["root"] and step.get("site") == one["declared_in"]
                     and step.get("run") == shlex.join(one["argv"]) else step
                     for step in out.get("ci_steps") or ()]

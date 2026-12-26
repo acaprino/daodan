@@ -94,7 +94,7 @@ Read the first column for the facts and the other two to find out how Daodan est
 
 | Fact | Established by | Step |
 |---|---|---|
-| `POST /api/orders` enters at `web/app/api/orders/route.ts::POST` | Next.js's own `next typegen`, then the binder | 6 |
+| `POST /api/orders` enters at `web/app/api/orders/route.ts::POST` | The list of routes `next build` itself starts from, then the binder | 6 |
 | At line 11, `POST` calls `fetch("/orders", {method: "POST"})`, an HTTP call | The TypeScript compiler's SCIP indexer, and the table `daodan/data/http-clients.json` | 5 |
 | `POST /orders` is answered by `api/orders/service.py::create_order` | OWASP Noir, then the binder | 6 |
 | The call and the route form one link, joined on method and path | The link join | 8 |

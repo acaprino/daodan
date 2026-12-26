@@ -59,14 +59,14 @@ Step 7, tests (`<b>` is `/daodan/state/build/autotools-<key>`; `<valgrind>` is t
 
 ```sh
 autoreconf -fi && mkdir -p <b> && ( cd <b> && /work/<root>/configure CFLAGS="-g -O0" CXXFLAGS="-g -O0" ) \
-  && make -C <b> -j "$(nproc)" all && <valgrind> make -C <b> check
+  && make -j "$DAODAN_CPUS" -C <b> all && <valgrind> make -C <b> check
 ```
 
 Step 7, start of a program:
 
 ```sh
 autoreconf -fi && mkdir -p <b> && ( cd <b> && /work/<root>/configure CFLAGS='-g -O0' CXXFLAGS='-g -O0' )   # preparation
-make -C <b> -j2 all                                                                                       # execution
+make -j "$DAODAN_CPUS" -C <b> all                                                                         # execution
 <b>/<program>
 ```
 

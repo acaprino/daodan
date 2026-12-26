@@ -170,7 +170,7 @@ Questa è la classificazione proposta dalla revisione. Si conferma obiettivo per
 | Chiede un valore della persona | 2 | L’avvio di LLDAP senza il segreto JWT; l’avvio del backend di Paperless, che risponde HTTP 302 solo con l’extra `webserver` e un valore temporaneo |
 | Limite dell’ambiente o del perimetro | 4 | Suite e avvio di Healthchecks (`coverage` saltato: la CI chiede Ubuntu 26.04 e l’immagine fissa di DR-D1 è la 24.04); suite di NormCap (398 passati, 3 falliti, 13 saltati); finestra di Alacritty senza controlli |
 | Regressione recente | 2 | Suite 4 di Alacritty, fuori dal piano da `e7bbd476`; suite del backend di Paperless, che non parte su Python 3.15.3. La correzione è entrata dopo la corsa (PR #220) e non è rimisurata: sul 3.12 la suite aveva 142 fallimenti |
-| Dipende da come si misura | 2 | Workspace di LLDAP sotto il registratore; avvio di NormCap con l’esplorazione spenta |
+| Dipende da come si misura | 2 | Workspace di LLDAP sotto il registratore, [risolto il 26 dicembre](../../../benchmarks/recording-time/README.md#result); avvio di NormCap con l’esplorazione spenta |
 
 Gli obiettivi persi rispetto a una corsa precedente sono due e chiedono una decisione scritta: la suite 4 di Alacritty e l’avvio verificato di Healthchecks. Una sola causa non è scritta per intero in nessuna pagina: i 142 o 143 fallimenti del backend di Paperless, di cui il driver conserva solo i due capi del log.
 

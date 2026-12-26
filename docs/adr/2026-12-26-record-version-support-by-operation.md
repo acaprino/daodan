@@ -5,9 +5,9 @@
 
 ## Context
 
-**Example.** The shop uses Next.js 14.2.3. The stack catalog gives Next.js full credit for detection
-and a dedicated reader. The reader needs a command that the shop's release lacks, so page discovery
-leaves a gap.
+**Example.** The shop uses Next.js 16.5.3, installed by Yarn 4 without `node_modules`. The stack catalog
+gives Next.js full credit for detection and a dedicated reader. The reader cannot load `next` there, so
+page discovery leaves a gap.
 
 ## Decision
 

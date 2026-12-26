@@ -36,6 +36,13 @@ describe('all', () => {
       ['main.rs.in', 'file', 'rust', true],
       ['wails.json', 'file', 'wails', true],
       ['wails.json', 'dir', 'wails', false],
+      ['poe_tasks.toml', 'file', 'poethepoet', true],
+      ['poe.toml', 'file', 'poethepoet', false],
+      ['.build.yml', 'file', 'sourcehut', true],
+      ['examples/.build.yml', 'file', 'sourcehut', false],
+      ['.builds', 'dir', 'sourcehut', true],
+      ['examples/.builds', 'dir', 'sourcehut', false],
+      ['.build', 'dir', 'sourcehut', false],
     ];
     for (const [relative, type, tech, expected] of cases) {
       const name = relative.split('/').pop()!;
@@ -47,6 +54,7 @@ describe('all', () => {
 
   // The registry writes a directory marker without the slash that the rules use for a directory.
   it.each([
+    ['.builds', 'sourcehut'],
     ['.circleci', 'circleci'],
     ['.github', 'github'],
     ['.lego', 'goacmelego'],

@@ -73,7 +73,7 @@ def test_selected_modules_prepare_distinct_node_and_pnpm_and_verify_before_start
     runtime = restored["runtime"]
     docs, web = (runtime["scopes"][root] for root in ("docs", "web"))
     assert docs["bin"] != web["bin"]
-    assert docs["pnpm"] == {"version": "latest"}
+    assert docs["pnpm"] == {"version": "9"}  # the newest that reads the lockfile's format
     assert web["pnpm"] == {"version": "9.15.9", "declared_in": "web/package.json#engines.pnpm"}
     assert all(any(node_runtime.prefix(scope) in line for line in restored[key])
                for scope in (docs, web) for key in ("lines", "generate"))

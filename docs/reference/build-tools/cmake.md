@@ -62,12 +62,12 @@ A root whose FetchContent hosts are all allowed is configured again in the prepa
 dependencies' files are dropped from the database.
 
 Step 7, tests (`dynamic/clang.py`; `<valgrind>` is the family's Callgrind command, the whole line under
-`timeout -k 30 3600`):
+`timeout -k 30 3600`; the build takes its jobs from `CMAKE_BUILD_PARALLEL_LEVEL`, the CPUs of the run):
 
 ```sh
 cmake [-C "$i"] -S . -B /daodan/state/build/<key> -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON \
-  && cmake --build /daodan/state/build/<key> -j "$(nproc)" && cd /daodan/state/build/<key> \
-  && <valgrind> "$CTEST" --output-on-failure --timeout 1800
+  && cmake --build /daodan/state/build/<key> && cd /daodan/state/build/<key> \
+  && callgrind_run.py ctest ... <valgrind> "$CTEST" --output-on-failure --timeout 1800
 ```
 
 Step 7, start of an executable:
@@ -120,7 +120,9 @@ cmake --build /daodan/state/build/cmake-<key>                                   
 5. The test count of step 4 comes from the project's own configure, without `-DBUILD_TESTING=ON`. Where it is zero,
    step 7 runs no CTest and the `no_tests` gap names the project's `BOOL` options left off (`cache-v2`).
 6. Not observed in step 7: a test CTest runs through a shell or an interpreter, and a test CTest stops at its own
-   `TIMEOUT`.
+   `TIMEOUT`. The second runs once more, alone and without Callgrind. If it passes, the gap is `recorder_timeouts`
+   and no failure ([decision](../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)).
+   With `--stop-on-failure` the tests CTest did not reach stay not run, and the run stays `tests_failed`.
 7. A started program that ends at once is `app_not_started`, with its exit code.
 8. With vcpkg and Conan both declared and no preset naming either toolchain file, vcpkg prepares the configure and a
    `choice` gap says so.
@@ -135,6 +137,7 @@ cmake --build /daodan/state/build/cmake-<key>                                   
 - [`tests/test_codebase_map_premap_cmake.py`](../../../tests/test_codebase_map_premap_cmake.py)
 - [`tests/test_codebase_map_indexers_clang.py`](../../../tests/test_codebase_map_indexers_clang.py)
 - [`tests/test_codebase_map_dynamic_clang.py`](../../../tests/test_codebase_map_dynamic_clang.py)
+- [`tests/test_callgrind_run.py`](../../../tests/test_callgrind_run.py): the second run at normal speed
 - [`tests/test_codebase_map_dynamic_app.py`](../../../tests/test_codebase_map_dynamic_app.py)
 - [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py)
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import posixpath
 from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import memory_gb, quoted
@@ -122,6 +123,39 @@ def package_version(context, folder: str, names) -> str | None:
         if pkg in wanted and ver:
             return ver
     return None
+
+
+def stated_versions(context, folders, name: str) -> dict[str, dict]:
+    """What each of `folders` says of the version of the npm package `name` before anything runs, each with the file that says it:
+    `declared`, the range in its `package.json`, and `resolved`, the one release the lockfile of its package manager selects for
+    that folder. A value no file gives is left out: it is unknown, never the other one.
+
+    **Example.** `web/package.json` asks for `next` `^14.2.0` and `pnpm-lock.yaml` selects `14.2.3` for `web`: the row holds both.
+    With Yarn it holds the range only, because the snapshot keeps no `yarn.lock`."""
+    # shortcut: npm and pnpm; `bun.lock` and `yarn.lock` leave `resolved` unknown, read them when an operation depends on it
+    from daodan.core import preparation, versions
+    from daodan.core.premap import npm_lock, npm_start
+    inventory, documents, found = context.inventory, {}, {}
+    managers = npm_start.named(npm_lock.manifests(context))
+    for folder in folders:
+        row = found[folder] = {}
+        if declared := package_version(context, folder, (name,)):
+            row["declared"] = {"version": quoted(declared) if "://" in declared else declared,
+                               "from": posixpath.normpath(posixpath.join(folder, "package.json"))}
+        root, manager = npm_start.scope(folder, inventory, managers)
+        names = {"npm": ("npm-shrinkwrap.json", "package-lock.json"), "pnpm": ("pnpm-lock.yaml",)}.get(manager, ())
+        lock = next((rel for file in names if (rel := posixpath.normpath(posixpath.join(root, file))) in inventory.headers), None)
+        if lock is None:
+            continue
+        if lock not in documents:
+            documents[lock] = preparation.lock_document(inventory.text(lock), posixpath.basename(lock))
+        version = preparation.locked_direct(name, documents[lock], posixpath.basename(lock), posixpath.relpath(folder, root))
+        try:
+            versions.parse_version("npm", version)
+        except ValueError:  # none, or no release: `link:../next` is a folder
+            continue
+        row["resolved"] = {"version": version, "from": lock}
+    return found
 
 
 def nearest_first(folders: list[str]) -> list[str]:

@@ -77,10 +77,17 @@ no call answered (`box_modules_unanswered`). A `stub` is kept and becomes stale 
 
 ## The `hosts` task
 
-During module discovery, `hosts.ensure` reuses verified sites from the current scan. A separate
+During module discovery, `hosts.ensure` reuses verified sites from the current scan. In a fast scan (`fast_scan=True`,
+used by hooks, MCP `initial_map` and snapshot refresh), shared engine settings (`DAODAN_TASK`, `DAODAN_PROFILE`,
+`DAODAN_ENGINE`) do not trigger Step 4 model calls (`hosts`, `stack_review`, `runnable`, `ui_context`), while preserving
+any fresh `ran` record from an earlier full pass; an explicit task override (`DAODAN_TASK_HOSTS`) still runs. A separate
 `daodan delegate hosts <manifest.sqlite>` call requires a fresh, verified snapshot. It accepts no
 raw JSON or project root. With no setting (`DAODAN_TASK_HOSTS` or the shared setting) it writes a
 stub. With no eligible site it makes no call. A failed scanner's historical sites stay out.
+
+**Example.** The shop repository has `DAODAN_TASK` set for command planning and a Git hook refreshes the initial map
+with `fast_scan=True`. Daodan updates the reader facts without calling the host review or module models, and runs them
+only when the full analysis pass starts.
 
 Secretlint checks numbered JSON rows before Mukade sees them. Each row gives the catalogue pair,
 relative file, line and basis (`literal`, `domain`, `variable`). Source, expressions and URLs stay
@@ -181,10 +188,16 @@ can construct a missing installation from project evidence. `VERSION` is 11 and 
   `script_discovery.assist`), on every pass. With no engine and no setting the stub is kept and the snapshot is not
   read. `commands.merged` then offers the record's commands to the plan as `proposto`, by `assistant`, `proposed_by`
   `daodan.box.commands`, never preselected: none runs until the person confirms it. A new installation appears under
-  the module's CI steps and needs a fresh choice if its arguments change. A folder whose command the person set is
+  the module's CI steps (`cited: true`, titled `Proposta citata`, when checked against a literal installation quote in
+  the project; `cited: false`, titled `Proposta`, when inferred from `rests_on`) and needs a fresh choice if its
+  arguments change. A folder whose command the person set is
   left as it is. The identity of an offered start or test is a digest of its kind, folder, arguments, runner,
   port, surface and cited location. It survives a change to the explanation or the order of the answer. See
   [07 · `run_and_observe`](../../../docs/architecture/steps/07-run-and-observe.md).
+
+  **Example.** The shop's workflow quotes `apt-get install -y jq`, while the README only mentions building PDF docs. The
+  model offers both `jq` and `pandoc` as unpreselected `proposto` steps: `jq` carries `cited: true` (`Proposta citata`)
+  because Daodan verified the command in `.github/workflows/ci.yml`, whereas `pandoc` carries `cited: false` (`Proposta`).
 - **Corpus label**: `commands.label(reference)` turns a reference `examples/<case>/commands.json` into the answer the
   task should give.
 

@@ -74,7 +74,7 @@ analysis can still find code in a project with no dedicated reader.
 
 | Technology | Detection and reader | What Daodan can identify |
 | --- | ---: | --- |
-| [Next.js](upstream-gaps.md#nextjs) | **100%** | Detection and a reader for `next typegen`. The command requires 15.5.0 or later. On 16.4.6 the App Router fixture yields paths while two Pages Router files lack paths. |
+| [Next.js](upstream-gaps.md#nextjs) | **100%** | Detection, and the pages, API routes and route handlers of both routers from Next.js's own list. Measured on the last patch of each minor line from 14.0 to 16.5. Yarn Plug'n'Play leaves a gap. |
 | [Nuxt.js, SvelteKit](upstream-gaps.md#frameworks-and-libraries) | **100%** | Pages and routes from the framework's own tooling |
 | React Router, Remix | **100%** | Routes from the router CLI |
 | Angular | **100%** | Template events and their bindings |
@@ -121,12 +121,12 @@ while the .NET SDK earns 5/5 for the C# build path. Package advisories are score
 | Role | 100% · level 5 | 80% · level 4 |
 | --- | --- | --- |
 | Node and monorepos | npm, pnpm, Yarn, Bun, TypeScript (tsc), Angular CLI, Nx, Turborepo, Lerna | — |
-| Python | pip, Poetry, uv, tox | — |
+| Python | pip, Poetry, uv, tox, Poe the Poet | — |
 | JVM | Maven, Gradle | Ant, sbt, Clojure CLI |
 | Compilers and builds | .NET SDK (C#), Go, Cargo, CMake, Meson, Autotools, Bazel | Zig |
 | Native packages | Conan, vcpkg | — |
 | Task runners | Make, Just, Task, mise | — |
-| Containers and deployment | Docker Compose, BuildKit, Helm, Kustomize, Skaffold | — |
+| Containers and deployment | Docker Compose, BuildKit, Helm, Kustomize, Skaffold, GitHub Actions, GitLab CI, SourceHut Builds | — |
 
 See [versions checked for each operation](upstream-gaps.md#toolchains-and-build-tools) alongside the
 [tool cards](reference/build-tools/README.md#capability-matrix). The cards explain partial paths, including Bazel targets
@@ -140,7 +140,7 @@ current gaps. These items have no promised delivery dates.
 
 | Area | Work still open |
 | --- | --- |
-| Version compatibility | Reconcile the [639 catalog entries](../benchmarks/tool-coverage/version-support.md) with Daodan's own tools. [Start with Next.js](plans/compatibilita-versioni.md#2-prima-misura-con-nextjs) and test page discovery on both sides of the `15.5.0` change. [Proposed per-module results](specs/proposed/compatibilita-versioni.md) |
+| Version compatibility | Show the [result for each module](specs/proposed/compatibilita-versioni.md) in the App. Measure the [cases of the first group](../benchmarks/tool-coverage/version-support.md#result) that have no proof, then the other groups. Detect the releases to review automatically ([plan](plans/compatibilita-versioni.md)). |
 | Android and Windows | Launch apps in isolation, operate controls and verify the resulting calls. This includes Android targets of Flutter, React Native, Expo, Compose and MAUI, plus WinForms, WPF, WinUI and UWP. |
 | Apple and terminal UI | Native iOS and macOS execution is outside current scope. Interactive terminal control is deferred. |
 | Package advisories | Prioritize Maven, NuGet and Go. Verify Conan, vcpkg and Ubuntu package revisions against the actual binaries. |

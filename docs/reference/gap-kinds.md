@@ -210,9 +210,12 @@ could not find, not an identifier of this list (`daodan/core/delegated_tasks/com
 | `noir_unavailable` | `daodan/core/entry_points/noir.py` | the record of the entry points holds no Noir run or cannot be read; a run of Noir that fails is `source_failed` | refresh the entry points in Daodan's container |
 | `declared_entries_unavailable` | `daodan/core/entry_points/flow_entries.py` | the pre-map's declared entries could not be read | refresh the pre-map for this snapshot |
 
-**Example.** One page of the web app is written in `page.mdx`, a format Daodan does not read. The framework's own
-command lists the page, and Daodan has no file to open for it. That page is missing from the entry points, and
-`outside_snapshot` gives its address and folder. Look at it by hand.
+**Example.** One page of the web app is written in `page.mdx`, a format Daodan does not read. Next.js lists the page with
+its file. That page is missing from the entry points, and `model_partial` gives its address and file. If the file were
+missing from the snapshot (a folder the project ignores), the gap would be `outside_snapshot`. Look at both by hand.
+
+**Example.** The shop has `app/orders/page.tsx` and `pages/orders.tsx`. Both answer `/orders`, and `next build` stops there.
+Daodan gives no row for `/orders` and one `model_partial` with the two files. Delete one of them.
 
 ## `link_calls`
 
@@ -312,7 +315,8 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `nothing_recorded`, `processes_killed`, `bun_inspection_incomplete` | `javascript.py` | the recorder wrote nothing, processes were killed, or Bun's inspection is incomplete |
 | `services_unreachable` | `javascript.py`, `python.py` | the tests could not reach a service |
 | `recorder_failed` | `callgrind.py`, `dotnet.py`, `go.py`, `jvm.py` | the recorder did not rewrite or read what ran |
-| `recorder_messages` | `callgrind.py` | Valgrind wrote messages, a process it could not run among the causes |
+| `recorder_messages` | `callgrind.py` | Valgrind wrote messages, a process it could not run among the causes, a program was killed, or became another, before its trace was whole, the line table of one was not read, or a program was deleted before the traces were read, as rustdoc does with each documentation example |
+| `recorder_timeouts` | `callgrind.py` | tests that ran out of time under Callgrind and passed alone at normal speed: their later calls, or all those of a test CTest killed, are not observed |
 | `recorder_unverified` | `python.py` | the tests ran on a Python version the recorder is not verified on |
 | `sites_ambiguous` | `dotnet.py`, `jvm.py` | observed sites share a line with another call of the same name and are not placed |
 | `sites_unrecorded` | `go.py` | Go files have no site numbers |
@@ -327,6 +331,10 @@ Each observer names the outcome of a run through its own `gap` function, with th
 **Example.** With `tests_failed` the shop's Python tests ran and at least one went wrong: the calls they made are in
 the map. With `tests_not_started` no test ran, for example because `conftest.py`, which pytest loads first, imports a
 missing package. The map then has no call seen in them. The gap ends with the last lines the command wrote.
+
+**Example.** With `recorder_timeouts` a test of the shop gives the server five seconds, and under Callgrind the answer
+comes after eight. Run again alone at normal speed, the test passes. The project has no broken test. The map lacks what
+that test calls after its deadline. If it failed again, you would read `tests_failed`.
 
 **Example.** The command `pytest` ends without an error, and its last line says `12 skipped`. No test checked
 anything, so Daodan writes `no_tests` and does not count the run as passed. Find out why the tests are skipped before

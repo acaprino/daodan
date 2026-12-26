@@ -2,9 +2,9 @@
 
 [Stato del filone](../../roadmap.md#stato-generale-dei-filoni) · [Piano e prove](../../plans/compatibilita-versioni.md) · [Registro attuale](../../upstream-gaps.md#version-support)
 
-**Esempio.** Il negozio fissa Next.js a `14.2.3` nel lockfile. Daodan riconosce il framework,
-ma quella versione non offre il comando che usa per trovare le pagine. La persona deve poter
-distinguere «tre pagine rimaste da verificare» da «il sito non ha pagine».
+**Esempio.** Il negozio usa Next.js `16.5.3` con Yarn 4, che non crea `node_modules`. Daodan riconosce
+il framework, ma lì non riesce a caricarlo per elencare le pagine. La persona deve poter distinguere
+«pagine rimaste da verificare» da «il sito non ha pagine».
 
 ## Oggi
 
@@ -14,9 +14,13 @@ riconosce e quali hanno un lettore. La [preparazione](../module-preparation-and-
 gli strumenti del modulo. I [punteggi](../../technology-support.md) contano capacità diverse.
 Nessuno di questi dati da solo certifica la compatibilità di una versione.
 
-Nel [caso Next Subscriptions](../../upstream-gaps.md#nextjs) erano note tre pagine. Il tentativo con
-`next typegen` è fallito e ne sono state verificate zero. La versione installata manca nel resoconto.
-Il [lettore attuale](../../../daodan/core/entry_points/nextjs.py) non usa i manifesti della build.
+Per Next.js il [passo 6](../../architecture/steps/06-find-entry-points.md) scrive già, per ogni cartella, la versione
+dichiarata, quella del lockfile, quella installata e quella che ha elencato le pagine (`tool_versions` in
+`entry-points.json`). L'App non le mostra ancora. Per le altre tecnologie il dato manca.
+
+Le versioni di Next.js provate, dalla 14 alla 16, sono nel [registro](../../upstream-gaps.md#nextjs). Le tre pagine
+perse di Next Subscriptions si trovano. Per Node.js, npm, pnpm, Yarn, Bun e TypeScript i
+[casi da misurare](../../../benchmarks/tool-coverage/version-cases.json) sono scritti, e solo una parte ha una prova.
 
 ## Proposta
 
@@ -45,9 +49,9 @@ Una fonte ufficiale può stabilire una soglia o l'assenza di un comando. Ogni pr
 
 ### Come decidere lo stato
 
-**Esempio.** Con Next.js `16.4.6` il [test del lettore](../../../tests/test_codebase_map_premap_nextjs.py)
-ricava i percorsi dell'App Router. Per due blocchi del Pages Router conosce il file ma manca il percorso.
-La persona vede il limite sul secondo router e conserva le pagine già trovate.
+**Esempio.** Un'app Next.js serve tutto sotto `/negozio` (`basePath`). Daodan ne elenca le pagine con il file giusto
+e senza quel prefisso, e lo dice con una lacuna ([test](../../../tests/test_codebase_map_premap_nextjs.py)).
+La persona vede il limite sugli indirizzi e conserva le pagine trovate.
 
 | Stato proposto | Quando si applica | Che cosa mostrare |
 | --- | --- | --- |
@@ -75,23 +79,25 @@ che cosa la mette in dubbio. Per confermarla occorre ripetere la misura interess
 
 ### Come si legge nell'App
 
-**Esempio.** Il negozio ha Next.js `14.2.3` nel lockfile. Nel dettaglio delle pagine la persona
-leggerebbe «Versione installata sconosciuta. Next.js 14.2.3 non offre il comando usato per cercare
+**Esempio.** Il negozio ha Next.js `16.5.3` e Yarn 4 senza `node_modules`. Nel dettaglio delle pagine la persona
+leggerebbe «Versione installata sconosciuta. Con Plug'n'Play Daodan non può caricare Next.js e non elenca
 le pagine. Elenco incompleto». Può aprire la prova per quella cartella.
 
 Mostra insieme modulo, operazione, versione con origine, stato e motivo. Nel dettaglio rendi accessibili
-le condizioni, la revisione di Daodan e la prova. I tre percorsi attesi nel benchmark sono noti al
+le condizioni, la revisione di Daodan e la prova. I percorsi attesi nel benchmark sono noti al
 valutatore. In una scansione ordinaria il totale resta sconosciuto in assenza di un elenco completo.
 Un'altra fonte del [passo 6](../../architecture/steps/06-find-entry-points.md#route-sources) può
 segnalare pagine anche quando un comando manca.
 
-**Esempio.** Il registratore rallenta i test del negozio. Se una seconda esecuzione senza registratore
-riesce, la persona vede che i test sono passati in quella modalità e che mancano le chiamate osservate.
-Il solo timeout lascia aperta la causa.
+**Esempio.** Il registratore rallenta un test del negozio, che fallisce con `operation timed out`. Daodan lo
+rilancia da solo a velocità normale e il test passa. La persona vede che è passato in quella modalità e che
+mancano le chiamate dopo la scadenza. Il solo timeout, senza la seconda esecuzione, lascia aperta la causa.
 
 Conserva [esito del processo e copertura dell'osservazione](../../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md)
-separati. Il [caso LLDAP](../../upstream-gaps.md#toolchains-and-build-tools) documenta cinque fallimenti
-sotto Callgrind. Attribuirli al registratore o introdurre un rilancio richiede una verifica distinta.
+separati. Per Rust e CTest [il rilancio di un singolo test](../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)
+c'è dal 26 dicembre 2026. Vale solo se lo strumento stesso dice che il tempo è scaduto. Il
+[caso LLDAP](../../upstream-gaps.md#toolchains-and-build-tools) ne documenta l'esito. Gli altri registratori non
+rilanciano nulla: nessuna misura mostra che ne abbiano bisogno.
 
 ### Come mantenere il registro
 
@@ -107,5 +113,5 @@ identica. Una fonte irraggiungibile lascia visibili l'ultima lettura riuscita e 
 Chi mantiene l'integrazione valuta il cambiamento, indica le operazioni interessate e collega le prove
 prima di aggiornare lo stato. Conserva la storia per revisione. Il confronto non avvia build, non
 aggiorna i pin e non rinnova la data delle prove. Il registro rimane descrittivo. Daodan continua a
-[scegliere le versioni](../../adr/2026-12-23-resolve-project-toolchains-in-kiri-and-use-the-latest-stable-by-default.md)
+[scegliere le versioni](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)
 secondo il progetto. L'IA può spiegare i fatti raccolti.

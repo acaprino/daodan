@@ -334,6 +334,7 @@ def state(
     graph: Mapping[str, object] | None = None,
     tech_record: Mapping[str, object] | None = None,
     stack_record: Mapping[str, object] | None = None,
+    environment: Mapping[str, str] = os.environ,
 ) -> str:
     """Return `fresh`, `stale`, or `missing` for `ui.json` without writing anything."""
     manifest = Path(manifest).resolve()
@@ -342,7 +343,7 @@ def state(
     current = recorded(manifest)
     if current.get("state") not in ui.STATES:
         return "stale"
-    if current.get("state") != "ran" and _has_runtime():
+    if current.get("state") != "ran" and _has_runtime(environment):
         return "stale"
     try:
         digest = packet_digest(manifest, graph=graph, tech_record=tech_record, stack_record=stack_record)
@@ -419,7 +420,7 @@ def _runtime_engine(environment=os.environ) -> object | None:
             raise ValueError(f"{ENV_ENGINE} must be a JSON object naming an engine")
         return delegated_tasks.engine_of(chosen, environment)
 
-    env_model = ui.RemoteModel.from_env() if environment is os.environ else None
+    env_model = ui.RemoteModel.from_env() if environment.get(ui.ENV_URL, "").strip() else None
     if env_model is not None:
         return engines.MukadeRemote(
             f"{env_model.endpoint}/v1",
@@ -454,6 +455,7 @@ def ensure(
     tech_record: Mapping[str, object] | None = None,
     stack_record: Mapping[str, object] | None = None,
     model: ui.Model | None = None,
+    environment: Mapping[str, str] = os.environ,
 ) -> dict[str, object]:
     """Derive and atomically cache `ui.json` beside `manifest` when missing, stale, or when `model` is given."""
     manifest = Path(manifest).resolve()
@@ -465,7 +467,7 @@ def ensure(
         root = store["root"]
         digest = _inputs_digest(inventory_digest(store), root, graph_data, stack_data, tech_data)
 
-    has_runtime = model is not None or _has_runtime()
+    has_runtime = model is not None or _has_runtime(environment)
     if model is None:
         cached = recorded(manifest)
         if cached.get("inputs_digest") == digest:
@@ -479,7 +481,7 @@ def ensure(
     active_model = model
     if active_model is None and has_runtime:
         try:
-            engine = _runtime_engine()
+            engine = _runtime_engine(environment)
             if engine is not None:
                 active_model = _EngineUIModel(engine)
         except (OSError, RuntimeError, ValueError) as error:

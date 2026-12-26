@@ -142,7 +142,7 @@ with uftrace, LLVM XRay, `-finstrument-functions` and perf is written at the top
 
 - Valgrind is Ubuntu noble's package `3.22.0`, checked by SHA-256, unpacked with `dpkg-deb -x` in the preparation
   and never installed in the system.
-- Its options (`callgrind.OPTIONS`): `-q --tool=callgrind --vgdb=no --dump-instr=yes --compress-strings=no
+- Its options (`callgrind.OPTIONS`): `-q --tool=callgrind --vgdb=no --dump-instr=yes --dump-line=no
   --compress-pos=no --trace-children=yes --trace-children-skip=/usr/*,/bin/*,/sbin/*,/daodan/state/tools/*`, with one
   `callgrind.out.<pid>` per traced process.
 - A CMake, Meson or Autotools root is built for debugging (the build type `Debug` or `debug`, `-g -O0` for
@@ -151,9 +151,13 @@ with uftrace, LLVM XRay, `-finstrument-functions` and perf is written at the top
 - A Make folder with a C or C++ source runs in the copy itself: the command its `tests` entries declare, else its
   `check` or `test` goal (`GOALS`), under Callgrind, after its own `configure` and `make all` where it has them, with
   `CFLAGS=-g CXXFLAGS=-g` in the environment (`EMULATED`). A makefile that sets `CFLAGS` itself keeps it.
-- After the tests `callgrind_sites.py` turns the traces into call sites in the container, with their columns from
-  the objects' DWARF line tables (pyelftools `0.33`), within 900 seconds (`SYMBOLIZE`). On the host each site is
-  placed on the call expression tree-sitter reads.
+- After the tests `callgrind_sites.py` turns the traces into call sites in the container, with their columns from the
+  objects' DWARF line tables (`eu-addr2line` of elfutils `0.194`, from Ubuntu 26.04's archive, checked by SHA-256 and
+  unpacked like Valgrind), within 900 seconds (`SYMBOLIZE`). On the host each site is placed on the call expression
+  tree-sitter reads.
+- CTest starts through `callgrind_run.py`. A test it reports as `Timeout` runs once more, alone and without Callgrind
+  ([decision](../../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). Meson has no limit under the
+  recorder, and no test of Bazel, Make, Autotools or a script runs again.
 - Not seen: an inlined call, a call written inside a macro's arguments or made by an operator or a destructor, code
   without line tables, a program started through a shell or an interpreter of the system.
 
@@ -169,20 +173,19 @@ least (`container.granted`).
 
 | Run | Least memory | CPUs | Parallelism |
 | --- | --- | --- | --- |
-| Step 4 model (`container_runner.py`) | 2 GiB | no limit | none: configures and a `make -pnk` dry run |
-| Step 5 index (`indexers/clang.py`) | 2 GiB (`MIN_FREE`); 8 GiB for a Dockerfile stage | the caller's `cpus`, 1 by default | `scip-clang --jobs=<cpus>`, `make -j<cpus>` under Bear |
-| Step 7 tests (`dynamic/clang.py`) | 6 GiB (`MEMORY`) | no limit | `-j "$(nproc)"` for the CMake, Meson and Autotools builds, no `-j` for Make; Callgrind runs threads one at a time |
+| Step 4 model (`container_runner.py`) | 2 GiB | the run's shape | none: configures and a `make -pnk` dry run |
+| Step 5 index (`indexers/clang.py`) | 2 GiB (`MIN_FREE`); 8 GiB for a Dockerfile stage | the run's shape, or the caller's `cpus` where it gives one | `scip-clang --jobs=<cpus>`, `make -j<cpus>` under Bear |
+| Step 7 tests (`dynamic/clang.py`) | 6 GiB (`MEMORY`) | the run's shape | `CMAKE_BUILD_PARALLEL_LEVEL` for the CMake build, `-j "$DAODAN_CPUS"` for the Meson and Autotools ones, no `-j` for Make; Callgrind runs threads one at a time |
 | Step 7 start (`dynamic/runner.py`) | the run's shape | the run's shape | the build command as the pre-map states it |
 
-- **Step 5 counts the step's allowance.** `JOBS` is the container's share of the machine as the caller gives it,
-  never the machine's processor count (`clang_run.py`). The same number is the container's CPU limit.
-- **Step 7 tests count what the container sees.** The observer sets no CPU limit and passes no shape:
-  `cmake --build`, `meson compile` and the Autotools `make all` run with `-j "$(nproc)"`; a Make folder's `make all`
-  and its test command run as written.
-- **Step 7 starts receive the shape.** `runner.shape` reads `container.shape` (four CPUs and 16 GiB, or as many
-  CPUs as the free memory carries at 2.5 GiB each) or the memory the person set. The execution pins itself to those
-  CPUs with `taskset` and exports their number as `DAODAN_CPUS`. The Autotools build is `make -j2`; the CMake and
-  Meson build commands carry no `-j`.
+- **Step 5 counts the step's allowance.** `JOBS` is the container's share of the machine, never the machine's processor
+  count (`clang_run.py`). The same number is the container's CPU limit.
+- **Step 7 tests receive the shape.** The observer's script is pinned to the CPUs of the run with `taskset` and receives
+  their number as `DAODAN_CPUS`. `cmake --build` reads it from `CMAKE_BUILD_PARALLEL_LEVEL`. `meson compile` and the
+  Autotools `make all` run with `-j "$DAODAN_CPUS"`. A Make folder's `make all` and its test command run as written.
+- **Step 7 starts receive it too.** `runner.shape` reads `container.shape` (four CPUs and 16 GiB, or as many CPUs as the
+  free memory carries at 2.5 GiB each) or the memory the person set. The execution pins itself to those CPUs with
+  `taskset` and exports their number as `DAODAN_CPUS`. The builds take it as those of the tests do.
 - No specialist of this family has a `VERSION_RULES` row (`preparation/cmake.py`, `meson.py`, `autotools.py`). The
   register and its upkeep are in
   [Version rules: how they are maintained](../../../upstream-gaps.md#version-rules-how-they-are-maintained).
@@ -213,8 +216,9 @@ Gap kinds are defined in [gap kinds](../../gap-kinds.md).
 | `runner_not_observed` | a native unit no observed build covers |
 | `tests_not_started` | the configure or the build failed before any test |
 | `tests_failed`, `tests_timeout`, `tests_killed` | the outcome of a run under Callgrind |
+| `recorder_timeouts` | tests CTest stopped for time under Callgrind, which passed alone at normal speed |
 | `not_observed` | a Make run ended well and recorded no call in its folder |
-| `recorder_failed`, `recorder_messages` | Valgrind did not run, or the traces were not read |
+| `recorder_failed`, `recorder_messages` | Valgrind did not run, the traces or a program's line table were not read, or a trace was cut short |
 | `approval_required`, `host_denied` | a host outside the registries that nobody allowed, or that the person refused |
 
 ## Code
@@ -232,6 +236,7 @@ Gap kinds are defined in [gap kinds](../../gap-kinds.md).
   [`clang_run.py`](../../../../daodan/core/indexers/clang_run.py): the index of step 5.
 - [`daodan/core/dynamic/clang.py`](../../../../daodan/core/dynamic/clang.py),
   [`callgrind.py`](../../../../daodan/core/dynamic/callgrind.py),
+  [`callgrind_run.py`](../../../../daodan/core/dynamic/callgrind_run.py),
   [`callgrind_sites.py`](../../../../daodan/core/dynamic/callgrind_sites.py): the observer of step 7.
 - Tests: [`tests/test_codebase_map_indexers_clang.py`](../../../../tests/test_codebase_map_indexers_clang.py),
   [`tests/test_codebase_map_dynamic_clang.py`](../../../../tests/test_codebase_map_dynamic_clang.py),

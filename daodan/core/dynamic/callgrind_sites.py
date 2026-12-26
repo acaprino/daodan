@@ -1,125 +1,93 @@
 """What Valgrind's Callgrind saw, as call sites and the functions entered from them: run by Python in the container,
 after the tests, over Callgrind's outputs and the objects they name, never on the host.
 
-    python3 -I callgrind_sites.py <pyelftools wheel> <callgrind folder> <copy root> <out.json>
+    python3 -I callgrind_sites.py <elfutils folder> <callgrind folder> <copy root> <out.json>
 
-Callgrind (`--dump-instr=yes`) writes each call it saw under the caller's object (`ob=`), file and function, as a
-`calls=` line (the count, the address and line the callee was entered at) and the cost line after it (the address
-of the call instruction): valgrind.org/docs/manual/cl-format.html. `cob=` and `cfi=` name the callee's object and
-file where they differ from the caller's (callgrind/dump.c, `fprint_jcc`). The addresses are where the process
-had the object mapped: the load address of an object is the page-aligned one that makes the addresses entered in
-it its own function symbols (`.symtab`, `.dynsym`), and its DWARF line table (pyelftools, public domain) then
-gives an address its file, line and column. Callgrind's own lines carry no column.
+Callgrind (`--dump-instr=yes --dump-line=no --compress-pos=no`) writes each call it saw under the caller's object (`ob=`),
+file and function, as a `calls=` line (the count, the address the callee was entered at) and the cost line after it (the
+address of the call instruction): valgrind.org/docs/manual/cl-format.html. `cob=` and `cfi=` name the callee's object and
+file where they differ from the caller's (callgrind/dump.c, `fprint_jcc`). The other cost lines, one for each instruction
+that ran, are nine tenths of a trace and say nothing of a call: with whole addresses, none of them has to be read to know
+the next. The addresses are the object's own, as its ELF file has them: Callgrind takes away where the process had it mapped
+(callgrind/dump.c, `get_debug_pos`; fn.c, `obj->offset`). The object's DWARF line table gives an address its file, line and
+column (`eu-addr2line`: binutils' own gives no column). Callgrind's own lines carry none.
 
-Written: `{"processes", "calls", "unread"}`, a call `[file, line, column, callee file, line, column, callee,
-callee object, count]` per call site and callee, lines and columns from 1 as DWARF numbers them, the column 0
-where none is given. A call is kept when its site is in a file under the copy root; a callee there is placed by
-its object's line table at the address it was entered, any other by Callgrind's file and line. `unread` counts
-the calls left out by cause.
+Callgrind makes the file as a program starts and fills it as it ends. One killed first, or that becomes a program Callgrind
+skips, leaves it empty, and one killed while it writes leaves it with no `totals:` at its end: its whole lines are read. Two
+more leave nothing to count: a program that becomes another traced one, which writes over its trace, and a child made by
+`fork` alone and killed, which has no file yet.
+
+The traces are independent, and so are the objects: as many of each are read at the same time as this program has CPUs, the
+container's (`sched_getaffinity`). What it holds in memory is one trace and its calls for each. Killed for its memory, it
+writes nothing, and its exit code says that no call was read (`callgrind.gaps`).
+
+Written: `{"processes", "cut", "gone", "calls", "unread"}`, a call `[file, line, column, callee file, line, column, callee,
+callee object, count]` per call site and callee, lines and columns from 1 as DWARF numbers them, 0 where none is given. A
+call is kept when its site is in a file under the copy root; a callee there is placed by its object's line table at the
+address it was entered, any other by Callgrind's file, with no line. `cut` counts the traces cut short, `gone` the objects
+that are no longer there (rustdoc deletes the program of a documentation example as it ends), `unread` the calls left out
+by cause. An object that is there and that elfutils cannot read is named in what this program prints.
 """
 from __future__ import annotations
 
-import bisect
 import collections
 import json
 import os
+import re
+import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
-PAGE = 4096
-OUTSIDE, NO_LOAD, NO_LINE = "made outside the project", "no load address of the object", "no line in the object's DWARF"
+OUTSIDE, NO_OBJECT, NO_LINE = "made outside the project", "an object that was not read", "no line in the object's DWARF"
+# A call with its cost line, or a name that holds from here on: `<key>=(<number>) <name>`, the name only the first time.
+# The line end before it, not `^`: `re` looks for a pattern's first character much faster than for the start of a line.
+RECORD = re.compile(r"\n(?:calls=(\d+) (0x[0-9a-f]+).*\n(0x[0-9a-f]+)|(c?ob|f[lien]|cf[inl])=(?:\((\d+)\) ?)?(.*))")
+POSITIONS = re.compile(r"^positions: (.*)$", re.M)
 SHARED = {"ob": "ob", "cob": "ob", "fl": "fl", "fi": "fl", "fe": "fl", "cfi": "fl", "cfl": "fl", "fn": "fn",
           "cfn": "fn"}  # the name each specification compresses into
+PLACE = re.compile(r"(.+?):(\d+)(?::(\d+))?")  # `eu-addr2line`: a file, a line and, where there is one, a column
 
 
-def _number(text: str, last: int) -> int:
-    """A subposition: absolute (`0x..` or decimal), relative to the last cost line's (`+n`, `-n`), or the same."""
-    if text == "*":
-        return last
-    if text[0] in "+-":
-        return last + int(text, 0)
-    return int(text, 0)
+def whole(text: str) -> tuple[str, bool]:
+    """`text`, a Callgrind output, without the line it was cut in, and whether it was: the last it writes is `totals:`."""
+    cut = "\ntotals: " not in text[-200:]
+    return (text[:text.rfind("\n") + 1] if cut else text), cut
 
 
-def parse(text: str) -> list[dict]:
-    """The calls of one Callgrind output: `{object, file, function, at, line, callee_object, callee_file, callee,
-    entered, entered_line, count}`, addresses as numbers (None without `instr` positions)."""
+def parse(text: str) -> collections.Counter:
+    """The calls of one Callgrind output, as `{(object, file, at, callee object, callee file, callee, entered): count}`,
+    `at` and `entered` as numbers."""
+    if (found := POSITIONS.search(text)) and found[1].strip() != "instr":
+        raise ValueError(f"a trace whose positions are {found[1]}, not the addresses alone")
     names: dict = {"ob": {}, "fl": {}, "fn": {}}
-    state = {"ob": "", "fl": "", "file": "", "fn": ""}
-    target: dict = {}
-    positions, last, calls, pending = ["line"], [0, 0], [], None
-
-    def name(kind: str, value: str) -> str:
-        value = value.strip()
-        if value.startswith("("):
-            number, _, given = value[1:].partition(")")
-            table = names[SHARED[kind]]
-            if given.strip():
-                table[number] = given.strip()
-            return table.get(number, "")
-        return value
-
-    def position(fields: list[str], cost: bool = True) -> dict:
-        out = {}
-        for index, kind in enumerate(positions):
-            if index < len(fields):
-                out[kind] = _number(fields[index], last[index])
-                if cost:  # a relative subposition is based on the last cost line's
-                    last[index] = out[kind]
-        return out
-
-    for line in text.splitlines():
-        if pending is not None:  # the cost line after `calls=`: where the call is
-            at = position(line.split())
-            calls.append({"object": state["ob"], "file": state["file"], "function": state["fn"],
-                          "at": at.get("instr"), "line": at.get("line", 0), **pending})
-            pending = None
+    calls, target = collections.Counter(), {}
+    obj = own = file = ""
+    for count, entered, at, key, number, name in RECORD.findall(text):
+        if count:
+            # dump.c names the callee's object and file where they differ from the caller's
+            calls[obj, file, int(at, 16), target.get("ob", obj), target.get("fl", file), target.get("fn", ""),
+                  int(entered, 16)] += int(count)
+            target = {}
             continue
-        if line.startswith("positions:"):
-            positions = line.split()[1:] or ["line"]
-            last = [0] * len(positions)
-            continue
-        key, equals, value = line.partition("=")
-        if not equals:
-            if line[:1].isdigit() or line[:1] in "+-*":
-                position(line.split())
-            continue
-        if key == "calls":
-            count, *fields = value.split()
-            entered = position(fields, cost=False)
-            pending = {"callee_object": target.pop("cob", state["ob"]),  # dump.c writes them where they differ
-                       "callee_file": target.pop("cfi", state["file"]), "callee": target.pop("cfn", ""),
-                       "entered": entered.get("instr"), "entered_line": entered.get("line", 0), "count": int(count)}
-        elif key in ("ob", "fl", "fi", "fe", "fn"):
-            given = name(key, value)
-            if key == "fl":
-                state["fl"] = state["file"] = given
-            elif key in ("fi", "fe"):
-                state["file"] = given
+        kind = SHARED[key]
+        if number:
+            if name:
+                names[kind][number] = name
             else:
-                state[key] = given
-                if key == "fn":
-                    state["file"] = state["fl"]
-        elif key in SHARED:
-            target["cfi" if key == "cfl" else key] = name(key, value)
+                name = names[kind].get(number, "")
+        if key[0] == "c":
+            target[kind] = name
+        elif key == "ob":
+            obj = name
+        elif key == "fn":
+            file = own
+        else:
+            file = name
+            if key == "fl":
+                own = name
+    if not calls and text.count("\ncalls=") > 1:  # one alone can be the line a trace was cut in
+        raise ValueError("a trace whose addresses are relative to the ones before: `--compress-pos=no` was not asked")
     return calls
-
-
-def load_address(entered: set[int], values: set[int]) -> int | None:
-    """The page-aligned load address that makes the most `entered` addresses function symbols of the object
-    (`values`): 0 among equals (the object is where it was linked), None where no address or more than one does."""
-    if not entered or not values:
-        return None
-    ordered = sorted(entered)
-    step = max(1, len(ordered) // 16)
-    anchors = ordered[::step][:16]
-    candidates = {anchor - value for anchor in anchors for value in values
-                  if anchor >= value and (anchor - value) % PAGE == 0}
-    if not candidates:
-        return None
-    counted = {base: sum(1 for address in entered if address - base in values) for base in candidates}
-    most = max(counted.values(), default=0)
-    best = [base for base, count in counted.items() if count == most]
-    return 0 if 0 in best else best[0] if len(best) == 1 else None
 
 
 def _inside(path: str, root: str) -> bool:
@@ -133,169 +101,108 @@ def _inside(path: str, root: str) -> bool:
     return norm == root or norm.startswith(root.rstrip("/") + "/")
 
 
-def document(texts, root: str, objects) -> dict:
-    """What `texts`, Callgrind's outputs, say of the copy under `root`; `objects(path)` gives an object's function
-    symbol values and its line lookup (offsets -> {offset: (file, line, column)}), or None."""
-    processes = 0
-    calls = []
+def counted(texts) -> tuple[int, int, collections.Counter, collections.Counter]:
+    """`texts`, Callgrind's outputs, as how many they are, how many were cut short, and by call how many have it and its
+    count."""
+    processes = cut = 0
+    records, calls = collections.Counter(), collections.Counter()
     for text in texts:
-        processes += 1
-        calls.extend(parse(text))
+        text, short = whole(text)
+        processes, cut = processes + 1, cut + short
+        found = parse(text)
+        records.update(found.keys())
+        calls.update(found)
+    return processes, cut, records, calls
+
+
+def document(parts, root: str, lines, workers: int = 1) -> dict:
+    """What Callgrind's outputs, counted in `parts` (`counted`), say of the copy under `root`. `lines(path, addresses)` is
+    `{address: (file, line, column)}` of an object's line table, None for an object it cannot read."""
+    processes = cut = 0
+    records, calls = collections.Counter(), collections.Counter()
+    for part in parts:
+        processes, cut = processes + part[0], cut + part[1]
+        records.update(part[2])
+        calls.update(part[3])
     unread, kept = collections.Counter(), []
-    for call in calls:
-        if not _inside(call["file"], root):
-            unread[OUTSIDE] += 1
-        elif call["at"] is None:
-            unread[NO_LINE] += 1
-        else:
-            kept.append(call)
-    entered = collections.defaultdict(set)
-    for call in calls:
-        if call["entered"] is not None:
-            entered[call["callee_object"]].add(call["entered"])
+    inside = {path: _inside(path, root) for call in calls for path in (call[1], call[4])}
     wanted = collections.defaultdict(set)
-    for call in kept:
-        wanted[call["object"]].add(call["at"])
-        if _inside(call["callee_file"], root) and call["entered"] is not None:
-            wanted[call["callee_object"]].add(call["entered"])
-    found = {}
-    for path, addresses in sorted(wanted.items()):
-        opened = objects(path)
-        base = load_address(entered.get(path, set()), opened[0]) if opened else None
-        if base is not None:
-            rows = opened[1](sorted(address - base for address in addresses))
-            found.update({(path, address): rows.get(address - base) for address in addresses})
-        else:
-            found.update({(path, address): NO_LOAD for address in addresses})
+    for call in calls:
+        obj, file, at, callee_obj, callee_file, _callee, address = call
+        if not inside[file]:
+            unread[OUTSIDE] += records[call]
+            continue
+        kept.append(call)
+        wanted[obj].add(at)
+        if inside[callee_file]:
+            wanted[callee_obj].add(address)
+    with ThreadPoolExecutor(workers) as pool:  # each waits for a program of its own
+        tables = dict(zip(wanted, pool.map(lambda path: lines(path, sorted(wanted[path])), wanted)))
+
+    def place(path: str, address: int):
+        return NO_OBJECT if tables[path] is None else tables[path].get(address)
+
     out = collections.Counter()
     for call in kept:
-        site = found[(call["object"], call["at"])]
-        callee = (call["callee_file"], call["entered_line"], 0)
-        if _inside(call["callee_file"], root):
-            callee = found.get((call["callee_object"], call["entered"])) if call["entered"] is not None else None
-        if NO_LOAD in (site, callee):
-            unread[NO_LOAD] += 1
-        elif site is None or callee is None:
-            unread[NO_LINE] += 1
+        obj, _file, at, callee_obj, callee_file, callee, address = call
+        site = place(obj, at)
+        end = place(callee_obj, address) if inside[callee_file] else (callee_file, 0, 0)
+        if end is None and not callee_file.startswith("/") and not _inside(callee_obj, root):
+            end = callee_file, 0, 0  # the system's: Valgrind read its name in a debug package (`./malloc/malloc.c`)
+        if NO_OBJECT in (site, end):
+            unread[NO_OBJECT] += records[call]
+        elif site is None or end is None:
+            unread[NO_LINE] += records[call]
         else:
-            out[(*site, *callee, call["callee"], call["callee_object"])] += call["count"]
-    return {"processes": processes, "calls": [[*key, count] for key, count in sorted(out.items())],
+            out[(*site, *end, callee, callee_obj)] += calls[call]
+    return {"processes": processes, "cut": cut, "calls": [[*key, count] for key, count in sorted(out.items())],
             "unread": dict(sorted(unread.items()))}
 
 
-def _elf(path: str):
-    """`(function symbol values, lines)` of the ELF object at `path` with pyelftools, None where it is not one."""
-    from elftools.common.exceptions import ELFError
-    from elftools.elf.elffile import ELFFile
-    from elftools.elf.sections import SymbolTableSection
-    try:
-        with open(path, "rb") as stream:
-            elf = ELFFile(stream)
-            values = {symbol["st_value"] for section in elf.iter_sections() if isinstance(section, SymbolTableSection)
-                      for symbol in section.iter_symbols()
-                      if symbol["st_info"]["type"] == "STT_FUNC" and symbol["st_value"]}
-    except (OSError, ELFError):
-        return None
+def elf(tools: str, gone: list[str]):
+    """The objects' line tables as elfutils, unpacked in `tools`, reads them: `lines` of `document`. The objects that are no
+    longer there go into `gone`."""
+    env = {**os.environ, "LD_LIBRARY_PATH": f"{tools}/usr/lib/x86_64-linux-gnu"}
 
-    def lines(offsets: list[int]) -> dict:
-        found: dict = {}
-        if not offsets:
-            return found
-        try:
-            with open(path, "rb") as stream:
-                elf = ELFFile(stream)
-                if not elf.has_dwarf_info():
-                    return found
-                dwarf = elf.get_dwarf_info()
-                for unit in dwarf.iter_CUs():
-                    spans = _spans(dwarf, unit)
-                    if spans is not None and not any(bisect.bisect_left(offsets, low) < bisect.bisect_left(offsets, high)
-                                                     for low, high in spans):
-                        continue
-                    program = dwarf.line_program_for_CU(unit)
-                    if program is None:
-                        continue
-                    names, previous = _files(program, unit), None
-                    for entry in program.get_entries():
-                        row = entry.state
-                        if row is None:
-                            continue
-                        if previous is not None and not previous.end_sequence:
-                            index = bisect.bisect_left(offsets, previous.address)
-                            while index < len(offsets) and offsets[index] < row.address:
-                                found[offsets[index]] = (names(previous.file), previous.line, previous.column)
-                                index += 1
-                        previous = row
-        except (OSError, ELFError):
-            return found
+    def lines(path: str, addresses: list[int]) -> dict | None:
+        if not os.path.exists(path):
+            gone.append(path)
+            return None
+        # the object's own DWARF alone: with the C library's debug package, each first call would enter its resolver
+        done = subprocess.run([f"{tools}/usr/bin/eu-addr2line", "--debuginfo-path=", "-e", path], env=env,
+                              input="".join(f"{address:#x}\n" for address in addresses), capture_output=True,
+                              encoding="utf-8", errors="replace")
+        if done.returncode:
+            print(f"eu-addr2line ended with {done.returncode} on {path}: {' '.join(done.stderr.split())[-300:]}", file=sys.stderr)
+            return None
+        found = {}
+        for address, answer in zip(addresses, done.stdout.splitlines()):
+            place = PLACE.fullmatch(answer)
+            if place and place[1] != "??":
+                found[address] = (os.path.normpath(place[1]), int(place[2]), int(place[3] or 0))
         return found
 
-    return values, lines
+    return lines
 
 
-def _spans(dwarf, unit) -> list[tuple[int, int]] | None:
-    """The address ranges a compilation unit covers, None where its top entry does not say them simply."""
-    attributes = unit.get_top_DIE().attributes
-    try:
-        if "DW_AT_ranges" in attributes:
-            if attributes["DW_AT_ranges"].form == "DW_FORM_rnglistx":  # an index, not an offset: read it all
-                return None
-            low = attributes["DW_AT_low_pc"].value if "DW_AT_low_pc" in attributes else 0
-            spans, base = [], low
-            for item in dwarf.range_lists().get_range_list_at_offset(attributes["DW_AT_ranges"].value, cu=unit):
-                if hasattr(item, "base_address"):
-                    base = item.base_address
-                else:
-                    shift = 0 if getattr(item, "is_absolute", False) else base
-                    spans.append((item.begin_offset + shift, item.end_offset + shift))
-            return spans
-        if "DW_AT_low_pc" in attributes and "DW_AT_high_pc" in attributes:
-            low, high = attributes["DW_AT_low_pc"].value, attributes["DW_AT_high_pc"]
-            return [(low, high.value if high.form == "DW_FORM_addr" else low + high.value)]
-    except Exception:  # a form this version of pyelftools reads otherwise: the whole unit is read
-        return None
-    return None
+def _read(paths: list[str]) -> tuple:
+    """`counted` of the files at `paths`, one after the other."""
+    def texts():
+        for path in paths:
+            with open(path, encoding="utf-8", errors="replace") as stream:
+                yield stream.read()
 
-
-def _files(program, unit):
-    """The path of a line program's file index, joined to its directory and the unit's compilation directory."""
-    version, entries, folders = program["version"], program["file_entry"], program["include_directory"]
-    top = unit.get_top_DIE().attributes
-    compiled = top["DW_AT_comp_dir"].value.decode("utf-8", "replace") if "DW_AT_comp_dir" in top else ""
-    cache: dict = {}
-
-    def text(value) -> str:
-        return value.decode("utf-8", "replace") if isinstance(value, bytes) else str(value)
-
-    def name(index: int) -> str:
-        if index not in cache:
-            position = index if version >= 5 else index - 1
-            if not 0 <= position < len(entries):
-                cache[index] = ""
-                return ""
-            entry = entries[position]
-            folder = entry.dir_index if version >= 5 else entry.dir_index - 1
-            directory = text(folders[folder]) if 0 <= folder < len(folders) else compiled
-            path = text(entry.name)
-            path = path if path.startswith("/") else os.path.join(directory, path)
-            cache[index] = os.path.normpath(path if path.startswith("/") else os.path.join(compiled, path))
-        return cache[index]
-
-    return name
+    return counted(texts())
 
 
 def main(argv: list[str]) -> int:
-    wheel, folder, root, out = argv
-    sys.path.insert(0, wheel)  # pyelftools is pure Python: its wheel imports as it is
-
-    def stream_traces():
-        for name in sorted(os.listdir(folder)):
-            if name.startswith("callgrind.out."):
-                with open(os.path.join(folder, name), encoding="utf-8", errors="replace") as stream:
-                    yield stream.read()
-
+    tools, folder, root, out = argv
+    traces = [os.path.join(folder, name) for name in sorted(os.listdir(folder)) if name.startswith("callgrind.out.")]
+    workers, gone = len(os.sched_getaffinity(0)), []
+    with ProcessPoolExecutor(workers) as pool:
+        found = document(pool.map(_read, [traces[n:n + 8] for n in range(0, len(traces), 8)]), root, elf(tools, gone), workers)
     with open(out, "w", encoding="utf-8") as stream:
-        json.dump(document(stream_traces(), root, _elf), stream)
+        json.dump({**found, "gone": len(gone)}, stream)
     return 0
 
 

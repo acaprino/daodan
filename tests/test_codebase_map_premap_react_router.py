@@ -588,7 +588,7 @@ def test_the_evidence_reads_the_rows_and_the_gaps_of_every_source_of_the_tuple(t
 
     def run(commands):
         if commands[0]["tool"] == "next":
-            return [{"root": "/work", "returncode": 0, "stderr": "", "stdout": "" if c["argv"][0] == "npx" else VALIDATOR} for c in commands]
+            return [{"root": "/work", "returncode": 0, "stderr": "", "stdout": VALIDATOR if c["argv"][0] == "cat" else ""} for c in commands]
         return [{**answer("framework")} for _ in commands]
     premap.write(manifest)
     entry_points.write(manifest, sources=(entry_points.nextjs, entry_points.react_router), runner=run)

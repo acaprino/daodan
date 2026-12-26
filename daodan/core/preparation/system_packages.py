@@ -203,8 +203,9 @@ def declared(step: dict):
 
 def proposal(one: dict) -> dict | None:
     """A proposal is attached to a folder, never to the default list of a CI job."""
+    cited = bool(one["cited"]) if "cited" in one else bool(one.get("declared_in"))
     place = one.get("declared_in") or ", ".join(one.get("rests_on") or ())
-    return option(one["root"], one["argv"], place, assistant=True) if place else None
+    return option(one["root"], one["argv"], place, assistant=True, cited=cited) if place else None
 
 
 def invocation(argv):
@@ -232,9 +233,9 @@ def installs(words: list[str]) -> bool:
 
 
 def job_of(site: str) -> str:
-    """A CI site without its step's or line's index (`<file>#jobs.<id>`, `<file>#<job>`): where the content of a job
-    lives. Any other site is its own."""
-    for marker in (".steps.", ".before_script.", ".script."):
+    """A CI site without its step's or line's index (`<file>#jobs.<id>`, `<file>#<job>`, `<file>`): where the content
+    of a job lives. Any other site is its own."""
+    for marker in (".steps.", ".before_script.", ".script.", "#tasks.", "#packages"):
         if marker in site:
             return site.split(marker, 1)[0]
     return site
@@ -257,13 +258,13 @@ def _quoted(word: str) -> str:
     return shlex.quote(word)
 
 
-def option(root: str, argv: list[str], place: str, *, assistant=False, source="CI") -> dict | None:
+def option(root: str, argv: list[str], place: str, *, assistant=False, source="CI", cited=True) -> dict | None:
     """Bind the person's selection to the cited command, by its content (`content_identity`): a changed proposal
     requires a new selection, a moved one keeps it. `site` keeps the exact place it was read at."""
     words = invocation(argv)
     if not words or any(word in (";", "&&", "||", "|", "&", ">", ">>", "<") for word in words):
         return None
-    return _offer(root, words, place, source, assistant)
+    return _offer(root, words, place, source, assistant, cited=cited)
 
 
 def script_option(root: str, words: list[str], place: str, digest: str) -> dict:
@@ -272,11 +273,12 @@ def script_option(root: str, words: list[str], place: str, digest: str) -> dict:
     return {**offer, "prepares": [{"argv": words, "declared_in": place, "script_offer": offer["declared_in"]}]}
 
 
-def _offer(root, words, place, source, assistant, *identity):
+def _offer(root, words, place, source, assistant, *identity, cited=True):
     job, key = content_identity(place, [root, words, assistant, *identity])
-    title = "Proposta" if assistant else source
+    title = ("Proposta citata" if cited else "Proposta") if assistant else source
     step = {"declared_in": f"{job}#install-{key}", "site": place, "cwd": root,
-            "name": f"{title} · {shlex.join(words)} · {place}", "optional": True}
+            "name": f"{title} · {shlex.join(words)} · {place}", "optional": True,
+            **({"cited": bool(cited)} if assistant else {})}
     if words[:2] == ["apt-get", "install"]:
         return {**step, "packages": words[2:]}
     return {**step, "run": " ".join(map(_quoted, words))}

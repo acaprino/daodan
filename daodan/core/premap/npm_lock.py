@@ -93,7 +93,7 @@ def needs_host_parser(manifest: dict) -> bool:
                for _, _, spec in dependencies(manifest))
 
 
-def _pnpm_lock(text: str) -> dict:
+def pnpm_lock(text: str) -> dict:
     """@pnpm/lockfile.fs lib/yamlDocuments.js separates an optional env lock from the project.
 
     The list command gives members only. Keep the project's resolutions, never those of the
@@ -123,7 +123,7 @@ def pnpm_importers(inventory, root: str) -> dict:
     """Keep only the importer table after collecting registries, even for large dependency trees."""
     cache = getattr(inventory, "_pnpm_importers", {})
     if root not in cache:
-        return _table(_document(inventory, _join(root, "pnpm-lock.yaml"), [], _pnpm_lock).get("importers"))
+        return _table(_document(inventory, _join(root, "pnpm-lock.yaml"), [], pnpm_lock).get("importers"))
     return cache[root]
 
 
@@ -187,7 +187,7 @@ def _origins(inventory, root: str, lock: dict, gaps: list[dict]) -> list[tuple[s
                         for location, entry in ((location, _table(entry)) for location, entry in packages.items())]
                 or list(_first_format(lock.get("dependencies"))))
     urls = []
-    pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, _pnpm_lock)
+    pnpm = _document(inventory, _join(root, "pnpm-lock.yaml"), gaps, pnpm_lock)
     if pnpm:
         if not hasattr(inventory, "_pnpm_importers"):
             inventory._pnpm_importers = {}

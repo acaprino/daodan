@@ -18,6 +18,7 @@ import './meson.js';
 import './msbuild.js';
 import './nxjs.js';
 import './parceljs.js';
+import './poethepoet.js';
 import './postcss.js';
 import './rolldown.js';
 import './rollup.js';

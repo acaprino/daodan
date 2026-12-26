@@ -379,7 +379,7 @@ each entry to a function of the snapshot
 | **6.5 · UI and handler queries** | Host | Not run by the step: when the links are made (step 8, and every later read of the flows), `entries.py` reads JSX, Vue, Svelte and decorator handlers from the syntax trees with the queries of `entry-queries.json`, takes the template events Angular's and Astro's own compilers read, and unites Noir's routes with the frameworks' (`entry_points.one_entry`). |
 
 In `shop/`:
-- `next typegen` and `binder.py` bind `POST /api/orders` to `web/app/api/orders/route.ts::POST`.
+- Next.js's own list of routes and `binder.py` bind `POST /api/orders` to `web/app/api/orders/route.ts::POST`.
 - Noir and `binder.py` bind `POST /orders` to `api/orders/service.py::create_order`.
 
 ---

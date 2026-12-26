@@ -29,15 +29,18 @@ execution, behind the run's proxy: Cargo runs each test executable under Callgri
 `CARGO_TARGET_<triple>_RUNNER`, which `cargo test` applies to the executables it runs, never to build scripts),
 with line tables in every build (`ENV`), each root stopped after `LIMIT` seconds; Valgrind writes its trace
 when the process ends, a stopped one included. The runner removes its own Cargo setting before the test sees it.
-Callgrind follows child processes itself. The traces are read in the container (`callgrind.symbolize`).
+Callgrind follows child processes itself, but not Daodan's own Cargo and what it starts: a test that runs `cargo` has
+its own calls recorded, and not those of the program it builds. A test whose error holds the words of a timeout runs once
+more, alone and without Callgrind (`callgrind_run.py`); one that then passes is a `recorder_timeouts` gap, not a failure
+of the project, and every other failure stays `tests_failed`. The traces are read in the container (`callgrind.symbolize`).
 
 `preparation.resources` uses Kiri's CPU grant for RUST_TEST_THREADS and caps CARGO_BUILD_JOBS overrides.
 Cargo's default follows available parallelism. The build and tests share the container's memory limit.
 `callgrind.stopped` reports a killed process as tests_killed with the run's memory allowance.
 
 A crate's root is the folder the pre-map names, `.` or the empty path for the project's. Not observed, beside
-what `callgrind.py` says: a doctest's calls (its code is in a doc comment, where no call expression is read); a
-closure that the standard library calls (its call site is there: the closure is entered with no site); a closure
+what `callgrind.py` says: a doctest's calls (its code is in a doc comment, where no call expression is read, and
+rustdoc deletes its program before the traces are read, with the line table of the library in it); a closure that the standard library calls (its call site is there: the closure is entered with no site); a closure
 made a function pointer, which a shim of `core` enters (the site's callee is the shim, external).
 """
 from __future__ import annotations
@@ -46,6 +49,7 @@ import collections
 import posixpath
 import re
 import shlex
+from collections.abc import Sequence
 from pathlib import Path
 
 from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
@@ -59,7 +63,7 @@ from daodan.core.preparation import pkgconfig
 from daodan.core.preparation.rust import toolchain_at as _toolchain
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+3", ("rust",)
+NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+5", ("rust",)
 UNIT_KINDS = frozenset({"cargo-crate"})
 from daodan.core.test_runners import RUST_RUNNER as RUNNER, cargo_target
 ARGV = ["cargo", "test", "--workspace", "--no-fail-fast"]
@@ -157,16 +161,17 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     chains = preparation.toolchains(planned.get("toolchains") or [], required=("rust",))
     prepare = ["# dynamic-rust prepare", "set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}",
                pkgconfig.SETUP, callgrind.SETUP, *chains["lines"], preparation.restore("cargo", roots)]
-    # Test helpers also read Cargo's runner to start child binaries. A second Valgrind would change their command.
-    runner = " ".join(["/usr/bin/env", "-u", RUNNER_VARIABLE, callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
     execute = ["# dynamic-rust execute", "set -u", *(f"export {key}={value}" for key, value in ENV.items()),
-               f"export {RUNNER_VARIABLE}={shlex.quote(runner)}", f"OUT={OUT}", "mkdir -p $OUT", tool_progress.FUNCTIONS,
+               f"OUT={OUT}", "mkdir -p $OUT", tool_progress.FUNCTIONS,
                f'export DAODAN_PKG_CONFIG_MISSING="$OUT/{pkgconfig.RECORD}"',
                'rustc -V 2>/dev/null | awk \'NF>=2{print "rustc " $2}\' > $OUT/versions.txt || true',
                'cargo -V 2>/dev/null | awk \'NF>=2{print "cargo " $2}\' >> $OUT/versions.txt || true',
                *callgrind.recorder("$OUT"), 'if [ "$(cat $OUT/recorder.code)" = 0 ]; then']
     for number, run in enumerate(planned["runs"]):
         folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
+        # Test helpers also read Cargo's runner to start child binaries. A second Valgrind would change their command.
+        runner = " ".join(["/usr/bin/env", "-u", RUNNER_VARIABLE, *callgrind.recorded("libtest", OUT, number)])
+        execute.append(f'  {callgrind.ends(LIMIT)}; export {RUNNER_VARIABLE}="{runner}"')
         execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(run['argv'])} )",
                                    RUNNER, run["argv"], folder)
     execute += [f"  {line}" for line in callgrind.symbolize("$OUT")]
@@ -178,14 +183,16 @@ def _text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
-def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -> tuple[dict, list[dict]]:
-    """One root's entry and its gaps, from its exit code and its log: each test executable ends with a
-    `test result:` line; none where the build failed."""
+def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY,
+             receipts: Sequence[dict] = ()) -> tuple[dict, list[dict]]:
+    """One root's entry and its gaps, from its exit code, its log and the `receipts` of its programs: each test
+    executable ends with a `test result:` line; none where the build failed. The entry's `tests` are the recorded run's."""
     results = RESULT.findall(log)
     tests = {"passed": sum(int(passed) for passed, _ in results), "failed": sum(int(failed) for _, failed in results)}
     entry = {"root": run["root"], "runner": run["runner"], "argv": run["argv"], "state": "not_started",
              "tests": tests}
-    stop = callgrind.stopped(entry, code, LIMIT, memory)
+    stop, passed = callgrind.stopped(entry, code, LIMIT, memory), callgrind.retold(entry, code, receipts)
+    late = callgrind.explained(entry, passed)
     command = f"{' '.join(run['argv'])} in {run['root']}"
     tail = " | ".join(line.strip() for line in log.strip().splitlines()
                       if line.strip() and not line.startswith(("test ", "running ", "   Compiling")))[-600:]
@@ -198,7 +205,7 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -
     if stop:
         if STARTED not in "\n" + log:  # stopped in the build: no test ran
             entry["state"] = "not_started"
-        return entry, [stop]
+        return entry, [stop, *late]
     if not results and not (run.get("script") and entry["exit_code"] == 0):  # a script's output is its own
         if entry["exit_code"]:
             return entry, [gap("tests_not_started", f"{command}: the tests did not start (exit code "
@@ -206,12 +213,14 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY) -
         entry["state"] = "no_tests"
         return entry, [gap("no_tests", f"{command} built no test executable to run")]
     entry["state"] = "ran"
-    if entry["exit_code"]:
+    # A program's own lines can hold the failure of a run that one of its tests started: its receipt says whether it failed.
+    # A failure in no receipt's lines is one that Cargo or rustdoc says, as for a doctest that does not compile.
+    elsewhere = tests["failed"] - sum(row.get("printed", 0) for row in receipts)
+    if entry["exit_code"] or callgrind.unexplained(receipts) or elsewhere > 0:
         return entry, [gap("tests_failed", f"{command}: recorded run exited {entry['exit_code']} "
-                                           f"with {tests['failed']} reported test failures. "
-                                           f"Callgrind slows execution and can affect timeouts. "
-                                           f"Calls before the failure are retained: {tail}")]
-    return entry, []
+                                           f"with {tests['failed']} reported test failures. {callgrind.checked(entry)}. "
+                                           f"Calls before the failure are retained: {tail}"), *late]
+    return entry, late
 
 
 def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None) -> Observation | ObservationFailure:
@@ -274,10 +283,10 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
     for number, run in enumerate(runs):
         entry, own = _outcome(run, dynamic.read_code(back / f"tests-{number}.code", codes),
                               _text(back / f"tests-{number}.log"), result["state"],
-                              result.get("memory", MEMORY))
+                              result.get("memory", MEMORY), callgrind.receipts(back / f"again-{number}.jsonl"))
         if tool_versions:
             entry["versions"] = dict(tool_versions)
         entries.append(entry)
         gaps += own
-    sites, facts = callgrind.read(back, project)
-    return {"state": "ran", "sites": sites, "runs": entries, "gaps": [*gaps, *callgrind.gaps(back, codes)], "facts": facts}
+    sites, facts = callgrind.read(back, project, codes=codes)
+    return {"state": "ran", "sites": sites, "runs": entries, "gaps": [*gaps, *callgrind.gaps(back, codes, facts)], "facts": facts}

@@ -6,8 +6,9 @@
 
 ## Version support
 
-**Example.** The shop locks Next.js to `14.2.3`. Daodan recognizes Next.js, but the command it uses to find pages
-is missing. You see a gap for that folder. The number of pages in the shop remains unknown.
+**Example.** The shop runs Next.js `16.5.3` with Yarn 4 and no `node_modules`. Daodan recognizes Next.js, but the
+operation that lists its pages has no way to load it there. You see a gap for that folder. The number of pages in the
+shop remains unknown.
 
 Look up **the operation and the version together**. A [coverage score](technology-support.md) describes the
 features Daodan has. The [tool cards](reference/build-tools/README.md#capability-matrix) and
@@ -22,28 +23,42 @@ records which results have evidence.
 | **Unverified** | There is no version-specific result here. This includes every unlisted version, operation or combination in the [catalog](reference/stack-catalog.md), even for a technology marked `full`. |
 
 **Review of existing evidence · 26 December 2026 · [Daodan `bd4ca203c`](https://github.com/acaprino/daodan/tree/bd4ca203c11a8a0f64ca4ae10d4ba02c57461daa).**
-This date applies to the tables in this section. The linked records retain their original runs and revisions where known.
-No tests were rerun for this review. A version from a fixture lockfile identifies that fixture. Only an execution
+This date applies to the tables in this section, except the rows that name a later run. The linked records retain their
+original runs and revisions where known. A version from a fixture lockfile identifies that fixture. Only an execution
 record can confirm what ran.
+
+For Node.js, npm, pnpm, Yarn, Bun, TypeScript and Next.js the cases to measure, with their expected results and the ones
+still without proof, are in [`version-cases.json`](../benchmarks/tool-coverage/version-cases.json). The other technologies
+are in the [inventory](../benchmarks/tool-coverage/version-support.md).
 
 ### Next.js
 
-**Example.** The shop uses `16.4.6`. The reader can associate `app/orders/[id]/page.tsx` with `/orders/[id]`.
-For `pages/about.tsx` the same compiler gives the file without a route in its config type. Daodan reports
-that file as a gap and keeps the routes it could read.
+**Example.** The shop on `14.2.3` has `app/account/page.tsx`. Daodan lists `/account` for that file and says that
+Next.js `14.2.3` ran on Node.js `26.15.1`. If the shop also had `pages/account.tsx`, Next.js would refuse the pair, and
+Daodan would show a gap with the two files.
 
-The [Daodan 0.1.0 reader](https://github.com/acaprino/daodan/blob/v0.1.0/daodan/core/entry_points/nextjs.py)
-and the [reviewed revision](https://github.com/acaprino/daodan/blob/bd4ca203c11a8a0f64ca4ae10d4ba02c57461daa/daodan/core/entry_points/nextjs.py) use the same `next@daodan/premap/v4`
-implementation. The benchmark below predates the release. Read the command threshold separately from the
-results on individual projects.
+**Reviewed on 26 December 2026** with the reader `next@daodan/premap/v5`, which asks the installed `next` for the list
+its own `next build` starts from ([decision](adr/2026-12-26-list-nextjs-routes-with-the-functions-its-build-uses.md)).
+Each run restores a project in Kiri, lists its routes, builds it and compares the list with the manifests the build
+wrote, where it wrote them. Unless the row says otherwise, Node.js was `26.15.1` with npm `11.21.3`. The [method and the
+results](../benchmarks/tool-coverage/version-support.md#nextjs-14-15-and-16) name the Daodan revision of each run.
 
 | Project version | Operation | Result and evidence |
 | --- | --- | --- |
-| Stable releases before `15.5.0`, including 14.x and 15.0–15.4 | List routes with `next typegen` | **Source · unavailable.** Compare the official CLI in [14.2.3](https://github.com/vercel/next.js/blob/v14.2.3/packages/next/src/bin/next.ts), [14.2.35](https://github.com/vercel/next.js/blob/v14.2.35/packages/next/src/bin/next.ts) and [15.4.10](https://github.com/vercel/next.js/blob/v15.4.10/packages/next/src/bin/next.ts). The [reader](../daodan/core/entry_points/nextjs.py) has no build-manifest fallback. |
-| `14.2.3` declared and locked | Discover three known pages | **Benchmark · blocked.** [Next Subscriptions](../benchmarks/minimum-product/w2.md) at `bdd081320`, Daodan `a6e1af6b8`. [The repeat](../benchmarks/minimum-product/results/native-entries.jsonl) recorded exit 1 for `/work/typegen`. All three pages remained unverified. The installed patch was not logged. |
-| `15.5.0` | Generate route types | **Source · command introduced** in the [official CLI](https://github.com/vercel/next.js/blob/v15.5.0/packages/next/src/bin/next.ts#L387). The result of reading pages on this patch is **unverified**. |
-| `16.4.6` · App Router | Read `.next/types/validator.ts` | **Reader test · supported for the [shop fixture](../tests/fixtures/benchmarks/system-map/real-paths/next-shop/package.json).** The [saved validator](../tests/fixtures/premap/next/validator.ts) supplies three page paths, an API route and a layout. The [test](../tests/test_codebase_map_premap_nextjs.py) keeps the layout out of entry points. |
-| `16.4.6` · Pages Router | Read page and API paths | **Reader test · partial.** In the [two recorded blocks](../tests/test_codebase_map_premap_nextjs.py), `PagesPageConfig` and `ApiRouteConfig` omit the path. Both files get `model_partial`. |
+| `14.0.4`, `14.1.4`, `14.2.35` · `15.0.8`, `15.1.12`, `15.2.9`, `15.3.9`, `15.4.11`, `15.5.0`, `15.5.31` · `16.0.11`, `16.1.7`, `16.2.12`, `16.3.8`, `16.4.6`, `16.5.3` | List pages, API routes and route handlers of both routers, with address and file | **Benchmark · supported** for the last patch of each minor line, `15.5.0` included. The [same shop](../tests/test_next_versions.py) gives the same eleven entries on every version, and its build serves the same addresses. |
+| `14.2.3` declared, locked, installed and executed | Discover the known pages of a real project | **Benchmark · supported.** [Next Subscriptions](../benchmarks/minimum-product/w2.md#entries-d062) at `bdd081320`: `/`, `/account`, `/signin`, `/signin/[id]` and three route handlers, each bound to its function. They equal the [reference](../examples/next-subscriptions/graph.json). The build stops for missing keys after writing its manifests, which serve the same addresses. |
+| `14.2.15`, `16.4.6` | The same on two other projects | **Benchmark · supported.** [`js-nextjs`](../tests/fixtures/benchmarks/project-model/fixtures/js-nextjs/package.json) and the [control shop](../tests/fixtures/benchmarks/system-map/real-paths/next-shop/package.json), without its layout. The build of `js-nextjs` stops for want of a database, after writing the same addresses. |
+| `14.2.35`, `16.5.3` | Node.js of the lower bound (`18.17.0`, `20.9.0`) and a custom `distDir` | **Benchmark · supported.** |
+| `16.5.3` | Packages installed by pnpm `11.29.1`, Yarn Classic `1.22.22`, Bun `1.4.5` | **Benchmark · supported.** |
+| `16.5.3` with Yarn `4.19.0` | Plug'n'Play, without `node_modules` | **Benchmark · not supported.** No route is listed and the folder has a gap. |
+| `14.2.35` beside `16.5.3` | Two versions in one npm workspace | **Benchmark · supported.** Each folder is read by its own `next`. A third one, whose configuration throws, is a gap. Only the `16.5.3` folder was compared with a build. |
+| `14.2.35`, `16.5.3` | A page in `app/` and one in `pages/` for one address | **Benchmark · refused, as `next build` does.** Neither file is a row. One gap names both. |
+| Other releases of 14, 15 and 16 | List the routes | **Unverified.** The functions are internal to Next.js and can move in a patch. Where one is missing Daodan falls back to `next typegen`, which exists from [`15.5.0`](https://github.com/vercel/next.js/blob/v15.5.0/packages/next/src/bin/next.ts#L387), and says so in a gap. |
+| 13 and earlier | List the routes | **Unverified.** Up to 13.4 the functions take other arguments: no route is listed, and the gap says so. |
+
+What the list leaves out, on every version: metadata routes such as `sitemap.ts`, the prefixes of `i18n`, and the
+addresses that `rewrites`, `redirects` or the middleware add. A `basePath` is told by a gap, and the addresses stay
+without it. A page that intercepts another has the address of the page it covers.
 
 The [build worker rule](#register-of-forks-and-gaps) changes at `16.5.0`. It affects CPU sizing independently
 of route discovery. The [step 6 contract](architecture/steps/06-find-entry-points.md#route-sources) also allows
@@ -81,11 +96,16 @@ This case leaves execution with Go `1.22` unverified.
 | Python with hiredis | Python 3.15.3, hiredis 3.3.0 | **Benchmark · blocked.** [Package build failed](../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026) before test collection on Daodan `6b2966fe0`. |
 | Python | 3.14.6 | **Benchmark · partial.** [Paperless backend](../benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl) on Daodan `7644a8117` ran with 3,996 tests passing, 141 failing and 13 skipped. |
 | Rust and Cargo | Both 1.91.0 | **Benchmark · partial.** [LLDAP on Daodan `7644a8117`](../benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl) recorded 170 passes and five failures under Callgrind. The source label `cargo@1.99.1` identifies the metadata reader. |
+| Rust and Cargo with Callgrind | Both 1.91.0, Valgrind 3.22.0, elfutils 0.194 | **Benchmark · supported.** [LLDAP on Daodan `4dbf0ff8`](../benchmarks/recording-time/README.md#result), 26 December 2026: the five failures above were timeouts of the recorder. Each of the five ran once more at normal speed and passed. The recorded totals stay 170 passes and five failures, with the gap `recorder_timeouts` in place of `tests_failed`. Run it again with `tests/test_recording_time.py -k "costs and lldap and recorded"`. |
+| Rust and Cargo with Callgrind | Both 1.101.0, Valgrind 3.22.0, elfutils 0.194 | **Benchmark · supported.** [ripgrep, Bottom, Axum and Indicatif on Daodan `4dbf0ff8`](../benchmarks/recording-time/README.md#result), 26 December 2026. What the library does when a doctest calls it is [not observed](../benchmarks/module-runtime/priorities.md#open-after-later-runs). Bottom's tests kill the program they start: about half of its 73 programs end before their whole trace is written, and their other calls are not observed. Run it again with `-k "costs and axum and recorded"`, or another name. |
+| rustdoc under Cargo's runner | rustc and Cargo 1.101.0 | **Benchmark.** Axum's documentation examples start under Callgrind too, on Daodan `4dbf0ff8`: [since 1.89](https://doc.rust-lang.org/cargo/CHANGELOG.html#cargo-189-2025-08-07) Cargo gives rustdoc the runner of the tests. An example that needs more time is not run again. Versions before 1.89 are not verified. |
+| CTest with Callgrind | CMake 3.28.3, Valgrind 3.22.0 | **Benchmark · supported.** [TinyXML2 and zlib on Daodan `4dbf0ff8`](../benchmarks/recording-time/README.md#result), 26 December 2026. No project of the panel has a test that CTest stops for time: the second run is proven in [`tests/test_callgrind_run.py`](../tests/test_callgrind_run.py), with a stand-in for Valgrind and the CTest of the machine that runs the test. That was 3.28.3 on 26 December 2026. Verify runs it with the one of its Ubuntu image. Calls through GCC's linkage stubs are [recorded as external](../benchmarks/module-runtime/priorities.md#open-after-later-runs). |
 | Rust and Cargo | Both 1.100.1 | **Benchmark.** [Alacritty on Daodan `fa44b825f`](../benchmarks/minimum-product/results/pilot-2026-12-24-candidate.jsonl) passed 267 workspace tests in release mode. |
 | Go | 1.27.3 | **Reader test.** [Nested modules](../tests/fixtures/premap/outputs/go_nested.json), local dependency and ignored file in the [module reader](../tests/test_codebase_map_premap.py). |
 | Cargo | 1.99.1 | **Reader test.** [Binary targets](../tests/fixtures/premap/outputs/rust_bin.json) become two start commands in the [reader](../tests/test_codebase_map_premap.py). Test tracing has separate requirements. |
 | npm | 11.19.1 | **Reader test.** [Workspace members and entry files](../tests/fixtures/premap/outputs/npm_workspace.json) in the [module reader](../tests/test_codebase_map_premap.py). |
 | pnpm | 11.15.1, 11.28.0 | **Benchmark.** [Reuse the install under CI](../benchmarks/minimum-product/pilot.md#why-pnpm-installed-again) with matching `CI` settings. The [upstream defect](#register-of-forks-and-gaps) spans 11.5.3 through 11.28.0. |
+| pnpm with a lockfile in format 6.0 | 9.15.9, 12.31.0 | **Benchmark · supported with 9.15.9.** Next Subscriptions declares no pnpm: Daodan `72b719cdd` chooses 9.15.9 and [restores it](../benchmarks/tool-coverage/results/next-versions.jsonl). 12.31.0, chosen before by `476c4f3db`, **refuses the file** with `ERR_PNPM_BROKEN_LOCKFILE`. Both on Node.js 26.15.1, 26 December 2026. |
 | Yarn Classic | 1.22.22 | **Benchmark.** [Lockfile restore and Jest](../benchmarks/tool-coverage/javascript-and-python.md#result). Berry uses [different commands](reference/build-tools/yarn.md). |
 | Bun | 1.3.2, 1.4.5 | **Benchmark.** [CI preparation and tests](../benchmarks/module-runtime/README.md#the-ci-shell-in-the-module-environment) on QBit and ConvertX respectively. Both still skipped lifecycle scripts. |
 | Bun | 1.4.4 | **Benchmark.** [Start the development server](../benchmarks/tool-coverage/javascript-and-python.md#result). |
@@ -103,6 +123,8 @@ This case leaves execution with Go `1.22` unverified.
 | Bazel, GNU Make | Bazel 9.3.1, Make 4.3 | **Reader test.** [Bazel targets and modules](../tests/test_codebase_map_premap_bazel.py) and [Make goals](../tests/test_codebase_map_premap_make.py) on separate fixtures. |
 | Zig | 0.16.0 | **Benchmark.** [Build step discovery](../benchmarks/tool-coverage/zig-build-steps.md#result) passed on both projects. One full test suite had permission failures. |
 | Just, Task | Just 1.59.0, Task 3.55.0 | **Benchmark.** [Start a server with each runner](../benchmarks/tool-coverage/task-runners-and-containers.md#result). |
+| Poe the Poet (`poethepoet`) | `[tool.poe.tasks]` and `poe_tasks.{toml,yaml,json}` config schema; project CLI release **unverified** | **Source + unit test** (26 December 2026). [Static task reading and CI task-chain unwrapping](../tests/test_poe_and_sourcehut.py) (`cmd`, `shell`, `ref`, `sequence`, `deps`, `cwd`, `env`, `include`) bind APT packages and variables to underlying suites (`premap/poe.py`, `premap/renovate.py`). Live execution in Kiri remains **unverified** until a pilot run logs the project's resolved `poethepoet` version. |
+| SourceHut Builds | `.build.yml` and `.builds/*.{yml,yaml}` manifest schema (`man.sr.ht/builds.sr.ht`) | **Source + unit test** (26 December 2026). [`/home/build/<clone>` folder mapping, Ubuntu `packages:` APT binding, *BSD exclusion and Linux suite/env extraction](../tests/test_poe_and_sourcehut.py) (`premap/renovate.py`). Non-Ubuntu distro `packages:` (`archlinux`, `alpine/*`) emit an explicit gap; live Kiri execution remains **unverified**. |
 | Helm, Kustomize, Skaffold | Helm 4.3.2, Kustomize 5.8.3, Skaffold 2.25.0 | **Benchmark.** [Render offline profiles and link workloads to modules](../benchmarks/project-model/kubernetes-profiles.md#result). |
 
 The remaining [build tool cards](reference/build-tools/README.md#capability-matrix) describe capabilities with
@@ -144,7 +166,7 @@ monthly and before a Daodan release. Include changes to defaults, dependencies, 
    require their own measurement.
 
 For each review, record the date, Daodan revision, scope and outstanding checks next to the rows reviewed.
-Keep earlier results tied to their original versions. For example, closing the Next.js 14 gap requires
+Keep earlier results tied to their original versions. For example, the Next.js 14 gap was closed by
 recovering the three known pages in the [benchmark](../benchmarks/minimum-product/w2.md), retaining the
 installed version and testing the failure case when the expected output is missing.
 
@@ -163,8 +185,8 @@ needed to confirm them on the new revision.
 
 ## Daodan's stack recognizer
 
-Checked in this repository on **22 December 2026**. Daodan maintains
-[`stack-analyzer-daodan` version `1.27.6-daodan.26`](../stack-analyzer/package.json)
+Checked in this repository on **26 December 2026**. Daodan maintains
+[`stack-analyzer-daodan` version `1.27.6-daodan.27`](../stack-analyzer/package.json)
 as an internal package under the [14 December decision](adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md).
 The Specfy rows below record differences measured against the original 1.27.6 release.
 They do not enumerate the internal package's changes or promise convergence with
@@ -191,6 +213,7 @@ of the tool and at least once a month; whoever checks updates the date.
 | [scip-dotnet 0.2.16](#scip-dotnet) | Method groups passed as `Delegate` | The same commit of the fork | PR [#140](https://github.com/sourcegraph/scip-dotnet/pull/140) by the owner, from branch `method-group-candidate` of `acaprino/scip-dotnet` | 9 December 2026: open, no review | As above |
 | [Noir 1.5.0](#noir) | The prefix of an Express router mounted with `app.use("/api", apiRouter)`, when the routes are registered by a function in another file that receives the router as an argument: 312 routes of `anything-llm` without `/api` | Nothing: the route keeps Noir's path. No patch and no gap in the product ([ADR](adr/2026-12-09-leave-noirs-lost-express-mount-prefixes-to-an-upstream-release.md)) | No issue of ours. On `main`, after v1.5.0, unreleased fixes near this case (among them PR [#3587](https://github.com/owasp-noir/noir/pull/3587) and [#3612](https://github.com/owasp-noir/noir/pull/3612)); not tested whether they cover it | 9 December 2026: v1.5.0 is the latest release | A Noir release gives the prefix on `anything-llm`; if it still does not, the issue is opened upstream |
 | pnpm 11.5.3 to 11.28.0 | Before `pnpm run`, `verifyDepsBeforeRun` takes the `enableGlobalVirtualStore` that `CI` turns off for a changed setting when the install ran without `CI`, and installs again. In Daodan's container that second install ends with EPERM on the lockfile. Measured on Paperless-ngx (11.15.1), whose start and two test scripts never ran | The restore runs with the `CI=true` of the commands that follow ([pnpm](reference/build-tools/pnpm.md#commands-daodan-runs)), at every version | [Issue 12337](https://github.com/pnpm/pnpm/issues/12337), fixed in [11.28.1](https://github.com/pnpm/pnpm/releases/tag/v11.28.1) | 22 December 2026, on 11.0.0 to 12.30.1 | No project of the corpus pins a version of the range |
+| pnpm 10 and later | A lockfile in format 6.0, which pnpm 8 wrote by default: the restore ends with `ERR_PNPM_BROKEN_LOCKFILE`. Measured on Next Subscriptions with 12.31.0, whose Next.js was not installed | A folder that declares no pnpm gets pnpm 9, the last that installs the format, and its lockfile is not written (`PNPM_LINES` in `daodan/core/preparation/node.py`, [ADR](adr/2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md)). Formats 5.x and 6.1 stay a restore gap | The [changelog of 10.0.0](https://github.com/pnpm/pnpm/blob/v10.0.0/pnpm/CHANGELOG.md) removes the conversion on purpose and names pnpm 9 for it | 26 December 2026: 12.31.0 is the latest release | Never expected. Check each major release for a format it drops: format 9.0 would be the next line |
 | Renovate 44.239.1 | The Python a PEP 621 project asks (`project.requires-python`) when the poetry manager extracts its `pyproject.toml`: that manager supersedes pep621's extraction of the same file (`supersedesManagers` in `lib/modules/manager/poetry/index.ts`, `lib/workers/repository/extract/supersedes.ts`), which reads the field, and takes its own constraint from a dependency named `python` alone (`lib/modules/manager/poetry/extract.ts`). Without a lockfile of pep621's own (uv, PDM) no report holds it: Gaphor (Poetry 2, `>=3.13,<3.16`) got no Python and its restore stopped on the image's 3.12 (Modal run `49523905159`, [`benchmarks/gui-python`](../benchmarks/gui-python/README.md)) | The Renovate reader states the field from the file, read with `tomllib`, where the poetry manager reports the file with no Python constraint (`_requires_python` in `daodan/core/premap/renovate.py`) | No issue of ours, and existing ones were not searched; to propose: the poetry manager reports `extractedConstraints.python` from `project.requires-python` | 15 December 2026: published package 44.239.1 read and run on a file of Gaphor's shape | The extraction of a release reports the constraint for such a file: `_requires_python` then states nothing and is removed |
 | npm query (the npm bundled with Node) | npm cannot resolve another manager's workspace protocol. | [Use the selected manager](reference/build-tools/families/node.md#model-step-4) and retain a gap for unresolved links. | Keep the local declaration even if the manager fails. | 21 December 2026 | Read the workspace graph with the project's manager. |
 | Next.js < 16.5.0 | The number of build processes follows `os.cpus()`, the CPUs of the machine, not those given to the step (`experimental.cpus` in `dist/server/config-shared.js`): 19 processes in 10 GB for the chakra-ui site, killed by the kernel (measured 10 December 2026, Modal run `48664368662`, in [`benchmarks/module-runtime`](../benchmarks/module-runtime/README.md)) | A version rule of the Node specialist (`VERSION_RULES` in `daodan/core/preparation/node.py`): for a module whose `next` is in that range the step sets `CIRCLE_NODE_TOTAL` to the CPUs given plus one, the variable the same file reads before `os.cpus()` ([ADR](adr/2026-12-10-size-project-containers-like-a-ci-runner-from-free-memory.md)) | Fixed upstream: from 16.5.0 Next.js counts `os.availableParallelism()`. No issue of ours | 11 December 2026: read the published packages 14.0.0, 15.0.0, 16.0.0, 16.4.6 (`os.cpus()`), 16.5.0 and 16.5.1 (`availableParallelism`) | Never: the range is closed and holds for projects pinned to those versions. The check is that a new major does not go back to `os.cpus()` |
