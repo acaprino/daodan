@@ -422,6 +422,7 @@ def test_a_page_and_an_api_route_of_the_pages_router_have_their_path_and_start_f
     rows = {r["site"]: r for r in record["framework_entries"]}
     assert (rows["pages/about.tsx"]["path"], rows["pages/about.tsx"]["page"], rows["pages/about.tsx"]["exports"]) == ("/about", True, ["default"])
     assert (rows["pages/api/hello.js"]["path"], rows["pages/api/hello.js"]["exports"]) == ("/api/hello", ["default"])
+    assert rows["pages/api/hello.js"]["method"] == "*" and "method" not in rows["pages/about.tsx"]  # the function answers every method
     assert "page" not in rows["pages/api/hello.js"] and gaps == []
 
 
@@ -611,10 +612,22 @@ def test_the_script_reads_the_config_of_the_project(tmp_path):
     ({"drop": ("dist/build/route-discovery.js",)}, 4, "no createPagesMapping in build/route-discovery or build/entries"),
     ({"files": {"next.config.js": "throw new Error('no DATABASE_URL');", "app/page.tsx": PAGE}}, 5, "loadConfig failed: no DATABASE_URL"),
     ({}, 6, "Couldn't find any `pages` or `app` directory"),
+    ({"files": {"node_modules/next/dist/lib/find-pages-dir.js": "exports.findPagesDir = (dir, isAppDirEnabled) => ({});"}}, 4,
+     "next 16.5.3 has a findPagesDir with other arguments"),  # as up to 13.4
 ])
 def test_the_script_that_stops_says_why_and_the_version_it_found(tmp_path, change, code, cause):
     ended, answer, error = script_on(tmp_path, **change)
     assert ended == code and cause in error and "routes" not in answer and answer["version"] == "16.5.3"
+
+
+@needs_node
+def test_a_secret_in_the_message_of_the_config_is_masked_wherever_a_gap_would_cut_it(tmp_path):
+    token = "ghp_" + "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"
+    files = {"next.config.js": f"throw new Error('{'x' * 240} {token} {'y' * 400}');", "app/page.tsx": PAGE}
+    code, _, error = script_on(tmp_path, files=files)
+    assert code == 5 and token in error  # the script cuts nothing: the check on the host reads the token whole
+    said = entry_points.frameworks.stopped({"returncode": code, "stdout": "", "stderr": error}, "daodan-next", "60", 3)
+    assert "ghp_" not in said and len(said) < 700
 
 
 @needs_node

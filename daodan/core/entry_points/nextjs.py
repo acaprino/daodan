@@ -13,9 +13,9 @@
   config and the import of a file, which `read` ties to the one file of the snapshot with that path and stem.
 
 `read` gives a candidate per file with its route and no line, since neither gives one. A file in another language (`page.mdx`) is
-no candidate: what it starts is not guessed, and the gap names it. Two files for one address are none either: `next build`
-refuses them. A folder where both fail is a gap for each, and the other folders are still read. `tool_versions` keeps, per
-folder, the version the project declares, the one its lockfile selects, the one installed and the one that listed the routes.
+no candidate: what it starts is not guessed, and the gap names it. Two files the list gives for one address are none
+either: which one Next.js serves, if `next build` accepts them, is not read. A folder where both fail is a gap for each, and the
+other folders are still read. `tool_versions` keeps, per folder, the version the project declares, the one its lockfile selects, the one installed and the one that listed the routes.
 
 **Example.** The shop declares `next` `14.2.3`: `next typegen` does not exist there, the script lists `/`, `/account` and `/signin`
 with their three files, and the record says that Next.js 14.2.3 listed them.
@@ -141,7 +141,7 @@ def _candidate(shape: str, path: str, file: str) -> dict:
     return {"reader": entries.NEXT, "shape": shape, "site": file, "symbol": f"{file}::{flows.MODULE}", "path": path,
             **({"kind": spec["kind"]} if spec.get("kind") else {}),
             "schema": flows.path_schema(route) if route is not None else None,
-            **{key: spec[key] for key in ("exports", "methods") if spec.get(key)},
+            **{key: spec[key] for key in ("exports", "methods", "method") if spec.get(key)},
             **({"page": True} if spec.get("page") else {})}
 
 
@@ -158,8 +158,8 @@ def _listed(folder: str, answer: dict, headers: dict) -> tuple[list[dict], list[
         if len(rivals) > 1:
             if route["file"] == rivals[0]:
                 gaps.append({"kind": "model_partial", "path": rivals[0],
-                             "detail": f"{said} and {', '.join(rivals[1:])} for the same address: next build refuses them, "
-                                       "and none is a row"})
+                             "detail": f"{said} and {', '.join(rivals[1:])} for the same address: which one Next.js serves, if its "
+                                       "build accepts them, is not read, and none is a row"})
         elif route["file"] not in headers:
             gaps.append({"kind": "outside_snapshot", "path": route["file"],
                          "detail": f"{said}, and the snapshot holds no file with that path"})

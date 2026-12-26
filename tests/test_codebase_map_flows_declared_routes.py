@@ -193,7 +193,7 @@ def test_what_was_linked_before_is_linked_after_and_the_counts_rise(links):
 
 # ------------------------------------------- one route, one entry: Noir and React Router, SvelteKit, Nuxt
 
-def joined(tmp_path, source, files, run_source, endpoints):
+def joined(tmp_path, source, files, run_source, endpoints, rules=()):
     """The links of a project read by Noir and by a framework's source, each with its recorded or written answer."""
     from daodan.core.entry_points import noir
 
@@ -204,7 +204,7 @@ def joined(tmp_path, source, files, run_source, endpoints):
     _, manifest = manifest_of(tmp_path, files)
     premap.write(manifest)
     entry_points.write(manifest, sources=(noir, source), runner=run)
-    return flows.cached_links(manifest, [])
+    return flows.cached_links(manifest, list(rules))
 
 
 def line_of(files, file, needle):
@@ -245,6 +245,32 @@ def test_noir_on_the_file_and_schema_of_a_nuxt_page_is_that_page(tmp_path):
     links = joined(tmp_path, entry_points.nuxt, files, nx.runner_for({".": nx.answer("nuxt3")})[1],
                    [noir_route("/users/:id", "GET", file, "default", 1)])
     assert on(links, file) == ([("nuxt", f"{file}::<module>", None, "/users/:id()")], [])  # the page keeps no method of Noir's
+
+
+@pytest.mark.parametrize("with_noir", [True, False])
+def test_an_api_route_of_the_pages_router_answers_every_method_beside_the_ones_noir_names(tmp_path, with_noir):
+    import test_codebase_map_premap_nextjs as nj
+    file = "pages/api/orders.ts"
+    files = {"package.json": nj.OLD, file: "export default function handler(req, res) {\n  res.json({});\n}\n",
+             "web/client.ts": "declare function apiPost(url: string): void;\nexport function order() { apiPost('/api/orders'); }\n"}
+    answers = {".": nj.failed("", nj.listed(("ApiRouteConfig", "/api/orders", file)))}
+    links = joined(tmp_path, entry_points.nextjs, files, nj.runner_for(answers)[1],
+                   [noir_route("/api/orders", method, file, "handler", 1) for method in ("GET", "POST")] if with_noir else [], RULES)
+    handler = f"{file}::handler"
+    entries, gaps = on(links, file)
+    assert entries == [("next", handler, "*", "/api/orders")] + (
+        [("noir", handler, "GET", "/api/orders"), ("noir", handler, "POST", "/api/orders")] if with_noir else [])
+    assert [(e["from"], e["to"]) for e in links["edges"] if e["type"] == "chiama" and e["to"] == handler] == [("web/client.ts::order", handler)]
+    assert gaps == [] and not [g for g in links["gaps"] if "has no method" in g["reason"]]
+
+
+def test_the_app_shows_no_star_for_a_route_that_answers_every_method():
+    from daodan.core import app_view
+    from daodan.core.entry_points import flow_entries
+    rows = [{"kind": "rotta", "path": "/api/orders", "shape": "ApiRouteConfig", "site": "pages/api/orders.ts:1", "method": method}
+            for method in ("*", "POST")]
+    with mock.patch.object(flow_entries, "evidence", return_value=(rows, [])), mock.patch.object(app_view, "_manifest"):
+        assert [row["method"] for row in app_view.entries("run")["entries"]] == ["", "POST"]
 
 
 # ------------------------------------------------------------------ the pure parts

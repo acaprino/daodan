@@ -27,10 +27,13 @@ address and its file. No rule on a file name is Daodan's.
 
 - **`next typegen` stays**, for the layouts and for the pages when the functions do not answer. The gap then says that
   the list may lack the JavaScript files.
-- **The script checks each function before it calls it.** If one is missing it stops with exit 4, and the gap names the
-  function and the version. It never tries a guess.
-- **A row needs one file for one address.** Two files with the same address give no row and one gap, because
-  `next build` refuses them too.
+- **The script checks each function before it calls it.** If one is missing, or takes the arguments of
+  Next.js 13.4, it stops with exit 4, and the gap names the function and the version. It never tries a guess.
+- **A row needs one file for one address.** Two files the list gives for one address are no row and one gap. `next build`
+  was measured to refuse a page in `app/` against one in `pages/`. For two files of the Pages Router (`about.tsx` and
+  `about/index.tsx`) the list of Next.js keeps one, which is the row.
+- **An API route of the Pages Router answers every method.** Next.js calls its default export whatever the method, so
+  the row has the method `*`. The methods Noir reads in the function stay beside it.
 - **The record says which versions answered.** `tool_versions` in `entry-points.json` keeps, for each folder, the
   version the project declares, the one its lockfile selects, the one installed and the one that listed the routes, with
   the Node.js that ran it. When the lockfile and the installed version differ, a gap says so.

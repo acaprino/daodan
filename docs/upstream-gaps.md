@@ -52,9 +52,9 @@ results](../benchmarks/tool-coverage/version-support.md#nextjs-14-15-and-16) nam
 | `16.5.3` | Packages installed by pnpm `11.29.1`, Yarn Classic `1.22.22`, Bun `1.4.5` | **Benchmark · supported.** |
 | `16.5.3` with Yarn `4.19.0` | Plug'n'Play, without `node_modules` | **Benchmark · not supported.** No route is listed and the folder has a gap. |
 | `14.2.35` beside `16.5.3` | Two versions in one npm workspace | **Benchmark · supported.** Each folder is read by its own `next`. A third one, whose configuration throws, is a gap. Only the `16.5.3` folder was compared with a build. |
-| `14.2.35`, `16.5.3` | Two files for one address | **Benchmark · refused, as `next build` does.** Neither file is a row. One gap names both. |
+| `14.2.35`, `16.5.3` | A page in `app/` and one in `pages/` for one address | **Benchmark · refused, as `next build` does.** Neither file is a row. One gap names both. |
 | Other releases of 14, 15 and 16 | List the routes | **Unverified.** The functions are internal to Next.js and can move in a patch. Where one is missing Daodan falls back to `next typegen`, which exists from [`15.5.0`](https://github.com/vercel/next.js/blob/v15.5.0/packages/next/src/bin/next.ts#L387), and says so in a gap. |
-| 13 and earlier | List the routes | **Unverified.** |
+| 13 and earlier | List the routes | **Unverified.** Up to 13.4 the functions take other arguments: no route is listed, and the gap says so. |
 
 What the list leaves out, on every version: metadata routes such as `sitemap.ts`, the prefixes of `i18n`, and the
 addresses that `rewrites`, `redirects` or the middleware add. A `basePath` is told by a gap, and the addresses stay

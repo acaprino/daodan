@@ -9,7 +9,7 @@
 // route `{shape, path, file, beside}`: the config type of `next typegen` for that kind of file, the public path, the file relative
 // to the working folder, and whether Next.js shows the page beside another of the same address (a slot, an intercepted route).
 // A metadata file (`sitemap.ts`, `icon.png`) is left out, as `next typegen` leaves it out.
-// Exit 3: the project has no `next`. Exit 4: this `next` lacks one of the functions. Exit 5: `loadConfig` failed (the config throws).
+// Exit 3: the project has no `next`. Exit 4: this `next` lacks one of the functions, or has it with other arguments. Exit 5: `loadConfig` failed (the config throws).
 // Exit 6: Next.js refused the folders (no `app` or `pages`). The cause, its first line, is the standard error.
 // shortcut: `basePath` is told, not added to the paths; add it when a reader joins them to an address of the running app.
 import path from 'node:path';
@@ -19,7 +19,7 @@ const folder = process.cwd();
 const require = createRequire(`${folder}/`);
 const answer = { node: process.versions.node };
 const end = (code) => process.stdout.write(`${JSON.stringify(answer)}\n`, () => process.exit(code));
-const first = (error) => String(error?.message ?? error).split('\n')[0].slice(0, 300);
+const first = (error) => String(error?.message ?? error).split('\n')[0]; // whole: a cut here would hide a secret from the check that reads it
 
 class Stop extends Error {
   constructor(message, code) {
@@ -45,7 +45,7 @@ function next(names, ...modules) {
 
 // What this Next.js lists its pages with; a module that does not load says so, as one that is not there.
 function functions() {
-  return {
+  const found = {
     ...next(['PHASE_PRODUCTION_BUILD', 'BLOCKED_PAGES'], 'shared/lib/constants'),
     ...next(['PAGES_DIR_ALIAS', 'APP_DIR_ALIAS'], 'lib/constants'),
     loadConfig: next(['default'], 'server/config').default,
@@ -59,6 +59,9 @@ function functions() {
     ...next(['isInterceptionRouteAppPath', 'extractInterceptionRouteInformation'],
       'shared/lib/router/utils/interception-routes', 'server/lib/interception-routes', 'server/future/helpers/interception-routes'),
   };
+  // Up to 13.4 it takes a second argument, and `recursiveReadDir` takes others too.
+  if (found.findPagesDir.length !== 1) throw new Error(`next ${answer.version} has a findPagesDir with other arguments`);
+  return found;
 }
 
 async function list() {

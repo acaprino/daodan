@@ -124,7 +124,7 @@ Daodan revision, the four versions, Node.js, the manager, the rows, the gaps, th
 | The control shop, from its lockfile | `16.4.6` | Three pages and one API route, without the layout |
 | `js-nextjs` | `14.2.15` | One page and one route handler |
 | Two versions in one workspace, and a folder whose configuration throws | `16.5.3` beside `14.2.35` | Two pages each. The third folder has a gap |
-| Negative: two files for one address | `14.2.35`, `16.5.3` | `next build` refuses them. One gap, no row for either |
+| Negative: a page in `app/` and one in `pages/` for one address | `14.2.35`, `16.5.3` | `next build` refuses them. One gap, no row for either |
 | Negative: Yarn Plug'n'Play | `16.5.3` with Yarn 4.19.0 | No row, and the gap says that `next` is not installed there |
 | Negative: a release that does not exist | `14.2.999` | No row, and the restore and both commands have a gap |
 
@@ -155,6 +155,8 @@ What the runs also showed:
   the App Router.
 - `vue` (the npm package) and `vuejs` (the rule for `.vue` files) are one component on two rows. The release is the one
   of `vue`. The inventory joins the aliases of the integrations, not two IDs of the catalogue.
+- The runs read Next.js alone. How its API routes join the methods Noir finds is tested on written Noir answers
+  ([test](../../tests/test_codebase_map_flows_declared_routes.py)), not on a real scan.
 - In the workspace the build compared is the one of the `16.5.3` folder.
 - The Next.js runs cover no metadata route, `i18n`, `rewrites`, `redirects` or middleware.
 - The technologies outside the first group have no cases yet: [the order of the groups](../../docs/plans/compatibilita-versioni.md#4-estensione-per-gruppi).

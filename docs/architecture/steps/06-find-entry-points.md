@@ -106,6 +106,10 @@ The record is not the last word on the entries. When the links are made (`flows.
   two spellings of one route, so you see one entry, the one from Next.js. If Noir also finds a `DELETE` there, that
   is a second entry, because Next.js did not report it.
 
+  **Example.** In `pages/api/orders.ts` one function answers every method, so Next.js's row has the method `*` and Noir's
+  `GET` and `POST` on that function stay beside it. The shop's call `POST /api/orders` leads to the function in both
+  cases, with or without Noir.
+
 - `flows._read_once` does the same across the syntax readers and the rules, whose rows carry less. It drops a route
   with no path where a tool declares a route with its path on the same function, and the row a rule gives where a
   reader has the same function at the same place. Two routes of one function that a tool declares stay two. If the
