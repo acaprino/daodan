@@ -3,8 +3,9 @@
 [Specifiche](../README.md#proposed) · [Regola e contratto](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) · [Decisione](../../adr/2026-12-25-return-the-finest-progress-each-tool-gives.md) · [Roadmap](../../roadmap.md#stato-generale-dei-filoni)
 
 **Stato · 26 dicembre 2026.** Il percorso intero è nel codice, dalla riga nel container alla pagina. Hanno un lettore
-Gradle, Maven, Go, Cargo, Meson e CTest e, per i test, pytest, JUnit Platform, Vitest, Jest, Playwright e il test runner
-di Node. Mancano gli altri strumenti e alcuni passi. Nessun conteggio è stato letto in un container vero: la
+Gradle, Maven, Go, Cargo, Meson e CTest e, per i test, pytest, unittest, Django, JUnit Platform, VSTest, Vitest, Jest,
+Playwright e il test runner di Node. Mancano gli altri strumenti e alcuni passi. In un container vero, su Windows, si sono letti i
+conteggi di Cargo, Go, Vitest, Jest e del test runner di Node: per gli altri la
 [prova](../../../tests/test_tool_progress.py) è pronta (`real_container`) e aspetta la corsa.
 
 ## In breve
@@ -17,20 +18,22 @@ strumento sta nella sua [scheda](../../reference/build-tools/README.md#capabilit
 
 Questa pagina dice che cosa manca, e in che ordine.
 
-**Esempio.** I 60 test dei `reports` del negozio usano `unittest`: finché non finiscono, la pagina dice «Sta lavorando».
-`unittest` sa quanti test ci sono e quando finisce ognuno, ma quel lettore non c'è ancora. Con il lettore la pagina
+**Esempio.** I 60 test del `web` del negozio usano Mocha: finché non finiscono, la pagina dice «Sta lavorando». Mocha dice
+a un reporter quanti test ci sono e quando finisce ognuno, ma quel lettore non c'è ancora. Con il lettore la pagina
 direbbe «14 di 60 test, 23%», senza altre modifiche: né il server né la pagina conoscono lo strumento.
 
 ## I lettori che mancano
 
-L'ordine segue quanti progetti usano lo strumento, tra i 228 di [`examples/`](../../reference/reference-corpus.md) con un
-comando di test (il `runner` in `commands.json`, contato il 26 dicembre 2026). Quanto durano quei test non è misurato.
+Un lettore si scrive quando si tocca l'integrazione del suo strumento, non prima: tra quelli dei test che mancano,
+ognuno servirebbe al massimo a 3 dei 228 progetti di [`examples/`](../../reference/reference-corpus.md) con un comando
+di test (contati il 26 dicembre 2026 da `runner` e `argv` in `commands.json`).
 
-1. **.NET** (15 progetti). I test, dove il progetto usa Microsoft.Testing.Platform.
-2. **unittest e Django** (11). Contano come pytest, ma il comando va avviato da un programma di Daodan.
-3. **Gli altri**, quando si tocca la loro integrazione: Mocha, i test di JUnit sotto Ant e sbt, gli ambienti di tox,
-   Bazel, Conan, chi dà solo quanto ha fatto finora (Ant, sbt, Autotools, Bun) e ogni altro strumento che, nella sua
-   scheda o tra gli strumenti senza scheda, dà un conteggio non ancora restituito: APT, webpack, Vite, Karma con Jasmine.
+- **Microsoft.Testing.Platform**: 3 progetti (eShop, Files e ILSpy) dei 16 con `dotnet test`. Per gli altri c'è il
+  lettore di VSTest.
+- **`bun test`**: 3 progetti, e dà solo quanto ha fatto finora.
+- **Mocha, Bazel e sbt**: 2 ciascuno. **Ant**: 1.
+- **Il resto**, non contato: gli ambienti di tox, Conan, Autotools e ogni altro strumento che, nella sua scheda o tra
+  gli strumenti senza scheda, dà un conteggio non ancora restituito: APT, webpack, Vite, Karma con Jasmine.
 
 Ogni lettore si prova con l'output registrato o con lo strumento stesso, poi su un motore vero quando il proprietario
 chiede la corsa.
@@ -40,6 +43,8 @@ chiede la corsa.
 - **I passi 4 e 6** contano le fonti finite sul totale, ma non riportano le fasi dei loro container.
 - **Le esecuzioni con valori privati** fanno uscire l'output solo a fase finita.
 - **I test dei moduli sotto tox**: il comando non passa agli ambienti le variabili che servono al lettore di pytest.
+- **I test di unittest e Django avviati da un altro programma**, come `make`, tox o uno script: il lettore entra solo nel
+  comando che avvia Daodan.
 - **I test di una build della JVM con più moduli, o in più JVM**: la pagina conta i moduli di
   [Maven](../../reference/build-tools/maven.md#progress) o i task di
   [Gradle](../../reference/build-tools/gradle.md#progress), dove ci sono, e non i test.
@@ -66,7 +71,6 @@ chiede la corsa.
 
 | Scelta | Che cosa raccomando |
 | --- | --- |
-| Una corsa su un motore vero, per leggere un conteggio in un container | Sì: una sola prova tutti i lettori |
 | Usare anche i numeri che nessuna pagina ufficiale descrive: npm, pnpm, Yarn, BuildKit, Zig | No: possono cambiare senza avviso. Per npm, pnpm e Yarn sarebbe però l'unico modo di dire quanto manca a un'installazione |
 | Mostrare il conteggio nelle esecuzioni con valori privati | No all'inizio. La riga porta solo numeri, ma oggi nessun output esce prima del controllo |
 

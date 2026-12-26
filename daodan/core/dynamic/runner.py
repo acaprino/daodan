@@ -281,7 +281,7 @@ def build_scripts(
         module_runtime.MEMORY_FUNCTION, module_runtime.memory_line(None, "begin"),
         module_runtime.CPUS_LINE,
         tool_progress.FUNCTIONS,
-        *([tool_progress.pytest_plugin(f"{IN}/{tool_progress.PYTEST.name}")]
+        *([tool_progress.python_module(f"{IN}/{tool_progress.PYTHON.name}")]
           if any(one.get("verify") for one in planned["apps"]) else ()),
     ]
     # A passive process app is served once more after the execution, by this same script in a phase of its own with
@@ -1032,7 +1032,7 @@ def run_processes(
         def inputs() -> dict:
             base = {
                 f"{IN}/{DRIVER.name}": DRIVER,
-                **({f"{IN}/{tool_progress.PYTEST.name}": tool_progress.PYTEST,
+                **({f"{IN}/{tool_progress.PYTHON.name}": tool_progress.PYTHON,
                     f"{IN}/{tool_progress.NODE_NAME}": tool_progress.NODE}
                    if any(one.get("verify") for one in run_plan["apps"]) else {}),
                 **({f"{IN}/{file.name}": file for file in (WINDOW_PROBE, WINDOW_READER, WINDOW_TK)}

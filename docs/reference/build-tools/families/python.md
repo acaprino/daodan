@@ -200,10 +200,14 @@ The Python observer (`daodan/core/dynamic/python.py`) runs the project's tests i
 
 The command is always one the project declares: a project that declares none is a `no_test_command` gap.
 
+A reader says [how many of the tests have ended](../../languages.md#progress-of-the-tools-without-a-card), of how many.
+pytest finds it on `PYTHONPATH`, as an installed plugin. The commands of unittest and Django name it
+(`counted` in `daodan/core/dynamic/python.py`): `python -m daodan_progress ...` in the place of
+`python -m unittest ...`, and `--testrunner=daodan_progress.Runner` after Django's `test`.
+
 The recorder is `daodan/core/dynamic/python_record.py`, built on `sys.monitoring` (Python 3.12 or later). It is loaded
 through a `sitecustomize.py` on `PYTHONPATH`, so it starts before any project code and in subprocesses, and writes
-one `observed-<run>-<pid>.json` per process. The same path holds the pytest plugin that says
-[how many tests have ended](../../languages.md#progress-of-the-tools-without-a-card). It is verified on CPython 3.12 and 3.13; a run on another version carries
+one `observed-<run>-<pid>.json` per process. It is verified on CPython 3.12 and 3.13; a run on another version carries
 a `recorder_unverified` gap. The reason for the method is in
 [Observe calls with exact recorders injected through the environment](../../../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md).
 

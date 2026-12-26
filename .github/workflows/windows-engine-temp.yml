@@ -1,5 +1,5 @@
 # Temporary, never merged: the tests that need a real container, with Daodan's own Kiri in WSL 2 on a hosted Windows. The
-# owner allowed it on 26 December 2026 ("ora puoi usare vm windows"), in the place of Modal. No cost: the repository is public.
+# owner asked for them here on 26 December 2026 ("allora avvia tutto in github actions"). No cost: the repository is public.
 name: Real containers on Windows
 on:
   push:
@@ -19,11 +19,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: python, file: tests/test_tool_progress.py, only: 'real_container and (pytest- or module-)'}
-          - {name: jvm, file: tests/test_tool_progress.py, only: 'real_container and (gradle or maven or modules)'}
-          - {name: native, file: tests/test_tool_progress.py, only: 'real_container and (meson or cmake)'}
-          - {name: dotnet, file: tests/test_tool_progress.py, only: 'real_container and (dotnet or playwright)'}
-          - {name: machine, file: tests/test_machine.py, only: 'the_real_machine'}
+          - {name: python, file: tests/test_tool_progress.py, only: 'real_container and ([pytest- or [unittest- or [django- or [module-)'}
+          - {name: gradle, file: tests/test_tool_progress.py, only: 'real_container and [gradle-'}
+          - {name: maven, file: tests/test_tool_progress.py, only: 'real_container and ([maven- or [modules-)'}
+          - {name: native, file: tests/test_tool_progress.py, only: 'real_container and ([meson- or [cmake-)'}
+          - {name: rust, file: tests/test_tool_progress.py, only: 'real_container and ([cargo- or [rust-)'}
+          - {name: node, file: tests/test_tool_progress.py, only: 'real_container and ([node:test- or [vitest- or [jest-)'}
+          - {name: playwright, file: tests/test_tool_progress.py, only: 'real_container and [playwright-'}
+          - {name: go-dotnet, file: tests/test_tool_progress.py, only: 'real_container and ([go- or [dotnet-)'}
+          - {name: machine, file: tests/test_machine.py, only: 'the_real_machine or figures'}
     env:
       PYTHONUTF8: '1'
       WSL_UTF8: '1'

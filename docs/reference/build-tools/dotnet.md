@@ -85,14 +85,16 @@ Step 7, with the environment of step 5; each project's tests stop after 1800 sec
 dotnet build record -c Release -o out/record -nologo                    # preparation: the recorder
 dotnet build rewrite -c Release -o out/rewrite -nologo -p:DaodanRuntime=<SDK major.minor>
 dotnet build <test project> -nologo                                     # preparation: each test project
+dotnet build /daodan/state/dotnet-progress -nologo                      # preparation: the logger that counts the tests
 dotnet Daodan.Rewrite.dll "$WORK" /daodan/out/table.tsv "$WORK"         # execution
+DOTNET_STARTUP_HOOKS=<Daodan.Record.dll> dotnet test <test project> --no-build --list-tests    # how many there are
 DOTNET_STARTUP_HOOKS=<Daodan.Record.dll> dotnet test [--project] <test project> --no-build
 dotnet run --project <project file>                                     # the start
 ```
 
-`--project` is added where `global.json` states Microsoft.Testing.Platform as the test runner. A `tests` entry of the
-pre-map that declares its own `dotnet test` command runs in place of the convention: the preparation builds it with
-`--list-tests` and the execution runs it with `--no-build`.
+`--project` is added where `global.json` states Microsoft.Testing.Platform as the test runner. There the logger is not
+built and the tests are not listed first. A `tests` entry of the pre-map that declares its own `dotnet test` command runs
+in place of the convention: the preparation builds it with `--list-tests` and the execution runs it with `--no-build`.
 
 ## CPU and memory in the container
 
@@ -120,14 +122,28 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
 
 ## Progress
 
-[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), not returned yet.
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) for the tests, returned in step 7 with
+VSTest.
 
-- **Tests.** Only with Microsoft.Testing.Platform. Its
+**Example.** The shop's `Shop.Tests` has 18 tests. At half of them the page says «9 di 18 test, 50%», and it goes to 18
+although some fail or are skipped, because they have ended too. Its CI runs `dotnet test --filter Category=Fast`: the page
+says «4 test finora», with no percentage.
+
+- **Tests with VSTest.** A [logger](https://github.com/microsoft/vstest/blob/main/docs/report.md#create-a-test-logger)
+  of Daodan's hears each test end, and the list of
+  [`--list-tests`](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test-vstest) says how many there are. The
+  unit is `tests`, summed over the projects of a solution and their target frameworks. The preparation builds the logger
+  with the SDK that answers in the project's folder, and `dotnet test` takes it beside those of the project and of the
+  command: MSBuild imports the file that adds it from the property
+  [`CustomAfterMicrosoftCommonTargets`](https://learn.microsoft.com/en-us/visualstudio/msbuild/common-msbuild-project-properties).
+- **No total** for a command that builds, since the list has 60 seconds and would leave a build half done, nor for one with
+  `--filter`, since NUnit lists the tests it leaves out too. NUnit does the same with a filter in the run settings
+  (`Where`), which Daodan does not see: there the count ends below its total.
+- **No count** where the project gives `CustomAfterMicrosoftCommonTargets` a value of its own, or its SDK does not build
+  the logger. The tests run as without it.
+- **Tests with Microsoft.Testing.Platform.** Not returned yet. Its
   [protocol](https://github.com/microsoft/testfx/blob/main/docs/mstest-runner-protocol/001-protocol-intro.md) lists the
-  tests on request, then gives each one as it ends. The unit is `tests`, and Daodan would start the test program itself
-  in place of `dotnet test`. Data-driven tests can make the total grow. With VSTest it is `events`: a
-  [logger](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test-vstest) hears each test end, and
-  `--list-tests` writes its list for people.
+  tests on request, then gives each one as it ends: Daodan would start the test program itself in place of `dotnet test`.
 - **Build.** An MSBuild [logger](https://learn.microsoft.com/en-us/visualstudio/msbuild/build-loggers) hears each project
   and target start and end, with no total.
 - **Restore.** Nothing: NuGet waits for a progress interface in MSBuild
@@ -140,6 +156,8 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
 - [`daodan/core/preparation/dotnet.py`](../../../daodan/core/preparation/dotnet.py): the pin with its SHA-256 and the
   restore line; [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) (`TOOLS["dotnet"]`).
 - [`daodan/core/indexers/csharp.py`](../../../daodan/core/indexers/csharp.py): the analyzer.
+- [`daodan/core/preparation/dotnet_progress/`](../../../daodan/core/preparation/dotnet_progress/): the logger that counts
+  the tests of VSTest.
 - [`daodan/core/dynamic/dotnet.py`](../../../daodan/core/dynamic/dotnet.py) and
   [`dotnet_record/`](../../../daodan/core/dynamic/dotnet_record/): the observer and its recorder;
   [`dynamic/runner.py`](../../../daodan/core/dynamic/runner.py): starts (family `dotnet`).
@@ -183,6 +201,7 @@ pre-map that declares its own `dotnet test` command runs in place of the convent
 - [`tests/test_codebase_map_premap_dotnet.py`](../../../tests/test_codebase_map_premap_dotnet.py)
 - [`tests/test_codebase_map_indexers_csharp.py`](../../../tests/test_codebase_map_indexers_csharp.py)
 - [`tests/test_codebase_map_dynamic_dotnet.py`](../../../tests/test_codebase_map_dynamic_dotnet.py)
+- [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py) (`dotnet`), with the SDK of the machine.
 - [`tests/test_real_jvm_build_tools.py`](../../../tests/test_real_jvm_build_tools.py), with the real tools.
 
 Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/jvm-and-dotnet.md).

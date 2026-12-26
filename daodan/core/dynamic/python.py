@@ -44,6 +44,7 @@ import posixpath
 import re
 import shlex
 import tomllib
+from collections.abc import Sequence
 from pathlib import Path
 
 from daodan.core.analysis_services import Observation, ObservationFailure, ObservationPlan
@@ -320,6 +321,26 @@ def _interpreter(number: int, run: dict) -> str:
     return preparation.python_interpreter(run["env"], run["manager"], "/work")
 
 
+def counted(argv: Sequence[str]) -> list[str]:
+    """What starts `argv`, unittest's tests or Django's, with the reader that counts them (`python_progress.py`); none
+    for another command. It is asked for its help first, without the recorder, and started as it is where that does not
+    answer as it should: `python -E` does not see the reader, and a project can have a `test` of its own that has no
+    `--testrunner`, or a TEST_RUNNER that does not run its tests as Django's."""
+    from daodan.core.premap import python_tests
+    runner, rest = python_tests.runner(list(argv))
+    plain = list(argv[:len(argv) - len(rest)])
+    if runner == "unittest":
+        told, answer = [*plain[:-1], tool_progress.PYTHON_MODULE], runner
+    elif runner == test_runners.DJANGO_RUNNER:
+        answer = "--testrunner"
+        told = [*plain, f"{answer}={tool_progress.PYTHON_MODULE}.Runner"]  # one of the project's after it prevails
+    else:
+        return []  # pytest finds its plugin by itself
+    told, plain = shlex.join(told), shlex.join(plain)
+    return ["sh", "-c", f'DYN_OUT= {told} --help "$@" 2> /dev/null | grep -q -e {answer} && exec {told} "$@"; '
+                        f'exec {plain} "$@"', "sh", *rest]
+
+
 def scripts(planned: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
     gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
@@ -363,10 +384,9 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                 '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', f"  {tool_progress.UNWATCH}", "}"]
 
     execute = ["set -u", f"mkdir -p {OUT}", f"{PYTHON3} {IN}/{RECORDER.name} site {SITE} || exit 70",
-               tool_progress.FUNCTIONS, tool_progress.pytest_plugin(f"{IN}/{tool_progress.PYTEST.name}"),
+               tool_progress.FUNCTIONS, tool_progress.python_module(f"{IN}/{tool_progress.PYTHON.name}"),
                *function("run", '"$py" "$@"'),
-               *(function("script", '"$@"')
-                 if any(run.get("script") for run in runs) else ()),
+               *function("script", '"$@"'),
                *(["toxrun() {", "  n=$1; folder=$2; work=$3; shift 3",
                   f'  vpy=$(ls "$work"/*/bin/python 2>/dev/null | head -n 1); vpy=${{vpy:-{PYTHON3}}}',
                   '  [ -x "$vpy" ] || { echo "DAODAN-DYNAMIC $n no-python"; return; }',
@@ -414,8 +434,9 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
         if run["runner"] == "pytest":
             prepare.append(f"{python} -c 'import pytest' 2>/dev/null || {{ uv pip install -q --python {python}"
                            f" pytest=={PYTEST} >&2 && echo 'DAODAN-DYNAMIC {number} brought pytest {PYTEST}' >&2; }}")
-        execute.append(started(number, run, f"{'script' if run.get('script') else 'run'} {number}"
-                                            f" {shlex.quote(run['root'])} {python} {shlex.join(run['argv'])}"))
+        told = counted(run["argv"] if run.get("script") else ["python", *run["argv"]])
+        execute.append(started(number, run, f"{'script' if told or run.get('script') else 'run'} {number}"
+                                            f" {shlex.quote(run['root'])} {python} {shlex.join(told or run['argv'])}"))
     declared = (planned.get("declared") or {}).get("hosts", ())
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n",
             {"files": [*chains["files"], *needs["files"]], "gaps": chains["gaps"],
@@ -614,7 +635,7 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
     interpreters = {run["root"]: _interpreter(i, run) for i, run in enumerate(runs) if run["runner"] != "tox"}
 
     def inputs() -> dict:
-        return {f"{IN}/{RECORDER.name}": RECORDER, f"{IN}/{tool_progress.PYTEST.name}": tool_progress.PYTEST,
+        return {f"{IN}/{RECORDER.name}": RECORDER, f"{IN}/{tool_progress.PYTHON.name}": tool_progress.PYTHON,
                 **{f"{IN}/{name}": preparation.fetched(url, digest, name) for url, digest, name in needs["files"]}}
 
     status_lines: list[str] = []

@@ -3,12 +3,13 @@ and what the host believes of it.
 
     python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py
 
-No container: the shell functions run in this machine's `sh`, and pytest, Gradle, Go, Cargo and Node, where they are, on
-projects written here. To try another version put its program first on PATH, or give the Python that has its pytest.
+No container: the shell functions run in this machine's `sh`, and pytest, unittest, Gradle, Go, Cargo and Node, where they
+are, on projects written here. To try another version put its program first on PATH, or give the Python that has its
+pytest, with pytest-xdist and pytest-cov, or its Django.
 Vitest, Jest and Playwright need a folder that has them (`npm i --prefix <folder> vitest jest @playwright/test`),
 Maven, JUnit and .NET the leave to fetch the packages that are not there:
 
-    DAODAN_TRY_PYTHON=<python> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k pytest
+    DAODAN_TRY_PYTHON=<python> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k "pytest or unittest or django"
     DAODAN_TRY_NODE=<folder> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k node
     DAODAN_TRY_JVM=1 python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k jvm
     DAODAN_TRY_DOTNET=1 python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k dotnet
@@ -25,11 +26,12 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from daodan.core import container, dynamic, egress, tool_progress
-from daodan.core.dynamic import app, clang, dotnet, go, javascript, jvm, module_runtime, pytest_progress, python, runner
+from daodan.core.dynamic import app, clang, dotnet, go, javascript, jvm, module_runtime, python, python_progress, runner
 from daodan.core.dynamic import rust as rust_tests
 from daodan.core.indexers import rust
 from daodan.core.mcp_service import MapService
@@ -47,7 +49,7 @@ JAVAC = shutil.which("javac")
 
 
 def lacks(module: str):
-    """The mark of a test that asks PYTHON for a plugin of pytest."""
+    """The mark of a test that asks PYTHON for pytest, one of its plugins or Django."""
     missing = subprocess.run([PYTHON, "-c", f"import {module}"], capture_output=True).returncode != 0
     return pytest.mark.skipif(missing, reason=f"no {module}")
 
@@ -204,6 +206,7 @@ def test_total():
 
 
 @posix
+@lacks("pytest")
 @pytest.mark.parametrize("workers", ["", pytest.param("-n 2", marks=lacks("xdist"))])
 def test_pytest_says_how_many_of_the_tests_it_runs_have_ended(tmp_path, workers):
     """What the project deselects is not in the total; a test that fails or is skipped has ended; pytest's own exit code.
@@ -211,7 +214,7 @@ def test_pytest_says_how_many_of_the_tests_it_runs_have_ended(tmp_path, workers)
     (tmp_path / "test_shop.py").write_text(SUITE, encoding="utf-8")
     run = (f'( PYTHONPATH={tool_progress.READERS} "{PYTHON}" -m pytest {workers} -q -p no:cacheprovider --deselect'
            ' "test_shop.py::test_cart[0]" ) > tool.log 2>&1; c=$?')
-    ended = script(tmp_path, tool_progress.pytest_plugin(str(tool_progress.PYTEST)), tool_progress.watch(0), run,
+    ended = script(tmp_path, tool_progress.python_module(str(tool_progress.PYTHON)), tool_progress.watch(0), run,
                    "sleep 0.3", tool_progress.UNWATCH, 'echo "code $c"')
     said = [tool_progress.mark(line) for line in ended.stdout.splitlines()]
     counts = [how for run_, how in filter(None, said) if how]
@@ -223,44 +226,152 @@ def test_pytest_says_how_many_of_the_tests_it_runs_have_ended(tmp_path, workers)
 
 @posix
 @lacks("pytest_cov")
-def test_the_reader_of_pytest_is_not_in_the_project_s_coverage(tmp_path):
+def test_the_reader_of_pytest_and_unittest_is_not_in_the_project_s_coverage(tmp_path):
     """A project that covers all of its code keeps its threshold, with no `source` that leaves other files out and an
     `exclude_lines` of its own, which takes the place of coverage.py's `pragma: no cover`."""
-    (tmp_path / "test_shop.py").write_text("def test_cart():\n    assert True\n", encoding="utf-8")
+    (tmp_path / "test_shop.py").write_text("import unittest\n\n\nclass Shop(unittest.TestCase):\n    def test_cart(self):\n"
+                                           "        self.assertEqual(1, 1)\n", encoding="utf-8")
     (tmp_path / ".coveragerc").write_text(
         "[report]\nfail_under = 100\nexclude_lines =\n    raise NotImplementedError\n", encoding="utf-8")
-    ended = script(tmp_path, tool_progress.pytest_plugin(str(tool_progress.PYTEST)),
+    of_unittest = python.counted([PYTHON, "-m", "coverage", "run", "-m", "unittest", "test_shop"])
+    ended = script(tmp_path, tool_progress.python_module(str(tool_progress.PYTHON)),
                    f"export PYTHONPATH={tool_progress.READERS}",
                    tool_progress.watch(0), f'"{PYTHON}" -m pytest -q --cov 2>&1; c=$?', tool_progress.UNWATCH,
                    f'cat {tool_progress.FILE}; echo "code $c"',
-                   tool_progress.watch(1), f'"{PYTHON}" -m coverage run -m pytest -q 2>&1; c=$?', tool_progress.UNWATCH,
-                   f'cat {tool_progress.FILE}; "{PYTHON}" -m coverage report; echo "code $c $?"')
-    assert ended.stdout.splitlines().count("tests 1 1") == 2, ended.stdout
-    assert re.findall("^code .*", ended.stdout, re.M) == ["code 0", "code 0 0"], ended.stdout
+                   *[line for command in (f'"{PYTHON}" -m coverage run -m pytest -q', shlex.join(of_unittest)) for line in (
+                       tool_progress.watch(1), f"{command} 2>&1; c=$?", tool_progress.UNWATCH,
+                       f'cat {tool_progress.FILE}; "{PYTHON}" -m coverage report; echo "code $c $?"')])
+    assert ended.stdout.splitlines().count("tests 1 1") == 3, ended.stdout
+    assert re.findall("^code .*", ended.stdout, re.M) == ["code 0", "code 0 0", "code 0 0"], ended.stdout
 
 
 @posix
+@lacks("pytest")
 def test_a_pytest_started_by_a_test_counts_nothing(tmp_path):
     (tmp_path / "inner").mkdir()
     (tmp_path / "inner" / "test_inner.py").write_text("def test_a(): pass\ndef test_b(): pass\n", encoding="utf-8")
     (tmp_path / "test_outer.py").write_text(
         "import subprocess, sys\n\ndef test_it():\n"
         "    assert subprocess.run([sys.executable, '-m', 'pytest', '-q', 'inner']).returncode == 0\n", encoding="utf-8")
-    ended = script(tmp_path, tool_progress.pytest_plugin(str(tool_progress.PYTEST)), tool_progress.watch(0),
+    ended = script(tmp_path, tool_progress.python_module(str(tool_progress.PYTHON)), tool_progress.watch(0),
                    f'PYTHONPATH={tool_progress.READERS} "{PYTHON}" -m pytest -q test_outer.py > tool.log 2>&1',
                    tool_progress.UNWATCH, f"cat {tool_progress.FILE}")
     assert "1 passed" in (tmp_path / "tool.log").read_text(encoding="utf-8")
     assert [line for line in ended.stdout.splitlines() if line.startswith("tests")] == ["tests 0 1", "tests 1 1"]
 
 
-def test_a_test_tried_again_is_counted_once(tmp_path):
-    said = tmp_path / "said"
+def test_a_test_tried_again_is_counted_once(tmp_path, monkeypatch):
+    said, plugins = tmp_path / "said", []
     said.touch()
-    counted = pytest_progress.Count(str(said))
-    counted.pytest_xdist_node_collection_finished(["cart", "total"])
+    monkeypatch.setenv(tool_progress.VARIABLE, str(said))
+    python_progress.pytest_configure(SimpleNamespace(pluginmanager=SimpleNamespace(
+        register=lambda plugin, name: plugins.append(plugin))))
+    plugins[0].pytest_xdist_node_collection_finished(["cart", "total"])
     for nodeid in ("cart", "cart", "total"):
-        counted.pytest_runtest_logfinish(nodeid)
+        plugins[0].pytest_runtest_logfinish(nodeid)
     assert said.read_text(encoding="utf-8").splitlines() == ["tests 0 2", "tests 1 2", "tests 1 2", "tests 2 2"]
+
+
+@pytest.mark.parametrize(("argv", "told", "rest"), [
+    (["python3", "-W", "error", "-m", "unittest", "discover", "-s", "my tests"], "python3 -W error -m daodan_progress",
+     ["discover", "-s", "my tests"]),
+    (["uv", "run", "python", "-m", "unittest"], "uv run python -m daodan_progress", []),
+    (["uv", "run", "./manage.py", "test", "--parallel", "auto"],
+     "uv run ./manage.py test --testrunner=daodan_progress.Runner", ["--parallel", "auto"]),
+    (["coverage", "run", "--source=shop", "manage.py", "test"],
+     "coverage run --source=shop manage.py test --testrunner=daodan_progress.Runner", []),
+    (["django-admin", "test", "shop"], "django-admin test --testrunner=daodan_progress.Runner", ["shop"]),
+    (["pytest", "-q"], None, []), (["python", "manage.py", "migrate"], None, []), (["make", "test"], None, []),
+])
+def test_a_command_of_unittest_or_django_is_started_with_the_reader(argv, told, rest):
+    """A command that starts one of them by itself, as make does, is started as it is."""
+    started = python.counted(argv)
+    assert started[3:] == (["sh", *rest] if told else [])
+    assert not told or f'&& exec {told} "$@"; exec {shlex.join(argv[:len(argv) - len(rest)])} "$@"' in started[2]
+
+
+def counted_by_python(tmp_path: Path, shop: Path, *words: str, **env) -> list[str]:
+    """What the reader wrote as a command of unittest's or Django's ran: it prints the same and ends the same with it."""
+    argv = [PYTHON, *words]
+    ended = script(tmp_path, tool_progress.python_module(str(tool_progress.PYTHON)),
+                   f"export PYTHONPATH={tool_progress.READERS}",
+                   f"( cd {shop} && exec {shlex.join(argv)} ) > plain.log 2>&1; echo $?", tool_progress.watch(0),
+                   f"( cd {shop} && exec {shlex.join(python.counted(argv))} ) > told.log 2>&1; c=$?",
+                   tool_progress.UNWATCH, "echo $c", **env)
+    plain, told = (sorted(re.sub(r"in [\d.]+s", "", (tmp_path / log).read_text(encoding="utf-8")).splitlines())
+                   for log in ("plain.log", "told.log"))
+    before, *_, after = ended.stdout.splitlines()
+    assert (told, after) == (plain, before)
+    return (tmp_path / "said").read_text(encoding="utf-8").splitlines()
+
+
+@posix
+@pytest.mark.parametrize(("option", "count"), [("-B", range(4)), ("-E", ())], ids=["counted", "without-PYTHONPATH"])
+def test_unittest_says_how_many_of_its_tests_have_ended(tmp_path, option, count):
+    """A test that fails or is skipped has ended, that of a class that cannot be set up never starts. The tests see the
+    command of the project, and no count of what they start. An interpreter that cannot find the reader has none."""
+    shop = written(tmp_path / "shop", {"tests/test_cart.py": (
+        "import os, sys, unittest\n\n\nclass Cart(unittest.TestCase):\n    def test_a(self):\n"
+        "        print(sys.argv, sys.path[0])\n        self.assertEqual(1, 2)\n\n"
+        "    def test_b(self):\n        with open('seen', 'a') as seen:\n"
+        "            print(os.environ.get('DAODAN_PROGRESS', 'no count'), file=seen)\n\n"
+        "    @unittest.skip('later')\n    def test_c(self):\n        pass\n\n\n"
+        "class Till(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n        raise OSError('no till')\n\n"
+        "    def test_opens(self):\n        pass\n")})
+    said = counted_by_python(tmp_path, shop, option, "-m", "unittest", "discover", "-s", "tests", "--buffer")
+    assert said == [f"tests {n} 4" for n in count] + [""] * bool(count)
+    log = (tmp_path / "told.log").read_text(encoding="utf-8")
+    assert "Ran 3 tests" in log and "-m unittest', 'discover'" in log
+    assert (shop / "seen").read_text(encoding="utf-8").splitlines()[1:] == ["no count" if count else f"{tmp_path}/said"]
+
+
+DJANGO_SHOP = {
+    "manage.py": "import os\nimport sys\n\nif __name__ == '__main__':\n"
+                 "    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'settings')\n"
+                 "    from django.core.management import execute_from_command_line\n    execute_from_command_line(sys.argv)\n",
+    "settings.py": "import os\n\nSECRET_KEY = 'x'\nINSTALLED_APPS = ['shop', *os.environ.get('MORE', '').split()]\n"
+                   "DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}\n"
+                   "TEST_RUNNER = os.environ.get('OWN', 'django.test.runner.DiscoverRunner')\n",
+    "bare.py": "from settings import *\n\nTEST_RUNNER = 'runners.Bare'\n",
+    "shop/__init__.py": "",
+    "shop/tests.py": "from django.test import TestCase\n\n\n" + "\n\n".join(
+        f"class {name}Test(TestCase):\n    def test_a(self):\n        pass\n\n    def test_b(self):\n        pass\n"
+        for name in ("Cart", "Till")),
+    "runners.py": (
+        "import unittest\n\nfrom django.test.runner import DiscoverRunner\n\n\n"
+        "class Loud(unittest.TextTestRunner):\n    def run(self, test):\n"
+        "        print('loud', test.countTestCases())\n        return super().run(test)\n\n\n"
+        "class Own(DiscoverRunner):\n    test_runner = Loud\n\n"
+        "    def __init__(self, *args, till=None, **options):\n        super().__init__(*args, **options)\n"
+        "        print('till', till)\n\n"
+        "    @classmethod\n    def add_arguments(cls, parser):\n        super().add_arguments(parser)\n"
+        "        parser.add_argument('--till')\n\n"
+        "    def run_suite(self, suite, **options):\n        print('own', [type(test).__name__ for test in suite])\n"
+        "        return super().run_suite(suite, **options)\n\n\n"
+        "class Bare:  # as the one of pytest-django\n    def __init__(self, **options):\n        pass\n\n"
+        "    def run_tests(self, labels, **options):\n        print('bare', labels)\n        return 3\n"),
+    **dict.fromkeys(("stand/__init__.py", "stand/management/__init__.py", "stand/management/commands/__init__.py"), ""),
+    "stand/management/commands/test.py": "from django.core.management.base import BaseCommand\n\n\n"
+                                         "class Command(BaseCommand):\n    def handle(self, *args, **options):\n"
+                                         "        print('a test of its own')\n",
+}
+
+
+@posix
+@lacks("django")
+@pytest.mark.parametrize(("env", "words", "has", "count"), [
+    ({}, "", "Ran 4 tests", 4), ({}, "--parallel 2", "Ran 4 tests", 4), ({}, "shop.tests.CartTest", "Ran 2 tests", 2),
+    ({"OWN": "runners.Own"}, "--till 3", "own ['CartTest', 'CartTest', 'TillTest', 'TillTest']\nloud 4\n", 4),
+    # no count: the runner the command names, one that does not run its tests as Django's, a `test` of the project's own
+    ({}, "--testrunner runners.Own --till 3", "loud 4\n", 0), ({}, "--settings bare shop", "bare ('shop',)\n", 0),
+    ({"MORE": "stand"}, "", "a test of its own\n", 0),
+], ids=["all", "parallel", "label", "own-runner", "named-runner", "bare-runner", "own-command"])
+def test_the_tests_of_django_say_how_many_have_ended(tmp_path, env, words, has, count):
+    """What the project configured stays in its place."""
+    shop = written(tmp_path / "shop", DJANGO_SHOP)
+    said = counted_by_python(tmp_path, shop, "manage.py", "test", *words.split(), **env)
+    assert said == ([f"tests {n} {count}" for n in range(count + 1)] + [""] if count else [])
+    assert has in (tmp_path / "told.log").read_text(encoding="utf-8")
 
 
 @posix
@@ -766,7 +877,10 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
     meson = {"root": ".", "argv": ["meson", "test"], "runner": "meson", "build": "meson"}
     gradle = {"root": "shop", "tool": "gradle", "runner": "gradle", "argv": ["gradle", "test"]}
     suites = [{"root": ".", "runner": "pytest", "argv": ["-m", "pytest"], "env": None, "manager": None, "install": False},
-              {"root": "api", "runner": "tox", "argv": ["tox"], "env": None, "manager": None, "install": False}]
+              {"root": "api", "runner": "tox", "argv": ["tox"], "env": None, "manager": None, "install": False},
+              {"root": "till", "runner": "unittest", "argv": ["-m", "unittest"], "env": None, "manager": None, "install": False},
+              {"root": "web", "runner": "django test", "argv": ["uv", "run", "manage.py", "test"], "script": True, "env": None,
+               "manager": None, "install": False}]
     built = {"root": "web", "argv": ["npm", "start"], "runner": "npm", "mode": "start", "declared_in": "package.json",
              "surface": "web", "port": 3000, "build": {"argv": ["npm", "run", "build"], "runner": "npm"}}
     linked, crate = ({"root": "till", "argv": ["till"], "runner": argv[0], "mode": "start", "declared_in": "meson.build",
@@ -775,7 +889,8 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
     prepared, tested = jvm.scripts(gradle, 2)
     checked = [{"path": "t", "runner": "pytest", "argv": ["pytest"]}, {"path": "go.mod", "runner": go.RUNNER, "argv": go.ARGV},
                {"path": "package.json", "runner": "jest", "script": "test"},
-               {"path": "Api.csproj", "runner": dotnet.RUNNER, "argv": ["dotnet", "test"], "root": "api"}]
+               {"path": "Api.csproj", "runner": dotnet.RUNNER, "argv": ["dotnet", "test"], "root": "api"},
+               {"path": "manage.py", "runner": "django test", "argv": ["python", "manage.py", "test"]}]
     scripted = [{"root": "web", "runner": "vitest", "declared_in": "web/package.json#scripts.test"},
                 {"root": ".", "runner": "turbo", "declared_in": "package.json#scripts.test"},
                 {"root": "till", "runner": "node:test", "declared_in": "till/package.json#scripts.test"}]
@@ -787,7 +902,7 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
              "node": javascript.scripts({"runs": scripted}, [])[1],
              "dotnet": dotnet.scripts([{"root": "api", "project": "api/Api.csproj", "argv": ["dotnet", "test", "Api.csproj"]}], [])[1],
              "builds": runner.build_scripts({"apps": [built, linked, crate]}, [])[1],
-             "pytest": python.scripts({"runs": suites, "gaps": []})[1]}
+             "python": python.scripts({"runs": suites, "gaps": []})[1]}
     for name, text in texts.items():
         lines = [line.strip() for line in text.splitlines()]
         watched = [line for line in lines if line.startswith("daodan_watch ")]
@@ -806,10 +921,13 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
     assert [f"daodan_watch {n} " in texts["node"] for n in range(3)] == [True, False, True]
     assert "${DAODAN_PROGRESS:+ --require /daodan/state/in/node_modules/javascript_progress.cjs}" in texts["node"]
     assert [tool_progress.NODE_NAME in line for line in texts["modules"].splitlines() if " && timeout -k " in line] == [
-        False, False, True, False]
+        False, False, True, False, False]
     assert texts["modules"].count(f" && export {dotnet_prep.WATCHED} && timeout -k ") == 1  # the test that builds has no list
     assert dotnet_prep.after_prepare([{"root": ".", "verify": checked}]) == [dotnet_prep.READER, "daodan_logger /work/api >&2"]
     assert dotnet_prep.after_prepare([{"root": ".", "verify": checked[:3]}]) == []
+    assert "exec python -m daodan_progress " in texts["python"]
+    assert all(f"exec {command} manage.py test --testrunner=daodan_progress.Runner " in texts[name]
+               for name, command in (("python", "uv run"), ("modules", "python")))
     assert jvm_prep.GRADLE_TASKS in jvm_prep.HEAD and tool_progress.FUNCTIONS in jvm_prep.HEAD
     assert jvm_prep.PREPARE.endswith(jvm_prep.READER + jvm_prep.MAVEN_READER)
     # The reader of the tests once the build has fetched their launcher, for the builds that have the one or the other.
@@ -989,6 +1107,10 @@ SHOPS = {  # each step takes longer than the time between two values
     "pytest": {"requirements.txt": "pytest\n", "tests/test_cart.py":
                "import time\nimport pytest\n\n\n@pytest.mark.parametrize('n', range(6))\ndef test_cart(n):\n"
                "    time.sleep(2.5)\n"},
+    "unittest": {"tests/test_cart.py": "import time\nimport unittest\n\n\nclass Cart(unittest.TestCase):\n" + "\n".join(
+        f"    def test_part{n}(self):\n        time.sleep(2.5)\n" for n in range(1, 5))},
+    "django": {**DJANGO_SHOP, "requirements.txt": "Django\n",
+               "shop/tests.py": "import time\n" + DJANGO_SHOP["shop/tests.py"].replace("pass", "time.sleep(2.5)")},
     "gradle": {"settings.gradle": "rootProject.name = 'shop'\n", "build.gradle":
                "plugins { id 'java' }\nrepositories { mavenCentral() }\n"
                "dependencies { testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'\n"
@@ -1041,6 +1163,9 @@ def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool,
         return [test["state"] for one in seen["apps"] for test in one["tests"]] == ["passed"], seen
     observer, record = {  # step 7, the tests under their observer
         "pytest": (python, {"tests": [suite]}),
+        "unittest": (python, {"tests": [{**suite, "runner": "unittest", "args": ["discover", "-s", "tests"]}]}),
+        "django": (python, {"tests": [{"root": ".", "runner": "django test", "argv": ["python", "manage.py", "test"],
+                                       "declared_in": "manage.py"}]}),
         "gradle": (jvm, {"units": [{"kind": "gradle-project", "root": ".", "name": ":"}]}),
         **dict.fromkeys(("maven", "modules"), (jvm, {"units": [{"kind": "maven-module", "root": ".", "name": "shop"}]})),
         "meson": (clang, {"units": [{"kind": "meson-target", "root": ".", "name": "cart",
@@ -1061,10 +1186,11 @@ def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool,
 
 @pytest.mark.skipif(os.environ.get("DAODAN_CONTAINER_SMOKE") != "1", reason="set DAODAN_CONTAINER_SMOKE=1 to run a real container")
 @pytest.mark.parametrize(("tool", "totals"), [
-    ("pytest", {"tests": 6}), ("module", {"tests": 6}), ("gradle", {"tasks": 10, "tests": 4}), ("maven", {"tests": 4}),
-    ("modules", {"modules": 4}), ("meson", {"steps": 6, "tests": 4}), ("cmake", {"tests": 4}), ("cargo", {"packages": 4}),
-    ("go", {"packages": 4}), ("rust", {"packages": 5, "tests": None}), ("node:test", {"files": 4}), ("vitest", {"files": 4}),
-    ("jest", {"files": 4}), ("playwright", {"tests": 4}), ("dotnet", {"tests": 4})])
+    ("pytest", {"tests": 6}), ("unittest", {"tests": 4}), ("django", {"tests": 4}), ("module", {"tests": 6}),
+    ("gradle", {"tasks": 10, "tests": 4}), ("maven", {"tests": 4}), ("modules", {"modules": 4}),
+    ("meson", {"steps": 6, "tests": 4}), ("cmake", {"tests": 4}), ("cargo", {"packages": 4}), ("go", {"packages": 4}),
+    ("rust", {"packages": 5, "tests": None}), ("node:test", {"files": 4}), ("vitest", {"files": 4}), ("jest", {"files": 4}),
+    ("playwright", {"tests": 4}), ("dotnet", {"tests": 4})])
 def test_from_a_real_container_the_count_reaches_the_journal_while_the_tool_works(tmp_path, tool, totals):
     """The whole way, from the tool in Daodan's own Kiri to the events the page reads. Each public host it asks for is
     allowed once, as a person would. The hosts and the counts are printed for the record."""
