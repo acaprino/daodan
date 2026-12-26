@@ -74,7 +74,7 @@ analysis can still find code in a project with no dedicated reader.
 
 | Technology | Detection and reader | What Daodan can identify |
 | --- | ---: | --- |
-| [Next.js](upstream-gaps.md#nextjs) | **100%** | Detection and a reader for `next typegen`. The command requires 15.5.0 or later. On 16.4.6 the App Router fixture yields paths while two Pages Router files lack paths. |
+| [Next.js](upstream-gaps.md#nextjs) | **100%** | Detection, and the pages, API routes and route handlers of both routers from Next.js's own list. Measured on the last patch of each minor line from 14.0 to 16.5. Yarn Plug'n'Play leaves a gap. |
 | [Nuxt.js, SvelteKit](upstream-gaps.md#frameworks-and-libraries) | **100%** | Pages and routes from the framework's own tooling |
 | React Router, Remix | **100%** | Routes from the router CLI |
 | Angular | **100%** | Template events and their bindings |

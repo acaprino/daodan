@@ -131,7 +131,7 @@ Which tool gives the entries of a framework:
 
 | Framework | Source | Tool |
 |---|---|---|
-| Next.js | `nextjs.py` (`FRAMEWORK_SOURCES`) | `next typegen` in the container, then `.next/types/validator.ts`. Check [CLI availability and router support](../../upstream-gaps.md#nextjs). |
+| Next.js | `nextjs.py` (`FRAMEWORK_SOURCES`) | Daodan's script `next_routes.mjs`, which asks the installed `next` for the list `next build` starts from, then `next typegen` for the layouts. [Results by version](../../upstream-gaps.md#nextjs). |
 | React Router, Remix | `react_router.py` (`FRAMEWORK_SOURCES`) | `react-router routes --json` or `remix routes --json` |
 | Nuxt | `nuxt.py` (`FRAMEWORK_SOURCES`) | `nuxt prepare`, then Daodan's script `nuxt_pages.mjs` for the pages |
 | SvelteKit | `sveltekit.py` (`FRAMEWORK_SOURCES`) | `svelte-kit sync` |
@@ -139,6 +139,13 @@ Which tool gives the entries of a framework:
 | Astro | `astro.py` (`TEMPLATE_SOURCES`) | `parse` of the project's own Astro compiler (`astro_templates.mjs`) |
 | Every other backend framework (Express, Hono, Django, FastAPI, Flask among them) | `noir.py` only | OWASP Noir `1.5.0`: `noir scan /work -f json --no-log`, which reads routes without starting the app |
 | A framework with no tool of its own for its events (React's `onClick`, for example) | `entries.py` with `daodan/data/entry-queries.json` | Host tree-sitter readers (`argomento`, `attributo`, `decoratore`, and the `residuo` net over the links), which execute nothing |
+
+For Next.js the record also keeps `tool_versions`: for each folder, the version declared, the one the lockfile selects,
+the one installed and the one that listed the routes. [Why the build's own functions](../../adr/2026-12-26-list-nextjs-routes-with-the-functions-its-build-uses.md).
+
+**Example.** The shop declares `next` `^14.2.0` in `web/`, and its lockfile selects `14.2.3`. Next.js `14.2.3` is installed
+and lists `/`, `/account` and `/signin` with their files. The record holds the four versions, one beside the other. If the
+installed version were `14.2.35`, a gap would say that these are the routes of `14.2.35`.
 
 A dedicated source exists only where the framework ships a tool that states its routes or template events:
 [Find entry points with each framework's own tool first and Noir on every project](../../adr/2026-11-25-find-entry-points-with-framework-tools-first-and-noir-everywhere.md),
@@ -159,7 +166,7 @@ the `source` that said it, and emits each one as a `gap` event.
 | `source_failed` | The source raised: Noir exited non-zero, its report has no `endpoints` array, or the runner answered fewer commands than asked | `failed` |
 | `source_unavailable` | The source raised an error that names what to install | `unavailable` |
 | `model_failed` | A framework tool exited non-zero, was ended by `timeout`, or printed no output of the known layout. A command the memory limit of its run killed (exit 137 outside `timeout`, or no exit status) also has one on its folder, from `premap._run`, whose cause names that limit in GB; where the kill ended the run's shell, only the first command without a status has it, as the ones after it never started. The source's other folders still count | `ran` |
-| `model_partial` | The tool answered in part: no route or no block of the known layout (Next.js, React Router, Nuxt), scan errors or an absent line (Noir), a template or component the compiler could not read (Angular, Astro) | `ran` |
+| `model_partial` | The tool answered in part: two files for one address, a page in another language, a `basePath`, a lockfile that selects another version, or a list that only `next typegen` could give (Next.js); no route of the known layout (React Router, Nuxt), scan errors or an absent line (Noir), a template or component the compiler could not read (Angular, Astro) | `ran` |
 | `outside_snapshot` | The tool cites a file that is not in the snapshot | `ran` |
 
 [Gap kinds](../../reference/gap-kinds.md#find_entry_points) has the example of `outside_snapshot`.

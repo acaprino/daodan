@@ -311,7 +311,7 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
 | --- | --- | --- | --- |
 | [Node](build-tools/families/node.md#node-choice-and-pin) | `.nvmrc`, `.node-version`, `engines.node`, image tags | a `mise` scope of its own per folder, else the latest stable release | Ranges use npm's `semver` over `mise ls-remote`; `NVM` maps `node`/`stable`/`lts/*`; each CI step/module gets its exact folder scope |
 | [npm](build-tools/npm.md#commands-daodan-runs) | `package.json`, `package-lock.json`, `npm-shrinkwrap.json` | one model call per workspace root (npm's own `loadLocalPrefix` and `npm query`); a clean install with scripts off, then a rebuild | Keep the npm shipped with a constrained Node (`603b86fc`). Resolve npm separately only for `packageManager`, `engines.npm` or unconstrained Node. Public lock malware check blocks before install (#132) |
-| [pnpm](build-tools/pnpm.md#commands-daodan-runs) | `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packageManager` | Corepack, with one home per pnpm version; pnpm's recursive project list; a frozen install with scripts off | `CI=true` in restore as in run (#170). Version from `packageManager`, then exact `engines.pnpm`, then `pnpm@latest` (lockfile format does not pick version). C YAML loader with alias-bomb guard (#176) |
+| [pnpm](build-tools/pnpm.md#commands-daodan-runs) | `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packageManager` | Corepack, with one home per pnpm version; pnpm's recursive project list; a frozen install with scripts off | `CI=true` in restore as in run (#170). Version from `packageManager`, then exact `engines.pnpm`, then the newest pnpm that reads the lockfile: pnpm 9 for format 6.0, else the latest. C YAML loader with alias-bomb guard (#176) |
 | [Yarn](build-tools/yarn.md#commands-daodan-runs) | `yarn.lock`, `.yarnrc.yml`, `packageManager` | Corepack; Yarn's own workspace listing; a locked install without builds, then a rebuild, each in its Classic or its Berry form | Without nearest `packageManager` naming Yarn: exact `engines.yarn`, then `yarn@1` for `# yarn lockfile v1` without `.yarnrc.yml`, else `yarn@latest` (`603b86fc`). Nested Yarn under another ancestor manager uses isolated `COREPACK_HOME` + `COREPACK_ENABLE_STRICT=0`. PnP lays out `node_modules` for step 5 only (`build_edited`) |
 | [Bun](build-tools/bun.md#commands-daodan-runs) | `bun.lock`, `bun.lockb`, `packageManager`, `bun test` | a frozen install with scripts off and no rebuild (`lifecycle_scripts_not_run`); a JSC inspector shim for `bun test` | Excluded from shared seed volumes; starts not wrapped by JS recorder; shim steps aside on `--parallel` or custom inspector |
 | [TypeScript (`tsc`)](build-tools/tsc.md#commands-daodan-runs) | `tsconfig*.json` (gate `typescript`) | the project's own `tsc` through `TSC_WRAPPER` (Daodan's pinned one as fallback); `tsc`'s resolved configuration and `getPathsBasePath` (#111); a build-mode compile that installs nothing | Runs `svelte-kit sync` before step 5 when extending `.svelte-kit/*`; `.d.ts` beside `.ts`/`.tsx` gets no doc |
@@ -324,6 +324,9 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
 - **Yarn Classic opened with Berry (`603b86fc`).** `bootzooka`, `gotify` and `asynqmon` hit auto-migration (`YN0087`) and aborted under `--immutable` (`YN0028`).
 - **Nested folder with another manager (`603b86fc`).** `beekeeper-studio` (`apps/ui-kit/examples/*` Yarn under root `pnpm`) failed Corepack strict mode until given isolated `COREPACK_HOME` + `COREPACK_ENABLE_STRICT=0`.
 - **pnpm 11.5.3–11.28.0 `CI` mismatch (#170).** Re-installed before `pnpm run` and hit `EPERM` (`paperless-ngx`).
+- **pnpm 12 on a lockfile in format 6.0 (26 December 2026).** `next-subscriptions` declares no pnpm. The latest one refused
+  its file (`ERR_PNPM_BROKEN_LOCKFILE`), Next.js was not installed and no page could be listed. pnpm 9 is the last that
+  reads the format (`PNPM_LINES`).
 - **pnpm 12.6+ process group escape (#71).** `astro-paper` and 8 other repos put scripts in a new PGID; fixed via `/proc/<pid>/stat` session ID.
 - **Workspaces, catalogs & provenance (#42, #155, #169, #173, #174, #176).** Owning workspace manager runs its own model; parent `.npmrc` never applies to nested npm/Bun lockfiles; `catalog:` entries and aliases read from `node_modules`/catalog files; YAML alias bomb blocked.
 - **Turborepo `< 2.1.0`** ignores `TURBO_ENV_MODE=loose` (`nothing_recorded`). **Lerna `< 7`** previously overwrote `owners[root]` (fixed W3 C6; legacy bootstrap can still bypass `MAL` refusal, #132).
@@ -346,7 +349,7 @@ Its legacy `ui/` folder has a Yarn 1 lockfile without `.yarnrc.yml`, so Yarn 1 r
 an isolated `COREPACK_HOME` and the lockfile stays untouched.
 
 **When it changes.** For npm, check the oldest Node it supports (`test_toolchain_defaults.py`). For pnpm, check
-`verifyDepsBeforeRun` and process-group handling. For Yarn/Renovate, check `@yarnpkg/parsers` (`3.1.0` inside Renovate
+`verifyDepsBeforeRun`, process-group handling and the lockfile formats its changelog drops (`PNPM_LINES`). For Yarn/Renovate, check `@yarnpkg/parsers` (`3.1.0` inside Renovate
 `44.239.1`), Classic v1 detection and Corepack strict mode. For `tsc`, re-record `tests/fixtures/premap/outputs/tsc_alias.json`
 in a container. For Bun, check lockfile format and JSC inspector. For Vitest, Jest and Playwright, run
 `tests/test_tool_progress.py -k node` with `DAODAN_TRY_NODE` on a folder where the new version is installed. For Node's
@@ -361,9 +364,14 @@ and gate `CONTAINER`), and [`pnpm-version`](../../benchmarks/pnpm-version/README
 
 ### Next.js, web frameworks and stylesheets
 
-- **Next.js route discovery.** Check [command availability and both routers](../upstream-gaps.md#nextjs)
-  separately. [Reader tests](../../tests/test_codebase_map_premap_nextjs.py) cover a missing command,
-  a missing validator, paths from the App Router and gaps from the Pages Router.
+- **Next.js route discovery.** `next typegen` exists since `15.5.0` and gives a page of the Pages Router no address, so
+  the list comes from the functions `next build` starts from
+  ([decision](../adr/2026-12-26-list-nextjs-routes-with-the-functions-its-build-uses.md)). They are not documented and
+  modules move: `isInterceptionRouteAppPath` has had three places since `14.0.4`. At each new minor, add its case to
+  [`version-cases.json`](../../benchmarks/tool-coverage/version-cases.json) and run `tests/test_next_versions.py` on it. Exit 4
+  names the function that is missing.
+- **`next typegen` is not the test of a page.** It names a JavaScript page in no block and gives a layout one of its own.
+  The addresses to compare with are the ones in the build's `app-path-routes-manifest.json` and `pages-manifest.json`.
 - **Next.js build workers.** Below `16.5.0` the build counts host CPUs (`os.cpus()`, 19 workers in 10 GB
   on `chakra-ui`). `VERSION_RULES` sets `CIRCLE_NODE_TOTAL=$(( DAODAN_CPUS + 1 ))`.
 - **SvelteKit / SSR HTTP 500:** `sveltekit-realworld` returned 500 on `/` without a backend -> now `ready` under RFC 9110 (#71).

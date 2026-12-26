@@ -16,20 +16,32 @@ trovate e che cosa manca. La stessa prova deve accorgersi se un aggiornamento pe
 
 ## 1. Inventario e lacune
 
+Fatto il 26 dicembre 2026. [Metodo e risultato](../../benchmarks/tool-coverage/version-support.md).
+
 - [x] Contare le categorie esplicite a [`c4cf550d3`](../../benchmarks/tool-coverage/version-support.md#result).
   I 639 ID comprendono 213 framework, 226 librerie e 200 strumenti. Dei 439 framework e librerie,
   10 hanno un lettore dedicato e 429 hanno copertura parziale nel catalogo.
-- [ ] Riconciliare gli ID con [le fonti registrate](../../benchmarks/tool-coverage/catalog.py),
+- [x] Riconciliare gli ID con [le fonti registrate](../../benchmarks/tool-coverage/catalog.py),
   la [preparazione](../../daodan/core/preparation/__init__.py), le [schede di build](../reference/build-tools/README.md),
   gli [strumenti interni](../reference/languages.md#tools), gli osservatori e i programmi di avvio.
   Esaminare anche SDK e client tra i servizi e le voci prive di categoria. Contare a parte le
   integrazioni aggiuntive, ricondurre gli alias allo stesso componente e motivare le esclusioni.
-- [ ] Per ogni ID indicare le operazioni applicabili, la fonte della versione e la prova esistente
+  Con i client dei servizi gli ID da esaminare sono **1.208 su 2.712**. Gli altri 1.504 sono esclusi con il motivo.
+  Le integrazioni senza ID sono 19.
+- [x] Per ogni ID indicare le operazioni applicabili, la fonte della versione e la prova esistente
   o mancante. Per una libreria riconosciuta solo nell'inventario verificare identità e versione,
   lasciando esplicita l'assenza di prove di esecuzione. Riusare il registro e i dati dei benchmark.
-- [ ] Per ogni operazione del primo gruppo fissare prima delle prove i risultati attesi e i negativi.
+  Lo scrive [`version_inventory.py`](../../benchmarks/tool-coverage/version_inventory.py), che si ferma se una nuova
+  integrazione resta senza destinazione.
+- [x] Per ogni operazione del primo gruppo fissare prima delle prove i risultati attesi e i negativi.
   Annotare versione minima dichiarata dal produttore, patch sui due lati di ogni cambio di comportamento,
   versioni dei progetti e ultima stabile alla data della misura. Registrare i numeri esatti e la fonte.
+  Stanno in [`version-cases.json`](../../benchmarks/tool-coverage/version-cases.json). Un caso con `evidence` vuoto è
+  ancora da misurare.
+
+**Esempio.** Domani Daodan impara a leggere un nuovo gestore di pacchetti. Chi lo aggiunge rilancia l'inventario, che si
+ferma con il nome del lettore nuovo. Gli dà l'ID del catalogo, o il motivo per cui non ne ha uno, e scrive i casi da
+provare prima di dire quali versioni funzionano.
 
 **Criterio di uscita.** Ogni voce del gruppo ha una destinazione motivata. Ogni caso da misurare
 identifica la combinazione, l'operazione, il responsabile dell'integrazione e il criterio di riuscita.
@@ -37,32 +49,47 @@ Un caso singolo basta per indagare una regola generale.
 
 ## 2. Prima misura con Next.js
 
-Ripartire dal [risultato W2](../../benchmarks/minimum-product/results/native-entries.jsonl) sul commit
-`bdd081320` di Next Subscriptions. Usare [le rotte di riferimento](../../examples/next-subscriptions/graph.json)
-per valutare i risultati. La misura osservata resta **0/3** per quel tentativo. La matrice seguente
-definisce prove da fare.
+Fatto il 26 dicembre 2026. [Metodo, casi e risultati](../../benchmarks/tool-coverage/version-support.md#nextjs-14-15-and-16).
+Si partiva dal [risultato W2](../../benchmarks/minimum-product/results/native-entries.jsonl) sul commit
+`bdd081320` di Next Subscriptions, **0/3** pagine. Ora sono **3/3**, con versione installata ed eseguita `14.2.3`.
 
-| Caso | Che cosa dimostrare |
-| --- | --- |
-| `14.2.3` del progetto e [fixture `14.2.15`](../../tests/fixtures/benchmarks/project-model/fixtures/js-nextjs/package.json) | Registrare la versione effettiva. Provare una fonte del compilatore in assenza di `typegen` su due progetti diversi. |
-| `15.4.10` e `15.5.0` | Ripetere lo stesso caso sulle [due interfacce](../upstream-gaps.md#nextjs). Misurare separatamente disponibilità del comando, produzione del file e lettura dei percorsi. |
-| `16.4.6` | Conservare i [casi App Router e Pages Router](../../tests/test_codebase_map_premap_nextjs.py) e confrontarli con l'esecuzione vera. Tenere distinte pagine, API e layout. |
-| Ultima stabile e patch ai confini | Risolvere le versioni alla data della prova e aggiungere i casi mancanti. La soglia `16.5.0` per i processi di build appartiene a [un'altra operazione](../upstream-gaps.md#nextjs). |
+| Caso | Che cosa doveva dimostrare | Esito |
+| --- | --- | --- |
+| `14.2.3` del progetto e [fixture `14.2.15`](../../tests/fixtures/benchmarks/project-model/fixtures/js-nextjs/package.json) | Registrare la versione effettiva. Provare una fonte del compilatore in assenza di `typegen` su due progetti diversi. | Rotte trovate su tutti e due, dalle funzioni con cui `next build` elenca le pagine. |
+| `15.4.11` e `15.5.0` | Ripetere lo stesso caso sulle [due interfacce](../upstream-gaps.md#nextjs). | Stesse 11 voci sui due lati del confine. |
+| `16.4.6` | Conservare i [casi App Router e Pages Router](../../tests/test_codebase_map_premap_nextjs.py) e confrontarli con l'esecuzione vera. Tenere distinte pagine, API e layout. | Negozio di controllo: tre pagine e una rotta API. Il Pages Router ora ha gli indirizzi. |
+| Ultima stabile e patch ai confini | Risolvere le versioni alla data della prova e aggiungere i casi mancanti. | L'ultima patch di ogni minor da `14.0` a `16.5`. Ultima stabile: `16.5.3`. |
 
-- [ ] Salvare per ogni caso la versione di Node.js, del gestore, di Next.js e del compilatore se
+- [x] Salvare per ogni caso la versione di Node.js, del gestore, di Next.js e del compilatore se
   rilevante, la cartella, il router, il comando, il risultato e la revisione di Daodan. Conservare
   gli artefatti minimi riproducibili, privi di segreti.
-- [ ] Valutare prima l'interfaccia ufficiale. Per le versioni prive del comando esaminare in Kiri
-  gli artefatti prodotti da una build riuscita dello stesso modulo alla stessa revisione. Verificare che cosa
-  attestano `pages-manifest.json` e `app-paths-manifest.json` per ciascun router, anche con
-  `distDir` personalizzata. Documentare la provenienza e la stabilità del formato prima di adottarlo.
-- [ ] Misurare a parte percorso pubblico, file sorgente e funzione associata. Un percorso verso
+  Sono in [`next-versions.jsonl`](../../benchmarks/tool-coverage/results/next-versions.jsonl). Nel prodotto le quattro
+  versioni di ogni cartella stanno in `tool_versions` di `entry-points.json`.
+- [x] Valutare prima l'interfaccia ufficiale, poi gli artefatti di una build riuscita in Kiri, anche con
+  `distDir` personalizzata, e documentare la provenienza e la stabilità del formato prima di adottarlo.
+  I manifesti chiedono una build che finisce, con le chiavi del progetto, e nominano il file compilato. Restano la
+  prova indipendente. Il lettore chiede l'elenco a Next.js stesso
+  ([decisione](../adr/2026-12-26-list-nextjs-routes-with-the-functions-its-build-uses.md)).
+- [x] Misurare a parte percorso pubblico, file sorgente e funzione associata. Un percorso verso
   un file compilato da solo non prova il legame al sorgente. Verificare percorsi dinamici, gruppi
   di rotte e due moduli con versioni diverse. Segnalare i dati mancanti senza dedurli dai nomi dei file.
-- [ ] Provare build fallita, file assente, troncato o di una corsa precedente, percorso ambiguo e
+- [x] Provare build fallita, file assente, troncato o di una corsa precedente, percorso ambiguo e
   modulo vicino sano. Scartare i dati inattendibili, mantenere le altre fonti e spiegare la lacuna.
-- [ ] Confrontare prima e dopo sugli stessi riferimenti. Aggiornare [il passo 6](../architecture/steps/06-find-entry-points.md#route-sources)
+- [x] Confrontare prima e dopo sugli stessi riferimenti. Aggiornare [il passo 6](../architecture/steps/06-find-entry-points.md#route-sources)
   e il registro con le sole operazioni dimostrate, compresi gli insuccessi.
+
+**Esempio.** Next Subscriptions aveva due guasti, uno dietro l'altro. Corretto il primo, le pagine mancavano ancora:
+l'ultima versione di pnpm rifiuta il suo lockfile e Next.js non si installava. Lo ha mostrato la prova vera, perché i
+test del lettore erano verdi. Ora Daodan prende [il pnpm più recente che legge quel formato](../adr/2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md).
+
+**Che cosa resta.**
+
+- Le rotte dei metadati (`sitemap.ts`), i prefissi di `i18n`, `rewrites`, `redirects` e middleware non sono nell'elenco.
+  Un `basePath` si dice con una lacuna.
+- Con Plug'n'Play di Yarn non c'è elenco: `next` non si carica fuori da `node_modules`.
+- La versione risolta è letta dai lockfile di npm e pnpm. Con Yarn e Bun resta sconosciuta.
+- Le patch non misurate, le prerelease e la 13 restano non verificate.
+- Dei 75 casi del primo gruppo, 11 non hanno ancora una prova. Sono di Node.js, npm, pnpm, Yarn, Bun e TypeScript.
 
 **Criterio per chiudere la lacuna.** Su Next Subscriptions trovare `/`, `/account` e `/signin`
 una volta ciascuna con prova del percorso. Valutare separatamente i collegamenti ai sorgenti.
@@ -85,10 +112,10 @@ il risultato a tutta la serie 14.
 
 | Caso di accettazione basato sulle [prove Next.js](../upstream-gaps.md#nextjs) | Stato atteso per la sola operazione indicata |
 | --- | --- |
-| Leggere i percorsi App Router dal validatore salvato di `16.4.6` ed escludere il layout | Supportato |
-| Ricavare file e percorsi dai due blocchi Pages Router di `16.4.6` che riportano solo i file | Parziale |
-| Usare il comando `next typegen` della CLI stabile `14.2.3` | Non supportato |
-| Confermare la scoperta delle pagine su `15.5.0` conoscendo solo la presenza del comando | Non verificato |
+| Elencare le pagine del negozio di controllo su `16.4.6` ed escludere il layout | Supportato |
+| Elencare le pagine di un'app con `basePath`, senza il prefisso negli indirizzi | Parziale |
+| Elencare le pagine di `16.5.3` installato da Yarn 4 con Plug'n'Play | Non supportato |
+| Elencare le pagine su `15.5.12`, tra due patch misurate | Non verificato |
 | Simulare una modifica al lettore che invalida la prova App Router senza averla ancora ripetuta | Da riverificare |
 
 **Criterio di uscita.** I cinque casi danno il risultato atteso anche senza rete e senza IA.

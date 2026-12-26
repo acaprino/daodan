@@ -99,8 +99,7 @@ La [misura del 28 novembre](../benchmarks/project-model/README.md) contava meno 
 caso. Per le API e `pages/` considerava le 122 fixture con i file. «Non misurate» indica le clonate
 che dichiarano il framework. Dal 26 dicembre [basta un caso per indagare una regola generale](../AGENTS.md).
 
-- **Next.js senza `typegen`** prima della `15.5.0`. Due casi, `js-nextjs` e `next-subscriptions`. Il [piano di compatibilità](plans/compatibilita-versioni.md#2-prima-misura-con-nextjs) valuta i manifesti prodotti dal compilatore in Kiri.
-- **Next.js `pages/`**. Nessun caso nella misura di novembre, sei progetti ancora da misurare allora. Nei [due blocchi registrati con `16.4.6`](upstream-gaps.md#nextjs) manca il percorso. Resta da verificare la copertura del Pages Router con le altre fonti.
+- **Next.js, che cosa l'elenco delle pagine non dice.** Le pagine dei due router si trovano dalla 14 alla 16 ([registro](upstream-gaps.md#nextjs)). Restano fuori le rotte dei metadati, i prefissi di `i18n`, `rewrites`, `redirects` e middleware, e i progetti con Yarn Plug'n'Play. Fonte da valutare per le prime: `routes-manifest.json`, che chiede una build riuscita.
 - **React Router `createBrowserRouter`** e **`basename`**: 0 e 0; non misurate 7 (5 senza `@react-router/dev`, che hanno già la lacuna `model_partial` di `react_router`). Fonte: per `basename` il modulo `virtual:react-router/server-build`; per le rotte scritte nel codice nessun comando, l'esplorazione.
 - **SvelteKit 1**: 0. **SvelteKit `actions`**: 0; non misurata 1 (`sveltekit-realworld`). Nessun file di `svelte-kit sync` nomina le azioni (`benchmarks/sveltekit-routes`): fonte da valutare.
 - **Nuxt 2**: 0 (il corpus ha solo Nuxt 4).

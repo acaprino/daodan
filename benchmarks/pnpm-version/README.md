@@ -9,10 +9,10 @@ does not read it? The restore is `corepack pnpm install`, and Corepack reads onl
 ## Component
 
 `pnpm` in `daodan/core/preparation/node.py`, which picks the pnpm of a restore folder: a Corepack declaration first,
-then an exact `engines.pnpm`, then the lockfile format (`pnpm_lock_version`) through the table `PNPM_LOCKS`. The
+then an exact `engines.pnpm`, then the lockfile format (`pnpm_lock_version`) through the table `PNPM_LINES`. The
 decision is in
-[Choose the pnpm version from Corepack, then `engines`, then the lockfile](../../docs/adr/2026-12-23-use-pnpm-declarations-and-keep-lockfile-formats-separate.md);
-the row of `PNPM_LOCKS`, with when it is removed, is in the register of
+[Let the lockfile format bound a pnpm the project does not declare](../../docs/adr/2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md);
+the row of `PNPM_LINES`, with when it is removed, is in the register of
 [`docs/upstream-gaps.md`](../../docs/upstream-gaps.md).
 
 ## Method
@@ -44,7 +44,7 @@ starts the project with the pnpm the table chooses. Modal is no longer used: the
   Corepack.
 - **B.** `old_lockfile` in at least 2 projects: Daodan chooses the pnpm from the lockfile format.
 - Under the threshold the case stays a gap with its cause.
-- **Container.** The table `PNPM_LOCKS` stays if the measured project passes the restore with the pnpm it chooses.
+- **Container.** The table stays if the measured project passes the restore with the pnpm it chooses.
 
 ## Result
 
@@ -59,7 +59,8 @@ Static count, measured on 2026-12-09, results file [`results.json`](results.json
 | `engines` | 1: `umami` (`12.3.4`) |
 
 - **A does not pass:** one project. The exact `engines.pnpm` is read all the same; the ADR says why.
-- **B passes:** three projects. `PNPM_LOCKS` maps lockfile format 6 to pnpm 8.
+- **B passes:** three projects. The table of that day, `PNPM_LOCKS`, mapped lockfile format 6 to pnpm 8. Today's
+  `PNPM_LINES` maps it to pnpm 9, which reads it too.
 
 Container, measured on 2026-12-10 at Daodan commit `cd59197`, run `48496538301` of the workflow `modal.yml`, since removed (`measure`); no
 results file of this run is kept in the repository:

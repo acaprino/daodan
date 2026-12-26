@@ -136,7 +136,8 @@ corepack enable --install-directory /daodan/state/tools/bin <pnpm|yarn ...>
 ```
 
 Without a nearest Corepack declaration naming that manager, the [pnpm](../pnpm.md) and [Yarn](../yarn.md)
-specialists honor an exact `engines.pnpm` / `engines.yarn`. Unversioned pnpm uses `pnpm@latest`. Unversioned
+specialists honor an exact `engines.pnpm` / `engines.yarn`. Unversioned pnpm uses `pnpm@9` when
+`pnpm-lock.yaml` is in format 6.0, which pnpm 10 and later refuse, and `pnpm@latest` otherwise. Unversioned
 Yarn uses `yarn@1` when `yarn.lock` carries Yarn Classic's `# yarn lockfile v1` header without `.yarnrc.yml`,
 and `yarn@latest` otherwise. An independent nested folder whose manager differs from an ancestor's
 `packageManager` runs in its own `COREPACK_HOME` with `COREPACK_ENABLE_STRICT=0`.
