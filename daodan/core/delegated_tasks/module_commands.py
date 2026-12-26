@@ -33,7 +33,7 @@ from daodan.core import delegated_tasks, preparation
 from daodan.core.delegated_tasks import commands, module_graph
 from daodan.core.preparation import system_packages
 from daodan.core.premap.command_nodes import entry_file, ownership_file
-from daodan.formats import detection
+from daodan.formats import detection, register as file_formats
 
 VERSION = 17  # Only preparation resolves runtime versions. Older plans allowed a toolchain action.
 VARIANT = "module_commands"
@@ -615,7 +615,8 @@ def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
 
 
 _SHARED_OPERATIONAL_DIRS = frozenset({
-    ".vscode", ".devcontainer", ".builds", ".circleci", ".buildkite", ".github", ".gitlab", "docker", "scripts", "bin",
+    *(file_formats.READ_DOT_DIRECTORIES - {".mvn"}),
+    ".vscode", ".devcontainer", ".gitlab", "concourse-ci", "docker", "scripts", "bin",
 })
 
 
@@ -625,6 +626,7 @@ def _operational_files(
     above: list[str],
     parsed_code: set[str],
     covered: set[str],
+    unread_ci: dict[str, int] = (),
 ) -> dict[str, int]:
     """Non-source operational files of the unit and shared repo-level operational folders (`.bat`, `.cmd`, `.ps1`,
     extensionless scripts, `.vscode/launch.json` & `tasks.json`, `.devcontainer/*`, `Dockerfile*`, `*.service`,
@@ -632,17 +634,19 @@ def _operational_files(
     from daodan import secrets
 
     above_set = set(above)
+    unread_map = dict(unread_ci)
     candidates: dict[str, int] = {}
-    for rel, size in shared_root.items():
-        folder = posixpath.dirname(rel) or "."
-        top = rel.split("/", 1)[0]
-        if folder in above_set or top in _SHARED_OPERATIONAL_DIRS:
-            candidates[rel] = size
+    for source in (shared_root, unread_map):
+        for rel, size in source.items():
+            folder = posixpath.dirname(rel) or "."
+            top = rel.split("/", 1)[0]
+            if folder in above_set or top in _SHARED_OPERATIONAL_DIRS:
+                candidates[rel] = size
     candidates.update(owned)
     return {
         rel: candidates[rel]
         for rel in sorted(candidates)
-        if rel not in parsed_code and rel not in covered and not secrets.is_env_file(rel)
+        if (rel not in parsed_code or rel in unread_map) and rel not in covered and not secrets.is_env_file(rel)
     }
 
 
@@ -865,7 +869,9 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
         if "" in selected or has_system and (index.get("") or entries.get("") or loose or placed.get("")):
             modules[""] = SYSTEM_UNIT
         names = {**names, "": ""}  # `SYSTEM_UNIT`'s id
+        from daodan.core.premap import renovate
         sizes = {rel: size for held in index.values() for rel, size in held.items()}
+        unread_ci = {rel: size for rel, size in sizes.items() if renovate.unread_ci_file(rel)}
         parsed_code = {rel for rel, hdr in store.iter_file_headers_only() if hdr.get("language") is not None}
         documents: dict[str, list[str]] = {}
         for rel in sorted(filter(_prose, project.files)):
@@ -949,7 +955,7 @@ def prepared(manifest: Path, *, graph=None, premap_record=None, units=None, base
                 *ci["whole"],
                 *ci["listed"],
             }
-            op_files = _operational_files(owned, index.get("", {}), above, parsed_code, covered)
+            op_files = _operational_files(owned, index.get("", {}), above, parsed_code, covered, unread_ci)
             shown_ops = dict(list(op_files.items())[:commands.FACT_ITEMS])
             if shown_ops:
                 text += "\nFILES:" + "".join(f"\n {rel} {size}" for rel, size in shown_ops.items())

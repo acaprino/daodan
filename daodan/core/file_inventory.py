@@ -98,6 +98,11 @@ def _text(data: bytes) -> str:
     return data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
 
 
+def inventory_language(rel: str, path: Path, content: str = "") -> str | None:
+    """The snapshot language of `rel`: None inside `.teamcity/` (CI settings DSL, Linguist's `(^|/)\\.teamcity/`)."""
+    return None if ".teamcity" in PurePosixPath(rel).parts[:-1] else detect_language(path, content)
+
+
 def _read_source(root: Path, path: Path, supplied: dict, metrics: dict):
     """The stat, bytes and supplied parse of one walked file; None for a file above the size limit. Only a regular
     file is read: a FIFO never answers its reader, so anything else is an `OSError`, like a file that cannot be read."""
@@ -228,7 +233,7 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
                 writer.put_inventory(rel, {
                     "size": len(data), "mtime": round(st.st_mtime, 3),
                     "raw_hash": hashlib.sha256(data).hexdigest(), "language": (
-                        language := detect_language(path, content))})
+                        language := inventory_language(rel, path, content))})
                 if capture is not None:
                     capture(rel, st, data, _parsed)
                 if language is None:

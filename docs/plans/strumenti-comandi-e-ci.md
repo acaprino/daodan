@@ -103,13 +103,14 @@ già letta e un file estraneo non devono riceverlo. Rispettare le esclusioni del
 del rilevamento e rivedere la [decisione sulle CI](../adr/2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md)
 prima di estenderla.
 
-**Stato del Lotto 1 (visibilità e `ci_not_read`).** Con `Jenkinsfile` in `manifests`, le cartelle nascoste CI in
-`read_dot_directories` ([`file-formats.json`](../../daodan/formats/data/file-formats.json)), l’inclusione di
-`renovate.unread_ci_file` nell’indice [`evidence`](../../daodan/core/delegated_tasks/commands.py) e la tabella
-dichiarativa `CI_PIPELINE_PATTERNS` in [`renovate.py`](../../daodan/core/premap/renovate.py) (`ci-prerequisites-v12`),
-tutti i 21 servizi delle voci 1–18 entrano nello snapshot e nelle evidenze per il modello con e senza Git ed emettono un
-solo `ci_not_read` per file non letto, senza falsi positivi sulle tre CI già lette né su `plugins.txt`, Compose,
-Kubernetes o Helm ([matrice di test](../../tests/test_findings_ci.py)). Il riconoscimento in Stack Analyzer resta
+**Stato del Lotto 1 (visibilità e `ci_not_read`).** Con `Jenkinsfile` in `manifests`, `.groovy` in `documents`, le
+cartelle nascoste CI in `read_dot_directories` ([`file-formats.json`](../../daodan/formats/data/file-formats.json)),
+`.teamcity/` registrato a livello di file (`language` `None`), l’inclusione di `renovate.unread_ci_file` negli indici
+[`evidence`](../../daodan/core/delegated_tasks/commands.py) e [`module_commands`](../../daodan/core/delegated_tasks/module_commands.py)
+e la tabella dichiarativa `CI_PIPELINE_PATTERNS` in [`renovate.py`](../../daodan/core/premap/renovate.py)
+(`ci-prerequisites-v13`), tutti i 21 servizi delle voci 1–18 entrano nello snapshot e nelle evidenze per il modello con
+e senza Git ed emettono un solo `ci_not_read` per file non letto, senza falsi positivi sulle tre CI già lette né su
+`plugins.txt`, `action.yml`, `project.toml`, Compose, Kubernetes o Helm ([matrice di test](../../tests/test_findings_ci.py)). Il riconoscimento in Stack Analyzer resta
 invariato e l’estrazione programmatica dei comandi dalle pipeline non lette resta aperta per i lotti successivi
 (la colonna *Stato attuale per questi file* nella tabella seguente fotografa la base `915a17a3c` prima del Lotto 1).
 
