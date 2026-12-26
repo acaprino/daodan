@@ -140,6 +140,8 @@ while (Date.now() - began < Number(minutes) * 60000) {
     say('STOPPED', JSON.stringify(stopped.run?.pass ?? null).slice(0, 400), 'MACHINE', JSON.stringify(machine).slice(0, 300));
     assert.equal(machine.state, 'off');
     await go('Analisi');
+    await page.getByRole('status').filter({ hasText: 'Analisi fermata' }).waitFor();
+    say('PAGE', (await main.innerText()).replace(/\s+/g, ' ').slice(0, 1200));
     await shot('analisi fermata');
     await main.getByRole('button', { name: 'Rianalizza', exact: true }).click();
     say('PRESS Rianalizza');
@@ -185,4 +187,6 @@ if (byHand) {
 }
 await browser.close();
 assert(ended, 'the analysis did not end in time');
-assert([...counts.values()].some(values => values.some(said => said.includes('%'))), 'no count with a percentage was seen');
+const whole = [...counts.values()].some(values => values.some(said => said.includes('%')));
+assert.equal(whole, process.env.NO_TOTAL !== 'yes', whole ? 'a percentage where the tool gives no total' : 'no count with a percentage was seen');
+assert(counts.size, 'no count was seen');

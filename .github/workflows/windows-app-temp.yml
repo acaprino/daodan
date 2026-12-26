@@ -16,11 +16,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: normcap, url: 'https://github.com/dynobo/normcap', branch: main}
+          - {name: javapoet, url: 'https://github.com/square/javapoet', branch: master, no_total: 'yes'}
+          - {name: cleanarchitecture, url: 'https://github.com/ardalis/CleanArchitecture', branch: main}
           - {name: chi-stop, url: 'https://github.com/go-chi/chi', branch: master, stop: run_and_observe}
     env:
       WSL_UTF8: '1'
-      TRIAL: dev-c6f248b
+      TRIAL: dev-e4cb1bc
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -58,6 +59,7 @@ jobs:
       - name: The analysis in the window
         env:
           STOP_AT: ${{ matrix.stop }}
+          NO_TOTAL: ${{ matrix.no_total }}
         run: |
           $ErrorActionPreference = 'Stop'
           $key = 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
