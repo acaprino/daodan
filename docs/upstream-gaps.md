@@ -164,8 +164,8 @@ needed to confirm them on the new revision.
 
 ## Daodan's stack recognizer
 
-Checked in this repository on **22 December 2026**. Daodan maintains
-[`stack-analyzer-daodan` version `1.27.6-daodan.26`](../stack-analyzer/package.json)
+Checked in this repository on **26 December 2026**. Daodan maintains
+[`stack-analyzer-daodan` version `1.27.6-daodan.27`](../stack-analyzer/package.json)
 as an internal package under the [14 December decision](adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md).
 The Specfy rows below record differences measured against the original 1.27.6 release.
 They do not enumerate the internal package's changes or promise convergence with

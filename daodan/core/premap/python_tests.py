@@ -270,7 +270,7 @@ def _commands(rel: str, text: str):
     if base == "pyproject.toml" or base in poe.POEFILES:
         tasks, _, _ = poe.parse_config(rel, text)
         for task in tasks.values():
-            for kind, payload in task["actions"]:
+            for kind, payload, *_ in task["actions"]:
                 if kind == "cmd" and isinstance(payload, str):
                     commands = shell.written(payload)
                     if commands is None:
