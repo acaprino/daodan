@@ -4,7 +4,7 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 **Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
 
-**Avanzamento al 25 dicembre 2026.** Il [registro](ciclo/registro.json) conta 62 attività principali completate su 63 del prodotto minimo (59 su 60 originali più D07.9, D16.4 e [D28.6](../../../benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026)): **resta aperta solo la release D28.5 in W5**. [W0](../../../benchmarks/minimum-product/w0.md), W1, [W2](../../../benchmarks/minimum-product/w2.md), [W3](../../../benchmarks/minimum-product/w3.md) e [W4](../../../benchmarks/minimum-product/w4.md) sono tutti **passati** al giro 121 (`b01b7dc80`): le PR #236 e #237 e i rilanci mirati `DR-D28` del 25 dicembre hanno chiuso tutti e sette i rilievi `R-0017`–`R-0023` (`actual` `3/3` `18/18` unità `31/31` archi, `javapoet` e `klaxon` statici `fresh` e dinamici `confirmed` con `9/10` dirette, `8/20` osservate, `13/20` unione W4 e `0/20` false certezze, `lldap` `ran` in `1.939,8 s` con Callgrind `170/5`, `paperless-ngx` `ran` su Python `3.14.6` con `3.996` pytest passati, `503/503` suite non-Kiri, `6/6` `DOTENV` e `46/46` `MODULE_RUNTIME`). La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) descrive i criteri di chiusura di D28.5.
+**Avanzamento al 26 dicembre 2026.** Il [registro](ciclo/registro.json) conta tutte e 63 le attività principali del prodotto minimo completate (60 su 60 originali più D07.9, D16.4 e [D28.6](../../../benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026)): **anche D28.5 e il cancello di W5 sono chiusi** con la pubblicazione di [v0.1.0](https://github.com/acaprino/daodan/releases/tag/v0.1.0) su `main` (`a66b122b1`, [corsa di release `51794072977`](https://github.com/acaprino/daodan/actions/runs/51794072977) verde) il 25 dicembre e l'avvio verificato dello zip Windows pubblicato il 26 dicembre (giro 123). [W0](../../../benchmarks/minimum-product/w0.md), W1, [W2](../../../benchmarks/minimum-product/w2.md), [W3](../../../benchmarks/minimum-product/w3.md) e [W4](../../../benchmarks/minimum-product/w4.md) sono tutti **passati** al giro 121 (`b01b7dc80`): le PR #236 e #237 e i rilanci mirati `DR-D28` del 25 dicembre hanno chiuso tutti e sette i rilievi `R-0017`–`R-0023` (`actual` `3/3` `18/18` unità `31/31` archi, `javapoet` e `klaxon` statici `fresh` e dinamici `confirmed` con `9/10` dirette, `8/20` osservate, `13/20` unione W4 e `0/20` false certezze, `lldap` `ran` in `1.939,8 s` con Callgrind `170/5`, `paperless-ngx` `ran` su Python `3.14.6` con `3.996` pytest passati, `503/503` suite non-Kiri, `6/6` `DOTENV` e `46/46` `MODULE_RUNTIME`). La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) descrive i criteri di chiusura di D28.5.
 
 **Riepilogo storico del 21 dicembre 2026.** W0 era in attesa della pre-release, poi pubblicata lo stesso giorno. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 8 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. Restano quattro verifiche sui moduli. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
 
@@ -376,7 +376,7 @@ Le quattro righe con il numero a lettera (41a, 50a, 59a e 69a) sono le attività
 | 58 | D28.3 Semplificazione | W5 | correzione | Cancello W2, D07.9, DR-D17, DR-D22 |  | Fatta il 24 dicembre |
 | 59 | D28.4 Governo e orchestrazione | W5 | correzione | D10.3, DR-D12, DR-D22 |  | Fatta |
 | 59a | D28.6 Misurare la candidata al rilascio (nuova) | W5 | misura | D07.9, D28.3, DR-D25, DR-D28 | Sì | Fatta il 24 dicembre · `fa44b825f` |
-| 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  | Da fare · aspetta correzioni DR-D28 sui cancelli W2–W4 |
+| 60 | D28.5 Release del prodotto minimo | W5 | rilascio | Tutte le attività W0–W5 |  | Fatta · [v0.1.0](https://github.com/acaprino/daodan/releases/tag/v0.1.0) |
 | 61 | D17.1 Due casi di review con difetti noti | W6 | misura | Nessuna |  | PR #138 unita il 20 dicembre · aspetta la tua risposta sulla prova indipendente |
 | 62 | D17.2 Assegnazioni, copertura e costo della review | W6 | misura | D17.1 | Su richiesta | Da fare |
 | 63 | D17.3 Difetti rilevati con e senza mappa | W6 | misura | D17.2 | Su richiesta | Da fare |
@@ -757,7 +757,7 @@ Stato dell'area nel foglio: Nuova. Attività: 6, di cui 6 nel prodotto minimo.
 | 58 | D28.3 Semplificazione (nuova) | W5 | correzione | Cancello W2, D07.9, DR-D17, DR-D22 | Fatta il 24 dicembre |
 | 59 | D28.4 Governo e orchestrazione (nuova) | W5 | correzione | D10.3, DR-D12, DR-D22 | Fatta |
 | 59a | D28.6 Misurare la candidata al rilascio (nuova) | W5 | misura | D07.9, D28.3, DR-D25, DR-D28 | Fatta il 24 dicembre · `fa44b825f` |
-| 60 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Da fare · aspetta correzioni DR-D28 sui cancelli W2–W4 |
+| 60 | D28.5 Release del prodotto minimo (nuova) | W5 | rilascio | Tutte le attività W0–W5 | Fatta · [v0.1.0](https://github.com/acaprino/daodan/releases/tag/v0.1.0) |
 
 ### 29 Mappa del flusso applicativo · `daodan-mappa-flusso`
 
@@ -4684,6 +4684,7 @@ Chiudi con: modifiche, corse ed esiti, ciò che non hai verificato, stato (compl
 | Sblocca | Wave successive |
 | Corsa a pagamento | No |
 | Stato al 20 dicembre | Da fare. |
+| Esito | Fatta il 26 dicembre 2026 · [v0.1.0](https://github.com/acaprino/daodan/releases/tag/v0.1.0) pubblicata il 25 dicembre su `main` (`a66b122b1`) con [corsa di release `51794072977`](https://github.com/acaprino/daodan/actions/runs/51794072977) verde (wheel `daodan-0.1.0-py3-none-any.whl` e zip `Daodan-0.1.0-windows-x64.zip`, incluso `window-recovery.mjs`), [scheda completa](../../../benchmarks/minimum-product/README.md#d285--release-010-scorecard-25-december-2026) e avvio di `Daodan.exe` dallo zip pubblicato verificato su Windows il 26 dicembre. |
 | Nel foglio Jira | No: attività nuova, nata dai rilievi della deep review |
 
 **Obiettivo.** Preparare la release che dichiara il prodotto minimo, con la scheda a prova.
@@ -4725,10 +4726,12 @@ Chiudi con: scheda, link alla corsa, ciò che non hai verificato, stato (complet
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] La scheda è tutta verde con una prova per riga
-- [ ] La pre-release dev-<commit> contiene wheel e zip della stessa versione
-- [ ] Il testo della pull request è pronto
-- [ ] Il controllo «version and changelog» passerebbe
+- [x] La scheda è tutta verde con una prova per riga
+- [x] La pre-release dev-<commit> contiene wheel e zip della stessa versione
+- [x] Il testo della pull request è pronto
+- [x] Il controllo «version and changelog» passerebbe
+- [x] La scheda porta per ogni promessa numero assoluto, denominatore, limite e commit della candidata (DR-D26)
+- [x] Il flusso di release Windows esegue il driver automatico di riapertura nella finestra (DR-D30) e lo zip stabile pubblicato è stato avviato una volta
 
 ## 12. Roadmap dopo il prodotto minimo
 

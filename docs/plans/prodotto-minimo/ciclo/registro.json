@@ -202,7 +202,37 @@
     "W4"
    ],
    "cancello": "Scheda tutta verde; App, CLI e MCP concordi; nessun segreto di prova in chiaro; release del prodotto minimo",
-   "stato": "aperto"
+   "stato": "passato",
+   "giudizio": {
+    "giro": 123,
+    "data": "2026-12-26",
+    "passato": true,
+    "parti": [
+     {
+      "testo": "Scheda del prodotto minimo tutta verde con numeri assoluti e limiti (DR-D26)",
+      "stato": "provata",
+      "prova": "benchmarks/minimum-product/README.md#d285--release-010-scorecard-25-december-2026 · D28.6 su fa44b825f + rilanci mirati DR-D28 su b01b7dc80 (R-0017..R-0023 chiusi al giro 121; 3 xfail F10 assegnati a W7)."
+     },
+     {
+      "testo": "App, CLI e MCP concordi sulle richieste condivise misurate",
+      "stato": "provata",
+      "prova": "D15.2 (6/6 controlli di parità su differenze, simboli, chiamanti, impatto, budget di contesto e needs_refresh in ap-KVTIod2YczVgXDDQ5rhMO4, ap-sONeq5leW2PwnZt3SfNEyf, ap-n5Lmc5WtdB95xAQIW9y1zq)."
+     },
+     {
+      "testo": "Nessun segreto di prova o della conversazione in chiaro nei canali protetti",
+      "stato": "provata",
+      "prova": "D09.2 (12/12 verdetti), D16.2–D16.3 (5/5 controlli incluso rifiuto 3/3 PKCS#12, 39/40 gruppi, 0/159 falsi positivi) e D16.4 (11/11 canali e file sigillati con 0/11 perdite in chiaro in Verify 51753086182)."
+     },
+     {
+      "testo": "Release v0.1.0 pubblicata con wheel e zip Windows verificati e zip stabile avviato",
+      "stato": "provata",
+      "prova": "https://github.com/acaprino/daodan/releases/tag/v0.1.0 (main a66b122b1627326e578ffd4a956eb35651ddf4d3) · corsa di release https://github.com/acaprino/daodan/actions/runs/51794072977 verde (incluso viewer/test/window-recovery.mjs, DR-D30) · daodan-0.1.0-py3-none-any.whl sha256:429605a4d5b71091672b4d16e7ec70c94cebeb4598aba0d2380218c77b439eb0 · Daodan-0.1.0-windows-x64.zip sha256:c6cb147c2c176933242bcb05927db6d50942fcc816015b12e726ac9a8712ed02 · Daodan.exe 0.1.0 estratto e avviato su Windows il 26 dicembre 2026."
+     }
+    ],
+    "comando_corsa": "",
+    "domande": [],
+    "risposte": []
+   }
   },
   {
    "sigla": "W6",
@@ -4596,43 +4626,57 @@
     "DR-D30"
    ],
    "corsa": "no",
-   "stato": "da-fare",
+   "stato": "fatta",
    "attende": null,
-   "nota": "24 dicembre 2026. Revisione dopo W0–W4: la release viene dopo D07.9, D16.4, D28.3 e D28.6 (accettate il 24 dicembre). La scheda porta numero assoluto e limite per ogni promessa (DR-D26) e il flusso di release Windows esegue il driver automatico della finestra (DR-D30).",
+   "nota": "26 dicembre 2026. Fatta: v0.1.0 pubblicata su main (a66b122b1627326e578ffd4a956eb35651ddf4d3) il 25 dicembre con wheel e zip portabile Windows della stessa versione, corsa di release 51794072977 verde (incluso window-recovery.mjs, DR-D30), scheda completa con numeri assoluti e limiti (DR-D26) e zip pubblicato estratto e avviato su Windows il 26 dicembre.",
    "criteri": [
     {
      "testo": "La scheda è tutta verde con una prova per riga",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/README.md#d285--release-010-scorecard-25-december-2026 (5/5 promesse verdi su fa44b825f + b01b7dc80; 3 xfail F10 fuori perimetro assegnati a W7)."
     },
     {
      "testo": "La pre-release dev-<commit> contiene wheel e zip della stessa versione",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Flusso release.yml verificato fino alla pubblicazione di v0.1.0 nella corsa https://github.com/acaprino/daodan/actions/runs/51794072977 con daodan-0.1.0-py3-none-any.whl (sha256:429605a4d5b71091672b4d16e7ec70c94cebeb4598aba0d2380218c77b439eb0) e Daodan-0.1.0-windows-x64.zip (sha256:c6cb147c2c176933242bcb05927db6d50942fcc816015b12e726ac9a8712ed02)."
     },
     {
      "testo": "Il testo della pull request è pronto",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Pull request develop -> main unita dal proprietario in a66b122b1627326e578ffd4a956eb35651ddf4d3 con note pubblicate in https://github.com/acaprino/daodan/releases/tag/v0.1.0."
     },
     {
      "testo": "Il controllo «version and changelog» passerebbe",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "Sezione ## 0.1.0 in CHANGELOG.md allineata a pyproject.toml e uv.lock; job plan / version and changelog verde nella corsa https://github.com/acaprino/daodan/actions/runs/51794072977."
     },
     {
      "testo": "La scheda porta per ogni promessa numero assoluto, denominatore, limite e commit della candidata (DR-D26)",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/minimum-product/README.md#d285--release-010-scorecard-25-december-2026 e CHANGELOG.md ## 0.1.0 riportano numeratore, denominatore, limite dichiarato e commit fa44b825f / b01b7dc80."
     },
     {
      "testo": "Il flusso di release Windows esegue il driver automatico di riapertura nella finestra (DR-D30)",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": ".github/workflows/release.yml esegue viewer/test/window-recovery.mjs oltre a tests/test_daodan_desktop.py (verde nella corsa https://github.com/acaprino/daodan/actions/runs/51794072977); Daodan.exe 0.1.0 dallo zip pubblicato avviato e verificato su Windows il 26 dicembre 2026."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "https://github.com/acaprino/daodan/releases/tag/v0.1.0",
+    "https://github.com/acaprino/daodan/actions/runs/51794072977",
+    "a66b122b1627326e578ffd4a956eb35651ddf4d3",
+    "CHANGELOG.md",
+    "benchmarks/minimum-product/README.md#d285--release-010-scorecard-25-december-2026"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 123,
+     "data": "2026-12-26",
+     "stato": "fatta",
+     "riga": "Release v0.1.0 pubblicata il 25 dicembre su main (a66b122b1) con corsa 51794072977 verde (wheel e zip Windows 0.1.0, test:ui, test_daodan_desktop.py e window-recovery.mjs) e zip pubblicato estratto e avviato su Windows il 26 dicembre."
+    }
+   ]
   },
   {
    "codice": "D17.1",
@@ -8646,6 +8690,17 @@
    "chiuse": [],
    "riparazione": false,
    "nota": "Chiuse le ultime quattro decisioni aperte (DR-D11, DR-D13, DR-D19, DR-D23) e confermata la porta 80 chiusa definitivamente sul gateway trasparente (salvo archivi APT). Applicata DR-D23 in daodan/core/dynamic/app.py (risposta ui.json vuota non decide no_ui ed emette lacuna ui_no_targets) con test e ADR aggiornati. Verificati su Kiri 0.3.2 su Modal: pod joiner su gateway trasparente (ap-Fnq0oTpjY0xPWVSOgB4VLV, 1 passed in 11,55 s), dialogo + cassaforte cifrata su Kiri (ap-TCY0uCSUeiDD8WYO3WqrRd, 1 passed in 52,22 s) e avvio reale lldap con segreti dietro gateway trasparente (ap-oBlP7bIR0BaGwmoAnuXrnz, ready HTTP 200 porta 17170 in 90 s)."
+  },
+  {
+   "n": 123,
+   "data": "2026-12-26",
+   "testa": "9e4030cddf3206bfb3686f0b8547972cca101593",
+   "eseguite": [
+    "D28.5"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "Chiusi D28.5 e il cancello di W5 dopo la pubblicazione di v0.1.0 su main (a66b122b1, corsa di release 51794072977 verde con wheel e zip Windows) e la verifica di avvio di Daodan.exe dallo zip pubblicato il 26 dicembre; aggiornata in AGENTS.md la regola sul principio generale estraibile anche da un solo caso."
   }
  ]
 }
