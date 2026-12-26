@@ -2,9 +2,9 @@
 
 [Specifiche](../README.md#proposed) · [Regola e contratto](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) · [Decisione](../../adr/2026-12-25-return-the-finest-progress-each-tool-gives.md) · [Roadmap](../../roadmap.md#stato-generale-dei-filoni)
 
-**Stato · 25 dicembre 2026.** Il percorso intero è nel codice, dalla riga nel container alla pagina, con quattro lettori:
+**Stato · 26 dicembre 2026.** Il percorso intero è nel codice, dalla riga nel container alla pagina, con quattro lettori:
 pytest, Gradle, Ninja sotto Meson e Cargo. Mancano gli altri strumenti e alcuni passi. Nessun conteggio è stato letto in
-un container vero.
+un container vero: la [prova](../../../tests/test_tool_progress.py) è pronta (`real_container`) e aspetta la corsa.
 
 ## In breve
 

@@ -426,7 +426,8 @@ poetry manager now reads `project.requires-python` (then retire `_requires_pytho
 
 **Reference tests.** `tests/test_codebase_map_python_environments.py`, `tests/test_codebase_map_premap_python_tests.py`,
 `tests/test_codebase_map_premap_poetry.py`, `tests/test_codebase_map_premap_tox.py`,
-`tests/test_codebase_map_dynamic_python.py`, `tests/test_tool_progress.py`, `tests/test_kiri_dotenv.py` (gate `DOTENV`),
+`tests/test_codebase_map_dynamic_python.py`, `tests/test_tool_progress.py` (gate `CONTAINER`),
+`tests/test_kiri_dotenv.py` (gate `DOTENV`),
 `tests/test_uv_local_paths.py` (gate `UV_PATHS`), `tests/test_dynamic_workers.py` (gate `WORKERS`), and
 `tests/test_real_package_build_tools.py` (gate `BUILD_TOOLS`).
 
@@ -497,8 +498,9 @@ plugins (`help 3.5.1`, `dependency 3.8.1`) and `scip-java` still run on the new 
 
 **Reference tests.** `tests/test_codebase_map_premap_maven.py`, `tests/test_codebase_map_premap_versions.py`,
 `tests/test_codebase_map_premap_sbt.py`, `tests/test_codebase_map_dynamic_jvm.py`,
-`tests/test_codebase_map_indexers_jvm.py` (gate `JVM`), `tests/test_tool_progress.py` (with a Gradle on the `PATH`),
-`tests/test_real_jvm_build_tools.py`, `tests/test_clojure_aliases.py` (gate `BUILD_TOOLS`) and `tests/test_ant_command_nodes.py` (gate `PREMAP`).
+`tests/test_codebase_map_indexers_jvm.py` (gate `JVM`), `tests/test_tool_progress.py` (with a Gradle on the `PATH`, and
+gate `CONTAINER`), `tests/test_real_jvm_build_tools.py`, `tests/test_clojure_aliases.py` (gate `BUILD_TOOLS`) and
+`tests/test_ant_command_nodes.py` (gate `PREMAP`).
 
 ---
 
@@ -555,7 +557,8 @@ For Zig, check whether `--maxrss` now reads cgroup memory.
 `tests/test_codebase_map_dynamic_go.py`, `tests/test_codebase_map_premap_dotnet.py`,
 `tests/test_codebase_map_indexers_csharp.py`, `tests/test_codebase_map_dynamic_dotnet.py`,
 `tests/test_preparation_pkgconfig.py`, `tests/test_zig_build_steps.py` (gates `BUILD_TOOLS` and `ZIG`),
-`tests/test_toolchain_defaults.py`, `tests/test_tool_progress.py` and `tests/test_real_compiled_build_tools.py`.
+`tests/test_toolchain_defaults.py`, `tests/test_tool_progress.py` (gate `CONTAINER`) and
+`tests/test_real_compiled_build_tools.py`.
 
 ---
 
@@ -590,7 +593,8 @@ Debug mode.
 `tests/test_codebase_map_premap_meson.py`, `tests/test_codebase_map_premap_autotools.py`,
 `tests/test_codebase_map_premap_vcpkg.py`, `tests/test_codebase_map_premap_bazel.py`,
 `tests/test_codebase_map_indexers_clang.py` (gate `CLANG`), `tests/test_codebase_map_dynamic_clang.py` and
-`tests/test_tool_progress.py`. Re-record models with `tests/fixtures/premap/cmake/record.py` or `meson/record.py`.
+`tests/test_tool_progress.py` (gate `CONTAINER`). Re-record models with `tests/fixtures/premap/cmake/record.py` or
+`meson/record.py`.
 
 ---
 

@@ -6,7 +6,12 @@ and what the host believes of it.
 No container: the shell functions run in this machine's `sh`, and pytest and Gradle, where they are, on projects written
 here. To try another version put its Gradle first on PATH, or give the Python that has its pytest:
 
-    DAODAN_TRY_PYTHON=<python> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k pytest"""
+    DAODAN_TRY_PYTHON=<python> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k pytest
+
+The last test runs each tool in a real container, on Modal:
+
+    modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_tool_progress.py -k real_container -q"
+"""
 import os
 import re
 import shutil
@@ -16,8 +21,8 @@ from pathlib import Path
 
 import pytest
 
-from daodan.core import container, tool_progress
-from daodan.core.dynamic import clang, jvm, module_runtime, pytest_progress, python, runner
+from daodan.core import container, dynamic, tool_progress
+from daodan.core.dynamic import app, clang, jvm, module_runtime, pytest_progress, python, runner
 from daodan.core.indexers import rust
 from daodan.core.mcp_service import MapService
 from daodan.core.pipeline import events
@@ -414,3 +419,92 @@ def test_a_phase_s_log_has_no_count_and_who_listens_heard_it(monkeypatch, tmp_pa
         container.RUN_OUTPUT.reset(token)
     assert any(b"targets 3" in chunk for chunk in heard if chunk)
     assert (tmp_path / "execute.log").read_text(encoding="utf-8") == "compiling\nerror: no such crate\n"
+
+
+# -- in a real container -----------------------------------------------------------------------------------------------
+
+def crate(name: str, before: str, wait: float) -> dict:
+    """A crate that waits for the one before it, and whose build script takes `wait` seconds."""
+    needs = f'[dependencies]\n{before} = {{ path = "../{before}" }}\n' if before else ""
+    return {f"{name}/Cargo.toml": f'[package]\nname = "{name}"\nversion = "1.0.0"\nedition = "2021"\n{needs}',
+            f"{name}/build.rs": f"fn main() {{ std::thread::sleep(std::time::Duration::from_secs_f64({wait})) }}\n",
+            f"{name}/src/lib.rs": "pub fn total() -> u32 { 1 }\n"}
+
+
+SHOPS = {  # each step takes longer than the time between two values
+    "pytest": {"requirements.txt": "pytest\n", "tests/test_cart.py":
+               "import time\nimport pytest\n\n\n@pytest.mark.parametrize('n', range(6))\ndef test_cart(n):\n"
+               "    time.sleep(2.5)\n"},
+    "gradle": {"settings.gradle": "rootProject.name = 'shop'\n", "build.gradle":
+               "plugins { id 'java' }\nrepositories { mavenCentral() }\n"
+               "dependencies { testImplementation 'junit:junit:4.13.2' }\n"
+               "(1..3).each { n -> tasks.register(\"part$n\") { doLast { Thread.sleep(2500) } } }\n"
+               "tasks.named('test') { dependsOn 'part1', 'part2', 'part3' }\n",
+               "src/test/java/CartTest.java":
+               "import org.junit.Test;\n\npublic class CartTest {\n"
+               "    @Test public void sums() throws Exception { Thread.sleep(2500); }\n}\n"},
+    "meson": {"cart.c": "int main(void) { return 0; }\n", "meson.build":
+              "project('shop', 'c')\nbefore = []\nforeach n : ['1', '2', '3', '4']\n"
+              "  before = custom_target('part' + n, output: 'part' + n, depends: before, build_by_default: true,\n"
+              "    command: ['sh', '-c', 'sleep 2.5; touch \"$1\"', 'sh', '@OUTPUT@'])\nendforeach\n"
+              "test('cart', executable('cart', 'cart.c'))\n"},
+    "cargo": {"Cargo.toml": '[workspace]\nmembers = ["cart", "till", "shop", "stock"]\nresolver = "2"\n',
+              **crate("cart", "", 2.5), **crate("till", "cart", 5.0), **crate("shop", "till", 7.5),
+              **crate("stock", "shop", 10.0)},
+}
+
+
+def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool, dict]:
+    """The tool in the container of its own integration: whether it ended well there, and what the integration read."""
+    if tool == "cargo":  # step 5
+        with container.phase_reporting(module_runtime.Progress([], report)):
+            seen = rust.index(project, out, roots={"."}, boxes=["."])
+        return [run["returncode"] for run in seen["runs"]] == [0] and not seen.get("gaps"), seen  # a failed check is one
+    suite = {"root": ".", "runner": "pytest", "args": ["tests"], "declared_in": "tests/test_cart.py"}
+    if tool == "module":  # step 7, the check before a start
+        started = {"root": ".", "mode": "start", "runner": "python", "port": None, "needs_build": False,
+                   "argv": ["python", "-m", "http.server", "0", "--bind", "127.0.0.1"],
+                   "declared_in": "package.json#scripts.start"}
+        planned = app.plan({"units": [{"root": ".", "kind": "python-project", "name": "shop"}], "starts": [started],
+                            "tests": [suite]}, project=project, verify=True)
+        seen = app.observe(project, planned, out, report=report)
+        return [test["state"] for one in seen["apps"] for test in one["tests"]] == ["passed"], seen
+    observer, record = {  # step 7, the tests under their observer
+        "pytest": (python, {"tests": [suite]}),
+        "gradle": (jvm, {"units": [{"kind": "gradle-project", "root": ".", "name": ":"}]}),
+        "meson": (clang, {"units": [{"kind": "meson-target", "root": ".", "name": "cart",
+                                     "config": {"sources": ["cart.c"]}}]}),
+    }[tool]
+    planned = observer.plan(record, sorted(files), files.get)
+    seen, _ = dynamic._observe_tests(observer, project, project, planned, [], {"env": {}}, out, None, report)
+    return [run.get("exit_code") for run in seen.get("runs", ())] == [0], seen
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_CONTAINER_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.parametrize(("tool", "unit", "total"), [
+    ("pytest", "tests", 6), ("module", "tests", 6), ("gradle", "tasks", 10), ("meson", "steps", 6),
+    ("cargo", "targets", None)])
+def test_from_a_real_container_the_count_reaches_the_journal_while_the_tool_works(tmp_path, tool, unit, total):
+    """The whole way, from the tool in Daodan's own Kiri to the events the page reads. The counts are printed for the
+    record."""
+    files, project, journal = SHOPS["pytest" if tool == "module" else tool], tmp_path / "shop", tmp_path / events.JOURNAL
+    for rel, text in files.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8", newline="\n")
+    well, seen = ran(tool, project, files, tmp_path / "out", events.Bus(journal).within("dynamic", tool))
+    logs = {path.name: path.read_text(encoding="utf-8", errors="replace") for path in (tmp_path / "out").rglob("*.log")}
+    counts = [[]]  # one list for each count, from its first value to the phase that comes after it
+    for within in (event["data"]["within"] for event in events.read(journal)[0]):
+        if within.get("unit"):
+            counts[-1].append((within["unit"], within["done"], within.get("total")))
+        elif counts[-1]:
+            counts.append([])
+    print("COUNTS", tool, counts, flush=True)
+    assert well, ({key: seen.get(key) for key in ("state", "cause", "reason", "runs", "apps", "gaps")},
+                  {name: log[-1500:] for name, log in logs.items()})
+    assert not counts[-1]  # the last one ended
+    longest = max(counts, key=len)
+    assert {(said, whole) for said, _, whole in longest} == {(unit, total)}
+    done = [value for _, value, _ in longest]
+    assert len(done) >= 3 and done == sorted(set(done))
+    assert logs and not [name for name, log in logs.items() if tool_progress.MARK in log]

@@ -172,9 +172,10 @@ tells a program nothing. Its card says `none` and the page keeps «Sta lavorando
    the plan (`progressTag` in `viewer/app/plan-graph.ts`). The step's own count is of its actions: it stays beside the
    name of the step («In corso · 1/4»), never as the percentage of an action, and is not said once they are all over.
 4. **Prove.** A test gives the reader the recorded output of the tool, whole and cut, or the tool itself where it is
-   installed ([`tests/test_tool_progress.py`](../../tests/test_tool_progress.py)). The run on a real engine, when the
-   owner asks for one, keeps its journal (`pipeline-events.jsonl`), where each count is a `progress` event with `within`:
-   the phase's log leaves these lines out.
+   installed ([`tests/test_tool_progress.py`](../../tests/test_tool_progress.py)). Add the tool to the last test of that
+   file, which runs each one in a real container when the owner asks for it (gate `CONTAINER`). A run keeps its journal
+   (`pipeline-events.jsonl`), where each count is a `progress` event with `within`: the phase's log leaves these lines
+   out.
 5. **Keep.** [Check the state again](../reference/tool-playbook.md#when-a-tool-releases-a-new-version) at each release.
 
 **Today** four tools have a reader:
