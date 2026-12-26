@@ -285,7 +285,8 @@ def test_a_call_the_linkage_table_resolves_leaves_no_call_to_the_resolver():
     trace = through("").replace("cob=(2) ???\ncfi=(2) ???\ncfn=(2) 0x0000000000109280\ncalls=3 0x109280\n",
                                 (TOTAL % 3 + RESOLVED).replace("0x109284", "0x1180"))
     assert "_dl_runtime_resolve" in trace and "0x109280" not in trace
-    assert callgrind_sites.document([callgrind_sites.counted([trace])], "/work", lines)["calls"] == [REACHED]
+    found = callgrind_sites.document([callgrind_sites.counted([trace])], "/work", lines)
+    assert found["calls"] == [REACHED] and found["unread"] == {}
 
 
 SHOP = {
