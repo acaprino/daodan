@@ -557,6 +557,10 @@ class Reader:
         documents, _ = npm_lock.package_documents(self.context)
         return _table(documents.get(posixpath.dirname(rel) or ".", {}).get("scripts"))
 
+    def wireit(self, rel: str) -> dict:
+        documents, _ = npm_lock.package_documents(self.context)
+        return _table(documents.get(posixpath.dirname(rel) or ".", {}).get("wireit"))
+
     def __call__(self, rel: str) -> str | None:
         context = self.context
         try:
