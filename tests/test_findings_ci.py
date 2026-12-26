@@ -932,7 +932,10 @@ def test_runner_filters_jvm_non_tests_and_pytest_targets_skip_flag_values():
 
 CI_VISIBILITY_MATRIX: tuple[tuple[str, tuple[str, ...]], ...] = (
     # 1. Jenkins
-    ("jenkins", ("Jenkinsfile", ".jenkins/Jenkinsfile", ".jenkins/pipeline.yml", "services/api/Jenkinsfile")),
+    ("jenkins", (
+        "Jenkinsfile", ".jenkins/Jenkinsfile", ".jenkins/pipeline.yml", ".jenkins/build.groovy",
+        "services/api/Jenkinsfile",
+    )),
     # 2. Forgejo Actions
     ("forgejo", (".forgejo/workflows/ci.yml", ".forgejo/workflows/release.yaml", "services/api/.forgejo/workflows/ci.yml")),
     # 3. Gitea Actions
@@ -946,13 +949,15 @@ CI_VISIBILITY_MATRIX: tuple[tuple[str, tuple[str, ...]], ...] = (
     # 7. Tekton
     ("tekton", (".tekton/pipeline.yaml", ".tekton/pull-request.yml", "services/api/.tekton/pipeline.yaml")),
     # 8. CircleCI
-    ("circleci", (".circleci/config.yml", "services/api/.circleci/config.yaml")),
+    ("circleci", (".circleci/config.yml", "circle.yml", "services/api/.circleci/config.yaml")),
     # 9. Azure Pipelines
-    ("azure-pipelines", ("azure-pipelines.yml", ".azuredevops/ci.yml", "services/api/azure-pipelines.yaml")),
+    ("azure-pipelines", (
+        "azure-pipelines.yml", ".azuredevops/ci.yml", ".azure-pipelines/ci.yml", "services/api/azure-pipelines.yaml",
+    )),
     # 10. Bitbucket Pipelines
-    ("bitbucket-pipelines", ("bitbucket-pipelines.yml", "services/api/bitbucket-pipelines.yml")),
+    ("bitbucket-pipelines", ("bitbucket-pipelines.yml", "services/api/bitbucket-pipelines.yaml")),
     # 11. AppVeyor
-    ("appveyor", ("appveyor.yml", ".appveyor.yml", "services/api/.appveyor.yaml")),
+    ("appveyor", ("appveyor.yml", ".appveyor.yml", "AppVeyor.yml", "services/api/.appveyor.yaml")),
     # 12. AWS CodeBuild
     ("aws-codebuild", ("buildspec.yml", "services/api/buildspec.yaml")),
     # 13. Woodpecker CI
@@ -975,6 +980,39 @@ CI_VISIBILITY_MATRIX: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("teamcity", (".teamcity/settings.kts", ".teamcity/MyProject/project-config.xml", "services/api/.teamcity/settings.kts")),
 )
 
+EXPECTED_CI_MANAGERS: dict[str, list[str]] = {
+    "jenkins": ["jenkins"],
+    "forgejo": ["github-actions"],
+    "gitea": ["github-actions"],
+    "travis-ci": ["travis"],
+    "google-cloud-build": ["cloudbuild"],
+    "buildkite": ["buildkite"],
+    "tekton": ["tekton"],
+    "circleci": ["circleci"],
+    "azure-pipelines": ["azure-pipelines"],
+    "bitbucket-pipelines": ["bitbucket-pipelines"],
+    "appveyor": ["appveyor"],
+    "aws-codebuild": ["aws-codebuild"],
+    "woodpecker-ci": ["woodpecker"],
+    "drone-ci": ["droneci"],
+    "crow-ci": ["crow"],
+    "cirrus-ci": ["cirrus"],
+    "bitrise": ["bitrise"],
+    "vela-ci": ["velaci"],
+    "semaphore": ["semaphore"],
+    "concourse": ["concourse"],
+    "teamcity": ["teamcity"],
+}
+
+NESTED_UNREAD_PIPELINES_OF_READ_SYSTEMS: tuple[tuple[str, list[str]], ...] = (
+    ("services/api/.build.yml", ["sourcehut"]),
+    ("services/api/.builds/linux.yml", ["sourcehut"]),
+    (".build.yaml", ["sourcehut"]),
+    ("services/api/.gitlab-ci.yml", ["gitlabci"]),
+    (".gitlab-ci.yaml", ["gitlabci"]),
+    ("services/api/.github/workflows/ci.yml", ["github-actions"]),
+)
+
 READ_CI_PIPELINES: tuple[str, ...] = (
     ".github/workflows/ci.yml",
     ".github/workflows/release.yaml",
@@ -990,12 +1028,22 @@ NON_CI_FILES: dict[str, str] = {
     "plugins.txt": "git:5.0.0\nworkflow-aggregator:2.6\n",
     "plugins.yml": "plugins:\n  - artifactId: git\n",
     "plugins.yaml": "plugins:\n  - artifactId: credentials\n",
+    "action.yml": "name: Shop helper\nruns:\n  using: composite\n  steps: []\n",
+    ".github/actions/setup/action.yml": "name: Local setup\nruns:\n  using: composite\n  steps: []\n",
+    "workflow-templates/starter.yml": "name: Starter template\non: push\n",
+    "project.toml": '[project]\nid = "io.buildpacks.shop"\nversion = "0.1.0"\n',
     "docker-compose.yml": "services:\n  db:\n    image: postgres:16\n",
     "compose.yaml": "services:\n  cache:\n    image: redis:7\n",
     "k8s/deployment.yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: shop\n",
     "k8s/service.yml": "apiVersion: v1\nkind: Service\nmetadata:\n  name: shop\n",
     "k8s/pipeline.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: pipeline\n",
+    "k8s/data-pipelines.yml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: data-pipelines\n",
     "k8s/kustomization.yaml": "resources:\n  - deployment.yaml\n",
+    "docs/azure/data-pipeline/config.yml": "retention_days: 14\n",
+    "xazuredevops/ci.yml": "kind: unrelated\n",
+    "cloudbuild.yaml.md": "# Cloud Build notes\n",
+    "foo.buildkite/bar.yml": "kind: unrelated\n",
+    "foo.gitlab-ci.yml": "kind: unrelated\n",
     "charts/shop/Chart.yaml": "apiVersion: v2\nname: shop\nversion: 0.1.0\n",
     "charts/shop/values.yaml": "replicas: 2\n",
     "charts/shop/templates/deployment.yaml": "apiVersion: apps/v1\nkind: Deployment\n",
@@ -1010,6 +1058,11 @@ EXCLUDED_UNTRACKED_CI_FILES: tuple[str, ...] = (
     "__pycache__/Jenkinsfile",
     ".daodan/Jenkinsfile",
     ".daodan/.circleci/config.yml",
+)
+
+EXCLUDED_GITIGNORED_CI_FILES: tuple[str, ...] = (
+    "ignored-ci/Jenkinsfile",
+    "ignored-ci/.circleci/config.yml",
 )
 
 EXCLUDED_VENDORED_DEP_CI_FILES: tuple[str, ...] = (
@@ -1035,6 +1088,7 @@ def _build_ci_checkout(tmp_path: Path, *, with_git: bool) -> tuple[Path, set[str
     project = tmp_path / ("repo-git" if with_git else "repo-nogit")
     tracked_contents = {
         **NON_CI_FILES,
+        **({".gitignore": "ignored-ci/\n"} if with_git else {}),
         **{rel: _sample_ci_content(rel) for _, paths in CI_VISIBILITY_MATRIX for rel in paths},
         **{rel: _sample_ci_content(rel) for rel in READ_CI_PIPELINES},
         **{rel: _sample_ci_content(rel) for rel in EXCLUDED_VENDORED_DEP_CI_FILES},
@@ -1046,15 +1100,14 @@ def _build_ci_checkout(tmp_path: Path, *, with_git: bool) -> tuple[Path, set[str
         subprocess.run(["git", "init", "-q", str(project)], check=True)
         subprocess.run([*git, "add", "."], check=True)
         subprocess.run([*git, "commit", "-q", "-m", "init"], check=True)
-    else:
-        write(project, {".git/hooks/Jenkinsfile": _sample_ci_content("Jenkinsfile")})
-    if with_git:
-        write(project, {".git/hooks/Jenkinsfile": _sample_ci_content("Jenkinsfile")})
+        write(project, {rel: _sample_ci_content(rel) for rel in EXCLUDED_GITIGNORED_CI_FILES})
+    write(project, {".git/hooks/Jenkinsfile": _sample_ci_content("Jenkinsfile")})
     write(project, {rel: _sample_ci_content(rel) for rel in EXCLUDED_UNTRACKED_CI_FILES})
 
     excluded = {
         *EXCLUDED_VENDORED_DEP_CI_FILES,
         *EXCLUDED_UNTRACKED_CI_FILES,
+        *(EXCLUDED_GITIGNORED_CI_FILES if with_git else ()),
         ".git/hooks/Jenkinsfile",
     }
     outside = tmp_path / "outside"
@@ -1078,8 +1131,9 @@ def test_formats_register_and_linguist_catalog_cover_ci_manifests_and_dot_direct
     assert format_catalog.check(supported=languages.SUPPORTED_LANGUAGES) == []
     assert format_catalog.main(["check"]) == 0
     assert "Jenkinsfile" in file_formats.MANIFESTS
+    assert ".groovy" in file_formats.DOCUMENTS
     expected_ci_dot_dirs = {
-        ".azuredevops", ".buildkite", ".builds", ".circleci", ".crow", ".forgejo",
+        ".azure-pipelines", ".azuredevops", ".buildkite", ".builds", ".circleci", ".crow", ".forgejo",
         ".gitea", ".github", ".jenkins", ".semaphore", ".teamcity", ".tekton", ".woodpecker",
     }
     assert expected_ci_dot_dirs <= file_formats.READ_DOT_DIRECTORIES
@@ -1089,16 +1143,18 @@ def test_formats_register_and_linguist_catalog_cover_ci_manifests_and_dot_direct
 @pytest.mark.parametrize("service,paths", CI_VISIBILITY_MATRIX, ids=[s for s, _ in CI_VISIBILITY_MATRIX])
 def test_ci_pipeline_pattern_matrix_matches_each_of_the_21_services(service: str, paths: tuple[str, ...]):
     assert paths, service
+    expected = EXPECTED_CI_MANAGERS[service]
     for rel in paths:
         assert renovate.unread_ci_file(rel), f"{service}: expected {rel!r} to match unread CI patterns"
-        assert renovate.matching_ci_managers(rel), f"{service}: expected manager match for {rel!r}"
+        assert renovate.matching_ci_managers(rel) == expected, f"{service}: wrong manager attribution on {rel!r}"
 
 
 def test_ci_pipeline_patterns_exclude_read_pipelines_and_non_ci_files():
-    for rel in (*READ_CI_PIPELINES, *NON_CI_FILES):
+    for rel in (*READ_CI_PIPELINES, *NON_CI_FILES, "my-buildkite.yml.bak", "cloudbuild.yml.tmpl"):
         assert not renovate.unread_ci_file(rel), f"unexpected unread CI match on {rel!r}"
         assert renovate.matching_ci_managers(rel) == [], f"unexpected manager match on {rel!r}"
-    assert renovate.unread_ci_file(".jenkins/build.groovy")
+    for rel, expected in NESTED_UNREAD_PIPELINES_OF_READ_SYSTEMS:
+        assert renovate.matching_ci_managers(rel) == expected, f"unexpected manager match on {rel!r}"
 
 
 @pytest.mark.parametrize("with_git", [False, True], ids=["without-git", "with-git"])
@@ -1120,6 +1176,7 @@ def test_ci_visibility_snapshot_inventory_and_model_evidence_with_and_without_gi
         {rel for _, paths in CI_VISIBILITY_MATRIX for rel in paths}
         | set(READ_CI_PIPELINES)
         | set(NON_CI_FILES)
+        | ({".gitignore"} if with_git else set())
     )
     missing_inventory = expected_visible - inventoried
     assert not missing_inventory, f"with_git={with_git} missing from snapshot: {sorted(missing_inventory)}"
@@ -1146,7 +1203,6 @@ def test_ci_not_read_emits_once_per_unread_pipeline_without_false_positives_with
     from collections import Counter
 
     project, excluded = _build_ci_checkout(tmp_path, with_git=with_git)
-    write(project, {".jenkins/build.groovy": _sample_ci_content(".jenkins/build.groovy")})
     manifest = tmp_path / f"out-ci-{with_git}" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     report = json.dumps({"repositories": {"local": {"packageFiles": {}}}})
@@ -1159,7 +1215,7 @@ def test_ci_not_read_emits_once_per_unread_pipeline_without_false_positives_with
 
     ci_gaps = [gap for gap in (out.get("gaps") or ()) if gap.get("kind") == "ci_not_read"]
     counts = Counter(gap["path"] for gap in ci_gaps)
-    expected_unread = {rel for _, paths in CI_VISIBILITY_MATRIX for rel in paths} | {".jenkins/build.groovy"}
+    expected_unread = {rel for _, paths in CI_VISIBILITY_MATRIX for rel in paths}
 
     assert set(counts) == expected_unread, {
         "missing": sorted(expected_unread - set(counts)),
@@ -1172,11 +1228,169 @@ def test_ci_not_read_emits_once_per_unread_pipeline_without_false_positives_with
     assert not (excluded & set(counts))
 
 
+def test_teamcity_kotlin_dsl_does_not_pollute_non_kotlin_modules_premap_or_plan(tmp_path: Path):
+    from daodan.core import modules
+    from daodan.core.pipeline import plan as planning
+
+    project, _ = _build_ci_checkout(tmp_path, with_git=False)
+    write(project, {"app.py": "def main():\n    return 0\n"})
+    manifest = tmp_path / "out-tc" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    graph = modules.ensure_graph(manifest)
+
+    for module in graph["modules"]:
+        assert "kotlin" not in (module.get("languages") or {}), module
+        assert not any(t.get("tool") == "kotlin" for t in module.get("toolchains") or ()), module
+
+    with open_snapshot(manifest) as store:
+        headers = dict(store.iter_file_headers_only())
+        assert headers[".teamcity/settings.kts"]["language"] is None
+        assert headers["services/api/.teamcity/settings.kts"]["language"] is None
+        ctx = premap.Context(manifest, store)
+        coverage_gaps = premap._coverage(
+            {"units": [{"kind": "python-project", "root": "."}, {"kind": "npm-package", "root": "services/api"}],
+             "excluded": store.get("excluded") or []},
+            ctx,
+        )
+        assert not [g for g in coverage_gaps if g.get("language") == "Kotlin"], coverage_gaps
+        planned_ids = {node["id"] for node in planning.plan(planning.stored(store))["nodes"]}
+    assert not ({"read_code:kotlin", "link_calls:scip-kotlin", "run_and_observe:jvm"} & planned_ids), planned_ids
+
+    # A genuine Kotlin project checked out inside a host `.teamcity/work/...` folder keeps its Kotlin language.
+    kt_checkout = write(tmp_path / ".teamcity" / "work" / "kt-shop", {
+        "build.gradle.kts": 'plugins { kotlin("jvm") version "2.0.0" }\n',
+        "src/Main.kt": "fun main() = println(1)\n",
+    })
+    kt_manifest = tmp_path / "out-kt" / "manifest.sqlite"
+    snapshot.read_project(kt_checkout, kt_manifest)
+    with open_snapshot(kt_manifest) as store:
+        kt_headers = dict(store.iter_file_headers_only())
+    assert kt_headers["src/Main.kt"]["language"] == "kotlin"
+    assert kt_headers["build.gradle.kts"]["language"] == "kotlin"
+
+
+def test_module_commands_exposes_teamcity_and_shared_root_unread_ci_across_monorepo_layouts(tmp_path: Path):
+    from daodan.core import mcp_service
+    from daodan.core.delegated_tasks import module_commands
+    from daodan.core.snapshot_store import resolve_run_snapshot
+
+    def _run_manifest(folder: Path, run_id: str) -> Path:
+        service = mcp_service.MapService(folder)
+        service.create_run(".", run_id, engine=False)
+        run_dir = folder / f".daodan/map/runs/{run_id}"
+        return resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
+
+    # 1. Single-module repository with `.teamcity/settings.kts` and `.jenkins/build.groovy`
+    single = write(tmp_path / "single", {
+        "pyproject.toml": '[project]\nname = "shop"\nversion = "0.1.0"\n',
+        "app.py": "def main():\n    return 0\n",
+        "Jenkinsfile": _sample_ci_content("Jenkinsfile"),
+        ".jenkins/build.groovy": _sample_ci_content(".jenkins/build.groovy"),
+        ".tekton/pipeline.yaml": _sample_ci_content(".tekton/pipeline.yaml"),
+        ".teamcity/settings.kts": _sample_ci_content(".teamcity/settings.kts"),
+    })
+    with module_commands.prepared(_run_manifest(single, "r1")) as (given, proj):
+        unit = given["modules"]["shop"]
+        for rel in ("Jenkinsfile", ".jenkins/build.groovy", ".tekton/pipeline.yaml", ".teamcity/settings.kts"):
+            assert rel in unit["text"], f"single-module missing {rel}"
+            assert unit["readable"].get(rel) is True, f"single-module {rel} not whole-readable"
+        blocks, notes = module_commands._requested(
+            unit,
+            [{"path": ".teamcity/settings.kts", "from": None, "to": None},
+             {"path": ".jenkins/build.groovy", "from": None, "to": None}],
+            proj.text,
+        )
+        assert notes == []
+        assert "=== .teamcity/settings.kts ===" in blocks and 'buildType { name = "Test" }' in blocks
+        assert "=== .jenkins/build.groovy ===" in blocks and "sh 'pytest'" in blocks
+
+    # 2. Rootless monorepo (no root module) with new shared root CI folders
+    rootless = write(tmp_path / "rootless", {
+        "apps/api/pyproject.toml": '[project]\nname = "api"\nversion = "0.1.0"\n',
+        "apps/api/main.py": "def serve():\n    return 0\n",
+        "apps/web/package.json": '{"name": "web", "version": "0.1.0"}\n',
+        "apps/web/index.js": "export const ok = 1;\n",
+        "Jenkinsfile": _sample_ci_content("Jenkinsfile"),
+        ".tekton/pipeline.yaml": _sample_ci_content(".tekton/pipeline.yaml"),
+        ".forgejo/workflows/ci.yml": _sample_ci_content(".forgejo/workflows/ci.yml"),
+        ".azure-pipelines/ci.yml": _sample_ci_content(".azure-pipelines/ci.yml"),
+        "concourse-ci/pipeline.yml": _sample_ci_content("concourse-ci/pipeline.yml"),
+        ".teamcity/settings.kts": _sample_ci_content(".teamcity/settings.kts"),
+    })
+    shared_ci = (
+        "Jenkinsfile", ".tekton/pipeline.yaml", ".forgejo/workflows/ci.yml",
+        ".azure-pipelines/ci.yml", "concourse-ci/pipeline.yml", ".teamcity/settings.kts",
+    )
+    with module_commands.prepared(_run_manifest(rootless, "r2")) as (given, _):
+        for unit_name in ("api", "web"):
+            unit = given["modules"][unit_name]
+            for rel in shared_ci:
+                assert rel in unit["text"], f"rootless {unit_name} missing {rel}"
+                assert unit["readable"].get(rel) is True, f"rootless {unit_name} {rel} not readable"
+
+    # 3. Workspace monorepo (root workspace owns root files; only child `"web"` is selected)
+    workspace = write(tmp_path / "workspace", {
+        "package.json": '{"name": "monorepo", "private": true, "workspaces": ["apps/*"]}\n',
+        "apps/web/package.json": '{"name": "web", "version": "0.1.0"}\n',
+        "apps/web/index.js": "export const ok = 1;\n",
+        "apps/other/package.json": '{"name": "other", "version": "0.1.0"}\n',
+        "apps/other/index.js": "export const other = 1;\n",
+        "apps/other/Jenkinsfile": _sample_ci_content("apps/other/Jenkinsfile"),
+        "Jenkinsfile": _sample_ci_content("Jenkinsfile"),
+        ".tekton/pipeline.yaml": _sample_ci_content(".tekton/pipeline.yaml"),
+        ".teamcity/settings.kts": _sample_ci_content(".teamcity/settings.kts"),
+    })
+    with module_commands.prepared(_run_manifest(workspace, "r3"), units=["web"]) as (given, _):
+        web = given["modules"]["web"]
+        for rel in ("Jenkinsfile", ".tekton/pipeline.yaml", ".teamcity/settings.kts"):
+            assert rel in web["text"], f"workspace web missing root {rel}"
+            assert web["readable"].get(rel) is True, f"workspace web {rel} not readable"
+        assert "apps/other/Jenkinsfile" not in web["readable"]
+
+
+def test_other_ci_confines_scoped_targets_and_groovy_only_checkouts_run_renovate(tmp_path: Path, monkeypatch):
+    outside = write(tmp_path / "outside-secret", {
+        "Jenkinsfile": _sample_ci_content("Jenkinsfile"),
+        ".circleci/config.yml": _sample_ci_content(".circleci/config.yml"),
+    })
+    project = write(tmp_path / "confined", {"pyproject.toml": '[project]\nname = "shop"\nversion = "0.1.0"\n'})
+    manifest = tmp_path / "out-conf" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    linked_available = False
+    try:
+        os.symlink(outside, project / "linked-sub")
+        linked_available = True
+    except OSError:
+        if os.name != "nt":
+            raise
+
+    with open_snapshot(manifest) as store:
+        ctx = premap.Context(manifest, store)
+        for escaped in ("../outside-secret", *(["linked-sub"] if linked_available else [])):
+            monkeypatch.setattr(ctx.inventory, "target", escaped)
+            leaked = [gap["path"] for gap in renovate._other_ci(ctx)]
+            assert leaked == [], f"target={escaped!r} leaked {leaked}"
+
+    groovy_only = write(tmp_path / "groovy-only", {".jenkins/build.groovy": _sample_ci_content(".jenkins/build.groovy")})
+    groovy_manifest = tmp_path / "out-groovy" / "manifest.sqlite"
+    snapshot.read_project(groovy_only, groovy_manifest)
+    report = json.dumps({"repositories": {"local": {"packageFiles": {}}}})
+    with open_snapshot(groovy_manifest) as store:
+        assert dict(store.iter_inventory()) and ".jenkins/build.groovy" in dict(store.iter_inventory())
+        g_ctx = premap.Context(groovy_manifest, store)
+        cmds = renovate.commands(g_ctx)
+        assert cmds is not None
+        out = renovate.read(g_ctx, cmds, [{"returncode": 0, "stdout": report if i == 0 else "", "stderr": ""}
+                                          for i in range(len(cmds))])
+    assert [g["path"] for g in out["gaps"] if g["kind"] == "ci_not_read"] == [".jenkins/build.groovy"]
+
+
 def test_renovate_cache_key_bump_invalidates_stale_premap_and_recomputes_ci_not_read(tmp_path: Path, monkeypatch):
     project = write(tmp_path / "proj", {
         "pyproject.toml": '[project]\nname = "shop"\nversion = "0.1.0"\n',
         "Jenkinsfile": _sample_ci_content("Jenkinsfile"),
         "plugins.txt": "git:5.0.0\n",
+        "action.yml": "name: Local action\nruns:\n  using: composite\n  steps: []\n",
     })
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
@@ -1189,13 +1403,13 @@ def test_renovate_cache_key_bump_invalidates_stale_premap_and_recomputes_ci_not_
         runs += 1
         return [{"returncode": 0, "stdout": report if i == 0 else "", "stderr": ""} for i in range(len(cmds))]
 
-    assert "ci-prerequisites-v12" in renovate.CACHE_KEYS
-    old_keys = tuple("ci-prerequisites-v11" if key == "ci-prerequisites-v12" else key for key in renovate.CACHE_KEYS)
+    assert "ci-prerequisites-v13" in renovate.CACHE_KEYS
+    old_keys = tuple("ci-prerequisites-v12" if key == "ci-prerequisites-v13" else key for key in renovate.CACHE_KEYS)
     assert old_keys != renovate.CACHE_KEYS
 
     monkeypatch.setattr(renovate, "CACHE_KEYS", old_keys)
     stale_record = premap.write(manifest, sources=sources, runner=fake_runner)
-    stale_record["gaps"] = [{"kind": "ci_not_read", "path": "plugins.txt", "source": premap.label(renovate),
+    stale_record["gaps"] = [{"kind": "ci_not_read", "path": "action.yml", "source": premap.label(renovate),
                              "detail": "stale finding from old patterns"}]
     premap.path(manifest).write_text(json.dumps(stale_record), encoding="utf-8")
     assert premap.state(manifest, sources=sources, runner=fake_runner)["state"] == "fresh"

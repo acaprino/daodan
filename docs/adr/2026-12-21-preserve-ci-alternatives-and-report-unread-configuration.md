@@ -34,18 +34,24 @@ sites with their working directories and source positions where available.
 A literal command, a conditional alternative and an observed execution answer
 different questions. Only supported command forms supply typed facts.
 
-Inventory extensionless CI manifests (`Jenkinsfile` in `manifests`) and CI dot
-directories (`.azuredevops`, `.buildkite`, `.builds`, `.circleci`, `.crow`,
-`.forgejo`, `.gitea`, `.github`, `.jenkins`, `.pipelines`, `.semaphore`,
-`.teamcity`, `.tekton`, `.woodpecker` in `read_dot_directories`) in
-`daodan/formats/data/file-formats.json`, keeping `daodan/formats/data/linguist-catalog.json`
-aligned (`daodan.formats.catalog.check`). Include inventoried files matched by
-`renovate.unread_ci_file` in `daodan/core/delegated_tasks/commands.py` (`_evidence`)
-even when their suffix maps to a parsed language (`.teamcity/settings.kts`), while
+Inventory extensionless CI manifests (`Jenkinsfile` in `manifests`), Jenkins Groovy
+pipeline scripts (`.groovy` in `documents`) and CI dot directories (`.azure-pipelines`,
+`.azuredevops`, `.buildkite`, `.builds`, `.circleci`, `.crow`, `.forgejo`, `.gitea`,
+`.github`, `.jenkins`, `.pipelines`, `.semaphore`, `.teamcity`, `.tekton`,
+`.woodpecker` in `read_dot_directories`) in `daodan/formats/data/file-formats.json`,
+keeping `daodan/formats/data/linguist-catalog.json` aligned
+(`daodan.formats.catalog.check`). Record files under `.teamcity/` as file-level
+entries (`language` `None` in `daodan/core/file_inventory.py`, matching Linguist's
+`(^|/)\.teamcity/` exclusion) so TeamCity Kotlin DSL settings do not classify non-JVM
+projects as Kotlin modules or schedule `scip-kotlin`. Include inventoried files matched
+by `renovate.unread_ci_file` in both `daodan/core/delegated_tasks/commands.py`
+(`_evidence`) and `daodan/core/delegated_tasks/module_commands.py`
+(`_operational_files` across shared root CI directories and workspace roots), while
 preserving `tree_scope.Perimeter` exclusions (`dependency_directories`, `.git`,
 `.daodan`, `.gitignore`, symbolic links and junctions).
 
 Report an unread include with `include_not_read`. For `ci_not_read`, `_other_ci`
+confines any scoped target inside the project root via `confinement.safe_subpath`,
 walks the project perimeter (`source_files.iter_walked`) and snapshot inventory,
 skips pipelines Daodan reads (`ci_file`), and matches each remaining path once
 through `matching_ci_managers` (`_ci_patterns`). `_ci_patterns` merges the pinned
@@ -54,14 +60,23 @@ Renovate manager defaults from `daodan/data/ci-managers.json`
 `daodan/core/premap/renovate.py`, where every override or addition comes from an
 official CI specification or pinned catalog without generic YAML heuristics:
 
-- `appveyor` (`/(^|/)\.?appveyor\.ya?ml$/`): `stack-analyzer/src/rules/ci/appveyor.ts` and AppVeyor `appveyor.yml` specification.
+- `appveyor` (`/(^|/)(?i:\.?appveyor)\.ya?ml$/`): `stack-analyzer/src/rules/ci/appveyor.ts` and AppVeyor `appveyor.yml` specification.
 - `aws-codebuild` (`/(^|/)buildspec\.ya?ml$/`): AWS CodeBuild build spec reference (`buildspec.yml`, `buildspec.yaml`).
+- `azure-pipelines` (`/(^|/)\.(?:azuredevops|azure-pipelines)/.+\.ya?ml$/`, `/(^|/)\.?azure-pipelines(?:[-.][^/]+)?\.ya?ml$/`): `stack-analyzer/src/rules/ci/azure.ci.ts`, `stack-analyzer/src/provider/base.ts` (`.azure-pipelines`), and Azure Pipelines YAML specification.
+- `bitbucket-pipelines` (`/(^|/)bitbucket-pipelines\.ya?ml$/`): `stack-analyzer/src/rules/ci/atlassian.bitbucketpipelines.ts` (replaces Renovate's overly broad `**/*-pipelines.yml`).
+- `buildkite` (`/(^|/)(?:\.?buildkite\.ya?ml|\.buildkite/.+\.ya?ml)$/`): Buildkite pipeline specification, anchored to filename boundaries.
+- `buildpacks` (`()`): Cloud Native Buildpacks `project.toml` is an image descriptor rather than a CI pipeline, so it is excluded from `ci_not_read`.
+- `circleci` (`/(^|/)(?:\.circleci/.+|circle)\.ya?ml$/`): `stack-analyzer/src/rules/ci/circleci.ts` (`.circleci/` and `circle.{yml,yaml}`).
 - `cirrus` (`/(^|/)\.cirrus\.ya?ml$/`): `stack-analyzer/src/rules/ci/cirrusci.ts` and Cirrus CI configuration specification.
+- `cloudbuild` (`/(^|/)cloudbuild\.ya?ml$/`): Google Cloud Build configuration specification, anchored at filename end.
 - `concourse` (`/(^|/)concourse-ci/.+\.ya?ml$/`): `stack-analyzer/src/rules/ci/concourseci.ts` (`concourse-ci/`) and Concourse YAML pipeline specification.
 - `crow` (`/(^|/)\.crow(?:/.+)?\.ya?ml$/`): Crow CI workflow syntax (`.crow.{yml,yaml}`, `.crow/**/*.{yml,yaml}`, root and nested directories).
 - `droneci` (`/(^|/)\.drone\.ya?ml$/`): `stack-analyzer/src/rules/ci/droneci.ts` and Drone CI pipeline specification (`.drone.yml`, `.drone.yaml`).
+- `github-actions` (`/(^|/)\.(?:github|gitea|forgejo)/workflows/[^/]+\.ya?ml$/`): workflow directories not read by `ci_file` (Forgejo, Gitea and nested `.github/workflows`), excluding `action.{yml,yaml}`, `.github/actions` and `workflow-templates`.
+- `gitlabci` (`/(^|/)\.gitlab-ci\.ya?ml$/`) and `gitlabci-include` (`()`): `stack-analyzer/src/rules/ci/gitlab.ci.ts`, anchored and deduplicated for unread nested or `.yaml` pipelines.
 - `jenkins` (`/(^|/)Jenkinsfile$/`, `/(^|/)\.jenkins/.+\.(?:groovy|ya?ml)$/`): `daodan/formats/data/linguist-catalog.json` (`Jenkinsfile`), `stack-analyzer/src/rules/ci/jenkins.ts` (`Jenkinsfile`, `.jenkins/`), and Jenkins Pipeline SCM specification, replacing Renovate's `plugins.{txt,yml,yaml}` plugin-list pattern.
 - `semaphore` (`/(^|/)\.semaphore/.+\.ya?ml$/`): Semaphore pipeline YAML specification (`.semaphore/semaphore.yml` and pipeline YAMLs under `.semaphore/`).
+- `sourcehut` (`/(^|/)(?:\.build\.ya?ml|\.builds/[^/]+\.ya?ml)$/`): `stack-analyzer/src/rules/ci/sourcehut.ts` for nested or `.build.yaml` manifests outside root `ci_file`.
 - `teamcity` (`/(^|/)\.teamcity/(?:.+/)?(?!pom\.xml$)[^/]+\.(?:kts|xml|ya?ml)$/`): `stack-analyzer/src/rules/ci/teamcity.ts` (`.teamcity/`), `linguist-catalog.json` (`(^|/)\.teamcity/`), and TeamCity versioned settings specification (`.teamcity/settings.kts` and XML configs, excluding Maven's `pom.xml`).
 - `tekton` (`/(^|/)\.tekton/.+\.ya?ml$/`): Tekton Pipelines-as-Code `.tekton/` repository specification (Renovate's default pattern list is empty).
 - `travis` (`/(^|/)\.travis\.ya?ml$/`): `stack-analyzer/src/rules/ci/travisci.ts` (`.travis.yml`, `.travis.yaml`, root and nested directories).

@@ -94,7 +94,7 @@ from daodan.core.premap.module_graph import declared_image
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
     "npm-registry-aliases-v3",
-    "ci-prerequisites-v12",
+    "ci-prerequisites-v13",
     "workflow-triggers-v4",
     "yarn-origins-v5",
     "cargo-renamed-crates-v1",
@@ -401,31 +401,57 @@ def ci_file(rel: str) -> bool:
 
 
 # Declarative CI pipeline patterns where Renovate's default `managerFilePatterns` (`daodan/data/ci-managers.json`)
-# are absent, target non-pipeline files (`jenkins` plugin lists), or anchor to the root only (`travis`, `woodpecker`,
-# `crow`):
+# are absent, target non-pipeline files (`jenkins` plugin lists, `buildpacks` `project.toml`, `github-actions`
+# `action.yml` and `workflow-templates`), duplicate another manager (`gitlabci-include`, `bitbucket-pipelines`
+# `*-pipelines.yml`), leave dots or ends unanchored (`azure-pipelines`, `buildkite`, `cloudbuild`, `gitlabci`), or
+# anchor to the root only (`travis`, `woodpecker`, `crow`):
 # - appveyor: `stack-analyzer/src/rules/ci/appveyor.ts` (`.appveyor.{yml,yaml}`) and AppVeyor `appveyor.yml` spec
 # - aws-codebuild: AWS CodeBuild build spec reference (`buildspec.yml`, `buildspec.yaml`)
+# - azure-pipelines: `stack-analyzer/src/rules/ci/azure.ci.ts`, `stack-analyzer/src/provider/base.ts`
+#   (`.azure-pipelines`), and Azure Pipelines YAML spec (`azure-pipelines*.{yml,yaml}`, `.azuredevops/*.{yml,yaml}`)
+# - bitbucket-pipelines: `stack-analyzer/src/rules/ci/atlassian.bitbucketpipelines.ts` (`bitbucket-pipelines.{yml,yaml}`)
+# - buildkite: Buildkite pipeline spec (`buildkite.{yml,yaml}`, `.buildkite.{yml,yaml}`, `.buildkite/**/*.{yml,yaml}`)
+# - buildpacks: Cloud Native Buildpacks `project.toml` is an image descriptor, not a CI pipeline (disabled)
+# - circleci: `stack-analyzer/src/rules/ci/circleci.ts` (`.circleci/**/*.{yml,yaml}`, `circle.{yml,yaml}`)
 # - cirrus: `stack-analyzer/src/rules/ci/cirrusci.ts` and Cirrus CI spec (`.cirrus.yml`, `.cirrus.yaml`)
+# - cloudbuild: Google Cloud Build config spec (`cloudbuild.yaml`, `cloudbuild.yml`, anchored at filename end)
 # - concourse: `stack-analyzer/src/rules/ci/concourseci.ts` (`concourse-ci/`) and Concourse YAML pipeline spec
 # - crow: Crow CI workflow syntax (`.crow.yml`, `.crow.yaml`, `.crow/**/*.yml`, `.crow/**/*.yaml`)
 # - droneci: `stack-analyzer/src/rules/ci/droneci.ts` and Drone CI pipeline spec (`.drone.yml`, `.drone.yaml`)
+# - github-actions: workflow directories (`.github/workflows`, `.gitea/workflows`, `.forgejo/workflows`; root
+#   `.github/workflows` is filtered by `ci_file`, excluding `action.{yml,yaml}`, `.github/actions`, `workflow-templates`)
+# - gitlabci / gitlabci-include: `stack-analyzer/src/rules/ci/gitlab.ci.ts` (`.gitlab-ci.{yml,yaml}`, deduplicated)
 # - jenkins: `daodan/formats/data/linguist-catalog.json` (`Jenkinsfile`), `stack-analyzer/src/rules/ci/jenkins.ts`
 #   (`Jenkinsfile`, `.jenkins/`), and Jenkins Pipeline SCM spec (replaces Renovate's `plugins.{txt,yml,yaml}`)
 # - semaphore: Semaphore pipeline YAML reference (`.semaphore/semaphore.yml` and pipeline YAMLs in `.semaphore/`)
+# - sourcehut: `stack-analyzer/src/rules/ci/sourcehut.ts` (`.build.{yml,yaml}`, `.builds/*.{yml,yaml}`; root read by `ci_file`)
 # - teamcity: `stack-analyzer/src/rules/ci/teamcity.ts` (`.teamcity/`), `linguist-catalog.json` (`(^|/)\.teamcity/`),
 #   and TeamCity versioned settings spec (`.teamcity/settings.kts` and XML configs, excluding Maven's `pom.xml`)
 # - tekton: Tekton Pipelines-as-Code repository spec (`.tekton/*.yaml`, `.tekton/*.yml`; Renovate's default is empty)
 # - travis: `stack-analyzer/src/rules/ci/travisci.ts` (`.travis.yml`, `.travis.yaml`, root and nested folders)
 # - woodpecker: Woodpecker CI workflow syntax (`.woodpecker.yml`, `.woodpecker.yaml`, `.woodpecker/**/*.{yml,yaml}`)
 CI_PIPELINE_PATTERNS: dict[str, tuple[str, ...]] = {
-    "appveyor": ("/(^|/)\\.?appveyor\\.ya?ml$/",),
+    "appveyor": ("/(^|/)(?i:\\.?appveyor)\\.ya?ml$/",),
     "aws-codebuild": ("/(^|/)buildspec\\.ya?ml$/",),
+    "azure-pipelines": (
+        "/(^|/)\\.(?:azuredevops|azure-pipelines)/.+\\.ya?ml$/",
+        "/(^|/)\\.?azure-pipelines(?:[-.][^/]+)?\\.ya?ml$/",
+    ),
+    "bitbucket-pipelines": ("/(^|/)bitbucket-pipelines\\.ya?ml$/",),
+    "buildkite": ("/(^|/)(?:\\.?buildkite\\.ya?ml|\\.buildkite/.+\\.ya?ml)$/",),
+    "buildpacks": (),
+    "circleci": ("/(^|/)(?:\\.circleci/.+|circle)\\.ya?ml$/",),
     "cirrus": ("/(^|/)\\.cirrus\\.ya?ml$/",),
+    "cloudbuild": ("/(^|/)cloudbuild\\.ya?ml$/",),
     "concourse": ("/(^|/)concourse-ci/.+\\.ya?ml$/",),
     "crow": ("/(^|/)\\.crow(?:/.+)?\\.ya?ml$/",),
     "droneci": ("/(^|/)\\.drone\\.ya?ml$/",),
+    "github-actions": ("/(^|/)\\.(?:github|gitea|forgejo)/workflows/[^/]+\\.ya?ml$/",),
+    "gitlabci": ("/(^|/)\\.gitlab-ci\\.ya?ml$/",),
+    "gitlabci-include": (),
     "jenkins": ("/(^|/)Jenkinsfile$/", "/(^|/)\\.jenkins/.+\\.(?:groovy|ya?ml)$/"),
     "semaphore": ("/(^|/)\\.semaphore/.+\\.ya?ml$/",),
+    "sourcehut": ("/(^|/)(?:\\.build\\.ya?ml|\\.builds/[^/]+\\.ya?ml)$/",),
     "teamcity": ("/(^|/)\\.teamcity/(?:.+/)?(?!pom\\.xml$)[^/]+\\.(?:kts|xml|ya?ml)$/",),
     "tekton": ("/(^|/)\\.tekton/.+\\.ya?ml$/",),
     "travis": ("/(^|/)\\.travis\\.ya?ml$/",),
@@ -441,7 +467,7 @@ def _ci_patterns() -> dict[str, list[re.Pattern[str]]]:
         raise ValueError("Refresh Renovate's CI manager snapshot")
     merged = {**data["managers"], **CI_PIPELINE_PATTERNS}
     return {name: [re.compile(pattern[1:-1] if pattern.startswith("/") else translate(pattern.removeprefix("**/")))
-                   for pattern in patterns] for name, patterns in sorted(merged.items())}
+                   for pattern in patterns] for name, patterns in sorted(merged.items()) if patterns}
 
 
 def matching_ci_managers(rel: str) -> list[str]:
@@ -457,15 +483,18 @@ def unread_ci_file(rel: str) -> bool:
 
 
 def _other_ci(context: FactContext):
-    from daodan.core import source_files
+    from daodan.core import confinement, source_files
 
     files = set(context.inventory.files)
     root = Path(context.root)
     if root.is_dir():
-        root_res = root.resolve()
-        rel_target = getattr(context.inventory, "target", None) or "."
-        target = (root_res / rel_target).resolve()
-        if target.is_dir() or target.is_file():
+        try:
+            root_res = root.resolve()
+            rel_target = getattr(context.inventory, "target", None) or "."
+            target = confinement.safe_subpath(root_res, rel_target)
+        except (OSError, confinement.ConfinementError):
+            target = None
+        if target is not None and (target.is_dir() or target.is_file()):
             files.update(source_files.relative_to_root(path, root_res) for path in source_files.iter_walked(target))
     for path in sorted(files):
         if matching := matching_ci_managers(path):

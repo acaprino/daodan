@@ -61,7 +61,7 @@ import shutil
 import sys
 import tempfile
 import time
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from daodan.core.languages import READERS, SUPPORTED_EXTENSIONS, detect_language, get_adapter
 from daodan.core.languages.base import MAX_SYMBOL_LINE as MAX_STYLESHEET_LINE  # noqa: F401
@@ -736,7 +736,8 @@ def compare_symbols(manifest: dict, comparison: dict, entries=None) -> dict:
 
     for rel in comparison["added"] + comparison["modified"]:
         try:
-            entry = entries[rel] if entries is not None else file_entry(comparison["current"][rel])
+            lang = None if ".teamcity" in PurePosixPath(rel).parts[:-1] else _DETECT
+            entry = entries[rel] if entries is not None else file_entry(comparison["current"][rel], language=lang)
         except (OSError, ValueError):
             continue
         fresh[rel] = {"symbols": entry["symbols"], "imports": entry["imports"],
