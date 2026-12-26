@@ -557,7 +557,7 @@ t = "echo {a} {msg} {{kept}}"
     assert gaps == []
     assert len(nodes) == 1
     expanded = python_scripts.expand(["task", "t"], ".", _make_reader({"pyproject.toml": bomb}))
-    assert expanded == [(".", {}, "echo {a}{a}{a}{a}{a}{a}{a}{a}{a}{a} literal {a} {kept}")]
+    assert expanded == [(".", {}, "echo {a}{a}{a}{a}{a}{a}{a}{a}{a}{a} literal {{a}} {kept}")]
 
 
 def test_compound_shell_scripts_and_quoted_sibling_args_expand_via_bash_syntax_tree() -> None:
@@ -673,7 +673,7 @@ def test_renovate_suppresses_outer_wrapper_when_pdm_script_named_pytest_changes_
 
 
 def test_cli_boolean_flags_multi_row_hatch_matrix_cross_file_inheritance_and_manifest_units(tmp_path) -> None:
-    from daodan.core import module_derive, snapshot
+    from daodan.core import premap, snapshot
     from daodan.formats import register
 
     # `Pipfile.lock` is admitted as a manifest for Stack Analyzer input.
@@ -772,12 +772,12 @@ verify = ["shared", "pytest"]
         target = proj / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(body, encoding="utf-8", newline="\n")
-    manifest_db = tmp_path / "manifest.sqlite"
+    manifest_db = tmp_path / "map" / "manifest.sqlite"
     snapshot.read_project(proj, manifest_db)
-    graph = module_derive.build_graph(module_derive._Inventory(manifest_db))
-    pkg_tuples = {(p["name"], p.get("version"), p["declared_in"].split("#")[0]) for p in graph["packages"]}
+    facts = premap.write(manifest_db, (premap.module_graph, premap.python_build))
+    pkg_tuples = {(p["name"], p.get("version"), p["declared_in"].split("#")[0]) for p in facts["packages"]}
     assert ("httpx", ">=0.27", "hatch-svc/hatch.toml") in pkg_tuples
     assert ("ruff", ">=0.8", "hatch-svc/hatch.toml") in pkg_tuples
     assert ("flask", ">=3.0", "pipenv-svc/Pipfile") in pkg_tuples
     assert ("pytest", None, "pipenv-svc/Pipfile") in pkg_tuples
-    assert not any(p["name"] == "local_lib" for p in graph["packages"])
+    assert not any(p["name"] == "local_lib" for p in facts["packages"])
