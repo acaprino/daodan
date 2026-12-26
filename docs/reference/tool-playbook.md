@@ -512,6 +512,11 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
 - **Under the configuration cache a `doFirst` cannot change the class path of the tests (26 December 2026).** Gradle fixes it
   before the task runs and ignores the change without a word. The listener is added when the task graph is ready, as a
   provider: read at that moment, the class path could ask for the jar of a project not built yet.
+- **Surefire makes a plan for each class of JUnit 3 and 4 (26 December 2026).** So it is since 3.6.1, to keep less in memory
+  (`JUnitPlatformProvider.runsOneClassAtATime`). On JavaPoet the page went from «42 di 122 test, 34%» back to «4 di 16 test,
+  25%»: the totals of single classes, in a run of 389 tests. A plan of one such class now has no total, and from the second
+  plan of a JVM the count goes on without one. Surefire tries the failed tests again with another launcher: what the JVM has
+  counted is kept in a static field.
 - **The `mvn` on the path is not always in Maven's home (26 December 2026).** Where mise installed Maven, it is a wrapper
   that Daodan wrote in `/daodan/state/tools/bin`. The `lib/ext` for the extension comes from the home that `mvn --version`
   says.

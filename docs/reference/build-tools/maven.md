@@ -99,17 +99,24 @@ Daodan runs hears each module of the build end
 module that failed or was skipped has ended too. A build of one module has no such count. There the extension adds
 [the listener of the JUnit Platform](../languages.md#progress-of-the-tools-without-a-card) to the class path of the tests
 ([`additionalClasspathElements`](https://maven.apache.org/surefire/maven-surefire-plugin/test-mojo.html)), and the unit is
-`tests`. It says nothing of:
+`tests`. The total is missing where Surefire runs the tests in more than one plan of the Platform, and the page says how
+many have ended so far. It does so for the tests that failed and are tried again (`rerunFailingTestsCount`) and, since
+[3.6.1](https://maven.apache.org/surefire/index.html), for each class of a project that has only JUnit 3 and 4.
+
+It says nothing of:
 
 - the tests of a build with more modules, whose count is of the modules;
 - the tests of a module that Surefire or Failsafe runs in more than one JVM (`forkCount`, `reuseForks`, `forkMode`), or
   whose project sets `additionalClasspathElements` itself;
+- the tests that run without the Platform: TestNG, and JUnit 3 and 4 with no Vintage engine, on a Surefire before
+  [3.6.0](https://maven.apache.org/surefire/maven-surefire-plugin/whats-new-3-6-x.html);
 - the downloads: Maven gives the bytes of one file at a time and no total;
 - a Maven that a build or a test starts: the count under way is of the one that started it.
 
 **Example.** The shop's reactor has four modules. `web` needs `till`, and `till` does not compile: the page still goes to
 «4 di 4 moduli, 100%», because the failed module and the skipped one have ended. `billing` is one module with 60 tests:
-the page says «Sta lavorando» while Maven compiles, then «14 di 60 test, 23%».
+the page says «Sta lavorando» while Maven compiles, then «14 di 60 test, 23%». Were they in JUnit 4, with today's
+Surefire, it would say «14 test finora».
 
 ## Code
 
