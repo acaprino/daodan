@@ -169,7 +169,7 @@ test('live progress updates node detail without changing layoutKey when topology
   // the modules run in one container: the count is of the one its folder names
   const apps = { ...PLAN, actions: [...PLAN.actions, { ...PLAN.actions.find(action => action.id === 'run_and_observe:app:web')!, id: 'run_and_observe:app:api', target: { root: 'api' } }]
     .map(action => (action.kind === 'explore' ? { ...action, state: 'running' as const } : action)) };
-  const tested = planGraphOf(of(apps, { progress: { step: 'run_and_observe', analyzer: 'app', done: 0, total: 1, within: { phase: 'test', root: 'api', unit: 'tests', done: 612, total: 1840 } } }))!;
+  const tested = planGraphOf(of(apps, { progress: { step: 'run_and_observe', analyzer: null, done: 1, total: 1, within: { phase: 'test', root: 'api', unit: 'tests', done: 612, total: 1840 } } }))!;
   assert.deepEqual(['web', 'api'].map(root => tested.nodes.find(n => n.id === `run_and_observe:app:${root}`)?.detail), ['In corso', '33% · In corso']);
   assert.equal(withProgress.layoutKey, base.layoutKey);
   assert.equal(finished.layoutKey, base.layoutKey);

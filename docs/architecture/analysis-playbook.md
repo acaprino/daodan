@@ -149,7 +149,7 @@ tells a program nothing. Its card says `none` and the page keeps «Sta lavorando
 
    | Field | Value |
    | --- | --- |
-   | `run` | The number of the suite or module, the first one in Daodan's own marks of that phase (`DAODAN-DYNAMIC <n>`, `DAODAN-MODULE <n>`). `0` in step 5. In a preparation of step 7, whose marks have no number, the number of a suite or module that the container runs and the tool works for: the host drops any other |
+   | `run` | The number of the suite or module, the first one in Daodan's own marks of that phase (`DAODAN-DYNAMIC <n>`, `DAODAN-MODULE <n>`). In step 5 the place of the analyzer's own run, `0` where it has one: the host does not use it there. In a preparation of step 7, whose marks have no number, the number of a suite or module that the container runs and the tool works for: the host drops any other |
    | `unit` | `tests`, `files`, `tasks`, `steps`, `modules`, `targets`, `packages`, `bytes` or `percent`. A new one enters in `UNITS` (`daodan/core/tool_progress.py`), which the host checks, and with its words in the page (`toolCount` in `viewer/app/notices.ts`) |
    | `done`, `total` | Whole numbers, with `0 <= done <= total` and `total > 0`. `-` where the tool does not know the total. The total may grow. For `percent` it is `100` |
 

@@ -16,7 +16,7 @@ export type Pass = { state?: string | null; reason?: string | null; memory?: Mem
 // `within`: the phase the action under way has opened since that count, its folder, and how far the tool of that phase says it is
 // (`tool_progress.mark`): `done` of `total`, or `done` alone where the tool does not know the whole, and when it last `moved`.
 export type Within = { at?: string; phase: string; root?: string; unit?: string; done?: number; total?: number; moved?: string };
-export type RunProgress = { step?: string; analyzer?: string; message?: string; done: number; total: number; within?: Within };
+export type RunProgress = { step?: string; analyzer?: string | null; message?: string; done: number; total: number; within?: Within };
 // Daodan's Linux machine (`daodan/core/machine.py`), read while its page is in view, and a container in it with what it uses now.
 export type MachineBox = {
   name: string; role: string; phase: string | null; state: string; image: string; since: string | null; readable: boolean;

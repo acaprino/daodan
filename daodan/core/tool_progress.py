@@ -65,9 +65,14 @@ def ninja(log: str) -> str:
 def pytest_plugin(source: str) -> str:
     """The script's line that installs `PYTEST`, which the copy carries as `source`, in `READERS`. pytest loads the
     plugins of the distributions on its path (docs.pytest.org, «Making your plugin installable by others»): where a
-    command drops PYTHONPATH the plugin is not there and nothing breaks, as an import named in PYTEST_PLUGINS would."""
-    about = f"{READERS}/daodan_progress-1.dist-info"
-    return (f"( mkdir -p {about} && cp {source} {READERS}/daodan_progress.py"
+    command drops PYTHONPATH the plugin is not there and nothing breaks, as an import named in PYTEST_PLUGINS would.
+    The module there runs the reader under a name no file has, which coverage.py never measures: a project that asks for
+    its coverage without saying of what (`pytest --cov`) would have those lines among its own, and miss its threshold."""
+    about, text = f"{READERS}/daodan_progress-1.dist-info", f"{READERS}/pytest_progress.txt"
+    module = (f'names = {{"__name__": __name__}}\nwith open("{text}", "rb") as reader:\n'
+              '    exec(compile(reader.read(), "<daodan-progress>", "exec"), names)\n'
+              'pytest_configure = names["pytest_configure"]\n')
+    return (f"( mkdir -p {about} && cp {source} {text} && printf %s {shlex.quote(module)} > {READERS}/daodan_progress.py"
             f" && printf 'Metadata-Version: 2.1\\nName: daodan-progress\\nVersion: 1\\n' > {about}/METADATA"
             f" && printf '[pytest11]\\ndaodan_progress = daodan_progress\\n' > {about}/entry_points.txt"
             f" && printf 'daodan_progress.py,,\\n' > {about}/RECORD ) 2>/dev/null || true")

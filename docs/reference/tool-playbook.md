@@ -410,7 +410,10 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
   [the contract](../architecture/analysis-playbook.md#report-the-progress-of-a-tool), and `uv` gives none.
 - **A pytest plugin that stopped the tests it counts (25 December 2026).** Named in `PYTEST_PLUGINS`, it made pytest fail
   wherever the project's command drops `PYTHONPATH`. It is now an installed plugin on that path: without the path pytest
-  does not see it, and only the count is missing. A retry ends the same test twice, so it counts names.
+  does not see it, and only the count is missing. A retry ends the same test twice, so it counts names. Under
+  `pytest --cov` with no source named, coverage.py measured the plugin with the project, whose threshold failed.
+  `pragma: no cover` is not enough, because a project's own `exclude_lines` takes its place: the reader runs under a name
+  no file has, which coverage.py never measures.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -477,6 +480,10 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
   come from the cache, so a total kept in the init script is missing from the second run on. It is now a parameter of the
   build service that hears the tasks end, which the cache keeps. Gradle 6 does not import `GradleVersion` in an init
   script: the full class name holds in every version.
+- **Gradle's listener hears more builds than one (25 December 2026).** It hears the tasks of `buildSrc` and of every build
+  taken in with `includeBuild`, which are not in the total: the count went past it and stayed at 100%. Only the tasks of
+  the main build's own graph count now. Gradle 6.1 fails such a build as soon as the listener is there, and 6.9.4 does not:
+  the count starts from 6.9.4.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 

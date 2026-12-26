@@ -100,11 +100,12 @@ function stepState(step: PlanStep, row: StepRow): { state: GraphState | undefine
 }
 
 // How far the tool of an action under way says it is (`underWay`), as short as its line in the node: the percentage, or how much it has done
-// where it does not know the whole. The modules of the apps run in one container, each an action of its own: the folder says whose it is.
+// where it does not know the whole. The modules of the apps run in one container, after the last count of the step, which names no
+// analyzer. Each is an action of its own: the folder says whose the count is.
 function progressTag(action: PlanAction, progress: RunProgress | null | undefined): string {
   if (action.state !== 'running' || progress?.step !== action.step || !progress.within) return '';
   const { analyzer, within } = progress, told = toolCount(within);
-  if (!told || adapterOf(action) !== (action.kind === 'explore' ? `${analyzer}:${within.root}` : analyzer)) return '';
+  if (!told || adapterOf(action) !== (action.kind === 'explore' ? `app:${within.root}` : analyzer)) return '';
   return told.percent === null ? told.said : `${told.percent}%`;
 }
 

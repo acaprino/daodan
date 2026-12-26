@@ -164,12 +164,19 @@ def test_pytest_says_how_many_of_the_tests_it_runs_have_ended(tmp_path, workers)
 @posix
 @lacks("pytest_cov")
 def test_the_reader_of_pytest_is_not_in_the_project_s_coverage(tmp_path):
-    """A project that covers all of its code keeps its threshold, with no `source` that leaves other files out."""
+    """A project that covers all of its code keeps its threshold, with no `source` that leaves other files out and an
+    `exclude_lines` of its own, which takes the place of coverage.py's `pragma: no cover`."""
     (tmp_path / "test_shop.py").write_text("def test_cart():\n    assert True\n", encoding="utf-8")
-    ended = script(tmp_path, tool_progress.pytest_plugin(str(tool_progress.PYTEST)), tool_progress.watch(0),
-                   f'PYTHONPATH={tool_progress.READERS} "{PYTHON}" -m pytest -q --cov --cov-fail-under=100 2>&1; c=$?',
-                   tool_progress.UNWATCH, f'cat {tool_progress.FILE}; echo "code $c"')
-    assert "tests 1 1" in ended.stdout and ended.stdout.splitlines()[-1] == "code 0", ended.stdout
+    (tmp_path / ".coveragerc").write_text(
+        "[report]\nfail_under = 100\nexclude_lines =\n    raise NotImplementedError\n", encoding="utf-8")
+    ended = script(tmp_path, tool_progress.pytest_plugin(str(tool_progress.PYTEST)),
+                   f"export PYTHONPATH={tool_progress.READERS}",
+                   tool_progress.watch(0), f'"{PYTHON}" -m pytest -q --cov 2>&1; c=$?', tool_progress.UNWATCH,
+                   f'cat {tool_progress.FILE}; echo "code $c"',
+                   tool_progress.watch(1), f'"{PYTHON}" -m coverage run -m pytest -q 2>&1; c=$?', tool_progress.UNWATCH,
+                   f'cat {tool_progress.FILE}; "{PYTHON}" -m coverage report; echo "code $c $?"')
+    assert ended.stdout.splitlines().count("tests 1 1") == 2, ended.stdout
+    assert re.findall("^code .*", ended.stdout, re.M) == ["code 0", "code 0 0"], ended.stdout
 
 
 @posix
@@ -251,18 +258,21 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
               {"root": "api", "runner": "tox", "argv": ["tox"], "env": None, "manager": None, "install": False}]
     built = {"root": "web", "argv": ["npm", "start"], "runner": "npm", "mode": "start", "declared_in": "package.json",
              "surface": "web", "port": 3000, "build": {"argv": ["npm", "run", "build"], "runner": "npm"}}
+    linked = {"root": "till", "argv": ["till"], "runner": "meson", "mode": "start", "declared_in": "meson.build",
+              "surface": "cli", "build": {"argv": ["meson", "compile", "-C", "build"], "runner": "meson"}}
     prepared, tested = jvm.scripts(gradle, 2)
     texts = {"cargo": rust.scripts([".", "api"], [])[1], "gradle": tested,
              "meson": clang.scripts({"runs": [meson]}, {})[1],
              "modules": "\n".join(module_runtime.test_lines({"root": ".", "verify": [{"path": "t", "argv": ["pytest"]}]},
                                                             1, {}, "/out")),
-             "builds": runner.build_scripts({"apps": [built]}, [])[1],
+             "builds": runner.build_scripts({"apps": [built, linked]}, [])[1],
              "pytest": python.scripts({"runs": suites, "gaps": []})[1]}
     for name, text in texts.items():
         lines = [line.strip() for line in text.splitlines()]
         watched = [line for line in lines if line.startswith("daodan_watch ")]
         assert watched and len(watched) == lines.count(tool_progress.UNWATCH), name
     assert "daodan_watch 1 " in texts["cargo"] and "daodan_watch 2 " in tested and "DAODAN_RUN=2" in prepared
+    assert tool_progress.watch(1, tool_progress.ninja(f"{runner.OUT}/build-1.log")) in texts["builds"]
     assert jvm_prep.GRADLE_TASKS in jvm_prep.HEAD and tool_progress.FUNCTIONS in jvm_prep.HEAD
 
 
@@ -367,8 +377,9 @@ def test_the_state_has_the_last_count_of_the_action_under_way(tmp_path):
     assert told() == {"at": opened, "phase": "execute", "root": "api"}  # it still works, and says no more how far it is
     within("execute", unit="targets", done=142)
     assert told() == {"at": opened, "phase": "execute", "unit": "targets", "done": 142}
-    # A module's phase is in the chronicle: beside the step's count there is only how far its tool is.
-    bus.progress("dynamic", 1, 2, analyzer="app")
+    # A module's phase is in the chronicle: beside the step's count, which names no analyzer, there is only how far its
+    # tool is.
+    bus.progress("dynamic", 2, 2)
     bus.emit("log", "test api", step="dynamic", analyzer="app", phase="test", root="api")
     assert told() is None
     within("test", root="api", unit="tests", done=3, total=9)
@@ -378,7 +389,7 @@ def test_the_state_has_the_last_count_of_the_action_under_way(tmp_path):
     within("test", root="api", unit="tests", done=4, total=9)
     bus.emit("log", "start api", step="dynamic", analyzer="app", phase="start", root="api")
     assert told() is None
-    bus.progress("dynamic", 2, 2, analyzer="app")
+    bus.progress("dynamic", 2, 2)
     assert told() is None
 
 

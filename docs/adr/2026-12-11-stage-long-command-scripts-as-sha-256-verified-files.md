@@ -30,8 +30,11 @@ None recorded.
 
 - A preparation that changes the staged execution script stops the execution instead of running its code
   (`test_preparation_cannot_change_a_staged_execute_script`, `test_a_script_the_preparation_changed_ends_the_run_with_its_cause`).
-- The command line of a run no longer grows with its modules (`test_no_script_of_a_run_is_longer_than_a_command_line_takes`).
-- The record of a phase (`container-run.jsonl`) has the hash of a staged script, not its text.
+- The command line of these three phases does not grow with the modules
+  (`test_no_script_of_a_run_is_longer_than_a_command_line_takes`). The other phases keep their script on it: the tools'
+  recipes, the CI's steps, the packages' lifecycle scripts and the shared Node restore. The last two grow with the Node
+  folders, which is [open](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
+- The record of a phase (`container-runs.jsonl`) has the hash of a staged script, not its text.
 - The check relies on the image's own `cat` and `sha256sum`, not on the project's tool path.
 
 ## Evidence

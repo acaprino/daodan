@@ -72,9 +72,9 @@ meson compile -C /daodan/state/build/meson-<key>                                
 [`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool): the build is returned in step 7, the tests not yet.
 
 - **Build.** `meson compile` starts Ninja, whose status line begins with the steps finished and the total, `[%f/%t] `
-  unless [`NINJA_STATUS`](https://ninja-build.org/manual.html) says otherwise. The observer's script reads the last one
-  in the log of the run, and says no count once all the steps have ended: the tests write in the same log. The unit is
-  `steps`.
+  unless [`NINJA_STATUS`](https://ninja-build.org/manual.html) says otherwise. The script of the observer and of a start
+  reads the last one in the log of the build, and says no count once all the steps have ended: under the observer the
+  tests write in the same log. The unit is `steps`.
 - **Tests.** `meson test` writes a line of
   [`testlog.json`](https://mesonbuild.com/Unit-tests.html) as each test ends (`testlog-valgrind.json` under Daodan's
   wrapper). The total is in `meson introspect --tests`, which step 4 already runs.

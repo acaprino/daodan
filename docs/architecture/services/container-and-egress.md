@@ -257,9 +257,11 @@ Symbols are in `container.py` unless another module is named.
 decided about, and you answer in the App five minutes later. The five minutes of waiting do not count, so the run
 still has eight.
 
-In every run a script longer than `SCRIPT_ARG_CAP` is staged as a file and verified by SHA-256 before it runs
-(`staged`, [ADR](../../adr/2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md)). Windows takes no
-command line longer than 32,767 characters.
+In every run a script of the preparation, of the checks before the start or of the execution longer than
+`SCRIPT_ARG_CAP` is staged as a file and verified by SHA-256 before it runs (`staged`,
+[ADR](../../adr/2026-12-11-stage-long-command-scripts-as-sha-256-verified-files.md)). Windows takes no command line
+longer than 32,767 characters, and the script of a shared Node restore, which is not staged,
+[can still pass them](../../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
 **Example.** The shop adds three services built with Maven beside `billing`. The script that prepares the four is 42,000
 characters long. It travels as a file of the copy, and the command line has its path and its hash.

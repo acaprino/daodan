@@ -9,18 +9,15 @@ usual. The variable is taken away as it is read, so the pytest a test starts, an
 A suite that runs pytest more than once starts again from zero.
 
 CPU and memory: it counts none and sizes nothing. One short write to a file as each test ends.
-
-`pragma: no cover` on each statement of the module: a project that asks for its coverage without saying of what
-(`pytest --cov --cov-fail-under=100`) has every file outside the installed packages measured, this one with them.
 """
-import os  # pragma: no cover
+import os
 
-import pytest  # pragma: no cover
+import pytest
 
-_open, _write, _close = os.open, os.write, os.close  # pragma: no cover (a test may replace them)
+_open, _write, _close = os.open, os.write, os.close  # a test may replace them
 
 
-class Count:  # pragma: no cover
+class Count:
     def __init__(self, path):
         self.path, self.done, self.total = path, set(), 0
 
@@ -58,7 +55,7 @@ class Count:  # pragma: no cover
         self.write(b"\n")  # no count any more: the command can go on with something else
 
 
-def pytest_configure(config):  # pragma: no cover
+def pytest_configure(config):
     path = os.environ.pop("DAODAN_PROGRESS", None)
     if path:
         config.pluginmanager.register(Count(path), "daodan-progress-count")
