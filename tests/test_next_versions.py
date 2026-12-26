@@ -135,7 +135,7 @@ process.stdout.write(JSON.stringify({
 # pnpm says which release installed the packages, in the file it leaves beside them: another `pnpm --version`, outside the Corepack home
 # of the restore, answers for the latest release.
 MANAGERS = {"npm": ["npm", "--version"], "pnpm": ["cat", "node_modules/.modules.yaml"], "yarn": ["corepack", "yarn", "--version"],
-            "bun": ["bun", "--version"]}
+            "bun": ["true"]}  # it is on no common PATH: the restore itself stops when `bun --version` is not the declared one
 FRAMEWORK = {"/_app", "/_document", "/_error", "/404", "/500", "/_not-found", "/_global-error"}  # Next.js's own, in its manifests
 
 

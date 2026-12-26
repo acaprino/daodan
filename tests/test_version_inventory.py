@@ -10,6 +10,8 @@ import sys
 
 import pytest
 
+from daodan.core import versions
+
 BENCH = Path(__file__).resolve().parents[1] / "benchmarks/tool-coverage"
 sys.path.insert(0, str(BENCH))
 spec = importlib.util.spec_from_file_location("version_inventory", BENCH / "version_inventory.py")
@@ -63,4 +65,18 @@ def test_each_case_of_the_first_group_says_what_is_expected_and_where_its_proof_
             assert all(operation[key] for key in ("owner", "expected", "negative", "criterion", "cases")), (ident, operation["id"])
             assert (inventory.catalog.ROOT / operation["owner"]).is_file(), operation["owner"]
             for case in operation["cases"]:
-                assert "test" in operation or (case["versions"] and isinstance(case["evidence"], list)), case
+                assert isinstance(case["evidence"], list) and (case.get("versions") or case["id"]), case
+
+
+def test_each_measured_case_of_next_has_its_line_with_the_version_that_ran():
+    """A case that cites the retained runs is one of them, on a release its version admits; the ones with a gap ran none."""
+    runs = "benchmarks/tool-coverage/results/next-versions.jsonl"
+    lines = {row["case"]: row for row in map(json.loads, (inventory.catalog.ROOT / runs).read_text(encoding="utf-8").splitlines())}
+    [routes] = [operation for operation in CASES["technologies"]["nextjs"]["operations"] if operation["id"] == "list-routes"]
+    measured = [case for case in routes["cases"] if runs in case["evidence"]]
+    assert measured and {case["id"] for case in measured} == lines.keys()
+    for case in measured:
+        [version] = [row for row in lines[case["id"]]["versions"] if row["root"] == case.get("folder", ".")]
+        stopped = "routes" in {stage for _, stage, folder in case.get("gaps", ()) if folder == version["root"]}
+        assert stopped == ("executed" not in version), case["id"]
+        assert stopped or versions.admits("npm", case["next"], version["executed"]["version"]), case["id"]

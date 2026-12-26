@@ -6,26 +6,10 @@
    "package": "next",
    "releases": "https://registry.npmjs.org/next",
    "latest": {"version": "16.5.3", "published": "2026-12-17"},
-   "minimum": {
-    "14": {"node": ">=18.17.0", "react": "^18.2.0"},
-    "15": {"node": "^18.18.0 || ^19.8.0 || >= 20.0.0", "react": "^18.2.0 || ^19.0.0"},
-    "16": {"node": ">=20.9.0", "react": "^18.2.0 || ^19.0.0"}
-   },
+   "minimum": {"14": {"node": ">=18.17.0", "react": "^18.2.0"}, "15": {"node": "^18.18.0 || ^19.8.0 || >= 20.0.0", "react": "^18.2.0 || ^19.0.0"}, "16": {"node": ">=20.9.0", "react": "^18.2.0 || ^19.0.0"}},
    "boundaries": [
-    {
-     "operation": "list-routes",
-     "before": "15.4.11",
-     "since": "15.5.0",
-     "change": "the command next typegen",
-     "source": "https://github.com/vercel/next.js/blob/v15.5.0/packages/next/src/bin/next.ts#L387"
-    },
-    {
-     "operation": "size-build-workers",
-     "before": "16.4.6",
-     "since": "16.5.0",
-     "change": "the build counts the processors given to it, not the machine's",
-     "source": "docs/upstream-gaps.md#register-of-forks-and-gaps"
-    }
+    {"operation": "list-routes", "before": "15.4.11", "since": "15.5.0", "change": "the command next typegen", "source": "https://github.com/vercel/next.js/blob/v15.5.0/packages/next/src/bin/next.ts#L387"},
+    {"operation": "size-build-workers", "before": "16.4.6", "since": "16.5.0", "change": "the build counts the processors given to it, not the machine's", "source": "docs/upstream-gaps.md#register-of-forks-and-gaps"}
    ],
    "operations": [
     {
@@ -53,34 +37,30 @@
       }
      },
      "cases": [
-      {"id": "routers-14.0.4", "project": "routers", "next": "14.0.4", "why": "last patch of 14.0"},
-      {"id": "routers-14.1.4", "project": "routers", "next": "14.1.4", "why": "last patch of 14.1"},
-      {"id": "routers-14.2.35", "project": "routers", "next": "14.2.35", "why": "last patch of 14"},
-      {"id": "routers-15.0.8", "project": "routers", "next": "15.0.8", "why": "last patch of 15.0"},
-      {"id": "routers-15.1.12", "project": "routers", "next": "15.1.12", "why": "last patch of 15.1"},
-      {"id": "routers-15.2.9", "project": "routers", "next": "15.2.9", "why": "last patch of 15.2"},
-      {"id": "routers-15.3.9", "project": "routers", "next": "15.3.9", "why": "last patch of 15.3"},
-      {"id": "routers-15.4.11", "project": "routers", "next": "15.4.11", "why": "last patch without next typegen"},
-      {"id": "routers-15.5.0", "project": "routers", "next": "15.5.0", "why": "first patch with next typegen"},
-      {"id": "routers-15.5.31", "project": "routers", "next": "15.5.31", "why": "last patch of 15"},
-      {"id": "routers-16.0.11", "project": "routers", "next": "16.0.11", "why": "last patch of 16.0"},
-      {"id": "routers-16.1.7", "project": "routers", "next": "16.1.7", "why": "last patch of 16.1"},
-      {"id": "routers-16.2.12", "project": "routers", "next": "16.2.12", "why": "last patch of 16.2"},
-      {"id": "routers-16.3.8", "project": "routers", "next": "16.3.8", "why": "last patch of 16.3"},
-      {
-       "id": "routers-16.4.6",
-       "project": "routers",
-       "next": "16.4.6",
-       "why": "last patch of 16.4, before the change of the build workers"
-      },
-      {"id": "routers-16.5.3", "project": "routers", "next": "16.5.3", "why": "latest stable"},
+      {"id": "routers-14.0.4", "project": "routers", "next": "14.0.4", "why": "last patch of 14.0", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-14.1.4", "project": "routers", "next": "14.1.4", "why": "last patch of 14.1", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-14.2.35", "project": "routers", "next": "14.2.35", "why": "last patch of 14", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-15.0.8", "project": "routers", "next": "15.0.8", "why": "last patch of 15.0", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-15.1.12", "project": "routers", "next": "15.1.12", "why": "last patch of 15.1", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-15.2.9", "project": "routers", "next": "15.2.9", "why": "last patch of 15.2", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-15.3.9", "project": "routers", "next": "15.3.9", "why": "last patch of 15.3", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-15.4.11", "project": "routers", "next": "15.4.11", "why": "last patch without next typegen", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-15.5.0", "project": "routers", "next": "15.5.0", "why": "first patch with next typegen", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-15.5.31", "project": "routers", "next": "15.5.31", "why": "last patch of 15", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-16.0.11", "project": "routers", "next": "16.0.11", "why": "last patch of 16.0", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-16.1.7", "project": "routers", "next": "16.1.7", "why": "last patch of 16.1", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-16.2.12", "project": "routers", "next": "16.2.12", "why": "last patch of 16.2", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-16.3.8", "project": "routers", "next": "16.3.8", "why": "last patch of 16.3", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-16.4.6", "project": "routers", "next": "16.4.6", "why": "last patch of 16.4, before the change of the build workers", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"id": "routers-16.5.3", "project": "routers", "next": "16.5.3", "why": "latest stable", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
       {
        "id": "routers-14.2.35-node-minimum",
        "project": "routers",
        "next": "14.2.35",
        "why": "the lowest Node.js that next 14 declares",
        "manifest": {"engines": {"node": "18.17.0"}},
-       "toolchain": true
+       "toolchain": true,
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "routers-16.5.3-node-minimum",
@@ -88,7 +68,8 @@
        "next": "16.5.3",
        "why": "the lowest Node.js that next 16 declares",
        "manifest": {"engines": {"node": "20.9.0"}},
-       "toolchain": true
+       "toolchain": true,
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "routers-14.2.35-distdir",
@@ -96,7 +77,8 @@
        "next": "14.2.35",
        "why": "another distDir, no next typegen",
        "config": "distDir: \"out/next\"",
-       "dist": "out/next"
+       "dist": "out/next",
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "routers-16.5.3-distdir",
@@ -104,7 +86,8 @@
        "next": "16.5.3",
        "why": "another distDir: next typegen writes its file elsewhere",
        "config": "distDir: \"out/next\"",
-       "dist": "out/next"
+       "dist": "out/next",
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "routers-16.5.3-pnpm",
@@ -113,7 +96,8 @@
        "why": "installed by pnpm",
        "manager": "pnpm",
        "manifest": {"packageManager": "pnpm@11.29.1"},
-       "toolchain": true
+       "toolchain": true,
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "routers-16.5.3-yarn-classic",
@@ -122,7 +106,8 @@
        "why": "installed by Yarn Classic",
        "manager": "yarn",
        "manifest": {"packageManager": "yarn@1.22.22"},
-       "toolchain": true
+       "toolchain": true,
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "routers-16.5.3-bun",
@@ -131,7 +116,8 @@
        "why": "installed by Bun",
        "manager": "bun",
        "manifest": {"packageManager": "bun@1.4.5"},
-       "toolchain": true
+       "toolchain": true,
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "routers-16.5.3-yarn-pnp",
@@ -142,7 +128,8 @@
        "manifest": {"packageManager": "yarn@4.19.0"},
        "toolchain": true,
        "expected": [],
-       "gaps": [["model_failed", "routes", "."], ["model_failed", "typegen", "."]]
+       "gaps": [["model_failed", "routes", "."], ["model_failed", "typegen", "."]],
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "routers-absent",
@@ -150,7 +137,8 @@
        "next": "14.2.999",
        "why": "negative: a release that does not exist, so nothing is installed",
        "expected": [],
-       "gaps": [["model_failed", "routes", "."], ["model_failed", "typegen", "."]]
+       "gaps": [["model_failed", "routes", "."], ["model_failed", "typegen", "."]],
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "conflict-14.2.35",
@@ -159,7 +147,8 @@
        "why": "negative: two files for /about, which next build refuses",
        "build": 1,
        "expected": [["/", "app/page.tsx"]],
-       "gaps": [["model_partial", null, "pages/about.tsx"]]
+       "gaps": [["model_partial", null, "pages/about.tsx"]],
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "conflict-16.5.3",
@@ -168,7 +157,8 @@
        "why": "negative: two files for /about, which next build refuses",
        "build": 1,
        "expected": [["/", "app/page.tsx"]],
-       "gaps": [["model_partial", null, "pages/about.tsx"]]
+       "gaps": [["model_partial", null, "pages/about.tsx"]],
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "workspace",
@@ -177,25 +167,17 @@
        "next": "16.5.3",
        "also": {"folder": "apps/web", "declares": "~14.2.0", "next": "~14.2.0"},
        "why": "two versions side by side; the folder whose configuration throws is a gap and its neighbours are whole",
-       "expected": [
-        ["/", "apps/web/app/page.tsx"],
-        ["/orders", "apps/web/app/orders/page.tsx"],
-        ["/", "apps/admin/app/page.tsx"],
-        ["/users", "apps/admin/app/users/page.tsx"]
-       ],
-       "gaps": [["model_failed", "routes", "apps/broken"], ["model_failed", "typegen", "apps/broken"]]
+       "expected": [["/", "apps/web/app/page.tsx"], ["/orders", "apps/web/app/orders/page.tsx"], ["/", "apps/admin/app/page.tsx"], ["/users", "apps/admin/app/users/page.tsx"]],
+       "gaps": [["model_failed", "routes", "apps/broken"], ["model_failed", "typegen", "apps/broken"]],
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "next-shop",
        "project": "next-shop",
        "next": "16.4.6",
        "why": "the control shop, from its lockfile: three pages and one API route, no layout",
-       "expected": [
-        ["/", "app/page.tsx"],
-        ["/checkout", "app/checkout/page.tsx"],
-        ["/orders/[id]", "app/orders/[id]/page.tsx"],
-        ["/api/pay", "app/api/pay/route.ts"]
-       ]
+       "expected": [["/", "app/page.tsx"], ["/checkout", "app/checkout/page.tsx"], ["/orders/[id]", "app/orders/[id]/page.tsx"], ["/api/pay", "app/api/pay/route.ts"]],
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "js-nextjs",
@@ -204,7 +186,8 @@
        "toolchain": true,
        "build": null,
        "why": "a second project without next typegen; its build needs a database",
-       "expected": [["/", "app/page.tsx"], ["/api/health", "app/api/health/route.ts"]]
+       "expected": [["/", "app/page.tsx"], ["/api/health", "app/api/health/route.ts"]],
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       },
       {
        "id": "next-subscriptions",
@@ -214,7 +197,8 @@
        "installer": "9",
        "toolchain": true,
        "build": null,
-       "why": "the project that lost its pages; its build needs the keys of Supabase and Stripe. The expected routes are the ones of examples/next-subscriptions/graph.json"
+       "why": "the project that lost its pages; its build needs the keys of Supabase and Stripe. The expected routes are the ones of examples/next-subscriptions/graph.json",
+       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
       }
      ]
     },
@@ -224,10 +208,7 @@
      "expected": "a build before 16.5.0 starts as many processes as the processors of the step",
      "negative": "from 16.5.0 no parameter is given",
      "criterion": "the variable is set for the installed version only",
-     "cases": [
-      {"versions": {"next": "<16.5.0"}, "evidence": ["benchmarks/module-runtime/README.md"]},
-      {"versions": {"next": ">=16.5.0"}, "evidence": ["tests/test_codebase_map_preparation.py"]}
-     ]
+     "cases": [{"versions": {"next": "<16.5.0"}, "evidence": ["benchmarks/module-runtime/README.md"]}, {"versions": {"next": ">=16.5.0"}, "evidence": ["tests/test_codebase_map_preparation.py"]}]
     }
    ]
   },
@@ -253,27 +234,13 @@
      "negative": "a declaration no release satisfies is a gap, and nothing runs on another release",
      "criterion": "node --version in the folder, in the run itself",
      "cases": [
-      {
-       "versions": {"node": "18.17.0"},
-       "why": "the lowest of Next.js 14",
-       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
-      },
-      {
-       "versions": {"node": "20.9.0"},
-       "why": "the lowest of Next.js 16",
-       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
-      },
+      {"versions": {"node": "18.17.0"}, "why": "the lowest of Next.js 14", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"versions": {"node": "20.9.0"}, "why": "the lowest of Next.js 16", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
       {"versions": {"node": "20.19.0", "pnpm": "8.15.9"}, "evidence": ["benchmarks/module-runtime/README.md"]},
       {"versions": {"node": "22.14.0", "pnpm": "9.15.9"}, "evidence": ["benchmarks/module-runtime/README.md"]},
-      {
-       "versions": {"node": "24.24.0", "npm": "11.21.3"},
-       "evidence": ["benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl"]
-      },
-      {
-       "versions": {"node": "26.15.1", "npm": "12.2.3"},
-       "why": "latest stable",
-       "evidence": ["benchmarks/module-runtime/README.md"]
-      }
+      {"versions": {"node": "24.24.0", "npm": "11.21.3"}, "evidence": ["benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl"]},
+      {"versions": {"node": "26.15.1", "npm": "11.21.3"}, "why": "latest stable, with the npm it ships", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"versions": {"node": "26.15.1", "npm": "12.2.3"}, "why": "latest stable of both", "evidence": ["benchmarks/module-runtime/README.md"]}
      ]
     },
     {
@@ -283,16 +250,8 @@
      "negative": "a file the hooks did not see is named as unobserved",
      "criterion": "the recorded places are the ones of the fixture",
      "cases": [
-      {
-       "versions": {"node": "20.18.1"},
-       "why": "before registerHooks: the unit test hides the function on another release",
-       "evidence": []
-      },
-      {
-       "versions": {"node": "unknown"},
-       "why": "the retained result does not name the Node.js that ran",
-       "evidence": ["benchmarks/tool-coverage/vitest-source-maps.md"]
-      },
+      {"versions": {"node": "20.18.1"}, "why": "before registerHooks: the unit test hides the function on another release", "evidence": []},
+      {"versions": {"node": "unknown"}, "why": "the retained result does not name the Node.js that ran", "evidence": ["benchmarks/tool-coverage/vitest-source-maps.md"]},
       {"versions": {"node": "26.15.1"}, "why": "latest stable", "evidence": []}
      ]
     }
@@ -302,11 +261,7 @@
    "package": "npm",
    "releases": "https://registry.npmjs.org/npm",
    "latest": {"version": "12.2.3", "published": "2026-11-18"},
-   "minimum": {
-    "10": {"node": "^18.17.0 || >=20.5.0"},
-    "11": {"node": "^20.17.0 || >=22.9.0"},
-    "12": {"node": "^22.22.2 || ^24.15.0 || >=26.0.0"}
-   },
+   "minimum": {"10": {"node": "^18.17.0 || >=20.5.0"}, "11": {"node": "^20.17.0 || >=22.9.0"}, "12": {"node": "^22.22.2 || ^24.15.0 || >=26.0.0"}},
    "boundaries": [
     {
      "operation": "read-lockfile",
@@ -315,13 +270,7 @@
      "change": "lockfileVersion 2, with the packages table; 3 from npm 9",
      "source": "https://github.com/npm/cli/blob/v11.21.3/docs/lib/content/configuring-npm/package-lock-json.md"
     },
-    {
-     "operation": "restore",
-     "before": "11.21.3",
-     "since": "12.0.0",
-     "change": "Node.js 18 and 20 are refused: a constrained Node.js keeps the npm it ships with",
-     "source": "https://registry.npmjs.org/npm"
-    }
+    {"operation": "restore", "before": "11.21.3", "since": "12.0.0", "change": "Node.js 18 and 20 are refused: a constrained Node.js keeps the npm it ships with", "source": "https://registry.npmjs.org/npm"}
    ],
    "operations": [
     {
@@ -331,13 +280,10 @@
      "negative": "an install that fails leaves its cause and no version is called installed",
      "criterion": "the version read from node_modules is the locked one",
      "cases": [
-      {
-       "versions": {"npm": "with Node.js 24.24.0"},
-       "evidence": [
-        "benchmarks/tool-coverage/results/next-versions.jsonl",
-        "benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl"
-       ]
-      },
+      {"versions": {"npm": "9.6.7", "node": "18.17.0"}, "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"versions": {"npm": "10.1.0", "node": "20.9.0"}, "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"versions": {"npm": "11.21.3", "node": "24.24.0"}, "evidence": ["benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl"]},
+      {"versions": {"npm": "11.21.3", "node": "26.15.1"}, "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
       {"versions": {"npm": "12.2.3"}, "why": "latest stable", "evidence": []}
      ]
     },
@@ -349,10 +295,7 @@
      "criterion": "the release and its lockfile are the recorded ones",
      "cases": [
       {"versions": {"lockfileVersion": "1"}, "evidence": ["tests/test_codebase_map_premap_nextjs.py"]},
-      {
-       "versions": {"lockfileVersion": "3"},
-       "evidence": ["tests/test_codebase_map_premap_nextjs.py", "benchmarks/tool-coverage/results/next-versions.jsonl"]
-      }
+      {"versions": {"lockfileVersion": "3"}, "evidence": ["tests/test_codebase_map_premap_nextjs.py", "benchmarks/tool-coverage/results/next-versions.jsonl"]}
      ]
     }
    ]
@@ -363,28 +306,9 @@
    "latest": {"version": "12.31.0", "published": "2026-12-25"},
    "minimum": {"8": {"node": ">=16.14"}, "9": {"node": ">=18.12"}, "11": {"node": ">=22.13"}, "12": {"node": ">=18"}},
    "boundaries": [
-    {
-     "operation": "read-lockfile",
-     "before": "8.15.9",
-     "since": "9.0.0",
-     "change": "lockfileVersion 9.0; format 5 is no longer read",
-     "source": "https://github.com/pnpm/pnpm/blob/v9.0.0/pnpm/CHANGELOG.md"
-    },
-    {
-     "operation": "restore",
-     "before": "9.15.9",
-     "since": "10.0.0",
-     "change": "lockfileVersion 6.0 is refused: the conversion to 9.0 is gone",
-     "source": "https://github.com/pnpm/pnpm/blob/v10.0.0/pnpm/CHANGELOG.md"
-    },
-    {
-     "operation": "restore",
-     "before": "11.5.2",
-     "since": "11.5.3",
-     "until": "11.28.0",
-     "change": "another CI value than the install's makes pnpm install again",
-     "source": "docs/upstream-gaps.md#register-of-forks-and-gaps"
-    }
+    {"operation": "read-lockfile", "before": "8.15.9", "since": "9.0.0", "change": "lockfileVersion 9.0; format 5 is no longer read", "source": "https://github.com/pnpm/pnpm/blob/v9.0.0/pnpm/CHANGELOG.md"},
+    {"operation": "restore", "before": "9.15.9", "since": "10.0.0", "change": "lockfileVersion 6.0 is refused: the conversion to 9.0 is gone", "source": "https://github.com/pnpm/pnpm/blob/v10.0.0/pnpm/CHANGELOG.md"},
+    {"operation": "restore", "before": "11.5.2", "since": "11.5.3", "until": "11.28.0", "change": "another CI value than the install's makes pnpm install again", "source": "docs/upstream-gaps.md#register-of-forks-and-gaps"}
    ],
    "operations": [
     {
@@ -399,16 +323,8 @@
       {"versions": {"pnpm": "11.15.1"}, "evidence": ["benchmarks/minimum-product/pilot.md"]},
       {"versions": {"pnpm": "11.28.0"}, "evidence": ["benchmarks/minimum-product/pilot.md"]},
       {"versions": {"pnpm": "11.29.1"}, "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
-      {
-       "versions": {"pnpm": "9.15.9", "lockfileVersion": "6.0"},
-       "why": "Next Subscriptions: no pnpm declared, the newest that reads the format",
-       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
-      },
-      {
-       "versions": {"pnpm": "12.31.0", "lockfileVersion": "6.0"},
-       "why": "negative: ERR_PNPM_BROKEN_LOCKFILE",
-       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
-      },
+      {"versions": {"pnpm": "9.15.9", "lockfileVersion": "6.0"}, "why": "Next Subscriptions: no pnpm declared, the newest that reads the format", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
+      {"versions": {"pnpm": "12.31.0", "lockfileVersion": "6.0"}, "why": "negative: ERR_PNPM_BROKEN_LOCKFILE", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]},
       {"versions": {"pnpm": "8.15.9", "node": "22.14.0"}, "why": "a pair no run used", "evidence": []}
      ]
     },
@@ -419,10 +335,7 @@
      "negative": "a peer suffix is no part of the release",
      "criterion": "the release and its lockfile are the recorded ones",
      "cases": [
-      {
-       "versions": {"lockfileVersion": "6.0"},
-       "evidence": ["tests/test_codebase_map_premap_nextjs.py", "benchmarks/tool-coverage/results/next-versions.jsonl"]
-      },
+      {"versions": {"lockfileVersion": "6.0"}, "evidence": ["tests/test_codebase_map_premap_nextjs.py", "benchmarks/tool-coverage/results/next-versions.jsonl"]},
       {"versions": {"lockfileVersion": "9.0"}, "evidence": ["tests/test_codebase_map_premap_nextjs.py"]}
      ]
     }
@@ -433,15 +346,7 @@
    "releases": "https://registry.npmjs.org/@yarnpkg/cli-dist",
    "latest": {"version": "4.19.0", "published": "2026-11-21"},
    "minimum": {"4": {"node": ">=18.12.0"}},
-   "boundaries": [
-    {
-     "operation": "restore",
-     "before": "1.22.22",
-     "since": "2.0.0",
-     "change": "another lockfile, other options, and Plug'n'Play as the default: no node_modules",
-     "source": "https://yarnpkg.com/features/pnp"
-    }
-   ],
+   "boundaries": [{"operation": "restore", "before": "1.22.22", "since": "2.0.0", "change": "another lockfile, other options, and Plug'n'Play as the default: no node_modules", "source": "https://yarnpkg.com/features/pnp"}],
    "operations": [
     {
      "id": "restore",
@@ -450,15 +355,8 @@
      "negative": "under Plug'n'Play a tool that looks in node_modules finds nothing, and says so",
      "criterion": "the version read from node_modules is the declared one",
      "cases": [
-      {
-       "versions": {"yarn": "1.22.22"},
-       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl", "benchmarks/tool-coverage/javascript-and-python.md"]
-      },
-      {
-       "versions": {"yarn": "4.19.0", "nodeLinker": "pnp"},
-       "why": "negative",
-       "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]
-      }
+      {"versions": {"yarn": "1.22.22"}, "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl", "benchmarks/tool-coverage/javascript-and-python.md"]},
+      {"versions": {"yarn": "4.19.0", "nodeLinker": "pnp"}, "why": "negative", "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]}
      ]
     },
     {
@@ -467,7 +365,7 @@
      "expected": "the locked release of each direct dependency",
      "negative": "the snapshot keeps no yarn.lock: the release stays unknown",
      "criterion": "no release is stated",
-     "cases": [{"versions": {"yarn": "1.22.22"}, "evidence": ["benchmarks/tool-coverage/results/next-versions.jsonl"]}]
+     "cases": [{"versions": {"yarn": "1.22.22"}, "why": "the measured projects have no yarn.lock", "evidence": []}, {"versions": {"yarn": "4.19.0"}, "why": "latest stable", "evidence": []}]
     }
    ]
   },
@@ -476,15 +374,7 @@
    "releases": "https://registry.npmjs.org/bun",
    "latest": {"version": "1.5.0", "published": "2026-12-18"},
    "minimum": {},
-   "boundaries": [
-    {
-     "operation": "read-lockfile",
-     "before": "1.1.45",
-     "since": "1.2.0",
-     "change": "bun.lock, in text, is the default instead of bun.lockb",
-     "source": "https://github.com/oven-sh/bun/blob/bun-v1.5.0/docs/pm/lockfile.mdx"
-    }
-   ],
+   "boundaries": [{"operation": "read-lockfile", "before": "1.1.45", "since": "1.2.0", "change": "bun.lock, in text, is the default instead of bun.lockb", "source": "https://github.com/oven-sh/bun/blob/bun-v1.5.0/docs/pm/lockfile.mdx"}],
    "operations": [
     {
      "id": "restore",
@@ -494,10 +384,7 @@
      "criterion": "the version read from node_modules is the declared one",
      "cases": [
       {"versions": {"bun": "1.3.2"}, "evidence": ["benchmarks/module-runtime/README.md"]},
-      {
-       "versions": {"bun": "1.4.5"},
-       "evidence": ["benchmarks/module-runtime/README.md", "benchmarks/tool-coverage/results/next-versions.jsonl"]
-      },
+      {"versions": {"bun": "1.4.5"}, "evidence": ["benchmarks/module-runtime/README.md", "benchmarks/tool-coverage/results/next-versions.jsonl"]},
       {"versions": {"bun": "1.5.0"}, "why": "latest stable", "evidence": []}
      ]
     },
@@ -507,10 +394,7 @@
      "expected": "the registry each package of bun.lock comes from",
      "negative": "the locked release stays unknown: no reader takes it from the lockfile, and bun.lockb is not text",
      "criterion": "the origins are the ones the lockfile writes",
-     "cases": [
-      {"versions": {"lockfile": "bun.lock"}, "evidence": ["tests/test_security_sources.py"]},
-      {"versions": {"lockfile": "bun.lockb"}, "why": "the default before 1.2.0", "evidence": []}
-     ]
+     "cases": [{"versions": {"lockfile": "bun.lock"}, "evidence": ["tests/test_security_sources.py"]}, {"versions": {"lockfile": "bun.lockb"}, "why": "the default before 1.2.0", "evidence": []}]
     },
     {
      "id": "record-calls",
@@ -518,10 +402,7 @@
      "expected": "the calls of bun test, with their places",
      "negative": "with parallel workers the tests run unrecorded, and the gap says so",
      "criterion": "the recorded places are the ones of the fixture",
-     "cases": [
-      {"versions": {"bun": "1.4.4"}, "evidence": ["benchmarks/tool-coverage/bun-inspector.md"]},
-      {"versions": {"bun": "1.5.0"}, "why": "latest stable", "evidence": []}
-     ]
+     "cases": [{"versions": {"bun": "1.4.4"}, "evidence": ["benchmarks/tool-coverage/bun-inspector.md"]}, {"versions": {"bun": "1.5.0"}, "why": "latest stable", "evidence": []}]
     }
    ]
   },
@@ -530,15 +411,7 @@
    "releases": "https://registry.npmjs.org/typescript",
    "latest": {"version": "7.1.2", "published": "2026-12-17"},
    "minimum": {"5": {"node": ">=14.17"}, "6": {"node": ">=14.17"}, "7": {"node": ">=16.20.0"}},
-   "boundaries": [
-    {
-     "operation": "read-configuration",
-     "before": "6.0.3",
-     "since": "7.0.2",
-     "change": "another compiler, in native code",
-     "source": "https://registry.npmjs.org/typescript"
-    }
-   ],
+   "boundaries": [{"operation": "read-configuration", "before": "6.0.3", "since": "7.0.2", "change": "another compiler, in native code", "source": "https://registry.npmjs.org/typescript"}],
    "operations": [
     {
      "id": "read-configuration",
