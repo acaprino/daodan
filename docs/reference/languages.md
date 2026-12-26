@@ -204,15 +204,15 @@ A toolchain is carried into the container only where a command needs it (`NEEDS`
 
 Whether each tool tells a program how far it is, in the
 [five states](../architecture/analysis-playbook.md#report-the-progress-of-a-tool) of every integration. The build tools
-have theirs [on their cards](build-tools/README.md#capability-matrix). Of these, the six marked `returned` have a
-reader, tried on the tools themselves. All were checked on the official documentation on 25 December 2026, and the JUnit
-Platform, Vitest, Jest, Playwright and Node's test runner again the day after.
+have theirs [on their cards](build-tools/README.md#capability-matrix). Of these, the eight marked `returned` have a
+reader, tried on the tools themselves. All were checked on the official documentation on 25 December 2026, and again the
+day after the JUnit Platform, unittest, Django, Vitest, Jest, Playwright and Node's test runner.
 
 | Tool | State | What it gives, and the limit |
 |---|---|---|
 | pytest | `total`, returned in step 7 | The [hooks](https://docs.pytest.org/en/stable/reference/reference.html) `pytest_collection_finish` (the tests to run, after the project's selection) and `pytest_runtest_logfinish` (each end, a test tried again once), in a plugin that pytest finds [as an installed one](https://docs.pytest.org/en/stable/how-to/writing_plugins.html) on `PYTHONPATH`. Under pytest-xdist the total comes from xdist's `pytest_xdist_node_collection_finished`. Nothing during the collection. A command that runs pytest twice starts again. The module tests under [tox](build-tools/tox.md#progress) have no count |
-| unittest | `total` | [`countTestCases()`](https://docs.python.org/3/library/unittest.html) of the suite and `stopTest()` of the result. `python -m unittest` has no option for the runner, so Daodan would start `unittest.main` itself |
-| Django | `total` | The same two, in a test runner given with [`--testrunner`](https://docs.djangoproject.com/en/6.1/ref/django-admin/#cmdoption-test-testrunner) that inherits from the project's. Nothing while the test databases are created |
+| unittest | `total`, returned in step 7 | [`countTestCases()`](https://docs.python.org/3/library/unittest.html#unittest.TestSuite.countTestCases) of the suite and [`stopTest()`](https://docs.python.org/3/library/unittest.html#unittest.TestResult.stopTest) of the result. `python -m unittest` has no option for the runner, so Daodan starts in its place a module that calls [`unittest.main`](https://docs.python.org/3/library/unittest.html#unittest.main) with one that counts. The tests of a class whose `setUpClass` fails never start: that count ends below its total |
+| Django | `total`, returned in step 7 | The same two, in a test runner given with [`--testrunner`](https://docs.djangoproject.com/en/6.1/ref/django-admin/#cmdoption-test-testrunner) that inherits from the project's and changes only its [`test_runner`](https://docs.djangoproject.com/en/6.1/topics/testing/advanced/#django.test.runner.DiscoverRunner.test_runner). With `--parallel` the tests of a class are counted together, as it ends. Nothing while the test databases are created |
 | JUnit Platform | `total`, returned in step 7 under Maven and Gradle | A [`TestExecutionListener`](https://docs.junit.org/current/api/org.junit.platform.launcher/org/junit/platform/launcher/TestExecutionListener.html) has the plan and each end. The Platform [finds it on the class path](https://docs.junit.org/6.0.0/advanced-topics/launcher-api.html) of the tests, so JUnit 5 and later, JUnit 4 through Vintage and every other engine of the Platform count alike. A parameterized method, or another container whose tests are known only as it runs, counts once. There is a count only where one JVM runs all the tests: the cards of [Maven](build-tools/maven.md#progress) and [Gradle](build-tools/gradle.md#progress) say when. [Ant](build-tools/ant.md#progress) and [sbt](build-tools/sbt.md#progress) have none yet. TestNG, and JUnit 4 without the Platform, were not checked |
 | Playwright | `total`, returned in step 7 from 1.63 | The [reporter](https://playwright.dev/docs/api/class-reporter)'s `onBegin` and `onTestEnd` (each attempt, a test tried again once). [`--add-reporter`](https://playwright.dev/docs/test-cli) adds it to the project's. Before 1.63 there is only `--reporter`, which takes their place |
 | Vitest | `total`, returned in step 7 from 3.0 | The [reporter](https://vitest.dev/api/advanced/reporters)'s `onTestRunStart` and `onTestModuleEnd`. The unit is `files`: the tests of a file are known only when it loads. [`--reporter`](https://vitest.dev/guide/reporters) takes the place of the configuration's, which the reader names again as [`resolveConfig`](https://vitest.dev/guide/advanced/) lists them |
@@ -228,6 +228,23 @@ Platform, Vitest, Jest, Playwright and Node's test runner again the day after.
 | Git | `events` | [Trace2](https://git-scm.com/docs/api-trace2) says when a phase starts and ends. The counts come at its end |
 | The `scip-*` indexers and rust-analyzer | `none` | At most a bar or lines for people. scip-java starts the project's [Gradle](build-tools/gradle.md#progress) or [Maven](build-tools/maven.md#progress) |
 | OWASP Noir, Corepack, `playwright install` | `none` | Text for people |
+
+pytest, unittest and Django have one reader, [`python_progress.py`](../../daodan/core/dynamic/python_progress.py).
+pytest finds it by itself. For the other two Daodan changes the command that it starts, also behind `uv run` or
+`coverage run`. It first asks the changed command for its help. A run of these two has no count, and goes as it would
+without the reader, where:
+
+- another program starts the tests, such as `make`, tox or a script, or `env` for a `uv run --locked` in the check before
+  a start;
+- the help does not answer: Python ignores `PYTHONPATH` (`-E`, `-I`), the `test` command is one of the project's own
+  with no `--testrunner`, or its `TEST_RUNNER` has no `test_runner`;
+- the command names its own `--testrunner`, which prevails, or the runner makes its result in its own way, as
+  unittest-xml-reporting does.
+
+**Example.** The shop's `catalog` runs `python manage.py test --parallel`. Daodan starts
+`python manage.py test --testrunner=daodan_progress.Runner --parallel`, which prints the same and does what the
+project's `TEST_RUNNER` does, and the page says «24 di 60 test, 40%». Its `make test` would run the same tests, and the
+page would say «Sta lavorando».
 
 Vitest, Jest, Playwright and Node's test runner have one reader,
 [`javascript_progress.cjs`](../../daodan/core/dynamic/javascript_progress.cjs). Node loads it with `--require` before the

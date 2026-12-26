@@ -400,7 +400,7 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
 | [pip](build-tools/pip.md#commands-daodan-runs) | `*requirements*.{txt,in}`, `requirements/*`, `pyproject.toml`, `setup.py` | Daodan's pinned `uv`: `uv pip compile` with index annotations (step 4) and `uv pip install` (step 7) | Installs non-standard filenames (`requirements/base.txt`, `requirements-dev.txt`); if combined install fails, retries root alone (`DAODAN-ALONE`) with a gap (#166). VCS retry via `--overrides without-vcs.txt` |
 | [Poetry](build-tools/poetry.md#commands-daodan-runs) | `poetry.lock` beside `pyproject.toml` | `poetry show` as JSON (every locked package and what requires it, then the top level); an install without the project itself | Lockfile format does not set Poetry version. `_requires_python` in `renovate.py` works around Renovate `44.239.1` dropping PEP 621 `requires-python` on Poetry 2 (#49). No VCS retry |
 | [tox](build-tools/tox.md#commands-daodan-runs) | `tox.toml` > `tox.ini` > `[tool.tox]` > `[tox:tox]` | `tox list` and `tox config` of every environment; environments created without running tests in the preparation; a run that skips the package install and passes the worker caps through `TOX_OVERRIDE` | Prefers direct `pytest`/`unittest` unless tox substitutions/factors or explicit user selection. Env `< 3.12` -> `python_too_old`. Custom `pass_env` or `tox.toml` can drop worker caps |
-| [pytest, unittest](build-tools/families/python.md#tests-and-apps-step-7) | config, CI step, test files | the project's own command under `python_record.py` | Exit 5 or exit 0 with only skipped/deselected summaries (pure pytest log) -> `no_tests` (#39). Wrapper failing before tests -> `tests_not_started` ([ADR 22/12](../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md)) |
+| [pytest, unittest, Django](build-tools/families/python.md#tests-and-apps-step-7) | config, CI step, test files | the project's own command under `python_record.py`. For unittest and Django it names [the reader that counts the tests](languages.md#progress-of-the-tools-without-a-card) | Exit 5 or exit 0 with only skipped/deselected summaries (pure pytest log) -> `no_tests` (#39). Wrapper failing before tests -> `tests_not_started` ([ADR 22/12](../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md)) |
 
 **Problems met.**
 
@@ -428,6 +428,11 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
   `pytest --cov` with no source named, coverage.py measured the plugin with the project, whose threshold failed.
   `pragma: no cover` is not enough, because a project's own `exclude_lines` takes its place: the reader runs under a name
   no file has, which coverage.py never measures.
+- **A count that would have stopped a project's `test` command (26 December 2026).** To count Django's tests Daodan adds
+  `--testrunner`, once the changed command has answered for its help. A `test` command of the project's own, with no such
+  option, answered too: `argparse` prints the help before it refuses an argument it does not know. Its tests would have
+  ended with «unrecognized arguments». Daodan now looks for the option in the help, and where it is not there it starts
+  the command as it was.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -436,12 +441,13 @@ the newest release it carries in that range; Daodan installs 3.14 and every lock
 
 **When it changes.** A new `uv` brings a newer built-in CPython list, which moves open-range projects overnight. Run the
 `uv` suite plus one project with compiled extensions before raising `UV`. When raising Renovate, recheck whether its
-poetry manager now reads `project.requires-python` (then retire `_requires_python`).
+poetry manager now reads `project.requires-python` (then retire `_requires_python`). For a new pytest, Python or Django
+run `tests/test_tool_progress.py -k "pytest or unittest or django"` with `DAODAN_TRY_PYTHON` on a Python that has it.
 
 **Reference tests.** `tests/test_codebase_map_python_environments.py`, `tests/test_codebase_map_premap_python_tests.py`,
 `tests/test_codebase_map_premap_poetry.py`, `tests/test_codebase_map_premap_tox.py`,
-`tests/test_codebase_map_dynamic_python.py`, `tests/test_tool_progress.py` (gate `CONTAINER`),
-`tests/test_kiri_dotenv.py` (gate `DOTENV`),
+`tests/test_codebase_map_dynamic_python.py`, `tests/test_tool_progress.py` (with `DAODAN_TRY_PYTHON`, and gate
+`CONTAINER`), `tests/test_kiri_dotenv.py` (gate `DOTENV`),
 `tests/test_uv_local_paths.py` (gate `UV_PATHS`), `tests/test_dynamic_workers.py` (gate `WORKERS`), and
 `tests/test_real_package_build_tools.py` (gate `BUILD_TOOLS`).
 

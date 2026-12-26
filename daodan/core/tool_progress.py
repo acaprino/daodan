@@ -5,7 +5,7 @@ A tool gives a program one of three things: how much of a whole is done (`tests 
 (`tests 142 -`), or nothing, and then the page keeps to whether the container works or stands still. The first two
 leave the container as `DAODAN-PROGRESS <run> <unit> <done> <total|->`, which `mark` reads back on the host.
 
-In the container a reader beside the tool, such as `pytest_progress.py`, adds `<unit> <done> <total|->` to the file that
+In the container a reader beside the tool, such as `python_progress.py`, adds `<unit> <done> <total|->` to the file that
 `VARIABLE` names, or the tool says it in its own output (`OUTPUT`). The phase's script watches it (`watch`): it says the
 latest value on the phase's standard output, which the tool's own redirection does not reach, when it changed and once
 every `EVERY` seconds. So a reader needs no thread and no clock, and its failure stops nothing. `DAODAN-PROGRESS <run> -`
@@ -22,7 +22,8 @@ UNITS = ("tests", "files", "tasks", "steps", "modules", "targets", "packages", "
 EVERY = 2  # seconds between two values: a suite of an hour leaves at most 1,800 events in the journal
 FILE = "/tmp/daodan-progress"
 READERS = "/daodan/progress"  # a folder for PYTHONPATH that holds the readers alone
-PYTEST = Path(__file__).resolve().parent / "dynamic" / "pytest_progress.py"
+# The reader of pytest, unittest and Django's tests, and the module it is in the container (`python_module`).
+PYTHON, PYTHON_MODULE = Path(__file__).resolve().parent / "dynamic" / "python_progress.py", "daodan_progress"
 # The reader of the tools that Node runs, loaded with its `--require` for the runs of these alone: under a runner of the
 # packages' tests (Turborepo, Nx, Lerna) more of them count at once.
 NODE = Path(__file__).resolve().parent / "dynamic" / "javascript_progress.cjs"
@@ -120,20 +121,20 @@ def watch(run: int | str, tool: str | None = None, log: str = "", argv: Sequence
     return f"daodan_watch {run} {shlex.quote(read)}{total}"
 
 
-def pytest_plugin(source: str) -> str:
-    """The script's line that installs `PYTEST`, which the copy carries as `source`, in `READERS`. pytest loads the
+def python_module(source: str) -> str:
+    """The script's line that installs `PYTHON`, which the copy carries as `source`, in `READERS`. pytest loads the
     plugins of the distributions on its path (docs.pytest.org, «Making your plugin installable by others»): where a
-    command drops PYTHONPATH the plugin is not there and nothing breaks, as an import named in PYTEST_PLUGINS would.
-    The module there runs the reader under a name no file has, which coverage.py never measures: a project that asks for
-    its coverage without saying of what (`pytest --cov`) would have those lines among its own, and miss its threshold."""
-    about, text = f"{READERS}/daodan_progress-1.dist-info", f"{READERS}/pytest_progress.txt"
-    module = (f'names = {{"__name__": __name__}}\nwith open("{text}", "rb") as reader:\n'
-              '    exec(compile(reader.read(), "<daodan-progress>", "exec"), names)\n'
-              'pytest_configure = names["pytest_configure"]\n')
-    return (f"( mkdir -p {about} && cp {source} {text} && printf %s {shlex.quote(module)} > {READERS}/daodan_progress.py"
+    command drops PYTHONPATH the plugin is not there and nothing breaks, as an import named in PYTEST_PLUGINS would. The
+    commands of unittest and Django name the module (`dynamic.python.counted`).
+    The module runs the reader under a name no file has, which coverage.py never measures: a project that asks for its
+    coverage without saying of what (`pytest --cov`) would have those lines among its own, and miss its threshold."""
+    about, text = f"{READERS}/{PYTHON_MODULE}-1.dist-info", f"{READERS}/{PYTHON.stem}.txt"
+    module = (f'with open("{text}", "rb") as reader:\n    code = reader.read()\n'
+              'exec(compile(code, "<daodan-progress>", "exec"))\n')
+    return (f"( mkdir -p {about} && cp {source} {text} && printf %s {shlex.quote(module)} > {READERS}/{PYTHON_MODULE}.py"
             f" && printf 'Metadata-Version: 2.1\\nName: daodan-progress\\nVersion: 1\\n' > {about}/METADATA"
-            f" && printf '[pytest11]\\ndaodan_progress = daodan_progress\\n' > {about}/entry_points.txt"
-            f" && printf 'daodan_progress.py,,\\n' > {about}/RECORD ) 2>/dev/null || true")
+            f" && printf '[pytest11]\\n{PYTHON_MODULE} = {PYTHON_MODULE}\\n' > {about}/entry_points.txt"
+            f" && printf '{PYTHON_MODULE}.py,,\\n' > {about}/RECORD ) 2>/dev/null || true")
 
 
 def count(word: str, digits: int = 5) -> int | None:

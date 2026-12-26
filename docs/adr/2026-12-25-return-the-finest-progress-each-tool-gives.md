@@ -57,9 +57,10 @@ toolchain, package manager, test runner or analyzer, new or changed
   [tools without a card](../reference/languages.md#progress-of-the-tools-without-a-card), checked on the official
   documentation on 25 December 2026.
 - [`tests/test_tool_progress.py`](../../tests/test_tool_progress.py): the line, the readers and what the page is told.
-  It passes with pytest 5.4.3, 6.2.5, 8.4.0 and 9.2.0, also under pytest-xdist 3.9.0 and pytest-cov 7.1.0, with Gradle
-  6.9.4, 7.6.4, 8.14.9, 9.2.0 and 9.9.4, with Maven 3.6.3, 3.8.8, 3.9.11, 3.10.0 and 4.0.0-rc-7, both on tests of JUnit
-  5.11.4, with Go 1.27.5, with Cargo 1.74.1, 1.89.0 and 1.100.1, and on the output of CTest 3.28.3 and Meson 1.13.1.
+  It passes with pytest 5.4.3, 6.2.5, 7.4.4, 8.4.0 and 9.2.0, also under pytest-xdist 3.9.0 and pytest-cov 7.1.0, with
+  unittest of Python 3.8 to 3.14, with Django 2.2, 3.2, 4.2, 5.2 and 6.0, with Gradle 6.9.4, 7.6.4, 8.14.9, 9.2.0 and
+  9.9.4, with Maven 3.6.3, 3.8.8, 3.9.11, 3.10.0 and 4.0.0-rc-7, both on tests of JUnit 5.11.4, with Go 1.27.5, with
+  Cargo 1.74.1, 1.89.0 and 1.100.1, and on the output of CTest 3.28.3 and Meson 1.13.1.
   It passes with the last release of each major version of Jest from 20 to 30, with sixteen of Vitest from 0.10 to 5.1
   (the six from 3.0 have a count) and with Playwright 1.50, 1.62 and 1.66 (the last has one). It passes with Node
   18.20.8, 20.20.2, 22.24.0, 24.24.0, 25.9.0 and 26.15.1 (the last four have a count of its test runner), and with the

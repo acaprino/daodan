@@ -251,6 +251,8 @@ def package_manager(scope: dict) -> str:
 def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None) -> list[str]:
     """Run each declared suite at the app's cwd. A suite prints its own exit code and stops nothing: the start is
     tried after a failed one too, and the module is then `not_verified` (`runner.run_processes`)."""
+    from daodan.core.dynamic import python
+
     lines = []
     for index, test in enumerate(one.get("verify") or ()):
         argv = test.get("argv")
@@ -260,7 +262,7 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None) -> l
             preparation.TECHNOLOGIES.values(), {**test, "argv": argv}
         )) is not None:
             argv = rewritten
-        command = shlex.join(argv) if argv else "exit 127"
+        command = shlex.join(python.counted(argv) or argv) if argv else "exit 127"
         screen = preparation.base.command_prefix(preparation.TECHNOLOGIES.values(), one)
         line = f"timeout -k 30 {TEST_TIMEOUT} {screen}sh -c {shlex.quote(command)}"
         cwd = folder(test.get("root") or one["root"])
