@@ -86,7 +86,8 @@ there. [`run.sh`](run.sh) runs every step of the measures in one go (this one,
 [Kingfisher's](#kingfishers-rules-in-secretlints-engine) and [Titus's](#tituss-rules-in-secretlints-engine)), since
 the later steps read the raw findings in `<work>`.
 It runs in a cloud session when the owner asks for it, from a disposable checkout and with an absolute private path:
-`sh benchmarks/secret-detection/run.sh <work>`. It takes about 90 minutes on 4 cores and writes the files of
+`sh benchmarks/secret-detection/run.sh <work>`. It took 18 minutes on 2 cores on 16 December 2026
+([run 49771212023](https://github.com/acaprino/daodan/actions/runs/49771212023)), and it writes the files of
 `benchmarks/secret-detection/results/`. A run on the owner's computer needs an explicit request. Record the
 environment, commit, file count and errors with the results.
 A finding with no label is counted as unlabelled. Its line stays in the private working directory.

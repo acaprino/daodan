@@ -128,8 +128,9 @@ the run would fail.
 
 - `tests` is pytest's own command line: files, `-k`, `-m`. The run keeps for 14 days the logs a test writes under
   pytest's `tmp_path`.
-- `<release>` is one that `gh release list` shows. Only the ten newest `dev-*` stay: `release.yml` makes a new one.
-- A cloud session has no `gh workflow run`. There the same start is
+- `<release>` is the tag of one of the [releases](https://github.com/acaprino/daodan/releases). Only the ten newest `dev-*` stay:
+  `release.yml` makes a new one.
+- The same start by REST, for a cloud session, is
   `gh api -X POST repos/acaprino/daodan/actions/workflows/windows-containers.yml/dispatches -f ref=develop -f 'inputs[tests]=<files> -k <names>'`.
 - A test that waits for a variable `DAODAN_<NAME>_SMOKE` is skipped without it, and the run is green all the same. The
   workflow sets every one. Started elsewhere, read what was skipped (`-rs`).

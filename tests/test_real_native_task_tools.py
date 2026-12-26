@@ -246,8 +246,8 @@ def _approving(name, monkeypatch):
     def answer():
         while not stopped.wait(egress.POLL):
             for request in egress.pending(name):
-                egress.respond(request["host"], name, "once")
                 asked.add(request["host"])
+                egress.respond(request["host"], name, "once")
 
     with egress.analysis(name), monkeypatch.context() as settings:
         settings.setenv(egress.ANSWERS, "app")

@@ -35,7 +35,7 @@ step at work is, and do «Avvia» and «Spegni» turn Daodan's Linux machine on 
       -f url=https://github.com/square/javapoet -f branch=master -f percentage=false
   ```
 
-  `<release>` is one that `gh release list` shows. `percentage=false` is for a project whose tools give no total. `stop=run_and_observe` presses «Spegni» in that step,
+  `<release>` is the tag of one of the [releases](https://github.com/acaprino/daodan/releases). `percentage=false` is for a project whose tools give no total. `stop=run_and_observe` presses «Spegni» in that step,
   then «Rianalizza». The run keeps the photos and the logs for 14 days.
 
 **Example.** JavaPoet's tests are JUnit 4, which gives no total. The bar says «71 test finora» and grows to «343 test

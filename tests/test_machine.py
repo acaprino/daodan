@@ -178,7 +178,8 @@ def test_a_distribution_that_runs_with_no_engine_is_off_and_is_left_to_go_off_by
 def test_a_machine_that_does_not_answer_or_goes_off_meanwhile_is_a_state(wsl):
     one = machine.Machine()
     wsl.answer = subprocess.TimeoutExpired("wsl.exe", 20)
-    assert one.read() == {"state": "no_answer", "busy": False, "disk": one.read()["disk"], "containers": []}
+    seen = one.read()
+    assert seen == {"state": "no_answer", "busy": False, "disk": seen["disk"], "containers": []}
     wsl.answer = MEMORY
     assert one.read()["state"] == "no_answer"
 
