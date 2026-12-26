@@ -3,7 +3,7 @@ and what the host believes of it.
 
     python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py
 
-No container: the shell functions run in this machine's `sh`, and pytest, Gradle, Go and Cargo, where they are, on
+No container: the shell functions run in this machine's `sh`, and pytest, Gradle, Go, Cargo and Node, where they are, on
 projects written here. To try another version put its program first on PATH, or give the Python that has its pytest.
 Vitest, Jest and Playwright need a folder that has them (`npm i --prefix <folder> vitest jest @playwright/test`),
 Maven and JUnit the leave to fetch what `~/.m2` lacks:
@@ -328,23 +328,32 @@ def test_cargo_says_how_many_tests_have_ended(tmp_path):
         ended.stdout, (tmp_path / "tool.log").read_text(encoding="utf-8"))
 
 
-SEEN = "JSON.stringify([process.argv.slice(2), process.env.NODE_OPTIONS, process.env.DAODAN_PROGRESS || null])"
+# From 24 Node starts a file of tests with its own options, those of NODE_OPTIONS among them: every preload is there.
+SEEN = ("JSON.stringify([process.argv.slice(2), process.execArgv.filter(word => !word.startsWith('--require=')),"
+        " process.env.NODE_OPTIONS, process.env.DAODAN_PROGRESS || null])")
 
 
-def counted_by_node(tmp_path: Path, shop: Path, command: str) -> tuple[list[str], str]:
-    """What the reader of the tools of Node wrote as the project's `command` ran, and the command's output. The command
-    ends as without the reader, and leaves the same lines in the file `seen`."""
+def counted_by_node(tmp_path: Path, shop: Path, command: str) -> tuple[list[str], list[subprocess.CompletedProcess]]:
+    """What the reader of the tools of Node wrote as the project's `command` ran, and the command without and with it: it
+    ends the same, and leaves the same lines in the file `seen`."""
     (tmp_path / "node_modules").mkdir()
     reader, said = shutil.copy(tool_progress.NODE, tmp_path / tool_progress.NODE_NAME), tmp_path / "said"
     ran = []
-    for given in ({}, {tool_progress.VARIABLE: str(said), "NODE_OPTIONS": f"--no-warnings --require {reader}"}):
+    for given in ({}, {tool_progress.VARIABLE: str(said), "NODE_OPTIONS": f"--no-deprecation --require {reader}"}):
         (shop / "seen").unlink(missing_ok=True)
         said.write_text("", encoding="utf-8")
         ended = subprocess.run(["sh", "-c", command], capture_output=True, text=True, timeout=120, cwd=shop,
-                               env={**os.environ, "CI": "true", "NODE_OPTIONS": "--no-warnings", **given})
-        ran.append((ended.returncode, sorted((shop / "seen").read_text(encoding="utf-8").splitlines())))
-    assert ran[0] == ran[1] and ran[0][1], ended.stdout + ended.stderr
-    return said.read_text(encoding="utf-8").splitlines(), ended.stdout
+                               env={**os.environ, "CI": "true", "NODE_OPTIONS": "--no-deprecation", **given})
+        ran.append((ended, sorted((shop / "seen").read_text(encoding="utf-8").splitlines())))
+    (plain, before), (told, after) = ran
+    assert (plain.returncode, before) == (told.returncode, after) and before, told.stdout + told.stderr
+    return said.read_text(encoding="utf-8").splitlines(), [plain, told]
+
+
+def files_of_tests(head: str) -> dict:
+    """Three, one of which has a test that fails. Each leaves in the file `seen` what it sees."""
+    return {f"part{n}.test.js": f"{head}test('part{n}', () => {{ fs.appendFileSync('seen', '{n}' + {SEEN} + '\\n') }})\n"
+                                + "test('bad', () => { throw new Error('1 != 2') })\n" * (n == 2) for n in range(1, 4)}
 
 
 OWN = "class { constructor() { require('fs').appendFileSync('seen', 'the reporter of the project\\n') } }"
@@ -374,12 +383,10 @@ def test_a_tool_of_node_says_how_many_of_its_tests_have_ended(tmp_path, tool):
     since, command, head, configuration, told = NODE_SHOPS[tool]
     shop = written(tmp_path / "shop", {
         "package.json": json.dumps({"name": "shop", "scripts": {"test": command}}), "own.cjs": f"module.exports = {OWN}",
-        **configuration, **{
-            f"part{n}.test.js": f"{head}test('part{n}', () => {{ fs.appendFileSync('seen', '{n}' + {SEEN} + '\\n') }})\n"
-                                + "test('bad', () => { throw new Error('1 != 2') })\n" * (n == 2) for n in range(1, 4)}})
+        **configuration, **files_of_tests(head)})
     (shop / "node_modules").symlink_to(NODE_MODULES)
-    said, output = counted_by_node(tmp_path, shop, "npm test")
-    assert said == ([*told, ""] if tuple(map(int, version[:2])) >= since else []), output
+    said, (_, ended) = counted_by_node(tmp_path, shop, "npm test")
+    assert said == ([*told, ""] if tuple(map(int, version[:2])) >= since else []), ended.stdout
 
 
 @posix
@@ -415,9 +422,63 @@ def test_the_reporter_of_a_tool_of_node_takes_the_place_of_no_other(tmp_path, to
         f"node_modules/{tool}/dist/node.js": "exports.parseCLI = words => ({ options: words })\nexports.resolveConfig = "
             "async () => { console.log('the configuration says a word'); setInterval(() => {}, 1000)\n"
             f"  return {{ test: {{ reporters: {json.dumps(configured)} }} }} }}\n"})
-    said, output = counted_by_node(tmp_path, shop, f"node node_modules/{tool}/bin/main.js {words}")
+    said, (_, ended) = counted_by_node(tmp_path, shop, f"node node_modules/{tool}/bin/main.js {words}")
     reader = str(tmp_path / tool_progress.NODE_NAME)
-    assert output == after.replace("READER", reader) + "\n" and said == ([""] if "READER" in after else [])
+    assert ended.stdout == after.replace("READER", reader) + "\n" and said == ([""] if "READER" in after else [])
+
+
+def timeless(text: str) -> str:
+    """What Node printed, without the times it took and the number of its process."""
+    return re.sub(r"(duration_ms:? |time=\"|timestamp=\"|hostname=\"|\(node:|\()[^ \")]+(ms)?", r"\1", text)
+
+
+@posix
+@node
+@pytest.mark.parametrize(("command", "files"), [
+    ("npm test", 3),
+    ("node --test --test-reporter tap empty.js", 1),
+    ("node --test --test-reporter=./own.cjs --test-reporter-destination=stderr -- -odd.js", 1),
+    ("node --test --test-reporter=spec --test-reporter=junit --test-reporter-destination=stdout"
+     " --test-reporter-destination=stderr", 3),
+    ("node --test --experimental-test-coverage --test-name-pattern=part", 3),
+    ('NODE_OPTIONS="--test-reporter=dot $NODE_OPTIONS" node --test', 3),
+    ("node --test --test-concurrency=1 part1.test.js stops.js", 2),
+    # no count: Node refuses the first, the tests of the second are in one process, the third can have other reporters
+    ("node --test --test-reporter=spec --test-reporter=tap", 0),
+    ("node --test --experimental-test-isolation=none", 0),
+    ("node --test --experimental-default-config-file", 0),
+], ids=["npm", "reporter", "destination", "two-reporters", "coverage", "environment", "stopped", "refused", "one-process",
+        "configured"])
+def test_the_runner_of_node_says_how_many_of_its_files_have_ended(tmp_path, command, files):
+    """It starts over with one more reporter and prints the same, also when a test stops it. An older Node (before 22.15)
+    cannot, and says nothing."""
+    shop = written(tmp_path / "shop", {
+        "package.json": json.dumps({"name": "shop", "scripts": {"test": "node --test"}}),
+        "node.config.json": json.dumps({"test": {"test-reporter": "dot", "test-reporter-destination": "stdout"}}),
+        "own.cjs": "module.exports = async function* (events) { for await (const { type } of events) yield type + ' ' }\n",
+        "empty.js": "", "-odd.js": "",
+        "stops.js": "const { test } = require('node:test')\ntest('stops', () => { process.kill(process.ppid)\n"
+                    "  return new Promise(done => setTimeout(done, 60000)) })\n",
+        **files_of_tests("const { test } = require('node:test')\nconst fs = require('fs')\n")})
+    said, (plain, told) = counted_by_node(tmp_path, shop, f"{command}; c=$?; echo $c >> seen; exit $c")
+    can = subprocess.run(["node", "-p", "typeof process.execve"], capture_output=True, text=True).stdout == "function\n"
+    assert list(dict.fromkeys(filter(None, said))) == [f"files {n} {files}" for n in range(files + 1)] * (can and files > 0)
+    assert not said or not said[-1] or "stops" in command
+    for before, after in ((plain.stdout, told.stdout), (plain.stderr, told.stderr)):
+        assert timeless(before) == timeless(after)
+
+
+@posix
+@node
+def test_the_runner_of_node_counts_a_file_once_all_its_tests_have_ended(tmp_path):
+    """And says how many files there are before the first test ends."""
+    read = ("async () => { await new Promise(done => setTimeout(done, 400))\n"
+            "  fs.appendFileSync('read', fs.readFileSync('../said') + '-\\n') }")
+    test = f"const {{ test }} = require('node:test')\nconst fs = require('fs')\ntest('one', {read})\ntest('two', {read})\n"
+    shop = written(tmp_path / "shop", {"cart.test.js": test, "till.test.js": test})
+    said, _ = counted_by_node(tmp_path, shop, "node --test --test-concurrency=1; echo $? >> seen")
+    reads = (shop / "read").read_text(encoding="utf-8").split("-\n")[4:-1]  # the first four without the reader
+    assert reads == (["files 0 2\n"] * 2 + ["files 0 2\nfiles 1 2\n"] * 2 if said else [""] * 4)
 
 
 MODULE = """<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
@@ -431,12 +492,13 @@ NEEDS = ("<dependencies>" + "".join(
     f"<dependency><groupId>{group}</groupId><artifactId>{name}</artifactId><version>{version}</version></dependency>"
     for group, name, version in (("org.junit.jupiter", "junit-jupiter", "5.11.4"),
                                  ("org.junit.platform", "junit-platform-launcher", "1.11.4"))) + "</dependencies>")
-OWN = ("<profiles><profile><id>own</id><activation><property><name>own</name></property></activation><properties>"
-       "<maven.test.additionalClasspath>${project.basedir}/own</maven.test.additionalClasspath></properties></profile></profiles>")
+OWN_PATH = ("<profiles><profile><id>own</id><activation><property><name>own</name></property></activation><properties>"
+            "<maven.test.additionalClasspath>${project.basedir}/own</maven.test.additionalClasspath></properties>"
+            "</profile></profiles>")
 JVM_SHOPS = {
     # five planned: the one with values counts once, the one of a disabled class ends with it, and those that a test
     # starts, in its JVM or in a Maven, count nothing
-    "tests": {"pom.xml": MODULE.format(name="shop", packaging="jar", more=NEEDS + OWN), "own/own.txt": "",
+    "tests": {"pom.xml": MODULE.format(name="shop", packaging="jar", more=NEEDS + OWN_PATH), "own/own.txt": "",
               "inner/pom.xml": MODULE.format(name="inner", packaging="pom", more=""),
               "settings.gradle": "rootProject.name = 'shop'\n", "build.gradle":
               "plugins { id 'java' }\nrepositories { mavenLocal(); mavenCentral() }\n"
@@ -559,7 +621,8 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
     checked = [{"path": "t", "runner": "pytest", "argv": ["pytest"]}, {"path": "go.mod", "runner": go.RUNNER, "argv": go.ARGV},
                {"path": "package.json", "runner": "jest", "script": "test"}]
     scripted = [{"root": "web", "runner": "vitest", "declared_in": "web/package.json#scripts.test"},
-                {"root": ".", "runner": "turbo", "declared_in": "package.json#scripts.test"}]
+                {"root": ".", "runner": "turbo", "declared_in": "package.json#scripts.test"},
+                {"root": "till", "runner": "node:test", "declared_in": "till/package.json#scripts.test"}]
     texts = {"cargo": rust.scripts([".", "api"], [])[1], "gradle": tested,
              "meson": clang.scripts({"runs": [meson]}, {})[1],
              "go": go.scripts({"runs": [{"root": "api", "runner": go.RUNNER, "argv": go.ARGV}]})[1],
@@ -580,7 +643,7 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
     assert tool_progress.watch(1, go.RUNNER, "/out/verify-1-1.log", go.ARGV, "/work") in texts["modules"]
     assert all("go list" in texts[name] for name in ("go", "modules"))
     # The tools of Node one at a time: under Turborepo more of them would count at once.
-    assert tool_progress.watch(0) in texts["node"] and "daodan_watch 1 " not in texts["node"]
+    assert [f"daodan_watch {n} " in texts["node"] for n in range(3)] == [True, False, True]
     assert "${DAODAN_PROGRESS:+ --require /daodan/state/in/node_modules/javascript_progress.cjs}" in texts["node"]
     assert [tool_progress.NODE_NAME in line for line in texts["modules"].splitlines() if " && timeout -k " in line] == [
         False, False, True]
@@ -755,6 +818,7 @@ SLOW = {"src/test/java/CartTest.java":
         "import org.junit.jupiter.api.Test;\n\nclass CartTest {\n" + "".join(
             f"    @Test void part{n}() throws Exception {{ Thread.sleep(2500); }}\n" for n in range(1, 5)) + "}\n"}
 SHOPS = {  # each step takes longer than the time between two values
+    "node:test": packaged("node --test --test-concurrency=1", "const { test } = require('node:test')\n"),
     "vitest": packaged("vitest run --no-file-parallelism", "import { test } from 'vitest'\n", vitest="5.1.2"),
     "jest": packaged("jest --runInBand", "", jest="30.5.2"),
     "playwright": packaged("playwright test --workers=1", "const { test } = require('@playwright/test')\n",
@@ -834,8 +898,8 @@ def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool,
 @pytest.mark.parametrize(("tool", "totals"), [
     ("pytest", {"tests": 6}), ("module", {"tests": 6}), ("gradle", {"tasks": 10, "tests": 4}), ("maven", {"tests": 4}),
     ("modules", {"modules": 4}), ("meson", {"steps": 6, "tests": 4}), ("cmake", {"tests": 4}), ("cargo", {"targets": None}),
-    ("go", {"packages": 4}), ("rust", {"tests": None}), ("vitest", {"files": 4}), ("jest", {"files": 4}),
-    ("playwright", {"tests": 4})])
+    ("go", {"packages": 4}), ("rust", {"tests": None}), ("node:test", {"files": 4}), ("vitest", {"files": 4}),
+    ("jest", {"files": 4}), ("playwright", {"tests": 4})])
 def test_from_a_real_container_the_count_reaches_the_journal_while_the_tool_works(tmp_path, tool, totals):
     """The whole way, from the tool in Daodan's own Kiri to the events the page reads. The counts are printed for the
     record."""

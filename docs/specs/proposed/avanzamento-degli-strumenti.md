@@ -3,8 +3,8 @@
 [Specifiche](../README.md#proposed) · [Regola e contratto](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) · [Decisione](../../adr/2026-12-25-return-the-finest-progress-each-tool-gives.md) · [Roadmap](../../roadmap.md#stato-generale-dei-filoni)
 
 **Stato · 26 dicembre 2026.** Il percorso intero è nel codice, dalla riga nel container alla pagina. Hanno un lettore
-Gradle, Maven, Go, Cargo, Meson e CTest e, per i test, pytest, JUnit Platform, Vitest, Jest e Playwright. Mancano gli
-altri strumenti e alcuni passi. Nessun conteggio è stato letto in un container vero: la
+Gradle, Maven, Go, Cargo, Meson e CTest e, per i test, pytest, JUnit Platform, Vitest, Jest, Playwright e il test runner
+di Node. Mancano gli altri strumenti e alcuni passi. Nessun conteggio è stato letto in un container vero: la
 [prova](../../../tests/test_tool_progress.py) è pronta (`real_container`) e aspetta la corsa.
 
 ## In breve
@@ -26,10 +26,9 @@ direbbe «14 di 60 test, 23%», senza altre modifiche: né il server né la pagi
 L'ordine segue quanti progetti usano lo strumento, tra i 228 di [`examples/`](../../reference/reference-corpus.md) con un
 comando di test (il `runner` in `commands.json`, contato il 26 dicembre 2026). Quanto durano quei test non è misurato.
 
-1. **Il test runner di Node** (25 progetti). Solo quanti finora.
-2. **.NET** (15). I test, dove il progetto usa Microsoft.Testing.Platform.
-3. **unittest e Django** (11). Contano come pytest, ma il comando va avviato da un programma di Daodan.
-4. **Gli altri**, quando si tocca la loro integrazione: Mocha, i test di JUnit sotto Ant e sbt, gli ambienti di tox,
+1. **.NET** (15 progetti). I test, dove il progetto usa Microsoft.Testing.Platform.
+2. **unittest e Django** (11). Contano come pytest, ma il comando va avviato da un programma di Daodan.
+3. **Gli altri**, quando si tocca la loro integrazione: Mocha, i test di JUnit sotto Ant e sbt, gli ambienti di tox,
    Bazel, Conan, e chi dà solo quanto ha fatto finora (la build di Cargo nel passo 7, Ant, sbt, Autotools, Bun), e ogni
    altro strumento che, nella sua scheda o tra gli strumenti senza scheda, dà un conteggio non ancora restituito: APT,
    webpack, Vite, Karma con Jasmine.

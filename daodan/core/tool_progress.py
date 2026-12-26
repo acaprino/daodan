@@ -26,7 +26,7 @@ PYTEST = Path(__file__).resolve().parent / "dynamic" / "pytest_progress.py"
 # The reader of the tools that Node runs, loaded with its `--require` for the runs of these alone: under a runner of the
 # packages' tests (Turborepo, Nx, Lerna) more of them count at once.
 NODE = Path(__file__).resolve().parent / "dynamic" / "javascript_progress.cjs"
-NODE_RUNNERS = ("vitest", "jest", "playwright")
+NODE_RUNNERS = ("vitest", "jest", "playwright", "node:test")
 # In the container's folder of the inputs, as a package's file is: Vitest loads such a reporter as it is, and gives any
 # other to the project's Vite, which can refuse one outside the project (3.0.9 with Vite 6 did).
 NODE_NAME = f"node_modules/{NODE.name}"

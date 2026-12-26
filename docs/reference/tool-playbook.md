@@ -303,7 +303,7 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
    `typescript_unbound.js` capped at 4 regexes #213). Step 7 preloads `NODE_OPTIONS="--require .../javascript_record.js"`
    (`@babel/core@7.29.7`, without breaking serialized `page.evaluate` functions W3 C5) and runs every recorded script with
    the **restore manager** ([ADR 22/12](../adr/2026-12-22-run-recorded-package-tests-with-the-restore-manager.md)). A
-   script of Vitest, Jest or Playwright also gets the
+   script of Vitest, Jest, Playwright or Node's test runner also gets the
    [reader of its count](languages.md#progress-of-the-tools-without-a-card).
 
 | Tool | Recognized by | Started with | Correct today |
@@ -335,6 +335,10 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
   `node_modules` Vitest loads it as it is. Their option takes the place of the configuration's reporters, so the reader
   names those again. With one worker Jest runs the tests in its own process, where they saw the added words in
   `process.argv`: the reader takes them away.
+- **A reporter of Daodan's in Node's test runner (26 December 2026).** Node reads `--test-reporter` before it loads any
+  file, and one in `NODE_OPTIONS` stopped each script that names its own: Node wants a destination for each. So the
+  reader starts the same process over with `process.execve`. A second process would have needed the signals passed on. A
+  reporter written as an asynchronous generator lost the last lines of a stopped run, and a `Transform` does not.
 
 **Example.** The shop pins Node 18 and says nothing about npm. Daodan installs Node 18 and keeps the npm it ships with.
 Its legacy `ui/` folder has a Yarn 1 lockfile without `.yarnrc.yml`, so Yarn 1 restores it with `--frozen-lockfile` in
@@ -344,7 +348,8 @@ an isolated `COREPACK_HOME` and the lockfile stays untouched.
 `verifyDepsBeforeRun` and process-group handling. For Yarn/Renovate, check `@yarnpkg/parsers` (`3.1.0` inside Renovate
 `44.239.1`), Classic v1 detection and Corepack strict mode. For `tsc`, re-record `tests/fixtures/premap/outputs/tsc_alias.json`
 in a container. For Bun, check lockfile format and JSC inspector. For Vitest, Jest and Playwright, run
-`tests/test_tool_progress.py -k node` with `DAODAN_TRY_NODE` on a folder where the new version is installed.
+`tests/test_tool_progress.py -k node` with `DAODAN_TRY_NODE` on a folder where the new version is installed. For Node's
+test runner, run it with the new Node first on the `PATH`.
 
 **Reference tests.** `tests/test_toolchain_defaults.py`, `tests/test_codebase_map_preparation.py`,
 `tests/test_codebase_map_shared_node.py`, `tests/test_security_sources.py`,
