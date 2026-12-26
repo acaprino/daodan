@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -29,6 +30,25 @@ failed = {name: said[0 if recorded else 1] for name, said in chosen.items() if s
 print(f"\\nrunning {len(chosen)} tests", flush=True)
 if "hang" in failed.values():
     os.system("sleep 60")
+if "slow" in chosen:
+    time.sleep(2 if recorded else 1)
+if "environment" in chosen:
+    with open("environment", "a") as kept:
+        given = open("/proc/self/environ").read().split("\\0")  # Python adds LC_CTYPE to its own
+        kept.write(f"{os.getcwd()} {sorted(set(given) - {'RECORDED=1'})}\\n")
+if "daemon" in chosen:  # it waits for the end of a daemon that is no child of its own, as a test of a service does
+    shell = subprocess.run("sleep 60 > /dev/null 2>&1 & echo $!", shell=True, capture_output=True, text=True)
+    os.kill(int(shell.stdout), 9)
+    end = time.monotonic() + 5
+    while os.path.exists(f"/proc/{int(shell.stdout)}"):
+        if time.monotonic() > end:
+            failed = {"daemon": "the daemon never ended"}
+            break
+        time.sleep(0.01)
+if "deaf" in tests and recorded:  # a server that does not end when it is asked to
+    subprocess.Popen(["sh", "-c", "trap '' TERM; touch deaf; sleep 60"], start_new_session=True)
+    while not os.path.exists("deaf"):
+        time.sleep(0.01)
 if "leaves" in tests:  # a server the recorded test does not stop, with its lock
     if recorded:
         server = subprocess.Popen([sys.executable, "-c", SERVER], start_new_session=True)
@@ -53,15 +73,17 @@ LATE = "thread 'main' panicked at src/lib.rs:9:5:\\ncalled `Result::unwrap()` on
 WRONG = "thread 'main' panicked at src/lib.rs:9:5:\\nassertion `left == right` failed\\n  left: 3\\n right: 4"
 
 
-def run(tmp_path: Path, tests: dict, *args: str, least: float = 10, **options):
+def run(tmp_path: Path, tests: dict, *args: str, least: float = 10, ending: float = 30, until: float = 3600, **options):
     """The recorded run of a libtest program with `tests` (`{name: (what fails recorded, what fails alone)}`, None: it
-    passes): the exit code, the receipt, the runs the program counted, and what reached the log."""
+    passes), stopped `until` seconds from now: the exit code, the receipt, the runs the program counted, and what reached
+    the log."""
     program = tmp_path / "shop-1a2b"
     program.write_text(LIBTEST.replace("{TESTS}", repr(tests).replace("\\\\n", "\\n")), encoding="utf-8")
     start = ("import sys; sys.path.insert(0, sys.argv.pop(1)); import callgrind_run as it; it.LEAST = float(sys.argv.pop(1));"
-             "raise SystemExit(it.main(sys.argv[1:]))")
-    words = [sys.executable, "-I", "-c", start, str(Path(callgrind_run.__file__).parent), str(least), "libtest",
-             str(tmp_path / "again.jsonl"), str(len(RECORDER)), *RECORDER, sys.executable, str(program), *args]
+             "it.ENDING = float(sys.argv.pop(1)); raise SystemExit(it.main(sys.argv[1:]))")
+    words = [sys.executable, "-I", "-c", start, str(Path(callgrind_run.__file__).parent), str(least), str(ending),
+             str(time.time() + until), "libtest", str(tmp_path / "again.jsonl"), str(len(RECORDER)), *RECORDER,
+             sys.executable, str(program), *args]
     with open(tmp_path / "tests.log", "ab") as log:
         done = subprocess.run(words, cwd=tmp_path, **{"stdout": log, "stderr": log, **options})
     receipts = [json.loads(line) for line in (tmp_path / "again.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -90,7 +112,9 @@ def test_a_test_that_ran_out_of_time_runs_once_more_alone_and_the_recorded_run_s
     # out of time under the recorder, wrong without it
     ({"pays": (LATE, WRONG)}, {"pays": "failed"}),
     # the second run ends well and has run no test
-    ({"pays": (LATE, "gone")}, {"pays": "failed"}),
+    ({"pays": (LATE, "gone")}, {"pays": "not_run"}),
+    # the same, after a second run that passed: each is judged by its own words
+    ({"pays": (LATE, None), "ships": (LATE, "gone")}, {"pays": "passed", "ships": "not_run"}),
 ])
 def test_a_failure_the_recorder_does_not_explain_keeps_the_exit_code(tmp_path, tests, again):
     code, [receipt], runs, _log = run(tmp_path, tests)
@@ -122,6 +146,40 @@ def test_the_second_runs_share_the_time_of_the_recorded_one(tmp_path):
     assert [line.split()[0] for line in runs] == ["recorded", "normal"]
 
 
+def test_the_second_runs_have_the_time_the_recorded_one_took_and_not_a_fixed_one(tmp_path):
+    code, [receipt], _runs, _log = run(tmp_path, {"slow": (LATE, None)}, least=0.2)
+    assert code == 0 and receipt["seconds"] >= 2 and receipt["again"][0]["seconds"] >= 1
+
+
+def test_the_second_runs_end_before_the_whole_run_is_stopped_and_the_receipt_is_written(tmp_path):
+    """A test CTest stopped after half an hour of the run's hour and that hangs again: what is known of the run is kept."""
+    code, [receipt], _runs, _log = run(tmp_path, {"pays": (LATE, "hang"), "ships": (LATE, None)}, ending=1, until=4)
+    assert code == 101 and states(receipt) == {"pays": "timeout", "ships": "not_run"}
+    assert receipt["again"][0]["seconds"] < 4
+    (tmp_path / "again.jsonl").unlink()
+    code, [receipt], _runs, _log = run(tmp_path, {"ships": (LATE, None)}, until=20)  # less than the margin is left
+    assert code == 101 and states(receipt) == {"ships": "not_run"}
+
+
+def test_a_second_run_has_the_environment_and_the_folder_of_the_first(tmp_path):
+    code, _receipts, _runs, _log = run(tmp_path, {"environment": (LATE, None)}, env={"SHOP": "è", "PATH": os.environ["PATH"]})
+    recorded, again = (tmp_path / "environment").read_text(encoding="utf-8").splitlines()
+    assert code == 0 and recorded == again and "SHOP" in again and "LC_CTYPE" not in again
+
+
+def test_the_end_of_an_orphan_is_seen_in_both_runs(tmp_path):
+    """The program that waits for the test is the orphan's parent, in place of init: what it does not reap stays there."""
+    assert run(tmp_path, {"daemon": (None, None)})[0] == 0
+    code, receipts, _runs, _log = run(tmp_path, {"daemon": (LATE, None)})
+    assert code == 0 and states(receipts[1]) == {"daemon": "passed"}
+
+
+def test_what_does_not_end_when_it_is_asked_is_killed_and_its_time_is_in_the_receipt(tmp_path):
+    code, [receipt], _runs, _log = run(tmp_path, {"deaf": (LATE, None)}, ending=1)
+    assert code == 0 and states(receipt) == {"deaf": "passed"} and 1 <= receipt["ending"] < 20
+    assert running(tmp_path) == []
+
+
 def test_what_the_recorded_program_left_running_is_ended_before_the_second_run(tmp_path):
     """A test that panics before its fixture is whole never stops the server it started, which keeps its port."""
     code, [receipt], _runs, _log = run(tmp_path, {"leaves": (LATE, None)})
@@ -150,14 +208,14 @@ def test_each_program_is_read_from_where_it_starts_in_the_log(tmp_path):
 
 def test_a_program_a_signal_ended_ends_this_one_the_same_way(tmp_path):
     for sent in (signal.SIGKILL, signal.SIGABRT):
-        code = subprocess.run([sys.executable, "-I", callgrind_run.__file__, "libtest", str(tmp_path / "again.jsonl"), "0",
+        code = subprocess.run([sys.executable, "-I", callgrind_run.__file__, "0", "libtest", str(tmp_path / "again.jsonl"), "0",
                                sys.executable, "-c", f"import os; os.kill(os.getpid(), {int(sent)})"]).returncode
         assert code == -sent
     assert [json.loads(line)["exit_code"] for line in open(tmp_path / "again.jsonl")] == [-9, -6]
 
 
 def test_the_program_has_the_environment_and_the_folder_it_would_have(tmp_path):
-    said = subprocess.run(["/usr/bin/env", "-i", "SHOP=è", sys.executable, "-I", callgrind_run.__file__, "libtest",
+    said = subprocess.run(["/usr/bin/env", "-i", "SHOP=è", sys.executable, "-I", callgrind_run.__file__, "0", "libtest",
                            str(tmp_path / "again.jsonl"), "0", "/bin/sh", "-c", "tr '\\0' '\\n' < /proc/self/environ; pwd"],
                           cwd=tmp_path, capture_output=True, check=True).stdout.decode()
     # the shell itself adds nothing to what it was given, and Python's own LC_CTYPE is not there
@@ -168,8 +226,9 @@ def test_what_a_second_run_started_ends_where_the_whole_run_is_stopped(tmp_path)
     program = tmp_path / "shop-1a2b"
     program.write_text(LIBTEST.replace("{TESTS}", repr({"pays": (LATE, "hang")}).replace("\\\\n", "\\n")), encoding="utf-8")
     with open(tmp_path / "tests.log", "ab") as log:
-        started = subprocess.Popen([sys.executable, "-I", callgrind_run.__file__, "libtest", str(tmp_path / "again.jsonl"),
-                                    str(len(RECORDER)), *RECORDER, sys.executable, str(program)], cwd=tmp_path, stdout=log)
+        started = subprocess.Popen([sys.executable, "-I", callgrind_run.__file__, str(time.time() + 3600), "libtest",
+                                    str(tmp_path / "again.jsonl"), str(len(RECORDER)), *RECORDER, sys.executable,
+                                    str(program)], cwd=tmp_path, stdout=log)
     until = time.monotonic() + 20
     while not (tmp_path / "again.jsonl.log").is_file() or b"running" not in (tmp_path / "again.jsonl.log").read_bytes():
         assert time.monotonic() < until
@@ -209,29 +268,126 @@ def running(folder: Path) -> list[int]:
     ("called `Result::unwrap()` on an `Err` value: Timeout", True),  # RecvTimeoutError
     ("assertion `left == right` failed\n  left: Ok(())\n right: Err(Timeout)", False),  # it wanted a timeout
     ("setting Timeout to 5", False),
+    ("assertion failed: matches!(sent, Err(Error::TimedOut))", False),  # it wanted a timeout: the words are its source
+    ("assertion `left == right` failed\n  left: Ok(3)\n right: Err(Elapsed(()))", False),
+    ("called `Result::unwrap()` on an `Err` value: Empty\nnote: run with `RUST_BACKTRACE=1`\nserver: timed out", False),
+    ("called `Result::unwrap()` on an `Err` value: Empty\nstack backtrace:\n  3: shop::TimedOut::from", False),
 ])
 def test_only_the_words_of_a_timeout_value_say_that_a_libtest_test_ran_out_of_time(said, late):
+    assert ended_with(f"thread 'times_out' (41) panicked at src/lib.rs:9:5:\n{said}") is late
+
+
+@pytest.mark.parametrize("said, late", [
+    # an attempt that ran out of time, in the test's own log, and then a wrong value
+    ("WARN attempt 1 timed out, retrying\nthread 'times_out' panicked at src/lib.rs:9:5:\nassertion `left == right` failed\n"
+     "  left: 3\n right: 4", False),
+    ("Error: request timed out, retrying\nthread 'times_out' panicked at src/lib.rs:9:5:\nno order 7", False),
+    # a worker's timeout that the test caught, and then its own error
+    ("thread 'worker' panicked at src/lib.rs:3:5:\noperation timed out\nthread 'times_out' panicked at src/lib.rs:9:5:\n"
+     "the order is lost", False),
+    ("operation timed out", False),  # no error of the test at all
+    # what a test returned (std's Termination), and the causes anyhow writes below it
+    ('Error: Custom { kind: TimedOut, error: "no answer" }', True),
+    ("Error: the order was not sent\n\nCaused by:\n    operation timed out", True),
+    ("connecting timed out\nError: ParseIntError { kind: Empty }", False),
+    # Rust before 1.73
+    ("thread 'times_out' panicked at 'never got a response: Elapsed(())', src/lib.rs:9:5", True),
+    ("thread 'times_out' panicked at 'assertion failed: `(left == right)`\n  left: `Timeout`,\n right: `Err(TimedOut)`', "
+     "src/lib.rs:9:5", False),
+])
+def test_a_libtest_test_ran_out_of_time_where_the_error_it_ended_with_says_so(said, late):
+    assert ended_with(said) is late
+
+
+def ended_with(said: str) -> bool:
+    """Whether a failed test that printed `said` ran out of time, beside one that did not."""
     text = (f"\nfailures:\n\n---- times_out stdout ----\n{said}\n\n---- other stdout ----\nboom\n\n\nfailures:\n"
             "    other\n    times_out\n\ntest result: FAILED. 0 passed; 2 failed\n")
-    assert callgrind_run.libtest(text) == (2, ["times_out"] if late else [])
+    failed, late, left = callgrind_run.libtest(text)
+    assert failed == 2 and left == 0 and set(late) <= {"times_out"}
+    return bool(late)
 
 
 def test_the_words_of_a_timeout_outside_a_failed_tests_output_say_nothing():
     text = ("test waits ... ok\nWARN request timed out\n\nfailures:\n\n---- adds stdout ----\nboom\n\n\nfailures:\n    adds\n\n"
             "test result: FAILED. 1 passed; 1 failed\n\nerror: timed out\n")
-    assert callgrind_run.libtest(text) == (1, [])
-    assert callgrind_run.libtest("error: could not compile `shop`: timed out\n") == (0, [])
+    assert callgrind_run.libtest(text) == (1, [], 0)
+    assert callgrind_run.libtest("error: could not compile `shop`: timed out\n") == (0, [], 0)
 
 
-def test_ctest_says_itself_which_tests_ran_out_of_time():
-    text = ("50% tests passed, 2 tests failed out of 4\n\nTotal Test time (real) =   3.01 sec\n\nThe following tests FAILED:\n"
-            "\t  2 - cart (slow) (Timeout)                       net\n\t 13 - prices timed out (Failed)\n"
-            "Errors while running CTest\n")
-    assert callgrind_run.ctest(text) == (2, ["2 cart (slow)"])
-    _read, chosen, passed = callgrind_run.RUNNERS["ctest"]
-    assert chosen("2 cart (slow)") == ["-I", "2,2"]
-    assert passed.search("\n100% tests passed, 0 tests failed out of 1\n")
-    assert not passed.search("No tests were found!!!\n")
+CTEST = """Test project /shop
+      Start  2: cart (slow)
+ 1/4 Test  #2: cart (slow) .......................***Timeout   1.01 sec
+      Start 13: prices timed out
+ 2/4 Test #13: prices timed out ..................***Failed    0.01 sec
+{REST}
+50% tests passed, 2 tests failed out of 4
+
+Total Test time (real) =   3.01 sec
+
+The following tests FAILED:
+\t  2 - cart (slow) (Timeout)                       net
+\t 13 - prices timed out (Failed)
+Errors while running CTest
+"""
+
+
+def test_ctest_says_itself_which_tests_ran_out_of_time_and_how_many_it_did_not_reach():
+    rest = " 3/4 Test  #1: adds .............................   Passed    0.01 sec\n 4/4 Test  #3: pays ....***Skipped   0.00 sec"
+    assert callgrind_run.ctest(CTEST.replace("{REST}", rest)) == (2, ["2 cart (slow)"], 0)
+    assert callgrind_run.ctest(CTEST.replace("{REST}", "")) == (2, ["2 cart (slow)"], 2)  # `--stop-on-failure`
+
+
+@pytest.mark.parametrize("line, code, state", [
+    ("1/1 Test #2: cart (slow) ...   Passed    0.01 sec", 0, "passed"),
+    ("1/3 Test #1: net ...   Passed    0.01 sec\n2/3 Test #2: cart (slow) ...   Passed    0.01 sec\n"
+     "3/3 Test #9: net off ...***Failed    0.01 sec", 8, "failed"),  # the fixture that ends it
+    ("1/1 Test #2: cart (slow) ...***Failed    0.01 sec", 8, "failed"),
+    ("1/1 Test #2: cart (slow) ...***Timeout   1.01 sec", 8, "failed"),
+    ("1/1 Test #2: cart (slow) ...***Skipped   0.01 sec", 0, "not_run"),
+    ("1/2 Test #1: net ...***Failed    0.01 sec\n2/2 Test #2: cart (slow) ...***Not Run   0.00 sec", 8, "not_run"),
+    ("1/1 Test #3: cart (slow) ...   Passed    0.01 sec", 0, "not_run"),  # another test of the same name
+    ("No tests were found!!!", 0, "not_run"),
+])
+def test_the_second_run_of_a_ctest_test_is_what_its_own_line_says(line, code, state):
+    assert callgrind_run.ctest_again(f"Test project /shop\n{line}\n", code, "2 cart (slow)") == state
+
+
+# Each test appends its name to `runs`. `late` and `also late` are over their time only under the recorder.
+LISTS = """
+foreach(name one two)
+  add_test(${name} sh -c "echo '${name}' >> runs")
+  set_tests_properties(${name} PROPERTIES LABELS quick)
+endforeach()
+foreach(name late "also late (net)")
+  add_test(${name} sh -c "echo '${name}' >> runs; test -z \\"\\$RECORDED\\" || exec sleep 20")
+  set_tests_properties(${name} PROPERTIES TIMEOUT 1 LABELS slow)
+endforeach()
+add_test(wrong sh -c "echo wrong >> runs; exit 1")
+"""
+
+
+@pytest.mark.skipif(not shutil.which("ctest"), reason="ctest is not installed here")
+@pytest.mark.parametrize("words, code, late", [
+    ([], 8, {"3 late": "passed", "4 also late (net)": "passed"}),  # `wrong` is wrong
+    (["-E", "wrong"], 0, {"3 late": "passed", "4 also late (net)": "passed"}),
+    (["-L", "slow"], 0, {"3 late": "passed", "4 also late (net)": "passed"}),
+    (["-LE", "quick", "-E", "wrong"], 0, {"3 late": "passed", "4 also late (net)": "passed"}),
+    (["-R", "late", "-j", "2"], 0, {"3 late": "passed", "4 also late (net)": "passed"}),
+    (["-I", "2,3"], 0, {"3 late": "passed"}),
+    (["-E", "wrong", "--stop-on-failure"], 8, {"3 late": "passed"}),  # `also late` never ran
+])
+def test_ctest_runs_again_the_test_that_ran_out_of_time_whatever_its_command_chose(tmp_path, words, code, late):
+    (tmp_path / "CTestTestfile.cmake").write_text(LISTS, encoding="utf-8")
+    with open(tmp_path / "tests.log", "ab") as log:
+        done = subprocess.run([sys.executable, "-I", callgrind_run.__file__, str(time.time() + 3600), "ctest",
+                               str(tmp_path / "again.jsonl"), str(len(RECORDER)), *RECORDER, "ctest", *words],
+                              cwd=tmp_path, stdout=log, stderr=log)
+    [receipt] = [json.loads(line) for line in (tmp_path / "again.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert (done.returncode, receipt["exit_code"], states(receipt)) == (code, 8, late), (tmp_path / "tests.log").read_text()
+    assert receipt["left"] == (1 if "--stop-on-failure" in words else 0)
+    runs = (tmp_path / "runs").read_text(encoding="utf-8").splitlines()
+    assert sorted(runs[-len(late):]) == sorted(name.partition(" ")[2] for name in late)  # these alone, after all the others
 
 
 def test_the_host_loads_every_module_of_the_observers_where_there_is_no_unix_module():

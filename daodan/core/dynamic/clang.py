@@ -66,7 +66,7 @@ from daodan.core.premap import meson as premap_meson
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc, g++, make, dpkg, python3
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-NAME, VERSION, LANGUAGES = "dynamic-callgrind-clang", f"{callgrind.VALGRIND_VERSION}+3", ("c", "cpp")
+NAME, VERSION, LANGUAGES = "dynamic-callgrind-clang", f"{callgrind.VALGRIND_VERSION}+4", ("c", "cpp")
 # What an arbitrary command's own configure reads from its environment beside the emulator (CMake's environment
 # variable, from CMake 3.28; a build tree keeps what its first configure read): a build with debug information.
 EMULATED = ("CFLAGS=-g", "CXXFLAGS=-g")
@@ -347,9 +347,10 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
         else:
             build = f"{BUILDS}/{key}"
             configure = preparation.cmake.debug_configure(build, restored.get(run["root"]))
-            steps = (f'{configure} -DBUILD_TESTING=ON'
+            recorded = " ".join(f'"{word}"' for word in callgrind.recorded("ctest", OUT, number))
+            steps = (f'{callgrind.ends(LIMIT)}; {configure} -DBUILD_TESTING=ON'
                      f' && cmake --build {shlex.quote(build)} && cd {shlex.quote(build)}'
-                     f' && {shlex.join(callgrind.recorded("ctest", OUT, number))} "$CTEST" {shlex.join(run["argv"][1:])}')
+                     f' && {recorded} "$CTEST" {shlex.join(run["argv"][1:])}')
             words = ["sh", "-c", steps]
         execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(words)} )",
                                    MESON_RUNNER if kind == "meson" else RUNNER)
@@ -449,7 +450,7 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY,
     if stop:
         if STARTED not in log:  # stopped in the configure or the build: no test ran
             entry["state"] = "not_started"
-        return entry, [stop, *late]
+        return entry, [stop]  # CTest did not end, so `callgrind_run.py` left no receipt
     if STARTED not in log and not (run.get("script") and entry["exit_code"] == 0):  # a script's output is its own
         return entry, [gap("tests_not_started", f"the configure or the build of {run['root']} failed (exit code "
                                                 f"{entry['exit_code']}), so no test ran: {tail}")]
@@ -459,9 +460,8 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY,
                                        "(BUILD_TESTING on, the project's defaults otherwise)")]
     entry["state"] = "ran"
     if entry["exit_code"] or failed > len(passed):
-        return entry, [gap("tests_failed", f"{command}: {failed} tests failed, {len(passed)} of them only out of time "
-                                           f"under Callgrind, and a test that fails may stop before its calls: {tail}"),
-                       *late]
+        return entry, [gap("tests_failed", f"{command}: {failed} tests failed. {callgrind.checked(entry)}. "
+                                           f"A test that fails may stop before its calls: {tail}"), *late]
     return entry, late
 
 

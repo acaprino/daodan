@@ -460,10 +460,8 @@ def test_a7_pkgconfig_wrapper_honors_env_override_and_rust_exports_it():
 
 # -------------------------------------------------------------------------------- A8: Callgrind resilience
 
-def test_a8_callgrind_load_address_streaming_compression_and_sigkill():
-    # `min(entered)` (`0x100010`) is an unsymbolized PLT stub; sampling across `entered` still resolves `0x200000`.
-    assert callgrind_sites.load_address({0x100010, 0x201000, 0x202000}, {0x1000, 0x2000}) == 0x200000
-    assert callgrind_sites.document((t for t in ()), "/work", lambda _p: None) == {
+def test_a8_callgrind_streaming_compression_and_sigkill():
+    assert callgrind_sites.document((part for part in ()), "/work", lambda _path, _addresses: None) == {
         "processes": 0, "cut": 0, "calls": [], "unread": {},
     }
     assert "--compress-strings=no" not in callgrind.OPTIONS

@@ -1117,6 +1117,22 @@ def test_a_completed_zero_edge_suite_runs_again_if_its_producer_changes(tmp_path
             execution_cache.recorder_fingerprint.cache_clear()
 
 
+@pytest.mark.parametrize("program", ["callgrind.py", "callgrind_run.py", "callgrind_sites.py"])
+def test_a_change_of_what_native_code_is_recorded_with_records_it_again(monkeypatch, program):
+    """`callgrind_run.py` says which failure is the recorder's: an outcome kept by an earlier rule is not one of the new."""
+    from daodan.core.dynamic import execution_cache
+    read = Path.read_bytes
+    names = ("daodan.core.dynamic.rust", "daodan.core.dynamic.clang")
+    try:
+        before = [execution_cache.recorder_fingerprint(name) for name in names]
+        execution_cache.recorder_fingerprint.cache_clear()
+        monkeypatch.setattr(Path, "read_bytes", lambda path: read(path) + (b"# another rule" if path.name == program else b""))
+        after = [execution_cache.recorder_fingerprint(name) for name in names]
+    finally:
+        execution_cache.recorder_fingerprint.cache_clear()
+    assert all(old != new for old, new in zip(before, after))
+
+
 def test_one_successful_suite_is_reused_with_evidence_in_only_one_of_its_languages(tmp_path):
     _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB, "ui.js": "export const label = 1;\n"})
     store = static_store(manifest)

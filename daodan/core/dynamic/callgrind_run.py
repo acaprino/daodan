@@ -1,33 +1,38 @@
 """One recorded run of a test program and then, once and at normal speed, each of its tests that ran out of time: run by
 Python in the container, where the command that starts Valgrind was, never on the host.
 
-    python3 -I callgrind_run.py <runner> <receipts.jsonl> <n> <the n words that start the recorder> <the command...>
+    python3 -I callgrind_run.py <until> <runner> <receipts.jsonl> <n> <the n words that start the recorder> <the command...>
 
 Under Callgrind a program is tens of times slower, so a deadline the project wrote can pass for that alone. What the runner
 prints says which tests failed and which of them ran out of time (`RUNNERS`). Each of these runs again alone, once, without
 the recorder, with the same words, folder and environment. Nothing else runs again: not a wrong value, not a crash, not an
 assertion that gave up waiting without saying so. The second runs of one program share the time its recorded run took
-(`LEAST` where that is shorter): no limit is longer for them, and a test they do not reach is `not_run`. What the recorded
-program left running, a server whose test failed before it stopped it, is ended first (`clear`): it would hold its port,
-and it is still slow.
+(`LEAST` where that is shorter) and end `ENDING` seconds before `until`, when the whole run is stopped (seconds since the
+epoch): no limit is longer for them, and a test they do not reach is `not_run`. What the recorded program left running, a
+server whose test failed before it stopped it, is ended first (`clear`): it would hold its port, and it is still slow.
 
 A test ran out of time where its runner's own status says it (CTest's `Timeout`) or, for libtest, which has no such status,
-where the words of a timeout value are in what the failed test printed (`TIMED_OUT`). Its name, its seconds and the runner's
-exit code say nothing of it.
+where the error it ended with holds the words of a timeout value (`error`, `TIMED_OUT`). Its name, its seconds, the runner's
+exit code and what else it printed say nothing of it. libtest prints no error of its own for a test under `--nocapture`, and
+a doctest's is of the program rustdoc makes of it: neither runs again.
 
 The recorded run stays as it was: what the second runs print goes beside the receipts (`.log`), and only the first is
 recorded. A receipt is `{program, at, seconds, exit_code}` of the recorded run and, where a test of it ran out of time,
-`failed`, how many tests failed, and `again`, `{test, state, seconds}` for each that ran again. This program's exit code is
-the recorded one's, but 0 where every failure ran out of time and then passed: so Cargo goes on to the next program, as it
-does without the recorder, and an exit code other than 0 means a failure that the recorder does not explain.
+`failed` and `left`, how many tests failed and how many its runner stopped before, `ending`, the seconds it took to end what
+the program had left running, and `again`, `{test, state, seconds}` for each that ran again. This program's exit code is the
+recorded one's, but 0 where every test ran and every failure ran out of time and then passed: so Cargo goes on to the next
+program, as it does without the recorder, and an exit code other than 0 means a failure that the recorder does not explain.
 
-It counts no CPU and no memory: both runs have the container's, and the variables of `preparation.resources`. A program
-killed for its memory ends this one with the same signal, so the runner says it as it would without it.
+While it waits it is the parent of what the tests leave running, and reaps it as init would. A program that waits for init
+itself to be its parent (`getppid() == 1`) does not see it. It counts no CPU and no memory: both runs have the container's,
+and the variables of `preparation.resources`. A program killed for its memory ends this one with the same signal, so the
+runner says it as it would without it.
 """
 from __future__ import annotations
 
 import ctypes
 import json
+import math
 import os
 import re
 import signal
@@ -48,14 +53,33 @@ PR_SET_CHILD_SUBREAPER = 36  # prctl(2), linux/prctl.h
 # (RFC 9110, 15.5.9 and 15.6.5): as the http crate prints a status, and in reqwest's Status(<code>).
 TIMED_OUT = re.compile(r"\btimed out\b|\bTimedOut\b|`Err` value: Timeout\b|\bdeadline has elapsed\b|\bElapsed\(\(\)\)"
                        r"|\b408 Request Timeout\b|\b504 Gateway Timeout\b|\bStatus\((?:408|504)\b")
-# The list CTest ends with, `<number> - <name> (<status>)` (Source/CTest/cmCTestTestHandler.cxx, LogFailedTests).
+# The list CTest ends with, `<number> - <name> (<status>)` (Source/CTest/cmCTestTestHandler.cxx, LogFailedTests), and the
+# line of each test that ended, `<how many ended>/<of> Test #<number>: <name> ...<status>` (cmCTestRunTest.cxx, EndTest).
 CTEST = re.compile(r"^\t *(\d+) - (.+) \(([^()]+)\)", re.M)
+CTEST_ENDED = re.compile(r"^ *(\d+)/(\d+) Test +#(\d+): .* \.{3,}(?:   |\*\*\*)(Passed|Skipped|Not Run|\w+)", re.M)
 
 
-def libtest(said: str) -> tuple[int, list[str]]:
-    """How many tests a libtest program says failed, and the names of those whose own output holds a timeout's words. It ends
-    with `failures:`, the output of each failed test after `---- <name> stdout ----`, and a second `failures:` with their
-    names (library/test/src/formatters/pretty.rs, write_results)."""
+def error(said: str) -> str:
+    """The error a failed test ended with, in what it printed: the message of its last panic, up to Rust's own `note:` or
+    backtrace (std/src/panicking.rs), or the error it returned (`Error: `, std/src/process.rs, Termination). Empty for an
+    assertion, whose words are the values it compared or its own source: one can want a timeout that did not come."""
+    lines = said.splitlines()
+    start = next((n for n in reversed(range(len(lines))) if " panicked at " in lines[n] or lines[n].startswith("Error: ")), None)
+    if start is None:
+        return ""
+    _thread, panicked, place = lines[start].partition(" panicked at ")
+    # `panicked at <place>:` and the message below it; before Rust 1.73 `panicked at '<message>', <place>`
+    message = ([place[1:]] if place.startswith("'") else []) + lines[start + 1:] if panicked else lines[start:]
+    if message and message[0].startswith("assertion "):
+        return ""
+    end = next((n for n, line in enumerate(message) if line.startswith(("note: ", "stack backtrace:"))), None)
+    return "\n".join(message[:end])
+
+
+def libtest(said: str) -> tuple[int, list[str], int]:
+    """How many tests a libtest program says failed, the names of those that ended with a timeout's words, and 0: it runs
+    them all. It ends with `failures:`, the output of each failed test after `---- <name> stdout ----`, and a second
+    `failures:` with their names (library/test/src/formatters/pretty.rs, write_results)."""
     outputs, found, names = said.rpartition("\nfailures:\n")
     failed = []
     for line in names.splitlines() if found else ():
@@ -69,21 +93,38 @@ def libtest(said: str) -> tuple[int, list[str]]:
             test = name
         elif test is not None:
             printed[test].append(line)
-    return len(failed), [name for name in failed if TIMED_OUT.search("\n".join(printed[name]))]
+    return len(failed), [name for name in failed if TIMED_OUT.search(error("\n".join(printed[name])))], 0
 
 
-def ctest(said: str) -> tuple[int, list[str]]:
-    """How many tests CTest says failed, and the number and name of those whose status is `Timeout`."""
+def ctest(said: str) -> tuple[int, list[str], int]:
+    """How many tests CTest says failed, the number and name of those whose status is `Timeout`, and how many it did not
+    reach (`--stop-on-failure`): all of them where it says of none that it ended."""
     _before, found, listed = said.rpartition("\nThe following tests FAILED:\n")
     failed = CTEST.findall(listed) if found else []
-    return len(failed), [f"{number} {name}" for number, name, status in failed if status == "Timeout"]
+    ended = [(int(count), int(total)) for count, total, _number, _status in CTEST_ENDED.findall(said)]
+    return (len(failed), [f"{number} {name}" for number, name, status in failed if status == "Timeout"],
+            max(total for _count, total in ended) - max(count for count, _total in ended) if ended else len(failed))
 
 
-# Each runner: its reader, the words that choose one test of it, and what it prints when that test ran and passed.
+def libtest_again(said: str, code: int, _test: str) -> str:
+    """How the second run of a libtest test ended: a program can end well and run no test."""
+    if not re.search(r"^running [1-9]", said, re.M):
+        return "not_run"
+    return "passed" if code == 0 and "\ntest result: ok. 1 passed;" in said else "failed"
+
+
+def ctest_again(said: str, code: int, test: str) -> str:
+    """How the second run of a CTest test ended, by its own line: the tests of its fixtures run with it."""
+    status = {number: status for _count, _total, number, status in CTEST_ENDED.findall(said)}.get(test.split()[0], "Skipped")
+    return "not_run" if status in ("Skipped", "Not Run") else "passed" if code == 0 and status == "Passed" else "failed"
+
+
+# Each runner: its reader, the words that choose one test of it, and the reader of its second run. CTest's `-I` counts among
+# the tests that the command's own `-L`, `-LE` and `-R` leave, so a test is chosen by its name: the last `-R` holds, and an
+# empty `-I` takes the place of the command's.
 RUNNERS = {
-    "libtest": (libtest, lambda test: ["--exact", test], re.compile(r"^test result: ok\. [1-9]\d* passed;", re.M)),
-    "ctest": (ctest, lambda test: ["-I", "{0},{0}".format(test.split()[0])],
-              re.compile(r"^100% tests passed, 0 tests failed out of [1-9]", re.M)),
+    "libtest": (libtest, lambda test: ["--exact", test], libtest_again),
+    "ctest": (ctest, lambda test: ["-R", f"^{re.escape(test.partition(' ')[2])}$", "-I", ""], ctest_again),
 }
 
 
@@ -116,13 +157,27 @@ def started() -> list[int]:
     return found
 
 
-def clear(sent: signal.Signals) -> None:
-    """End what a program that ended left running, its orphans: this program is their parent (`main`). They get `sent`,
-    on whose SIGTERM Valgrind still writes what it recorded, and after `ENDING` seconds SIGKILL."""
-    end, told = time.monotonic() + ENDING, {}
+def ended(process: subprocess.Popen, seconds: float = math.inf) -> int | None:
+    """The exit code of `process`, None where it did not end in `seconds`. An orphan that ends meanwhile is reaped too: a
+    test that waits for the end of a daemon it started would wait for ever."""
+    end = time.monotonic() + seconds
+    while True:
+        pid, status = os.waitpid(-1, os.WNOHANG)
+        if pid == process.pid:
+            process.returncode = os.waitstatus_to_exitcode(status)
+            return process.returncode
+        if not pid:
+            if time.monotonic() > end:
+                return None
+            time.sleep(0.02)
+
+
+def clear(seconds: float) -> None:
+    """End what a program that ended left running, its orphans: this program is their parent (`main`). They get SIGTERM,
+    on which Valgrind still writes what it recorded, and SIGKILL after `seconds`, at once where there are none."""
+    end, told = time.monotonic() + seconds, {}
     while pids := started():
-        if time.monotonic() > end:
-            sent = signal.SIGKILL
+        sent = signal.SIGTERM if time.monotonic() < end else signal.SIGKILL
         for pid in pids:
             if told.get(pid) != sent:
                 told[pid] = sent
@@ -132,52 +187,51 @@ def clear(sent: signal.Signals) -> None:
                 pass
         except ChildProcessError:
             return
-        time.sleep(0.05)
+        time.sleep(0.02)
 
 
-def once(command: list[str], passed: re.Pattern, seconds: float, log: str) -> dict:
-    """`command` once for at most `seconds`: `passed`, `failed`, or `timeout` where it did not end in them."""
+def once(command: list[str], read, test: str, seconds: float, log: str) -> dict:
+    """`test` once, alone, by `command`, for at most `seconds`: how it ended (`read`), or `timeout` where it did not."""
     clock = time.monotonic()
     with open(log, "a+b") as stream:
         start = stream.seek(0, os.SEEK_END)
-        process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=stream, stderr=stream, env=environment())
         try:
-            code = process.wait(timeout=seconds)
-        except subprocess.TimeoutExpired:
-            code = None
+            code = ended(subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=stream, stderr=stream,
+                                          env=environment()), seconds)
         finally:
-            process.kill()
-            process.wait()
-            clear(signal.SIGKILL)
+            clear(0)  # the command too, where it has not ended
         stream.seek(start)
-        ran = passed.search(stream.read(READ).decode("utf-8", "replace"))  # a command can end well and run no test
-    return {"state": "timeout" if code is None else "passed" if code == 0 and ran else "failed",
+        said = stream.read(READ).decode("utf-8", "replace")
+    return {"test": test, "state": "timeout" if code is None else read(said, code, test),
             "seconds": round(time.monotonic() - clock, 1)}
 
 
 def main(argv: list[str]) -> int:
-    runner, receipts, count, *words = argv
+    until, runner, receipts, count, *words = argv
     recorder, command = words[:int(count)], words[int(count):]
-    read, chosen, passed = RUNNERS[runner]
+    read, chosen, read_again = RUNNERS[runner]
     about = os.fstat(1)
     start = about.st_size if stat.S_ISREG(about.st_mode) else None
     receipt = {"program": os.path.basename(command[0]), "at": round(time.time(), 1)}
-    ctypes.CDLL(None).prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0)  # an orphan of what runs here gets this parent (`clear`)
+    ctypes.CDLL(None).prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0)  # an orphan of what runs here gets this parent
     clock = time.monotonic()
-    code = subprocess.run([*recorder, *command], close_fds=False, env=environment()).returncode
-    receipt.update(seconds=round(time.monotonic() - clock, 1), exit_code=code)
-    failed, late = read(printed(start)) if code > 0 else (0, [])
+    code = ended(subprocess.Popen([*recorder, *command], close_fds=False, env=environment()))
+    now = time.monotonic()
+    receipt.update(seconds=round(now - clock, 1), exit_code=code)
+    failed, late, left = read(printed(start)) if code > 0 else (0, [], 0)
     if late:
         # `timeout` ends the run with SIGTERM: what a second run started is stopped too, in `once`
         signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
-        clear(signal.SIGTERM)
-        end, again = time.monotonic() + max(receipt["seconds"], LEAST), []
+        last = now + float(until) - time.time() - ENDING  # the time to write the receipt is kept
+        clear(min(ENDING, last - now))
+        began, again = time.monotonic(), []
+        end = min(began + max(receipt["seconds"], LEAST), last)
         for test in late:
-            left = end - time.monotonic()
-            again.append({"test": test, **(once([*command, *chosen(test)], passed, left, f"{receipts}.log") if left > 0
-                                           else {"state": "not_run", "seconds": 0})})
-        receipt.update(failed=failed, again=again)
-        if len(late) == failed and all(test["state"] == "passed" for test in again):
+            rest = end - time.monotonic()
+            again.append(once([*command, *chosen(test)], read_again, test, rest, f"{receipts}.log") if rest > 0
+                         else {"test": test, "state": "not_run", "seconds": 0})
+        receipt.update(failed=failed, left=left, ending=round(began - now, 1), again=again)
+        if not left and len(late) == failed and all(test["state"] == "passed" for test in again):
             code = 0
     with open(receipts, "a", encoding="utf-8") as stream:
         stream.write(json.dumps(receipt) + "\n")

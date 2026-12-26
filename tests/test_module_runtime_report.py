@@ -465,6 +465,19 @@ def test_the_report_says_the_memory_the_projects_containers_were_given(tmp_path,
     assert SUMMARY(tmp_path, first, tmp_path / "report")["memoria_gb"] == 12
 
 
+@pytest.mark.parametrize("failed, again, passed", [(0, [], "1"), (1, [], "0"), (1, ["passed"], "1"),
+                                                   (2, ["passed", "failed"], "0"), (1, ["timeout"], "0")])
+def test_a_run_of_native_code_passed_where_each_failure_was_the_recorders_slowness(tmp_path, runs, failed, again, passed):
+    first, _ = runs
+    second = [{"program": "app", "again": [{"test": "pays", "state": state} for state in again]}] if again else []
+    run = {"state": "ran", "exit_code": 0, "tests": {"passed": 3, "failed": failed}, "normal_speed": second}
+    shard(first, {"alpha": {"commit": "alpha", "state": "ran", "test_only": [{"runs": [run]}]}})
+    SUMMARY(tmp_path, first, tmp_path / "report", only="alpha")
+    with (tmp_path / "report/kiri-corpus.csv").open(encoding="utf-8", newline="") as stream:
+        [entry] = csv.DictReader(stream)
+    assert (entry["comandi_test"], entry["test_passati"]) == ("1", passed)
+
+
 def test_missing_folder_keeps_its_passed_suite_in_the_csv_without_claiming_recovery(tmp_path, runs, monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "benchmarks/module-runtime"))
     import correction

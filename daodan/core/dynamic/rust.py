@@ -62,7 +62,7 @@ from daodan.core.preparation import pkgconfig
 from daodan.core.preparation.rust import toolchain_at as _toolchain
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+4", ("rust",)
+NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+5", ("rust",)
 UNIT_KINDS = frozenset({"cargo-crate"})
 from daodan.core.test_runners import RUST_RUNNER as RUNNER, cargo_target
 ARGV = ["cargo", "test", "--workspace", "--no-fail-fast"]
@@ -170,7 +170,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
         folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
         # Test helpers also read Cargo's runner to start child binaries. A second Valgrind would change their command.
         runner = " ".join(["/usr/bin/env", "-u", RUNNER_VARIABLE, *callgrind.recorded("libtest", OUT, number)])
-        execute.append(f"  export {RUNNER_VARIABLE}={shlex.quote(runner)}")
+        execute.append(f'  {callgrind.ends(LIMIT)}; export {RUNNER_VARIABLE}="{runner}"')
         execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(run['argv'])} )",
                                    RUNNER, run["argv"], folder)
     execute += [f"  {line}" for line in callgrind.symbolize("$OUT")]
@@ -212,10 +212,10 @@ def _outcome(run: dict, code: str, log: str, ended: str, memory: int = MEMORY,
         entry["state"] = "no_tests"
         return entry, [gap("no_tests", f"{command} built no test executable to run")]
     entry["state"] = "ran"
-    if entry["exit_code"] or tests["failed"] > len(passed):
+    # the log can hold the failure of a run that a test itself started: which program failed, its receipt says
+    if entry["exit_code"] or (callgrind.unexplained(receipts) if receipts else tests["failed"]):
         return entry, [gap("tests_failed", f"{command}: recorded run exited {entry['exit_code']} "
-                                           f"with {tests['failed']} reported test failures, {len(passed)} of them "
-                                           "only out of time under Callgrind. "
+                                           f"with {tests['failed']} reported test failures. {callgrind.checked(entry)}. "
                                            f"Calls before the failure are retained: {tail}"), *late]
     return entry, late
 

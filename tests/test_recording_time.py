@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import sys
 import time
 from pathlib import Path
@@ -19,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from daodan.core import container, egress  # noqa: E402
+from daodan.core import commands, container, egress  # noqa: E402
 from daodan.core.dynamic import callgrind, clang, rust  # noqa: E402
 
 smoke = pytest.mark.skipif(not os.environ.get("DAODAN_RECORDING_TIME_SMOKE"), reason="needs Daodan's own Kiri")
@@ -30,9 +29,7 @@ CARGO = {"lldap": (rust.ARGV, RUST_1_91), "ripgrep": (["cargo", "test", "--works
 CTEST = ("tinyxml2", "zlib")
 OPTIMIZED = '[profile.dev.package."*"]\\nopt-level = 1\\n'
 ARMS = ("plain", "recorded", "dependencies", "incremental", "fair", "serial")
-# Text no grammar reads: Cargo's `Finished` line (cargo::util::elapsed) and CTest's summary (cmCTestTestHandler.cxx).
-FINISHED = re.compile(r"^ *Finished .* in (?:(\d+)m )?([\d.]+)s$", re.M)
-CTEST_TIME = re.compile(r"^Total Test time \(real\) = +([\d.]+) sec$", re.M)
+SHAPE = 4, 6 * 2**30  # CPUs and memory of every arm's container: the observers' least, which every machine here has
 
 
 def _arm(monkeypatch, arm: str) -> None:
@@ -66,16 +63,23 @@ def _calls(sites: list[dict]) -> list[list]:
                     end.get("line"), end["name"]] for site in sites for end in site["callees"]), key=json.dumps)
 
 
-def _phases(entry: dict, log: str, phases: str) -> dict:
-    """The run's seconds, by phase: a phase its tool did not say is None, never a guess."""
+def _phases(entry: dict, phases: str, observer: float) -> dict:
+    """The observer's seconds, by phase: a phase nothing timed is None, never a guess. `preparing` is all that is neither the
+    command nor the reading (the tools, the dependencies, the copies), `running` what the command did after its first test
+    program started, less the second runs at normal speed and what was left running for them to clear (`again`)."""
     whole, read = entry.get("seconds"), dict(line.split()[:2] for line in phases.splitlines() if line[:1].isalpha())
-    built = sum(int(minutes or 0) * 60 + float(seconds) for minutes, seconds in FINISHED.findall(log)[:1]) or None
-    if found := CTEST_TIME.findall(log):
-        built = whole - float(found[-1]) if whole is not None else None
-    return {"whole": whole, "compiling": built and round(built, 1),
-            "running": round(whole - built, 1) if built is not None and whole is not None else None,
-            "reading": int(read["reading"]) if "reading" in read else None, "traces": read.get("traces"),
+    built, reading = entry.get("build_seconds"), int(read["reading"]) if "reading" in read else None
+    again = sum(row["ending"] + sum(test["seconds"] for test in row["again"]) for row in entry.get("normal_speed") or ())
+    return {"preparing": round(observer - whole - reading, 1) if None not in (whole, reading) else None, "whole": whole,
+            "compiling": built, "running": round(whole - built - again, 1) if None not in (whole, built) else None,
+            "again": round(again, 1), "reading": reading, "traces": read.get("traces"),
             "traces_mb": next((line.split()[0] for line in phases.splitlines() if line[:1].isdigit()), None)}
+
+
+def _shape(record: str) -> tuple:
+    """The CPUs and the memory of the container that ran the tests, from the runner's own record."""
+    return next(((row["limits"].get("cpus"), row["limits"].get("memory")) for row in map(json.loads, record.splitlines())
+                 if row["phase"] == "execute" and "limits" in row), ())
 
 
 @smoke
@@ -93,31 +97,45 @@ def test_what_recording_costs(tmp_path, monkeypatch, case, arm):
     argv, toolchains = CARGO.get(case, (clang.ARGV, []))
     planned = {"runs": [{"root": ".", "runner": observer.RUNNER, "argv": argv}], "toolchains": toolchains, "gaps": []}
     _arm(monkeypatch, arm)
+    # What a run gets follows the memory that is free as it starts: without this the second arm of a job had fewer CPUs.
+    assert SHAPE[1] == observer.MEMORY and SHAPE[0] == container.CPUS
+    commands.set_memory_gb(str(tmp_path / "project"), SHAPE[1] // 2**30)
     wait = time.monotonic() + 600  # WSL gives back the memory of the arm before little by little
     while (container.free_memory() or observer.MEMORY) < observer.MEMORY and time.monotonic() < wait:
         time.sleep(5)
     project, out, started = tmp_path / "project", tmp_path / "out", time.monotonic()
     with egress.analysis(str(project), allow_all_hosts=True), egress.asking(observer.NAME), egress.within(str(project)):
         result = observer.observe(project, planned, out)
-    receipt = {"case": case, "arm": arm, "commit": source["commit"], "observer": round(time.monotonic() - started, 1),
+    seconds, record = round(time.monotonic() - started, 1), out / container.RECORD_NAME
+    receipt = {"case": case, "arm": arm, "commit": source["commit"], "observer": seconds,
+               "shape": _shape(record.read_text(encoding="utf-8") if record.is_file() else ""),
                **{key: result.get(key) for key in ("state", "cause", "runs", "gaps", "facts")}}
     back = out / Path(observer.OUT).name
     if result.get("runs"):
         calls = _calls(result["sites"])
-        texts = [(back / name).read_text(encoding="utf-8", errors="replace") for name in ("tests-0.log", "phases.log")]
-        receipt.update(seconds=_phases(result["runs"][0], *texts), calls=len(calls))
+        phases = (back / "phases.log").read_text(encoding="utf-8")
+        receipt.update(seconds=_phases(result["runs"][0], phases, seconds), calls=len(calls))
         (tmp_path / "calls.log").write_text("\n".join(json.dumps(call) for call in calls), encoding="utf-8")
     (tmp_path / "receipt.log").write_text(json.dumps(receipt, indent=1), encoding="utf-8")
     print("RECORDING_TIME", json.dumps(receipt), flush=True)
     assert result["state"] == "ran" and result["runs"][0]["state"] == "ran", receipt
+    assert receipt["shape"] == SHAPE, receipt
     if arm != "plain":
         assert receipt["calls"], receipt
 
 
-def test_a_phase_no_tool_said_is_none_and_the_others_add_up():
-    log = "   Compiling shop v0.1.0\n    Finished `test` profile [unoptimized] target(s) in 1m 05s\nrunning 3 tests\n"
-    assert _phases({"seconds": 100}, log, "12\t/tmp/x\ntraces 4\nreading 9\n") == {
-        "whole": 100, "compiling": 65.0, "running": 35.0, "reading": 9, "traces": "4", "traces_mb": "12"}
-    assert _phases({"seconds": 100}, "Total Test time (real) =  40.50 sec\n", "")["compiling"] == 59.5
-    silent = _phases({"seconds": 100}, "ok\n", "")
-    assert silent["compiling"] is None and silent["running"] is None and silent["reading"] is None
+def test_a_phase_nothing_timed_is_none_and_the_others_add_up():
+    said = "12\t/tmp/x\ntraces 4\nreading 9\n"
+    second = {"ending": 1.5, "again": [{"test": "pays", "state": "passed", "seconds": 2.5}]}
+    whole = {"preparing": 21.0, "whole": 100, "compiling": 65, "running": 31.0, "again": 4.0, "reading": 9}
+    assert _phases({"seconds": 100, "build_seconds": 65, "normal_speed": [second]}, said, 130.0) == {
+        **whole, "traces": "4", "traces_mb": "12"}
+    assert sum(whole[key] for key in ("preparing", "compiling", "running", "again", "reading")) == 130
+    silent = _phases({"seconds": 100}, "", 130.0)
+    assert silent["again"] == 0 and {silent[key] for key in ("compiling", "running", "reading", "preparing")} == {None}
+
+
+def test_the_shape_is_the_one_of_the_container_that_ran_the_tests():
+    rows = [{"phase": "prepare", "limits": {"cpus": 4, "memory": 1}}, {"phase": "execute", "outcome": "gap"},
+            {"phase": "execute", "limits": {"cpus": 2, "memory": 3}}]
+    assert _shape("\n".join(map(json.dumps, rows))) == (2, 3) and _shape("") == ()

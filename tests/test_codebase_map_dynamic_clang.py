@@ -86,7 +86,6 @@ LIB, MAIN = "shapes.c", "test_shapes.c"
 BUILD = "/daodan/state/build/root"
 EXE, SHARED, LIBC = f"{BUILD}/test_shapes", f"{BUILD}/libshapes.so", "/usr/lib/x86_64-linux-gnu/libc.so.6"
 CTEST = "/daodan/state/tools/cmake/bin/ctest"
-EXE_BASE, SHARED_BASE = 0x108000, 0x4853000
 
 # CTest's own trace, then its test's: the test executable calls into its shared library and the C library.
 CTEST_TRACE = f"""# callgrind format
@@ -129,34 +128,34 @@ fn=(below main)
 cob={EXE}
 cfi=/work/{MAIN}
 cfn=main
-calls=1 0x109149
+calls=1 0x1149
 0x48c2010 600
 
 ob={EXE}
 fl=/work/{MAIN}
 fn=main
-0x109149 9
+0x1149 9
 cob={SHARED}
 cfi=/work/{LIB}
 cfn=total
-calls=1 0x4854120
-0x109180 41
+calls=1 0x1120
+0x1180 41
 cob={LIBC}
 cfi=???
 cfn=printf
 calls=1 0x48f0100
-0x109190 520
+0x1190 520
 
 ob={SHARED}
 fl=/work/{LIB}
 fn=total
-0x4854120 14
+0x1120 14
 cfn=square_area
-calls=1 0x4854100
-0x4854150 9
+calls=1 0x1100
+0x1150 9
 cfn=twice
-calls=1 0x4854110
-0x4854170 6
+calls=1 0x1110
+0x1170 6
 
 totals: 1904
 """
@@ -164,14 +163,11 @@ ROWS = {  # each object's line table, by offset: file, line, column from 1
     EXE: {0x1180: (MAIN, 7, 15), 0x1190: (MAIN, 8, 5), 0x1149: (MAIN, 5, 1)},
     SHARED: {0x1150: (LIB, 14, 16), 0x1170: (LIB, 15, 12), 0x1120: (LIB, 10, 5), 0x1100: (LIB, 3, 5),
              0x1110: (LIB, 8, 12)}}
-SYMBOLS = {EXE: {0x1149, 0x1050}, SHARED: {0x1100, 0x1110, 0x1120, 0x1000}}
 
 
-def objects(path: str):
-    if path not in ROWS:
-        return None
-    return SYMBOLS[path], lambda offsets: {offset: (f"/work/{ROWS[path][offset][0]}", *ROWS[path][offset][1:])
-                                           for offset in offsets if offset in ROWS[path]}
+def lines(path: str, addresses: list[int]) -> dict | None:
+    return {at: (f"/work/{ROWS[path][at][0]}", *ROWS[path][at][1:]) for at in addresses if at in ROWS[path]} \
+        if path in ROWS else None
 
 
 CALLS = [
@@ -203,8 +199,9 @@ def by_place(sites: list[dict]) -> dict:
 
 # ------------------------------------------------------------------ the readers
 
-def test_a_shared_librarys_calls_are_read_at_its_own_load_address():
-    found = callgrind_sites.document([CTEST_TRACE, TEST_TRACE], "/work", objects)
+def test_a_shared_librarys_calls_are_read_in_its_own_line_table():
+    """Its addresses and the executable's overlap: Callgrind writes each as its own file has it."""
+    found = callgrind_sites.document([callgrind_sites.counted([CTEST_TRACE, TEST_TRACE])], "/work", lines)
     assert found == {"processes": 2, "cut": 0, "calls": CALLS, "unread": UNREAD}  # CTest's and the C library's calls: outside
 
 
@@ -485,7 +482,8 @@ class ObserveTest(unittest.TestCase):
         self.assertTrue(execute[execute.index("--network") + 1].startswith("daodan-net-"))  # behind the proxy (T1.F.3)
         prepared, executed = self.script("prepare"), self.script("execute")
         self.assertIn("cmake-3.28.3-linux-x86_64", prepared)
-        self.assertIn("dpkg-deb -x", prepared)
+        for name in ("valgrind.deb", *(name for *_, name in callgrind.ELFUTILS)):
+            self.assertIn(f"dpkg-deb -x {preparation.IN}/{name} ", prepared)
         self.assertIn("-DCMAKE_BUILD_TYPE=Debug", executed)
         self.assertIn(f"{BUILD}", executed)
         self.assertIn("--tool=callgrind", executed)
@@ -557,19 +555,41 @@ class ObserveTest(unittest.TestCase):
         """What `callgrind_run.py` leaves where each failure ran out of time and then passed, and where one did not."""
         log = (f"Test project {BUILD}\n1/2 Test #1: shapes ...   Passed\n2/2 Test #2: other ...***Timeout\n\n"
                "50% tests passed, 1 tests failed out of 2\n\nThe following tests FAILED:\n\t  2 - other (Timeout)\n")
-        for state, code, kinds in (("passed", 0, ["recorder_timeouts"]), ("timeout", 8, ["tests_failed"]),
-                                   ("timeout", 0, ["tests_failed"])):
-            again = {"program": "ctest", "at": 1010.2, "seconds": 90.5, "exit_code": 8, "failed": 1,
-                     "again": [{"test": "2 other", "state": state, "seconds": 1.5}]}
+        for state, left, code, kinds, said in (
+                ("passed", 0, 0, ["recorder_timeouts"], "a killed program writes no trace): 2 other"),
+                ("timeout", 0, 8, ["tests_failed"], "1 did not end"), ("timeout", 0, 0, ["tests_failed"], "1 did not end"),
+                ("not_run", 0, 8, ["tests_failed"], "1 did not run"),
+                # `--stop-on-failure`: what passed explains the failure, and not the tests that never started
+                ("passed", 3, 8, ["tests_failed", "recorder_timeouts"], "1 passed. 3 more tests did not start")):
+            again = {"program": "ctest", "at": 1010.2, "seconds": 90.5, "exit_code": 8, "failed": 1, "left": left,
+                     "ending": 0.0, "again": [{"test": "2 other", "state": state, "seconds": 1.5}]}
             self.play_run(log, **{"tests-0.code": f"{code} 100 1000\n", "again-0.jsonl": json.dumps(again) + "\n"})
             result = self.observe()
             self.assertEqual([gap["kind"] for gap in result["gaps"]], kinds)
+            self.assertIn(said, result["gaps"][0]["detail"])
             [run] = result["runs"]
             self.assertEqual((run["tests"], run["exit_code"], run["build_seconds"]), ({"passed": 1, "failed": 1}, code, 10))
             self.assertEqual(run["normal_speed"], [{key: value for key, value in again.items() if key != "at"}])
             self.assertTrue(result["sites"])
         executed = self.script("execute")
-        self.assertIn(f"callgrind_run.py ctest {observer.OUT}/again-0.jsonl", executed)
+        self.assertIn(f'"{preparation.IN}/callgrind_run.py" "$ends" "ctest" "{observer.OUT}/again-0.jsonl"', executed)
+        self.assertLess(executed.index(callgrind.ends(observer.LIMIT)), executed.index("-DCMAKE_BUILD_TYPE=Debug"))
+        self.play_run(log, 8, **{"again-0.jsonl": ""})  # no receipt: whether time was the cause is not known, and the gap says so
+        self.assertIn("no test ran again at normal speed", self.observe()["gaps"][0]["detail"])
+
+    def test_each_run_has_its_own_receipts(self):
+        log = (f"Test project {BUILD}\n1/1 Test #1: other ...***Timeout\n\n0% tests passed, 1 tests failed out of 1\n\n"
+               "The following tests FAILED:\n\t  1 - other (Timeout)\n")
+        again = {"program": "ctest", "at": 1010.2, "seconds": 90.5, "exit_code": 8, "failed": 1, "left": 0, "ending": 0.0,
+                 "again": [{"test": "1 other", "state": "passed", "seconds": 1.5}]}
+        planned = {"runs": [{"root": root, "runner": observer.RUNNER, "argv": observer.ARGV} for root in (".", "cart")],
+                   "gaps": [], "toolchains": []}
+        self.play_run(**{"tests-1.log": log, "tests-1.code": "0\n", "again-1.jsonl": json.dumps(again)})
+        first, second = observer.observe(self.project, planned, self.out, self.engine)["runs"]
+        self.assertNotIn("normal_speed", first)
+        self.assertEqual(second["normal_speed"][0]["again"], again["again"])
+        for number in (0, 1):
+            self.assertIn(f"/again-{number}.jsonl", self.script("execute"))
 
     def test_a_build_that_declares_no_test_with_its_options_is_a_gap(self):
         self.play_run(f"Test project {BUILD}\nNo tests were found!!!\n", 0)

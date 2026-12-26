@@ -17,7 +17,8 @@ traces? Which failures does the recorder's slowness cause, and what makes the wh
 ## Method
 
 Each project is taken at the commit of `examples/<case>/source.json` and its command runs in Daodan's own Kiri on a
-hosted `windows-2025`, through the observer the product uses. An arm changes one thing.
+hosted `windows-2025`, through the observer the product uses. An arm changes one thing. Every container gets 4 CPUs and
+6 GB, by the setting a person has for it (`commands.set_memory_gb`), and the receipt says what it got.
 
 | Arm | What changes |
 | --- | --- |
@@ -28,10 +29,16 @@ hosted `windows-2025`, through the observer the product uses. An arm changes one
 | `fair` | Valgrind's `--fair-sched=try`: its threads take turns in order |
 | `serial` | libtest's documented `RUST_TEST_THREADS=1`: Valgrind runs one thread at a time, so tests at once only share it |
 
-- **Compiling** is the time Cargo prints in its `Finished` line, or what CTest's `Total Test time` leaves of the run.
-- **Running** is the rest of the run, the build of the documentation tests included.
+The observer's time is the sum of these.
+
+- **Preparing** is all that is neither the command nor the reading: the tools, the dependencies, the copies.
+- **Compiling** goes from the command's start to its first test program's, by the receipts of `callgrind_run.py`.
+- **Running** is the rest of the command, the build of the documentation tests included.
+- **Again** is the part of it that goes into the second runs at normal speed, and before them into ending what the
+  recorded programs left running.
 - **Reading** is `callgrind_sites.py`, timed by the container's clock.
-- **Calls** are the pairs of a call site and a callee the observer returns.
+
+**Calls** are the pairs of a call site and a callee the observer returns.
 
 ```sh
 gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_recording_time.py -k "lldap and plain"'
@@ -43,8 +50,7 @@ faster reader would.
 
 ## Decision rule
 
-Written on 26 December 2026, before the first run. After the runs of `d5560c87` five
-points were added, three of them before any run of the change. They are marked *(added)*, with what made them necessary.
+Written on 26 December 2026, before the first run. What was added later is marked *(added)*, with what made it necessary.
 
 **The panel.** LLDAP (`cargo test --workspace --no-fail-fast`), where R-0012 was seen, has the servers its tests start.
 Four more projects keep the choice from fitting it: ripgrep (a process per test), Bottom (a terminal program), Axum
@@ -63,6 +69,11 @@ Four more projects keep the choice from fitting it: ripgrep (a process per test)
   `504 Gateway Timeout` ([RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#section-15.5.9)). Two of LLDAP's five
   failures say `Status(408)`: the server gave up on the client, not the client on the server.
 
+*(added)* The words count only in the error the test ended with: the message of its last panic, or the `Error: ` it
+returned. A review of the first form of the rule, which read all that the failed test had printed, found real failures it
+would have run again: a test that logs a retry after `timed out` and then fails for a wrong total, and an assertion that
+wants a timeout and does not get one. An assertion never counts, whatever its text says.
+
 *(added)* Before the second run, what the recorded program left running is ended. LLDAP's tests start a server and
 do not stop it when they fail early. It still held the ports in the first run: `Address already in use`.
 
@@ -76,10 +87,12 @@ stopped by the memory limit. The project's name, its test names and the time a t
 3. No test that passed under the recorder fails.
 4. Every call of `recorded` is still there, but those that also differ between two runs of `recorded`.
 
-*(added)* Two arms are compared only when they ran in the same job. The hosted machines are not alike: one test program of
-LLDAP took 147 seconds on one and 289 on another. The first runs of `dependencies`, `incremental` and `fair` on LLDAP had a
-job each, so they decide nothing and are repeated beside `recorded`. The time compared is the run and the reading: the
-first arm of a job also pays for the engine and the images.
+*(added)* Two arms are compared only when they ran in the same job, in containers of the same shape. The hosted machines are
+not alike: one test program of LLDAP took 147 seconds on one and 289 on another. And in one job the arm that came second
+got less: a run's CPUs and memory follow what is free as it starts, and WSL gives back slowly what the arm before used. The
+pairs measured before the shape was fixed decide nothing on time and were repeated. Their calls still count.
+
+*(added)* The time compared is the command and the reading: the first arm of a job also pays for the engine and the images.
 
 A faster reader has a stricter rule in place of the first two points: from the same traces it writes the same bytes.
 

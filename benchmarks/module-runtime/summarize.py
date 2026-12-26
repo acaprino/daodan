@@ -30,6 +30,16 @@ def _planner_peak(name: str, model: dict) -> int:
     return max(totals.values(), default=0)
 
 
+def _native_failed(run: dict) -> bool:
+    """Whether a run of native code, whose `tests` hold both counts, has a failed test that did not then pass at normal
+    speed: a command that ends well can hold one (`cargo test || true`)."""
+    counts = run.get("tests")
+    if not isinstance(counts, dict):  # another language's run says its failures by itself
+        return False
+    again = [test["state"] for program in run.get("normal_speed") or () for test in program["again"]]
+    return (counts.get("failed") or 0) > again.count("passed")
+
+
 def _cell(value: str | None) -> str:
     value = value or ""
     return "'" + value if value.startswith(("=", "+", "-", "@", "\t", "\r")) else value
@@ -240,8 +250,8 @@ def summary(root: Path, inputs: Path, output: Path, only: str = "", *, partial: 
             tests += [test for suite in row.get("test_only", ()) for test in suite.get("runs") or ()]
             tests += (row.get("stages") or {}).get("runs") or []
             passed = sum(test.get("state") == "passed" or (test.get("state") == "ran"
-                         and test.get("exit_code") == 0 and not (test.get("failures") or test.get("errors")))
-                         for test in tests)
+                         and test.get("exit_code") == 0 and not (test.get("failures") or test.get("errors"))
+                         and not _native_failed(test)) for test in tests)
             versions = sorted({f"{key} {value}" for app in apps for key, value in (app.get("versions") or {}).items()})
             gaps = sorted({gap["kind"] for gap in row.get("gaps", ())})
             premap_gaps = sorted({gap["kind"] for gap in row.get("premap_gaps", ())})
