@@ -23,7 +23,8 @@ names: the release is no reason to hold a step back, and the check below
 is what tells a name the image lacks. Use the Actions evaluator's chosen
 runner and the GitLab job's effective image in `premap.renovate`
 (`_apt_target`). Where it is not Ubuntu 24.04, say it in the step's name
-(`_install_step`), which the gap of a failed step carries. Treat
+(`_install_step`), which the gap of a failed step carries, or in the gap
+of the names Daodan does not move (`_apt_gap`). Treat
 `ubuntu-latest` as an unpinned Ubuntu request. Never write an expression
 or a private registry address there. Preserve the existing applicability
 checks. Move only the leading literal APT commands, using the Bash tree
@@ -42,17 +43,21 @@ within an existing GitLab shell in order.
 
 Where several jobs run one suite, choose the installations of the first.
 Offer the others', those their test step begins with included, each in the
-folder its shell is in. Beside the offers of a job on another image, say
-that image once (`_apt_platform`): an offer is never selected by Daodan.
-Name those Daodan can neither run nor offer.
+folder its shell is in. Where the job names another image, say it once
+beside each step whose names are only offered (`_apt_platform`). When
+another job's step installs the same names, the offer goes and its
+sentence with it. Name those Daodan can neither run nor offer.
 
 Install the recommended packages, as APT does by default and as a CI's
 `apt-get install` does. A CI that writes `--no-install-recommends` gets a
 superset of what it asks.
 
 In `core.container.run_once`, use `preparation.system_packages.checked_install`
-to check each exact name with the image's `dpkg-query`, and the name
-without its `+` where dpkg has no record of the whole one. A missing or
+to check each name on the image: `dpkg-query` for the package of that
+name, then `dpkg-checkbuilddeps`, dpkg's own check of a dependency, for
+one that provides it. Ubuntu 24.04 renamed several libraries (`libssl3`
+is `libssl3t64`), and APT installs the new package for the old name. Try
+the name without its `+` where neither knows the whole one. A missing or
 unconfigured package fails its own step (`ci_step_failed`). Keep its
 name, the CI site and the job's image available to the person reviewing
 the run. Continue independent steps: the step's other commands and the
@@ -62,9 +67,10 @@ tests still run.
 installs `libssl-dev` with APT and `coverage` with pip. Daodan installs
 `libssl-dev` on its Ubuntu 24.04 image, checks it with dpkg and runs the
 pip line, so the tests start. If the step also asked for `libasound2`, a
-name Ubuntu 22.04 has and Ubuntu 24.04 does not, the person sees that the
-step failed, with the name and «the CI installs on ubuntu-22.04, Daodan
-on Ubuntu 24.04», and the tests still run.
+name Ubuntu 22.04 has and Ubuntu 24.04 does not, APT would install
+neither. The person sees that the step failed, with both names, APT's
+message and «the CI installs on ubuntu-22.04, Daodan on Ubuntu 24.04».
+The pip line and the tests still run.
 
 ## Alternatives considered
 
@@ -83,8 +89,9 @@ on Ubuntu 24.04», and the tests still run.
 
 ## Consequences
 
-A virtual package without an installed record under its requested name
-remains unconfirmed. A name that exists on both releases installs the
+APT installs none of a step's names when it has no candidate for one of
+them, so the tests start without the others too. The gap lists them all.
+A name that exists on both releases installs the
 version of Ubuntu 24.04, not the job's: the step's name says the job's
 image and nothing compares the versions. The recommended packages make an
 installation larger and slower. A job with harmless commands before an

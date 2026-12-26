@@ -756,21 +756,31 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   `normcap`).
 - **APT installs (#39, #166):** literal Ubuntu `apt-get` installs (`sudo -E`, `DEBIAN_FRONTEND=...`, `-qqy`, `g++`,
   recommended packages, plus top-level SourceHut `packages:` on `ubuntu/24.04`, `ubuntu/noble` and `ubuntu/lts`) are
-  verified with `dpkg-query` inside the CI job and attached to the suite they precede, one
-  step at a time (a refused package fails only its step as `ci_step_failed`). An install depending on an earlier shell
+  verified on the image and attached to the suite they precede, one step at a time. A refused package fails only
+  its step as `ci_step_failed`. `dpkg-query` checks the exact name and `dpkg-checkbuilddeps` (from `dpkg-dev`)
+  checks whether an installed package provides it. An install depending on an earlier shell
   setup is not moved ahead of it. Unreadable installs, non-Ubuntu SourceHut `packages:` (`archlinux`, `alpine/*`) or
   exports emit explicit gaps.
 - **A job on another release or APT image (26 December 2026):** `runs-on: ubuntu-22.04`, `ubuntu-26.04`, a GitLab
   `image: debian:12` or a SourceHut `image: ubuntu/22.04` installs on Daodan's Ubuntu 24.04 image like any other job,
-  and the step keeps its other commands. The step's name ends with «the CI installs on `<image>`, Daodan on Ubuntu
-  24.04» (`renovate._apt_target`, `_install_step`), so a name the image lacks fails beside the job's image. Only the
-  offers of a job that is not the suite's keep the sentence «APT targets `<image>`» (`_apt_platform`).
+  and the step keeps its other commands.
+  The step's name ends with «the CI installs on `<image>`, Daodan on Ubuntu 24.04» (`renovate._apt_target`,
+  `_install_step`), so a name the image lacks fails beside the job's image. The sentence «APT targets `<image>`»
+  (`_apt_platform`) stays beside the names Daodan does not install: those only offered (another job's, those after the
+  suite's first test step, those under a condition) and those held back after another command.
 - **Known limits & problems met:**
   - `GITHUB_ENV`, `GITHUB_PATH` and `GITHUB_OUTPUT` only work on GitHub's runner -> writing them emits `ci_step_incomplete`.
   - GitLab jobs with `tags` get no verdict and only offer installs.
   - `healthchecks` targets `ubuntu-26.04`: until 26 December 2026 the whole step was held back (`ci_step_not_run`)
-    for its release, and its `pip install coverage` with it, so the tests exited 127. Holding a step back for its
-    release loses its other commands: dpkg's check of each name is what protects from a wrong one.
+    for its release, and its `pip install coverage` with it. The runs of 23 and 24 December exited 127 for it. Since
+    25 December `coverage run` is stripped ([Python](#python)). Holding a step back for its
+    release loses its other commands: the check of each name is what protects from a wrong one.
+  - Ubuntu 24.04 renamed libraries to `...t64` (`libssl3`, `libcups2`, `libgtk-3-0`). APT installs the new package for the
+    old name, and `dpkg-query` alone called it missing. dpkg's dependency check accepts the provider. `libasound2` has
+    two providers there, so APT refuses the old name and the step fails.
+  - One name without a candidate makes APT install none of the step's names. The gap lists them all.
+  - A change to what the reader derives needs a new `CACHE_KEYS` entry in `renovate.py`. Without it a project already
+    analysed keeps its old CI steps.
   - A name both releases have installs Ubuntu 24.04's version, not the job's: nothing compares the versions.
   - `alacritty` lost a Linux-passing suite declared only inside a Windows/macOS job (kept on purpose).
   - Task runners pass no `-j`/concurrency flag (`mise` defaults to 8, `task`/`just [parallel]` unbounded); only `taskset`
@@ -783,14 +793,14 @@ followed by `cargo test --features=wayland`, Daodan maps `cd shop/api` to `api`,
 variables, and reports an explicit gap on `packages` instead of passing Arch package names to Ubuntu APT.
 
 **Example.** The shop's job runs on `ubuntu-22.04`, and one step installs `libssl-dev` with APT and `coverage` with pip.
-Daodan installs `libssl-dev` on Ubuntu 24.04, checks it and runs the pip line. Had the step asked for `libasound2`,
-which Ubuntu 24.04 lacks, the person would see that step failed, with the name and the job's release, and the tests
-would still run.
+Daodan installs `libssl-dev` on Ubuntu 24.04, checks it and runs the pip line. Had the step also asked for
+`libasound2`, which Ubuntu 24.04 lacks, APT would install neither. The person would see that step failed, with both
+names and the job's release, and the pip line and the tests would still run.
 
 **Reference tests.** `tests/test_findings_system_packages.py`, `tests/test_findings_ci.py` (gate `MODULE_RUNTIME`),
-`tests/test_ci_prerequisites.py` (gates `CI_PACKAGES`, `NORMCAP`, `NORMCAP_DBUS`), `tests/test_command_nodes.py`,
-`tests/test_poe_and_sourcehut.py`, `tests/test_native_command_nodes.py` and `tests/test_real_native_task_tools.py`
-(gate `BUILD_TOOLS`).
+`tests/test_ci_prerequisites.py` (gates `CI_PACKAGES`, `NORMCAP`, `NORMCAP_DBUS`),
+`tests/test_findings_ci_conditions.py`, `tests/test_command_nodes.py`, `tests/test_poe_and_sourcehut.py`,
+`tests/test_native_command_nodes.py` and `tests/test_real_native_task_tools.py` (gate `BUILD_TOOLS`).
 
 ---
 
