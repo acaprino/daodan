@@ -102,17 +102,28 @@ also when the tasks come from the configuration cache. The unit is `tasks`. It d
 - a Gradle older than 6.9.4: before 6.1 there is no such registry, and 6.1 itself fails a build that includes another one
   once the listener is there;
 - the tasks of a `buildSrc` or of a build taken in with `includeBuild`, which are builds of their own;
-- the tests inside one `test` task. On the JUnit Platform they have
-  [a listener of their own](../languages.md#progress-of-the-tools-without-a-card).
+- a second Gradle that a task or a test starts with the same user home: it says its own tasks over the count.
 
-**Example.** The shop's `billing` compiles, then tests: `DAODAN-PROGRESS 0 tasks 41 126`, and the page says «41 di 126
-task, 32%». The tests of `billing` are one task, so the count stays where it is until they end, beside «Sta lavorando».
+Where the graph has one `Test` task, the unit is `tests` while it runs: the init script adds
+[the listener of the JUnit Platform](../languages.md#progress-of-the-tools-without-a-card) to its class path. The count
+stays at the tasks where:
+
+- the graph has more than one `Test` task, or the task runs its tests in more than one JVM (`maxParallelForks`,
+  `forkEvery`);
+- `junit-platform-launcher` is not on the class path of the tests. Before Gradle 9, which
+  [asks for it](https://docs.gradle.org/current/userguide/java_testing.html), Gradle then uses a launcher of its own that
+  does not see the project's classes, and a listener there would make it leave tests out;
+- the tests run on JUnit 4 without the Platform, or on TestNG.
+
+**Example.** The shop's `billing` compiles, then runs its 60 tests in one task. The page says «41 di 126 task, 32%», then
+«14 di 60 test, 23%» while they run, and «42 di 126 task, 33%» once they have ended.
 
 ## Code
 
 - `daodan/core/premap/gradle.py`, `gradle_model.gradle`, `gradle_syntax.py`, `jvm_files.py`
-- `daodan/core/preparation/jvm.py` (`RESTORES["gradle"]`, `android`, `wanted`; `GRADLE_PROGRESS` and `GRADLE_TASKS`, the
-  progress), `daodan/core/container_runner.py` (`TOOLS["gradle"]`)
+- `daodan/core/preparation/jvm.py` (`RESTORES["gradle"]`, `android`, `wanted`; `GRADLE_PROGRESS`, `GRADLE_TASKS` and
+  `TESTS_READER`, the progress, with the classes of `preparation/jvm_progress/`),
+  `daodan/core/container_runner.py` (`TOOLS["gradle"]`)
 - `daodan/core/indexers/jvm.py` (`SCIP_GRADLE`, `ANDROID_GRADLE`, `RAISE_LEVELS`), `java.py`, `kotlin.py`
 - `daodan/core/dynamic/jvm.py`, `daodan/core/dynamic/jvm_record/tests.gradle`, `daodan/core/dynamic/runner.py`
 

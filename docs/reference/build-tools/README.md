@@ -124,7 +124,7 @@ card is complete by itself.
 | [Kustomize](kustomize.md) | Kubernetes profiles | 5 | - | - | `profiles` | - | - | - | - | `none` | `5.8.3` |
 | [Lerna](lerna.md) | JavaScript monorepos | 5 | - | yes | `lerna` | yes | yes | yes | yes | `none` | The project's own |
 | [Make](make.md) | Task runners | 5 | - | yes | `make` | yes | - | yes | yes | `none` | `4.3`, the image's own |
-| [Maven](maven.md) | JVM | 5 | `maven` | yes | `maven` | partial | yes | yes | yes | `total` | `3.10.0`; the project's wrapper in steps 5 and 7 |
+| [Maven](maven.md) | JVM | 5 | `maven` | yes | `maven` | partial | yes | yes | yes | `total`, returned | `3.10.0`; the project's wrapper in steps 5 and 7 |
 | [Meson](meson.md) | C and C++ | 5 | - | - | `meson` | yes | - | yes | yes | `total`, returned | `1.12.1`, Ninja `1.13.2` |
 | [mise](mise.md) | Task runners | 5 | - | yes | `mise` | yes | partial | - | yes | `none` | `2026.11.8` |
 | [npm](npm.md) | Node | 5 | `nodejs`, `npm` | yes | `npm` | yes | yes | yes | yes | `undocumented` | Bundled with Node `24.22.3` |

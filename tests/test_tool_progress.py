@@ -5,10 +5,12 @@ and what the host believes of it.
 
 No container: the shell functions run in this machine's `sh`, and pytest, Gradle, Go and Cargo, where they are, on
 projects written here. To try another version put its program first on PATH, or give the Python that has its pytest.
-Vitest, Jest and Playwright need a folder that has them (`npm i --prefix <folder> vitest jest @playwright/test`):
+Vitest, Jest and Playwright need a folder that has them (`npm i --prefix <folder> vitest jest @playwright/test`),
+Maven and JUnit the leave to fetch what `~/.m2` lacks:
 
     DAODAN_TRY_PYTHON=<python> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k pytest
     DAODAN_TRY_NODE=<folder> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k node
+    DAODAN_TRY_JVM=1 python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k jvm
 
 The last test runs each tool in a real container, on Modal:
 
@@ -39,6 +41,7 @@ GRADLE = shutil.which("gradle")
 PYTHON = os.environ.get("DAODAN_TRY_PYTHON", sys.executable)
 NODE_MODULES = Path(os.environ.get("DAODAN_TRY_NODE", "/nowhere"), "node_modules")
 node = pytest.mark.skipif(not shutil.which("npm"), reason="no Node on this machine")
+JAVAC = shutil.which("javac")
 
 
 def lacks(module: str):
@@ -417,6 +420,131 @@ def test_the_reporter_of_a_tool_of_node_takes_the_place_of_no_other(tmp_path, to
     assert output == after.replace("READER", reader) + "\n" and said == ([""] if "READER" in after else [])
 
 
+MODULE = """<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion>
+<groupId>shop</groupId><artifactId>{name}</artifactId><version>1</version><packaging>{packaging}</packaging>
+<properties><maven.compiler.release>17</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding></properties>
+<build><plugins><plugin><artifactId>maven-resources-plugin</artifactId><version>3.3.1</version></plugin>
+<plugin><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version></plugin>
+<plugin><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version></plugin></plugins></build>{more}</project>
+"""
+NEEDS = ("<dependencies>" + "".join(
+    f"<dependency><groupId>{group}</groupId><artifactId>{name}</artifactId><version>{version}</version></dependency>"
+    for group, name, version in (("org.junit.jupiter", "junit-jupiter", "5.11.4"),
+                                 ("org.junit.platform", "junit-platform-launcher", "1.11.4"))) + "</dependencies>")
+OWN = ("<profiles><profile><id>own</id><activation><property><name>own</name></property></activation><properties>"
+       "<maven.test.additionalClasspath>${project.basedir}/own</maven.test.additionalClasspath></properties></profile></profiles>")
+JVM_SHOPS = {
+    # five planned: the one with values counts once, the one of a disabled class ends with it, and those that a test
+    # starts, in its JVM or in a Maven, count nothing
+    "tests": {"pom.xml": MODULE.format(name="shop", packaging="jar", more=NEEDS + OWN), "own/own.txt": "",
+              "inner/pom.xml": MODULE.format(name="inner", packaging="pom", more=""),
+              "settings.gradle": "rootProject.name = 'shop'\n", "build.gradle":
+              "plugins { id 'java' }\nrepositories { mavenLocal(); mavenCentral() }\n"
+              "def launcher = 'org.junit.platform:junit-platform-launcher:1.11.4'\n"
+              "dependencies { testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'; testCompileOnly launcher\n"
+              "  if (!project.hasProperty('bare')) testRuntimeOnly launcher }\n"
+              "tasks.register('again', Test) { classpath = sourceSets.test.runtimeClasspath\n"
+              "  testClassesDirs = sourceSets.test.output.classesDirs }\n"
+              "tasks.withType(Test) { useJUnitPlatform(); maxParallelForks = (findProperty('forks') ?: 1) as int }\n",
+              "src/test/java/shop/CartTest.java": """package shop;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.platform.engine.discovery.DiscoverySelectors.selectMethod;
+
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
+import org.junit.platform.launcher.core.LauncherFactory;
+
+class CartTest {
+    @Test void sums() { assertEquals(System.getProperty("own") != null, getClass().getResource("/own.txt") != null); }
+    @Test void fails() { fail("1 != 2"); }
+    @Disabled @Nested class Later { @Test void waits() { } }
+    @ParameterizedTest @ValueSource(ints = {1, 2, 3}) void each(int n) { }
+    @Test void starts() throws Exception {
+        LauncherFactory.create().execute(LauncherDiscoveryRequestBuilder.request()
+            .selectors(selectMethod("shop.CartTest#sums")).build());
+        new ProcessBuilder("mvn", "-B", "-f", "inner/pom.xml", "validate").redirectErrorStream(true)
+            .redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor();
+    }
+}
+"""},
+    # the first module has a test, the second fails, and the one that needs it is skipped
+    "modules": {"pom.xml": MODULE.format(name="shop", packaging="pom", more="<modules>" + "".join(
+                    f"<module>{name}</module>" for name in ("cart", "till", "web")) + "</modules>"),
+                "cart/pom.xml": MODULE.format(name="cart", packaging="jar", more=NEEDS),
+                "cart/src/test/java/SumTest.java": "class SumTest { @org.junit.jupiter.api.Test void sums() { } }\n",
+                "till/pom.xml": MODULE.format(name="till", packaging="jar", more=""),
+                "till/src/main/java/Till.java": "class Till { not java }\n",
+                "web/pom.xml": MODULE.format(name="web", packaging="jar", more="<dependencies><dependency>"
+                    "<groupId>shop</groupId><artifactId>till</artifactId><version>1</version></dependency></dependencies>")},
+}
+PLANNED = [f"tests {n} 5" for n in range(6)] + ["-"]
+RUN, TASKS = "gradle --no-daemon --console=plain --continue test", [*(f"tasks {n} 7" for n in range(1, 8)), ""]
+
+
+def printed(log: Path) -> list[str]:
+    """The lines of a build's log without its downloads, its seconds and its hour, nor Gradle's of a task, which it
+    prints again when something else comes between, and of its first run."""
+    text = re.sub(r"Welcome to Gradle.*?/release-notes.html", "", log.read_text(encoding="utf-8"), flags=re.S)
+    lines = re.sub(r"[\d.:]+ ?(min|ms|s)\b|(Total time|Finished at): .*", "", text).splitlines()
+    return sorted(line for line in lines if line and not re.match(r"Download|Picked up |> Task ", line))
+
+
+@posix
+@pytest.mark.skipif(os.environ.get("DAODAN_TRY_JVM") != "1" or not JAVAC, reason="DAODAN_TRY_JVM=1 where a JDK is")
+@pytest.mark.parametrize(("shop", "command", "told"), [
+    ("modules", "mvn -B -fae test", ["modules 0 4", "modules 1 4", "modules 2 4", "modules 3 4", "modules 4 4", ""]),
+    ("tests", "mvn -B test", ["-", "-", *PLANNED, "-", ""]),
+    ("tests", "mvn -B test -DforkCount=2", ["-", "-", ""]),  # each of the two JVMs would count its own
+    ("tests", "mvn -B test -Down", ["-", "-", "-", ""]),  # the class path it asks for stays
+    ("tests", RUN, [*TASKS[:-2], *PLANNED, *TASKS[-2:]]),
+    ("tests", f"{RUN} --configuration-cache", [*TASKS[:-2], *PLANNED, *TASKS[-2:]]),
+    ("tests", f"{RUN} -Pforks=2", TASKS),
+    ("tests", f"{RUN} -Pbare", TASKS),  # Gradle's own launcher
+    ("tests", f"{RUN} again", [*(f"tasks {n} 8" for n in range(1, 9)), ""]),
+], ids=["modules", "tests-maven", "forks-maven", "own-maven", "tests-gradle", "cached-gradle", "forks-gradle",
+        "launcher-gradle", "two-gradle"])
+def test_a_build_of_the_jvm_says_how_many_of_its_modules_or_tests_have_ended(tmp_path, shop, command, told):
+    """With the lines that the preparation runs, on a copy of this machine's Maven. The build ends as without the
+    readers, and prints the same."""
+    if not (tool := shutil.which(command.split()[0])):
+        pytest.skip(f"no {command.split()[0]} on this machine")
+    written(tmp_path / "shop", JVM_SHOPS[shop])
+    home, maven = tmp_path / "home", tmp_path / "maven"
+    if shutil.which("mvn"):
+        shutil.copytree(Path(shutil.which("mvn")).resolve().parents[1], maven)
+    written(home / ".gradle", {"init.d/daodan-progress.gradle": jvm_prep.GRADLE_PROGRESS,
+                               "daodan-progress.gradle": jvm_prep.GRADLE_TASKS})
+    (home / ".m2").symlink_to(Path.home() / ".m2")
+    readers = "\n".join((jvm_prep.READER, jvm_prep.MAVEN_READER, jvm_prep.TESTS_READER))
+    ended = script(tmp_path, f"cp -r shop fresh; ( cd shop && {command} ) > plain.log 2>&1; plain=$?",
+                   "rm -rf shop; mv fresh shop", readers.replace(jvm_prep.JDK_HOME, str(Path(JAVAC).resolve().parents[1])),
+                   tool_progress.watch(0), f"( cd shop && {command} ) > tool.log 2>&1; c=$?", "cp said counted",
+                   tool_progress.UNWATCH, 'echo "$plain $c"', HOME=str(home), GRADLE_USER_HOME=str(home / ".gradle"),
+                   PATH=os.pathsep.join((f"{maven}/bin", str(Path(tool).parent), os.environ["PATH"])),
+                   JAVA_TOOL_OPTIONS=f"{os.environ.get('JAVA_TOOL_OPTIONS', '')} -Duser.home={home}")
+    log = (tmp_path / "tool.log").read_text(encoding="utf-8")
+    assert ended.stdout.splitlines()[-1] == "1 1", log
+    assert (tmp_path / "counted").read_text(encoding="utf-8").split("\n")[:-1] == told, log
+    assert printed(tmp_path / "plain.log") == printed(tmp_path / "tool.log")
+
+
+@posix
+@pytest.mark.parametrize(("javac", "jars", "named"), [("true", "a.jar", True), ("false", "a.jar", False), ("true", "", False)])
+def test_a_reader_of_the_jvm_is_named_to_its_tool_only_once_it_is_compiled(tmp_path, javac, jars, named):
+    """A name whose class is not there would stop the tests of the project."""
+    written(tmp_path, {"bin/javac": f"#!/bin/sh\n{javac}\n"})
+    (tmp_path / "bin/javac").chmod(0o755)
+    script(tmp_path, jvm_prep.READER.replace(jvm_prep.JDK_HOME, str(tmp_path)), f"daodan_reader Tests '{jars}' services/Listener Tests",
+           HOME=str(tmp_path))
+    assert (tmp_path / ".daodan-progress/Tests/services/Listener").is_file() is named
+
+
 def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
     """Each integration by its own script: a watch is always ended."""
     meson = {"root": ".", "argv": ["meson", "test"], "runner": "meson", "build": "meson"}
@@ -457,6 +585,11 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
     assert [tool_progress.NODE_NAME in line for line in texts["modules"].splitlines() if " && timeout -k " in line] == [
         False, False, True]
     assert jvm_prep.GRADLE_TASKS in jvm_prep.HEAD and tool_progress.FUNCTIONS in jvm_prep.HEAD
+    assert jvm_prep.PREPARE.endswith(jvm_prep.READER + jvm_prep.MAVEN_READER)
+    # The reader of the tests once the build has fetched their launcher, for the builds that have the one or the other.
+    for tool, before in (("gradle", "step compile"), ("maven", "step providers"), ("ant", None), ("sbt", None)):
+        prepared = jvm.scripts({"root": ".", "tool": tool, "runner": tool, "argv": [tool, "test"]})[0]
+        assert (jvm_prep.TESTS_READER in prepared.partition(before)[2]) if before else jvm_prep.TESTS_READER not in prepared
 
 
 def test_the_preparation_of_a_module_counts_for_that_module(tmp_path):
@@ -618,6 +751,9 @@ def packaged(test: str, head: str, **needs: str) -> dict:
             **{f"part{n}.test.js": f"{head}test('part{n}', () => new Promise(done => setTimeout(done, 2500)))\n" for n in range(1, 5)}}
 
 
+SLOW = {"src/test/java/CartTest.java":
+        "import org.junit.jupiter.api.Test;\n\nclass CartTest {\n" + "".join(
+            f"    @Test void part{n}() throws Exception {{ Thread.sleep(2500); }}\n" for n in range(1, 5)) + "}\n"}
 SHOPS = {  # each step takes longer than the time between two values
     "vitest": packaged("vitest run --no-file-parallelism", "import { test } from 'vitest'\n", vitest="5.1.2"),
     "jest": packaged("jest --runInBand", "", jest="30.5.2"),
@@ -628,12 +764,15 @@ SHOPS = {  # each step takes longer than the time between two values
                "    time.sleep(2.5)\n"},
     "gradle": {"settings.gradle": "rootProject.name = 'shop'\n", "build.gradle":
                "plugins { id 'java' }\nrepositories { mavenCentral() }\n"
-               "dependencies { testImplementation 'junit:junit:4.13.2' }\n"
+               "dependencies { testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'\n"
+               "  testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4' }\n"
                "(1..3).each { n -> tasks.register(\"part$n\") { doLast { Thread.sleep(2500) } } }\n"
-               "tasks.named('test') { dependsOn 'part1', 'part2', 'part3' }\n",
-               "src/test/java/CartTest.java":
-               "import org.junit.Test;\n\npublic class CartTest {\n"
-               "    @Test public void sums() throws Exception { Thread.sleep(2500); }\n}\n"},
+               "test { useJUnitPlatform(); dependsOn 'part1', 'part2', 'part3' }\n", **SLOW},
+    "maven": {"pom.xml": MODULE.format(name="shop", packaging="jar", more=NEEDS), **SLOW},
+    "modules": {"pom.xml": MODULE.format(name="shop", packaging="pom", more="<modules>" + "".join(
+                    f"<module>{name}</module>" for name in ("cart", "till", "web")) + "</modules>"),
+                **{f"{name}/{rel}": text for name in ("cart", "till", "web") for rel, text in {
+                    "pom.xml": MODULE.format(name=name, packaging="jar", more=NEEDS), **SLOW}.items()}},
     "meson": {"cart.c": CART, "meson.build":
               "project('shop', 'c')\nbefore = []\nforeach n : ['1', '2', '3', '4']\n"
               "  before = custom_target('part' + n, output: 'part' + n, depends: before, build_by_default: true,\n"
@@ -675,6 +814,7 @@ def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool,
     observer, record = {  # step 7, the tests under their observer
         "pytest": (python, {"tests": [suite]}),
         "gradle": (jvm, {"units": [{"kind": "gradle-project", "root": ".", "name": ":"}]}),
+        **dict.fromkeys(("maven", "modules"), (jvm, {"units": [{"kind": "maven-module", "root": ".", "name": "shop"}]})),
         "meson": (clang, {"units": [{"kind": "meson-target", "root": ".", "name": "cart",
                                      "config": {"sources": ["cart.c"]}}]}),
         "cmake": (clang, {"units": [{"kind": "cmake-target", "root": ".", "name": "cart",
@@ -692,9 +832,10 @@ def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool,
 
 @pytest.mark.skipif(os.environ.get("DAODAN_CONTAINER_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 @pytest.mark.parametrize(("tool", "totals"), [
-    ("pytest", {"tests": 6}), ("module", {"tests": 6}), ("gradle", {"tasks": 10}), ("meson", {"steps": 6, "tests": 4}),
-    ("cmake", {"tests": 4}), ("cargo", {"targets": None}), ("go", {"packages": 4}), ("rust", {"tests": None}),
-    ("vitest", {"files": 4}), ("jest", {"files": 4}), ("playwright", {"tests": 4})])
+    ("pytest", {"tests": 6}), ("module", {"tests": 6}), ("gradle", {"tasks": 10, "tests": 4}), ("maven", {"tests": 4}),
+    ("modules", {"modules": 4}), ("meson", {"steps": 6, "tests": 4}), ("cmake", {"tests": 4}), ("cargo", {"targets": None}),
+    ("go", {"packages": 4}), ("rust", {"tests": None}), ("vitest", {"files": 4}), ("jest", {"files": 4}),
+    ("playwright", {"tests": 4})])
 def test_from_a_real_container_the_count_reaches_the_journal_while_the_tool_works(tmp_path, tool, totals):
     """The whole way, from the tool in Daodan's own Kiri to the events the page reads. The counts are printed for the
     record."""
@@ -702,12 +843,12 @@ def test_from_a_real_container_the_count_reaches_the_journal_while_the_tool_work
     project = written(tmp_path / "shop", files)
     well, seen = ran(tool, project, files, tmp_path / "out", events.Bus(journal).within("dynamic", tool))
     logs = {path.name: path.read_text(encoding="utf-8", errors="replace") for path in (tmp_path / "out").rglob("*.log")}
-    counts = [[]]  # one list for each count, from its first value to the phase that comes after it
+    counts = [[]]  # one list for each count, from its first value to what comes after it: a phase, or another unit
     for within in (event["data"]["within"] for event in events.read(journal)[0]):
+        if counts[-1] and counts[-1][0][0] != within.get("unit"):
+            counts.append([])
         if within.get("unit"):
             counts[-1].append((within["unit"], within["done"], within.get("total")))
-        elif counts[-1]:
-            counts.append([])
     print("COUNTS", tool, counts, flush=True)
     assert well, ({key: seen.get(key) for key in ("state", "cause", "reason", "runs", "apps", "gaps")},
                   {name: log[-1500:] for name, log in logs.items()})

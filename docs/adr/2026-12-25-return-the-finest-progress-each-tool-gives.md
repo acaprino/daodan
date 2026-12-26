@@ -58,7 +58,8 @@ toolchain, package manager, test runner or analyzer, new or changed
   documentation on 25 December 2026.
 - [`tests/test_tool_progress.py`](../../tests/test_tool_progress.py): the line, the readers and what the page is told.
   It passes with pytest 5.4.3, 6.2.5, 8.4.0 and 9.2.0, also under pytest-xdist 3.9.0 and pytest-cov 7.1.0, with Gradle
-  6.9.4, 7.6.4, 8.14.9 and 9.2.0, with Go 1.27.5 and Cargo 1.100.1, and on the output of CTest 3.28.3 and Meson 1.13.1.
+  6.9.4, 7.6.4, 8.14.9, 9.2.0 and 9.9.4, with Maven 3.6.3, 3.8.8, 3.9.11, 3.10.0 and 4.0.0-rc-7, both on tests of JUnit
+  5.11.4, with Go 1.27.5 and Cargo 1.100.1, and on the output of CTest 3.28.3 and Meson 1.13.1.
   It passes with the last release of each major version of Jest from 20 to 30, with sixteen of Vitest from 0.10 to 5.1
   (the six from 3.0 have a count) and with Playwright 1.50, 1.62 and 1.66 (the last has one). No count has been read
   from a real container yet.

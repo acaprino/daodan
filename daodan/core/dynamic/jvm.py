@@ -238,6 +238,8 @@ def scripts(run: dict, number: int = 0) -> tuple[str, str]:
     if run["tool"] == "maven":  # the command's own goals, online, with a `java` that runs no test
         goals = executed({"tool": "maven", "argv": MAVEN_TEST}) if run.get("script") else words
         prepare += maven_providers(goals)
+    if run["tool"] in PROGRAMS:
+        prepare.append(preparation.jvm.TESTS_READER)
     tests = f"timeout -k 30 {LIMIT} {shlex.join(words)}"
     tests = [f"{tests} > $OUT/tests.log 2>&1", "echo $? > $OUT/tests.code"] \
         if run["tool"] in ("maven", ANT, SBT) or run.get("declared_in") else [

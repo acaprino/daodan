@@ -494,6 +494,16 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
   taken in with `includeBuild`, which are not in the total: the count went past it and stayed at 100%. Only the tasks of
   the main build's own graph count now. Gradle 6.1 fails such a build as soon as the listener is there, and 6.9.4 does not:
   the count starts from 6.9.4.
+- **A listener beside Gradle's own JUnit launcher leaves tests out (26 December 2026).** Before Gradle 9, tests on the JUnit
+  Platform run also without `junit-platform-launcher` in the project: Gradle brings one, whose class loader does not see
+  the project's classes. With Daodan's listener on the class path a run then reported 1 of its 18 tests, and passed. The
+  listener goes there only beside the project's own launcher.
+- **Under the configuration cache a `doFirst` cannot change the class path of the tests (26 December 2026).** Gradle fixes it
+  before the task runs and ignores the change without a word. The listener is added when the task graph is ready, as a
+  provider: read at that moment, the class path could ask for the jar of a project not built yet.
+- **The `mvn` on the path is not always in Maven's home (26 December 2026).** Where mise installed Maven, it is a wrapper
+  that Daodan wrote in `/daodan/state/tools/bin`. The `lib/ext` for the extension comes from the home that `mvn --version`
+  says.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -507,9 +517,9 @@ plugins (`help 3.5.1`, `dependency 3.8.1`) and `scip-java` still run on the new 
 
 **Reference tests.** `tests/test_codebase_map_premap_maven.py`, `tests/test_codebase_map_premap_versions.py`,
 `tests/test_codebase_map_premap_sbt.py`, `tests/test_codebase_map_dynamic_jvm.py`,
-`tests/test_codebase_map_indexers_jvm.py` (gate `JVM`), `tests/test_tool_progress.py` (with a Gradle on the `PATH`, and
-gate `CONTAINER`), `tests/test_real_jvm_build_tools.py`, `tests/test_clojure_aliases.py` (gate `BUILD_TOOLS`) and
-`tests/test_ant_command_nodes.py` (gate `PREMAP`).
+`tests/test_codebase_map_indexers_jvm.py` (gate `JVM`), `tests/test_tool_progress.py` (with a Gradle on the `PATH`, with
+`DAODAN_TRY_JVM=1` for Maven and the JUnit Platform, and gate `CONTAINER`), `tests/test_real_jvm_build_tools.py`,
+`tests/test_clojure_aliases.py` (gate `BUILD_TOOLS`) and `tests/test_ant_command_nodes.py` (gate `PREMAP`).
 
 ---
 
