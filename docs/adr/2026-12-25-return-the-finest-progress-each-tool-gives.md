@@ -62,8 +62,10 @@ toolchain, package manager, test runner or analyzer, new or changed
   5.11.4, with Go 1.27.5, with Cargo 1.74.1, 1.89.0 and 1.100.1, and on the output of CTest 3.28.3 and Meson 1.13.1.
   It passes with the last release of each major version of Jest from 20 to 30, with sixteen of Vitest from 0.10 to 5.1
   (the six from 3.0 have a count) and with Playwright 1.50, 1.62 and 1.66 (the last has one). It passes with Node
-  18.20.8, 20.20.2, 22.24.0, 24.24.0, 25.9.0 and 26.15.1 (the last four have a count of its test runner). No count has
-  been read from a real container yet.
+  18.20.8, 20.20.2, 22.24.0, 24.24.0, 25.9.0 and 26.15.1 (the last four have a count of its test runner), and with the
+  SDKs 6.0.428, 8.0.428, 9.0.321 and 10.0.404 of .NET, on tests of xUnit, NUnit and MSTest. In Daodan's own Kiri, on
+  Windows with WSL 2 (26 December 2026), the counts of Cargo, of Go, of Cargo's tests, of Vitest, Jest and Node's test
+  runner reached the journal while the tools worked.
 - `viewer/test/app-notices.test.ts`, `viewer/test/app-plan.test.ts`, `viewer/test/browser.mjs`.
 
 ## Related

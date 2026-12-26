@@ -35,7 +35,8 @@ needs is one the execution does not give, since it would let a test start any co
 tests do not run (`tests_need_container_engine`); one that only references an app host reads its model, and runs. `observe` is one container run on the SDK the pre-map states
 (`csharp.structure`), else Daodan's: the preparation, with the registries, builds Daodan's two projects and each
 test project (which restores it); the execution, behind the run's proxy, rewrites the assemblies under the copy of the
-checkout and runs each project's tests, `--no-build`, stopped after `LIMIT` seconds. Back come the rewriter's
+checkout and runs each project's tests, `--no-build`, stopped after `LIMIT` seconds. With VSTest they say how
+many have ended, and of how many (`preparation.dotnet.counted`). Back come the rewriter's
 table, the recorder's files (one per process) and each run's log and exit code.
 
 What a site is: a call, callvirt or newobj instruction, with the method it names and the statement its PDB says it
@@ -62,6 +63,7 @@ from daodan.core.analysis_services import Observation, ObservationFailure, Obser
 
 from daodan.core import dynamic
 from daodan.core import preparation
+from daodan.core import tool_progress
 from daodan.core.indexers import csharp, jvm
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
@@ -84,7 +86,7 @@ ASPIRE = (("is an Aspire app host (Aspire.AppHost.Sdk)",
            re.compile(r'Include="Aspire\.Hosting\.Testing"', re.I)))
 PLATFORM = "Microsoft.Testing.Platform"
 from daodan.core.test_runners import DOTNET_RUNNER as RUNNER  # the SDK's command that runs a project's tests, read by the CI's reader too
-NO_BUILD = "--no-build"  # the execution's: a build there would overwrite the rewritten assemblies
+from daodan.core.preparation.dotnet import NO_BUILD, option  # the execution's: a build would overwrite the rewritten assemblies
 LIMIT = 1800  # the seconds one project's tests may take
 EXAMPLES = 20
 NO_CALL = "no call of that name in its statement"
@@ -158,45 +160,52 @@ def agent_commands(folder: str) -> str:
             " -p:DaodanRuntime=$(dotnet --version | cut -d. -f1-2)")
 
 
-def _option(argv: list[str], word: str) -> list[str]:
-    """`argv` with `word` among `dotnet test`'s own options: before a `--`, whose words are the test runner's."""
-    at = argv.index("--") if "--" in argv else len(argv)
-    return [*argv[:at], word, *argv[at:]]
-
-
 def executed(run: dict) -> list[str]:
     """The words the execution runs: the run's `argv`, with `--no-build` where it does not give it."""
-    return list(run["argv"]) if NO_BUILD in run["argv"] else _option(run["argv"], NO_BUILD)
+    return list(run["argv"]) if NO_BUILD in run["argv"] else option(run["argv"], NO_BUILD)
 
 
 def _build(number: int, run: dict) -> str:
-    """The preparation's line that builds a run's project: the convention's `dotnet build`, or a declared command
-    itself, which builds as it is written and lists its tests instead of running them."""
+    """The preparation's lines that build a run's project: the convention's `dotnet build`, or a declared command
+    itself, which builds as it is written and lists its tests instead of running them. Then the logger that counts the
+    run's tests, with the project's SDK."""
     folder = shlex.quote(run["root"] or ".")
-    words = (f"within {folder} {shlex.join(_option([w for w in run['argv'] if w != NO_BUILD], '--list-tests'))}"
+    words = (f"within {folder} {shlex.join(option([w for w in run['argv'] if w != NO_BUILD], '--list-tests'))}"
              if run.get("declared_in") else f"build {folder} {shlex.quote(posixpath.basename(run['project']))}")
-    return f"step build-{number} {words} && touch {BUILT}/built-{number}\n"
+    logger = f"step logger-{number} daodan_logger {_folder(run)}\n" if preparation.dotnet.counted(executed(run)) else ""
+    return f"step build-{number} {words} && touch {BUILT}/built-{number}\n{logger}"
+
+
+def _tests(number: int, run: dict) -> str:
+    """The execution's lines of a run whose project was built: its tests under the recorder, their log and their exit
+    code, and how many have ended where they say it (`preparation.dotnet.counted`)."""
+    hook, argv = f"DOTNET_STARTUP_HOOKS={HOOK} ", executed(run)
+    counted = preparation.dotnet.counted(argv, hook)
+    lines = [f"( cd {_folder(run)} && {counted}{hook}DAODAN_RECORD={OUT}/calls DAODAN_RECORD_TABLE={OUT}/table.tsv"
+             f" timeout -k 30 {LIMIT} {shlex.join(argv)} ) > {OUT}/tests-{number}.log 2>&1;"
+             f" echo $? > {OUT}/tests-{number}.code"]
+    if counted:
+        lines = [tool_progress.watch(number - 1), *lines, tool_progress.UNWATCH]
+    return "\n".join((f"if [ -f {BUILT}/built-{number} ]; then", *lines, "fi",
+                      f"[ -f {OUT}/tests-{number}.code ] &&"
+                      f" printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat {OUT}/tests-{number}.code)\"\n"))
 
 
 def scripts(runs: list[dict], setup: list[str]) -> tuple[str, str]:
     """The two phases' bash scripts: the preparation installs the SDK with `setup`, builds Daodan's recorder and
     rewriter and each test project (`_build`), marking the ones built; the execution rewrites the copy's assemblies
-    and runs the tests of each project built, under the recorder (`executed`)."""
+    and runs the tests of each project built, under the recorder (`_tests`)."""
     lines = "\n".join(setup)
     agent = agent_commands(AGENT)
     builds = "".join(_build(number, run) for number, run in enumerate(runs, 1))
+    watched = any(preparation.dotnet.counted(executed(run)) for run in runs)
     prepare = (f"# daodan prepare\n{csharp.HEAD}mkdir -p {preparation.T}/bin {BUILT}\nsdk() {{\n{lines}\n}}\n"
                'build() {\n  ( cd "$WORK/$1" && dotnet build "$2" -nologo )\n}\n'
                'within() {\n  ( cd "$WORK/$1" && shift && "$@" )\n}\n'
+               f"{preparation.dotnet.READER if watched else ''}\n"
                f"step sdk sdk\nstep agent sh -c {shlex.quote(agent)} || exit 70\n{builds}exit 0\n")
-    record = f"DOTNET_STARTUP_HOOKS={HOOK} DAODAN_RECORD={OUT}/calls DAODAN_RECORD_TABLE={OUT}/table.tsv"
-    tests = "".join(f"if [ -f {BUILT}/built-{number} ]; then ( cd {_folder(run)} && {record} timeout -k 30 {LIMIT}"
-                    f" {shlex.join(executed(run))} ) > {OUT}/tests-{number}.log 2>&1;"
-                    f" echo $? > {OUT}/tests-{number}.code; fi\n"
-                    f"[ -f {OUT}/tests-{number}.code ] &&"
-                    f" printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat {OUT}/tests-{number}.code)\"\n"
-                    for number, run in enumerate(runs, 1))
-    execute = (f"# daodan execute\n{csharp.HEAD}mkdir -p {OUT}/calls\n"
+    tests = "".join(_tests(number, run) for number, run in enumerate(runs, 1))
+    execute = (f"# daodan execute\n{csharp.HEAD}mkdir -p {OUT}/calls\n{tool_progress.FUNCTIONS if watched else ''}\n"
                f'step rewrite dotnet {AGENT}/out/rewrite/Daodan.Rewrite.dll "$WORK" {OUT}/table.tsv "$WORK"\n'
                f"{tests}exit 0\n")
     return prepare, execute

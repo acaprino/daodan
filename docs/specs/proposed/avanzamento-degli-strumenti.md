@@ -3,8 +3,9 @@
 [Specifiche](../README.md#proposed) · [Regola e contratto](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) · [Decisione](../../adr/2026-12-25-return-the-finest-progress-each-tool-gives.md) · [Roadmap](../../roadmap.md#stato-generale-dei-filoni)
 
 **Stato · 26 dicembre 2026.** Il percorso intero è nel codice, dalla riga nel container alla pagina. Hanno un lettore
-Gradle, Maven, Go, Cargo, Meson e CTest e, per i test, pytest, JUnit Platform, Vitest, Jest, Playwright e il test runner
-di Node. Mancano gli altri strumenti e alcuni passi. Nessun conteggio è stato letto in un container vero: la
+Gradle, Maven, Go, Cargo, Meson e CTest e, per i test, pytest, JUnit Platform, VSTest, Vitest, Jest, Playwright e il
+test runner di Node. Mancano gli altri strumenti e alcuni passi. In un container vero, su Windows, si sono letti i
+conteggi di Cargo, Go, Vitest, Jest e del test runner di Node: per gli altri la
 [prova](../../../tests/test_tool_progress.py) è pronta (`real_container`) e aspetta la corsa.
 
 ## In breve
@@ -26,8 +27,9 @@ direbbe «14 di 60 test, 23%», senza altre modifiche: né il server né la pagi
 L'ordine segue quanti progetti usano lo strumento, tra i 228 di [`examples/`](../../reference/reference-corpus.md) con un
 comando di test (il `runner` in `commands.json`, contato il 26 dicembre 2026). Quanto durano quei test non è misurato.
 
-1. **.NET** (15 progetti). I test, dove il progetto usa Microsoft.Testing.Platform.
-2. **unittest e Django** (11). Contano come pytest, ma il comando va avviato da un programma di Daodan.
+1. **unittest e Django** (11 progetti). Contano come pytest, ma il comando va avviato da un programma di Daodan.
+2. **.NET con Microsoft.Testing.Platform.** Con VSTest i test si contano già. Quanti dei 15 progetti con `dotnet test`
+   usano l'uno o l'altro non è contato.
 3. **Gli altri**, quando si tocca la loro integrazione: Mocha, i test di JUnit sotto Ant e sbt, gli ambienti di tox,
    Bazel, Conan, chi dà solo quanto ha fatto finora (Ant, sbt, Autotools, Bun) e ogni altro strumento che, nella sua
    scheda o tra gli strumenti senza scheda, dà un conteggio non ancora restituito: APT, webpack, Vite, Karma con Jasmine.
@@ -66,7 +68,6 @@ chiede la corsa.
 
 | Scelta | Che cosa raccomando |
 | --- | --- |
-| Una corsa su un motore vero, per leggere un conteggio in un container | Sì: una sola prova tutti i lettori |
 | Usare anche i numeri che nessuna pagina ufficiale descrive: npm, pnpm, Yarn, BuildKit, Zig | No: possono cambiare senza avviso. Per npm, pnpm e Yarn sarebbe però l'unico modo di dire quanto manca a un'installazione |
 | Mostrare il conteggio nelle esecuzioni con valori privati | No all'inizio. La riga porta solo numeri, ma oggi nessun output esce prima del controllo |
 

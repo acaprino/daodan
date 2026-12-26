@@ -4,6 +4,7 @@
     "daodan/core/requirements.txt": ["pyyaml", "sqlglot", "tree-sitter", "tree-sitter-language-pack"],
     "daodan/core/dynamic/dotnet_record/record/Daodan.Record.csproj": [],
     "daodan/core/dynamic/dotnet_record/rewrite/Daodan.Rewrite.csproj": ["mono-cecil"],
+    "daodan/core/preparation/dotnet_progress/Daodan.Progress.csproj": [],
     "daodan/core/indexers/css_engines/package.json": ["astro-compiler", "less", "sass-parser", "stylus", "sveltejs", "typescript", "vue-sfc-compiler"],
     "viewer/package.json": ["elkjs", "imago", "lucideicons", "playwright", "react", "react-dom", "vite"],
     "benchmarks/codebase-explorer/likec4-probe/package.json": ["likec4"],

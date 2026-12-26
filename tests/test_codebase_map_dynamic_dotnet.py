@@ -35,6 +35,7 @@ from daodan.core import dynamic  # noqa: E402
 from daodan.core import engine_tools  # noqa: E402
 from daodan.core import preparation  # noqa: E402
 from daodan.core import resolve_edges  # noqa: E402
+from daodan.core import tool_progress  # noqa: E402
 from daodan.core.dynamic import dotnet  # noqa: E402
 from test_codebase_map_container import FAKE_CLI  # noqa: E402
 from test_codebase_map_indexers_jvm import PLAY, digest, log  # noqa: E402
@@ -239,11 +240,29 @@ def test_the_preparation_builds_the_recorder_and_the_tests_and_the_execution_run
     assert "dotnet test" not in prepare and "DOTNET_STARTUP_HOOKS" not in prepare
     assert f'step rewrite dotnet {dotnet.AGENT}/out/rewrite/Daodan.Rewrite.dll "$WORK" {dotnet.OUT}/table.tsv "$WORK"' \
         in execute
-    assert (f'if [ -f {dotnet.BUILT}/built-1 ]; then ( cd "$WORK"/tests/Shop.Tests && DOTNET_STARTUP_HOOKS='
+    assert (f'if [ -f {dotnet.BUILT}/built-1 ]; then\n( cd "$WORK"/tests/Shop.Tests && DOTNET_STARTUP_HOOKS='
             f"{dotnet.HOOK} DAODAN_RECORD={dotnet.OUT}/calls DAODAN_RECORD_TABLE={dotnet.OUT}/table.tsv timeout -k 30 "
             f"{dotnet.LIMIT} dotnet test --project Shop.Tests.csproj --no-build ) > {dotnet.OUT}/tests-1.log 2>&1; "
-            f"echo $? > {dotnet.OUT}/tests-1.code; fi") in execute
+            f"echo $? > {dotnet.OUT}/tests-1.code\nfi\n") in execute
     assert execute.index("step rewrite") < execute.index("dotnet test")
+    assert "daodan_" not in prepare + execute  # Microsoft.Testing.Platform does not say how many tests have ended
+
+
+def test_the_tests_of_vstest_are_listed_first_and_counted():
+    """The logger is built after the project, whose SDK it takes. The list has the recorder's hook, which the rewritten
+    assemblies need, and records nothing. With a filter there is none: NUnit would list what it leaves out."""
+    whole = {"root": "tests/X", "project": "tests/X/X.csproj", "argv": ["dotnet", "test", "X.csproj", "--no-build"]}
+    chosen = {**whole, "argv": ["dotnet", "test", "--filter=Name~Pay", "--", "NUnit.NumberOfTestWorkers=1"], "declared_in": "ci"}
+    prepare, execute = dotnet.scripts([whole, chosen, *_plan(SHOP)["runs"]], ["install the sdk"])
+    assert prepare.count(preparation.dotnet.READER) == execute.count(tool_progress.FUNCTIONS) == 1
+    for number in (1, 2):
+        assert (f"&& touch {dotnet.BUILT}/built-{number}\nstep logger-{number} daodan_logger \"$WORK\"/tests/X\n") in prepare
+        assert (f"if [ -f {dotnet.BUILT}/built-{number} ]; then\n{tool_progress.watch(number - 1)}\n"
+                f'( cd "$WORK"/tests/X && export {preparation.dotnet.WATCHED} && ') in execute
+        assert f"; echo $? > {dotnet.OUT}/tests-{number}.code\n{tool_progress.UNWATCH}\nfi\n" in execute
+    hook = f"DOTNET_STARTUP_HOOKS={dotnet.HOOK} "
+    assert f"&& {{ {hook}timeout -k 30 60 dotnet test X.csproj --no-build --list-tests > /dev/null 2>&1 || " in execute
+    assert execute.count("--list-tests") == 1 and "logger-3" not in prepare and "daodan_watch 2 " not in execute
 
 
 # ---------------------------------------------------------------------------------------------------------

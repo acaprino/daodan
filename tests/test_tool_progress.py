@@ -6,15 +6,16 @@ and what the host believes of it.
 No container: the shell functions run in this machine's `sh`, and pytest, Gradle, Go, Cargo and Node, where they are, on
 projects written here. To try another version put its program first on PATH, or give the Python that has its pytest.
 Vitest, Jest and Playwright need a folder that has them (`npm i --prefix <folder> vitest jest @playwright/test`),
-Maven and JUnit the leave to fetch what `~/.m2` lacks:
+Maven, JUnit and .NET the leave to fetch the packages that are not there:
 
     DAODAN_TRY_PYTHON=<python> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k pytest
     DAODAN_TRY_NODE=<folder> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k node
     DAODAN_TRY_JVM=1 python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k jvm
+    DAODAN_TRY_DOTNET=1 python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k dotnet
 
-The last test runs each tool in a real container, on Modal:
+The last test runs each tool in a real container, with Daodan's own Kiri: on Windows with WSL 2, or on Linux as root.
 
-    modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_tool_progress.py -k real_container -q"
+    DAODAN_CONTAINER_SMOKE=1 python -B -m pytest -q -s -p no:cacheprovider tests/test_tool_progress.py -k real_container
 """
 import json
 import os
@@ -27,12 +28,13 @@ from pathlib import Path
 
 import pytest
 
-from daodan.core import container, dynamic, tool_progress
-from daodan.core.dynamic import app, clang, go, javascript, jvm, module_runtime, pytest_progress, python, runner
+from daodan.core import container, dynamic, egress, tool_progress
+from daodan.core.dynamic import app, clang, dotnet, go, javascript, jvm, module_runtime, pytest_progress, python, runner
 from daodan.core.dynamic import rust as rust_tests
 from daodan.core.indexers import rust
 from daodan.core.mcp_service import MapService
 from daodan.core.pipeline import events
+from daodan.core.preparation import dotnet as dotnet_prep
 from daodan.core.preparation import jvm as jvm_prep
 
 SHELL = shutil.which("sh")
@@ -669,6 +671,96 @@ def test_a_reader_of_the_jvm_is_named_to_its_tool_only_once_it_is_compiled(tmp_p
     assert (tmp_path / ".daodan-progress/Tests/services/Listener").is_file() is named
 
 
+PROJECT = ("<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>{}\n    <TargetFramework>net$(BundledNETCoreAppTargetFrameworkVersion)"
+           "</TargetFramework>\n  </PropertyGroup>\n  <ItemGroup>{}</ItemGroup>\n</Project>\n")
+XUNIT = {"Microsoft.NET.Test.Sdk": "17.12.0", "xunit": "2.9.3", "xunit.runner.visualstudio": "2.8.2"}
+MSTEST = {"MSTest.TestAdapter": "3.6.4", "MSTest.TestFramework": "3.6.4"}
+
+
+def packages(**named: str) -> str:
+    return "".join(f'\n    <PackageReference Include="{name}" Version="{version}" />' for name, version in named.items())
+
+
+def dotnet_suite(name: str, framework: str, kind: str, test: str, skipped: str, each: str) -> str:
+    """Six tests in the words of a framework. The first leaves a mark each time it runs."""
+    return f"""namespace {name} {{
+    using {framework};
+    {kind}public class CartTest {{
+        [{test}] public void Sums() {{ System.IO.File.AppendAllText(System.Environment.GetEnvironmentVariable("RAN"), "x"); }}
+        [{test}] public void Fails() {{ throw new System.Exception("1 != 2"); }}
+        [{skipped}] public void Waits() {{ }}
+        [{each}] public void Each(int n) {{ }}
+    }}
+}}
+"""
+
+
+THREE = dotnet_suite("Three", "Microsoft.VisualStudio.TestTools.UnitTesting", "[TestClass] ", "TestMethod",
+                     "TestMethod, Ignore", "TestMethod, DataRow(1), DataRow(2), DataRow(3)")
+DOTNET_SHOPS = {
+    "vstest": {"shop.csproj": PROJECT.format("", packages(**XUNIT, **MSTEST, **{
+                   "NUnit": "4.3.2", "NUnit3TestAdapter": "4.6.0"})), "Three.cs": THREE,
+               "One.cs": dotnet_suite("One", "Xunit", "", "Fact", 'Fact(Skip = "no till")',
+                                      "Theory, InlineData(1), InlineData(2), InlineData(3)"),
+               "Two.cs": dotnet_suite("Two", "NUnit.Framework", "", "Test", 'Test, Ignore("no till")',
+                                      "TestCase(1), TestCase(2), TestCase(3)")},
+    "hidden": {"shop.csproj": PROJECT.format("", packages(**XUNIT)), "Hidden.cs": """using System;
+public class Hidden {
+    [Xunit.Fact] public void Is() {
+        Xunit.Assert.Null(Environment.GetEnvironmentVariable("DAODAN_PROGRESS"));
+        Xunit.Assert.Null(Environment.GetEnvironmentVariable("CustomAfterMicrosoftCommonTargets"));
+    }
+}
+"""},
+    # the older way to Microsoft.Testing.Platform, which the SDK 10 refuses
+    "platform": {"shop.csproj": PROJECT.format(
+                     "<OutputType>Exe</OutputType><EnableMSTestRunner>true</EnableMSTestRunner>"
+                     "<TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>", packages(**MSTEST)),
+                 "Three.cs": THREE},
+}
+
+
+@pytest.fixture(scope="module")
+def shops(tmp_path_factory):
+    """The projects of .NET, built once."""
+    folder = tmp_path_factory.mktemp("dotnet")
+    for name, files in DOTNET_SHOPS.items():
+        built = subprocess.run(["dotnet", "build", "-nologo"], cwd=written(folder / name, files), capture_output=True, text=True)
+        assert built.returncode == 0, built.stdout
+    return folder
+
+
+@posix
+@pytest.mark.skipif(os.environ.get("DAODAN_TRY_DOTNET") != "1", reason="DAODAN_TRY_DOTNET=1 where an SDK of .NET is")
+@pytest.mark.parametrize(("shop", "command", "told"), [
+    ("vstest", "dotnet test --no-build", [f"tests {n} 18" for n in range(19)]),
+    ("vstest", "dotnet test --no-build --logger trx", [f"tests {n} 18" for n in range(19)]),
+    ("vstest", "dotnet test --no-build --filter FullyQualifiedName~Each", [f"tests {n} -" for n in range(1, 10)]),
+    ("vstest", "dotnet test", [f"tests {n} -" for n in range(1, 19)]),
+    ("hidden", "dotnet test --no-build", ["tests 0 1", "tests 1 1"]),
+    ("platform", "dotnet test --no-build", []),
+    ("bare", "dotnet test --no-build", []),
+], ids=["whole", "own-logger", "filter", "builds", "hidden", "platform", "no-logger"])
+def test_the_tests_of_dotnet_say_how_many_have_ended(tmp_path, shops, shop, command, told):
+    """Those of xUnit, NUnit and MSTest, with the lines that the scripts run. The run ends as without the logger, prints
+    the same and runs its tests once: the list runs none. One that builds compiles nothing again. A test sees nothing of
+    Daodan's."""
+    seen = 'stat -c %Y obj/*/*/shop.dll; cat "$RAN" 2> /dev/null | wc -c'
+    lines = "\n".join((dotnet_prep.READER, f"cd {shops / shop.replace('bare', 'vstest')}",
+                       "" if shop == "bare" else "daodan_logger . >&2",
+                       f"{command} > {tmp_path}/plain.log 2>&1; plain=$?", seen, tool_progress.watch(0),
+                       f"( {dotnet_prep.counted(shlex.split(command))}{command} ) > {tmp_path}/tool.log 2>&1; c=$?",
+                       f"cp {tool_progress.FILE} {tmp_path}/counted", tool_progress.UNWATCH, seen, 'echo "$((plain - c))"'))
+    ended = script(tmp_path, lines.replace(dotnet_prep.PROGRESS, f"{tmp_path}/progress"), RAN=str(tmp_path / "ran"),
+                   DOTNET_SYSTEM_GLOBALIZATION_INVARIANT="1")
+    plain, log = (re.sub(r"\[?[<\d][\d:. ]*m?s\b\]?|\[xUnit.net [\d:.]+\]|Results File: .*", "",
+                         (tmp_path / name).read_text(encoding="utf-8")) for name in ("plain.log", "tool.log"))
+    compiled, once, *_, again, twice, codes = ended.stdout.splitlines()
+    assert (codes, compiled, 2 * int(once)) == ("0", again, int(twice)), (ended.stdout, ended.stderr, log)
+    assert (tmp_path / "counted").read_text(encoding="utf-8").splitlines() == told, (ended.stderr, log)
+    assert sorted(plain.splitlines()) == sorted(log.splitlines())
+
+
 def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
     """Each integration by its own script: a watch is always ended."""
     meson = {"root": ".", "argv": ["meson", "test"], "runner": "meson", "build": "meson"}
@@ -682,7 +774,8 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
                      for argv in (["meson", "compile", "-C", "build"], ["cargo", "build"]))
     prepared, tested = jvm.scripts(gradle, 2)
     checked = [{"path": "t", "runner": "pytest", "argv": ["pytest"]}, {"path": "go.mod", "runner": go.RUNNER, "argv": go.ARGV},
-               {"path": "package.json", "runner": "jest", "script": "test"}]
+               {"path": "package.json", "runner": "jest", "script": "test"},
+               {"path": "Api.csproj", "runner": dotnet.RUNNER, "argv": ["dotnet", "test"], "root": "api"}]
     scripted = [{"root": "web", "runner": "vitest", "declared_in": "web/package.json#scripts.test"},
                 {"root": ".", "runner": "turbo", "declared_in": "package.json#scripts.test"},
                 {"root": "till", "runner": "node:test", "declared_in": "till/package.json#scripts.test"}]
@@ -692,6 +785,7 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
              "rust": rust_tests.scripts({"runs": [{"root": "api", "runner": rust_tests.RUNNER, "argv": rust_tests.ARGV}]})[1],
              "modules": "\n".join(module_runtime.test_lines({"root": ".", "verify": checked}, 1, {}, "/out")),
              "node": javascript.scripts({"runs": scripted}, [])[1],
+             "dotnet": dotnet.scripts([{"root": "api", "project": "api/Api.csproj", "argv": ["dotnet", "test", "Api.csproj"]}], [])[1],
              "builds": runner.build_scripts({"apps": [built, linked, crate]}, [])[1],
              "pytest": python.scripts({"runs": suites, "gaps": []})[1]}
     for name, text in texts.items():
@@ -712,7 +806,10 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
     assert [f"daodan_watch {n} " in texts["node"] for n in range(3)] == [True, False, True]
     assert "${DAODAN_PROGRESS:+ --require /daodan/state/in/node_modules/javascript_progress.cjs}" in texts["node"]
     assert [tool_progress.NODE_NAME in line for line in texts["modules"].splitlines() if " && timeout -k " in line] == [
-        False, False, True]
+        False, False, True, False]
+    assert texts["modules"].count(f" && export {dotnet_prep.WATCHED} && timeout -k ") == 1  # the test that builds has no list
+    assert dotnet_prep.after_prepare([{"root": ".", "verify": checked}]) == [dotnet_prep.READER, "daodan_logger /work/api >&2"]
+    assert dotnet_prep.after_prepare([{"root": ".", "verify": checked[:3]}]) == []
     assert jvm_prep.GRADLE_TASKS in jvm_prep.HEAD and tool_progress.FUNCTIONS in jvm_prep.HEAD
     assert jvm_prep.PREPARE.endswith(jvm_prep.READER + jvm_prep.MAVEN_READER)
     # The reader of the tests once the build has fetched their launcher, for the builds that have the one or the other.
@@ -920,6 +1017,8 @@ SHOPS = {  # each step takes longer than the time between two values
         f"part{n}/part_test.go": f'package part{n}\n\nimport (\n\t"testing"\n\t"time"\n)\n\n'
                                  f"func TestPart(t *testing.T) {{ time.Sleep({n * 2500} * time.Millisecond) }}\n"
         for n in range(1, 5)}},
+    "dotnet": {"shop.csproj": PROJECT.format("", packages(**XUNIT)), "CartTest.cs": "public class CartTest {\n" + "".join(
+        f"    [Xunit.Fact] public void Part{n}() => System.Threading.Thread.Sleep(2500);\n" for n in range(1, 5)) + "}\n"},
     "rust": waiting(2500, "cart", "stock", "till", "shop", tests="#[test]\nfn sums() {"
                     " std::thread::sleep(std::time::Duration::from_millis(2500)) }\n"),
 }
@@ -948,6 +1047,7 @@ def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool,
                                      "config": {"sources": ["cart.c"]}}]}),
         "cmake": (clang, {"units": [{"kind": "cmake-target", "root": ".", "name": "cart",
                                      "config": {"sources": ["cart.c"]}}]}),
+        "dotnet": (dotnet, {}),
         "go": (go, {"units": [{"kind": "go-module", "root": ".", "name": "shop"}]}),
         "rust": (rust_tests, {"units": [{"kind": "cargo-crate", "root": ".", "name": "shop"}]}),
         **{name: (javascript, {"units": [{"kind": "npm-package", "root": ".", "name": "shop"}], "tests": [
@@ -955,22 +1055,24 @@ def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool,
            for name in tool_progress.NODE_RUNNERS},
     }[tool]
     planned = observer.plan(record, sorted(files), files.get)
-    seen, _ = dynamic._observe_tests(observer, project, project, planned, [], {"env": {}}, out, None, report)
+    seen, _ = dynamic._observe_tests(observer, project, egress.name(project), planned, [], {"env": {}}, out, None, report)
     return [run.get("exit_code") for run in seen.get("runs", ())] == [0], seen
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_CONTAINER_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_CONTAINER_SMOKE") != "1", reason="set DAODAN_CONTAINER_SMOKE=1 to run a real container")
 @pytest.mark.parametrize(("tool", "totals"), [
     ("pytest", {"tests": 6}), ("module", {"tests": 6}), ("gradle", {"tasks": 10, "tests": 4}), ("maven", {"tests": 4}),
     ("modules", {"modules": 4}), ("meson", {"steps": 6, "tests": 4}), ("cmake", {"tests": 4}), ("cargo", {"packages": 4}),
     ("go", {"packages": 4}), ("rust", {"packages": 5, "tests": None}), ("node:test", {"files": 4}), ("vitest", {"files": 4}),
-    ("jest", {"files": 4}), ("playwright", {"tests": 4})])
+    ("jest", {"files": 4}), ("playwright", {"tests": 4}), ("dotnet", {"tests": 4})])
 def test_from_a_real_container_the_count_reaches_the_journal_while_the_tool_works(tmp_path, tool, totals):
-    """The whole way, from the tool in Daodan's own Kiri to the events the page reads. The counts are printed for the
-    record."""
+    """The whole way, from the tool in Daodan's own Kiri to the events the page reads. Each public host it asks for is
+    allowed once, as a person would. The hosts and the counts are printed for the record."""
     files, journal = SHOPS["pytest" if tool == "module" else tool], tmp_path / events.JOURNAL
     project = written(tmp_path / "shop", files)
-    well, seen = ran(tool, project, files, tmp_path / "out", events.Bus(journal).within("dynamic", tool))
+    with egress.analysis(name := egress.name(project), allow_all_hosts=True):
+        well, seen = ran(tool, project, files, tmp_path / "out", events.Bus(journal).within("dynamic", tool))
+        print("ONCE", tool, egress.answered(name), flush=True)
     logs = {path.name: path.read_text(encoding="utf-8", errors="replace") for path in (tmp_path / "out").rglob("*.log")}
     counts = [[]]  # one list for each count, from its first value to what comes after it: a phase, or another unit
     for within in (event["data"]["within"] for event in events.read(journal)[0]):

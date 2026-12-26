@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The logger, for the test platform of the SDK that builds it, in a folder with that SDK's version. VSTest looks for
+       loggers in the files named `*.testlogger.dll`. -->
+  <PropertyGroup>
+    <TargetFramework>net$(BundledNETCoreAppTargetFrameworkVersion)</TargetFramework>
+    <AssemblyName>Daodan.Progress.TestLogger</AssemblyName>
+    <OutputPath>$(NETCoreSdkVersion)/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <LangVersion>7.3</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Progress.cs" />
+    <Reference Include="$(MSBuildToolsPath)/Microsoft.VisualStudio.TestPlatform.ObjectModel.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -116,7 +116,7 @@ card is complete by itself.
 | [CMake](cmake.md) | C and C++ | 5 | - | yes | `cmake` | yes | partial | yes | yes | `total`, returned | `4.4.5` (model), `3.28.3` (builds), Ninja `1.13.2` |
 | [Conan](conan.md) | C and C++ | 5 | - | - | partial: `renovate`, `cmake` | - | yes | yes | yes | `total` | `2.34.0` |
 | [Docker Compose](docker-compose.md) | Kubernetes profiles | 5 | - | yes | `compose` | yes | - | - | yes | `none` | `5.6.1` |
-| [.NET](dotnet.md) | none | 5 | - | yes | `dotnet` | partial | yes | yes | yes | `total` | SDK `10.0.404` |
+| [.NET](dotnet.md) | none | 5 | - | yes | `dotnet` | partial | yes | yes | yes | `total`, returned | SDK `10.0.404` |
 | [Go](go.md) | none | 5 | `golang` | yes | `go` | partial | yes | yes | yes | `total`, returned | `1.27.3` |
 | [Gradle](gradle.md) | JVM | 5 | `gradle` | yes | `gradle` | partial | yes | yes | yes | `total`, returned | `9.9.1`; the project's wrapper in steps 5 and 7 |
 | [Helm](helm.md) | Kubernetes profiles | 5 | - | - | `profiles` | - | - | - | - | `none` | `4.3.2` |

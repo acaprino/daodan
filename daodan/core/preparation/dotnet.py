@@ -2,8 +2,14 @@
 from __future__ import annotations
 
 import posixpath
+import shlex
+from collections.abc import Sequence
+from pathlib import Path
 
-from .base import IN, T, TAR, nearest_toolchains, runs
+from daodan.core import tool_progress
+from daodan.core.test_runners import DOTNET_RUNNER
+
+from .base import IN, STATE, T, TAR, folder, nearest_toolchains, runs
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
 PLANNING = {
@@ -44,6 +50,30 @@ ENV = None
 # memory limit. A killed test reaches dynamic.dotnet as tests_killed.
 WORKERS = ("DOTNET_PROCESSOR_COUNT",)
 
+# How many tests of VSTest `dotnet test` has run, and of how many (`tool_progress`): the logger of `dotnet_progress/`,
+# which `daodan_logger <folder>` builds with the SDK that answers in the folder, once, in about two seconds and without
+# a package. `WATCHED` adds it to the loggers of the project and of the command. MSBuild compiles again what is older
+# than a file it imports, so the file of targets has an old date. A project that gives the property a value of its own,
+# or whose SDK did not build the logger, is tested as without it and counts nothing. Tried with the SDKs 6.0.428,
+# 8.0.100, 8.0.428, 9.0.321 and 10.0.404.
+# CPU and memory: it counts none and sizes nothing. It opens a file as each test ends, in the process of VSTest, and
+# its build is MSBuild's, with the processors above.
+PROGRESS = f"{STATE}/dotnet-progress"
+READERS = Path(__file__).with_name("dotnet_progress")
+READER = f"mkdir -p {PROGRESS}\n" + "".join(
+    f"cat > {PROGRESS}/{name} <<'DOTNET'\n" + (READERS / name).read_text(encoding="utf-8") + "DOTNET\n"
+    for name in ("Progress.cs", "Daodan.Progress.csproj", "Daodan.Progress.targets")
+) + f"""touch -d 2000-01-01 {PROGRESS}/Daodan.Progress.targets
+daodan_logger() {{
+  ( {RESTORE["before"]}; cd "$1" && {{ [ -d {PROGRESS}/"$(dotnet --version)" ] || dotnet build {PROGRESS} -nologo; }} )
+}}"""
+WATCHED = f"CustomAfterMicrosoftCommonTargets={PROGRESS}/Daodan.Progress.targets"
+NO_BUILD = "--no-build"
+# The options `dotnet test` has with Microsoft.Testing.Platform alone, which has no logger of VSTest's
+# (learn.microsoft.com/dotnet/core/tools/dotnet-test-mtp).
+PLATFORM = frozenset({"--project", "--solution", "--test-modules"})
+LIST = 60  # the seconds the list may take: about one for a project
+
 
 def used(one: dict) -> bool:
     return runs(one, "dotnet")
@@ -53,3 +83,30 @@ def toolchains(record: dict, one: dict) -> list[dict]:
     if not used(one):
         return []
     return nearest_toolchains(record.get("toolchains") or (), posixpath.normpath(one.get("root") or "."), {"dotnet"})
+
+
+def option(argv: Sequence[str], word: str) -> list[str]:
+    """`argv` with `word` among `dotnet test`'s own options: before a `--`, whose words are the test runner's."""
+    at = argv.index("--") if "--" in argv else len(argv)
+    return [*argv[:at], word, *argv[at:]]
+
+
+def counted(argv: Sequence[str], hook: str = "") -> str:
+    """What a script puts before the command `argv`, in the subshell it runs in and while it is watched
+    (`tool_progress.watch`), for a `dotnet test` of VSTest to say how far it is; empty for any other. `WATCHED`, and the
+    list of the tests, for how many there are, started with the variables of `hook`: only for a command that builds
+    nothing, which a list stopped at `LIST` seconds would leave half done, and that has no filter, since NUnit lists
+    also the tests a filter leaves out. A list that does not end well gives no total."""
+    if list(argv[:2]) != ["dotnet", "test"] or PLATFORM.intersection(argv):
+        return ""
+    if NO_BUILD not in argv or any(word.startswith("--filter") for word in argv):
+        return f"export {WATCHED} && "
+    listed = f"{hook}timeout -k 30 {LIST} {shlex.join(option(argv, '--list-tests'))} > /dev/null 2>&1"
+    return f"export {WATCHED} && {{ {listed} || ( : > {tool_progress.FILE} ) 2>/dev/null || true; }} && "
+
+
+def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
+    """The logger, where a check before a start is a `dotnet test` (`module_runtime.test_lines`)."""
+    roots = dict.fromkeys(test.get("root") or one["root"] for one in apps for test in one.get("verify") or ()
+                          if test.get("runner") == DOTNET_RUNNER)
+    return [READER, *(f"daodan_logger {folder(root)} >&2" for root in roots)] if roots else []
