@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from daodan.core import egress  # noqa: E402
+from daodan.core import container, egress  # noqa: E402
 from daodan.core.dynamic import callgrind, clang, rust  # noqa: E402
 
 smoke = pytest.mark.skipif(not os.environ.get("DAODAN_RECORDING_TIME_SMOKE"), reason="needs Daodan's own Kiri")
@@ -93,6 +93,9 @@ def test_what_recording_costs(tmp_path, monkeypatch, case, arm):
     argv, toolchains = CARGO.get(case, (clang.ARGV, []))
     planned = {"runs": [{"root": ".", "runner": observer.RUNNER, "argv": argv}], "toolchains": toolchains, "gaps": []}
     _arm(monkeypatch, arm)
+    wait = time.monotonic() + 600  # WSL gives back the memory of the arm before little by little
+    while (container.free_memory() or observer.MEMORY) < observer.MEMORY and time.monotonic() < wait:
+        time.sleep(5)
     project, out, started = tmp_path / "project", tmp_path / "out", time.monotonic()
     with egress.analysis(str(project), allow_all_hosts=True), egress.asking(observer.NAME), egress.within(str(project)):
         result = observer.observe(project, planned, out)
