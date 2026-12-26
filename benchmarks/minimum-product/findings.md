@@ -304,7 +304,7 @@ No workflow runs them. The third column is what the failure says, not a diagnosi
 | `test_corpus_backend_rules.py`, `test_corpus_service_rules.py`, `test_corpus_web_rules.py`, `test_corpus_docker_images.py` | 51 | `recognized()` does not take `packages`; Graylog and Azure Application Insights are not found |
 | `test_corpus_system_rules.py`, `test_premap_renovate_constraints.py` | 13 | the stand-in has no `root`, which `premap/renovate.py` reads |
 | `test_codebase_map_app.py` | 13 | the stand-ins do not take `task_environment`; the stream reads the run once more than expected |
-| `test_codebase_map_dynamic_clang.py`, `test_codebase_map_dynamic_go.py` | 5 | more containers are created than the tests unpack; `callgrind_sites.py` is not carried |
+| `test_codebase_map_dynamic_clang.py`, `test_codebase_map_dynamic_go.py` | 5 | more containers are created than the tests unpack; `callgrind_sites.py` is not carried. Only the one of Go is left since `fef57eac` |
 | `test_codebase_map_premap_npm.py`, `test_codebase_map_premap_npm_start.py`, `test_codebase_map_premap_sveltekit.py`, `test_codebase_map_local_deps.py` | 4 | no command files; no start with `deno`; rows of `manifesto` beside those of `sveltekit`; no answer for `pnpm` |
 | `test_xray_engine_parsers.py`, `test_xray_engine_imports.py` | 3 | the stand-in of `_ts_parse` returns `None`, and the function returns a pair |
 | `test_codebase_map_patterns.py`, `test_codebase_map_link_types.py`, `test_codebase_map_preparation.py` | 3 | more regular expressions than allowed; `kind` in `flows.link_facts`; `dotnet` named in `dynamic/module_runtime.py` |

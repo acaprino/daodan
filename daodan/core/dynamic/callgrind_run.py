@@ -30,7 +30,6 @@ import ctypes
 import json
 import os
 import re
-import resource
 import signal
 import stat
 import subprocess
@@ -183,6 +182,7 @@ def main(argv: list[str]) -> int:
     with open(receipts, "a", encoding="utf-8") as stream:
         stream.write(json.dumps(receipt) + "\n")
     if code < 0:
+        import resource  # Unix only: the host, Windows too, imports every module of this package (`dynamic._modules`)
         resource.setrlimit(resource.RLIMIT_CORE, (0, 0))  # the recorded program left its own, if any
         if -code != signal.SIGKILL:
             signal.signal(-code, signal.SIG_DFL)

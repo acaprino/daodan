@@ -232,3 +232,13 @@ def test_ctest_says_itself_which_tests_ran_out_of_time():
     assert chosen("2 cart (slow)") == ["-I", "2,2"]
     assert passed.search("\n100% tests passed, 0 tests failed out of 1\n")
     assert not passed.search("No tests were found!!!\n")
+
+
+def test_the_host_loads_every_module_of_the_observers_where_there_is_no_unix_module():
+    """Daodan runs on Windows, and `dynamic.observers` imports the programs of the container too."""
+    missing = ("fcntl", "grp", "pty", "pwd", "resource", "syslog", "termios", "tty")
+    loading = ("import subprocess, sys; sys.modules.update(dict.fromkeys(sys.argv[1:]))\n"  # None: it cannot be imported
+               "from daodan.core import dynamic; assert dynamic.observers()")
+    ended = subprocess.run([sys.executable, "-c", loading, *missing], cwd=Path(__file__).resolve().parents[1],
+                           capture_output=True, text=True)
+    assert ended.returncode == 0, ended.stderr
