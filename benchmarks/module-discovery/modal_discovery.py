@@ -1,8 +1,8 @@
 """Run Step 4 with its model sources on the cases of `cases.json` (or `--only`), `--repeat` times each, every run in a
 Modal VM of its own (Kiri needs cgroup v2, which a cloud session lacks), and keep one result per run in `--out/full`
 for `compare.py`. Every public host a model command asks for is allowed once for that run's analysis and recorded
-(`discovery._answers`); no host is added to any preapproved list. Started from a cloud session or the owner's
-computer, never from GitHub Actions, and only when the owner asks for it (AGENTS.md, «Modal si lancia da qui»):
+(`discovery._answers`); no host is added to any preapproved list. Modal is no longer used: this
+script waits for its conversion (docs/backlog.md, section 8).
 
     uv run --with 'modal[api-proxy-support]' modal run benchmarks/module-discovery/modal_discovery.py \\
         --out <folder> [--only a,b] [--repeat 3] [--parallel 15]

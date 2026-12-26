@@ -1,4 +1,4 @@
-"""Paid opt-in. Run explicitly with modal run tests/modal_live_llm.py --args "tests/live_pilot.py -v"."""
+"""Paid opt-in, through `tests/modal_live_llm.py`, which waits for its conversion (docs/backlog.md, section 8)."""
 import os
 
 import pytest

@@ -2,8 +2,8 @@
 
 Reads the committed Mukade profiles from `.mukade/endpoints.json` (`janura`, `janura-fast`, `janura-bench`),
 downloads the verified `mukade` CLI on demand into `.mukade/bin/` (ignored by git) when needed on Windows,
-and builds isolated environment dicts / `MukadeRemote` engines. API keys live only in `JANURA_LLM_API_KEY`
-(or Modal secret `daodan-llm`), never in committed files.
+and builds isolated environment dicts / `MukadeRemote` engines. API keys live only in `JANURA_LLM_API_KEY`,
+never in committed files.
 
     python tests/llm_gateway.py setup
     python tests/llm_gateway.py check
@@ -208,8 +208,7 @@ def ensure_mukade(*, tag: str | None = None, dest_dir: Path = BIN_DIR, timeout: 
         raise RuntimeError(
             f"mukade {MUKADE_TAG.removeprefix('v')} is not installed on PATH/DAODAN_MUKADE"
             + (f" (found {found} at {existing})" if found else "")
-            + "; acaprino/mukade releases publish Windows binaries only. On Linux use "
-            "`python tests/modal_pytest.py --live-llm` or set DAODAN_MUKADE."
+            + "; acaprino/mukade releases publish Windows binaries only. On Linux set DAODAN_MUKADE."
         )
 
     release_url = f"https://api.github.com/repos/{MUKADE_REPO}/releases/tags/{urllib.parse.quote(tag or MUKADE_TAG, safe='')}"

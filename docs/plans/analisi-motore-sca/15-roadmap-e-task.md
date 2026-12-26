@@ -14,10 +14,10 @@
   letture di manifesti, lockfile o file del progetto (guardia T-REG-6, §12.2). Le versioni passano solo da
   `daodan/core/versions.py` (guardia T-REG-7). Ogni produttore nuovo supera la scheda del §16.1 e i test del §12.10
   (D11).
-- **Ogni prova resta nel repository.** L'uscita di una fase è un test in Verify, un test `security_integration` su
-  Modal o un `results.csv` in `benchmarks/dependency-check/`, con la regola di decisione committata prima della misura.
-  Niente si compila o si prova su questa macchina: la CI e Modal eseguono tutto (`AGENTS.md`, «Nothing is compiled on
-  this machine»).
+- **Ogni prova resta nel repository.** L'uscita di una fase è un test in Verify, un test `security_integration` o
+  un `results.csv` in `benchmarks/dependency-check/`, con la regola di decisione committata prima della misura.
+  Niente si compila o si prova su questa macchina (`AGENTS.md`, «Nothing is compiled on this machine»). Dove una task
+  dice «su Modal», che non si usa più, valgono i livelli L1 e L3 del §12.1.
 - **Riconciliazione con il piano esistente (LAC-94).** `docs/plans/copertura-dipendenze.md:104-108` mette i lock di
   RubyGems e Composer in parallelo a Maven, NuGet e Go. La roadmap si allinea: RubyGems e Composer stanno nella fase 4
   insieme al trio, come nel §11.15 (ordine 1b). Partono dalla misura di `lockedVersion` di Renovate (T-22). Le altre
@@ -854,8 +854,8 @@ Ogni PRB del §6 è chiuso da almeno una task.
 
 Elenco consolidato delle condizioni che nessun rapporto, verifica o sezione di questo documento ha potuto accertare il
 2026-12-13. Comprende la critica §8, le condizioni del §4.6, dell'Appendice B.10 e D.6 e quelle sparse nei §1–§13.
-Ogni voce dice dove pesa, come si verifica e quale task la chiude. Una verifica che chiede strumenti veri gira su
-Modal o nel container di Kiri, mai su questa macchina. Una verifica che legge una pagina pubblica riporta URL e data
+Ogni voce dice dove pesa, come si verifica e quale task la chiude. Una verifica che chiede strumenti veri gira al
+livello L1 (§12.1), mai su questa macchina. Una verifica che legge una pagina pubblica riporta URL e data
 nel testo della modifica.
 
 **Già chiuse, da non riaprire.** Le verifiche hanno accertato: licenza CC0 di opam; feed EEF

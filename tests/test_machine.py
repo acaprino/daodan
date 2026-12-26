@@ -178,7 +178,8 @@ def test_a_distribution_that_runs_with_no_engine_is_off_and_is_left_to_go_off_by
 def test_a_machine_that_does_not_answer_or_goes_off_meanwhile_is_a_state(wsl):
     one = machine.Machine()
     wsl.answer = subprocess.TimeoutExpired("wsl.exe", 20)
-    assert one.read() == {"state": "no_answer", "busy": False, "disk": one.read()["disk"], "containers": []}
+    seen = one.read()
+    assert seen == {"state": "no_answer", "busy": False, "disk": seen["disk"], "containers": []}
     wsl.answer = MEMORY
     assert one.read()["state"] == "no_answer"
 
@@ -525,7 +526,7 @@ def test_a_build_and_the_tests_keep_the_listener_of_who_asked_for_them(tmp_path,
     assert heard == [listener]
 
 
-# -- the figures of a real container (`modal run tests/modal_engine_pytest.py --smoke CONTAINER`) ----------------------
+# -- the figures of a real container (docs/development.md, «Real proofs») ----------------------------------------------
 
 FETCH = '''import json, os, tempfile, time, urllib.request
 for name in ("scipy", "pandas", "numpy", "pyarrow"):

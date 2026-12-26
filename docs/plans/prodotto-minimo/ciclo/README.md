@@ -143,12 +143,12 @@ una voce di `risposte` che il direttore passa al giro.
 | Unione dei rami e push | integratore | solo il ramo della sessione, mai un push forzato |
 | `docs/plans/prodotto-minimo/` (dentro `ciclo/` solo `registro.json`), `docs/roadmap.md`, `docs/technology-support.md` | aggiornatore | un commit per giro e uno per la correzione; un revert se il controllo non passa |
 | Ethel | ruolo `ethel` | non cancella nulla; più di dieci modifiche chiedono un sì, che vale solo per le voci nominate |
-| Pull request, domande al proprietario, corse su Modal | direttore | la corsa parte solo quando il proprietario la chiede, in quel messaggio |
+| Pull request, domande al proprietario, prove vere | direttore | la corsa parte solo quando il proprietario la chiede, in quel messaggio |
 
 ## Che cosa resta del proprietario
 
 Nessun ruolo lo fa: unire la pull request, `develop` e `main`, tag e release, avviare un workflow di GitHub Actions
-(anche `release.yml` su `develop`), una corsa a pagamento su Modal, un host negli elenchi preapprovati, una
+(una prova vera o `release.yml` su `develop`), un host negli elenchi preapprovati, una
 cancellazione in Ethel, una decisione di contratto (le righe DR-D del piano). Vale anche quando il prompt di una
 scheda dice di farlo. Il giro prepara la domanda o il comando e si ferma su quel punto; il resto del lotto va
 avanti.
@@ -195,21 +195,22 @@ Una decisione nuova prende la sigla `DR-D` con il numero successivo, la domanda 
 
 ## Come si prova un criterio
 
-Tre gradini, dal meno al più costoso. Nulla si compila né si prova su questa macchina (`AGENTS.md`).
+Tre gradini, dal più rapido al più lungo. Nulla si compila né si prova su questa macchina (`AGENTS.md`).
 
 1. **Lettura.** Il revisore apre la prova: file e riga, l'uscita di un comando di sola lettura, il link a una corsa.
 2. **Verify.** Un test che sta nelle righe di `.github/verify.json` gira sulla pull request a ogni push: il suo
    criterio resta `da-ci` finché Verify è verde sul commit che lo contiene.
-3. **Modal.** Ciò che chiede gli strumenti veri o Kiri resta `da-corsa`, con un solo comando per attività. La corsa
-   parte solo quando il proprietario la chiede, e il suo esito torna al giro in `corse`, con la cartella dei
-   risultati fuori dall'albero di lavoro.
+3. **Prova vera.** Ciò che chiede gli strumenti veri o Kiri resta `da-corsa`, con un solo comando per attività
+   ([Real proofs](../../../development.md#real-proofs)). La corsa parte solo quando il proprietario la chiede, e il
+   suo esito torna al giro in `corse`, con la cartella dei risultati fuori dall'albero di lavoro. Una prova che esiste
+   solo come script Modal aspetta la sua [conversione](../../../backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 ## Il cancello di una wave
 
 Quando tutte le attività di una wave sono chiuse, il giro la mette in `cancelli_pronti`. Il direttore lancia il
 giro in modo `cancello`: il ruolo `cancello` giudica il criterio di uscita parte per parte, elenca ciò che manca,
 rilegge i rilievi parcheggiati della wave e la documentazione delle aree toccate, e prepara un solo comando per la
-corsa a pagamento del cancello. Il giudizio, con le domande per il proprietario, resta alla voce della wave nel
+prova vera del cancello. Il giudizio, con le domande per il proprietario, resta alla voce della wave nel
 registro. Finché la corsa non c'è, o il proprietario non ha risposto, la wave resta fra le attese del proprietario.
 Con l'esito della corsa in `corse` (codice `cancello:W2`) e le risposte in `risposte` (`per: "cancello:W2"`) un
 secondo giro di cancello chiude la wave, e la successiva si apre. Con Verify rosso il cancello non si giudica: prima
@@ -257,7 +258,7 @@ Per ogni attività del perimetro, riporta nel registro e nel piano la chiusura c
 con la domanda o il comando per me. Lascia disattivata la sincronizzazione con Ethel.
 
 Senza chiedermi puoi lanciare i giri con lo strumento Workflow, aprire la pull request del ramo verso develop e
-leggere Verify. Chiedimi prima una corsa su Modal, l'avvio di un workflow di GitHub Actions, una decisione DR-D o
+leggere Verify. Chiedimi prima l'avvio di un workflow di GitHub Actions, prove vere comprese, una decisione DR-D o
 di contratto e ogni cancellazione. Non unire la pull request e non toccare
 develop, main, tag o versioni.
 

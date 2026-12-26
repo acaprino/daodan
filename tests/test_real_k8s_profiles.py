@@ -1,8 +1,7 @@
 """Render pinned upstream Kubernetes profiles offline in Daodan's engine (Skaffold, Kustomize, Helm) and tie what they
 deploy to the modules Step 4 derives.
 
-    modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_real_k8s_profiles.py -q" \
-        --report benchmarks/tool-coverage/results/k8s-profiles.json
+    gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_real_k8s_profiles.py'
 """
 from __future__ import annotations
 
@@ -20,7 +19,7 @@ from real_build_tools import checkout, report
 
 
 pytestmark = pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1",
-                                reason="requires Daodan's container engine on Modal")
+                                reason="set DAODAN_BUILD_TOOLS_SMOKE=1 to run a real container")
 ANTHOS = ("GoogleCloudPlatform/bank-of-anthos", "db35fea9fd090150e2398106aadb475576f80d94")
 SKAFFOLD = ("GoogleContainerTools/skaffold", "d915e113210eb7590ccbc8363aeab38053172ab3")  # v2.25.0
 LINKERD = ("linkerd/linkerd2", "1ea6b271718f90182bdf747490895784988e980e")  # stable-2.14.10

@@ -303,7 +303,7 @@ I primi sette leggono lo snapshot, i sette successivi lanciano comandi e produco
 
 ## Riprodurre le misure
 
-Eseguire da una copia di Daodan configurata per Modal. Il client invia il benchmark, eseguito nella macchina remota. Solo i casi reali fanno parte dei totali per progetto. I casi sotto `tests/fixtures/benchmarks/project-model/fixtures` e l’input sintetico `markers` servono a isolare i comportamenti. I comandi scrivono un JSON per prova con le versioni degli adattatori, i commit, le differenze per fonte, esempi, stati, decisioni di rete e un estratto delle lacune.
+Modal non si usa più: i comandi aspettano la [conversione](../../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal). Il client invia il benchmark, eseguito nella macchina remota. Solo i casi reali fanno parte dei totali per progetto. I casi sotto `tests/fixtures/benchmarks/project-model/fixtures` e l’input sintetico `markers` servono a isolare i comportamenti. I comandi scrivono un JSON per prova con le versioni degli adattatori, i commit, le differenze per fonte, esempi, stati, decisioni di rete e un estratto delle lacune.
 
 ```bash
 base=benchmarks/box-context/dependency-sources

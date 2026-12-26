@@ -1249,7 +1249,7 @@ def test_ui_runtime_pins_official_llama_assets_and_never_runs_project_trap(tmp_p
 
 @pytest.mark.skipif(
     __import__("os").environ.get("DAODAN_LIVE_LLAMA_TEST") != "1",
-    reason="live download of pinned llama.cpp release runs only when DAODAN_LIVE_LLAMA_TEST=1 on Modal",
+    reason="live download of pinned llama.cpp release runs only when DAODAN_LIVE_LLAMA_TEST=1",
 )
 def test_ui_runtime_downloads_real_pinned_llama_server_on_modal(tmp_path: Path, monkeypatch) -> None:
     import subprocess

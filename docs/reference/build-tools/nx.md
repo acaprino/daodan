@@ -100,7 +100,7 @@ None of the [output styles](https://nx.dev/docs/reference/nx-commands) is for pr
 
 - [`tests/test_codebase_map_premap_nx_lerna.py`](../../../tests/test_codebase_map_premap_nx_lerna.py),
   [`tests/test_codebase_map_modules.py`](../../../tests/test_codebase_map_modules.py).
-- With the real tools, on Modal:
+- With the real tools, in a [real proof](../../development.md#real-proofs):
   [`tests/test_real_monorepo_build_tools.py`](../../../tests/test_real_monorepo_build_tools.py).
 - Measures on real projects: [`benchmarks/tool-coverage/`](../../../benchmarks/tool-coverage/javascript-and-python.md)
   (`results/nx-lerna-real.json`, `results/nx-real.json`).

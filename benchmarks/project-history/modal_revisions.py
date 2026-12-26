@@ -1,6 +1,6 @@
 """Map both commits of a case with the container's analyzers, each in a Modal VM of its own (Kiri needs cgroup v2), and
-write the record `revisions.py measure` reads. Started from a cloud session or the owner's computer, never from GitHub
-Actions, and only when the owner asks for it (AGENTS.md, «Modal si lancia da qui»):
+write the record `revisions.py measure` reads. Modal is no longer used: this script waits for its conversion
+(docs/backlog.md, section 8).
 
     uv run --with 'modal[api-proxy-support]' modal run benchmarks/project-history/modal_revisions.py \\
         --case linkding --clone <clone with both commits> --out <folder>

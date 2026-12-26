@@ -258,13 +258,12 @@ None of these is read by the product. Each is read under `tests/` or `.github/`.
 
 | Variable | Read by | Meaning |
 | --- | --- | --- |
-| `MODAL_TASK_ID` | many tests under `tests/` | Set by Modal inside its containers: a test that needs the real tools runs only there |
-| `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` | the `modal` client | The Modal account's token, in the environment of the cloud session or the computer that starts a run; no workflow starts one |
-| `DAODAN_CONTAINER_SMOKE`, `DAODAN_PREMAP_SMOKE`, `DAODAN_BUILD_TOOLS_SMOKE`, `DAODAN_MODULE_RUNTIME_SMOKE`, `DAODAN_INDEXER_SMOKE`, `DAODAN_JVM_SMOKE`, `DAODAN_CLANG_SMOKE`, `DAODAN_ZIG_SMOKE` | tests under `tests/` | `1` runs the tests that start a real container engine or a real indexer |
+| `MODAL_TASK_ID` | many tests under `tests/` | Set by Modal, which is no longer used, inside its containers: the tests that wait for it are skipped until their [conversion](../backlog.md#8-prove-che-aspettano-la-conversione-da-modal) |
+| `DAODAN_CONTAINER_SMOKE`, `DAODAN_PREMAP_SMOKE`, `DAODAN_BUILD_TOOLS_SMOKE`, `DAODAN_MODULE_RUNTIME_SMOKE`, `DAODAN_INDEXER_SMOKE`, `DAODAN_JVM_SMOKE`, `DAODAN_CLANG_SMOKE`, `DAODAN_ZIG_SMOKE` | tests under `tests/` | `1` runs the tests that start a real container engine or a real indexer. In a [real proof](../development.md#real-proofs) every one is set |
 | `DAODAN_LIVE_LLM` | `tests/llm_gateway.py`, `tests/test_llm_gateway.py` | `1`, with `JANURA_LLM_API_KEY` and a real `mukade`, runs the tests that call a model |
 | `DAODAN_LIVE_LLAMA_TEST` | `tests/test_ui_pipeline_and_runner.py` | `1` runs the download of the pinned `llama-server` |
 | `DAODAN_WHEEL` | `tests/test_daodan_package.py`, set in `.github/release.json` | The wheel the package test installs |
-| `DAODAN_STACK_ANALYSER` | `tests/test_codebase_map_host_programs.py` | A real stack-analyser release to test against |
+| `DAODAN_STACK_ANALYSER` | `tests/conftest.py`, `tests/test_codebase_map_host_programs.py`, `tests/test_codebase_map_dynamic_app.py` | The real stack-analyser release to test against: the path that `python -B -c "from daodan.core.stack_analyser import cli; print(cli())"` installs and prints |
 | `DAODAN_ASM_JAR` | `tests/test_codebase_map_dynamic_jvm.py` | The ASM jar of the JVM recorder's test |
 | `DAODAN_TEST_BABEL` | `tests/test_codebase_map_dynamic_javascript.py` | The folder of a `@babel/core` for the recorder's test |
 | `DAODAN_FOLDER`, `DAODAN_SCRIPTS` | `tests/fixtures/benchmarks/project-model/` | A local folder to add as a case, and the scripts a benchmark round uploads |

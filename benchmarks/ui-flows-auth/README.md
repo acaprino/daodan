@@ -83,8 +83,8 @@ outside Daodan's container. The counts come from `observed-controls.json` and th
 
 ### Rerun
 
-The measure starts with `modal run` from a cloud session or the owner's computer, never from GitHub Actions
-(AGENTS.md, «Modal si lancia da qui»), and only when the owner asks for it:
+The measure runs on Modal, which is no longer used: the commands wait for their
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 ```sh
 modal run benchmarks/ui-flows-auth/modal_measure.py                        # every project of CASES

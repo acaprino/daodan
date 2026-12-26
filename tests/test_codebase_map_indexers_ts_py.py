@@ -971,9 +971,9 @@ def test_python_prep_uses_only_the_staged_inputs_and_uv_honours_the_marker_offli
 
 
 def test_python_container_smoke_indexes_real_project_in_kiri(tmp_path):
-    """Real Kiri container smoke (`modal_engine_pytest.py --smoke INDEXER`): full prepare + scip-python + pyright."""
+    """Real Kiri container smoke (`DAODAN_INDEXER_SMOKE=1`): full prepare + scip-python + pyright."""
     if not os.environ.get("DAODAN_INDEXER_SMOKE"):
-        pytest.skip("set DAODAN_INDEXER_SMOKE=1 on Modal VM")
+        pytest.skip("set DAODAN_INDEXER_SMOKE=1 to run a real container")
     project = tmp_path / "py"
     shutil.copytree(FIXTURES / "python", project, ignore=shutil.ignore_patterns("index.scip", "expected.json"))
     work = tmp_path / "work"

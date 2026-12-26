@@ -2,7 +2,7 @@
 real process, and the MCP server a command-line engine gets, with nothing but this Python. Standard library alone, so
 it also runs with the private Python of a window's folder, on the packages installed there (`-I`).
 
-    python tests/modal_pytest.py -q tests/test_daodan_desktop.py
+    python -B -m pytest -q tests/test_daodan_desktop.py
     runtime/python.exe -I tests/test_daodan_desktop.py
 """
 from __future__ import annotations

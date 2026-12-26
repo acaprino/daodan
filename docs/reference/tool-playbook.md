@@ -26,7 +26,7 @@ lessons and links them:
 | The analyzers, recorders and versions Daodan pins for its own tools | [languages and tools](languages.md#tools) |
 | What the planner is told about a technology | the [planner cards](planner-cards.md) |
 | Why a rule was decided, and what was rejected | the [decision records](../adr/README.md#build-tools) |
-| How Verify and the Modal runs are set up | [development](../development.md#modal-tests-that-need-the-real-tools) |
+| How Verify and the real proofs are set up | [development](../development.md#real-proofs) |
 | How far a tool tells a program it is, and how to return it | the `Progress` section of its [card](build-tools/README.md) and the [contract](../architecture/analysis-playbook.md#report-the-progress-of-a-tool) |
 | What is still open for a tool, and the tests still to write | the [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs) and the [cycle's findings](../../benchmarks/minimum-product/findings.md) |
 | What the five pilot projects pass today, and the tests known to be red | [`pilot.md`](../../benchmarks/minimum-product/pilot.md) and the [findings](../../benchmarks/minimum-product/findings.md#tests-known-to-be-red) |
@@ -38,7 +38,7 @@ holds the string, its flags and the pin.
 pin, and whenever a project fails in a way that looks familiar. If a new problem costs a wrong run or a wrong fix,
 [add it](#add-to-this-page) in the same change.
 
-**Contents:** [Anatomy & lifecycle](#how-a-tool-is-composed-in-daodan) · [Commands & AI boundary](#from-files-to-running-commands-four-sources-and-the-ai-boundary) · [Versions & toolchains](#how-versions-and-toolchains-are-resolved) · [Rules from mistakes](#rules-that-came-from-mistakes) · [Container, network, resources, secrets & start recipe](#network) · [Node & JS monorepos](#node-and-its-package-managers) · [Python & GUI](#python) · [JVM](#jvm) · [Rust, Go, .NET & Zig](#rust-go-net-and-zig) · [C, C++ & Bazel](#c-and-c) · [Images, Compose & Kubernetes](#images-compose-and-kubernetes) · [CI, apt & task runners](#ci-steps-apt-and-task-runners) · [Desktop, Electron & Tauri](#desktop-windows-electron-and-tauri) · [Manifest-only tools](#manifest-only-tools) · [Tools Daodan relies on](#the-tools-daodan-relies-on) · [Never again](#anti-patterns-permanently-rejected) · [Upgrades](#when-a-tool-releases-a-new-version) · [Reference tests](#reference-tests-from-free-to-paid)
+**Contents:** [Anatomy & lifecycle](#how-a-tool-is-composed-in-daodan) · [Commands & AI boundary](#from-files-to-running-commands-four-sources-and-the-ai-boundary) · [Versions & toolchains](#how-versions-and-toolchains-are-resolved) · [Rules from mistakes](#rules-that-came-from-mistakes) · [Container, network, resources, secrets & start recipe](#network) · [Node & JS monorepos](#node-and-its-package-managers) · [Python & GUI](#python) · [JVM](#jvm) · [Rust, Go, .NET & Zig](#rust-go-net-and-zig) · [C, C++ & Bazel](#c-and-c) · [Images, Compose & Kubernetes](#images-compose-and-kubernetes) · [CI, apt & task runners](#ci-steps-apt-and-task-runners) · [Desktop, Electron & Tauri](#desktop-windows-electron-and-tauri) · [Manifest-only tools](#manifest-only-tools) · [Tools Daodan relies on](#the-tools-daodan-relies-on) · [Never again](#anti-patterns-permanently-rejected) · [Upgrades](#when-a-tool-releases-a-new-version) · [Reference tests](#reference-tests-from-the-quickest-to-the-longest)
 
 ---
 
@@ -169,8 +169,8 @@ Each rule cost at least one wrong run or broken release. They hold for every too
 | 10 | Write the decision rule before the measurement, and remove what fails it | Auto-installing `pkg-config` `-dev` packages helped 3–4 of 12 projects against a rule of 8 (+42% time, 3 timeouts) and was reverted (#80). Regex review triggers (#184) and browser layout-shift timing (#196) were likewise removed |
 | 11 | Never regenerate `premap.json` on read, and never mix static/dynamic ownership | Steps 5–7 and the App silently overwrote build models with fast scans (#137). Stack Analyzer stays static-only (hosts/connections live in Daodan, [ADR 13/12](../adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md)). Step 9 stays inventory-only (#41) |
 | 12 | Parse code with tree-sitter and guard untrusted YAML/JSON | Hand-written readers broke Cargo/CMake/.NET (#38, #111); YAML alias expansion turned 501 bytes into 1 GB RAM (#176); `re` usage is capped per module (`test_codebase_map_patterns.py`, #213) |
-| 13 | Inspect the static plan and run non-Verify suites you touched before merging | `Verify` on `develop` is intentionally minimal. PRs #146, #221 and `D28.6` uncovered 17+ red non-Verify tests and regressions (`alacritty_terminal`, `paperless-ngx` Python 3.15.3) visible offline before spending Modal minutes |
-| 14 | Never start Modal from GitHub Actions, and repeat only the lost case | `modal.yml` paid GitHub runners to idle-wait (#102). Launch `modal run` directly, warm up 1 case before N, and retry failures with `--only` |
+| 13 | Inspect the static plan and run non-Verify suites you touched before merging | `Verify` on `develop` is intentionally minimal. PRs #146, #221 and `D28.6` uncovered 17+ red non-Verify tests and regressions (`alacritty_terminal`, `paperless-ngx` Python 3.15.3) visible offline before any real run |
+| 14 | Start a [real proof](../development.md#real-proofs) only when the owner asks, one case before many, and repeat only the lost case | `modal.yml` paid GitHub runners to idle-wait for Modal (#102). Modal is no longer used (26 December 2026): the proofs run on GitHub's own runners, started by hand |
 | 15 | Keep PRs small and scoped per wave; never combine unrelated waves | Mega-commit `e7bbd476e` (169 files across W2–W4) introduced circular imports, exceeded TS regex cap and added 4 untested failing tests |
 
 **Example.** The shop's tests fail because a courier sandbox is offline. Rule 4 applies: Daodan still starts the shop,
@@ -799,8 +799,8 @@ provenance, without a container CLI or preparation specialist:
 | Stack Analyzer (`1.27.6-daodan.26`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds | Internal MIT package (`daodan/data/stack-analyzer.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py` |
 | Secrets engine (`daodan/secrets/`) | External Secretlint CLI slow (206 s) and disabled by repo `secretlint-disable`; missing base64/UTF-16; short secrets broke JSON | In-process `google-re2` + `pyahocorasick` (70 s on 80 repos), unifies Secretlint `14.1.0`, Betterleaks `2.0.3`, Kingfisher `2.22.0`, Titus `1.3.1`, MS `security-utilities 1.21.0`; updated via [secret-catalog agent](../../.claude/agents/secret-catalog.md) | `tests/test_secrets_*.py`, `tests/test_secrets_channels.py` |
 | Vago & Mukade CLI | Pin drifted across 3 files (#117, #164); disappeared release broke desktop build (#154); direct HTTP bypassed Mukade | Every outgoing AI call (including local `llama-server`/Ollama) goes through Mukade CLI; `MUKADE_VERSION` (`engines.py`), `MUKADE_TAG` (`tests/llm_gateway.py`) and `MUKADE_REF` (`tests/modal_live_llm.py`) move together | `tests/test_llm_gateway.py` |
-| Modal | GitHub Actions paid to idle-wait (#102); dropped log stream triggered duplicate runs | Launched from cloud session or PC on explicit request; inspect the running app before re-launching | [development](../development.md) |
-| The Janura model | Runs outside business hours looked like network failures | Active Mon–Fri 08:30–19:00 Italian time; never name the served model in docs; date every run | `DAODAN_LIVE_LLM=1` with `python tests/modal_pytest.py --live-llm` |
+| GitHub's hosted Windows (`windows-2025`) | The list `wsl --install` reads answered 503; `upload-artifact` left out the hidden folder `.daodan`; an empty input of a run started by hand became its default, and no test was selected | WSL is tried five times; `include-hidden-files: true`; one input that is pytest's own command line | [Real proofs](../development.md#real-proofs) (`windows-containers.yml`, `windows-app.yml`) |
+| The Janura model | Runs outside business hours looked like network failures | Active Mon–Fri 08:30–19:00 Italian time; never name the served model in docs; date every run | `tests/test_llm_gateway.py` with `DAODAN_LIVE_LLM=1` |
 
 **Example.** A live test on the shop fails at 20:10 with a connection refusal. Check the clock before debugging: the
 Janura gateway closes at 19:00 Italian time, and the same test passes at 08:30 the next morning.
@@ -840,7 +840,8 @@ Keep this list handy so rejected detours are never rebuilt:
 3. **Move the pin** with its SHA-256 in every place the card names. If behavior splits across releases, add a
    [`VERSION_RULES`](../upstream-gaps.md#version-rules-how-they-are-maintained) row with a range — never a project check.
 4. **Re-record fixtures** inside a container whenever command words or tool output changed (`tsc`, `gradle`, `maven`,
-   `sbt`, `cmake`, `meson`).
+   `sbt`, `cmake`, `meson`). The image with these tools waits for its
+   [conversion](../backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 5. **Test** in the ladder below, stopping at the first failing level, then update the check date in the register, the
    [planner card](planner-cards.md), the tool's card and this page in the same pull request.
 
@@ -849,31 +850,30 @@ the free tests, and one real project surfaces a new host: you allow it once and 
 
 ---
 
-## Reference tests, from free to paid
+## Reference tests, from the quickest to the longest
 
-| Level | Cost | Command |
+| Level | Where | Command |
 | --- | --- | --- |
-| 0 · Minimal `Verify` | free, automatic on `develop` push | `.github/verify.json` (`viewer/`, `tests/references/`, `test_w3_*`, `test_secrets_channels.py`, `test_security_sources.py`, `test_protected_copy.py`, Windows `cargo fmt/clippy`) |
-| 1 · Pure tests of what you touched | free, in a cloud session | `pytest <files> -q` |
-| 2 · The gateway with real clients | free, in a cloud session as root | `sudo python benchmarks/transparent-gateway/trial.py --out results.json` |
-| 3 · Python suites without an engine | Modal | `modal run tests/modal_pytest.py --args "<files> -q"` |
-| 4 · One tool on a real Kiri `0.3.2` | Modal, a virtual machine | `modal run tests/modal_engine_pytest.py --smoke <GATE> --args "<file> -q"` |
-| 5 · One pilot project | Modal | `uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --groups base-1 --only <project> --out <folder>` |
-| 6 · All five pilot projects (or corpus) | Modal, the most expensive | the same command without `--only` (always warm up 1 project before `--wide` corpus runs) |
+| 0 · Minimal `Verify` | GitHub Actions, on every push to `develop` | `.github/verify.json` (`viewer/`, `tests/references/`, `test_w3_*`, `test_secrets_channels.py`, `test_security_sources.py`, `test_protected_copy.py`, Windows `cargo fmt/clippy`) |
+| 1 · Pure tests of what you touched | a cloud session | `pytest <files> -q` |
+| 2 · The gateway with real clients | a cloud session, as root | `sudo python benchmarks/transparent-gateway/trial.py --out results.json` |
+| 3 · One tool on a real Kiri `0.3.2` | GitHub Actions, by hand | `gh workflow run windows-containers.yml --ref develop -f 'tests=<file> -k <name>'` |
+| 4 · Daodan's window on one project | GitHub Actions, by hand | `gh workflow run windows-app.yml --ref develop -f version=<release> -f url=<project> -f branch=<branch>` |
 
-- Levels 3 to 6 start only when the owner asks, and never from GitHub Actions.
-- **Check `skipped` on level 4:** without `--smoke <GATE>` (`CONTAINER`, `WORKERS`, `DOTENV`, `BUILD_TOOLS`, `PREMAP`,
-  `MODULE_RUNTIME`, `COMPOSE`, `JVM`, `CLANG`, `INDEXER`, `CARGO_RUNNER`, `UV_PATHS`, `ZIG`, `CI_PACKAGES`, `SEQUENCE`),
-  real Kiri tests are silently skipped and pytest still reports green.
-- A real run that asks for hosts needs an answer (`KIRI_AUTO_APPROVE=1` or explicit fixture answers) before you pay for
-  the VM.
-- Level 1 needs `daodan/core/requirements.txt` plus `pytest`, `keyring` and `mcp`.
+- Levels 3 and 4 start only when the owner asks ([Real proofs](../development.md#real-proofs)).
+- The five pilot projects and the corpus have only a launcher for Modal: they wait for its
+  [conversion](../backlog.md#8-prove-che-aspettano-la-conversione-da-modal) and are not started.
+- **Check `skipped` on level 3:** a gate named in the tables above is the variable `DAODAN_<GATE>_SMOKE`. Without it the
+  tests on a real Kiri are skipped and pytest still reports green. The workflow sets every one.
+- A real run that asks for hosts needs an answer before you start it: `egress.analysis(name, allow_all_hosts=True)`, as
+  in `tests/test_tool_progress.py`, or `egress.reply` with `once`. Without one the preparation fails on `github.com`.
+- Level 1 needs the packages [Real proofs](../development.md#real-proofs) names.
 - Before blaming your change for a red test, compare it with the
   [tests known to be red](../../benchmarks/minimum-product/findings.md#tests-known-to-be-red).
 
-**Example.** You change how Maven reads nested aggregators. Level 1 pure tests pass for free. You ask the owner for one
-level 4 run of `tests/test_real_jvm_build_tools.py` with `--smoke BUILD_TOOLS`. The full pilot is unnecessary because no
-start changed.
+**Example.** You change how Cargo's targets are read. The pure tests of level 1 pass. You ask the owner for one run of
+level 3 with `tests=tests/test_codebase_map_container_runner.py -k "smoke and cargo"`. The window of level 4 is not
+needed, because no start changed.
 
 ### The five pilot projects
 

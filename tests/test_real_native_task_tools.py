@@ -1,4 +1,4 @@
-"""Verify build tools on pinned upstream checkouts through Daodan's engine on Modal."""
+"""Verify build tools on pinned upstream checkouts through Daodan's engine."""
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -22,7 +22,7 @@ from real_build_tools import checkout, report
 
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="requires Daodan's container engine on Modal",
+    os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="set DAODAN_BUILD_TOOLS_SMOKE=1 to run a real container",
 )
 
 TASK_CASES = (
@@ -246,8 +246,8 @@ def _approving(name, monkeypatch):
     def answer():
         while not stopped.wait(egress.POLL):
             for request in egress.pending(name):
-                egress.respond(request["host"], name, "once")
                 asked.add(request["host"])
+                egress.respond(request["host"], name, "once")
 
     with egress.analysis(name), monkeypatch.context() as settings:
         settings.setenv(egress.ANSWERS, "app")

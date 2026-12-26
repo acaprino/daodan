@@ -454,7 +454,7 @@ Risultati del 16 dicembre nel [benchmark separato `ui-probe`](https://github.com
 
 ## Prima misura e regole scritte prima
 
-Prove con strumenti reali solo su Modal, avviate a mano. Ogni analisi conserva le decisioni di rete una tantum. Non si cambiano i valori predefiniti sulla base di ConvertX.
+Prove con strumenti reali solo su GitHub Actions, avviate a mano ([Real proofs](../development.md#real-proofs)). Ogni analisi conserva le decisioni di rete una tantum. Non si cambiano i valori predefiniti sulla base di ConvertX.
 
 **Prima del corpus**
 

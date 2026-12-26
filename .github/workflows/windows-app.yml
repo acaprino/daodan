@@ -1,0 +1,94 @@
+# Daodan's window on a real project: a version already built, opened on a hosted Windows with WSL 2 and driven as a person
+# would by benchmarks/app-on-windows/analysis.mjs. The README beside it says what a run decides and what came out. By hand
+# only, when the owner asks for it (AGENTS.md, «Prove vere su GitHub Actions, mai su Modal»); a run costs nothing, because
+# the repository is public.
+name: Daodan's window on Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The release to open, such as dev-5f05448
+        required: true
+      url:
+        description: The project to analyse, on GitHub
+        required: true
+        default: https://github.com/go-chi/chi
+      branch:
+        description: Its branch
+        required: true
+        default: master
+      percentage:
+        description: Its tools give a total, so a percentage must be seen
+        type: boolean
+        default: true
+      stop:
+        description: The step in which «Spegni» is pressed, such as run_and_observe; none when empty
+
+permissions:
+  contents: read
+
+jobs:
+  analysis:
+    runs-on: windows-2025
+    timeout-minutes: 110
+    env:
+      WSL_UTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: benchmarks/app-on-windows
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      # Daodan brings a distribution of its own; this one stands for the person's, as on a computer that already uses WSL.
+      # The list `wsl --install` reads is at times unavailable.
+      - name: WSL 2
+        run: |
+          foreach ($try in 1..5) { wsl --install Debian --no-launch; if (-not $LASTEXITCODE) { break }; Start-Sleep 20 }
+          wsl --version
+          wsl --list --verbose
+      - name: Daodan and its driver
+        working-directory: benchmarks/app-on-windows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          gh release download $env:VERSION --repo $env:GITHUB_REPOSITORY --pattern '*-windows-x64.zip' --dir "$env:RUNNER_TEMP\zip"
+          Expand-Archive "$env:RUNNER_TEMP\zip\*.zip" -DestinationPath "$env:RUNNER_TEMP\portable"
+          npm install --prefix . --no-save --no-audit --no-fund playwright@1.63.0
+      # The WebView2 of Daodan.exe opens its debugging port through the policy Microsoft gives for one program.
+      - name: The analysis
+        working-directory: benchmarks/app-on-windows
+        env:
+          URL: ${{ inputs.url }}
+          BRANCH: ${{ inputs.branch }}
+          PERCENTAGE: ${{ inputs.percentage }}
+          STOP_AT: ${{ inputs.stop }}
+        run: |
+          $key = 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+          New-Item $key -Force | Out-Null
+          New-ItemProperty $key -Name 'Daodan.exe' -Value '--remote-debugging-port=9222' | Out-Null
+          Start-Process "$env:RUNNER_TEMP\portable\Daodan\Daodan.exe"
+          node analysis.mjs $env:URL $env:BRANCH "$env:RUNNER_TEMP\photos" 85
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: photos
+          path: ${{ runner.temp }}/photos
+          retention-days: 14
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs
+          include-hidden-files: true
+          path: |
+            ~/.daodan/app/repositories/*/*/*/.daodan/map/runs/**/*.log
+            ~/.daodan/app/repositories/*/*/*/.daodan/map/runs/**/*.jsonl
+            ~/.daodan/app/repositories/*/*/*/.daodan/map/runs/**/state.json
+            ~/AppData/Local/Daodan/**/*.log
+            ~/AppData/Roaming/dev.daodan.desktop/*.log
+          retention-days: 14

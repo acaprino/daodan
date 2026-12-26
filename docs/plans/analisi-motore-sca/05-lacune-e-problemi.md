@@ -135,7 +135,7 @@ release risolte. Fino ad allora il feed darebbe soltanto righe `uncertain` o `un
 ### 5.7 Test e benchmark
 
 La regola di Verify (`AGENTS.md`, «Verify su develop: test minimi») ammette solo test veloci ed economici su
-Linux. I differenziali con gli strumenti veri girano su Modal, avviati a mano.
+Linux. I differenziali con gli strumenti veri girano a mano, al livello L1 (§12.1).
 
 | ID | Lacuna | Effetto oggi | Proprietario | P | Rif. |
 |---|---|---|---|---|---|

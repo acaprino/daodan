@@ -55,9 +55,8 @@ Keep all model output separate from facts regardless of the result.
 
 ## Reproduction on Modal
 
-When the owner asks for the run, start
-`python tests/modal_pytest.py benchmarks/service-hosts/corpus.py benchmarks/service-hosts/review.py -s -q`
-from a cloud session or the owner's computer.
+Modal is no longer used: this command waits for its [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal):
+`python tests/modal_pytest.py benchmarks/service-hosts/corpus.py benchmarks/service-hosts/review.py -s -q`.
 The first stage uses the same archive filter as [the original measurement](README.md).
 It keeps regular files up to 2,000,000 bytes with the suffixes of the fixtures in
 `measure.py` and the listed aliases. The archive sample omits `.pyw`, `.sample` and

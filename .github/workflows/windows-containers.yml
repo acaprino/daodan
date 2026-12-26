@@ -1,0 +1,54 @@
+# The tests that need a real container, with Daodan's own Kiri in WSL 2, on a hosted Windows. By hand only, when the owner
+# asks for it (AGENTS.md, «Prove vere su GitHub Actions, mai su Modal»); a run costs nothing, because the repository is
+# public. docs/development.md, "Real proofs", has the commands.
+name: Real containers on Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: What pytest runs, as on its command line
+        required: true
+        default: tests/test_tool_progress.py tests/test_machine.py -k "real_container or real_machine"
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: windows-2025
+    timeout-minutes: 150
+    env:
+      PYTHONUTF8: '1'
+      WSL_UTF8: '1'
+    steps:
+      # A container reads the files as they are here: they keep the line ends they have in Git.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: pip install -q pytest pytest-timeout "keyring>=25" hypothesis==6.177.1 tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
+      # Daodan brings a distribution of its own; this one stands for the person's, as on a computer that already uses WSL.
+      # The list `wsl --install` reads is at times unavailable.
+      - name: WSL 2
+        run: |
+          foreach ($try in 1..5) { wsl --install Debian --no-launch; if (-not $LASTEXITCODE) { break }; Start-Sleep 20 }
+          wsl --version
+          wsl --list --verbose
+      # Each of these tests waits for a variable of its own (DAODAN_<NAME>_SMOKE) and is skipped without it, in a run that is
+      # green all the same: every one is set.
+      - name: Tests
+        env:
+          PYTEST_ADDOPTS: ${{ inputs.tests }}
+        run: |
+          git grep -ohE 'DAODAN_[A-Z0-9_]+_SMOKE' -- '*.py' | Sort-Object -Unique | ForEach-Object { Set-Item "env:$_" 1 }
+          python -B -m pytest -p no:cacheprovider -s -v --tb=short -rs --timeout 2400 --basetemp "$env:RUNNER_TEMP\t"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logs
+          path: ${{ runner.temp }}/t/**/*.log
+          retention-days: 14

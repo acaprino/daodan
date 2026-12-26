@@ -865,7 +865,7 @@ def test_premap_runner_accepts_manifest_inside_canonical_project_store(tmp_path,
     assert (manifest.parent / "premap-runs/noir/container-runs.jsonl").is_file()
 
 
-@pytest.mark.skipif(not SMOKE, reason="set DAODAN_PREMAP_SMOKE=1 in a Modal Kiri VM")
+@pytest.mark.skipif(not SMOKE, reason="set DAODAN_PREMAP_SMOKE=1 to run a real container")
 def test_kiri_resolves_a_node_channel_before_restoring_a_moving_npm_tag(tmp_path, undecided, request):
     from daodan.core import preparation, versions
     project, manifest = manifest_of(tmp_path, {

@@ -34,7 +34,7 @@ in groups of 60, 240 and 600 files, with three files shown per neighbouring grou
 
 - No product code splits a graph yet: the split lives in `benchmarks/box-context/split_graph.py`, the only caller of
   the Louvain communities. `dependency_graph.pagerank_and_cycles` accepts a `personalization`, which no caller in `daodan/`
-  passes. The split is meant for the context of flows on the call graph, to be measured on Modal with the analyzers
+  passes. The split is meant for the context of flows on the call graph, to be measured with the analyzers
   in the container first.
 - Cases with no imports in the snapshot (Clojure, Go, Zig) split by path only.
 - Communities here only cut context into call-sized groups; modules remain what the build declares ([Take modules from the build, and use PageRank only as a reading order](2026-12-09-take-modules-from-the-build-and-pagerank-only-as-a-reading-order.md)).

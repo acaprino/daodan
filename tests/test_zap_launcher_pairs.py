@@ -1,10 +1,10 @@
-"""Z2 acceptance of process apps behind ZAP, in the launcher on Kiri in a Modal VM (`benchmarks/zap-proxy/README.md`,
+"""Z2 acceptance of process apps behind ZAP, in the launcher on Kiri (`benchmarks/zap-proxy/README.md`,
 "Process apps behind ZAP: pairs, canary and faults"). Synthetic fixtures only: a Flask app and an Express app, each
 with and without one pod service (a Redis of the CI's `services`), run three times with ZAP off and three times with
 the passive choice, alternating. Each line `ZAP_PAIR <json>` is one run's measure; the asserts are the decision rule
 written in the README before the first run.
 
-    modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_zap_launcher_pairs.py -k 'flask and service' -q"
+It needs Kiri on Linux (`zap`'s isolated path) and waits for its conversion (docs/backlog.md, section 8).
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from daodan.core.dynamic import app, zap  # noqa: E402
 from test_codebase_map_dynamic_javascript import write  # noqa: E402
 
 pytestmark = pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1",
-                                reason="requires Kiri in a Modal VM")
+                                reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 
 RUNS = 3
 REDIS = {"name": "redis", "image": "redis:7.4-alpine", "declared_in": "ci.yml#jobs.test.services.redis",

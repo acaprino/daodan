@@ -1,7 +1,7 @@
 """The services a project's CI starts beside its tests: read into the pre-map, planned by the dynamic step, started
 by the container in the network namespace the tests run in.
 
-    python tests/modal_pytest.py tests/test_codebase_map_dynamic_services.py -q
+    python -B -m pytest -q tests/test_codebase_map_dynamic_services.py
 
 The engine is the fake Docker-compatible command line of the container's tests (`FAKE_CLI`), with the verbs a
 service needs before it (`SERVICES`); the observers are fakes. The last test runs only on Modal (`MODAL_TASK_ID`):
@@ -1211,7 +1211,7 @@ def test_dotenv_examples_keep_valid_files_and_explain_a_missing_required_value(t
     assert "private-detail" not in json.dumps(bundle)
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_COMPOSE_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_COMPOSE_SMOKE") != "1", reason="set DAODAN_COMPOSE_SMOKE=1 to run a real container")
 def test_real_compose_dependency_built_by_buildkit_answers_in_the_pod(tmp_path, monkeypatch):
     from daodan.core import egress
     from test_real_native_task_tools import _approving
@@ -1607,7 +1607,7 @@ def test_a_command_source_reads_what_the_sources_before_it_state(tmp_path):
 
 
 @pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID") and os.environ.get("DAODAN_PREMAP_SMOKE") != "1",
-                    reason="a real proof on Modal")
+                    reason="set DAODAN_PREMAP_SMOKE=1 to run the real Compose")
 def test_on_modal_compose_s_own_config_gives_the_services_the_fastapi_template_s_step_starts(tmp_path):
     """Compose 5.6.1 itself (`compose.DOWNLOAD`, checked by its sha256), with no engine, on the template's files,
     its tracked `.env` with the names the pre-map writes in place of the values (`dotenv_copy`):

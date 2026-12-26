@@ -144,7 +144,7 @@ def test_a_required_test_that_does_not_end_in_time_is_said_as_such_on_the_test(t
     assert _start["kind"] == "app_not_started" and "required test" not in _start["detail"]
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_restores_each_python_before_its_tests_and_web_start(tmp_path):
     files, record = {}, {"starts": [], "tests": [], "units": []}
     for root, version in (("older", "3.11"), ("newer", "3.12")):
@@ -173,7 +173,7 @@ def test_real_kiri_restores_each_python_before_its_tests_and_web_start(tmp_path)
     assert seen["apps"][0]["versions"]["pip"] == "24.3.1"
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_says_a_test_the_kernel_killed_at_the_memory_the_person_set(tmp_path):
     """The kernel's own count read in a real container (`module_runtime.MEMORY_FUNCTION`): a test that takes memory
     without end is killed at the limit kept for the project, and the run says that, not an exit code; one that passes
@@ -324,7 +324,7 @@ def test_ci_steps_use_only_their_folders_prepared_tools_without_overwriting_expl
     assert step["run"] == "bun install\npnpm run build"
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests(tmp_path):
     files, record = {}, {"starts": [], "tests": [], "toolchains": [], "units": []}
     for root, node, pnpm, lock, port in [
@@ -378,7 +378,7 @@ def test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passe
     assert not any((project / root / "verified").exists() for root in ("legacy", "current"))
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("name", ["solid-hackernews", "spring-petclinic"])
 def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
     from daodan.core import container_runner, premap, snapshot
@@ -419,7 +419,7 @@ def test_real_kiri_reports_the_run_of_a_catalog_module(tmp_path, name):
 
 # --- the plan --------------------------------------------------------------------------------------------------
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_web_presses_keep_separate_responses_without_query_or_body(tmp_path):
     from daodan.core import egress, observed_entries
     project = write(tmp_path / "site", {
@@ -447,7 +447,7 @@ def test_real_kiri_web_presses_keep_separate_responses_without_query_or_body(tmp
         ("Read", "/ok", 200), ("Missing", "/missing", 404)}
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_visits_a_process_app_behind_zap_with_no_service_in_a_pod_of_its_own(tmp_path):
     from daodan.core import egress, observed_entries
     project = write(tmp_path / "toy", {
@@ -476,7 +476,7 @@ def test_real_kiri_visits_a_process_app_behind_zap_with_no_service_in_a_pod_of_i
     assert not (out / "explore.json").exists() and not list(out.glob("served-*"))
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_visits_an_image_app_behind_zap_and_keeps_only_the_checked_report(tmp_path):
     from daodan.core import egress, observed_entries
     marker = "PRIVATE-ZAP-QUERY"
@@ -512,7 +512,7 @@ def test_real_kiri_visits_an_image_app_behind_zap_and_keeps_only_the_checked_rep
     assert not list(out.rglob("passive-*.json.tmp")) and not list(out.rglob("reader-*.log"))
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("runner", ["python", "node"])
 def test_real_kiri_fetches_only_named_outputs_for_a_passive_request(tmp_path, runner):
     from daodan.core import egress, observed_entries
@@ -2052,7 +2052,7 @@ def test_native_start_requires_a_visible_window(tmp_path, script, detail):
     assert result["state"] == "not_started" and detail in gap["detail"], gap
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_starts_a_tkinter_script_without_a_manifest(tmp_path):
     project = write(tmp_path / "project", {"main.py": "import tkinter as tk\nr = tk.Tk()\n"
                            "r.title('Kiri Tk test')\nr.mainloop()\n"})

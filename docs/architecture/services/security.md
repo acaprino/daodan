@@ -433,15 +433,15 @@ before offering a paid mirror. Enabling access controls alone grants no redistri
 
 ## Verification
 
-Run the focused tests on Modal with `modal run tests/modal_pytest.py --args "tests/test_security.py tests/test_security_sources.py tests/test_security_transport.py tests/test_versions.py tests/test_npm_installed.py -q"`.
-The live source and signed transfer test opts in through `DAODAN_SECURITY_LIVE=1` inside the test container.
+Run the focused tests with `python -B -m pytest tests/test_security.py tests/test_security_sources.py tests/test_security_transport.py tests/test_versions.py tests/test_npm_installed.py -q`.
+The live source and signed transfer test opts in: `DAODAN_SECURITY_LIVE=1 python -B -m pytest tests/test_security.py -k live -q`.
 It only downloads public data and transfers the resulting feeds to a second cache over loopback.
 
-For the live npm restore and tag check, run
-`modal run tests/modal_pytest.py --command "env DAODAN_NPM_LIVE=1 python -B -m pytest -q tests/test_npm_installed.py"`.
+For the live npm restore and tag check, run `DAODAN_NPM_LIVE=1 python -B -m pytest tests/test_npm_installed.py -q`.
 It uses a synthetic manifest and disables lifecycle scripts.
 
-To verify a restore inside the actual Kiri VM on Modal, run
-`modal run tests/modal_engine_pytest.py --smoke PREMAP --args 'tests/test_codebase_map_container_runner.py -k "npm-installed or kiri_resolves_a_node_channel" -q'`.
+To verify a restore inside the actual Kiri, start a [real proof](../../development.md#real-proofs) with
+`tests=tests/test_codebase_map_container_runner.py -k "npm-installed or kiri_resolves_a_node_channel"`
+([last run](https://github.com/acaprino/daodan/actions/runs/51945946469), 26 December 2026: both pass).
 The channel test records any one-analysis network decisions. The differential test in
 `tests/test_versions.py` compares 394 npm requests with 384 releases using the semver in the pinned npm.

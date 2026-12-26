@@ -278,10 +278,54 @@ in [`registro.json`](../../docs/plans/prodotto-minimo/ciclo/registro.json). Ever
 
 ## Tests known to be red
 
+On **26 December 2026** the suites that ask for a real container ran on a hosted Windows runner
+([real proofs](../../docs/development.md#real-proofs)), on the product code of `94e6ab3bb`. The default proof is green
+([19 passed](https://github.com/acaprino/daodan/actions/runs/51944588137)). The suites below share one cause: since the zero-whitelist gateway (#221) nobody
+answers the hosts their steps ask for, mostly `github.com`. They wait for their
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+
+| Tests given to the workflow | Passed | Failed | Causes besides the unanswered hosts |
+| --- | ---: | ---: | --- |
+| [`tests/test_codebase_map_container_runner.py -k Smoke`](https://github.com/acaprino/daodan/actions/runs/51944590697) | 17 | 2 | |
+| [`tests/test_real_jvm_build_tools.py`](https://github.com/acaprino/daodan/actions/runs/51944963888) | 9 | 3 | Maven: 3 of the 923 tests of commons-csv fail, cause not isolated |
+| [`tests/test_real_compiled_build_tools.py`](https://github.com/acaprino/daodan/actions/runs/51944985391) | 4 | 10 | four read `preparation.NEEDS["vcpkg"]` and `["conan"]`, which no longer exist |
+| [`tests/test_real_package_build_tools.py`](https://github.com/acaprino/daodan/actions/runs/51944978089) | 2 | 19 | two call `container_runner._python`, which no longer exists |
+| [`tests/test_real_monorepo_build_tools.py`](https://github.com/acaprino/daodan/actions/runs/51944971109) | 2 | 11 | |
+| [`tests/test_codebase_map_dynamic_app.py -k test_real_kiri_`](https://github.com/acaprino/daodan/actions/runs/51943982537) | 2 | 9 | four: ZAP's isolated path needs Kiri on Linux |
+| [`tests/test_codebase_map_indexers_clang.py -k smoke`](https://github.com/acaprino/daodan/actions/runs/51944674480) | 0 | 3 | |
+| [`tests/test_codebase_map_indexers_ts_py.py -k smoke`](https://github.com/acaprino/daodan/actions/runs/51944676709) | 0 | 1 | |
+
+Outside the containers, each file of `tests/` ran on its own in a cloud session, on the same product code and with the
+Stack Analyzer release (`DAODAN_STACK_ANALYSER`): 9,947 tests passed, 591 were skipped, and these 103 of 28 files failed.
+No workflow runs them. The third column is what the failure says, not a diagnosis:
+
+| Failing file | Tests | What the failure says |
+| --- | ---: | --- |
+| `test_corpus_backend_rules.py`, `test_corpus_service_rules.py`, `test_corpus_web_rules.py`, `test_corpus_docker_images.py` | 51 | `recognized()` does not take `packages`; Graylog and Azure Application Insights are not found |
+| `test_corpus_system_rules.py`, `test_premap_renovate_constraints.py` | 13 | the stand-in has no `root`, which `premap/renovate.py` reads |
+| `test_codebase_map_app.py` | 13 | the stand-ins do not take `task_environment`; the stream reads the run once more than expected |
+| `test_codebase_map_dynamic_clang.py`, `test_codebase_map_dynamic_go.py` | 5 | more containers are created than the tests unpack; `callgrind_sites.py` is not carried |
+| `test_codebase_map_premap_npm.py`, `test_codebase_map_premap_npm_start.py`, `test_codebase_map_premap_sveltekit.py`, `test_codebase_map_local_deps.py` | 4 | no command files; no start with `deno`; rows of `manifesto` beside those of `sveltekit`; no answer for `pnpm` |
+| `test_xray_engine_parsers.py`, `test_xray_engine_imports.py` | 3 | the stand-in of `_ts_parse` returns `None`, and the function returns a pair |
+| `test_codebase_map_patterns.py`, `test_codebase_map_link_types.py`, `test_codebase_map_preparation.py` | 3 | more regular expressions than allowed; `kind` in `flows.link_facts`; `dotnet` named in `dynamic/module_runtime.py` |
+| `test_codebase_map_entries.py`, `test_codebase_map_flows.py`, `test_xray_engine.py` | 3 | a file parsed 0 times and not once; a missing link; 0 importers and not 1 |
+| `test_codebase_map_premap_angular.py`, `test_codebase_map_premap_astro.py` | 2 | the script changed after its answers were recorded |
+| `test_codebase_map_reactive_server.py` | 2 | the pass is `none` and not `not-run`; `StopIteration` in a stand-in |
+| `test_codebase_map_service_registry.py` | 1 | `test_a_unit_holds_the_technologies_its_files_show` looks for the technologies of `api/` in the unit `root`, and `api` is now a unit of its own |
+| `test_codebase_map_css_graph.py` | 1 | without a container Tailwind's run raises, where the test expects its cause in the answer |
+| `test_codebase_map_run_controls.py` | 1 | the link is made with `Path.is_symlink`, which `confinement.py` does not ask |
+| `test_ui_module.py` | 1 | `daodan.ui` has no `MAX_PATHS_PER_CASE` |
+
+Eight more are red because of that machine: three of `test_codebase_map_dynamic_app.py` (it has no `Xlib` and no `tkinter`:
+they wait for the [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal)), three of
+`test_preparation_libraries.py` (as root, the script reads the libraries as user 65532, who cannot enter pytest's folder)
+and two of `test_ui_agent.py` (a line of `dbus-daemon` in the driver's output).
+`test_codebase_map_modules_core.py::test_cli_and_service` fails in some runs only.
+
 *(All rows in the historical 24 December table below were resolved in PR [#236](https://github.com/acaprino/daodan/pull/236) and PR [#237](https://github.com/acaprino/daodan/pull/237) — `503/503` non-Kiri in [Verify `51753086182`](https://github.com/acaprino/daodan/actions/runs/51753086182), `6/6` `DOTENV`, `46/46` `MODULE_RUNTIME` — and are kept here as baseline history.)*
 
 On **24 December 2026** at `603b86fc`, the level 1 tests that the
-[tool playbook](../../docs/reference/tool-playbook.md#reference-tests-from-free-to-paid) names for each tool (excluding
+[tool playbook](../../docs/reference/tool-playbook.md#reference-tests-from-the-quickest-to-the-longest) names for each tool (excluding
 `test_real_*`) ran in a cloud session: **1,679 passed, 17 failed and 168 were skipped** (mostly gated real tests).
 Without `mcp` in the environment, two more tests fail. Separate `D28.6` Modal checks also flagged
 `tests/test_map_refused_answers.py` (5 failures from `KeyError: 'prodotto'` in `system_map.py:523`, `R-0022`),

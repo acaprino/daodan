@@ -2,7 +2,7 @@
 
 Committed source of the Mukade profiles (`endpoints.json`): the named endpoints for the internal LiteLLM gateway (`https://llm.janura.com/v1/`). It is not itself a `MUKADE_DATA_DIR`: Mukade refuses one inside a git repository, so `tests/llm_gateway.py` stages `endpoints.json` into an external `MUKADE_DATA_DIR` outside the repository. No API key and no executable are committed here: everything but `endpoints.json`, this README and `.gitignore`, the on-demand binary (`bin/`) included, is ignored by `.mukade/.gitignore`.
 
-The Janura gateway is up Monday to Friday, 08:30 to 19:00 Italian time. Outside that window it refuses connections, from Modal and from a local machine alike: run live tests, trials and benchmarks inside it, and check when a failed run started before calling it a network or setup fault.
+The Janura gateway is up Monday to Friday, 08:30 to 19:00 Italian time. Outside that window it refuses connections: run live tests, trials and benchmarks inside it, and check when a failed run started before calling it a network or setup fault.
 
 Daodan itself stays **default-off** for external users: nothing in `daodan/` hardcodes this folder or gateway.
 
@@ -38,10 +38,12 @@ Change `model` in `janura-fast` or `janura-bench` when separate models are added
    python tests/llm_gateway.py models
    python tests/llm_gateway.py ask "Reply with OK"
    ```
-4. Run live tests on Modal (uses Modal secret `daodan-llm` with `JANURA_LLM_API_KEY`):
+4. Run the live tests:
    ```powershell
-   python tests/modal_pytest.py --live-llm tests/test_llm_gateway.py -q
+   $env:DAODAN_LIVE_LLM = "1"
+   python -B -m pytest tests/test_llm_gateway.py -q
    ```
+   No Mukade release has a program for Linux: the run there waits for its [conversion](../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 5. Use with Daodan boxes or UI detection (Mukade requires `MUKADE_DATA_DIR` outside any git repository; `tests/llm_gateway.py` stages `.mukade/endpoints.json` into `%TEMP%\daodan-mukade-data` automatically):
    ```powershell
    $env:MUKADE_DATA_DIR = Join-Path $env:TEMP daodan-mukade-data
