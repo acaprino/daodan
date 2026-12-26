@@ -656,8 +656,20 @@ by the kernel surface as `tests_killed`.
   one job: each job of GitHub Actions gets another machine, and the same tests took 1.6 times as long on one of them.
 - Take elfutils from Ubuntu 26.04's archive. Version 0.190, the one of the image's Ubuntu 24.04, finds no line in an object
   without `.debug_aranges`, which clang does not write ([0.191's NEWS](https://sourceware.org/git/?p=elfutils.git;a=blob;f=NEWS)).
-- Pass `--debuginfo-path=` empty. With the C library's debug package installed, every first call through the dynamic
-  linker would otherwise appear as a call to its resolver.
+- Pass `--debuginfo-path=` empty to `eu-addr2line`: it then reads the object alone. Otherwise the C library's functions
+  would have a line in the projects whose image has its debug package, and none in the others.
+- A callee with an address for a name and `???` for its object is most often a stub of `.plt.sec`, where GCC on Ubuntu puts
+  the jumps to shared libraries. Callgrind skips the section `.plt` alone. Give the call to the function the stub jumps
+  to only where the trace shows that the code does nothing else: code made as the program runs looks the same at first
+  ([rule](../../benchmarks/recording-time/README.md#calls-through-a-linkage-table)).
+- Raise `LOADER_VERSION` in `callgrind.py` with the image (`IMAGE`). It is the version of the image's `libc6`, and gives
+  Callgrind the name of the dynamic linker's resolver. Without it the first call of each function of a shared library
+  goes to the resolver, and the calls through that stub have no function: `recorder_messages` counts them. A package of
+  the project's CI can bring a later C library too. `valgrind` brings its symbols with it, `gcc-multilib` does not.
+- Never make a missing help of the recorder a `DAODAN-MISSING`. It becomes `toolchain_unavailable`, a gap that the next
+  analysis tries again: the tests would run under Callgrind each time, with the same result.
+- Do not set `LD_BIND_NOW` to keep the resolver out of the traces. It changes what the program does: a plugin that needs
+  a function nobody defines, and never calls it, stops loading.
 - A trace without `totals:` at its end was cut short. One such trace made Bottom lose every call until 26 December 2026.
 - Name what only Unix has (`fcntl`, `resource`, `signal.SIGHUP`) inside the function that uses it. `callgrind_run.py` runs in
   the container, but the host loads it with every other module of `daodan/core/dynamic/`. On 26 December 2026 one such name
@@ -670,7 +682,7 @@ Debug mode.
 **Reference tests.** `tests/test_real_compiled_build_tools.py` (gate `BUILD_TOOLS`), `tests/test_codebase_map_premap_cmake.py`,
 `tests/test_codebase_map_premap_meson.py`, `tests/test_codebase_map_premap_autotools.py`,
 `tests/test_codebase_map_premap_vcpkg.py`, `tests/test_codebase_map_premap_bazel.py`,
-`tests/test_codebase_map_indexers_clang.py` (gate `CLANG`), `tests/test_codebase_map_dynamic_clang.py`,
+`tests/test_codebase_map_indexers_clang.py` (gate `CLANG`), `tests/test_codebase_map_dynamic_clang.py` (gate `LINKAGE`),
 `tests/test_callgrind_run.py` and `tests/test_tool_progress.py` (gate `CONTAINER`). Re-record models with `tests/fixtures/premap/cmake/record.py` or
 `meson/record.py`.
 
