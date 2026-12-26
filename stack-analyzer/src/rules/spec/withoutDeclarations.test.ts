@@ -380,12 +380,14 @@ describe('local dependencies inside and outside the copy', () => {
       'pyproject.toml': '[project]\nname = "normcap"\n[tool.poe.tasks]\ntest = "pytest"\n',
       '.builds/linux.yml': 'image: archlinux\ntasks:\n  - test: cargo test\n',
     });
+
     expect([...poeTable.techs]).toStrictEqual(expect.arrayContaining(['poethepoet', 'sourcehut']));
 
     const standalone = await scan({
       'sub/poe_tasks.yaml': 'tasks:\n  lint: ruff check .\n',
       '.build.yml': 'image: ubuntu/lts\n',
     });
+
     expect([...standalone.techs]).toStrictEqual(
       expect.arrayContaining(['poethepoet', 'sourcehut'])
     );
@@ -395,6 +397,7 @@ describe('local dependencies inside and outside the copy', () => {
       'examples/.builds/linux.yml': 'image: ubuntu/lts\n',
       'examples/.build.yml': 'image: ubuntu/lts\n',
     });
+
     expect(negatives.techs.has('poethepoet')).toBe(false);
     expect(negatives.techs.has('sourcehut')).toBe(false);
   });
