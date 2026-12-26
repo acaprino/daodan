@@ -112,15 +112,15 @@ three levels:
 | Level | The page says | Where it comes from |
 | --- | --- | --- |
 | It works or it stands still | «Sta lavorando», or «Fermo da 3 min» | The [figures of its container](services/container-and-egress.md#how-a-long-step-goes), whatever the tool. On Windows |
-| How much so far | «142 target finora» | The tool's count, with no total |
+| How much so far | «142 test finora» | The tool's count, with no total |
 | How much of the whole | «612 di 1840 test, 33%» and the bar | The tool's count and its total |
 
 The first stays beside the other two: a count that does not move may be one long test.
 
 **Example.** The shop's `api` has 1,840 tests under pytest, which tells a plugin how many tests it will run and when
 each one ends. The integration returns `DAODAN-PROGRESS 0 tests 612 1840` and the page says «612 di 1840 test, 33%».
-The shop's `inventory` is in Rust, and `cargo check` writes a message for each target it has compiled, never how many
-there will be: `DAODAN-PROGRESS 0 targets 142 -`, «142 target finora». The `api` installs its packages with uv, which
+The shop's `inventory` is in Rust, and `cargo test` writes a line for each test that has ended, never how many there
+will be: `DAODAN-PROGRESS 0 tests 142 -`, «142 test finora». The `api` installs its packages with uv, which
 tells a program nothing. Its card says `none` and the page keeps «Sta lavorando» and «Scaricati 412MB».
 
 1. **Check.** For each command that can last (restore, build, tests, index), read the official documentation of the
@@ -160,10 +160,10 @@ tells a program nothing. Its card says `none` and the page keeps «Sta lavorando
    script looks for the count every two seconds and says it if it changed, so a reader has no clock and no thread. The
    count comes from one of two places:
 
-   - **The tool's own output**, where its manual describes or shows the line it writes as each thing ends. `OUTPUT` has,
-     by the name of the runner, the `awk` program that counts those lines in the log: `watch(run, tool, log)`. Where
-     another command of the tool lists how many there will be, `TOTAL` has it for the exact command lines it is true of:
-     `watch(run, tool, log, argv, folder)`.
+   - **The tool's own output**, where its manual describes or shows the line it writes as each thing ends. Where the line
+     comes only as each one begins, the one named last does not count. `OUTPUT` has, by the name of the runner, the `awk`
+     program that counts those lines in the log: `watch(run, tool, log)`. Where another command of the tool lists how
+     many there will be, `TOTAL` has it for the exact command lines it is true of: `watch(run, tool, log, argv, folder)`.
    - **A reader beside the tool**, where its output does not say it: a plugin, a reporter, a listener, an extension or an
      init script that adds `<unit> <done> <total|->` to the file that `DAODAN_PROGRESS` names, or `-` while it has no
      number.

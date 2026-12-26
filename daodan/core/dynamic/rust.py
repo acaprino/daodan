@@ -168,7 +168,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     for number, run in enumerate(planned["runs"]):
         folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
         execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(run['argv'])} )",
-                                   RUNNER)
+                                   RUNNER, run["argv"], folder)
     execute += [f"  {line}" for line in callgrind.symbolize("$OUT")]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "fi", "exit 0"]) + "\n",
             {**chains, "tools": {"lines": [], "caps": []}})

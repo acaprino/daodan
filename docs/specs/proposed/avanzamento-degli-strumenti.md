@@ -29,9 +29,8 @@ comando di test (il `runner` in `commands.json`, contato il 26 dicembre 2026). Q
 1. **.NET** (15 progetti). I test, dove il progetto usa Microsoft.Testing.Platform.
 2. **unittest e Django** (11). Contano come pytest, ma il comando va avviato da un programma di Daodan.
 3. **Gli altri**, quando si tocca la loro integrazione: Mocha, i test di JUnit sotto Ant e sbt, gli ambienti di tox,
-   Bazel, Conan, e chi dà solo quanto ha fatto finora (la build di Cargo nel passo 7, Ant, sbt, Autotools, Bun), e ogni
-   altro strumento che, nella sua scheda o tra gli strumenti senza scheda, dà un conteggio non ancora restituito: APT,
-   webpack, Vite, Karma con Jasmine.
+   Bazel, Conan, chi dà solo quanto ha fatto finora (Ant, sbt, Autotools, Bun) e ogni altro strumento che, nella sua
+   scheda o tra gli strumenti senza scheda, dà un conteggio non ancora restituito: APT, webpack, Vite, Karma con Jasmine.
 
 Ogni lettore si prova con l'output registrato o con lo strumento stesso, poi su un motore vero quando il proprietario
 chiede la corsa.
@@ -53,6 +52,8 @@ chiede la corsa.
 - **Test.** Una suite di due minuti o più c'è in 10 progetti misurati. Con pytest sono 4:
   [paperless-ngx](../../../benchmarks/minimum-product/pilot.md), linkding, otel-demo (123 secondi) e
   [pywebview](../../../benchmarks/module-runtime/README.md), che però è stata fermata dal limite di 900 secondi.
+  In Rust `cargo test` di [LLDAP](../../../benchmarks/minimum-product/pilot.md) dura 525 secondi, compilazione compresa:
+  quanta parte sia non è misurato.
 - **Preparazione ed esecuzione.** L'unica misura per fase è quella del
   [16 novembre](../../../tests/fixtures/benchmarks/project-model/results/pipeline/2026-11-16-finale.json), su 122 casi:
   8 fasi su 785 durano due minuti o più, in 6 casi. Le più lunghe sono di 486 secondi in esecuzione e 193 in preparazione.
@@ -66,7 +67,7 @@ chiede la corsa.
 | Scelta | Che cosa raccomando |
 | --- | --- |
 | Una corsa su un motore vero, per leggere un conteggio in un container | Sì: una sola prova tutti i lettori |
-| Usare anche i numeri che nessuna pagina ufficiale descrive: npm, pnpm, Yarn, BuildKit, Zig, `term.progress` di Cargo | No: possono cambiare senza avviso. Per npm, pnpm e Yarn sarebbe però l'unico modo di dire quanto manca a un'installazione |
+| Usare anche i numeri che nessuna pagina ufficiale descrive: npm, pnpm, Yarn, BuildKit, Zig | No: possono cambiare senza avviso. Per npm, pnpm e Yarn sarebbe però l'unico modo di dire quanto manca a un'installazione |
 | Mostrare il conteggio nelle esecuzioni con valori privati | No all'inizio. La riga porta solo numeri, ma oggi nessun output esce prima del controllo |
 
 ## Limiti

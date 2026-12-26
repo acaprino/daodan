@@ -111,7 +111,7 @@ card is complete by itself.
 | [Bazel](bazel.md) | none | 5 | - | - | `bazel` | yes | yes | partial | yes | `total` | `9.3.1` |
 | [BuildKit](buildkit.md) | Kubernetes profiles | 5 | - | partial | `buildkit` | yes | - | partial | yes | `undocumented` | `v0.35.1` with Buildx `v0.39.1`; the step-7 image by digest |
 | [Bun](bun.md) | Node | 5 | `bunsh` | yes | partial: `npm` | yes | yes | yes | yes | `events` | `1.4.4` where the project pins none |
-| [Cargo](cargo.md) | none | 5 | `cargo` | yes | `cargo` | partial | yes | yes | yes | `events`, returned | `1.99.1` |
+| [Cargo](cargo.md) | none | 5 | `cargo` | yes | `cargo` | partial | yes | yes | yes | `total`, returned | `1.99.1` |
 | [Clojure CLI](clojure-cli.md) | JVM | 4 | - | yes | `clojure` | yes | yes | - | partial | `none` | `1.12.8.1686` |
 | [CMake](cmake.md) | C and C++ | 5 | - | yes | `cmake` | yes | partial | yes | yes | `total`, returned | `4.4.5` (model), `3.28.3` (builds), Ninja `1.13.2` |
 | [Conan](conan.md) | C and C++ | 5 | - | - | partial: `renovate`, `cmake` | - | yes | yes | yes | `total` | `2.34.0` |

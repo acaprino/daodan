@@ -116,20 +116,36 @@ Cargo knows no program's arguments. The `<word>` is the subcommand that the proj
 
 ## Progress
 
-[`events`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool), returned in step 5 and, for the tests,
-in step 7.
+[`total`](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) for the packages, returned in steps 5
+and 7, and `events` for the tests.
 
-- **The check of step 5.** [`--message-format=json`](https://doc.rust-lang.org/cargo/reference/external-tools.html) has
-  one `compiler-artifact` message for each unit it compiled, a build script or a unit already compiled among them, and no
-  total. The unit is `targets`.
+**Example.** The shop's `inventory` needs 150 packages. While `cargo test` compiles them the page says «39 di 150
+pacchetti, 26%», and then «12 test finora». Before its start Daodan runs `cargo build` and then the tests, which compile
+only what they add: the page says «3 pacchetti finora», with no percentage.
+
+- **The total** is the number of packages of [`cargo tree`](https://doc.rust-lang.org/cargo/commands/cargo-tree.html) with
+  the selection of the command, each once, from the lockfile the restore left (`--frozen`). The manual calls it "pretty
+  close" to what a build or a test compiles: it also has what a package needs for a build script it does not have, which
+  Cargo never compiles. So a count can end a little below its total.
+- **The check of step 5.** [`--message-format=json`](https://doc.rust-lang.org/cargo/reference/external-tools.html) has a
+  `compiler-artifact` message for each unit, as it ends or is found compiled. A package counts with the first one that is
+  not of its build script.
+- **The builds and the tests of step 7** write
+  [a line as each package begins](https://doc.rust-lang.org/book/ch11-01-writing-tests.html), `Compiling <name> v<version>`,
+  and none as it ends. So a package counts when the next one begins. Cargo compiles several at once: a few of those
+  counted are still under way. The count stands still for the last one, often the project's own: 19 seconds of the 35 of
+  a release build of tokei.
+  The total is there for `cargo build` and `cargo test`, also with `--release`, for `cargo test --workspace` and for the
+  observer's command, only where the target folder that `cargo metadata` names does not exist yet. After that Cargo
+  compiles again only what changed, and nothing says how many packages those are.
 - **The tests of step 7.** The test program prints [one line per test](https://doc.rust-lang.org/rustc/tests/index.html),
-  `test <name> ... ok`, `FAILED` or `ignored`. The observer and the checks before a start count them. The unit is
-  `tests`. There is no total: only the test programs know it, and asking them (`-- --list`) would run twice one that
-  has a harness of its own.
-- **The builds of step 7** do not pass the option, so they return nothing, nor does the build before the tests.
+  `test <name> ... ok`, `FAILED` or `ignored`. The observer and the checks before a start count them. There is no total:
+  only the test programs know it, and asking them (`-- --list`) would run twice one that has a harness of its own.
 
-Two other forms are not used:
+Other forms are not used:
 
+- In step 7 `--message-format=json` would change what the command prints. `RUSTC_WRAPPER` would take the place of the
+  wrapper that a project sets in its Cargo configuration, and the tests would inherit it.
 - [`term.progress`](https://doc.rust-lang.org/cargo/reference/config.html) with `term-integration`, `when=always` and a
   `width` (Cargo 1.87) writes a percentage of the units to the error output, without a terminal too. The manual does not
   describe the bytes: it would be `undocumented`.

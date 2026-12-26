@@ -35,6 +35,7 @@ import collections
 import json
 import posixpath
 import re
+from collections.abc import Sequence
 from pathlib import Path
 
 from daodan.core import confinement
@@ -159,11 +160,12 @@ def _text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
-def timed(number: int, line: str, tool: str) -> list[str]:
+def timed(number: int, line: str, tool: str, argv: Sequence[str] = (), folder: str = "") -> list[str]:
     """Run `number`'s execution lines: `line`, its output in `tests-<number>.log` and, as it runs, how far `tool` says
-    there that it is (`tool_progress`), then its exit code and its seconds in `tests-<number>.code`."""
+    there that it is, of the total `argv` has in `folder` (`tool_progress`), then its exit code and its seconds in
+    `tests-<number>.code`."""
     log = f"$OUT/tests-{number}.log"
-    return [f"  {tool_progress.watch(number, tool, log)}",
+    return [f"  {tool_progress.watch(number, tool, log, argv, folder)}",
             f"  s=$(date +%s); {line} > {log} 2>&1",
             f'  echo "$? $(( $(date +%s) - s ))" > $OUT/tests-{number}.code',
             f"  printf 'DAODAN-CODE tests-{number}.code %s\\n' \"$(cat $OUT/tests-{number}.code)\"",

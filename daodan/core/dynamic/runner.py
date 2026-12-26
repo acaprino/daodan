@@ -324,7 +324,7 @@ def build_scripts(
             execute += [
                 'if [ "$c" = 0 ]; then',
                 f"echo 'DAODAN-MODULE {number} build -'",
-                tool_progress.watch(number, one["build"]["runner"], log),
+                tool_progress.watch(number, one["build"]["runner"], log, one["build"].get("argv") or (), cwd),
                 f"( cd {cwd} && {command} ) > {log} 2>&1; c=$?",
                 tool_progress.UNWATCH,
                 module_runtime.memory_line(number, "build"),

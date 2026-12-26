@@ -120,8 +120,14 @@ MESON = (" 1/12 shop:cart        OK              0.10s\n 2/12 shop:till        F
          ">>> MESON_TEST_ITERATION=1 /usr/bin/sh -c 'echo 1/2 parts'\n")
 CTEST = ("Test project /work/b\n      Start  1: cart\n 1/12 Test  #1: cart .............................   Passed    0.11 sec\n"
          "      Start  2: till\n      Start  3: stock\n 2/12 Test  #3: stock ............................***Failed    0.01 sec\n")
-CARGO = ("   Compiling shop v0.1.0 (/work)\n     Running unittests src/lib.rs (target/debug/deps/shop-1)\n\nrunning 3 tests\n"
+COMPILES = ("   Compiling libc v0.2.1\n   Compiling cart v0.1.0 (/work/cart)\nwarning: unused variable: `x`\n"
+            "   Compiling cart v0.2.0 (https://example.com/cart#1a2b3c4d)\n   Compiling cart v0.1.0 (/work/cart)\n")
+CARGO = ("    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.05s\n"
+         "     Running unittests src/lib.rs (target/debug/deps/shop-1)\n\nrunning 3 tests\n"
          "test cart::sums ... ok\ntest cart::empty - should panic ... FAILED\ntest cart::slow ... ignored, needs a shop\n")
+UNIT = '{"reason":"compiler-artifact","package_id":"%s#1.0.0","target":{"kind":["%s"],"name":"cart"},"fresh":false}\n'
+CHECK = (UNIT % ("libc", "custom-build") + '{"reason":"build-script-executed","package_id":"libc#1.0.0"}\n'
+         + UNIT % ("cart", "lib") + UNIT % ("cart", "test") + '{"reason":"compiler-message","package_id":"till#1.0.0"}\n')
 GO = "ok  \tshop/cart\t0.012s\n?   \tshop/cmd\t[no test files]\n--- FAIL: TestSum (0.00s)\nFAIL\nFAIL\tshop/till\t0.01s\n"
 
 
@@ -138,11 +144,17 @@ GO = "ok  \tshop/cart\t0.012s\n?   \tshop/cmd\t[no test files]\n--- FAIL: TestSu
     ("ctest", CTEST, "", "tests 2 12"),
     ("ctest", CTEST + "      Start  4: slow\n 3/12 Te", "", "tests 2 12"),
     ("ctest", "[ 50%] Building C object CMakeFiles/cart.dir/cart.c.o\n1/2 parts of the cart\n", "", None),
-    ("cargo check", '{"reason":"compiler-artifact","package_id":"a"}\n{"reason":"compiler-message","message":{}}\n'
-     '{"reason":"build-script-executed"}\n{"reason":"compiler-artifact","package_id":"b"}\n{"reason":"compiler-art', "",
-     "targets 2 -"),
-    ("cargo test", CARGO + "test cart::la", "", "tests 3 -"),
-    ("cargo test", "   Compiling shop v0.1.0 (/work)\nwarning: the test cart::sums ... ok\n", "", None),
+    ("cargo check", CHECK, "", "packages 1 -"),
+    ("cargo check", CHECK + (UNIT % ("libc", "lib"))[:60], "seq 3", "packages 1 3"),
+    ("cargo check", CHECK + UNIT % ("libc", "lib"), "seq 3", "packages 2 3"),
+    ("cargo check", "", "seq 3", "packages 0 3"),
+    ("cargo test", COMPILES, "", "packages 2 -"),  # the third one is under way
+    ("cargo test", COMPILES + "   Compiling sh", "seq 5", "packages 2 5"),
+    ("cargo", COMPILES + "   Compiling shop v0.1.0 (/work)\n", "seq 4", "packages 3 4"),
+    ("cargo", COMPILES, "seq 2", "packages 2 -"),  # not the packages that were listed
+    ("cargo test", COMPILES + CARGO.partition("test cart")[0], "seq 5", None),  # all built, no test yet
+    ("cargo test", COMPILES + CARGO + "test cart::la", "seq 5", "tests 3 -"),
+    ("cargo test", "    Blocking waiting for file lock\nwarning: the test cart::sums ... ok\n", "seq 5", None),
     ("go test", GO, "", "packages 2 -"),
     ("go test", GO + "ok  \tshop/st", "seq 3", "packages 3 3"),
     ("go test", "go: downloading example.com/cart v1.0.0\n", "seq 3", "packages 0 3"),
@@ -313,7 +325,8 @@ def test_go_says_how_many_of_the_packages_it_tests_have_ended(tmp_path):
 @posix
 @pytest.mark.skipif(not shutil.which("cargo"), reason="no Cargo on this machine")
 def test_cargo_says_how_many_tests_have_ended(tmp_path):
-    """Those of the library, of the `tests` folder and of the documentation, whatever their result."""
+    """Those of the library, of the `tests` folder and of the documentation, whatever their result. With no lockfile the
+    package it compiles before them is one of no total, and the count writes none: the run that follows chooses."""
     shop = written(tmp_path / "shop", {
         "Cargo.toml": '[package]\nname = "shop"\nversion = "1.0.0"\nedition = "2021"\n',
         "src/lib.rs": "/// ```\n/// assert_eq!(shop::total(), 1);\n/// ```\npub fn total() -> u32 { 1 }\n\n"
@@ -321,16 +334,65 @@ def test_cargo_says_how_many_tests_have_ended(tmp_path):
                       "#[test]\n#[should_panic]\nfn stops() { panic!() }\n\n"
                       '#[test]\n#[ignore = "needs a till"]\nfn pays() {}\n',
         "tests/till.rs": "#[test]\nfn opens() { assert_eq!(shop::total(), 2); }\n"})
-    ended = script(tmp_path, tool_progress.watch(0, rust_tests.RUNNER, "tool.log"),
-                   f"( cd {shop} && exec {shlex.join(rust_tests.ARGV)} ) > tool.log 2>&1; c=$?", "sleep 0.3",
-                   tool_progress.UNWATCH, 'echo "code $c"', CARGO_TARGET_DIR=str(tmp_path / "target"))
-    assert ended.stdout.splitlines()[-3:] == ["DAODAN-PROGRESS 0 tests 5 -", "DAODAN-PROGRESS 0 -", "code 101"], (
-        ended.stdout, (tmp_path / "tool.log").read_text(encoding="utf-8"))
+    ended = script(tmp_path, tool_progress.watch(0, rust_tests.RUNNER, "tool.log", rust_tests.ARGV, str(shop)),
+                   f"ls {shop}/Cargo.lock", f"( cd {shop} && exec {shlex.join(rust_tests.ARGV)} ) > tool.log 2>&1; c=$?",
+                   "sleep 0.3", tool_progress.UNWATCH, 'echo "code $c"', CARGO_TARGET_DIR=str(tmp_path / "target"))
+    said = ended.stdout.splitlines()
+    assert said[-3:] == ["DAODAN-PROGRESS 0 tests 5 -", "DAODAN-PROGRESS 0 -", "code 101"], (
+        said, (tmp_path / "tool.log").read_text(encoding="utf-8"))
+    assert not any(line.endswith(("Cargo.lock", " 1")) for line in said)
 
 
 # From 24 Node starts a file of tests with its own options, those of NODE_OPTIONS among them: every preload is there.
 SEEN = ("JSON.stringify([process.argv.slice(2), process.execArgv.filter(word => !word.startsWith('--require=')),"
         " process.env.NODE_OPTIONS, process.env.DAODAN_PROGRESS || null])")
+
+
+def waiting(milliseconds: int, *names: str, tests: str = "") -> dict:
+    """A workspace of crates, each of which takes that long to compile once the one before it is compiled."""
+    files, before = {"Cargo.toml": f'[workspace]\nmembers = {json.dumps(["wait", *names])}\nresolver = "2"\n'}, ""
+    for name, code in {"wait": "#[proc_macro]\npub fn wait(time: proc_macro::TokenStream) -> proc_macro::TokenStream {\n"
+                               "    std::thread::sleep(std::time::Duration::from_millis(time.to_string().parse().unwrap()));\n"
+                               "    proc_macro::TokenStream::new()\n}\n",
+                       **dict.fromkeys(names, f"wait::wait!({milliseconds});\n{tests}")}.items():
+        files |= {f"{name}/src/lib.rs": code, f"{name}/Cargo.toml":
+                  f'[package]\nname = "{name}"\nversion = "1.0.0"\nedition = "2021"\n\n'
+                  + ("[lib]\nproc-macro = true\n" if name == "wait" else
+                     '[dependencies]\nwait = { path = "../wait" }\n' + before)}
+        before = f'{name} = {{ path = "../{name}" }}\n' if name != "wait" else ""
+    return files
+
+
+@posix
+@pytest.mark.skipif(not shutil.which("cargo"), reason="no Cargo on this machine")
+@pytest.mark.parametrize(("tool", "argv", "first", "second"), [
+    (rust_tests.RUNNER, rust_tests.ARGV, ["packages 5 7", "tests 4 -"], ["packages 2 -", "tests 4 -"]),
+    ("cargo", ["cargo", "build"], ["packages 3 5"], ["packages 1 -"]),
+    ("cargo check", rust.CHECK.split(), ["packages 6 7"], ["packages 6 7"])], ids=["test", "build", "check"])
+def test_cargo_says_how_many_of_the_packages_it_compiles(tmp_path, tool, argv, first, second):
+    """Those of its own selection. `stand`, which `cart` needs for a build script it does not have, is in the total and
+    never compiled, and of a build the package under way as it ends is not counted. The second time a test and a build
+    compile what changed, of which nothing says the total, while a check has a message for the others too."""
+    files = waiting(600, "cart", "till", "shop", "yard", tests="#[test]\nfn sums() {}\n")
+    files["Cargo.toml"] += 'default-members = ["shop"]\nexclude = ["stand", "fair"]\n'
+    files["cart/Cargo.toml"] += '\n[build-dependencies]\nstand = { path = "../stand" }\n'
+    files["shop/Cargo.toml"] += '\n[dev-dependencies]\nfair = { path = "../fair" }\n'
+    for name in ("stand", "fair"):
+        files |= {f"{name}/src/lib.rs": "", f"{name}/Cargo.toml":
+                  f'[package]\nname = "{name}"\nversion = "1.0.0"\nedition = "2021"\n'}
+    shop = written(tmp_path / "shop", files)
+    ended = script(tmp_path, f"( cd {shop} && cargo fetch ) 2> fetch.log", *[line for n in range(2) for line in (
+        tool_progress.watch(n, tool, f"tool-{n}.log", argv, str(shop)),
+        f"( cd {shop} && exec {shlex.join(argv)} ) > tool-{n}.log 2>{'errors.log' if tool == 'cargo check' else '&1'}; c=$?",
+        "sleep 0.3", tool_progress.UNWATCH, f'echo "code $c"; touch {shop}/till/src/lib.rs')])
+    for said, lasts in zip(ended.stdout.split("code 0\n"), (first, second)):
+        counts = {}
+        for words in map(str.split, said.splitlines()):
+            if len(words) == 5:
+                counts.setdefault(words[2], []).append(" ".join(words[2:]))
+        assert [every[-1] for every in counts.values()] == lasts, ended.stdout
+        assert len(counts["packages"]) > 1 and counts["packages"] == sorted(counts["packages"])
+        assert len({line.split()[2] for line in counts["packages"]}) == 1
 
 
 def counted_by_node(tmp_path: Path, shop: Path, command: str) -> tuple[list[str], list[subprocess.CompletedProcess]]:
@@ -615,8 +677,9 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
               {"root": "api", "runner": "tox", "argv": ["tox"], "env": None, "manager": None, "install": False}]
     built = {"root": "web", "argv": ["npm", "start"], "runner": "npm", "mode": "start", "declared_in": "package.json",
              "surface": "web", "port": 3000, "build": {"argv": ["npm", "run", "build"], "runner": "npm"}}
-    linked = {"root": "till", "argv": ["till"], "runner": "meson", "mode": "start", "declared_in": "meson.build",
-              "surface": "cli", "build": {"argv": ["meson", "compile", "-C", "build"], "runner": "meson"}}
+    linked, crate = ({"root": "till", "argv": ["till"], "runner": argv[0], "mode": "start", "declared_in": "meson.build",
+                      "surface": "cli", "build": {"argv": argv, "runner": argv[0]}}
+                     for argv in (["meson", "compile", "-C", "build"], ["cargo", "build"]))
     prepared, tested = jvm.scripts(gradle, 2)
     checked = [{"path": "t", "runner": "pytest", "argv": ["pytest"]}, {"path": "go.mod", "runner": go.RUNNER, "argv": go.ARGV},
                {"path": "package.json", "runner": "jest", "script": "test"}]
@@ -629,7 +692,7 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
              "rust": rust_tests.scripts({"runs": [{"root": "api", "runner": rust_tests.RUNNER, "argv": rust_tests.ARGV}]})[1],
              "modules": "\n".join(module_runtime.test_lines({"root": ".", "verify": checked}, 1, {}, "/out")),
              "node": javascript.scripts({"runs": scripted}, [])[1],
-             "builds": runner.build_scripts({"apps": [built, linked]}, [])[1],
+             "builds": runner.build_scripts({"apps": [built, linked, crate]}, [])[1],
              "pytest": python.scripts({"runs": suites, "gaps": []})[1]}
     for name, text in texts.items():
         lines = [line.strip() for line in text.splitlines()]
@@ -637,11 +700,14 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
         assert watched and len(watched) == lines.count(tool_progress.UNWATCH), name
     assert "daodan_watch 1 " in texts["cargo"] and "daodan_watch 2 " in tested and "DAODAN_RUN=2" in prepared
     assert tool_progress.watch(1, "meson", f"{runner.OUT}/build-1.log") in texts["builds"]
+    assert tool_progress.watch(2, "cargo", f"{runner.OUT}/build-2.log", ["cargo", "build"], "/work/till") in texts["builds"]
     assert tool_progress.watch(0, "meson", "$OUT/tests-0.log") in texts["meson"]
-    assert tool_progress.watch(0, rust_tests.RUNNER, "$OUT/tests-0.log") in texts["rust"]
+    assert tool_progress.watch(0, rust_tests.RUNNER, "$OUT/tests-0.log", rust_tests.ARGV, "/work/api") in texts["rust"]
+    assert tool_progress.watch(1, "cargo check", "$OUT/check-1.json", rust.CHECK.split(), "/work/api") in texts["cargo"]
     assert tool_progress.watch(0, go.RUNNER, "$OUT/tests-0.log", go.ARGV, "/work/api") in texts["go"]
     assert tool_progress.watch(1, go.RUNNER, "/out/verify-1-1.log", go.ARGV, "/work") in texts["modules"]
     assert all("go list" in texts[name] for name in ("go", "modules"))
+    assert all("cargo tree" in texts[name] for name in ("rust", "cargo", "builds"))
     # The tools of Node one at a time: under Turborepo more of them would count at once.
     assert [f"daodan_watch {n} " in texts["node"] for n in range(3)] == [True, False, True]
     assert "${DAODAN_PROGRESS:+ --require /daodan/state/in/node_modules/javascript_progress.cjs}" in texts["node"]
@@ -854,9 +920,8 @@ SHOPS = {  # each step takes longer than the time between two values
         f"part{n}/part_test.go": f'package part{n}\n\nimport (\n\t"testing"\n\t"time"\n)\n\n'
                                  f"func TestPart(t *testing.T) {{ time.Sleep({n * 2500} * time.Millisecond) }}\n"
         for n in range(1, 5)}},
-    "rust": {"Cargo.toml": '[package]\nname = "shop"\nversion = "1.0.0"\nedition = "2021"\n',
-             "src/lib.rs": "".join(f"#[test]\nfn part{n}() {{ std::thread::sleep(std::time::Duration::from_millis("
-                                   f"{n * 2500})) }}\n" for n in range(1, 5))},
+    "rust": waiting(2500, "cart", "stock", "till", "shop", tests="#[test]\nfn sums() {"
+                    " std::thread::sleep(std::time::Duration::from_millis(2500)) }\n"),
 }
 
 
@@ -897,8 +962,8 @@ def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool,
 @pytest.mark.skipif(os.environ.get("DAODAN_CONTAINER_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 @pytest.mark.parametrize(("tool", "totals"), [
     ("pytest", {"tests": 6}), ("module", {"tests": 6}), ("gradle", {"tasks": 10, "tests": 4}), ("maven", {"tests": 4}),
-    ("modules", {"modules": 4}), ("meson", {"steps": 6, "tests": 4}), ("cmake", {"tests": 4}), ("cargo", {"targets": None}),
-    ("go", {"packages": 4}), ("rust", {"tests": None}), ("node:test", {"files": 4}), ("vitest", {"files": 4}),
+    ("modules", {"modules": 4}), ("meson", {"steps": 6, "tests": 4}), ("cmake", {"tests": 4}), ("cargo", {"packages": 4}),
+    ("go", {"packages": 4}), ("rust", {"packages": 5, "tests": None}), ("node:test", {"files": 4}), ("vitest", {"files": 4}),
     ("jest", {"files": 4}), ("playwright", {"tests": 4})])
 def test_from_a_real_container_the_count_reaches_the_journal_while_the_tool_works(tmp_path, tool, totals):
     """The whole way, from the tool in Daodan's own Kiri to the events the page reads. The counts are printed for the
