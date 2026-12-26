@@ -1412,7 +1412,7 @@ def merged(record: dict, task_record: dict | None, base: dict | None) -> dict:
             if kind == "prepares":
                 if one["id"] not in based:
                     commands._installation(out, installs, {**one, "argv": ["apt-get", "install", *one["names"]],
-                                                           "declared_in": named})
+                                                           "declared_in": named, "cited": bool(one.get("declared_in"))})
                 continue
             if kind is None or not one["argv"]:  # a test or a start with no words is a base line's
                 continue

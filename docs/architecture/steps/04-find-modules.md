@@ -182,7 +182,10 @@ on read while retaining the technology input digest. Changed packages still inva
 
 `pipeline.initial_map` uses `fast_scan=True` for the App, MCP, refresh and the default
 `snapshot write`. The CLI's standalone `--no-engine` keeps tool-backed discovery
-because it schedules no follow-up pass. With `fast_scan=True` the step gets `runner=None`. The
+because it schedules no follow-up pass. With `fast_scan=True` the step gets `runner=None` and makes no Step 4 model
+calls under shared engine settings (`DAODAN_TASK`, `DAODAN_PROFILE`, `DAODAN_ENGINE`), writing or keeping stubs (while
+preserving any fresh `ran` records from an earlier full pass) unless a task-specific `DAODAN_TASK_<NAME>` or UI engine
+variable explicitly asks for that task. The
 readers run, each model source with commands for the project records `not_run`, and the map opens.
 A `model_not_run` gap with the cause `deferred` explains the deferral and gives its remedy; the plan keeps the source's
 action `pending`, and `premap.state` counts these sources in `pending_sources`.

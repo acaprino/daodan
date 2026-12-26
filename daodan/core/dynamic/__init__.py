@@ -1451,6 +1451,7 @@ def _pre_steps(at: CommandSlot) -> list[dict]:
             "declared_in": path,
             **({"name": item["name"]} if item.get("name") else {}),
             **{key: item[key] for key in ("packages", "by", "grade", "proposed_by") if item.get(key)},
+            **({"cited": item["cited"]} if "cited" in item else {}),
             "cwd": item.get("cwd") or ".",
             "folder": where,
             "other_folder": where != at.root,
