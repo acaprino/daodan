@@ -33,7 +33,7 @@ correzioni corrisponda il port prima di associare un avviso.
 |---|---|---|---|---|---|---|
 | Node.js · npm | Manifesti, lock, workspaces, installato | npm | JS/TS | JS/TS | Sì, npm | Copie senza origine verificabile, registri privati e richieste senza risoluzione |
 | pnpm · Yarn · Bun | Alcuni dati passano per il modello npm | Gestore del progetto | JS/TS | JS/TS secondo il runner | Sì, pacchetti npm identificati | Installazioni senza `node_modules` leggibile, inclusa Yarn Plug’n’Play |
-| Python · pip, uv, Poetry, tox | Requisiti, grafi e ambienti secondo lo strumento | uv, Poetry e ambienti di test | Python | pytest, unittest, tox | Sì, PyPI | Varianti per piattaforma, ambienti non ripristinati e sorgenti private |
+| Python · pip, uv, Poetry, tox, Poe the Poet | Requisiti, grafi e ambienti secondo lo strumento; task `[tool.poe.tasks]` e `poe_tasks.*` espansi in CI | uv, Poetry e ambienti di test | Python | pytest, unittest, tox | Sì, PyPI | Varianti per piattaforma, ambienti non ripristinati e sorgenti private |
 | Rust · Cargo | Metadati e grafo Cargo | Cargo | Rust | Callgrind | Sì, crates.io | Identità dei fork, dipendenze Git e registri alternativi |
 | Java/Kotlin · Maven e Gradle | Modello JVM, proprietà, cataloghi e coordinate | Sì, anche wrapper supportati | Java/Kotlin | Agente JVM | No | Versioni transitive selezionate per configurazione e confronto Maven |
 | JVM · Ant e sbt | Modello e comandi | Ant senza ripristino generale, sbt con ripristino | Nessun indice dedicato ai due strumenti | Test JVM compatibili | No | Scala senza osservatore dedicato, classpath e indice incompleti |
@@ -44,7 +44,8 @@ correzioni corrisponda il port prima di associare un avviso.
 | C/C++ · Meson, Make, Autotools, Bazel | Modelli e comandi di compilazione secondo il tool | Sì, secondo il progetto | Clang, parziale per Bazel | Percorsi supportati da Callgrind | No | Identità delle librerie collegate, vendorizzate o compilate da sorgente |
 
 TypeScript, Angular CLI, Nx, Turborepo e Lerna usano il percorso Node. Vite e Webpack possono passare
-dagli script del progetto. Just, Task, Make e mise possono eseguire comandi di un'altra famiglia.
+dagli script del progetto. Just, Task, Make, mise e Poe the Poet (`poethepoet`, coperto come pacchetto PyPI
+quando dichiarato nelle dipendenze Python) possono eseguire comandi di un'altra famiglia.
 L'esecuzione di un comando da sola non fornisce un indice o una registrazione delle chiamate.
 
 Alcuni casi richiedono di distinguere lo strumento dai file che produce.
@@ -86,7 +87,7 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 | OCaml · Dune, opam | Rilevamento `dune-project`, nessun risolutore opam | Identificare lo switch e i pacchetti risolti |
 | R · CRAN, renv | Nessun percorso dedicato | Collegare `DESCRIPTION`, `renv.lock`, repository e libreria installata |
 | C++ · MSBuild Windows | `*.vcxproj`, `*.vcproj` | Provare una build nativa e il collegamento ai pacchetti per configurazione |
-| GitHub Actions | Riferimenti, alcuni strumenti e prerequisiti dei job | Risolvere tag e revisioni, distinguere azioni e immagini dai pacchetti che installano |
+| GitHub Actions, GitLab CI e SourceHut Builds | Riferimenti, alcuni strumenti e prerequisiti dei job (inclusi `.build.yml` e `.builds/*.yml` su immagini Ubuntu 24.04) | Risolvere tag e revisioni, distinguere azioni e immagini dai pacchetti che installano; su SourceHut con immagini non Ubuntu (`archlinux`, `alpine/*`, `*bsd`) i `packages` non usano APT e restano una lacuna esplicita |
 | Terraform e Buf | Lettura di moduli e manifesti | Acquisire identità e versioni di provider, moduli e plugin |
 
 ## Programmi esterni, sistema e immagini
@@ -96,7 +97,7 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 | Ubuntu · APT, apt-get, dpkg | Kiri installa pacchetti espliciti da comandi ammessi. La preparazione desktop cerca con `ldd` le librerie mancanti. Per Python consulta anche i `Depends` nativi tramite `python3-apt` di Ubuntu solo se nome sorgente e pagina del progetto coincidono. Questa misura di supporto resta separata dall'inventario | Acquisire versione installata, pacchetto sorgente, distribuzione, architettura e correzioni del fornitore |
 | Debian · APT, dpkg | Alcune build di immagini possono usare APT | Manca un inventario Debian per distribuzione e versione, separato dall'Ubuntu di Kiri |
 | Alpine · APK | Uso interno e casi di build Dockerfile, con limiti sulle sorgenti HTTP | Manca un percorso generale per i pacchetti APK del progetto |
-| RPM, DNF, YUM, Zypper | Nessun gestore dedicato per il progetto | Distinguere distribuzioni, epoca, versione, release e architettura |
+| RPM, DNF, YUM, Zypper, Pacman | Nessun gestore dedicato per il progetto (incluse le liste `packages:` di SourceHut su immagini Arch o Fedora) | Distinguere distribuzioni, epoca, versione, release e architettura |
 | Nix e Nixpkgs | File `.nix` nell’inventario. I nomi degli input di un flake non identificano i pacchetti installati | Correlare il lock con le derivazioni effettive, definirne identità, versioni e fonte degli avvisi |
 | Homebrew · macOS e Linux | Nessun gestore dedicato | Formule, cask, revisioni e piattaforma |
 | WinGet, Chocolatey, Scoop · Windows | Nessun gestore dedicato | Identità del produttore e versione effettiva su Windows |

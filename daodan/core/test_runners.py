@@ -81,6 +81,10 @@ def cargo_target(words: Sequence[str], cwd: str = ".") -> tuple | None:
             features.extend(part for part in value.replace(",", " ").split() if part)
         elif flag in ("--all-features", "--no-default-features"):
             feature_modes.add(flag)
+    norm_cwd = posixpath.normpath(cwd or ".")
+    if (not (packages or excludes or manifest) and norm_cwd != "."
+            and (feature_modes or features) and "--workspace" not in words and "--all" not in words):
+        manifest = f"{norm_cwd}/Cargo.toml"
     if not (packages or excludes or manifest):
         return None
     return (

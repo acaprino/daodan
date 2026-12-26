@@ -5562,6 +5562,12 @@
    "by": "model"
   },
   {
+   "id": "poethepoet",
+   "site": "https://poethepoet.natn.io",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "poetry",
    "category": "tool",
    "by": "catalog"
@@ -6799,6 +6805,12 @@
    "id": "sonatype",
    "by": "catalog",
    "category": "service"
+  },
+  {
+   "id": "sourcehut",
+   "site": "https://builds.sr.ht",
+   "category": "service",
+   "by": "catalog"
   },
   {
    "id": "space-devs",

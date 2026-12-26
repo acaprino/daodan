@@ -67,7 +67,7 @@ Step 7, tests (`dynamic/clang.py`; `<valgrind>` is the family's Callgrind comman
 ```sh
 cmake [-C "$i"] -S . -B /daodan/state/build/<key> -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON \
   && cmake --build /daodan/state/build/<key> -j "$(nproc)" && cd /daodan/state/build/<key> \
-  && <valgrind> "$CTEST" --output-on-failure --timeout 1800
+  && callgrind_run.py ctest ... <valgrind> "$CTEST" --output-on-failure --timeout 1800
 ```
 
 Step 7, start of an executable:
@@ -120,7 +120,8 @@ cmake --build /daodan/state/build/cmake-<key>                                   
 5. The test count of step 4 comes from the project's own configure, without `-DBUILD_TESTING=ON`. Where it is zero,
    step 7 runs no CTest and the `no_tests` gap names the project's `BOOL` options left off (`cache-v2`).
 6. Not observed in step 7: a test CTest runs through a shell or an interpreter, and a test CTest stops at its own
-   `TIMEOUT`.
+   `TIMEOUT`. The second runs once more, alone and without Callgrind. If it passes, the gap is `recorder_timeouts`
+   and no failure ([decision](../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)).
 7. A started program that ends at once is `app_not_started`, with its exit code.
 8. With vcpkg and Conan both declared and no preset naming either toolchain file, vcpkg prepares the configure and a
    `choice` gap says so.

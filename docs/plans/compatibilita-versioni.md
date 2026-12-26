@@ -26,7 +26,7 @@ Fatto il 26 dicembre 2026. [Metodo e risultato](../../benchmarks/tool-coverage/v
   gli [strumenti interni](../reference/languages.md#tools), gli osservatori e i programmi di avvio.
   Esaminare anche SDK e client tra i servizi e le voci prive di categoria. Contare a parte le
   integrazioni aggiuntive, ricondurre gli alias allo stesso componente e motivare le esclusioni.
-  Con i client dei servizi gli ID da esaminare sono **1.208 su 2.712**. Gli altri 1.504 sono esclusi con il motivo.
+  Con i client dei servizi gli ID da esaminare sono **1.209 su 2.714**. Gli altri 1.505 sono esclusi con il motivo.
   Le integrazioni senza ID sono 19.
 - [x] Per ogni ID indicare le operazioni applicabili e la fonte della versione. Lo scrive
   [`version_inventory.py`](../../benchmarks/tool-coverage/version_inventory.py), che si ferma se una nuova

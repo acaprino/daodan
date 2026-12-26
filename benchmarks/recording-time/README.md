@@ -26,6 +26,7 @@ hosted `windows-2025`, through the observer the product uses. An arm changes one
 | `dependencies` | Cargo's documented `[profile.dev.package."*"] opt-level = 1`: only the packages outside the workspace are optimized |
 | `incremental` | Cargo's documented `CARGO_INCREMENTAL=0`: no incremental state is written for a build made once |
 | `fair` | Valgrind's `--fair-sched=try`: its threads take turns in order |
+| `serial` | libtest's documented `RUST_TEST_THREADS=1`: Valgrind runs one thread at a time, so tests at once only share it |
 
 - **Compiling** is the time Cargo prints in its `Finished` line, or what CTest's `Total Test time` leaves of the run.
 - **Running** is the rest of the run, the build of the documentation tests included.
@@ -42,8 +43,8 @@ faster reader would.
 
 ## Decision rule
 
-Written on 26 December 2026, before the first run. After the runs of `d5560c87` and before any run of the change, three
-points were added. They are marked *(added)*, with what made them necessary.
+Written on 26 December 2026, before the first run. After the runs of `d5560c87` five
+points were added, three of them before any run of the change. They are marked *(added)*, with what made them necessary.
 
 **The panel.** LLDAP (`cargo test --workspace --no-fail-fast`), where R-0012 was seen, has the servers its tests start.
 Four more projects keep the choice from fitting it: ripgrep (a process per test), Bottom (a terminal program), Axum
@@ -55,6 +56,9 @@ Four more projects keep the choice from fitting it: ripgrep (a process per test)
 - libtest has no such status. The failed test's own output, the part libtest prints under `---- <name> stdout ----`,
   holds the words of a timeout value: `timed out` or `TimedOut` (the standard library's `io::ErrorKind::TimedOut` and
   `mpsc::RecvTimeoutError`, the C library's `ETIMEDOUT`, reqwest), `deadline has elapsed` or `Elapsed(())` (Tokio).
+- *(added)* A channel's error, as the standard library's `unwrap` prints it: `` `Err` value: Timeout ``. It came from
+  writing the [small projects of the proof](../../tests/test_callgrind_run.py) while the runs of the change were going. No
+  project of the panel prints it.
 - *(added)* HTTP's own two statuses for it, as the `http` crate and reqwest print them: `408 Request Timeout` and
   `504 Gateway Timeout` ([RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#section-15.5.9)). Two of LLDAP's five
   failures say `Status(408)`: the server gave up on the client, not the client on the server.
@@ -71,6 +75,11 @@ stopped by the memory limit. The project's name, its test names and the time a t
 2. No project of the panel gets slower by more than 10% and 30 seconds together.
 3. No test that passed under the recorder fails.
 4. Every call of `recorded` is still there, but those that also differ between two runs of `recorded`.
+
+*(added)* Two arms are compared only when they ran in the same job. The hosted machines are not alike: one test program of
+LLDAP took 147 seconds on one and 289 on another. The first runs of `dependencies`, `incremental` and `fair` on LLDAP had a
+job each, so they decide nothing and are repeated beside `recorded`. The time compared is the run and the reading: the
+first arm of a job also pays for the engine and the images.
 
 A faster reader has a stricter rule in place of the first two points: from the same traces it writes the same bytes.
 

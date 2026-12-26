@@ -1,8 +1,10 @@
 # Task runners
 
 A task runner is a tool that runs named commands a project file declares: the targets of a `Makefile`, the recipes of
-a `justfile`, the tasks of a `Taskfile.yml` or of a `mise.toml`. This page states once what [GNU Make](../make.md),
-[Just](../just.md), [Task](../task.md) and [mise](../mise.md) share. Each card keeps only its differences.
+a `justfile`, the tasks of a `Taskfile.yml`, of a `mise.toml`, or of Poe the Poet (`[tool.poe.tasks]` in
+`pyproject.toml` and `poe_tasks.{toml,yaml,json}`). This page states once what [GNU Make](../make.md),
+[Just](../just.md), [Task](../task.md) and [mise](../mise.md) share, and how Poe the Poet differs as a Python-venv
+task runner. Each card keeps only its differences.
 
 A task runner restores no dependencies and no analyzer of [step 5](../../../architecture/steps/05-link-calls.md)
 reads its files. Make's second role, building C and C++ under Bear for the compilation database, belongs to
@@ -56,9 +58,17 @@ variable, parameter or include, and say so in `open` and in their gaps.
 | justfile | tree-sitter grammar `just` |
 | Taskfile | PyYAML nodes (`yaml.compose`), with a guard against an alias that repeats a list or a mapping |
 | mise configuration | `tomllib`, with the tree-sitter grammar `toml` for the lines |
+| Poe the Poet (`pyproject.toml`, `poe_tasks.{toml,yaml,json}`) | `tomllib` + tree-sitter `toml`, alias-guarded `yaml.compose`, or `json` + tree-sitter `json` (`premap/poe.py`) |
+
+**Example.** The shop defines `[tool.poe.tasks]` with `check = ["lint", "test"]` and `test = "pytest -q"`, and its CI
+runs `uv run poe check` after `apt-get install -y tesseract-ocr`. Daodan reads the Poe tasks statically without running
+Python on the host, follows `check` -> `test` -> `pytest`, attaches `tesseract-ocr` to the `pytest` suite, and runs any
+selected `poe` command inside the Python virtual environment in step 7 (`preparation/python.py`).
 
 A native listing replaces the static nodes of its file. The static nodes fill in where the listing is absent, partial
-or cites a file that changed (`delegated_tasks/module_commands.py`, `_nodes`).
+or cites a file that changed (`delegated_tasks/module_commands.py`, `_nodes`). Poe the Poet has no machine-readable
+`--json` listing CLI (`poe --help` prints human prose and imports the project environment), so its declarative config
+tables are read statically by `premap/poe.py`.
 
 ## Who reads the command nodes
 

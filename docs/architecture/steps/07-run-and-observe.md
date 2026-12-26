@@ -63,7 +63,7 @@ The departures of the `commands` task itself are in
 | Module | Role |
 |---|---|
 | `dynamic/__init__.py` | The step (`run`), the alternatives (`offered`, `preselected`, `picked`), CI services and steps (`services`, `ci_steps`), the join by position (`join`), the observer contract (`malformed`) |
-| `dynamic/python.py`, `javascript.py`, `jvm.py`, `go.py`, `dotnet.py`, `rust.py`, `clang.py` | One observer per technology, with its recorder beside it (`python_record.py`, `javascript_record.js`, `jvm_record/`, `go_record.go`, `dotnet_record/`, `callgrind.py`) |
+| `dynamic/python.py`, `javascript.py`, `jvm.py`, `go.py`, `dotnet.py`, `rust.py`, `clang.py` | One observer per technology, with its recorder beside it (`python_record.py`, `javascript_record.js`, `jvm_record/`, `go_record.go`, `dotnet_record/`, `callgrind.py` with `callgrind_run.py` and `callgrind_sites.py`) |
 | `dynamic/runner.py`, `module_runtime.py`, `app.cjs` | The container run of a build, test or start: runner families, preparation scripts, readiness, memory accounting |
 | `dynamic/app.py`, `explore.cjs`, `webkit.cjs`, `login_wall.cjs`, `window_probe.py`, `window_reader.py`, `window_tk.py` | Surface planning and the exploration of a started app |
 | `dynamic/recipe.py` | What each selected start gets beside its command (`Needs`, for the plan and the run), said before it runs, and the record of prediction and outcome |
@@ -95,9 +95,20 @@ no call site
 Cargo starts the test under Callgrind once. The child is followed by that recorder
 even if the test starts it with a clean environment.
 
-The [Cargo runner removes its own setting](../../adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md)
-before starting the test. A failed suite reports its recorded outcome. Instrumentation
-can affect timed assertions. Daodan keeps the recorded calls and does not repeat the command.
+The [Cargo runner removes its own setting](../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)
+before starting the test. A failed suite reports its recorded outcome, and its recorded calls are kept.
+
+Callgrind slows a program tens of times, so a deadline of the project can pass for that alone. Where the tool itself says
+that a test ran out of time (CTest's `Timeout`, the words of a timeout value in what a Rust test printed),
+`dynamic/callgrind_run.py` runs that test once more, alone and without Callgrind, in the same container. No limit gets
+longer, and the command is not repeated. The two outcomes stay apart: `tests` and `exit_code` are the recorded run's, and
+`normal_speed` has each second one. A test that then passes is named by the gap `recorder_timeouts`. Every other failure
+stays `tests_failed`.
+
+**Example.** Cedar's test gives the shop server five seconds to answer. Under Callgrind it fails with `operation timed
+out`. It runs again at normal speed and passes, so you read that Callgrind made it late, not that the shop is broken.
+What it would have called after those five seconds is missing from the map, and the gap says so. A test that fails with
+`left: 3, right: 4` does not run again.
 
 ### The run
 

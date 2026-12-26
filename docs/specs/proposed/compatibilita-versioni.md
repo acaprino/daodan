@@ -89,13 +89,15 @@ valutatore. In una scansione ordinaria il totale resta sconosciuto in assenza di
 Un'altra fonte del [passo 6](../../architecture/steps/06-find-entry-points.md#route-sources) può
 segnalare pagine anche quando un comando manca.
 
-**Esempio.** Il registratore rallenta i test del negozio. Se una seconda esecuzione senza registratore
-riesce, la persona vede che i test sono passati in quella modalità e che mancano le chiamate osservate.
-Il solo timeout lascia aperta la causa.
+**Esempio.** Il registratore rallenta un test del negozio, che fallisce con `operation timed out`. Daodan lo
+rilancia da solo a velocità normale e il test passa. La persona vede che è passato in quella modalità e che
+mancano le chiamate dopo la scadenza. Il solo timeout, senza la seconda esecuzione, lascia aperta la causa.
 
 Conserva [esito del processo e copertura dell'osservazione](../../adr/2026-12-22-separate-process-outcomes-from-observation-coverage.md)
-separati. Il [caso LLDAP](../../upstream-gaps.md#toolchains-and-build-tools) documenta cinque fallimenti
-sotto Callgrind. Attribuirli al registratore o introdurre un rilancio richiede una verifica distinta.
+separati. Per Rust e CTest [il rilancio di un singolo test](../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)
+c'è dal 26 dicembre 2026. Vale solo se lo strumento stesso dice che il tempo è scaduto. Il
+[caso LLDAP](../../upstream-gaps.md#toolchains-and-build-tools) ne documenta l'esito. Gli altri registratori non
+rilanciano nulla: nessuna misura mostra che ne abbiano bisogno.
 
 ### Come mantenere il registro
 

@@ -41,6 +41,7 @@ def test_every_id_has_one_destination_and_every_integration_its_owner(result):
     assert by_id["nextjs"]["operations"]["list-entries"] == ["next"] and by_id["nextjs"]["resolved_by"] == ["npm"]
     assert by_id["bunsh"]["operations"]["restore"] == ["bun"] and by_id["bunsh"]["resolved_by"] == ["toolchains"]
     assert by_id["stripe"]["kind"] == "client" and by_id["stripe"]["resolved_by"] == ["npm"]  # no reader resolves a gem
+    assert by_id["poethepoet"]["operations"]["read-commands"] == ["_poe"]  # `poe` is an AI service
     assert "buildkite" not in by_id  # a service recognized by a file: no package, no version in the project
     assert {"vcpkg", "conan", "lerna"} <= {row["name"] for row in result["additional"]}
 

@@ -39,7 +39,7 @@ LANGUAGES = {"cpp": "cplusplus", "go": "golang", "svelte": "sveltejs", "styleshe
 # An integration under another name than its ID's; the others are found by their name or by `build-tools.json`.
 IDS = {"angular-workspace": ("angular",), "autotools-model": ("autotools",), "buildkit": ("docker",), "bun": ("bunsh",),
        "compose": ("docker-compose",), "go": ("golang",), "image": ("docker",), "jvm-files": ("gradle", "maven"), "next": ("nextjs",),
-       "node": ("nodejs",), "nuxt": ("nuxtjs",), "nx": ("nxjs",), "profiles": ("helm",), "profiles-files": ("helm",),
+       "node": ("nodejs",), "nuxt": ("nuxtjs",), "nx": ("nxjs",), "poe": ("poethepoet",), "profiles": ("helm",), "profiles-files": ("helm",),
        "pyproject": ("python",), "python-build": ("python",), "react-router": ("reactrouterdom", "remixrun"),
        "script": ("nodejs",), "taskfile": ("task",), "turbo": ("turborepo",), "cmdline-tools": ("android",),
        # the ecosystem of a manifest `build_units.py` reads

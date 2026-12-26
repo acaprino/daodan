@@ -315,7 +315,8 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `nothing_recorded`, `processes_killed`, `bun_inspection_incomplete` | `javascript.py` | the recorder wrote nothing, processes were killed, or Bun's inspection is incomplete |
 | `services_unreachable` | `javascript.py`, `python.py` | the tests could not reach a service |
 | `recorder_failed` | `callgrind.py`, `dotnet.py`, `go.py`, `jvm.py` | the recorder did not rewrite or read what ran |
-| `recorder_messages` | `callgrind.py` | Valgrind wrote messages, a process it could not run among the causes |
+| `recorder_messages` | `callgrind.py` | Valgrind wrote messages, a process it could not run among the causes, or a program was killed, or became another, before its trace was whole |
+| `recorder_timeouts` | `callgrind.py` | tests that ran out of time under Callgrind and passed alone at normal speed: their later calls are not observed |
 | `recorder_unverified` | `python.py` | the tests ran on a Python version the recorder is not verified on |
 | `sites_ambiguous` | `dotnet.py`, `jvm.py` | observed sites share a line with another call of the same name and are not placed |
 | `sites_unrecorded` | `go.py` | Go files have no site numbers |
@@ -330,6 +331,10 @@ Each observer names the outcome of a run through its own `gap` function, with th
 **Example.** With `tests_failed` the shop's Python tests ran and at least one went wrong: the calls they made are in
 the map. With `tests_not_started` no test ran, for example because `conftest.py`, which pytest loads first, imports a
 missing package. The map then has no call seen in them. The gap ends with the last lines the command wrote.
+
+**Example.** With `recorder_timeouts` a test of the shop gives the server five seconds, and under Callgrind the answer
+comes after eight. Run again alone at normal speed, the test passes. The project has no broken test. The map lacks what
+that test calls after its deadline. If it failed again, you would read `tests_failed`.
 
 **Example.** The command `pytest` ends without an error, and its last line says `12 skipped`. No test checked
 anything, so Daodan writes `no_tests` and does not count the run as passed. Find out why the tests are skipped before

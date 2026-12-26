@@ -49,23 +49,23 @@ empty `evidence`. When a run restores a project with that release, the case gets
 
 ## Result
 
-On 26 December 2026, with Stack Analyzer `1.27.6-daodan.26`, the [inventory](results/version-inventory.json) has a
-destination for all the 2,712 IDs.
+On 26 December 2026, with Stack Analyzer `1.27.6-daodan.27`, the [inventory](results/version-inventory.json) has a
+destination for all the 2,714 IDs.
 
 | Destination | IDs |
 | --- | ---: |
-| **To review by version** | **1,208** |
+| **To review by version** | **1,209** |
 | · frameworks | 213 |
 | · libraries | 226 |
-| · tools | 200 |
+| · tools | 201 |
 | · clients and SDKs of a service | 569 |
-| **Left out** | **1,504** |
+| **Left out** | **1,505** |
 | · no rule recognizes it: the catalogue holds its name and mark | 1,339 |
-| · a service with no package in a module: its version is not in the project | 155 |
+| · a service with no package in a module: its version is not in the project | 156 |
 | · a name kept to read older maps | 10 |
 
-The first three rows are the 639 IDs of the first count, by explicit category. The clients of the services were left out
-of that count.
+The first three rows are the 639 IDs of the first count, by explicit category, and Poe the Poet, added since. The
+clients of the services were left out of that count.
 
 - **19 integrations have no ID.** 12 are tools, reviewed all the same: Lerna, Conan and vcpkg among them. The other
   seven are Daodan's own parts, or readers of technologies reviewed under their IDs.

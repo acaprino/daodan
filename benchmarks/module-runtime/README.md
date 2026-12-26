@@ -1476,7 +1476,9 @@ the path that tried to run the recorder again. In
 [assert_cmd](https://modal.com/apps/alfio-caprino/main/ap-lBb0ix6bStpmoRBmZ2UVIo),
 79 locations were common, 27 were absent in runner selection and failure reporting,
 and 10 appeared on the normal path. The regression check also requires calls in
-both the suite and its child executable. See the [decision](../../docs/adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md).
+both the suite and its child executable. See the [decision](../../docs/adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md).
+Since 26 December 2026 the same decision also runs a test that timed out under Callgrind once more at normal speed. The
+[times by phase](../recording-time/README.md) are measured apart.
 
 **Final controls, 23 December 2026.** The cells give passed / failed. Both
 recorded arms follow children. The plain arm is a separate diagnostic.
@@ -1860,7 +1862,7 @@ reached the assertion on the process exit instead of reporting a missing executa
 Both recorded runs stopped after the first 950 tests. Treat those failures as
 sensitive to recording. Turning off child tracing changes neither failure and
 would lose calls in [LLDAP](#what-recording-changes-in-cargo-tests). Keep the
-[recorder setting](../../docs/adr/2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md).
+[recorder setting](../../docs/adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md).
 
 ### Result of the two correction checks
 

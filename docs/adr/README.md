@@ -83,7 +83,6 @@ reasons live here.
 | 2026-12-22 | [Scope host decisions and waiting to one analysis](2026-12-22-scope-host-decisions-and-waiting-to-one-analysis.md) | Accepted |
 | 2026-12-23 | [Build a start recipe before every start, and record its prediction beside the outcome](2026-12-23-build-a-start-recipe-before-every-start-and-record-its-prediction.md) | Accepted |
 | 2026-12-23 | [Offer unbound CI job settings only for explicit test selections](2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md) | Accepted |
-| 2026-12-23 | [Keep Cargo's recorder setting out of test processes](2026-12-23-keep-cargos-recorder-setting-out-of-test-processes.md) | Accepted |
 | 2026-12-24 | [Give a start what its Kubernetes manifests declare, only over an exact image link](2026-12-24-give-a-start-what-its-kubernetes-manifests-declare-only-over-an-exact-image-link.md) | Accepted |
 | 2026-12-24 | [Give a start the file a person chooses for a path its manifests name](2026-12-24-give-a-start-the-file-a-person-chooses-for-a-path-its-manifests-name.md) | Accepted |
 | 2026-12-24 | [Make the run's proxy the transparent gateway of its network](2026-12-24-make-the-runs-proxy-the-transparent-gateway-of-its-network.md) | Accepted |
@@ -91,6 +90,7 @@ reasons live here.
 | 2026-12-24 | [Keep what a person gives in one file their password opens](2026-12-24-keep-what-a-person-gives-in-one-file-their-password-opens.md) | Accepted |
 | 2026-12-25 | [Let a person turn Daodan's Linux machine on and off by hand](2026-12-25-let-a-person-turn-the-linux-machine-on-and-off-by-hand.md) | Accepted |
 | 2026-12-25 | [Say how a long step goes with the figures of its container](2026-12-25-say-how-a-long-step-goes-with-the-figures-of-its-container.md) | Accepted |
+| 2026-12-26 | [Run a test that timed out under Callgrind once more at normal speed, and keep both outcomes](2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md) | Accepted |
 
 ### Pipeline and tools
 

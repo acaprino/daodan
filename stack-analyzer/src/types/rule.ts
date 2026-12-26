@@ -52,6 +52,7 @@ export type RuleFiles =
   | {
       /** Literal filenames or directory names with a trailing slash. */
       files: string[];
+      matchFullPath?: boolean;
     }
   | {
       files: RegExp;

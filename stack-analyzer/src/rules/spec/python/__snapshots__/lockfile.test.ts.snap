@@ -272,6 +272,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "plotly",
   "pocketbase",
   "poe",
+  "poethepoet",
   "polars",
   "polarsh",
   "postgresql",
@@ -1897,6 +1898,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   ],
   [
     "python",
+    "poethepoet",
+    "1.0.0",
+  ],
+  [
+    "python",
     "polar-sdk",
     "1.0.0",
   ],
@@ -2875,6 +2881,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "plotly",
   "pocketbase",
   "poe",
+  "poethepoet",
   "polars",
   "polarsh",
   "postgresql",
@@ -4497,6 +4504,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   [
     "python",
     "pocketbase",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "poethepoet",
     "1.0.0",
   ],
   [

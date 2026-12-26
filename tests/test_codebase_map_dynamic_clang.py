@@ -557,7 +557,8 @@ class ObserveTest(unittest.TestCase):
         """What `callgrind_run.py` leaves where each failure ran out of time and then passed, and where one did not."""
         log = (f"Test project {BUILD}\n1/2 Test #1: shapes ...   Passed\n2/2 Test #2: other ...***Timeout\n\n"
                "50% tests passed, 1 tests failed out of 2\n\nThe following tests FAILED:\n\t  2 - other (Timeout)\n")
-        for state, code, kinds in (("passed", 0, ["recorder_timeouts"]), ("timeout", 8, ["tests_failed"])):
+        for state, code, kinds in (("passed", 0, ["recorder_timeouts"]), ("timeout", 8, ["tests_failed"]),
+                                   ("timeout", 0, ["tests_failed"])):
             again = {"program": "ctest", "at": 1010.2, "seconds": 90.5, "exit_code": 8, "failed": 1,
                      "again": [{"test": "2 other", "state": state, "seconds": 1.5}]}
             self.play_run(log, **{"tests-0.code": f"{code} 100 1000\n", "again-0.jsonl": json.dumps(again) + "\n"})

@@ -273,7 +273,7 @@ def explained(entry: dict, passed: list[str]) -> list[dict]:
         return []
     more = f" and {len(passed) - NAMES} more" if len(passed) > NAMES else ""
     return [{"kind": "recorder_timeouts", "path": entry["root"],
-             "detail": f"{' '.join(entry['argv'])} in {entry['root']}: {len(passed)} tests ran out of time under Callgrind, "
+             "detail": f"{' '.join(entry['argv'])} in {entry['root']}: {len(passed)} of its tests ran out of time under Callgrind, "
                        "which slows a program tens of times, and passed alone at normal speed. What they call after "
                        f"their deadline is not observed: {', '.join(passed[:NAMES])}{more}"}]
 

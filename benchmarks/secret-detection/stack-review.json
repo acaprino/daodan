@@ -74,7 +74,7 @@
     "automation": ["playwright", "puppeteer", "selenium"],
     "builder": [
       "ant", "astro-compiler", "autotools", "babel", "bazel", "cmake", "esbuild", "grunt", "gulp", "hatchling",
-      "just", "less", "make", "meson", "msbuild", "parceljs", "postcss", "rolldown", "rollup", "rspack", "sass", "setuptools", "sqldelight",
+      "just", "less", "make", "meson", "msbuild", "parceljs", "poethepoet", "postcss", "rolldown", "rollup", "rspack", "sass", "setuptools", "sqldelight",
       "stylus", "swc", "task", "unocss", "vite", "vite-plus", "vue-sfc-compiler", "webpack", "webpack-encore", "xcode"
     ],
     "ci": ["codesandboxci", "styleci", "trufflesecurity"],
@@ -387,11 +387,12 @@
     "redis": "`redis-cli -a` (the review's matrix): a password typed in a command, code, outside the owner's pact. The variable redis-cli reads instead, REDISCLI_AUTH, is probed.",
     "sbt": "Credentials(realm, host, user, password) in build.sbt: a chosen password in code, outside the owner's pact. The credentials file is probed.",
     "sonatype": "Publishing plugin coordinates alone do not prove which credentials are in Maven settings. https://central.sonatype.org/publish/publish-portal-maven/",
+    "sourcehut": "A build manifest lists secret UUIDs, not credential values; personal access tokens and SSH keys need separate evidence. https://man.sr.ht/builds.sr.ht/#secrets",
     "typeorm": "ormconfig.json: TypeORM's current documentation (1.x) names no configuration file and defines the DataSource options, the password included, in code: a chosen password in code, outside the owner's pact."
   },
   "pending": {
     "auth": ["authelia"],
-    "ci": ["buildkite", "mergify"],
+    "ci": ["buildkite", "mergify", "sourcehut"],
     "cms": ["fabric"],
     "iac": ["istio"],
     "package_manager": ["cocoapods", "nix", "swiftpm"],

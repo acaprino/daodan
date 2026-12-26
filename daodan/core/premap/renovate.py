@@ -88,13 +88,13 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import build_units, python_manifests, test_runners
 from daodan.core.preparation import system_packages
-from daodan.core.premap import compose, npm_lock, npm_tests, shell
+from daodan.core.premap import compose, npm_lock, npm_tests, poe, shell
 from daodan.core.premap.module_graph import declared_image
 
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
     "npm-registry-aliases-v3",
-    "ci-prerequisites-v10",
+    "ci-prerequisites-v11",
     "workflow-triggers-v4",
     "yarn-origins-v5",
     "cargo-renamed-crates-v1",
@@ -145,6 +145,8 @@ CANON = {"nodejs": "node", "golang": "go", "rustc": "rust", "cpython": "python",
          "hashicorp/terraform": "terraform", "dotnet-sdk": "dotnet"}
 WORKFLOWS = ".github/workflows"  # where GitHub reads a repository's workflows
 GITLAB = ".gitlab-ci.yml"  # where GitLab reads a project's pipeline, unless the project's settings name another
+SOURCEHUT = ".build.yml"  # where SourceHut Builds reads a root manifest (man.sr.ht/builds.sr.ht)
+SOURCEHUT_DIR = ".builds"  # where SourceHut Builds reads up to four `*.yml` / `*.yaml` manifests
 # Renovate's YAML library, beside the Renovate on the path: yaml 2.9.1, the version Renovate 44.239.1 pins.
 # GitHub's own parser, @actions/workflow-parser 0.3.61, was measured against it (https://github.com/acaprino/daodan/tree/3e5513e9/benchmarks/ci-workflows, T3.B.4):
 # it reads every valid workflow and gives the schema's errors, but its converted model drops each step's
@@ -164,11 +166,13 @@ EACH = (f"cat > {VISITOR} <<'EOF'\n{REFERENCE}\nEOF\n"
         'if [ -n "${DAODAN_WORKFLOW:-}" ]; then mkdir -p "$DAODAN_WORKFLOW/expressions" && '
         'tar --no-same-owner -xzf "$DAODAN_WORKFLOW/expressions.tgz" -C "$DAODAN_WORKFLOW/expressions"'
         ' --strip-components=1 || exit 1; fi\n'
-        f'for f in {WORKFLOWS}/*.yml {WORKFLOWS}/*.yaml {GITLAB}; do [ -f "$f" ] && [ ! -L "$f" ] || continue; '
-        f'case "$f" in {WORKFLOWS}/*) [ ! -L .github ] && [ ! -L {WORKFLOWS} ] || continue;; esac; echo "$f"; '
+        f'for f in {WORKFLOWS}/*.yml {WORKFLOWS}/*.yaml {GITLAB} {SOURCEHUT} {SOURCEHUT_DIR}/*.yml {SOURCEHUT_DIR}/*.yaml;'
+        ' do [ -f "$f" ] && [ ! -L "$f" ] || continue; '
+        f'case "$f" in {WORKFLOWS}/*) [ ! -L .github ] && [ ! -L {WORKFLOWS} ] || continue;; '
+        f'{SOURCEHUT_DIR}/*) [ ! -L {SOURCEHUT_DIR} ] || continue;; esac; echo "$f"; '
         f'{{ node {YAML} --json --single --strict --merge --visit {VISITOR} < "$f" > /tmp/daodan-workflow.json && '
-        f'if [ "$f" = "{GITLAB}" ]; then cat /tmp/daodan-workflow.json; '
-        'else node "$DAODAN_WORKFLOW/workflow_linux.mjs" < /tmp/daodan-workflow.json; fi; } 2> /tmp/daodan-yaml.err'
+        f'case "$f" in "{GITLAB}"|"{SOURCEHUT}"|{SOURCEHUT_DIR}/*) cat /tmp/daodan-workflow.json;; '
+        '*) node "$DAODAN_WORKFLOW/workflow_linux.mjs" < /tmp/daodan-workflow.json;; esac; } 2> /tmp/daodan-yaml.err'
         ' || { echo null; sed "s|^|$f: |" /tmp/daodan-yaml.err >&2; }; done')
 # Yarn's lockfile parser beside the Renovate on the path, the version Renovate 44.239.1 pins: each `yarn.lock` given, as
 # JSON per lock: the folder descriptors and, by package, the origins of Yarn Classic's resolved and Berry's resolution
@@ -269,14 +273,25 @@ def _package_tool(manager: str, name: str, dep: dict) -> str | None:
 def commands(context: FactContext) -> list[NativeCommand] | None:
     # Hidden directories are normally outside the code snapshot. Their direct workflow names suffice
     # to select the prepared YAML reader; only that reader opens their content in the container.
-    named = any(rel != GITLAB and ci_file(rel) for rel in context.inventory.files)
+    gh_named = any(
+        PurePosixPath(rel).parent == PurePosixPath(WORKFLOWS) and PurePosixPath(rel).suffix in (".yml", ".yaml")
+        for rel in context.inventory.files
+    )
     folder = context.root / WORKFLOWS
-    if not named and not folder.parent.is_symlink() and not folder.is_symlink() and folder.is_dir():
-        named = any(p.suffix in (".yml", ".yaml") and not p.is_symlink() and p.is_file() for p in folder.iterdir())
+    if not gh_named and not folder.parent.is_symlink() and not folder.is_symlink() and folder.is_dir():
+        gh_named = any(p.suffix in (".yml", ".yaml") and not p.is_symlink() and p.is_file() for p in folder.iterdir())
     from daodan.core.preparation import IN
-    workflow_env = {"DAODAN_WORKFLOW": IN} if named else {}
+    workflow_env = {"DAODAN_WORKFLOW": IN} if gh_named else {}
     pipeline = context.root / GITLAB
-    named = named or not pipeline.is_symlink() and pipeline.is_file()
+    sh_root = context.root / SOURCEHUT
+    sh_dir = context.root / SOURCEHUT_DIR
+    sh_named = (
+        any(is_sourcehut(rel) for rel in context.inventory.files)
+        or (not sh_root.is_symlink() and sh_root.is_file())
+        or (not sh_dir.is_symlink() and sh_dir.is_dir()
+            and any(p.suffix in (".yml", ".yaml") and not p.is_symlink() and p.is_file() for p in sh_dir.iterdir()))
+    )
+    named = gh_named or GITLAB in context.inventory.files or (not pipeline.is_symlink() and pipeline.is_file()) or sh_named
     if not context.inventory.files and not named:
         return None
     workflows = [{"tool": "renovate", "argv": ["sh", "-c", EACH], "cwd": ".", "env": workflow_env, "phase": "execute"}] \
@@ -372,10 +387,17 @@ def _ci_jobs(rel: str, doc) -> list[dict]:
             for job_id, job in (jobs.items() if isinstance(jobs, dict) else ()) if isinstance(job, dict)]
 
 
-def ci_file(rel: str) -> bool:
-    """Whether GitHub or GitLab reads `rel` as a pipeline: a workflow of `WORKFLOWS` or `GITLAB`."""
+def is_sourcehut(rel: str) -> bool:
+    """Whether SourceHut Builds reads `rel` as a build manifest (`.build.yml` or `.builds/*.{yml,yaml}`)."""
     path = PurePosixPath(rel)
-    return rel == GITLAB or (path.parent == PurePosixPath(WORKFLOWS) and path.suffix in (".yml", ".yaml"))
+    return rel == SOURCEHUT or (path.parent == PurePosixPath(SOURCEHUT_DIR) and path.suffix in (".yml", ".yaml"))
+
+
+def ci_file(rel: str) -> bool:
+    """Whether GitHub, GitLab or SourceHut Builds reads `rel` as a pipeline."""
+    path = PurePosixPath(rel)
+    return (rel == GITLAB or is_sourcehut(rel)
+            or (path.parent == PurePosixPath(WORKFLOWS) and path.suffix in (".yml", ".yaml")))
 
 
 @lru_cache(maxsize=1)
@@ -647,17 +669,24 @@ def _matrix_argument(node, words, matrix, indices):
         return {"axis": key, "rows": supported, "empty": empty}
 
 
-def _alternatives(job, commands, matrix=None):
+def _alternatives(job, commands, matrix=None, root_prefix: str | None = None):
     """Retain separate, non-executable sites even when a guard or argument prevents replay.
 
     A site points into the original script, so no additional shell text or secrets go in the record.
     GitLab shares a working directory between script items. Actions starts a new shell in every step.
     """
+    def _mapped(folder: str | None) -> str | None:
+        if folder is None or root_prefix is None:
+            return folder
+        if folder == root_prefix:
+            return "."
+        return folder.removeprefix(root_prefix + "/") if folder.startswith(root_prefix + "/") else None
+
     sites, cwd = [], "."
     for place, script, start, indices in commands:
         if start is not None:
             cwd = posixpath.normpath(str(start))
-            if cwd.startswith(("/", "..")) or "$" in cwd:
+            if (root_prefix is None and cwd.startswith("/")) or cwd.startswith("..") or "$" in cwd:
                 cwd = None
         direct = None
         for node, (assigned, words, line, whole) in shell.command_sites(script) or ():
@@ -668,10 +697,10 @@ def _alternatives(job, commands, matrix=None):
                 cwd = shell.chdir(words, cwd) if node.start_byte in direct else None
                 continue
             site = {"declared_in": place, "line": node.start_point.row + 1,
-                    "bytes": [node.start_byte, node.end_byte], "cwd": cwd}
+                    "bytes": [node.start_byte, node.end_byte], "cwd": _mapped(cwd)}
             if not whole or "${{" in line or any("$" in w or "`" in w for w in words):
                 site["computed"] = True
-                if matrix and indices and cwd and whole and not assigned:
+                if matrix and indices and site["cwd"] and whole and not assigned:
                     if proof := _matrix_argument(node, words, matrix, indices):
                         site["matrix"] = proof
             if not top:
@@ -688,20 +717,39 @@ def _gitlab_folders(lines):
         yield cwd
 
 
+def _commands_with_poe(script: str, cwd: str, read) -> list[tuple[str, dict, list[str]]]:
+    """Simple commands of `script` (and followed checkout shell scripts), plus commands expanded from Poe the Poet
+    task invocations (`poe`, `poethepoet`, `uv run poe`, `poetry run poe`, `python -m poethepoet`)."""
+    base = [(sets, command) for text in (script, *map(read, compose.followed(script, cwd, read)))
+            for sets, command in compose.assigned(text or "") if not _composed(command)
+            and not system_packages.installer(command) and system_packages.requested(command) is None]
+    has_bash = shell.written("") is not None
+    expanded: list[tuple[str, dict, list[str]]] = []
+    for sets, command in base:
+        expanded.append((cwd, sets, command))
+        for poe_cwd, poe_env, sub_script in poe.expand(command, cwd, read):
+            sub_dir = shell.folder(sub_script, poe_cwd) if has_bash else poe_cwd
+            if sub_dir is None or sub_dir.startswith(("/", "..")):
+                continue
+            for text in (sub_script, *map(read, compose.followed(sub_script, sub_dir, read))):
+                for sub_sets, sub_cmd in compose.assigned(text or ""):
+                    if (not _composed(sub_cmd) and not system_packages.installer(sub_cmd)
+                            and system_packages.requested(sub_cmd) is None):
+                        expanded.append((sub_dir, {**sets, **poe_env, **sub_sets}, sub_cmd))
+    return expanded
+
+
 def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict, dict]]:
     """The `tests` entries a step's shell `script` run from `cwd` runs, each with the variables the commands that
     run it set for their program: a package script that starts what an entry's script starts
-    (`npm_tests._starts`), or an entry's runner as a program, there or in the shell scripts of the checkout it runs
-    (`compose.followed`), from a folder inside the entry's or holding it; not inside a Compose service's container
-    (`_composed_tests`)."""
+    (`npm_tests._starts`), a Poe the Poet task chain (`poe.expand`), or an entry's runner as a program, there or in
+    the shell scripts of the checkout it runs (`compose.followed`), from a folder inside the entry's or holding it;
+    not inside a Compose service's container (`_composed_tests`)."""
     # A runner named as a package (pip install pytest) is not itself a test invocation.
     if cwd is None or "${{" in script:
         return []
-    commands = [(sets, command) for text in (script, *map(read, compose.followed(script, cwd, read)))
-                for sets, command in compose.assigned(text or "") if not _composed(command)
-                and not system_packages.installer(command) and system_packages.requested(command) is None]
-    package = posixpath.normpath(posixpath.join(cwd, "package.json"))
-    invocations = [(sets, _runner(command, _runners()), command) for sets, command in commands]
+    commands = _commands_with_poe(script, cwd, read)
+    invocations = [(cmd_cwd, sets, _runner(command, _runners()), command) for cmd_cwd, sets, command in commands]
 
     def starts(name: str, scripts: dict) -> set:
         text = scripts.get(name)
@@ -710,7 +758,7 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
 
     suite_roots = {posixpath.normpath(entry.get("root") or ".") for entry in tests if entry.get("runner") == "pytest"}
 
-    def pytest_targets(command: list[str]) -> list[str]:
+    def pytest_targets(command: list[str], cmd_cwd: str) -> list[str]:
         from daodan.core.premap import python_tests
         name, args = python_tests.runner(npm_tests._program(command))
         if name != "pytest":
@@ -727,7 +775,7 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
                 continue
             path_part = arg.partition("::")[0]
             if path_part:
-                norm = posixpath.normpath(posixpath.join(cwd, path_part))
+                norm = posixpath.normpath(posixpath.join(cmd_cwd, path_part))
                 if "/" in path_part or path_part.endswith(".py") or norm in suite_roots:
                     targets.append(norm)
             i += 1
@@ -736,22 +784,25 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
     found = []
     for entry in tests:
         rel, _, name = str(entry.get("declared_in") or "").partition("#scripts.")
-        if name and rel == package:
-            scripts = read.scripts(package)
-            running = [sets for sets, command in commands for run in [_npm_script(command, scripts)]
+        if name:
+            scripts = read.scripts(rel)
+            running = [sets for cmd_cwd, sets, command in commands
+                       if posixpath.normpath(posixpath.join(cmd_cwd, "package.json")) == rel
+                       for run in [_npm_script(command, scripts)]
                        if run and (run == name or starts(name, scripts) & starts(run, scripts))]
-        elif entry.get("runner") not in (None, *PACKAGE_MANAGERS) and (
-                _inside(cwd, entry.get("root") or ".") or _inside(entry.get("root") or ".", cwd)):
+        elif entry.get("runner") not in (None, *PACKAGE_MANAGERS):
             root = entry.get("root") or "."
             running = []
-            for sets, runner, command in invocations:
+            for cmd_cwd, sets, runner, command in invocations:
+                if not (_inside(cmd_cwd, root) or _inside(root, cmd_cwd)):
+                    continue
                 if entry["runner"] != runner:
                     continue
                 if runner == test_runners.RUST_RUNNER and (
                         test_runners.cargo_target(entry.get("argv") or (), root)
-                        != test_runners.cargo_target(command, cwd)):
+                        != test_runners.cargo_target(command, cmd_cwd)):
                     continue
-                targets = pytest_targets(command) if runner == "pytest" else []
+                targets = pytest_targets(command, cmd_cwd) if runner == "pytest" else []
                 if not targets or any(_inside(path, root) for path in targets):
                     running.append(sets)
         else:
@@ -783,28 +834,52 @@ def _test_slot(cwd: str, runner: str | None, argv=()) -> tuple:
     return norm, runner, target
 
 
-def _declared(here: str, script: str, cwd: str, tests: list[dict], read, runners: list[str]) -> dict | None:
-    """The `tests` entry a CI step's shell `script` run from `cwd` declares (the module's docstring), None where it
-    runs an entry of `tests` (`_tests_of`), starts no runner of `runners` or one `tests` holds for `cwd`."""
+def _declared_all(here: str, script: str, cwd: str, tests: list[dict], read, runners: list[str]) -> list[dict]:
+    """The `tests` entries a CI step's shell `script` run from `cwd` declares (including via Poe task chains or
+    multiple distinct Cargo targets in one step), empty where it runs an entry of `tests` (`_tests_of`), starts no
+    runner of `runners` or only slots `tests` already holds."""
     if cwd is None or "${{" in script:
-        return None
+        return []
     held = {_test_slot(entry.get("root") or ".", entry.get("runner"), entry.get("argv") or ()) for entry in tests}
-    candidates = []
+    candidates: list[tuple[str, str, list[str]]] = []
     for _, command in compose.assigned(script):
         runner = _runner(command, runners)
         if runner is not None:
-            if _test_slot(cwd, runner, command) in held or _tests_of(shlex.join(command), cwd, tests, read):
-                continue
-            candidates.append((runner, command))
-    if not candidates or (not any(r == test_runners.RUST_RUNNER for r, _ in candidates)
+            slot = _test_slot(cwd, runner, command)
+            if slot not in held and not _tests_of(shlex.join(command), cwd, tests, read):
+                held.add(slot)
+                candidates.append((cwd, runner, command))
+        elif poe.invocation(command) is not None:
+            for sub_cwd, _, sub_cmd in _commands_with_poe(shlex.join(command), cwd, read)[1:]:
+                sub_runner = _runner(sub_cmd, runners)
+                if sub_runner is not None:
+                    slot = _test_slot(sub_cwd, sub_runner, sub_cmd)
+                    if slot not in held and not _tests_of(shlex.join(sub_cmd), sub_cwd, tests, read):
+                        held.add(slot)
+                        candidates.append((sub_cwd, sub_runner, sub_cmd))
+    if not candidates or (not any(r == test_runners.RUST_RUNNER for _, r, _ in candidates)
                           and _tests_of(script, cwd, tests, read)):
-        return None
-    runner, command = candidates[0]
-    return {"root": cwd, "runner": runner, "argv": command, "declared_in": here, "source": "ci"}
+        return []
+    return [
+        {
+            "root": target_cwd,
+            "runner": runner,
+            "argv": command,
+            "declared_in": here if index == 0 else f"{here}.{index}",
+            "source": "ci",
+        }
+        for index, (target_cwd, runner, command) in enumerate(candidates)
+    ]
+
+
+def _declared(here: str, script: str, cwd: str, tests: list[dict], read, runners: list[str]) -> dict | None:
+    """The first `tests` entry a CI step's shell `script` run from `cwd` declares, or `None`."""
+    entries = _declared_all(here, script, cwd, tests, read, runners)
+    return entries[0] if entries else None
 
 
 def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolved: bool | None = None) -> list[dict]:
-    """The `tests` entries the steps of the workflow `doc` declare (`_declared`), in the folder GitHub runs each
+    """The `tests` entries the steps of the workflow `doc` declare (`_declared_all`), in the folder GitHub runs each
     step in; none for a computed folder or one outside the checkout. `resolved`: only the steps Daodan runs
     (`_applies`), or only those whose job or condition is unresolved; None, both."""
     if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):
@@ -821,9 +896,8 @@ def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolv
                 continue
             if resolved is not None and (_applies(job) and _applies(step)) != resolved:
                 continue
-            entry = _declared(f"{rel}#jobs.{job_id}.steps.{index}", script, shell.folder(script, cwd), [*tests, *found],
-                              read, runners)
-            found += [entry] if entry else []
+            found.extend(_declared_all(f"{rel}#jobs.{job_id}.steps.{index}", script, shell.folder(script, cwd),
+                                       [*tests, *found], read, runners))
     return found
 
 
@@ -1425,8 +1499,8 @@ def _gitlab_tests(rel: str, doc, tests: list[dict], read, runners: list[str], re
         if resolved is not None and _gitlab_runs(doc, job) != resolved:
             continue
         for (here, line), cwd in zip(lines, _gitlab_folders(lines)):
-            entry = _declared(here, line, cwd, [*tests, *found], read, runners) if isinstance(line, str) else None
-            found += [entry] if entry else []
+            if isinstance(line, str):
+                found.extend(_declared_all(here, line, cwd, [*tests, *found], read, runners))
     return found
 
 
@@ -1609,6 +1683,231 @@ def _gitlab(rel: str, doc) -> tuple[list[dict], list[dict]]:
     return found, gaps
 
 
+SOURCEHUT_HOME = "/home/build"
+SOURCEHUT_UBUNTU_24 = frozenset({"ubuntu/24.04", "ubuntu/24.04-lts", "ubuntu/noble", "ubuntu/lts",
+                                 "ubuntu:24.04", "ubuntu:noble"})
+SOURCEHUT_FOREIGN = ("freebsd", "openbsd", "netbsd", "macos", "darwin", "windows")
+
+
+def _sourcehut_image(doc: dict) -> tuple[bool | None, bool, str | None, str | None]:
+    """Return `(ubuntu_verdict, is_linux, apt_target, platform_note)` for a SourceHut Builds manifest."""
+    raw = doc.get("image")
+    text = raw.strip() if isinstance(raw, str) else ""
+    norm = text.lower()
+    if not norm:
+        return None, False, None, "Manifest declares no image, while Daodan prepares Ubuntu 24.04."
+    if norm.startswith(SOURCEHUT_FOREIGN):
+        return False, False, None, None
+    label = text if len(text) <= 80 and all(c.isalnum() or c in "-_.:/" for c in text) else "a non-Ubuntu image"
+    if norm in SOURCEHUT_UBUNTU_24:
+        return True, True, None, None
+    if norm == "ubuntu" or norm.startswith(("ubuntu/", "ubuntu:")):
+        return True, True, label, _apt_platform(label)
+    return None, True, None, f"Manifest targets {label}, while Daodan prepares Ubuntu 24.04. Check the Ubuntu package names."
+
+
+def _sourcehut_clone(doc: dict) -> tuple[str | None, str | None]:
+    """Single cloned repository directory name under `/home/build` from `sources:`, or `(None, reason)`."""
+    sources = doc.get("sources")
+    if not isinstance(sources, list) or not sources:
+        return None, "Manifest declares no single repository URL in `sources` to map `/home/build/<repo>` to the checkout."
+    names: list[str] = []
+    for item in sources:
+        if not isinstance(item, str) or not item.strip():
+            return None, "Manifest `sources` contains a non-literal entry."
+        base = PurePosixPath(urlsplit(item.strip()).path.rstrip("/")).name.removesuffix(".git")
+        if not base or base in (".", ".."):
+            return None, "Manifest `sources` URL has no repository folder name."
+        names.append(base)
+    if len(names) != 1:
+        return None, "Manifest `sources` clones multiple repositories into `/home/build`; checkout folder is ambiguous."
+    return names[0], None
+
+
+def _sourcehut_tasks(rel: str, doc: dict) -> list[tuple[str, str, str]]:
+    """Return `[(declared_in, task_name, script)]` for each mapping entry in SourceHut `tasks:`."""
+    raw = doc.get("tasks")
+    if not isinstance(raw, list):
+        return []
+    out: list[tuple[str, str, str]] = []
+    for index, item in enumerate(raw):
+        if isinstance(item, dict) and len(item) == 1:
+            name, script = next(iter(item.items()))
+            if isinstance(name, str) and isinstance(script, str):
+                out.append((f"{rel}#tasks.{index}", name, script))
+    return out
+
+
+def _sourcehut_task_body(script: str, clone: str | None) -> tuple[str | None, str]:
+    """Resolve leading `cd` statements from `/home/build` against `/home/build/<clone>`, replacing consumed leading
+    `cd` commands with `:` so the remaining script runs from the checkout-relative directory."""
+    if clone is None:
+        return None, script
+    prefix = f"{SOURCEHUT_HOME}/{clone}"
+    if shell.written("") is None:
+        return None, script
+    target = shell.folder(script, SOURCEHUT_HOME)
+    if target is None:
+        return None, script
+    if target != prefix and not target.startswith(prefix + "/"):
+        return target, script
+    rel_cwd = "." if target == prefix else target.removeprefix(prefix + "/")
+
+    from daodan.core.languages import _treesitter
+    loaded = _treesitter.get_parser("bash")
+    if loaded is None:
+        return rel_cwd, script
+    source = script.encode("utf-8")
+    root = loaded[0].parse(source).root_node
+    spans: list[tuple[int, int]] = []
+    done = False
+    for node in root.named_children:
+        if done or node.type in shell.SKIPPED_LEADING:
+            continue
+        if node.type in ("command", "list") and not (node.next_sibling and node.next_sibling.type == "&"):
+            chain = shell._and_commands(node)
+            if chain is not None:
+                for cmd in chain:
+                    words = shell._words(cmd, source)
+                    if words[0] == "cd":
+                        spans.append((cmd.start_byte, cmd.end_byte))
+                    elif words[0] in shell.SAFE_LEADING:
+                        continue
+                    else:
+                        done = True
+                        break
+                continue
+        break
+    if not spans:
+        return rel_cwd, script
+    rebuilt = bytearray()
+    cursor = 0
+    for start_b, end_b in spans:
+        rebuilt.extend(source[cursor:start_b])
+        rebuilt.extend(b":")
+        cursor = end_b
+    rebuilt.extend(source[cursor:])
+    return rel_cwd, rebuilt.decode("utf-8")
+
+
+def _sourcehut_packages(doc: dict) -> tuple[list[str], list[str]]:
+    """Return `(valid_apt_names, raw_names)` from top-level SourceHut `packages:`."""
+    raw = doc.get("packages")
+    if not isinstance(raw, list):
+        return [], []
+    names = [item.strip() for item in raw if isinstance(item, str) and item.strip()]
+    if not names:
+        return [], []
+    extracted, _ = system_packages.extract("apt-get install -y " + " ".join(shlex.quote(p) for p in names))
+    return extracted, names
+
+
+def _sourcehut_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolved: bool | None = None) -> list[dict]:
+    """The `tests` entries a SourceHut Builds manifest declares (`_declared_all`), mapped from `/home/build/<clone>`."""
+    if not isinstance(doc, dict):
+        return []
+    ubuntu, linux, _, _ = _sourcehut_image(doc)
+    if not linux or ubuntu is False:
+        return []
+    if resolved is not None and (ubuntu is True) != resolved:
+        return []
+    clone, _ = _sourcehut_clone(doc)
+    found: list[dict] = []
+    for place, _name, script in _sourcehut_tasks(rel, doc):
+        cwd, body = _sourcehut_task_body(script, clone)
+        if cwd is None or cwd.startswith(("/", "..")):
+            continue
+        found.extend(_declared_all(place, body, cwd, [*tests, *found], read, runners))
+    return found
+
+
+def _sourcehut_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> tuple[list[dict], list[dict]]:
+    """The `ci_steps` facts and gaps of a SourceHut Builds manifest (`man.sr.ht/builds.sr.ht`)."""
+    if not isinstance(doc, dict):
+        return [], []
+    ubuntu, linux, target, platform = _sourcehut_image(doc)
+    if not linux or ubuntu is False:
+        return [], []
+    clone, clone_gap = _sourcehut_clone(doc)
+    tasks = _sourcehut_tasks(rel, doc)
+    gaps: list[dict] = []
+    if clone is None and tasks:
+        gaps.append({"kind": "model_partial", "path": rel, "detail": clone_gap})
+        return [], gaps
+
+    raw_env = doc.get("environment")
+    top_env = {str(k): _text(v) for k, v in (raw_env.items() if isinstance(raw_env, dict) else ())
+               if isinstance(k, str) and isinstance(v, (str, int, float, bool))}
+    apt_pkgs, raw_pkgs = _sourcehut_packages(doc)
+    pkg_site = f"{rel}#packages"
+
+    resolved_tasks = [(place, name, script, *_sourcehut_task_body(script, clone)) for place, name, script in tasks]
+    tested = [
+        _tests_of(body, cwd, tests, read) if cwd is not None and not cwd.startswith(("/", "..")) else []
+        for _place, _name, _script, cwd, body in resolved_tasks
+    ]
+    unlinked = not any(tested)
+    facts: list[dict] = []
+    if unlinked:
+        if ubuntu is True and tasks:
+            facts.append({"declared_in": rel, "wrapped": sorted(set(apt_pkgs)) if tests else []})
+        if raw_pkgs:
+            if ubuntu is True and apt_pkgs:
+                facts.extend(_unlinked(pkg_site, ".", (apt_pkgs, ""), platform))
+            elif platform:
+                facts.append({"declared_in": pkg_site, "cause": f"Cannot prepare packages {' '.join(raw_pkgs[:12])}: {platform}"})
+        return facts, gaps
+
+    eligible = ubuntu is True
+    for index, (place, name, _script, cwd, body) in enumerate(resolved_tasks):
+        if cwd is None:
+            gaps.append({"kind": "model_partial", "path": place,
+                         "detail": "Computed directory in SourceHut task. Check this task in the runner."})
+            continue
+        for entry, sets in tested[index]:
+            if entry["declared_in"] in claimed:
+                if eligible and apt_pkgs:
+                    facts.extend(row for row in _unlinked(pkg_site, ".", (apt_pkgs, ""), platform, entry["declared_in"])
+                                 if row not in facts)
+                continue
+            claimed.add(entry["declared_in"])
+            if not eligible:
+                why = platform or "Daodan cannot verify that this SourceHut image matches Ubuntu 24.04."
+                if raw_pkgs:
+                    facts.append({"declared_in": pkg_site, "tests": entry["declared_in"],
+                                  "cause": f"Cannot prepare packages {' '.join(raw_pkgs[:12])}: {why}"})
+                elif index > 0:
+                    facts.append({"declared_in": resolved_tasks[0][0], "tests": entry["declared_in"],
+                                  "cause": f"{why} Setup tasks before `{name}` do not run."})
+            else:
+                if raw_pkgs:
+                    pkg_step = {"declared_in": pkg_site, "cwd": ".", "tests": entry["declared_in"], "name": "packages"}
+                    if not apt_pkgs:
+                        facts.append({**pkg_step, "cause": f"Cannot prepare APT packages {' '.join(raw_pkgs[:12])}."})
+                    else:
+                        facts.append(_install_step(pkg_step, apt_pkgs, ":", target))
+                for prev in range(index):
+                    if tested[prev]:
+                        continue
+                    p_place, p_name, _p_orig, p_cwd, p_body = resolved_tasks[prev]
+                    base = {"declared_in": p_place, "name": p_name, "tests": entry["declared_in"]}
+                    if p_cwd is None:
+                        facts.append({**base, "cause": "its working directory is computed"})
+                    elif p_cwd.startswith(("/", "..")):
+                        facts.append({**base, "cause": f"its folder {p_cwd} lies outside the checkout"})
+                    else:
+                        step_item = {**base, "cwd": p_cwd, "run": p_body, **({"env": top_env} if top_env else {})}
+                        p_pkgs, p_rem = system_packages.extract(p_body)
+                        if p_pkgs:
+                            facts.append(_install_step(step_item, p_pkgs, p_rem, target))
+                        else:
+                            facts.append(step_item)
+            exported = _exports_before(body, entry, cwd, read)
+            facts.append({"declared_in": place, "tests": entry["declared_in"], "name": name, "test": True,
+                          **_test_env(top_env, exported, sets)})
+    return facts, gaps
+
+
 def _wrapped(jobs: list[dict], prepares: list[dict]) -> list[dict]:
     """The gap of each job (`wrapped`) that installs APT packages and runs no command Daodan reads as a test runner, for the
     packages no installation bound to a suite chooses (`system_packages.installations`): a wrapper may run the tests,
@@ -1653,7 +1952,7 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
     # The suite of a folder and runner is a job's Daodan runs; one whose condition is unresolved, only where none is.
     for resolved in (True, False):
         for rel, doc in docs:
-            reader = _gitlab_tests if rel == GITLAB else _ci_tests
+            reader = _gitlab_tests if rel == GITLAB else _sourcehut_tests if is_sourcehut(rel) else _ci_tests
             declared += reader(rel, doc, [*tests, *declared], read, runners, resolved)
     for rel, doc in docs:
         if rel == GITLAB:
@@ -1671,6 +1970,25 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
                         gaps.append({"kind": "model_partial", "path": site,
                                      "detail": "Computed directory. Check this job in the runner."})
                     builds.extend(_docker_commands(site, script, cwd))
+        elif is_sourcehut(rel):
+            table = build_units._table(doc)
+            ubuntu, _linux, _target, _platform = _sourcehut_image(table)
+            sh_steps, sh_gaps = _sourcehut_steps(rel, table, [*tests, *declared], read, claimed)
+            before += sh_steps
+            gaps += sh_gaps
+            clone, _ = _sourcehut_clone(table)
+            sh_tasks = _sourcehut_tasks(rel, table)
+            summary = {"declared_in": rel, "ubuntu": ubuntu}
+            if sh_tasks and ubuntu is not False:
+                prefix = f"{SOURCEHUT_HOME}/{clone}" if clone else None
+                _alternatives(summary, ((place, script, SOURCEHUT_HOME if prefix else None, ())
+                                        for place, _name, script in sh_tasks), root_prefix=prefix)
+                if clone:
+                    for place, _name, script in sh_tasks:
+                        cwd, body = _sourcehut_task_body(script, clone)
+                        if cwd and not cwd.startswith(("/", "..")):
+                            builds.extend(_docker_commands(place, body, cwd))
+            jobs.append(summary)
         else:
             tools.extend(_setup_tools(rel, build_units._table(doc), gaps))
             triggers.extend(workflow_triggers(rel, doc))
