@@ -2485,7 +2485,7 @@
     "https://modal.com/apps/alfio-caprino/main/ap-08CuSsqyp5hhFARCEGqakZ",
     "https://modal.com/apps/alfio-caprino/main/ap-JWkz63o173BVJHJ9gOxwLL",
     "benchmarks/minimum-product/w3.md#ci-system-packages",
-    "docs/adr/2026-12-22-verify-apt-installs-within-their-ci-job.md",
+    "docs/adr/2026-12-26-install-a-ci-jobs-apt-names-on-daodans-image-and-check-each-one.md",
     "https://modal.com/apps/alfio-caprino/main/ap-pGXmDwkj7SdsuCKjsxOJIf",
     "https://modal.com/apps/alfio-caprino/main/ap-3M4FG7itWlsE2jGWjvswrM",
     "https://modal.com/apps/alfio-caprino/main/ap-AnX0hW9ZFU8TSgyrcqZlNG",
@@ -6660,7 +6660,7 @@
     "D07.6"
    ],
    "stato": "decisa",
-   "risposta": "Mantenere l’immagine Ubuntu fissata da Kiri. Identificare i job con distribuzione o versione diversa e segnalare l’incompatibilità. Richiedere prova dell’installazione con dpkg-query, conservare l’ordine dei comandi e isolare il fallimento nel passo interessato. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026)"
+   "risposta": "Mantenere l’immagine Ubuntu fissata da Kiri. Richiedere prova dell’installazione con dpkg-query, conservare l’ordine dei comandi e isolare il fallimento nel passo interessato. Il passo di un job con distribuzione o versione diversa gira sull’immagine con i suoi altri comandi, e il suo nome dice l’immagine del job. (Decisione tecnica su delega esplicita del proprietario, 22 dicembre 2026; il proprietario ha scelto di eseguire quel passo invece di trattenerlo il 26 dicembre 2026)"
   },
   {
    "sigla": "DR-D2",

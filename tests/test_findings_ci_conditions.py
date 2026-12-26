@@ -242,13 +242,15 @@ def test_a_step_under_a_condition_the_evaluator_cannot_decide_is_told(evaluate, 
         assert [g for g in gaps + planned["gaps"] if g.get("path") == place], {"gaps": gaps, "plan": planned}
 
 
-def test_another_ubuntu_release_is_linux_but_cannot_supply_default_packages(evaluate):
-    """Keep the evaluator's Linux result distinct from APT compatibility with Noble."""
+def test_another_ubuntu_release_is_linux_and_its_packages_are_checked_on_noble(evaluate):
+    """Keep the evaluator's Linux result distinct from APT compatibility with Noble: the names install on Noble, where
+    dpkg checks them, and the step's name says the job's release."""
     assert marks(evaluate, {"runs-on": "ubuntu-20.04", "steps": [APT]}) == (True, [True])
     facts, _ = read(evaluate({"jobs": {"j": {"runs-on": "ubuntu-20.04", "steps": [
         {"run": "sudo apt-get install -y libasound2"}, {"run": "pytest"}]}}}), [PYTEST])
     plan = dynamic.ci_steps({"tests": [PYTEST], **facts}, [PYTEST])
-    assert not plan["steps"] and "ubuntu-20.04" in json.dumps(plan["gaps"])
+    [step] = plan["steps"]
+    assert step["packages"] == ["libasound2"] and "ubuntu-20.04" in step["name"] and not plan["gaps"]
 
 
 # -------------------------------------------------------------------------------- what the reader keeps
