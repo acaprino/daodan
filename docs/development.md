@@ -54,8 +54,8 @@ fails when any did.
 | `linux` | `ubuntu-latest` | `npm ci` in `viewer/` and a Python environment with pytest, NetworkX and the dependencies in [`verify.json`](../.github/verify.json) | Viewer type checks, tests, and `sigrid-check` on `src`, `app`, `start` and `pipeline`. Python checks cover module taxonomy, the reference corpus, security and versions, excluding `security_integration`. |
 | `windows` | `windows-latest` (the default) | Creates `apps\desktop\start` | In `apps\desktop\src-tauri`: `cargo fmt --check` and `cargo clippy --locked --all-targets -- -D warnings` |
 
-Verify stays small on purpose: the Python suites that need real tools run on Modal, and builds and browser tests run
-in the release.
+Verify stays small on purpose: a proof with the real tools starts by hand ([Real proofs](#real-proofs)), and builds and
+browser tests run in the release.
 
 ## Reference corpus tests
 
@@ -106,44 +106,49 @@ The check "version and changelog" refuses a pull request into `main` when it doe
 body, has a version that is not above the latest release, names a version that is already a tag, or has no non-empty
 `## <version>` section in `CHANGELOG.md`.
 
-## Modal: tests that need the real tools
+## Real proofs
 
-Tests that install or run real tools (indexers, the stack-analyser release, a container engine, real projects) run in
-Modal's Linux containers, not on the developer's machine and not in Verify.
+A test that needs the real thing (a tool in a container, WSL 2, Daodan's window) runs on GitHub Actions, in a workflow
+started by hand. It starts only when the owner asks for it, in that request
+([rule](../AGENTS.md#prove-vere-su-github-actions-mai-su-modal-la-regola-del-proprietario-2026-12-26)). It costs
+nothing: the repository is public and the runners are the standard ones.
 
-- `python tests/modal_pytest.py <pytest arguments>` starts `modal run` on the same file. The container holds the
-  checkout as it is on disk (`daodan`, `plugins`, `tests`, `examples`, `benchmarks`, `docs`), runs
-  `python -B -m pytest` in it, streams the output and ends with pytest's exit code.
-- `--shards N` splits the whole suite into N groups of about the same time (pytest-split, by the seconds in
-  `tests/.test_durations`), each in a container of its own.
-- `--command` runs one command in the same image instead of pytest, and `--fetch` brings back a file it wrote.
-- Behind a proxy the launcher does not work, because it drops the proxy variables: install
-  `modal[api-proxy-support]` and call `modal run tests/modal_pytest.py --args "<tests> -q"`.
-
-A run starts from a cloud session or the owner's computer, with `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` in the
-environment, and never from GitHub Actions: a hosted runner that starts Modal and waits for it is paid by the minute
-to do nothing (AGENTS.md, «Modal si lancia da qui»). A run costs money and starts only when the owner asks for it.
-
-| Run | Command |
+| Proof | Command |
 | --- | --- |
-| Every suite | `python tests/modal_pytest.py --shards 32 -q -n 2` |
-| The proof: the real install of stack-analyser, with nothing of the project executed | `python tests/modal_pytest.py tests/test_codebase_map_host_programs.py tests/test_codebase_map_stack_analyser.py -q -rw` |
-| Named test files | `python tests/modal_pytest.py <files> -q` |
-| The `test_real_kiri_` tests, in a VM | `modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_codebase_map_dynamic_app.py -k test_real_kiri_ -q"` |
-| The measure of the UI edges and the accesses | `modal run benchmarks/ui-flows-auth/modal_measure.py --only <projects>` ([README](../benchmarks/ui-flows-auth/README.md#rerun)) |
-| The Kiri corpus, in shards, and its report | `python benchmarks/module-runtime/corpus.py --out <folder>` ([README](../benchmarks/module-runtime/README.md#rerun)) |
-| The five-project pilot | `python benchmarks/module-runtime/pilot.py --out <folder>` |
-| The report alone, from the shards of a run | `python benchmarks/module-runtime/summarize.py --inputs <folder> --out <folder> --partial` |
+| Real containers on Windows: how far each of 17 tools is, «Avvia» and «Spegni» | `gh workflow run windows-containers.yml --ref develop` |
+| One of those tools | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_tool_progress.py -k "real_container and maven"'` |
+| Daodan's own container engine | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_codebase_map_container.py -k RealEngineSmokeTest'` |
+| Daodan's window on a real project ([README](../benchmarks/app-on-windows/README.md)) | `gh workflow run windows-app.yml --ref develop -f version=<release>` |
+| A version to try ([Release](#release)) | `gh workflow run release.yml --ref develop` |
+
+**Example.** The reader of Maven's progress changes, and the owner asks for the proof. The second command turns
+Daodan's Linux machine on, runs Maven on a project of four tests in a real container and prints
+`COUNTS maven [[('tests', 0, 4), ('tests', 1, 4), ('tests', 2, 4), ('tests', 3, 4)], []]`. If the count stood still at 0,
+the run would fail.
+
+- `tests` is pytest's own command line: files, `-k`, `-m`. The run keeps for 14 days the logs a test writes under
+  pytest's `tmp_path`.
+- `<release>` is one that `gh release list` shows. Only the ten newest `dev-*` stay: `release.yml` makes a new one.
+- A cloud session has no `gh workflow run`. There the same start is
+  `gh api -X POST repos/acaprino/daodan/actions/workflows/windows-containers.yml/dispatches -f ref=develop -f 'inputs[tests]=<files> -k <names>'`.
+- A test that waits for a variable `DAODAN_<NAME>_SMOKE` is skipped without it, and the run is green all the same. The
+  workflow sets every one. Started elsewhere, read what was skipped (`-rs`).
+- A suite that needs no real tool runs in a cloud session: `python -B -m pytest <files> -q`. It needs
+  `daodan/core/requirements.txt` plus `pytest`, `keyring`, `tree-sitter-python`, `mcp`, `hypothesis` and `pillow`.
+  `test_planner_context.py`, `test_module_commands.py` and `test_module_runtime_report.py` also need `modal`: they
+  import a benchmark's launcher, and importing it starts nothing.
+- Many of the other container suites are partly red there: nobody answers their requests for the network
+  ([tests known to be red](../benchmarks/minimum-product/findings.md#tests-known-to-be-red)).
+- Some proofs exist only as a script for Modal, which is not used any more. They wait for their
+  [conversion](backlog.md#8-prove-che-aspettano-la-conversione-da-modal), and their `modal run` is not started.
 
 ### Checking projection through hidden nodes
 
-1. To test the current checkout, run the [projection suites on Modal](../benchmarks/codebase-explorer/README.md#bounded-cycle-checks-on-modal-14-december-2026).
-   They cover cycles, refusals, evidence, profiles and conditions.
-2. To reproduce the [NetworkX comparison](../benchmarks/codebase-explorer/README.md#paired-projection-benchmark),
-   run `modal run benchmarks/codebase-explorer/modal_projection.py` from the repository root.
-   The launcher reads the two commits in `REVISIONS` from local Git history. Uncommitted changes
-   to the projection modules do not enter this comparison. Omit `--out` to print the new measurements
-   without overwriting the [recorded result](../benchmarks/codebase-explorer/results/projection.json).
+1. To test the current checkout, run
+   `python -B -m pytest tests/test_map_contraction.py tests/test_graph_algorithms.py tests/test_projection_semantics.py -q`.
+   The three suites cover cycles, refusals, evidence, profiles and conditions.
+2. The [NetworkX comparison](../benchmarks/codebase-explorer/README.md#paired-projection-benchmark) keeps its
+   [recorded result](../benchmarks/codebase-explorer/results/projection.json). Its script waits for the same conversion.
 
 ## Live model tests through the internal gateway
 
@@ -158,8 +163,8 @@ Tests that call a real model are opt-in and go through Mukade, the suite's model
   hand.
 - A live test is marked `@pytest.mark.live_llm` (declared in `pyproject.toml`) and uses the fixtures `live_llm_env` or
   `live_llm_engine` of `tests/conftest.py`. It is skipped unless `DAODAN_LIVE_LLM=1` and `JANURA_LLM_API_KEY` are set.
-- On Modal: `python tests/modal_pytest.py --live-llm` runs `tests/modal_live_llm.py`, an app and image of its own, with
-  the key from the Modal secret `daodan-llm`.
+- `python tests/llm_gateway.py setup` downloads the `mukade` program on Windows. No release has one for Linux: the run
+  there waits for its [conversion](backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 - Nothing under `daodan/` names this folder or the gateway: the product ships with no endpoint configured.
 
 ## Suite update

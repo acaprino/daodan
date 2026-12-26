@@ -510,7 +510,7 @@ in the ADRs of the build tools, listed in the [ADR index](../adr/README.md).
 | Status lines are believed only within their bounds | same file (`test_module_progress_uses_only_known_markers_even_when_a_chunk_breaks_mid_line`) |
 | The start uses the JDK of the preparation | same file (`test_java_start_uses_the_same_exact_jdk_as_preparation`) |
 | Own listener, two listeners, a server that answers 503 | same file (`test_verified_web_module_uses_its_own_listener_when_no_url_is_declared`, `test_verified_web_module_with_two_listeners_needs_an_explicit_address`) |
-| Real Kiri, each module with its own tools and passed tests (Modal only) | same file (`test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests`) |
+| Real Kiri, each module with its own tools and passed tests ([real proof](../development.md#real-proofs)) | same file (`test_real_kiri_runs_the_selected_node_modules_with_their_own_tools_and_passed_tests`) |
 | Toolchains and restores | `tests/test_codebase_map_preparation.py` |
 | The state of each start, its record, no value in it and no change to the run | `tests/test_start_recipe.py` |
 | Whether the predictions of the recipe hold | [`benchmarks/start-recipe`](../../benchmarks/start-recipe/README.md) |

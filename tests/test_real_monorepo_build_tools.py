@@ -1,4 +1,4 @@
-"""Verify native Nx discovery and probe Turborepo inside Daodan's engine on Modal.
+"""Verify native Nx discovery and probe Turborepo inside Daodan's engine.
 
 A listing counts when the named target has a command and a project directory.
 For Nx at least one target must be inferred by a plugin rather than declared
@@ -20,7 +20,7 @@ from real_build_tools import checkout, report
 
 
 ENGINE = pytest.mark.skipif(
-    os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="requires Daodan's engine on Modal")
+    os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="set DAODAN_BUILD_TOOLS_SMOKE=1 to run a real container")
 
 NX = ("nrwl/nx-recipes", "92439b943c0b9547aca818fc2492dd5399d29773")
 TURBO = ("vercel/turborepo", "adcc3e4bad4e9683a8b0076920328b1a859225cb")

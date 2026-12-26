@@ -100,7 +100,7 @@ Da scrivere nel file del launcher, come per ogni esperto:
 
 ## Misure prima del codice di prodotto
 
-In `benchmarks/ui-vision/`, su Modal, con la regola di decisione scritta nel README **prima** di misurare:
+In `benchmarks/ui-vision/`, con [prove vere su GitHub Actions](../../development.md#real-proofs) e la regola di decisione scritta nel README **prima** di misurare:
 
 1. **Passaggio.** Un file che cresce in `/daodan/out` si legge dall’host entro un secondo, su Linux e su WSL.
 2. **Ritardo e costo.** Un orologio disegnato su `Xvfb`: ritardo dal vetro al riquadro, CPU e memoria di `ffmpeg`,

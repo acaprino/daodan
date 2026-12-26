@@ -9,6 +9,9 @@ estensione a tutti gli ecosistemi, ai programmi esterni e alle librerie native, 
 autonomo. È solo analisi e progettazione: nessun codice applicativo cambia. Le parti stanno nella cartella
 [`analisi-motore-sca/`](analisi-motore-sca/), una per gruppo di sezioni.
 
+Modal non si usa più dal 26 dicembre 2026. Dove una parte dice «su Modal» valgono i
+[livelli L1 e L3](analisi-motore-sca/12-test-superfici-adr.md#121-livelli-dove-girano-e-quanto-costano).
+
 ## In breve
 
 - **Nessun P0 nel codice di oggi.** Integrità del catalogo, firma Ed25519, sincronizzazione atomica, WAL e bucket di

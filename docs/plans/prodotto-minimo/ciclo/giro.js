@@ -24,7 +24,7 @@ export const meta = {
 //   max         quante attività in parallelo (3)
 //   risposte    [{ per: 'DR-D7' | 'D04.8' | 'cancello:W2', testo, fonte }]: ciò che il proprietario ha risposto
 //   corse       [{ codici: ['D07.3'] | ['cancello:W2'], esito: 'verde' | 'rossa', comando, riferimento, risultati }]:
-//               corse Modal fatte; «risultati» è la cartella dei loro file, fuori dall'albero di lavoro
+//               prove vere fatte; «risultati» è la cartella dei loro file, fuori dall'albero di lavoro
 //   parcheggia  [{ codice, causa }]: attività che il proprietario toglie dal perimetro
 //   ethel       true solo su richiesta per riallineare le voci dopo il push
 //   confermato  true, con modo 'ethel' e «solo»: il proprietario ha detto sì a quelle voci
@@ -190,7 +190,7 @@ function sorte(t) {
       ? { ...esegui(t), sblocca: 'È arrivata la risposta del proprietario: l’attività riparte.' }
       : { fa: 'aspetta', che: t.attende, testo: t.attende_testo }
   }
-  // Aspetta Verify, una corsa su Modal, o tutte e due. Una corsa rossa torna all'esecutore; una verde anche,
+  // Aspetta Verify, una prova vera, o tutte e due. Una corsa rossa torna all'esecutore; una verde anche,
   // per un'attività di misura, che deve portare i risultati nel repository.
   const corsa = corsaDi(t.codice)
   if (corsa && (corsa.esito === 'rossa' || t.funzione === 'misura')) {
@@ -213,7 +213,7 @@ function sorte(t) {
   const attende = da_ci
     ? { che: 'ci', testo: 'Aspetta Verify', comando: da_corsa ? t.comando : '' }
     : da_corsa
-      ? { che: 'corsa', testo: 'Aspetta la corsa su Modal', comando: t.comando }
+      ? { che: 'corsa', testo: 'Aspetta la prova vera', comando: t.comando }
       : null
   const chiusura = { codice: t.codice, stato_nuovo, attende, prove }
   return { fa: 'chiudi', chiusura: esaurita ? { ...chiusura, riga: 'Nessun criterio aspettava più Verify o una corsa.' } : chiusura }
@@ -417,7 +417,7 @@ function statoNuovo(r) {
     return { stato_nuovo: 'attende', attende: { che: 'ci', testo: 'Aspetta Verify sul push di questo giro', comando: quanti('da-corsa') ? e.comando_corsa : '' } }
   }
   if (quanti('da-corsa')) {
-    return { stato_nuovo: 'attende', attende: { che: 'corsa', testo: 'Aspetta la corsa su Modal', comando: e.comando_corsa } }
+    return { stato_nuovo: 'attende', attende: { che: 'corsa', testo: 'Aspetta la prova vera', comando: e.comando_corsa } }
   }
   return { stato_nuovo: 'fatta' }
 }

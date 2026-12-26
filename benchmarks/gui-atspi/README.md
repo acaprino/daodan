@@ -101,7 +101,8 @@ longest a question to the app waits), the events heard (`object:` and `window:`,
 
 **Rule.** Written with the first measure, not before it. The wait replaces the pause in the driver if, on at least
 Qt and GTK, it loses no effect the pause had, has «Slow»'s where the pause has not, and takes no longer than the
-pause where the app is free. The rule for the corpus is M1 of the design, and waits for a run on Modal.
+pause where the app is free. The rule for the corpus is M1 of the design, and waits for the
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal) of the corpus's launcher.
 
 **Result.** Ubuntu 24.04, at-spi2-core 2.52.0, GTK 3.24.41, GTK 4.14.5, PyQt5 5.15.10 of the distribution, wheels
 PyQt6 6.12.1 and PySide6 6.12.1. Effect at the end of the turn, with the seconds of the turn and how the wait ended:

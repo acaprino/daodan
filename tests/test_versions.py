@@ -174,7 +174,7 @@ def test_offline_constraints_against_npm_on_modal():
     import subprocess
 
     if not shutil.which("node"):
-        pytest.skip("needs the pinned Node image on Modal")
+        pytest.skip("needs Node")
     semver = Path(shutil.which("node")).resolve().parents[1] / "lib/node_modules/npm/node_modules/semver"
     if not semver.is_dir():
         pytest.skip("needs npm's own semver")

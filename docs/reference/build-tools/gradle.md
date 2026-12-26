@@ -161,9 +161,9 @@ stays at the tasks where:
 ## Tests
 
 - `tests/test_codebase_map_premap_versions.py` replays Gradle's recorded answers. When the invocation
-  or init script changes, run `tests/fixtures/premap/versions/gradle/record.py --all` in a container (Modal,
-  or `tests/modal_pytest.py`'s image locally) and replace the recordings with the files from
-  `gradle-answers.json`.
+  or init script changes, run `tests/fixtures/premap/versions/gradle/record.py --all` in a container (its image waits
+  for its [conversion](../../backlog.md#8-prove-che-aspettano-la-conversione-da-modal)) and replace the recordings with the files
+  from `gradle-answers.json`.
 - `tests/test_codebase_map_indexers_jvm.py`
 - `tests/test_codebase_map_dynamic_jvm.py`
 - `tests/test_tool_progress.py`, with a real Gradle where the machine has one

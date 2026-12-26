@@ -81,8 +81,7 @@ opens none, so any desktop surface there is a false one.
 ### Runs
 
 Each configuration is a run of the Kiri corpus on this catalogue, with one-time network approvals (the default),
-launched by [`corpus.py`](../module-runtime/README.md#rerun) from a cloud session or the owner's computer, never from
-GitHub Actions, and only when the owner asks for it:
+launched by [`corpus.py`](../module-runtime/README.md#rerun), which waits for its conversion from Modal:
 
 ```sh
 CASES=ctk-theme-builder,porcupine,fluent-m3u8,normcap,suncal,pyfa,gtimelog,dialect,gaphor,katrain,ibackep,\
@@ -642,8 +641,8 @@ The review adds no toolkit-specific rules to the product or scorer.
 [49760639687](https://github.com/acaprino/daodan/actions/runs/49760639687) returned four projects and
 failed on two calls at the same column in Suncal. The [Suncal retry](https://github.com/acaprino/daodan/actions/runs/49761148694)
 used the SCIP callee to disambiguate them. The run checks the pinned revision and stops after the syntax
-snapshot. It does not prepare or start the application. To repeat from a checkout containing this change, when the
-owner asks for it, run
+snapshot. It does not prepare or start the application. To repeat from a checkout containing this change (the first
+command waits for the same conversion):
 
 ```sh
 KIRI_HANDLER_AUDIT=49752491758 KIRI_CATALOGUE="examples benchmarks/gui-python/cases" KIRI_VERIFY=0 \

@@ -4,9 +4,9 @@ behaviour of a defect still open (its reason says which); once the defect is fix
 the run, and the marker goes. A test whose name says `documents` pins today's behaviour where the correct one waits for
 an owner's decision, named beside it.
 
-The `real_kiri` tests run the project's code only in Daodan's Kiri on a Modal VM:
+The `real_kiri` tests run the project's code only in Daodan's Kiri:
 
-    modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME --args "tests/test_findings_ci.py -q -rA -k real_kiri"
+    gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_findings_ci.py -k real_kiri'
 
 Each analysis there runs within `egress.analysis(..., allow_all_hosts=True)`, which answers «once» to each public host
 for that analysis alone; the decisions are printed (`network_decisions`), and no host joins a preapproved list."""
@@ -26,7 +26,7 @@ from daodan.core.premap import cmake, renovate
 from daodan.core.snapshot_store import open_snapshot
 
 NEEDS_KIRI = pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1",
-                                reason="requires Kiri in a Modal VM")
+                                reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 PYTEST = {"runner": "pytest", "root": ".", "declared_in": "pyproject.toml"}
 
 

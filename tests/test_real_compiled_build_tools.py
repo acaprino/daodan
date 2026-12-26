@@ -17,7 +17,7 @@ from real_build_tools import checkout, report
 
 
 pytestmark = pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1",
-                                reason="requires Daodan's container engine on Modal")
+                                reason="set DAODAN_BUILD_TOOLS_SMOKE=1 to run a real container")
 BUILD = f"{preparation.STATE}/coverage-build"
 OGG = ("xiph/ogg", "be05b13e98b048f0b5a0f5fa8ce514d56db5f822")
 ZLIB = ("madler/zlib", "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf")  # v1.3.1

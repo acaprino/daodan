@@ -1,4 +1,5 @@
 """Live LLM test runner on Modal (Linux container) backed by the portable Mukade config (`.mukade/endpoints.json`).
+Modal is no longer used: this launcher waits for its conversion (docs/backlog.md, section 8).
 
     python tests/modal_pytest.py --live-llm                                # runs tests/test_llm_gateway.py -m live_llm
     python tests/modal_pytest.py --live-llm tests/test_llm_gateway.py -v   # custom pytest args

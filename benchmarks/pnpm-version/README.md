@@ -34,8 +34,9 @@ python benchmarks/pnpm-version/count.py
 
 It writes [`results.json`](results.json).
 
-Measure in the container: `modal run benchmarks/ui-flows-auth/modal_measure.py --only solid-hackernews`, started
-when the owner asks for it, which restores and starts the project with the pnpm the table chooses.
+Measure in the container: `modal run benchmarks/ui-flows-auth/modal_measure.py --only solid-hackernews` restores and
+starts the project with the pnpm the table chooses. Modal is no longer used: the command waits for its
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 ## Decision rule
 

@@ -3,7 +3,7 @@
     modal run benchmarks/review-recall/modal_review.py --case CASE.json --configuration map-docs --model MODEL --out RUN_DIR
 
 Only the case's `source` (repository and commit) enters the VM: its defects stay on the machine that starts the run.
-Every run costs (the VM and the model's tokens): ask the owner before starting one. A tree with changes under
+Modal is no longer used: this script waits for its conversion (docs/backlog.md, section 8). A tree with changes under
 `daodan/`, `plugins/` or this folder is refused, so `run.json` always names the code that ran.
 
 In the VM, as root: the checkout (its remote removed, so no later commit can be fetched), the run, Daodan's static

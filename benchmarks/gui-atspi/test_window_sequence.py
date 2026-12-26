@@ -60,7 +60,7 @@ def evidence(folder):
             "actions": actions, "gaps": [g["kind"] for g in report["gaps"]], **read("views")}
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_SEQUENCE_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_SEQUENCE_SMOKE") != "1", reason="set DAODAN_SEQUENCE_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("toolkit", EXTRA)
 def test_real_kiri_a_changed_window_has_fresh_native_controls(tmp_path, toolkit):
     out = measure(tmp_path, toolkit)

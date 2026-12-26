@@ -1,4 +1,4 @@
-"""Installations attached to a module. Real project code runs only in Kiri on a Modal VM."""
+"""Installations attached to a module. Real project code runs only in Kiri."""
 import json
 import os
 import subprocess
@@ -494,7 +494,7 @@ def test_a_service_beside_the_tests_does_not_bring_back_what_their_job_changed()
     assert not {"HTTP_PROXY", "MODE"} & {item["name"] for item in bundle["items"]}
 
 
-@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="set DAODAN_CI_PACKAGES_SMOKE=1 to run a real container")
 def test_actions_evaluates_only_known_linux_conditions_in_kiri(tmp_path):
     root = tmp_path / "source"
     workflow_file = root / WORKFLOW
@@ -542,7 +542,7 @@ def test_actions_evaluates_only_known_linux_conditions_in_kiri(tmp_path):
             print("network_decisions", egress.answered(str(root)), flush=True)
 
 
-@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="set DAODAN_CI_PACKAGES_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("case,required", [
     ("normcap", {"tesseract-ocr", "tesseract-ocr-eng", "tesseract-ocr-jpn", "tesseract-ocr-chi-sim"}),
     ("healthchecks", {"libcurl4-openssl-dev", "libpython3-dev", "libssl-dev"}),
@@ -653,7 +653,7 @@ def test_normcap_desktop(tmp_path):
             print("network_decisions", egress.answered(str(project)), flush=True)
 
 
-@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="set DAODAN_CI_PACKAGES_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("case", ["baseline", "root", "child", "no_manifest", "linked_pip"])
 def test_observed_python_imports_the_selected_installation(tmp_path, case):
     from daodan.core.dynamic import python
@@ -755,7 +755,7 @@ def test_selecting_an_extra_install_keeps_a_step_shared_with_another_suite():
     assert sorted(s["packages"] for s in after["steps"]) == [["graphviz"], ["jq"]]
 
 
-@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="set DAODAN_CI_PACKAGES_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("events,unresolved", [("push", False), ("[push, release]", True)])
 def test_real_actions_conditions_and_stack_scope(tmp_path, real_stack, events, unresolved):
     from daodan.core import modules, technologies
@@ -805,7 +805,7 @@ jobs:
             print("network_decisions", egress.answered(str(project)), flush=True)
 
 
-@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="Kiri in a Modal VM")
+@pytest.mark.skipif(not os.environ.get("DAODAN_CI_PACKAGES_SMOKE"), reason="set DAODAN_CI_PACKAGES_SMOKE=1 to run a real container")
 def test_python_web_start_without_a_manifest_uses_the_selected_install(tmp_path):
     project = tmp_path / "source"
     project.mkdir()

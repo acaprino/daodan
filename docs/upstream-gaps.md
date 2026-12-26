@@ -73,15 +73,16 @@ that start with `/api`.
 remove `EXTERN_C` with its test. scip-dotnet: set `VERSION`, `COMMIT` and the address and hash of `SOURCE` in
 `csharp.py` to the official release (`sourcegraph/scip-dotnet`) and delete the fork's branch; if the release holds only
 one of the two fixes, the fork restarts from that release with the other alone. In both cases the proof is the
-measurement on Modal named in the notes below (tinyxml2, eShop): the same numbers without Daodan's fix.
+measurement named in the notes below (tinyxml2, eShop): the same numbers without Daodan's fix. It ran on Modal and
+waits for its [conversion](backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 ## Updating the stack recognizer from Specfy
 
 Daodan owns the [Node package](../stack-analyzer/), its [tests](../stack-analyzer/src/cli.test.ts) and its
 [MIT licence](../stack-analyzer/LICENSE). The first import preserves the full history through
 [`4b78036b`](https://github.com/acaprino/daodan/commit/4b78036b1189604d7572662242ae41774a66ff9e)
-(`1.27.6-daodan.17`). Work in Daodan alone. The [launcher](../daodan/core/stack_analyser.py) and
-[Modal](../tests/modal_pytest.py) install the same archive from `daodan/data/stack-analyzer.tgz`.
+(`1.27.6-daodan.17`). Work in Daodan alone. The product and the tests install the same archive,
+`daodan/data/stack-analyzer.tgz`, through the [launcher](../daodan/core/stack_analyser.py).
 
 The upstream stays Specfy's official repository: Daodan's copy is a branch of it, and Specfy's commits are
 ancestors of the import (`14b97f27` is in this repository's history), so a later Specfy commit merges into
@@ -133,8 +134,7 @@ bundled Xcode and Java properties parsers, license files and the packed CLI on e
 4. **Update the archive and pins in the same pull request.** Download `stack-analyzer.tgz` from that artifact,
    verify its SHA-256 against the job log and replace `daodan/data/stack-analyzer.tgz`. Set `VERSION` and
    `SHA256` in `daodan/core/stack_analyser.py`. Regenerate the registry and `viewer/pipeline/data.ts` from
-   the Daodan root on Modal with `tests/modal_pytest.py --command … --fetch …` (no workflow runs them; the owner or
-   that session starts the run, from the command the agent hands over). Review the resulting catalogue and commit
+   the Daodan root, in a cloud session: no workflow runs these commands. Review the resulting catalogue and commit
    both files.
 
    ```sh
@@ -143,10 +143,11 @@ bundled Xcode and Java properties parsers, license files and the packed CLI on e
    python -m daodan.core.pipeline_tree build
    ```
 
-5. **Verify the final revision.** Require the runtime comparison to pass. On Modal, when the owner asks for the
-   run, start the proof for a fresh install and isolation check
-   ([the table of the runs](development.md#modal-tests-that-need-the-real-tools)), then
-   `python tests/modal_pytest.py <files> -q` with the following files. Record the runs and update the affected rows
+5. **Verify the final revision.** Require the runtime comparison to pass. Then, in a cloud session, run
+   `python -B -m pytest <files> -q` with the following files. Give `DAODAN_STACK_ANALYSER` the path that
+   `python -B -c "from daodan.core.stack_analyser import cli; print(cli())"` prints: without it the tests of the
+   real recognition are skipped. The proof of a fresh install and its isolation ran only on Modal and waits for its
+   [conversion](backlog.md#8-prove-che-aspettano-la-conversione-da-modal). Record the runs and update the affected rows
    above. Roll back the module, archive, pins and generated files together if needed.
 
    ```text
@@ -323,15 +324,14 @@ that shape with `_` is masked whatever `np.mapbox.2` reads (`tests/test_secrets_
 2. **Move to a release** by setting the version, the address and the sha256 of `SOURCES["betterleaks"]` (the sha256
    of the raw `config/betterleaks.toml` at the tag) and running `daodan secrets build`, on a short branch from `develop`. Map new rules and inspect changed expressions or keywords. Move `TOOLS["betterleaks"]` in
    `benchmarks/secret-detection/measure.py` to the same release (the archive and its sha256: the bare tool of rule 8)
-   and repeat the measure with `benchmarks/secret-detection/run.sh` on Modal; a rule with a harm goes under `except`. A rule under `except`
+   and repeat the measure with `benchmarks/secret-detection/run.sh` in a cloud session; a rule with a harm goes under `except`. A rule under `except`
    that the release no longer has makes `build` fail: remove it from `except`.
 3. **Verify** with `daodan secrets check` (all of `secret-patterns.json` but which Betterleaks rules it holds and
    their expressions and keywords, which only the catalogue gives), `tests/test_secrets_module.py` and
-   `tests/test_secrets_engine.py`, and on Modal with
-   `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues` (the file is what `build` writes from the
-   pinned catalogues). Move `BETTERLEAKS_MODULE` in `benchmarks/secret-detection/false_positives.py` to the same tag
+   `tests/test_secrets_engine.py`. On the pull request, [Secret catalog](../.github/workflows/secret-catalog.yml)
+   compares the file with what `build` writes from the pinned catalogues. Move `BETTERLEAKS_MODULE` in `benchmarks/secret-detection/false_positives.py` to the same tag
    (its rules' tests that expect no finding) and run it: a change of `results/false-positives.json` is read by the README's rule
-   22, and on Modal `tests/test_secrets_false_positives.py` holds it. Then update the date above.
+   22, and the same workflow compares that file too. Then update the date above.
 
 ## Following Kingfisher upstream
 
@@ -370,10 +370,10 @@ quotes (a C# or PHP concatenation, `{pw}`, `#{pw}`, `$Password`).
    taken or skipped here.
 2. **Move to a release** by setting the version, the two addresses and their sha256 in `SOURCES["kingfisher"]`, and
    the release and sha256 of the executable in `TOOLS` of `benchmarks/secret-detection/measure.py`, then
-   `daodan secrets build`, on a short branch from `develop`. The measure runs again on Modal
+   `daodan secrets build`, on a short branch from `develop`. The measure runs again in a cloud session
    (`benchmarks/secret-detection/run.sh`), and a rule with a harm goes under `except`.
 3. **Verify** as for [Betterleaks](#following-betterleaks-upstream): `daodan secrets check`,
-   the engine's tests, and on Modal `test_the_engine_rules_are_what_build_writes_from_the_pinned_catalogues`; run
+   the engine's tests, and the comparison of the workflow on the pull request; run
    `benchmarks/secret-detection/false_positives.py` (the rules' `negative_examples`, rule 22). Then update the date
    above.
 
@@ -421,7 +421,7 @@ format where the catalog left it: `kingfisher.plaid.4`, `kingfisher.airtable.1`,
    Record the date, tag, commit and what was taken or skipped here.
 2. **Move to a release** by setting the version, the module's address and its sha256 in `SOURCES["titus"]`, and the
    release and sha256 of the executable in `TOOLS` of `benchmarks/secret-detection/measure.py`, then
-   `daodan secrets build`, on a short branch from `develop`. The measure and its timing (`measure_rules.py --times`) run again on Modal
+   `daodan secrets build`, on a short branch from `develop`. The measure and its timing (`measure_rules.py --times`) run again in a cloud session
    (`benchmarks/secret-detection/run.sh`), and a rule with a harm goes under `except`.
 3. **Verify** as for [Betterleaks](#following-betterleaks-upstream), with
    `benchmarks/secret-detection/false_positives.py` (the rules' `negative_examples`, rule 22). Then update the date
@@ -499,7 +499,8 @@ tool, and at least once a month:
    with its own range.
 3. If the parameter the rule sets changes name or meaning within a range, split the row: never a parameter the version
    does not read.
-4. Run again, on Modal, the measurement the row's benchmark declares, and write the result there.
+4. Run again the measurement the row's benchmark declares ([Real proofs](development.md#real-proofs)), and write the
+   result there.
 5. Update the "Last checked" date. A rule is removed only when the register says so.
 
 The whole update of a tool, from its card to the tests to run, is in

@@ -1,6 +1,6 @@
 """Tests for the standalone, zero-dependency `daodan.core.egress_proxy` module.
 
-    modal run tests/modal_pytest.py --args "tests/test_egress_proxy.py -q"
+    python -B -m pytest -q tests/test_egress_proxy.py
 """
 from __future__ import annotations
 

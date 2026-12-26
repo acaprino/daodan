@@ -1,6 +1,6 @@
 #!/bin/sh
 # The measures of this benchmark in one go, from the repository's root: the raw findings stay in <work>, so the
-# steps that read them run in the same place (on Modal, in one container). Writes the eleven files of results/.
+# steps that read them run in the same place. Writes the eleven files of results/.
 set -eu
 work=${1:?usage: sh benchmarks/secret-detection/run.sh <work>}
 here=benchmarks/secret-detection

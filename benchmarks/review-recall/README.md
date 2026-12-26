@@ -111,8 +111,9 @@ An example: a server stores a date in UTC and a client reads it as local time. I
 two reviewers, and neither sees both ends. In `flow-groups` they share a job, or the job that holds one is told of
 the other. In `map-queries` a reviewer can also ask the map who reads what its file writes.
 
-Each configuration is run three times on each case, each run
-started by hand, because a run costs the VM and the model's tokens:
+Each configuration is run three times on each case, each run started by hand, because a run costs the model's tokens.
+The command starts Modal, which is no longer used, and waits for its
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal):
 
 ```bash
 modal run benchmarks/review-recall/modal_review.py --case CASE.json --configuration map-docs --model MODEL --out RUN_DIR

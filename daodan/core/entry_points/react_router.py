@@ -169,7 +169,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 # contributes a path, the first match always does and a layout with no path never does (read in react-router
                 # 7.18.6, not run); a layout with a path is a route and is read as one.
                 # shortcut: read from react-router's own source (`getTargetMatch`, `getPathContributingMatches`, `queryRoute`) and not
-                # run on an app, and not read in Remix's `@remix-run/router`, when a run can serve the fixture on Modal: ask `/` and a
+                # run on an app, and not read in Remix's `@remix-run/router`, when a run can serve the fixture in a container: ask `/` and a
                 # page for each, and the `middleware` export (`future.v8_middleware`), which runs on each request, is not read
                 rows.append(module)
                 shape = "root-data" if route["root"] else "layout-data"

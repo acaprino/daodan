@@ -56,11 +56,11 @@ Una cosa per volta, la più bloccante per prima. Le altre voci dello stesso lott
 - **Un workflow da avviare.** Quando un'attività aspetta una corsa di `release.yml` o di un altro workflow, il
   comando è nella domanda. Lo avvia il proprietario, o tu se lo chiede in quel messaggio; il link della corsa
   torna al giro come risposta.
-- **Corsa su Modal.** Il comando, quanto prova e che è a pagamento. Parte solo se il proprietario la chiede, in quel
-  messaggio (`AGENTS.md`, «Modal si lancia da qui»). La lanci tu dalla sessione, con la cartella dei risultati
-  fuori dall'albero di lavoro, e l'esito torna al giro in
-  `corse: [{ codici, esito, comando, riferimento, risultati }]`: `riferimento` è il link o il log della corsa,
-  `risultati` la cartella dei suoi file. Un'attività di misura torna all'esecutore, che porta i risultati nel
+- **Prova vera.** Il comando e quanto prova. Parte solo se il proprietario la chiede, in quel messaggio
+  (`AGENTS.md`, «Prove vere su GitHub Actions»). La avvii tu, scarichi log e artefatti in una cartella fuori
+  dall'albero di lavoro, e l'esito torna al giro in
+  `corse: [{ codici, esito, comando, riferimento, risultati }]`: `riferimento` è il link della corsa,
+  `risultati` quella cartella. Un'attività di misura torna all'esecutore, che porta i risultati nel
   repository. Un caso perso si rifà da solo, mai con l'intera corsa.
 - **Blocco.** La causa e che cosa lo sblocca. L'attività riparte quando la nomini in `solo`.
 - **Prodotto minimo che cresce.** Un'attività nuova in una wave del prodotto minimo nasce ferma sulla sua decisione

@@ -37,7 +37,7 @@ dell'app e il registro diagnostico di Chromium resta limitato al benchmark.
 
 I percorsi del motore sono relativi a `daodan/core/`. Spuntare un'attività dopo la verifica,
 indicando accanto il test o il risultato riproducibile e il commit.
-Per le prove con gli strumenti reali usare Modal secondo [AGENTS.md](../../AGENTS.md).
+Le prove con gli strumenti reali seguono [Real proofs](../development.md#real-proofs).
 Nessuna prova sulla macchina di sviluppo.
 
 ## Z0 · Rendere affidabile il benchmark

@@ -1,10 +1,10 @@
-"""Launch a Kiri corpus run on Modal from this machine, a cloud session or the owner's computer.
+"""Launch a Kiri corpus run on Modal. Modal is no longer used: this script waits for its conversion (docs/backlog.md,
+section 8).
 
 `plan.py` sizes the run: its shards, each one `modal run` of `modal_corpus.py` with its own VMs, and how many go at
 once. The shards (`kiri-corpus-<shard>.json`), each launch's output (`launch-<shard>.log`) and the report of
-`summarize.py` land in `--out`. No hosted runner waits for Modal: a machine that only waits is paid by the minute
-there, and costs nothing here (AGENTS.md). The other settings are the `KIRI_*` variables `modal_corpus.py` reads, taken
-from the environment of whoever launches (README, «Parameters»).
+`summarize.py` land in `--out`. The other settings are the `KIRI_*` variables `modal_corpus.py` reads, taken from the
+environment of whoever launches (README, «Parameters»).
 
     uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/corpus.py --out <folder> --only <cases>
 """

@@ -525,7 +525,7 @@ def test_a_build_and_the_tests_keep_the_listener_of_who_asked_for_them(tmp_path,
     assert heard == [listener]
 
 
-# -- the figures of a real container (`modal run tests/modal_engine_pytest.py --smoke CONTAINER`) ----------------------
+# -- the figures of a real container (docs/development.md, «Real proofs») ----------------------------------------------
 
 FETCH = '''import json, os, tempfile, time, urllib.request
 for name in ("scipy", "pandas", "numpy", "pyarrow"):

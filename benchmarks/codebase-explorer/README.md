@@ -19,10 +19,10 @@ On the graphs of real projects:
 
 These cases measure how the service [projects arrows through hidden nodes](../../docs/architecture/services/hidden-node-projection.md)
 before layout. The [decision record](../../docs/adr/2026-12-13-project-simple-paths-by-hidden-component.md)
-explains the alternatives. Run the cases on Modal from the repository root.
+explains the alternatives. Run the cases from the repository root.
 
 ```sh
-modal run tests/modal_pytest.py --args "tests/test_map_contraction.py -q -s"
+python -B -m pytest tests/test_map_contraction.py -q -s
 ```
 
 ### Method and decision rule

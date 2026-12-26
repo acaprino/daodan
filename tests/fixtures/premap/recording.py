@@ -20,13 +20,13 @@ WORK = Path("/work")
 class NotRecorded(Exception):
     """A command of a source the corpus did not record: the source is `model_not_run`, as without a container."""
     cause = "not recorded in the corpus"
-    remedy = "record the command in a container (Modal, or tests/modal_pytest.py's image)"
+    remedy = "record the command in a container (docs/backlog.md, section 8)"
 
 
 def require_container(what: str) -> None:
     """Stop unless this runs in a container: on Modal, or in tests/modal_pytest.py's image locally."""
     if not (os.environ.get("MODAL_TASK_ID") or Path("/.dockerenv").is_file()):
-        raise SystemExit(f"Record {what} in a container only (Modal, or tests/modal_pytest.py's image).")
+        raise SystemExit(f"Record {what} in a container only (docs/backlog.md, section 8).")
 
 
 def answers(name: str, *, checked: bool = True) -> dict:

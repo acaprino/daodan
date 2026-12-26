@@ -48,8 +48,8 @@ does not read it. Every old object is one of these.
 | ended | Its line was edited or its object is no longer in the flows, and its id ended. |
 
 The engine links, the routes Noir declares and the framework tools need Daodan's container, so these records do not have
-them. `modal_revisions.py` maps the same commits with those analyzers, one VM per commit. It costs money, has not been
-run and waits for the owner:
+them. `modal_revisions.py` maps the same commits with those analyzers, one VM per commit. It has not been run: it starts
+Modal, which is no longer used, and waits for its [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal):
 
 ```bash
 uv run --with 'modal[api-proxy-support]' modal run benchmarks/project-history/modal_revisions.py \

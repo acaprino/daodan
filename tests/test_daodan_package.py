@@ -2,7 +2,7 @@
 beside them (the scripts that are not Python, the data, the pages), or `uv tool install` gives a `daodan` that
 starts and then finds nothing.
 
-    python tests/modal_pytest.py -q tests/test_daodan_package.py
+The release runs it on the wheel it built (`DAODAN_WHEEL`, `.github/release.json`). Without one it builds a wheel.
 """
 from __future__ import annotations
 

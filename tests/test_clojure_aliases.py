@@ -36,7 +36,7 @@ TEST_RESULT = re.compile(r"(?m)^Ran [1-9]\d* tests? containing [1-9]\d* assertio
 
 
 NEEDS_ENGINE = pytest.mark.skipif(os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1",
-                                 reason="requires Daodan's engine on Modal")
+                                 reason="set DAODAN_BUILD_TOOLS_SMOKE=1 to run a real container")
 CASES = pytest.mark.parametrize(("repository", "commit", "cwd", "call", "expected_model", "hosts"), (
     pytest.param("cognitect-labs/test-runner", "3f288f1f16d167723ad87cc35b1dfee3c1681e10", ".", "-M:test",
                  ':main-opts ["-m" "cognitect.test-runner"]', (), id="clojure-main-alias"),

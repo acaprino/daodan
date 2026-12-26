@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 AGENTS = ("secret-catalog", "stack-catalog")
 # AGENTS.md, «Git e rilasci»: the owner merges, the release workflow tags and publishes, `release.mjs` changes the
 # version. «Agenti locali per i cataloghi»: a catalog agent hands its commits and commands to the owner or the session
-# that started it, which pushes, opens the pull request and starts workflows and Modal runs.
+# that started it, which pushes, opens the pull request and starts workflows.
 DECISIONS = {
     "Bash(gh pr merge *)": "deny",
     "Bash(gh release *)": "deny",

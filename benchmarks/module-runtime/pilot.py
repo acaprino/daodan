@@ -1,8 +1,8 @@
-"""Launch the five-project pilot on Modal from this machine, a cloud session or the owner's computer.
+"""Launch the five-project pilot on Modal. Modal is no longer used: this script waits for its conversion
+(docs/backlog.md, section 8).
 
 Nine groups (base, the small and the large model, three repetitions each) run at once: each is one `modal run` of
-`modal_corpus.py` with its own VMs, then its own report (`corpus.launch`) in `<out>/<profile>-<repetition>/`. No hosted
-runner waits for Modal: a machine that only waits is paid by the minute there, and costs nothing here (AGENTS.md).
+`modal_corpus.py` with its own VMs, then its own report (`corpus.launch`) in `<out>/<profile>-<repetition>/`.
 `--groups` and `--only` repeat a part of the pilot, so a lost case never costs the whole run again.
 
     uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --out <folder>

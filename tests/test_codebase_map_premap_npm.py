@@ -161,7 +161,7 @@ def test_npm_model_gives_a_query_the_code_the_runner_s_shell_gives_a_command(tmp
     """`npm.MODEL` with the image's npm: a query a signal ended has 128 + its number (137 for the kill of the memory
     limit), one that did not start 127; never no code, which `premap._killed` reads as a kill of the run."""
     if not shutil.which("npm"):
-        pytest.skip("needs Node and npm in Modal")
+        pytest.skip("needs Node and npm")
     bundled = str(Path(shutil.which("npm")).resolve().parents[1])
     script = [shutil.which("node"), *(word.replace(premap.npm.NPM, bundled) for word in premap.npm.MODEL[1:]), "."]
     (tmp_path / "package.json").write_text("{}", encoding="utf-8")
@@ -179,7 +179,7 @@ def test_npm_model_gives_a_query_the_code_the_runner_s_shell_gives_a_command(tmp
 def test_npm_s_own_config_gives_the_registries_of_a_project_s_npmrc_at_its_root(tmp_path):
     """`npm.ORIGINS` with the image's npm: the registry of every package, a scope's, and the hosted Git names."""
     if not shutil.which("npm"):
-        pytest.skip("needs Node and npm in Modal")
+        pytest.skip("needs Node and npm")
     manifest = _project(tmp_path, {
         "package.json": '{"name": "root", "workspaces": ["packages/*"]}',
         "packages/a/package.json": '{"name": "a", "dependencies": {"tool": "acme/tool"}}',

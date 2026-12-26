@@ -39,8 +39,8 @@ disponibili (I3, I6), come per le rotte.
 Il prerequisito riguarda l'ordine di sviluppo. La scansione veloce resta autonoma e non avvia il progetto.
 I percorsi del motore sono relativi a `daodan/core/`. Per ogni modifica al codice, scrivere il test che riproduce il caso,
 osservarne il fallimento e ripeterlo dopo la correzione. Spuntare l'attività con la prova e il commit solo dopo
-la verifica. Le prove con gli strumenti reali girano su Modal secondo
-[AGENTS.md](../../AGENTS.md). Nessuna prova sulla macchina di sviluppo.
+la verifica. Le prove con gli strumenti reali seguono
+[Real proofs](../development.md#real-proofs). Nessuna prova sulla macchina di sviluppo.
 
 ## Prima di I0 · Riprodurre la configurazione autorizzata in Kiri
 

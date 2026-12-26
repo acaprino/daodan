@@ -71,8 +71,9 @@ comando. I difetti restano gli stessi. C02.1 e C05.9 ora colpiscono anche il Sì
 
 ## 3. Fasi
 
-Le stime valgono per chi conosce il codice: codice e test, non l'attesa di CI e Modal. Nulla si compila su questa
-macchina; le prove con Kiri o con un modello reale girano su Modal con il gateway di test (`janura-bench`).
+Le stime valgono per chi conosce il codice: codice e test, non l'attesa di CI e delle corse. Nulla si compila su questa
+macchina; le prove con Kiri o con un modello reale seguono [Real proofs](../development.md#real-proofs), con il gateway di
+test (`janura-bench`). Il pilota e il corpus aspettano la loro [conversione](../backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 | Fase | Dipende da | Stima | Risultato verificabile |
 |---|---|---|---|
@@ -80,14 +81,14 @@ macchina; le prove con Kiri o con un modello reale girano su Modal con il gatewa
 | M · Regola di decisione | Nessuna | Mezza giornata | Commit con le soglie e la clausola di rimozione, prima di ogni corsa |
 | F1 · Evidenze per modulo | F0 | 2-3 giorni | Un test elenca i campi dei record dei passi 3-6 e trova per ciascuno una voce o una lacuna |
 | F2 · Il modello pianifica | F1, M | 3-4 giorni | Un piano per modulo, con citazioni controllate, su una fixture di `benchmarks/module-runtime` |
-| F2.2 · Correzione nel benchmark | F2 | 1 giorno | Il ciclo ha i suoi test sul motore finto; la corsa su Modal dà i tre bracci |
+| F2.2 · Correzione nel benchmark | F2 | 1 giorno | Il ciclo ha i suoi test sul motore finto; la corsa dà i tre bracci |
 | F2.1 · Schede tecnologiche | F2.2, P | Da stimare dopo P | Un quarto braccio con la sua regola di decisione scritta prima |
-| P · Prova pilota | F2.2 | 1 giorno più Modal | Base, modello e modello corretto su cinque repository, prima di investire in F3 e F4 |
+| P · Prova pilota | F2.2 | 1 giorno più la corsa | Base, modello e modello corretto su cinque repository, prima di investire in F3 e F4 |
 | F3 · La persona approva piano, obiettivi e perimetro | P | 3-4 giorni | Un test del viewer: ogni voce mostra testo, evidenza e host; l'approvazione copre piano, obiettivi e perimetro |
-| F4 · Correzione | F0, F3 | 3-4 giorni | Un piano sbagliato a mano viene corretto su Modal; un test del viewer copre la conferma dopo tre giri |
-| F5 · Misura e decisione | F4 | 2 giorni più Modal | Corpus con piano di base, modello senza e con correzione, modello piccolo e grande, tre ripetizioni |
+| F4 · Correzione | F0, F3 | 3-4 giorni | Un piano sbagliato a mano viene corretto in una prova vera; un test del viewer copre la conferma dopo tre giri |
+| F5 · Misura e decisione | F4 | 2 giorni più la corsa | Corpus con piano di base, modello senza e con correzione, modello piccolo e grande, tre ripetizioni |
 
-Totale: 18-24 giorni di sviluppo, attese di CI e Modal escluse. Persistenza, invalidazione del riuso, autorizzazioni e
+Totale: 18-24 giorni di sviluppo, attese di CI e delle corse escluse. Persistenza, invalidazione del riuso, autorizzazioni e
 ripresa di un'analisi interrotta pesano su F0, F3 e F4.
 
 ### F0 · Prerequisiti e rapporto per voce
@@ -195,7 +196,7 @@ l'approvazione di obiettivi e perimetro e il rinnovo dei blocchi restano F3 e F4
       metodo, non il codice: quelle skill danno al modello una shell, e qui solo Kiri esegue.
 - [x] Il blocco (`benchmarks/module-runtime/correction.py`): al più tre giri, si riesegue solo ciò che è fallito, e
       finisce prima quando un modulo fallisce due volte allo stesso modo o il modello risponde gli stessi piani.
-- [ ] La corsa su Modal dei cinque progetti della prova pilota, con `planner=true` e `correct=3`.
+- [ ] La corsa dei cinque progetti della prova pilota, con `planner=true` e `correct=3`.
 
 Limiti, da decidere dopo la misura: una correzione non legge altri file (una chiamata sola, dentro B); le suite dei
 moduli senza avvio e i test degli stage di un Dockerfile non si correggono; ogni giro risponde di nuovo agli host.
@@ -326,7 +327,7 @@ usa gli stessi obiettivi e le soglie già fissate in M.
 
 ### F5 · Misura e decisione
 
-- [ ] La corsa del corpus su Modal: piano di base, modello senza correzione, modello con correzione; modello piccolo e
+- [ ] La corsa del corpus: piano di base, modello senza correzione, modello con correzione; modello piccolo e
       grande con `janura-bench`; tre ripetizioni; obiettivi fissati prima. Le richieste di rete si approvano una volta
       per analisi.
 - [ ] Se la regola passa: con un motore configurato l'App offre per default il piano del modello; le regole di legame

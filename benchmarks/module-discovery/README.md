@@ -156,8 +156,8 @@ uv run python benchmarks/module-discovery/compare.py --results <folder> --out be
 ```
 
 A run that failed is kept with its state and cause; to run it again, delete its `<mode>/<case>-<run>.json` and launch
-the same command, which runs only the missing ones. The Modal run costs money and starts only when the owner asks
-for it.
+the same command, which runs only the missing ones. The first command starts Modal, which is no longer used, and waits
+for its [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 ## Decision rule
 

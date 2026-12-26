@@ -1,6 +1,7 @@
 # Service host evidence
 
-Run only on Modal with the named test file `benchmarks/service-hosts/measure.py -s`.
+The measure is the test file `benchmarks/service-hosts/measure.py`. It runs on Modal, which is no longer used, and
+waits for its [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 Use the commit in each example's source.json for Atuin, Healthchecks and Caprine.
 Extract regular source/config files up to 2 MB, never run them. Compare those projects
 and the synthetic sites at the same revisions before and after the Stack Analyzer change.
@@ -76,7 +77,7 @@ Their presence cannot establish a true endpoint or count as an improvement in re
 
 ## Reproduction and decision
 
-- On a checkout of the revision, when the owner asks for the run, start
+- The command that waits for the conversion, on a checkout of the revision, is
   `python tests/modal_pytest.py benchmarks/service-hosts/measure.py -s -q`. For the old pin see
   [b972a8222](https://github.com/acaprino/daodan/actions/runs/49124754904).
   Fetch just the regular files in the sample. No install or command from those projects runs.

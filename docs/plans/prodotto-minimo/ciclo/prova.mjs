@@ -468,7 +468,7 @@ const casi = {
     assert.deepEqual([ci.rapporto.prossimo, ci.rapporto.poi], ['attende-ci', 'attende-ci'])
     const attendono = [voce('D07.3', { stato: 'attende', attende: 'ci', aperti: 0, da_ci: 1, da_corsa: 1, comando: 'modal run x' })]
     const corsa = await lancia({}, { ...base, apertura: apri({ attendono }) })
-    assert.deepEqual(corsa.rapporto.attendono_proprietario, [{ codice: 'D07.3', che: 'corsa', testo: 'Aspetta la corsa su Modal', comando: 'modal run x' }])
+    assert.deepEqual(corsa.rapporto.attendono_proprietario, [{ codice: 'D07.3', che: 'corsa', testo: 'Aspetta la prova vera', comando: 'modal run x' }])
     assert.equal(corsa.rapporto.poi, 'attende-proprietario')
     return 'fine; proprietario; Verify; corsa con il comando'
   },

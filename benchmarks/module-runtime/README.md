@@ -415,8 +415,8 @@ row per project.
 
 ### Rerun
 
-`corpus.py` launches the run from a cloud session or the owner's computer, never from GitHub Actions (AGENTS.md,
-«Modal si lancia da qui»), and only when the owner asks: a run costs money. It starts the shards `plan.py` sizes, each
+`corpus.py` starts Modal, which is no longer used: the commands below wait for their
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal). It starts the shards `plan.py` sizes, each
 a `modal run` of `modal_corpus.py`, and writes the shards, their logs and the report in `--out`:
 
 ```sh
@@ -530,8 +530,8 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
   - For this pilot the owner authorized OpenRouter. The small model is `qwen/qwen3.5-9b` and the large one
     `qwen/qwen3.5-27b`, each with a 262144-token context and a 16384-token output limit. The paid schema check
     is `modal run tests/modal_live_llm.py --args "tests/live_pilot.py -m live_llm -v"`.
-    Launch `pilot.py` from a cloud session or the owner's computer, never from GitHub Actions, for all 45 cases at
-    the checked-out commit and the five revisions in `examples/*/source.json`:
+    `pilot.py` runs all 45 cases at the checked-out commit and the five revisions in `examples/*/source.json`. It starts
+    Modal, which is no longer used, and waits for its [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal):
     `uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --out <folder>`.
     Three repetitions each run the base plan and both planners with verification
     enabled. Guidance (`skills=both`) and three correction rounds are the defaults. The nine groups run at once, each with
@@ -575,9 +575,9 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
 ## Result
 
 The measures below are runs of the workflow `modal.yml`, removed on 18 December 2026; their artifacts are on GitHub
-Actions and no results file of theirs is kept in this folder. Each figure carries its run and the Daodan commit. Since
-that day the corpus and the pilot are launched by `corpus.py` and `pilot.py`, outside GitHub Actions, and write their
-results in the folder given to them.
+Actions and no results file of theirs is kept in this folder. Each figure carries its run and the Daodan commit. From
+that day to 26 December 2026 `corpus.py` and `pilot.py` launched the corpus and the pilot, outside GitHub Actions, and
+wrote their results in the folder given to them.
 
 - **Pilot P, planner v11 with Kiri feedback.** [Run 50270699220](https://github.com/acaprino/daodan/actions/runs/50270699220)
   at [`005c91094`](https://github.com/acaprino/daodan/commit/005c910945859d77b92065418b980070cc69bc7d)

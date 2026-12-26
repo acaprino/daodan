@@ -1,6 +1,7 @@
 """The tests that need a container engine (`DAODAN_<NAME>_SMOKE=1`), on Modal: pytest over the checkout in a VM
 Sandbox running Daodan's own Kiri as root (`daodan.core.kiri_linux`, Phase B1). `tests/modal_pytest.py` has no VM
-kernel/engine, and those tests skip there.
+kernel/engine, and those tests skip there. Modal is no longer used: this launcher waits for its conversion (docs/backlog.md, section 8).
+On GitHub Actions they start with `windows-containers.yml` (docs/development.md, «Real proofs»).
 
     modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_codebase_map_container.py -k RealEngineSmokeTest -q"
     modal run tests/modal_engine_pytest.py --smoke CLANG --args "tests/test_codebase_map_indexers_clang.py -k smoke -q"

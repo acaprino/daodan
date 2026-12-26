@@ -253,7 +253,7 @@ def test_the_base_image_is_named_by_the_digest_its_registry_gives(monkeypatch):
     assert stops == [True]  # the caller still owns its engine
 
 
-@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="requires Kiri in a Modal VM")
+@pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_pins_the_stage_through_its_image_store():
     with container.lease() as engine:
         for tag in ("alpine:3.20", "busybox:1.37"):

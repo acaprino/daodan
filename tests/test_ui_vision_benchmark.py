@@ -19,7 +19,7 @@ EXPECTED = "635817"
 CALL = {"name": "ui_screenshot", "server": "daodan", "is_error": False}
 
 
-@pytest.mark.skipif(sys.platform != "linux", reason="The benchmark runs under Linux on Modal")
+@pytest.mark.skipif(sys.platform != "linux", reason="The benchmark runs under Linux")
 def test_only_the_screenshot_reaches_mcp_once(monkeypatch):
     from mcp import Client, StdioServerParameters
 

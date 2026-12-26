@@ -16,7 +16,7 @@ from real_build_tools import checkout, report
 
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="requires Daodan's engine on Modal")
+    os.environ.get("DAODAN_BUILD_TOOLS_SMOKE") != "1", reason="set DAODAN_BUILD_TOOLS_SMOKE=1 to run a real container")
 
 GLANCES = ("nicolargo/glances", "9c8548e8f14c91d928784b2c1897e11c6ff47cf5")
 MINURL = ("PallabDev/Monorepo-Setup", "42bba63eb7cd57aebfb303af760cc609e108f0b6")

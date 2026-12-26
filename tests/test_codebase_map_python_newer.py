@@ -2,7 +2,7 @@
 uv provides it, it parses the source and runs none of the project, and the snapshot says which interpreter parsed
 it; without one the file stays a parse error that names the Python stated.
 
-    python tests/modal_pytest.py tests/test_codebase_map_python_newer.py -q
+    python -B -m pytest -q tests/test_codebase_map_python_newer.py
 """
 from __future__ import annotations
 

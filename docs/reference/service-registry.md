@@ -73,8 +73,8 @@ change. It describes what a user can do beyond identifying a technology.
 
 Use the local `stack-catalog` agent in Codex or Claude. The
 [shared brief](../../.claude/agents/stack-catalog.md) covers a manual review too.
-Work on a short branch from `develop`. Run build and test commands on GitHub Actions or Modal; locally only when
-the owner asks in the same request.
+Work on a short branch from `develop`. Builds and Vitest run on GitHub Actions, the generators and the protocol's Python
+tests in a cloud session; locally only when the owner asks in the same request.
 
 1. On each release and at least monthly, compare upstream changes against the pins above. Review
    removals, renames, license changes and collisions. Record the date, old and new revisions and decisions

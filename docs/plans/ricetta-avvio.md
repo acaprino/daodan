@@ -53,7 +53,8 @@ Due punti del codice attuale da rispettare:
 ## Prima misura
 
 La matrice e lo script sono in [`benchmarks/start-recipe`](../../benchmarks/start-recipe/README.md). Le analisi fatte nell'App la
-riempiono senza costi in più. Una corsa su Modal parte solo su richiesta del proprietario. Proposta: i cinque progetti del
+riempiono senza costi in più. Una corsa a parte aspetta la [conversione](../backlog.md#8-prove-che-aspettano-la-conversione-da-modal) del pilota
+e parte solo su richiesta del proprietario. Proposta: i cinque progetti del
 [pilota](../../benchmarks/module-runtime/README.md), solo gruppo base e una ripetizione, più Bank of Anthos. È un primo
 sguardo, non una stima su tutti i progetti.
 

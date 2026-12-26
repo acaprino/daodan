@@ -33,7 +33,7 @@ def evaluate(tmp_path_factory):
     step."""
     node = shutil.which("node") or "/usr/local/bin/node"
     if not Path(node).exists() or shutil.which("tar") is None:
-        pytest.skip("the workflow evaluator needs node and tar (Modal's image)")
+        pytest.skip("the workflow evaluator needs node and tar")
     url, digest, name = renovate.EXPRESSIONS
     home = tmp_path_factory.mktemp("daodan-workflow")
     try:

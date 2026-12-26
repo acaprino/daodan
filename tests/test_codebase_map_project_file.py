@@ -1,7 +1,7 @@
 """The project file `.daodan` (`docs/specs/project-file.md`, «Project file»): a SQLite file of format version 4 that
 Daodan recognises by its identity, its version and its schema, and refuses with the cause otherwise.
 
-    modal run tests/modal_pytest.py --args "tests/test_codebase_map_project_file.py -q"
+    python -B -m pytest -q tests/test_codebase_map_project_file.py
 """
 from __future__ import annotations
 

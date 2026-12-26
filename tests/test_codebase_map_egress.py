@@ -1,7 +1,7 @@
 """The criterion of egress: canonical hosts, the user's four answers and where they are kept: the project's lists in
 its project file, the analysis's answers in the shared folder.
 
-    modal run tests/modal_pytest.py --args "tests/test_codebase_map_egress.py -q"
+    python -B -m pytest -q tests/test_codebase_map_egress.py
 """
 from __future__ import annotations
 

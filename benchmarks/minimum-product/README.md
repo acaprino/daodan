@@ -425,7 +425,8 @@ The 10 projects with call labels stop at Step 5. The other two use discovery thr
 indexing. Project commands run only in Kiri. The analysis records one-time approvals of public hosts.
 No test suites or application starts are requested.
 
-Only after explicit authorization for the paid run, from a clean checkout outside GitHub Actions, use
+The launcher starts Modal, which is no longer used: this command, from a clean checkout, waits for its
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 ```sh
 uv run --no-project --no-build --with 'modal[api-proxy-support]' modal run benchmarks/minimum-product/modal_gate.py --out /work/w1
@@ -453,7 +454,7 @@ exercises the reader in isolation. It cannot demonstrate a failed dependency res
 The [driver](edited_calls.py) records hashes of the modified files and separate control results.
 The [fixture](test_edited_calls.py) verifies the shift and the two independent stores.
 
-After separate authorization for this paid comparison, use
+The comparison uses the same launcher and waits with it.
 
 ```sh
 uv run --no-project --no-build --with 'modal[api-proxy-support]' modal run benchmarks/minimum-product/modal_gate.py --edited --out /work/w2-calls

@@ -311,7 +311,7 @@ Elenco di partenza del passo:
 ## Piano di verifica
 
 Le regole sono scritte prima delle corse. Le corse usano le app Qt e GTK del [corpus desktop](../../../benchmarks/gui-python/README.md)
-(`normcap`, `suncal`, `syncplay`, `fluent-m3u8`, `gtimelog`, `dialect`, `gaphor`) in Kiri su Modal, **solo su richiesta di Alfio**.
+(`normcap`, `suncal`, `syncplay`, `fluent-m3u8`, `gtimelog`, `dialect`, `gaphor`) in Kiri su GitHub Actions, **solo su richiesta di Alfio**.
 
 | Misura | Confronto | Regola per entrare nel prodotto |
 | --- | --- | --- |
