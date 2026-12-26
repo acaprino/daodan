@@ -2,7 +2,7 @@
 
 [← Supported technologies](../technology-support.md) · [Interfaces](#interfaces) · [Frameworks](#frameworks) · [Libraries](#libraries) · [Tools](#tools) · [Services](#services) · [Without detection](#without-detection)
 
-Stack Analyzer `1.27.6-daodan.26` has [rules](../../stack-analyzer/src/rules/) for **1,363** of the **2,712** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
+Stack Analyzer `1.27.6-daodan.27` has [rules](../../stack-analyzer/src/rules/) for **1,365** of the **2,714** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
 
 ## Interfaces
 
@@ -479,7 +479,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Tools
 
-**200 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**201 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · .NET SDK
 
@@ -513,7 +513,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **O** · oapi-codegen, Objective-C, OxLint
 
-**P** · Pact, Parcel, Perl, PHP, PHP Pest, phpenv, PHPStan, PHPUnit, pip, pipenv, Playwright, pnpm, Podman, Poetry, PostCSS, pre-commit, Prettier, Protractor, Pulumi, pytest, pytest-cov, Python
+**P** · Pact, Parcel, Perl, PHP, PHP Pest, phpenv, PHPStan, PHPUnit, pip, pipenv, Playwright, pnpm, Podman, Poe the Poet, Poetry, PostCSS, pre-commit, Prettier, Protractor, Pulumi, pytest, pytest-cov, Python
 
 **Q** · Quinoa
 
@@ -537,7 +537,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Services
 
-**724 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**725 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · 1Password
 
@@ -577,7 +577,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **R** · RabbitMQ, Railway, Rarible, Razorpay, Read The Docs, ReadMe, Reddit, Redis, RelativeCI, remove.bg, Render, Replicate, Replit, Replit Database, Resend, RethinkDB, RevenueCat, Roboflow, Rocket.Chat, Rollbar
 
-**S** · Salesforce, Sanity, SAP, SAS, Sauce Labs, Scaleway, Scaleway Container, Scaleway Database, Scaleway DocumentDB, Scaleway Elastic Metal, Scaleway Function, Scaleway Kubernetes, Scaleway M&amp;Q, Scaleway Redis, Scaleway Secret Manager, Scaleway Storage, Schedules Direct, Scout APM, Segment, Selenium, Sendgrid, Sentry, ServiceNow, Shopify, Shortcut, Sign in with Apple, Signoz, Simple Analytics, SimpleFIN Bridge, SimpleSAMLphp, Sitecore, Sitecore XM cloud, Slack, SmartThings, Snowflake, Snyk, Solana, SonarCloud, SonarQube, Sonatype, SparkPost, Split, Splunk, Spotify, SQLite, Sqreen, Square, Squarespace, Storyblok, Strapi, Stripe, StyleCI, Stytch, Supabase, Supabase Auth, Supabase Functions, Supabase Postgres, Supabase Realtime, Supabase Storage, SuperTokens, SurrealDB, Swiftype
+**S** · Salesforce, Sanity, SAP, SAS, Sauce Labs, Scaleway, Scaleway Container, Scaleway Database, Scaleway DocumentDB, Scaleway Elastic Metal, Scaleway Function, Scaleway Kubernetes, Scaleway M&amp;Q, Scaleway Redis, Scaleway Secret Manager, Scaleway Storage, Schedules Direct, Scout APM, Segment, Selenium, Sendgrid, Sentry, ServiceNow, Shopify, Shortcut, Sign in with Apple, Signoz, Simple Analytics, SimpleFIN Bridge, SimpleSAMLphp, Sitecore, Sitecore XM cloud, Slack, SmartThings, Snowflake, Snyk, Solana, SonarCloud, SonarQube, Sonatype, SourceHut Builds, SparkPost, Split, Splunk, Spotify, SQLite, Sqreen, Square, Squarespace, Storyblok, Strapi, Stripe, StyleCI, Stytch, Supabase, Supabase Auth, Supabase Functions, Supabase Postgres, Supabase Realtime, Supabase Storage, SuperTokens, SurrealDB, Swiftype
 
 **T** · Tailscale, TDengine, TeamCity, Teamspeak, Telegraf, Telegram, Tencent Cloud, Tencent COS, Teradata, The Space Devs API, thirdweb, Ticketmaster, TiDB, Tigris, Tika, TimescaleDB, Tinybird, TMDb, Todoist, Traefik, TravisCI, Tray.ai, Trino, Truffle Security, Turso, Twenty CRM, Twilio, Twitch, Twitch OAuth, Typesense
 

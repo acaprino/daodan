@@ -17,8 +17,7 @@ def _ci_partial(reader: str, kind: str, path: str) -> bool:
     """A part of a CI file Renovate's reader leaves unread (`model_partial`: a job's services, its tests, an
     installation): what the jobs run, never a dependency it hides."""
     file = path.partition("#")[0]
-    return reader == renovate.NAME and kind == "model_partial" and (
-        file == renovate.GITLAB or inside(file, renovate.WORKFLOWS))
+    return reader == renovate.NAME and kind == "model_partial" and renovate.ci_file(file)
 
 
 def coverage_gaps(stack, facts):

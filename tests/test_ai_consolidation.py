@@ -280,7 +280,8 @@ def test_step_7_module_commands_lists_and_reads_operational_files_without_leakin
             ".devcontainer/devcontainer.json": '{"name": "ops-dev", "forwardPorts": [8090]}\n',
             "Dockerfile": 'FROM python:3.12-slim\nCMD ["python", "-m", "app"]\n',
             "deploy/ops-worker.service": "[Service]\nExecStart=/usr/bin/python3 -m app\n",
-            ".builds/linux.yml": "image: ubuntu/lts\ntasks:\n  - test: |\n      pytest -q\n",
+            ".builds/linux.yml": "image: ubuntu/lts\nsources:\n  - https://git.sr.ht/~ops/ops-demo\ntasks:\n  - test: |\n      cd ops-demo\n      pytest -q\n",
+            ".circleci/config.yml": "version: 2.1\njobs:\n  test:\n    steps:\n      - run: pytest -q\n",
             ".env": f"APP_SECRET={secret_val}\n",
         },
     )
@@ -295,6 +296,8 @@ def test_step_7_module_commands_lists_and_reads_operational_files_without_leakin
         assert secret_val not in all_texts
         unit = next(u for name, u in given["modules"].items() if name != "")
         assert "\nFILES:\n" in unit["text"]
+        # Recognized SourceHut CI files appear whole in turn 1 via `CI:`, while unparsed CI files stay offered in `FILES:`.
+        assert "=== .builds/linux.yml ===" in unit["text"]
 
         expected_ops = (
             "scripts/dev-start.bat",
@@ -304,7 +307,7 @@ def test_step_7_module_commands_lists_and_reads_operational_files_without_leakin
             ".devcontainer/devcontainer.json",
             "Dockerfile",
             "deploy/ops-worker.service",
-            ".builds/linux.yml",
+            ".circleci/config.yml",
         )
         for rel in expected_ops:
             assert rel in unit["text"], f"missing operational file {rel} in module_commands prompt"
@@ -318,7 +321,7 @@ def test_step_7_module_commands_lists_and_reads_operational_files_without_leakin
                 {"path": "scripts/dev-start.bat", "from": None, "to": None},
                 {"path": "bin/dev-entry", "from": None, "to": None},
                 {"path": ".vscode/tasks.json", "from": None, "to": None},
-                {"path": ".builds/linux.yml", "from": None, "to": None},
+                {"path": ".circleci/config.yml", "from": None, "to": None},
                 {"path": ".env", "from": None, "to": None},
             ],
             proj.text,
@@ -326,7 +329,7 @@ def test_step_7_module_commands_lists_and_reads_operational_files_without_leakin
         assert "=== scripts/dev-start.bat ===" in blocks and "--port 8090" in blocks
         assert "=== bin/dev-entry ===" in blocks and "exec python -m app" in blocks
         assert "=== .vscode/tasks.json ===" in blocks and '"label": "serve"' in blocks
-        assert "=== .builds/linux.yml ===" in blocks and "pytest -q" in blocks
+        assert "=== .circleci/config.yml ===" in blocks and "pytest -q" in blocks
         assert secret_val not in blocks
         assert any("'.env' is no file this module's text offers to read" in n for n in notes)
 

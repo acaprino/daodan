@@ -1115,8 +1115,15 @@ JOB_ENV = "ci-job:"  # unbound CI settings are private, per-variable selections 
 
 
 def _step_order(item: dict) -> tuple:
-    where, _, number = item["declared_in"].rpartition(".steps.")
-    return where, int(number) if number.isdigit() else 0
+    where, sep, rest = item["declared_in"].rpartition(".steps.")
+    if not sep:
+        where, sep, rest = item["declared_in"].rpartition("#tasks.")
+    if not sep:
+        if item["declared_in"].endswith("#packages"):
+            return item["declared_in"].removesuffix("#packages"), -1, 0
+        return item["declared_in"], 0, 0
+    first, _, second = rest.partition(".")
+    return where, (int(first) if first.isdigit() else 0), (int(second) if second.isdigit() else 0)
 
 
 def test_jobs(record: dict, fact: dict) -> set[str]:

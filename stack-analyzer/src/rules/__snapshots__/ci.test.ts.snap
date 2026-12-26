@@ -25,6 +25,7 @@ exports[`ci > should match everything 1`] = `
   "relativeci",
   "renovate",
   "sonarqube",
+  "sourcehut",
   "styleci",
   "teamcity",
   "travisci",
