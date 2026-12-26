@@ -273,7 +273,8 @@ def test_lines(one: dict, number: int, scope: dict, out: str, *, wrap=None) -> l
             f"echo 'DAODAN-MODULE {number} test {index}'",
             tool_progress.watch(number, test.get("runner"), log, argv or (), cwd),
             f"( cd {cwd} && export"
-            f' PYTHONPATH="{tool_progress.READERS}${{PYTHONPATH:+:$PYTHONPATH}}"{node} && {node_runtime.prefix(scope)}{line} )'
+            f' PYTHONPATH="{tool_progress.READERS}${{PYTHONPATH:+:$PYTHONPATH}}"{node}'
+            f" && {preparation.dotnet.counted(argv or ())}{node_runtime.prefix(scope)}{line} )"
             f" > {log} 2>&1; t=$?",
             tool_progress.UNWATCH,
             memory_line(number, "test", index),

@@ -579,3 +579,39 @@ def test_the_figures_of_a_real_container_move_while_it_downloads_and_stop_while_
         received.setdefault(name, set()).add((network or "").split(" / ")[0])
     assert max(map(len, received.values()), default=0) > 3, readings  # the figure of the one that downloads moved
     assert max(quiet or 0 for quiet, _ in readings) >= 30, readings  # and the sleep of 40 seconds was seen as one
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_CONTAINER_SMOKE") != "1" or os.name != "nt",
+                    reason="set DAODAN_CONTAINER_SMOKE=1 on a Windows with WSL 2")
+def test_the_real_machine_is_turned_on_and_off_by_hand_and_an_analysis_takes_it_over():
+    """The page's two buttons on Daodan's own distribution. WSL turns off by itself one in which nothing works: what a
+    person turned on is still on after a minute and a half. The user's own distributions are never started."""
+    import time
+    one = machine.Machine()
+
+    def state():
+        time.sleep(machine.FRESH + 1)
+        found = one.read()
+        running = container.wsl("--list", "--running", "--quiet").stdout.decode("utf-8", "replace").split()
+        print("MACHINE", time.strftime("%H:%M:%S"), found, running, flush=True)
+        assert set(running) <= {container.DISTRO}
+        return found["state"], found["busy"], bool(running)
+    on, off = ("on", False, True), ("off", False, False)
+    try:
+        one.start()
+        assert state() == on
+        time.sleep(90)
+        assert state() == on
+        one.stop()
+        assert state() == off
+        one.start()
+        with container.lease() as engine:  # the next analysis
+            one.close()  # the App ends: the machine is the analysis's
+            assert state() == ("on", True, True)
+            assert container.cli(engine, "version", timeout=30).returncode == 0
+        assert state() == off
+        one.start()
+        one.close()
+        assert state() == off
+    finally:
+        container.wsl("--terminate", container.DISTRO)

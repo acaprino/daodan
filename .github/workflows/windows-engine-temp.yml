@@ -21,10 +21,9 @@ jobs:
         include:
           - {name: python, file: tests/test_tool_progress.py, only: 'real_container and (pytest- or module-)'}
           - {name: jvm, file: tests/test_tool_progress.py, only: 'real_container and (gradle or maven or modules)'}
-          - {name: native, file: tests/test_tool_progress.py, only: 'real_container and (meson or cmake or cargo or go- or rust)'}
-          - {name: node, file: tests/test_tool_progress.py, only: 'real_container and (node or vitest or jest or playwright)'}
-          - {name: figures, file: tests/test_machine.py, only: 'real_container'}
-          - {name: engine, file: tests/test_codebase_map_container.py, only: 'RealEngineSmokeTest'}
+          - {name: native, file: tests/test_tool_progress.py, only: 'real_container and (meson or cmake)'}
+          - {name: dotnet, file: tests/test_tool_progress.py, only: 'real_container and (dotnet or playwright)'}
+          - {name: machine, file: tests/test_machine.py, only: 'the_real_machine'}
     env:
       PYTHONUTF8: '1'
       WSL_UTF8: '1'

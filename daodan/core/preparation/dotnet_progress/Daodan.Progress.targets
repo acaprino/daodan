@@ -1,0 +1,19 @@
+<Project>
+  <!-- MSBuild imports this file after its common targets, where the property `CustomAfterMicrosoftCommonTargets` names it
+       (learn.microsoft.com/visualstudio/msbuild/common-msbuild-project-properties). It adds the logger to those of the
+       project and of the command, with the two properties that `dotnet test` sets for its `logger` and `test-adapter-path`
+       options (`Microsoft.TestPlatform.targets`, in the SDK). VSTest runs no test when it does not find a logger that it
+       is given: so only the one that this very SDK built. -->
+  <Target Name="DaodanProgress" BeforeTargets="VSTest"
+          Condition="'$(TestingPlatformDotnetTestSupport)' != 'true' and Exists('$(MSBuildThisFileDirectory)$(NETCoreSdkVersion)/Daodan.Progress.TestLogger.dll')">
+    <PropertyGroup>
+      <VSTestLogger>$(VSTestLogger);daodan</VSTestLogger>
+      <VSTestTestAdapterPath>$(VSTestTestAdapterPath);$(MSBuildThisFileDirectory)$(NETCoreSdkVersion)</VSTestTestAdapterPath>
+    </PropertyGroup>
+  </Target>
+  <!-- A project whose `dotnet test` starts Microsoft.Testing.Platform this way runs the tests it is asked to list. -->
+  <Target Name="DaodanList" BeforeTargets="VSTest;InvokeTestingPlatform"
+          Condition="'$(VSTestListTests)' == 'true' and '$(TestingPlatformDotnetTestSupport)' == 'true'">
+    <Error Text="Daodan asks VSTest alone for the list of the tests" />
+  </Target>
+</Project>
