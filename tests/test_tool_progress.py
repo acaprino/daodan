@@ -663,10 +663,22 @@ MODULE = """<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0
 <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version></plugin>
 <plugin><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version></plugin></plugins></build>{more}</project>
 """
-NEEDS = ("<dependencies>" + "".join(
-    f"<dependency><groupId>{group}</groupId><artifactId>{name}</artifactId><version>{version}</version></dependency>"
-    for group, name, version in (("org.junit.jupiter", "junit-jupiter", "5.11.4"),
-                                 ("org.junit.platform", "junit-platform-launcher", "1.11.4"))) + "</dependencies>")
+
+
+def needs(*packages: str) -> str:
+    one = "<dependency><groupId>{}</groupId><artifactId>{}</artifactId><version>{}</version></dependency>"
+    return "<dependencies>" + "".join(one.format(*package.split(":")) for package in packages) + "</dependencies>"
+
+
+def classes(surefire: str, package: str, test: str) -> dict[str, str]:
+    """Three classes of two tests, of which one fails."""
+    return {"pom.xml": MODULE.replace("3.5.2", surefire).format(name="shop", packaging="jar", more=needs(package)),
+            **{f"src/test/java/{name}Test.java": f"public class {name}Test {{ @{test} public void sums() {{ }}\n"
+               f"@{test} public void fails() {{ throw new AssertionError(); }} }}\n" for name in ("Cart", "Till", "Web")}}
+
+
+JUPITER = ("org.junit.jupiter:junit-jupiter:5.11.4", "org.junit.platform:junit-platform-launcher:1.11.4")
+NEEDS = needs(*JUPITER)
 OWN_PATH = ("<profiles><profile><id>own</id><activation><property><name>own</name></property></activation><properties>"
             "<maven.test.additionalClasspath>${project.basedir}/own</maven.test.additionalClasspath></properties>"
             "</profile></profiles>")
@@ -710,6 +722,16 @@ class CartTest {
     }
 }
 """},
+    # Surefire runs JUnit 4 and TestNG on the Platform from 3.6.0, and from 3.6.1 makes a plan for each class of JUnit 3
+    # and 4: none of them is the whole
+    "junit4-old": classes("3.5.2", "junit:junit:4.13.2", "org.junit.Test"),
+    "junit4": classes("3.7.0", "junit:junit:4.13.2", "org.junit.Test"),
+    "testng": classes("3.7.0", "org.testng:testng:7.10.2", "org.testng.annotations.Test"),
+    # and the one class of JUnit 4 of a project that has others is not a plan of its own
+    "mixed": {"pom.xml": MODULE.replace("3.5.2", "3.7.0").format(name="shop", packaging="jar", more=needs(
+                  *JUPITER, "org.junit.vintage:junit-vintage-engine:5.11.4")),
+              "src/test/java/CartTest.java": "class CartTest { @org.junit.jupiter.api.Test void sums() { } }\n",
+              "src/test/java/TillTest.java": "public class TillTest { @org.junit.Test public void fails() { org.junit.Assert.fail(); } }\n"},
     # the first module has a test, the second fails, and the one that needs it is skipped
     "modules": {"pom.xml": MODULE.format(name="shop", packaging="pom", more="<modules>" + "".join(
                     f"<module>{name}</module>" for name in ("cart", "till", "web")) + "</modules>"),
@@ -717,8 +739,7 @@ class CartTest {
                 "cart/src/test/java/SumTest.java": "class SumTest { @org.junit.jupiter.api.Test void sums() { } }\n",
                 "till/pom.xml": MODULE.format(name="till", packaging="jar", more=""),
                 "till/src/main/java/Till.java": "class Till { not java }\n",
-                "web/pom.xml": MODULE.format(name="web", packaging="jar", more="<dependencies><dependency>"
-                    "<groupId>shop</groupId><artifactId>till</artifactId><version>1</version></dependency></dependencies>")},
+                "web/pom.xml": MODULE.format(name="web", packaging="jar", more=needs("shop:till:1"))},
 }
 PLANNED = [f"tests {n} 5" for n in range(6)] + ["-"]
 RUN, TASKS = "gradle --no-daemon --console=plain --continue test", [*(f"tasks {n} 7" for n in range(1, 8)), ""]
@@ -737,6 +758,12 @@ def printed(log: Path) -> list[str]:
 @pytest.mark.parametrize(("shop", "command", "told"), [
     ("modules", "mvn -B -fae test", ["modules 0 4", "modules 1 4", "modules 2 4", "modules 3 4", "modules 4 4", ""]),
     ("tests", "mvn -B test", ["-", "-", *PLANNED, "-", ""]),
+    ("tests", "mvn -B test -Dsurefire.rerunFailingTestsCount=1", ["-", "-", *PLANNED, "tests 5 -", "tests 6 -", "-", "-", ""]),
+    ("junit4-old", "mvn -B test", ["-", "-", "-", ""]),
+    ("junit4", "mvn -B test", ["-", "-", *(line for n in (0, 2, 4) for line in (*(f"tests {n + one} -" for one in range(3)), "-")),
+                               "-", ""]),
+    ("testng", "mvn -B test", ["-", "-", *(f"tests {n} 6" for n in range(7)), "-", "-", ""]),
+    ("mixed", "mvn -B test", ["-", "-", "tests 0 2", "tests 1 2", "tests 2 2", "-", "-", ""]),
     ("tests", "mvn -B test -DforkCount=2", ["-", "-", ""]),  # each of the two JVMs would count its own
     ("tests", "mvn -B test -Down", ["-", "-", "-", ""]),  # the class path it asks for stays
     ("tests", RUN, [*TASKS[:-2], *PLANNED, *TASKS[-2:]]),
@@ -744,8 +771,8 @@ def printed(log: Path) -> list[str]:
     ("tests", f"{RUN} -Pforks=2", TASKS),
     ("tests", f"{RUN} -Pbare", TASKS),  # Gradle's own launcher
     ("tests", f"{RUN} again", [*(f"tasks {n} 8" for n in range(1, 9)), ""]),
-], ids=["modules", "tests-maven", "forks-maven", "own-maven", "tests-gradle", "cached-gradle", "forks-gradle",
-        "launcher-gradle", "two-gradle"])
+], ids=["modules", "tests-maven", "again-maven", "junit4-old-maven", "junit4-maven", "testng-maven", "mixed-maven",
+        "forks-maven", "own-maven", "tests-gradle", "cached-gradle", "forks-gradle", "launcher-gradle", "two-gradle"])
 def test_a_build_of_the_jvm_says_how_many_of_its_modules_or_tests_have_ended(tmp_path, shop, command, told):
     """With the lines that the preparation runs, on a copy of this machine's Maven. The build ends as without the
     readers, and prints the same."""

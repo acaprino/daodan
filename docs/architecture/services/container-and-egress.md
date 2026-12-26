@@ -105,7 +105,8 @@ On Windows the App's place «Macchine» shows the distribution and turns it on a
 
 **Example.** The person presses «Avvia» and the page says «Accesa», with no container. They analyse the shop: the page
 now lists «Preparazione di strumenti e dipendenze» with its CPU and memory, and its last lines. They press «Spegni»:
-the analysis stops, its step says that the person turned the machine off, and «Rianalizza» starts it again.
+the window says «Analisi fermata», the step under way that they turned the machine off, and «Rianalizza» starts the
+analysis again.
 
 Limits:
 

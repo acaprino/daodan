@@ -9,7 +9,7 @@ import type { Links, Mapped, Memory, ModulePhase, RunEvent, Within } from './ser
 
 export type Message = { tone: 'info' | 'warning' | 'error'; title: string; message: string };
 
-const PASS: Record<string, string> = { fresh: 'completato', partial: 'completato in parte', unavailable: 'non disponibile', failed: 'non riuscito', off: 'spento' };
+const PASS: Record<string, string> = { fresh: 'completato', partial: 'completato in parte', unavailable: 'non disponibile', failed: 'non riuscito', off: 'spento', stopped: 'fermato' };
 // The state of the pass that refines the graph of the calls; empty where the run says none.
 export function passWord(s: Pick<Snapshot, 'server'>): string {
   const { state } = pass(s);

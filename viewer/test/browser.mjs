@@ -34,7 +34,7 @@ try {
   // opens in place.
   const STEPS = ['Repository', 'Elenco dei file', 'Lettura del codice', 'Tecnologie', 'Moduli', 'Chiamate', 'Punti di ingresso', 'Esecuzione', 'Grafo finale', 'Sicurezza dipendenze'];
   const NUMBERED = Object.fromEntries(STEPS.map((name, at) => [name, at ? `${at}. ${name}` : name]));
-  const failing = id => ({ ...plan, steps: plan.steps.map(one => (one.id === id ? { ...one, state: 'failed', cause: 'memoria', remedy: undefined } : one)) });
+  const failing = (id, cause = 'memoria') => ({ ...plan, steps: plan.steps.map(one => (one.id === id ? { ...one, state: 'failed', cause, remedy: undefined } : one)) });
   const path = main.getByRole('list', { name: 'Percorso di analisi', exact: true });
   const step = name => path.getByRole('listitem').filter({ hasText: new RegExp(name) });
   const stage = name => path.getByRole('button', { name: new RegExp(`^${name}`) });  // a step that can be opened
@@ -613,6 +613,11 @@ try {
     await line('Analisi incompleta').waitFor();
     await serve({ run: { pass: { state: 'running' }, plan } });
     await page.waitForFunction(() => [...document.querySelectorAll('main button')].some(one => one.textContent === 'Rianalizza' && one.disabled));
+    // turned off with the machine it is over, and is made again from here
+    await serve({ run: { pass: { state: 'stopped' }, plan: failing('link_calls', 'the analysis was stopped: the person turned the Linux machine off') } });
+    await line('Analisi fermata').filter({ hasText: 'Per rifarla premi «Rianalizza»' }).waitFor();
+    await alertIn(run, 'Il passo non è riuscito.').filter({ hasText: 'Hai spento la macchina Linux.' }).waitFor();
+    assert.ok(await again.isEnabled());
     await serve({ run: { pass: { state: 'failed', reason: 'memoria' }, plan: failing('link_calls') } });
     await page.reload();
     await run.waitFor();

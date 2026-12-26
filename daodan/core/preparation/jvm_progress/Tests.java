@@ -1,6 +1,8 @@
 package daodan.progress;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.platform.engine.TestExecutionResult;
@@ -14,11 +16,18 @@ import org.junit.platform.launcher.TestPlan;
  * JUnit 4 through Vintage and every other engine of the Platform count alike. The plan is what is known before the
  * first test: a parameterized method, or another container whose tests are known only as it runs, counts once. What a
  * container that ended early held has ended with it. Tried on JUnit 5.4.0, 5.8.2, 5.11.4, 5.14.5 and 6.1.3.
+ *
+ * A total is of one plan. Where a JVM runs more than one, as Surefire does with the tests it tries again and, since 3.6.1,
+ * with each class of a project that has only JUnit 3 and 4 (`JUnitPlatformProvider.runsOneClassAtATime`), no plan is the
+ * whole: the count goes on from one to the next, without a total. So a plan of one such class never has a total.
  */
 public final class Tests implements TestExecutionListener {
+    private static int before;   // in the plans of this JVM that have ended, also those of another launcher
+
     private final Set<String> left = new HashSet<>();
     private TestPlan plan;
     private int total;
+    private boolean whole;
 
     @Override
     public synchronized void testPlanExecutionStarted(TestPlan started) {
@@ -27,7 +36,9 @@ public final class Tests implements TestExecutionListener {
         }
         plan = started;
         left.clear();
+        List<TestIdentifier> classes = new ArrayList<>();
         for (TestIdentifier root : started.getRoots()) {
+            classes.addAll(started.getChildren(root));
             for (TestIdentifier one : started.getDescendants(root)) {
                 if (started.getChildren(one).isEmpty()) {
                     left.add(one.getUniqueId());
@@ -35,6 +46,7 @@ public final class Tests implements TestExecutionListener {
             }
         }
         total = left.size();
+        whole = before == 0 && !(classes.size() == 1 && classes.get(0).getUniqueId().startsWith("[engine:junit-vintage]"));
         count();
     }
 
@@ -51,6 +63,7 @@ public final class Tests implements TestExecutionListener {
     @Override
     public synchronized void testPlanExecutionFinished(TestPlan finished) {
         if (finished == plan) {
+            before += total;
             Count.say("-");
         }
     }
@@ -69,7 +82,7 @@ public final class Tests implements TestExecutionListener {
 
     private void count() {
         if (total > 0) {
-            Count.say("tests " + (total - left.size()) + " " + total);
+            Count.say("tests " + (before + total - left.size()) + " " + (whole ? total : "-"));
         }
     }
 }

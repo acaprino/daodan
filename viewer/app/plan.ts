@@ -35,6 +35,7 @@ const STATUS: Record<PlanStep['state'], PathStatus> = { pending: 'todo', running
 export const UP_TO_DATE = 'Già aggiornata';
 // A skipped step is up to date, unless it says why it ran nothing (`run_and_observe` with no command chosen): then it was left out.
 export const LEFT_OUT = 'Saltata';
+const NOT_RUN = 'Non eseguita';  // as well as what still waited when the analysis ended
 const SAID: Record<PlanStep['state'], string> = { pending: 'In attesa', running: 'In corso', done: 'Completata', failed: 'Non riuscita', skipped: UP_TO_DATE };
 const TONE: Record<PathStatus, BadgeTone | undefined> = { error: 'danger', running: 'info', done: 'success', skipped: 'success', todo: undefined };
 
@@ -48,14 +49,17 @@ export function duration(from: string | undefined, to: string | undefined, now: 
   return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
 }
 
+// The person turned the Linux machine off (`STOPPED` of daodan/core/app.py): what was under way did not fail by itself.
+const TURNED_OFF = 'the analysis was stopped: the person turned the Linux machine off', STOPPED = 'Fermata';
 const cause = (entry: Pick<PlanStep, 'cause' | 'remedy'> & Pick<PlanAction, 'memory'>) =>
-  (entry.memory ? [memoryWords(entry.memory), `Rimedio: ${MEMORY_REMEDY}`] : [entry.cause, entry.remedy && `Rimedio: ${entry.remedy}`]).filter(Boolean).join(' · ');
+  (entry.cause === TURNED_OFF ? ['Hai spento la macchina Linux. Per rifare l’analisi premi «Rianalizza».']
+    : entry.memory ? [memoryWords(entry.memory), `Rimedio: ${MEMORY_REMEDY}`] : [entry.cause, entry.remedy && `Rimedio: ${entry.remedy}`]).filter(Boolean).join(' · ');
 
 // A step that ended says how its actions did: all of them, some, or none.
 const PARTLY = 'Completata in parte';
 const OUTCOME = { total: 'Esito totale', partial: 'Esito parziale', none: 'Esito nullo' };
 function ended(step: PlanStep, actions: readonly PlanAction[]): { status: PathStatus; said: string; why: string; tone: BadgeTone | undefined } | null {
-  if (step.requested === false && step.state === 'skipped') return { status: 'skipped', said: 'Non eseguita', why: 'Analisi dinamica disattivata.', tone: undefined };
+  if (step.requested === false && step.state === 'skipped') return { status: 'skipped', said: NOT_RUN, why: 'Analisi dinamica disattivata.', tone: undefined };
   if (step.state === 'done' && step.security) {
     const { state, findings, registry } = step.security;
     if (state === 'unavailable') return { status: 'done', said: 'Verifica non disponibile', why: '', tone: 'warning' };
@@ -95,7 +99,8 @@ export function planSteps(s: Run, now = Date.now()): StepRow[] {
     const far = count ? ` · ${count}` : '';
     const left = step.state === 'skipped' && Boolean(step.cause), plain = STATUS[step.state] ?? 'todo';
     const { status, said, why, tone } = ended(step, planOf(s)?.actions ?? []) ?? {
-      status: plain, said: left ? LEFT_OUT : SAID[step.state], why: step.state === 'failed' || left ? cause(step) : '', tone: left ? undefined : TONE[plain],
+      status: plain, said: left ? LEFT_OUT : step.cause === TURNED_OFF ? STOPPED : step.state === 'pending' && complete(s) ? NOT_RUN : SAID[step.state],
+      why: step.state === 'failed' || left ? cause(step) : '', tone: left ? undefined : TONE[plain],
     };
     return { id: step.id, label: title, what, status, note: [said + far, why].filter(Boolean).join(' · '), brief: said + far, said, why, tone,
       count, progress: stepProgress, time: step.started_at && (step.ended_at || step.state === 'running') ? duration(step.started_at, step.ended_at, now) : '' };
@@ -158,7 +163,8 @@ export type ActionRow = {
 export function actionRow(action: PlanAction): ActionRow {
   const adapter = action.id.startsWith(action.step + ':') ? action.id.slice(action.step.length + 1) : '';
   const tools = action.tools?.length ? action.tools.join(', ') : adapter;
-  const [state, tone] = action.state === 'skipped' && action.cause ? ['Non eseguita', undefined] as const
+  const [state, tone] = action.state === 'skipped' && action.cause ? [NOT_RUN, undefined] as const
+    : action.cause === TURNED_OFF ? [STOPPED, 'warning'] as const
     : action.state === 'done' && action.outcome === 'partial' ? [PARTLY, 'warning'] as const
     : action.state === 'done' && action.outcome === 'none' ? [OUTCOME.none, 'danger'] as const
     : ACTION_STATE[action.state] ?? [action.state, undefined];
@@ -238,7 +244,7 @@ export function planPercent(s: Run): number {
 
 const PHASE: Record<string, string> = {
   fresh: 'Analisi completata', partial: 'Analisi completata in parte', unavailable: 'Analisi completata in parte',
-  failed: 'Grafo delle chiamate non rifinito', off: 'Passaggio del grafo spento',
+  failed: 'Grafo delle chiamate non rifinito', off: 'Passaggio del grafo spento', stopped: 'Analisi fermata',
 };
 // The step under way by its title, else how the run ended.
 export function planPhase(s: Run): string {
@@ -251,6 +257,7 @@ const working = (s: Run) => !isOpenedFile(s) && (!complete(s) || planSteps(s).so
 export const runningAnalysis = (s: Run) => isPreparing(s) || (ctx(s) !== null && working(s));
 // Coverage is shared by the status row and the desktop notice. A finished plan can still have gaps.
 function outcome(s: Run & Partial<Pick<Snapshot, 'graph'>>) {
+  if (pass(s).state === 'stopped') return 'Analisi fermata';
   if ((passAlert(s) !== null && pass(s).state !== 'off') || planSteps(s).some(row => row.status === 'error')) return 'Analisi incompleta';
   if (planOf(s)?.steps.some(step => step.state === 'done' && (step.security?.findings || step.security?.registry)))
     return 'Analisi completata con avvisi sulle dipendenze';
@@ -281,6 +288,7 @@ export function statusOf(s: Run & Pick<Snapshot, 'serverError' | 'graph'>): { st
   if (isOpenedFile(s)) return { state: 'File aperto', tone: 'success', text: ctx(s)!.opened_file ?? '', percent: null };
   if (working(s)) return { state: 'Analisi in corso', tone: 'info', text: planPhase(s), percent: planPercent(s) };
   const end = outcome(s);
+  if (end === 'Analisi fermata') return { state: end, tone: 'warning', text: 'Per rifarla premi «Rianalizza»', percent: null };
   if (end === 'Analisi incompleta') return { state: end, tone: 'warning', text: passAlert(s) ? planPhase(s) : 'Un passo non è riuscito', percent: null };
   return { state: 'Contesto pronto', tone: end === 'Analisi completata' ? 'success' : 'warning', text: end, percent: null };
 }
