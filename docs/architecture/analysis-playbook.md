@@ -164,13 +164,15 @@ tells a program nothing. Its card says `none` and the page keeps «Sta lavorando
      by the name of the runner, the `awk` program that counts those lines in the log: `watch(run, tool, log)`. Where
      another command of the tool lists how many there will be, `TOTAL` has it for the exact command lines it is true of:
      `watch(run, tool, log, argv, folder)`.
-   - **A reader beside the tool**, where its output does not say it: a plugin, a listener or an init script that adds
-     `<unit> <done> <total|->` to the file that `DAODAN_PROGRESS` names.
+   - **A reader beside the tool**, where its output does not say it: a plugin, a reporter, a listener or an init script
+     that adds `<unit> <done> <total|->` to the file that `DAODAN_PROGRESS` names.
 
    The rules hold for both:
 
    - Turn a reader on with the option, variable or plugin the tool documents. It leaves the tool's exit code and the
      output that other readers use as they are, and the tool goes on when the reader fails.
+   - A reader takes the place of nothing the project configured. An option that would replace it names it again, and where
+     it cannot that run has no count.
    - Only numbers and the unit leave the container. Names, paths, addresses and output stay in it.
    - Do not estimate. No count of Daodan's in the place of the tool's, no time left, no reading of a bar.
 3. **Show.** Nothing here knows the tool. The project's code can write the line too, so the host drops one that breaks

@@ -1032,7 +1032,8 @@ def run_processes(
         def inputs() -> dict:
             base = {
                 f"{IN}/{DRIVER.name}": DRIVER,
-                **({f"{IN}/{tool_progress.PYTEST.name}": tool_progress.PYTEST}
+                **({f"{IN}/{tool_progress.PYTEST.name}": tool_progress.PYTEST,
+                    f"{IN}/{tool_progress.NODE_NAME}": tool_progress.NODE}
                    if any(one.get("verify") for one in run_plan["apps"]) else {}),
                 **({f"{IN}/{file.name}": file for file in (WINDOW_PROBE, WINDOW_READER, WINDOW_TK)}
                    if any(by_window(one) for one in run_plan["apps"]) else {}),

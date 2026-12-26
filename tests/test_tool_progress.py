@@ -4,14 +4,17 @@ and what the host believes of it.
     python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py
 
 No container: the shell functions run in this machine's `sh`, and pytest, Gradle, Go and Cargo, where they are, on
-projects written here. To try another version put its program first on PATH, or give the Python that has its pytest:
+projects written here. To try another version put its program first on PATH, or give the Python that has its pytest.
+Vitest, Jest and Playwright need a folder that has them (`npm i --prefix <folder> vitest jest @playwright/test`):
 
     DAODAN_TRY_PYTHON=<python> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k pytest
+    DAODAN_TRY_NODE=<folder> python -B -m pytest -q -p no:cacheprovider tests/test_tool_progress.py -k node
 
 The last test runs each tool in a real container, on Modal:
 
     modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_tool_progress.py -k real_container -q"
 """
+import json
 import os
 import re
 import shlex
@@ -23,7 +26,7 @@ from pathlib import Path
 import pytest
 
 from daodan.core import container, dynamic, tool_progress
-from daodan.core.dynamic import app, clang, go, jvm, module_runtime, pytest_progress, python, runner
+from daodan.core.dynamic import app, clang, go, javascript, jvm, module_runtime, pytest_progress, python, runner
 from daodan.core.dynamic import rust as rust_tests
 from daodan.core.indexers import rust
 from daodan.core.mcp_service import MapService
@@ -34,6 +37,8 @@ SHELL = shutil.which("sh")
 posix = pytest.mark.skipif(os.name == "nt" or not SHELL, reason="the script of a Linux container")
 GRADLE = shutil.which("gradle")
 PYTHON = os.environ.get("DAODAN_TRY_PYTHON", sys.executable)
+NODE_MODULES = Path(os.environ.get("DAODAN_TRY_NODE", "/nowhere"), "node_modules")
+node = pytest.mark.skipif(not shutil.which("npm"), reason="no Node on this machine")
 
 
 def lacks(module: str):
@@ -320,6 +325,98 @@ def test_cargo_says_how_many_tests_have_ended(tmp_path):
         ended.stdout, (tmp_path / "tool.log").read_text(encoding="utf-8"))
 
 
+SEEN = "JSON.stringify([process.argv.slice(2), process.env.NODE_OPTIONS, process.env.DAODAN_PROGRESS || null])"
+
+
+def counted_by_node(tmp_path: Path, shop: Path, command: str) -> tuple[list[str], str]:
+    """What the reader of the tools of Node wrote as the project's `command` ran, and the command's output. The command
+    ends as without the reader, and leaves the same lines in the file `seen`."""
+    (tmp_path / "node_modules").mkdir()
+    reader, said = shutil.copy(tool_progress.NODE, tmp_path / tool_progress.NODE_NAME), tmp_path / "said"
+    ran = []
+    for given in ({}, {tool_progress.VARIABLE: str(said), "NODE_OPTIONS": f"--no-warnings --require {reader}"}):
+        (shop / "seen").unlink(missing_ok=True)
+        said.write_text("", encoding="utf-8")
+        ended = subprocess.run(["sh", "-c", command], capture_output=True, text=True, timeout=120, cwd=shop,
+                               env={**os.environ, "CI": "true", "NODE_OPTIONS": "--no-warnings", **given})
+        ran.append((ended.returncode, sorted((shop / "seen").read_text(encoding="utf-8").splitlines())))
+    assert ran[0] == ran[1] and ran[0][1], ended.stdout + ended.stderr
+    return said.read_text(encoding="utf-8").splitlines(), ended.stdout
+
+
+OWN = "class { constructor() { require('fs').appendFileSync('seen', 'the reporter of the project\\n') } }"
+NODE_SHOPS = {  # the first version that is counted, the test script, the head of a test file, the configuration, the count
+    "vitest": ((3, 0), "vitest run", "import { test } from 'vitest'\nimport fs from 'fs'\n", {
+        "vitest.config.mjs": "export default { test: { reporters: ['default', new URL('own.cjs', import.meta.url).pathname] } }"},
+        ["files 0 3", "files 1 3", "files 2 3", "files 3 3"]),
+    "jest": ((20, 0), "jest --runInBand", "const fs = require('fs')\n", {
+        "jest.config.js": "module.exports = { reporters: ['default', '<rootDir>/own.cjs'] }"},
+        ["files 0 3", "files 1 3", "files 2 3", "files 3 3"]),
+    # the test that fails is tried again, and counts once
+    "playwright": ((1, 63), "playwright test --workers=1", "const { test } = require('@playwright/test')\nconst fs = require('fs')\n", {
+        "playwright.config.js": "module.exports = { retries: 1, reporter: [['list'], ['./own.cjs']] }"},
+        ["tests 0 4", "tests 1 4", "tests 2 4", "tests 3 4", "tests 3 4", "tests 4 4"]),
+}
+
+
+@posix
+@node
+@pytest.mark.parametrize("tool", NODE_SHOPS)
+def test_a_tool_of_node_says_how_many_of_its_tests_have_ended(tmp_path, tool):
+    """From the project's own script, with a reporter of its own and a test that fails. An older version says nothing.
+    Either way the tests see the command line and the options of Node that they see without the reader."""
+    if not (NODE_MODULES / tool).is_dir():
+        pytest.skip(f"no {tool} in DAODAN_TRY_NODE")
+    version = json.loads((NODE_MODULES / tool / "package.json").read_text(encoding="utf-8"))["version"].split(".")
+    since, command, head, configuration, told = NODE_SHOPS[tool]
+    shop = written(tmp_path / "shop", {
+        "package.json": json.dumps({"name": "shop", "scripts": {"test": command}}), "own.cjs": f"module.exports = {OWN}",
+        **configuration, **{
+            f"part{n}.test.js": f"{head}test('part{n}', () => {{ fs.appendFileSync('seen', '{n}' + {SEEN} + '\\n') }})\n"
+                                + "test('bad', () => { throw new Error('1 != 2') })\n" * (n == 2) for n in range(1, 4)}})
+    (shop / "node_modules").symlink_to(NODE_MODULES)
+    said, output = counted_by_node(tmp_path, shop, "npm test")
+    assert said == ([*told, ""] if tuple(map(int, version[:2])) >= since else []), output
+
+
+@posix
+@node
+@pytest.mark.parametrize(("tool", "knows", "configured", "words", "after"), [
+    ("vitest", "onTestRunStart", [["dot", {}], ["junit", {}]], "run -- cart",
+     "run --reporter=dot --reporter=junit --reporter=READER -- cart"),
+    ("vitest", "onTestRunStart", [["junit", {"outputFile": "x"}]], "run --reporter dot", "run --reporter dot --reporter=READER"),
+    ("vitest", "onTestRunStart", [["dot", {}], ["junit", {"outputFile": "x"}]], "run", "run"),
+    ("vitest", "onTestRunStart", [["./own.mjs", {}]], "run", "run"),
+    ("vitest", "onTestRunStart", [{"an object": "of the configuration"}], "run", "run"),
+    ("vitest", "onFinished", [["default", {}]], "run", "run"),
+    ("jest", "", None, "--ci", "--ci --reporters=default --reporters=READER"),
+    ("jest", "", [["default", {}], ["/work/own.js", {"to": "x"}]], "--ci", "--ci"),
+    ("playwright", "--add-reporter <reporter>", None, "test --reporter=html", "test --reporter=html --add-reporter=READER"),
+    ("playwright", "--add-reporter <reporter>", None, "show-report", "show-report"),
+    ("playwright", "--reporter <reporter>", None, "test", "test"),
+])
+def test_the_reporter_of_a_tool_of_node_takes_the_place_of_no_other(tmp_path, tool, knows, configured, words, after):
+    """What a tool's command line gets, by what the tool answers of itself: the reporters of the project stay, or there
+    is no count. What the project's configuration prints, or leaves running, does not spoil the answer. A reader that
+    fails stops nothing."""
+    program = (f"if (process.argv.includes('--help')) {{ console.log({json.dumps(knows)}); process.exit() }}\n"
+               "if (process.argv.includes('--showConfig')) {\n  console.log('the configuration says a word')\n"
+               f"  console.log(JSON.stringify({{ globalConfig: {{ reporters: {json.dumps(configured)} }} }}, null, 2)); process.exit()\n}}\n"
+               "console.log(process.argv.slice(2).join(' '))\n"
+               "const own = process.argv.find(word => word.includes('javascript_progress'))\n"
+               "if (own) { const One = require(own.split('=')[1]); const one = new One(); one.onRunStart(); one.onEnd() }\n"
+               f"require('fs').writeFileSync('seen', {SEEN})\n")
+    shop = written(tmp_path / "shop", {
+        f"node_modules/{tool}/package.json": json.dumps({"name": tool, "bin": {tool: "bin/main.js"}}),
+        f"node_modules/{tool}/bin/main.js": program, f"node_modules/{tool}/dist/chunks/cli.js": f"// {knows}\n",
+        f"node_modules/{tool}/dist/node.js": "exports.parseCLI = words => ({ options: words })\nexports.resolveConfig = "
+            "async () => { console.log('the configuration says a word'); setInterval(() => {}, 1000)\n"
+            f"  return {{ test: {{ reporters: {json.dumps(configured)} }} }} }}\n"})
+    said, output = counted_by_node(tmp_path, shop, f"node node_modules/{tool}/bin/main.js {words}")
+    reader = str(tmp_path / tool_progress.NODE_NAME)
+    assert output == after.replace("READER", reader) + "\n" and said == ([""] if "READER" in after else [])
+
+
 def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
     """Each integration by its own script: a watch is always ended."""
     meson = {"root": ".", "argv": ["meson", "test"], "runner": "meson", "build": "meson"}
@@ -331,12 +428,16 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
     linked = {"root": "till", "argv": ["till"], "runner": "meson", "mode": "start", "declared_in": "meson.build",
               "surface": "cli", "build": {"argv": ["meson", "compile", "-C", "build"], "runner": "meson"}}
     prepared, tested = jvm.scripts(gradle, 2)
-    checked = [{"path": "t", "runner": "pytest", "argv": ["pytest"]}, {"path": "go.mod", "runner": go.RUNNER, "argv": go.ARGV}]
+    checked = [{"path": "t", "runner": "pytest", "argv": ["pytest"]}, {"path": "go.mod", "runner": go.RUNNER, "argv": go.ARGV},
+               {"path": "package.json", "runner": "jest", "script": "test"}]
+    scripted = [{"root": "web", "runner": "vitest", "declared_in": "web/package.json#scripts.test"},
+                {"root": ".", "runner": "turbo", "declared_in": "package.json#scripts.test"}]
     texts = {"cargo": rust.scripts([".", "api"], [])[1], "gradle": tested,
              "meson": clang.scripts({"runs": [meson]}, {})[1],
              "go": go.scripts({"runs": [{"root": "api", "runner": go.RUNNER, "argv": go.ARGV}]})[1],
              "rust": rust_tests.scripts({"runs": [{"root": "api", "runner": rust_tests.RUNNER, "argv": rust_tests.ARGV}]})[1],
              "modules": "\n".join(module_runtime.test_lines({"root": ".", "verify": checked}, 1, {}, "/out")),
+             "node": javascript.scripts({"runs": scripted}, [])[1],
              "builds": runner.build_scripts({"apps": [built, linked]}, [])[1],
              "pytest": python.scripts({"runs": suites, "gaps": []})[1]}
     for name, text in texts.items():
@@ -350,6 +451,11 @@ def test_the_scripts_watch_the_tools_that_say_how_far_they_are():
     assert tool_progress.watch(0, go.RUNNER, "$OUT/tests-0.log", go.ARGV, "/work/api") in texts["go"]
     assert tool_progress.watch(1, go.RUNNER, "/out/verify-1-1.log", go.ARGV, "/work") in texts["modules"]
     assert all("go list" in texts[name] for name in ("go", "modules"))
+    # The tools of Node one at a time: under Turborepo more of them would count at once.
+    assert tool_progress.watch(0) in texts["node"] and "daodan_watch 1 " not in texts["node"]
+    assert "${DAODAN_PROGRESS:+ --require /daodan/state/in/node_modules/javascript_progress.cjs}" in texts["node"]
+    assert [tool_progress.NODE_NAME in line for line in texts["modules"].splitlines() if " && timeout -k " in line] == [
+        False, False, True]
     assert jvm_prep.GRADLE_TASKS in jvm_prep.HEAD and tool_progress.FUNCTIONS in jvm_prep.HEAD
 
 
@@ -504,7 +610,19 @@ def crate(name: str, before: str, wait: float) -> dict:
 
 
 CART = "#include <stdlib.h>\n#include <unistd.h>\nint main(int count, char **words) { return sleep(3 * atoi(words[1])); }\n"
+
+
+def packaged(test: str, head: str, **needs: str) -> dict:
+    """A package whose `test` script runs four files, one after the other."""
+    return {"package.json": json.dumps({"name": "shop", "version": "1.0.0", "scripts": {"test": test}, "devDependencies": needs}),
+            **{f"part{n}.test.js": f"{head}test('part{n}', () => new Promise(done => setTimeout(done, 2500)))\n" for n in range(1, 5)}}
+
+
 SHOPS = {  # each step takes longer than the time between two values
+    "vitest": packaged("vitest run --no-file-parallelism", "import { test } from 'vitest'\n", vitest="5.1.2"),
+    "jest": packaged("jest --runInBand", "", jest="30.5.2"),
+    "playwright": packaged("playwright test --workers=1", "const { test } = require('@playwright/test')\n",
+                           **{"@playwright/test": "1.66.1"}),
     "pytest": {"requirements.txt": "pytest\n", "tests/test_cart.py":
                "import time\nimport pytest\n\n\n@pytest.mark.parametrize('n', range(6))\ndef test_cart(n):\n"
                "    time.sleep(2.5)\n"},
@@ -563,6 +681,9 @@ def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool,
                                      "config": {"sources": ["cart.c"]}}]}),
         "go": (go, {"units": [{"kind": "go-module", "root": ".", "name": "shop"}]}),
         "rust": (rust_tests, {"units": [{"kind": "cargo-crate", "root": ".", "name": "shop"}]}),
+        **{name: (javascript, {"units": [{"kind": "npm-package", "root": ".", "name": "shop"}], "tests": [
+            {"root": ".", "runner": name, "declared_in": "package.json#scripts.test", "args": []}]})
+           for name in tool_progress.NODE_RUNNERS},
     }[tool]
     planned = observer.plan(record, sorted(files), files.get)
     seen, _ = dynamic._observe_tests(observer, project, project, planned, [], {"env": {}}, out, None, report)
@@ -572,7 +693,8 @@ def ran(tool: str, project: Path, files: dict, out: Path, report) -> tuple[bool,
 @pytest.mark.skipif(os.environ.get("DAODAN_CONTAINER_SMOKE") != "1", reason="requires Kiri in a Modal VM")
 @pytest.mark.parametrize(("tool", "totals"), [
     ("pytest", {"tests": 6}), ("module", {"tests": 6}), ("gradle", {"tasks": 10}), ("meson", {"steps": 6, "tests": 4}),
-    ("cmake", {"tests": 4}), ("cargo", {"targets": None}), ("go", {"packages": 4}), ("rust", {"tests": None})])
+    ("cmake", {"tests": 4}), ("cargo", {"targets": None}), ("go", {"packages": 4}), ("rust", {"tests": None}),
+    ("vitest", {"files": 4}), ("jest", {"files": 4}), ("playwright", {"tests": 4})])
 def test_from_a_real_container_the_count_reaches_the_journal_while_the_tool_works(tmp_path, tool, totals):
     """The whole way, from the tool in Daodan's own Kiri to the events the page reads. The counts are printed for the
     record."""

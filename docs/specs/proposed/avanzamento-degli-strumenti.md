@@ -3,8 +3,9 @@
 [Specifiche](../README.md#proposed) · [Regola e contratto](../../architecture/analysis-playbook.md#report-the-progress-of-a-tool) · [Decisione](../../adr/2026-12-25-return-the-finest-progress-each-tool-gives.md) · [Roadmap](../../roadmap.md#stato-generale-dei-filoni)
 
 **Stato · 26 dicembre 2026.** Il percorso intero è nel codice, dalla riga nel container alla pagina. Hanno un lettore
-pytest, Gradle, Go, Cargo, Meson e CTest. Mancano gli altri strumenti e alcuni passi. Nessun conteggio è stato letto in un
-container vero: la [prova](../../../tests/test_tool_progress.py) è pronta (`real_container`) e aspetta la corsa.
+pytest, Vitest, Jest, Playwright, Gradle, Go, Cargo, Meson e CTest. Mancano gli altri strumenti e alcuni passi. Nessun
+conteggio è stato letto in un container vero: la [prova](../../../tests/test_tool_progress.py) è pronta (`real_container`)
+e aspetta la corsa.
 
 ## In breve
 
@@ -16,24 +17,24 @@ strumento sta nella sua [scheda](../../reference/build-tools/README.md#capabilit
 
 Questa pagina dice che cosa manca, e in che ordine.
 
-**Esempio.** Il `web` del negozio ha 60 test con Playwright, che dice a un reporter quanti sono e quando finisce ognuno.
-Il lettore non c'è ancora, quindi la pagina dice «Sta lavorando» con le misure del container. Con il lettore direbbe
-«14 di 60 test, 23%», senza altre modifiche: né il server né la pagina conoscono lo strumento.
+**Esempio.** I 60 test della `billing` del negozio sono un solo task di Gradle: finché non finiscono, la pagina resta su
+«41 di 126 task, 32%». JUnit dice a un listener quanti test ci sono e quando finisce ognuno, ma quel lettore non c'è
+ancora. Con il lettore la pagina direbbe «14 di 60 test, 23%», senza altre modifiche: né il server né la pagina conoscono
+lo strumento.
 
 ## I lettori che mancano
 
 L'ordine segue quanti progetti usano lo strumento, tra i 228 di [`examples/`](../../reference/reference-corpus.md) con un
 comando di test (il `runner` in `commands.json`, contato il 26 dicembre 2026). Quanto durano quei test non è misurato.
 
-1. **I test di JavaScript** (76 progetti con Vitest, Playwright o Jest). Un reporter ciascuno, poi Mocha.
-2. **Il test runner di Node** (25). Solo quanti finora.
-3. **JUnit Platform** (24). Un solo lettore per i test di Gradle, Maven, Ant e sbt che la usano.
-4. **.NET** (15). I test, dove il progetto usa Microsoft.Testing.Platform.
-5. **unittest e Django** (11). Contano come pytest, ma il comando va avviato da un programma di Daodan.
-6. **Gli altri**, quando si tocca la loro integrazione: i moduli di Maven, gli ambienti di tox, Bazel, Conan, e chi dà
-   solo quanto ha fatto finora (la build di Cargo nel passo 7, Ant, sbt, Autotools, Bun), e ogni altro strumento che,
-   nella sua scheda o tra gli strumenti senza scheda, dà un conteggio non ancora restituito: APT, webpack, Vite, Karma con
-   Jasmine.
+1. **Il test runner di Node** (25 progetti). Solo quanti finora.
+2. **JUnit Platform** (24). Un solo lettore per i test di Gradle, Maven, Ant e sbt che la usano.
+3. **.NET** (15). I test, dove il progetto usa Microsoft.Testing.Platform.
+4. **unittest e Django** (11). Contano come pytest, ma il comando va avviato da un programma di Daodan.
+5. **Gli altri**, quando si tocca la loro integrazione: Mocha, i moduli di Maven, gli ambienti di tox, Bazel, Conan, e
+   chi dà solo quanto ha fatto finora (la build di Cargo nel passo 7, Ant, sbt, Autotools, Bun), e ogni altro strumento
+   che, nella sua scheda o tra gli strumenti senza scheda, dà un conteggio non ancora restituito: APT, webpack, Vite,
+   Karma con Jasmine.
 
 Ogni lettore si prova con l'output registrato o con lo strumento stesso, poi su un motore vero quando il proprietario
 chiede la corsa.
@@ -43,6 +44,9 @@ chiede la corsa.
 - **I passi 4 e 6** contano le fonti finite sul totale, ma non riportano le fasi dei loro container.
 - **Le esecuzioni con valori privati** fanno uscire l'output solo a fase finita.
 - **I test dei moduli sotto tox**: il comando non passa agli ambienti le variabili che servono al lettore di pytest.
+- **Una parte dei test JavaScript**: quelli affidati a Turborepo, Nx o Lerna, e gli
+  [altri casi](../../reference/languages.md#progress-of-the-tools-without-a-card) in cui il lettore non può entrare senza
+  cambiare la corsa.
 
 ## Che cosa dicono le misure che abbiamo
 

@@ -302,7 +302,9 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
    generates root `tsconfig.json` extending `tsconfig.project.json`, `@vue/language-core@3.3.14` fallback,
    `typescript_unbound.js` capped at 4 regexes #213). Step 7 preloads `NODE_OPTIONS="--require .../javascript_record.js"`
    (`@babel/core@7.29.7`, without breaking serialized `page.evaluate` functions W3 C5) and runs every recorded script with
-   the **restore manager** ([ADR 22/12](../adr/2026-12-22-run-recorded-package-tests-with-the-restore-manager.md)).
+   the **restore manager** ([ADR 22/12](../adr/2026-12-22-run-recorded-package-tests-with-the-restore-manager.md)). A
+   script of Vitest, Jest or Playwright also gets the
+   [reader of its count](languages.md#progress-of-the-tools-without-a-card).
 
 | Tool | Recognized by | Started with | Correct today |
 | --- | --- | --- | --- |
@@ -328,6 +330,11 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
   (`Running as root without --no-sandbox is not supported`) on `caprine` and `beekeeper-studio` when started without
   browser exploration; fixed by exporting `ELECTRON_DISABLE_SANDBOX=1` and probing the window on `DISPLAY=:99` (see
   [Desktop windows, Electron and Tauri](#desktop-windows-electron-and-tauri)).
+- **A reporter of Daodan's in Vitest and Jest (26 December 2026).** Vitest 3.0.9 with Vite 6 gave a reporter in a plain
+  folder to the project's Vite, which refused a file outside the project, and no test ran. From a folder named
+  `node_modules` Vitest loads it as it is. Their option takes the place of the configuration's reporters, so the reader
+  names those again. With one worker Jest runs the tests in its own process, where they saw the added words in
+  `process.argv`: the reader takes them away.
 
 **Example.** The shop pins Node 18 and says nothing about npm. Daodan installs Node 18 and keeps the npm it ships with.
 Its legacy `ui/` folder has a Yarn 1 lockfile without `.yarnrc.yml`, so Yarn 1 restores it with `--frozen-lockfile` in
@@ -336,13 +343,15 @@ an isolated `COREPACK_HOME` and the lockfile stays untouched.
 **When it changes.** For npm, check the oldest Node it supports (`test_toolchain_defaults.py`). For pnpm, check
 `verifyDepsBeforeRun` and process-group handling. For Yarn/Renovate, check `@yarnpkg/parsers` (`3.1.0` inside Renovate
 `44.239.1`), Classic v1 detection and Corepack strict mode. For `tsc`, re-record `tests/fixtures/premap/outputs/tsc_alias.json`
-in a container. For Bun, check lockfile format and JSC inspector.
+in a container. For Bun, check lockfile format and JSC inspector. For Vitest, Jest and Playwright, run
+`tests/test_tool_progress.py -k node` with `DAODAN_TRY_NODE` on a folder where the new version is installed.
 
 **Reference tests.** `tests/test_toolchain_defaults.py`, `tests/test_codebase_map_preparation.py`,
 `tests/test_codebase_map_shared_node.py`, `tests/test_security_sources.py`,
 `test_verified_web_module_follows_its_processes_into_a_process_group_of_their_own` in
 `tests/test_codebase_map_dynamic_app.py`, `tests/test_real_package_build_tools.py`,
-`tests/test_real_monorepo_build_tools.py` (gate `BUILD_TOOLS`), and [`pnpm-version`](../../benchmarks/pnpm-version/README.md).
+`tests/test_real_monorepo_build_tools.py` (gate `BUILD_TOOLS`), `tests/test_tool_progress.py` (with `DAODAN_TRY_NODE`,
+and gate `CONTAINER`), and [`pnpm-version`](../../benchmarks/pnpm-version/README.md).
 
 ### Next.js, web frameworks and stylesheets
 

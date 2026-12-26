@@ -76,7 +76,7 @@ from daodan.core.analysis_services import Observation, ObservationFailure, Obser
 
 from daodan.core import container
 from daodan.core import dynamic
-from daodan.core import preparation
+from daodan.core import preparation, tool_progress
 from daodan.core.dynamic import module_runtime
 from daodan.core.indexers import typescript  # the image, the unit kinds and the restores of the analyzer of the same languages
 
@@ -280,8 +280,8 @@ def scripts(planned: dict, restores: list[str], *, open_inspector: bool = False,
                f"[ -e {CORE}/package.json ] || {{ echo 'DAODAN-MISSING @babel/core@{BABEL}' >&2; exit 70; }}",
                *chains["lines"],
                 "cd /work || exit 70", *restores]
-    # Only a Playwright run gets the extra argument (its DOM preload).
-    preload = f"--require {IN}/{RECORDER.name}"
+    # Only a run that is watched gets the reader, and only a Playwright run the extra argument (its DOM preload).
+    preload = f"--require {IN}/{RECORDER.name}${{{tool_progress.VARIABLE}:+ --require {IN}/{tool_progress.NODE_NAME}}}"
     script_preload = preload
     browser_env = ""
     script_browser_env = ""
@@ -318,7 +318,12 @@ def scripts(planned: dict, restores: list[str], *, open_inspector: bool = False,
             return f"script {at} {shlex.quote(prefix + 'exec ' + shlex.join(run['argv']))}{controls}"
         return f"run {at} {manager} {shlex.quote(_script(run))}{controls}"
 
-    execute = ["set -u", module_runtime.CPUS_LINE, f"mkdir -p {OUT}",
+    def watched(number: int, run: dict) -> list[str]:
+        line = preparation.node.prefix(run.get("scope", {})) + invoke(number, run)
+        return ([tool_progress.watch(number), line, tool_progress.UNWATCH] if run["runner"] in tool_progress.NODE_RUNNERS
+                else [line])
+
+    execute = ["set -u", module_runtime.CPUS_LINE, f"mkdir -p {OUT}", tool_progress.FUNCTIONS,
                f"export DYN_ROOT=/work DYN_BABEL={CORE} TURBO_ENV_MODE=loose TURBO_FORCE=true TURBO_TELEMETRY_DISABLED=1"
                f" NX_DAEMON=false NX_NO_CLOUD=true NX_SKIP_NX_CACHE=true DYN_TEST_INSPECTOR={int(open_inspector)}",
                *function("run", f'{browser_env}NODE_OPTIONS="{preload}"', '"$3" run "$4"'),
@@ -327,8 +332,7 @@ def scripts(planned: dict, restores: list[str], *, open_inspector: bool = False,
                   if any(run.get("script") and run["runner"] != "bun" for run in runs) else ()),
                 *(function("bun_run", "", f'sh {IN}/{BUN_LAUNCHER.name} sh -c "$3"') if bun_needed else ()),
                 *(line for number, run in enumerate(runs)
-                  for line in ["(", *preparation.node.module_lines(run),
-                               preparation.node.prefix(run.get("scope", {})) + invoke(number, run), ")"])]
+                  for line in ["(", *preparation.node.module_lines(run), *watched(number, run), ")"])]
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n", chains
 
 
@@ -566,7 +570,7 @@ def observe(project: Path, planned: ObservationPlan, out_dir: Path, engine=None)
                                        runtime=restored.get("runtime"))
 
     def inputs() -> dict:
-        return {f"{IN}/{RECORDER.name}": RECORDER,
+        return {f"{IN}/{RECORDER.name}": RECORDER, f"{IN}/{tool_progress.NODE_NAME}": tool_progress.NODE,
                 **({f"{IN}/{path.name}": path for path in (BUN_RECORDER, BUN_LAUNCHER)}
                    if any(run["runner"] == "bun" for run in runs) else {}),
                 **({f"{IN}/{path.name}": path for path in (PLAYWRIGHT_CONTROLS, CONTROL_READER, PLAYWRIGHT_PREPARE)}
