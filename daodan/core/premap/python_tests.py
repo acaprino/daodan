@@ -28,11 +28,11 @@ from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core import python_manifests, test_runners
 from daodan.core.build_units import normalize_pypi_name, parse_error
-from daodan.core.premap import command_nodes, make, requirements, shell
+from daodan.core.premap import command_nodes, make, poe, requirements, shell
 from daodan.core.paths import inside, outermost
 
-# v7: runner() recognizes Django's manage.py / django-admin test and unwraps env/coverage flags
-NAME, VERSION, RANK = "python-tests", "daodan/premap/v7", "reader"
+# v8: also reads literal unittest commands from Poe the Poet tasks (`[tool.poe.tasks]`, `poe_tasks.*`)
+NAME, VERSION, RANK = "python-tests", "daodan/premap/v8", "reader"
 CONFIGS = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml")
 MANIFESTS = ("pyproject.toml", "setup.cfg")
 LISTS = (("dependency-groups.", "groups"), ("project.optional-dependencies.", "extras"))  # installed by their name
@@ -259,12 +259,25 @@ def tox_commands(text: str):
 
 
 def _commands(rel: str, text: str):
-    if PurePosixPath(rel).name == "tox.ini":
+    base = PurePosixPath(rel).name
+    if base == "tox.ini":
         parser = configparser.ConfigParser(interpolation=None, strict=False, inline_comment_prefixes=("#",))
         parser.read_string(text)
         for section in parser.sections():
             if section == "testenv" or section.startswith("testenv:"):
                 yield from tox_commands(parser.get(section, "commands", fallback=""))
+        return
+    if base == "pyproject.toml" or base in poe.POEFILES:
+        tasks, _, _ = poe.parse_config(rel, text)
+        for task in tasks.values():
+            for kind, payload in task["actions"]:
+                if kind == "cmd" and isinstance(payload, str):
+                    commands = shell.written(payload)
+                    if commands is None:
+                        raise ValueError("Install the bash grammar to read Poe task commands.")
+                    for _, words, _, whole in commands:
+                        if whole:
+                            yield words
         return
     recipes = {}
     _, _, errors = command_nodes._make(rel, text, "npm", recipes=recipes)
@@ -310,8 +323,8 @@ def run(context: FactContext) -> FactResult | None:
         if name == "conftest.py":
             conftests.append(_folder(rel))
             continue
-        wanted = name in CONFIGS or name in MANIFESTS or name in ("tox.ini", "setup.py") or name in make.MAKEFILES \
-            or requirements.is_requirements(rel)
+        wanted = (name in CONFIGS or name in MANIFESTS or name in ("tox.ini", "setup.py") or name in make.MAKEFILES
+                  or name in poe.POEFILES or requirements.is_requirements(rel))
         if not wanted:
             continue
         try:
@@ -331,7 +344,7 @@ def run(context: FactContext) -> FactResult | None:
                          "detail": parse_error(error), "remedy": "Check the test configuration syntax."})
             continue
         args = None
-        if name == "tox.ini" or name in make.MAKEFILES:
+        if name in ("tox.ini", "pyproject.toml") or name in make.MAKEFILES or name in poe.POEFILES:
             try:
                 args = _unittest(rel, text)
             except (ValueError, configparser.Error, LookupError) as error:
