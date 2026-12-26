@@ -32,7 +32,7 @@ row in the [register](../upstream-gaps.md#register-of-forks-and-gaps).
 ## Alternatives considered
 
 - **Always the latest release.** It was the rule from 23 December. A project that is complete and locked could not be
-  restored, although a maintained pnpm reads its file.
+  restored, although pnpm 9 reads its file.
 - **pnpm 8 for format 6.0.** It was the default when the format appeared. pnpm 9 reads the same file and is newer.
 - **Convert the lockfile.** It would change the project's file and could change the locked versions.
 
@@ -40,6 +40,9 @@ row in the [register](../upstream-gaps.md#register-of-forks-and-gaps).
 
 - The restore installs the versions of the lockfile, and the file stays as it was. The version chosen is Daodan's and
   never enters the pre-map as the project's declaration.
+- pnpm [supports only 10 and later](https://github.com/pnpm/pnpm/security/policy). The last release of the 9 line is
+  9.15.9, of March 2025, and a defect found in it stays. It is accepted because pnpm runs only in the container, and no
+  supported release installs the format.
 - pnpm 9 asks for Node 18.12 or later. A project that declares an older Node keeps its restore error.
 - Formats 5.x and 6.1 have no line, since no measured project uses them without a declaration. Their restore ends in
   `restore_failed`, with pnpm's own message.
