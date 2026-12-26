@@ -211,6 +211,7 @@
        "project": "next-subscriptions",
        "next": "14.2.3",
        "manager": "pnpm",
+       "installer": "9",
        "toolchain": true,
        "build": null,
        "why": "the project that lost its pages; its build needs the keys of Supabase and Stripe. The expected routes are the ones of examples/next-subscriptions/graph.json"

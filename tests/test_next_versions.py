@@ -17,6 +17,7 @@ from pathlib import Path
 import subprocess
 
 import pytest
+import yaml
 
 from daodan.core import container_runner, egress, entry_points, premap, snapshot, versions
 from daodan.core.entry_points import nextjs
@@ -131,7 +132,9 @@ process.stdout.write(JSON.stringify({
   pages: read('server/pages-manifest.json'), app: read('server/app-paths-manifest.json'), addresses: read('app-path-routes-manifest.json'),
   typescript: version('typescript'), react: version('react') }));
 """
-MANAGERS = {"npm": ["npm", "--version"], **{name: ["corepack", name, "--version"] for name in ("pnpm", "yarn")},
+# pnpm says which release installed the packages, in the file it leaves beside them: another `pnpm --version`, outside the Corepack home
+# of the restore, answers for the latest release.
+MANAGERS = {"npm": ["npm", "--version"], "pnpm": ["cat", "node_modules/.modules.yaml"], "yarn": ["corepack", "yarn", "--version"],
             "bun": ["bun", "--version"]}
 FRAMEWORK = {"/_app", "/_document", "/_error", "/404", "/500", "/_not-found", "/_global-error"}  # Next.js's own, in its manifests
 
@@ -169,14 +172,17 @@ def test_real_versions_list_the_routes_the_build_serves(tmp_path, name):
         hosts = sorted({row["host"] for row in egress.answered(asked) if row["answer"] == "once"})
     rows = [row for row in record.get("framework_entries", []) if row["shape"] != "LayoutConfig"]
     gaps = [gap for gap in record["gaps"] if gap["kind"] in ("model_failed", "model_partial", "outside_snapshot")]
-    built, written, manager = extra or [None] * 3
+    built, written, asked_manager = extra or [None] * 3
+    manager = asked_manager and asked_manager["returncode"] == 0 and asked_manager["stdout"].strip() or None
+    if manager and case.get("manager") == "pnpm":
+        manager = yaml.safe_load(manager)["packageManager"].removeprefix("pnpm@")
     manifests = json.loads(written["stdout"]) if written and written["returncode"] == 0 else None
     found = {(row["path"], row["site"]) for row in rows}
     print("EVIDENCE", json.dumps({
         "case": name, "date": date.today().isoformat(), "run": os.environ.get("GITHUB_RUN_ID"),
         "daodan": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
         "reader": f"{nextjs.NAME}@{nextjs.VERSION}", "sources": record["sources"], "versions": record.get("tool_versions", []),
-        "manager": {"name": case.get("manager", "npm"), "version": manager and manager["stdout"].strip()},
+        "manager": {"name": case.get("manager", "npm"), "version": manager},
         "found": sorted((row["shape"], row["path"], row["site"]) for row in rows),
         "bound": sorted((row["path"], row.get("symbol") or f"gap: {row.get('gap')}") for row in record.get("bound", {}).get("rows", [])),
         "gaps": [{key: gap[key] for key in ("kind", "path", "stage", "exit", "detail") if key in gap} for gap in record["gaps"]],
@@ -195,6 +201,8 @@ def test_real_versions_list_the_routes_the_build_serves(tmp_path, name):
         return
     assert row["installed"]["version"] == row["executed"]["version"]
     assert versions.admits("npm", case["next"], row["executed"]["version"])
+    if "installer" in case:  # the project declares none: the release Daodan chose is the one that installed
+        assert versions.admits("npm", case["installer"], manager)
     if also := case.get("also"):  # the folder beside it, with a version of its own
         assert versions.admits("npm", also["next"], tools[also["folder"]]["executed"]["version"])
     if case.get("build", 0) is not None:  # a build that asks for a service or a key is not expected to end well
