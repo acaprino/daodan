@@ -602,6 +602,8 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   `cargo test` one of `Cargo.toml`. Halloy has a `ci` in both, and Cargo's has `debug = false`: passed on, the tests
   would have no line tables and Callgrind no call site. `test_runners.as_cargo_test` leaves nextest's profile out and
   gives Cargo only `--cargo-profile`.
+- **`-j 1` and `test-threads = 1` are kept.** They hold back tests that share a port or a database. Without
+  `--test-threads=1`, libtest runs those of a program together and they fail for no fault of the project.
 - **nextest writes no `test result:` line** and starts one process for each test. Started as it is, the container answers
   `no such command: nextest`, or the observer would read `0 passed`. Daodan runs `cargo test` in its place
   ([decision](../adr/2026-12-27-observe-nextest-suites-with-cargo-test-under-callgrind.md)).
@@ -786,8 +788,13 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   fabricating an unconditional test binding.
 - **cargo-nextest (`premap/renovate.py`, `premap/nextest.py`):** `cargo nextest run` in a job is a suite with the words
   the project wrote, so what the job installs before it, its services and its variables bind to it. `archive`, `list`,
-  `show-config`, `self` and `run --no-run` run no test and are no suite. A step that only installs nextest is left out:
-  Daodan does not start it, and `cargo install cargo-nextest` compiles it for minutes.
+  `show-config`, `self` and `run --no-run` run no test and are no suite. Those commands and the installation of nextest
+  are left out of every step (`renovate._without_nextest` writes `:` in their place): Daodan does not start nextest, and
+  `cargo install cargo-nextest` compiles it for minutes. A step with nothing else is no step.
+- **What stands before an APT install (Neovide).** `cargo --version` before the install held its packages back, as any
+  other command does. A program asked for its version alone changes nothing (`system_packages.idle`).
+- **A matrix of objects (Halloy).** `runs-on: ${{ matrix.target.os }}` and `if: matrix.target.target == 'linux'` read the
+  fields of the objects a matrix lists (`workflow_linux.mjs`). Before, the job had no verdict and its suite no packages.
 - **A GitHub expression later in the step (Neovide).** Of a step that holds `${{ }}`, Daodan reads the statements before
   the one with the expression (`shell.before_expression`), for every runner. The expression's text can change how the
   shell reads what follows it, never what came before.

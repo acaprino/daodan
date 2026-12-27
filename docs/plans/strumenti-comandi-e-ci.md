@@ -220,10 +220,11 @@ di GitHub Actions, GitLab CI o SourceHut è una suite con le parole del progetto
 del suo job restano legati a lei. Il file da solo, `archive`, `list`, `show-config`, `self` e `run --no-run` non sono
 suite. Kiri non installa nextest: al passo 7 [`rust.py`](../../daodan/core/dynamic/rust.py) esegue gli stessi test con
 `cargo test` sotto Callgrind ([decisione](../adr/2026-12-27-observe-nextest-suites-with-cargo-test-under-callgrind.md)) e una lacuna dice che cosa cambia. Le
-[prove](../../tests/test_cargo_nextest.py) usano le forme di Halloy, Neovide, Atuin e ratatui. Restano aperti i pacchetti
-che Halloy legge da `.github/linux-deps.txt` con `$(cat …)`, le suite di GitUI dietro `make test`, le pipeline Buildkite
-di Atuin, `cargo llvm-cov nextest` e gli alias di Cargo. Nessuna suite di nextest è ancora girata in Kiri. La tabella
-seguente conserva la fotografia iniziale del piano.
+[prove](../../tests/test_cargo_nextest.py) usano i passi di Halloy e Neovide e le forme di Atuin, LLDAP e ratatui. Di Halloy
+restano fuori, con una lacuna che li nomina, i pacchetti che la CI legge da `.github/linux-deps.txt` con `$(cat …)` e
+`RUSTFLAGS`, che viene dalla matrice. Restano aperti le suite di GitUI dietro `make test`, le pipeline Buildkite di Atuin,
+`cargo llvm-cov nextest` e gli alias di Cargo. Nessuna suite di nextest è ancora girata in Kiri. La tabella seguente
+conserva la fotografia iniziale del piano.
 
 | # | Strumento | Dove cercare | Che cosa manca |
 | ---: | --- | --- | --- |

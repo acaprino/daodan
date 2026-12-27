@@ -62,7 +62,9 @@ Alcuni casi richiedono di distinguere lo strumento dai file che produce.
   `cargo install`: nessun manifesto lo dichiara. Il file `.config/nextest.toml` lo fa riconoscere nello stack e non dà
   una versione installata, quindi non entra nell'inventario e non riceve avvisi. Un crate `cargo-nextest` scritto in un
   `Cargo.toml` è invece una dipendenza come le altre: ecosistema `crates`, schema di versione di Cargo e avvisi OSV di
-  crates.io, già presenti in `ecosystems.py`, `versions.py` e nel catalogo. Il passo 9 non cambia.
+  crates.io, già presenti in `ecosystems.py`, `versions.py` e nel catalogo. Il passo 9 cambia in un punto: una lacuna del
+  lettore `nextest` non rende incompleto l'inventario, perché quel file non può dichiarare dipendenze (`DECLARE_NONE` in
+  [`coverage.py`](../../daodan/security/coverage.py)).
 
   **Esempio.** La CI del negozio installa nextest con `taiki-e/install-action@v2`. Il rapporto mostra `cargo-nextest`
   tra le tecnologie e nessun avviso su di lui, anche se la versione installata dalla CI ne avesse uno.
