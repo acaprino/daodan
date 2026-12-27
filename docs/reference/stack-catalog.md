@@ -2,7 +2,7 @@
 
 [← Supported technologies](../technology-support.md) · [Interfaces](#interfaces) · [Frameworks](#frameworks) · [Libraries](#libraries) · [Tools](#tools) · [Services](#services) · [Without detection](#without-detection)
 
-Stack Analyzer `1.27.6-daodan.30` has [rules](../../stack-analyzer/src/rules/) for **1,375** of the **2,724** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
+Stack Analyzer `1.27.6-daodan.31` has [rules](../../stack-analyzer/src/rules/) for **1,376** of the **2,725** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
 
 ## Interfaces
 
@@ -479,7 +479,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Tools
 
-**211 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**212 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · .NET SDK
 
@@ -489,7 +489,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **C** · C, C#, C++, Capistrano, Capybara, Cargo, cargo-nextest, Chai, Chef, Clojure, CMake, COBOL, CocoaPods, CoffeeScript, Commitizen, commitlint, Composer, Concurrently, containerd, Create React App, CSS, Cypress
 
-**D** · Dapr, Dart, dbt, Deno, Detox, Docker, Docker Compose
+**D** · Dapr, Dart, dbt, Deno, Detox, Dev Containers, Docker, Docker Compose
 
 **E** · Elixir, Esbuild, Eslint
 

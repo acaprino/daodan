@@ -1,7 +1,7 @@
 {
  "schema": "daodan/version-inventory/v1",
- "inputs": {"stack_analyzer": "1.27.6-daodan.30", "cases": "2026-12-26"},
- "summary": {"ids": 2724, "review": 1219, "kinds": {"client": 569, "framework": 213, "library": 226, "tool": 211}, "excluded": {"a name kept to read older maps": 10, "a service with no package of its own in a module: its version is not in the project": 156, "no rule recognizes it: the catalogue holds its name and mark": 1339}, "only_recognized": 49, "without_a_resolved_version": 133, "with_cases": ["bunsh", "nextjs", "nodejs", "npm", "pnpm", "typescript", "yarn"], "additional": 19, "ids_with_a_package_in_common": 22},
+ "inputs": {"stack_analyzer": "1.27.6-daodan.31", "cases": "2026-12-26"},
+ "summary": {"ids": 2725, "review": 1220, "kinds": {"client": 569, "framework": 213, "library": 226, "tool": 212}, "excluded": {"a name kept to read older maps": 10, "a service with no package of its own in a module: its version is not in the project": 156, "no rule recognizes it: the catalogue holds its name and mark": 1339}, "only_recognized": 49, "without_a_resolved_version": 134, "with_cases": ["bunsh", "nextjs", "nodejs", "npm", "pnpm", "typescript", "yarn"], "additional": 19, "ids_with_a_package_in_common": 22},
  "resolving_readers": {"composer": [], "crates": ["cargo"], "deno": [], "go": ["go"], "hex": [], "maven": ["gradle", "jvm-files", "maven", "sbt"], "npm": ["npm", "npm-files", "npm-installed", "npm-start", "npm-tests"], "nuget": ["dotnet", "project-files"], "pub": [], "pypi": ["poetry", "python-build", "python-tests", "requirements", "tox", "uv", "uv-pip"], "rubygems": [], "swiftpm": []},
  "review": [
   {"id": "1password", "kind": "client", "operations": {"recognize": ["stack-analyser"], "list-dependencies": ["npm", "pypi"]}, "resolved_by": ["npm", "pypi"]},
