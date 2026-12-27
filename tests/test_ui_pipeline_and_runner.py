@@ -361,38 +361,45 @@ def test_visual_envelope_materializes_deterministic_ui_nodes_without_controllo(t
 
 
 def test_the_map_shows_the_explored_apps_the_ui_model_does_not_name(tmp_path: Path) -> None:
-    """The pages of a folder no target names are an application of the run. Those of the folder a target's command runs
-    in are screens of that target, not a second application."""
+    """The pages of a folder no target names are an application of the run, whatever folder a target's command runs in.
+    A file under a named folder stays a screen of that target alone."""
     from daodan.core import observed_entries
     project = tmp_path / "shop"
-    write(project, {f"{one}/package.json": json.dumps({"name": one}) for one in ("web", "admin")})
+    write(project, {
+        "package.json": json.dumps({"name": "shop"}),
+        "admin/package.json": json.dumps({"name": "admin"}),
+        "web/package.json": json.dumps({"name": "web", "dependencies": {"react": "19"}}),
+        "web/checkout.tsx": "export function Checkout() {\n  return <button onClick={() => pay()}>Paga</button>;\n}\n"
+                            "function pay() { return 1; }\n",
+    })
     _git_commit(project)
     service = mcp_service.MapService(project)
     service.create_run(".", "n1", engine=False)
+    service.flows("n1", rules=[])
     run_dir = project / ".daodan/map/runs/n1"
     manifest = resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
 
     def model(_stack, *, context=None, root=None):
-        return (ui.UITarget(name="Shop", technology="react", kind="app", surface="web", root=".",
-                            command=ui.StartCommand(argv=("npm", "start"), cwd="web")),), ()
+        return (ui.UITarget(name="Shop", technology="react", kind="app", surface="web", root="web",
+                            command=ui.StartCommand(argv=("npm", "start"), cwd=".")),), ()
 
     ui_context.ensure(manifest, model=model)
-    assert ui_context.recorded(manifest)["targets"][0]["command"]["cwd"] == "web"
+    assert ui_context.recorded(manifest)["targets"][0]["command"]["cwd"] == "."
     with open_snapshot(manifest) as store:
         explored_on = logical_digest(store)
     observed_entries.write(manifest, [{
-        "root": one, "declared_in": f"{one}/package.json#scripts.start", "digest": explored_on,
-        "pages": [{"url": f"http://localhost:5173/{one}-page", "title": f"{one} page", "controls": []}],
-    } for one in ("admin", "web")])
+        "root": root, "declared_in": "package.json#scripts.start", "digest": explored_on,
+        "pages": [{"url": "http://localhost:5173/", "title": title, "controls": []}],
+    } for root, title in ((".", "api home"), ("admin", "admin home"), ("web", "shop home"))])
 
-    envelope = visual.build_envelope(run_dir, symbols=False)
+    envelope = visual.build_envelope(run_dir)
     visual.validate_envelope(envelope)
     refs = {e["ref"]: e for e in envelope["entities"]}
-    shown = {(refs[r["source"]]["name"], refs[r["target"]]["name"]) for r in envelope["relations"]
-             if r["kind"] == "contains" and r["target"].startswith("schermata:")}
-    assert shown == {("Shop", "web page"), ("admin", "admin page")}
-    producers = {e["name"]: e["version_producer"]["producer"] for e in envelope["entities"] if e["type"] == "applicazione"}
-    assert producers == {"Shop": "daodan.ui", "admin": "observed_entries"}
+    shown = sorted((refs[r["source"]]["root"], refs[r["target"]]["name"]) for r in envelope["relations"]
+                   if r["kind"] == "contains" and r["target"].startswith("schermata:"))
+    assert shown == [(".", "api home"), ("admin", "admin home"), ("web", "checkout"), ("web", "shop home")]
+    producers = {e["root"]: e["version_producer"]["producer"] for e in envelope["entities"] if e["type"] == "applicazione"}
+    assert producers == {".": "observed_entries", "admin": "observed_entries", "web": "daodan.ui"}
 
 
 def test_an_explored_screen_and_its_relations_use_the_project_file_grades(tmp_path: Path) -> None:

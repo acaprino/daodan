@@ -303,7 +303,7 @@ through a rule says `rule: true`; the counts and the gap do not say that rules t
    node for its surface, joined by `contains` and `on` relations. When a module owns the target's `root`
    (`_module_for_root`), it also emits `uses` from the application to that module. The target and its root are the
    model's answer: the three relations are `inferred` with `generators: ["model"]`. A folder the browser explored and
-   no target covers gets its `applicazione` from the run (`generators: ["run"]`), with no device.
+   no target names gets its `applicazione` from the run (`generators: ["run"]`), with no device.
 
 Both follow the
 [decision](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)

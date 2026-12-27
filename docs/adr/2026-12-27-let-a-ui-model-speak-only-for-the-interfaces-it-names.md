@@ -25,7 +25,8 @@ a command can still be right about the interface.
   as JSON), then `DAODAN_UI_MODEL_URL` (an OpenAI-compatible loopback server), then a managed `llama-server` (pinned
   `LLAMA_RELEASE = "b12924"`, binary and GGUF verified by SHA-256), then the selected AI profile (`DAODAN_PROFILE` or
   `DAODAN_ENGINE`). Each runs through Mukade ([Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)).
-- **Failure is a stub with its cause:** `ui_runtime_error` or `ui_model_error`; a step warning, not a failure.
+- **Failure is a stub with its cause:** `ui_runtime_error`, `ui_model_error`, or `ui_model_malformed` where no target of the
+  answer is valid; a step warning, not a failure.
 - **Starts are proposals.** Validated start commands enter the starts as `proposto`, not preselected, and never replace
   a person's own start for the same root (`ui_context.merge_proposed_starts`, [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)).
 - **A command that fails its checks takes only itself away.** The target stays with `command: null` and the gap
@@ -33,10 +34,10 @@ a command can still be right about the interface.
   no words, a port out of range) or is refused afterwards (`validate.check_command`).
 - **An answer decides only for the folders it names** (`DR-D23`). A target gives its folder the surface it runs on. A
   start in any other folder is planned, run and explored as when no model ran (`dynamic.app.plan`,
-  `plan._alternatives`): no folder is ever taken for one with no interface because the model left it out. An answer with
-  no valid target also records the gap `ui_no_targets`.
-- **The map shows what was explored.** The pages of a folder no target covers are an application of their own, given by
-  the run (`visual._ui_nodes`). A target covers its folder, and the one its command runs in where no other target names it.
+  `plan._alternatives`): no folder is ever taken for one with no interface because the model left it out. An answer that
+  ran with no target (`state: "ran"`) also records the gap `ui_no_targets`.
+- **The map shows what was explored.** The pages of a folder no target names are an application of their own, given by
+  the run (`visual._ui_nodes`). A file under a named folder stays a screen of that target alone.
 
 **Example.** Ada's shop has two sites, `apps/shop` and `apps/admin`, and she configures a model. It answers with `apps/shop`
 alone, to start from `/app`, the folder of the shop's Dockerfile. Daodan keeps the shop without that command, says why in
@@ -57,6 +58,8 @@ from the model and the admin site from the run.
 - When the dedicated model is published, a pinned `GGUF_ASSET` turns detection on with no change to the contract.
 - With a configured model a service with no page is opened in the browser too, as it already was without one. The run takes
   longer, and what the browser opened there is an application on the map.
+- A target whose command runs in another folder gets no page from it. The map cannot tell whose start ran there, so it shows
+  that folder as an application of its own rather than give one app's pages to another.
 - A model cannot spare an exploration. That would take an explicit «no interface» in the schema, and a measure of how often
   it is right.
 

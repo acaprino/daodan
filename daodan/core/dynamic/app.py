@@ -15,7 +15,8 @@ CPU and memory: every build and start of a run, a Python window under the record
 memory is the gap `memory_limit_reached` (`runner.memory_gap`), with the limit, in place of its own.
 
 A `ui.json` target decides the surface of its folder. A folder no target names is planned and explored as when no model
-ran: an omission is no answer (`DR-D23`). An answer with zero valid targets records a `ui_no_targets` gap.
+ran: an omission is no answer (`DR-D23`). A `ran` answer with zero valid targets records a
+`ui_no_targets` gap.
 Playwright/Chromium is never installed or carried in when no planned process needs browser exploration.
 """
 from __future__ import annotations

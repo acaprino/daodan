@@ -71,8 +71,8 @@ riferimento. Ha attribuito 21.534 file su 21.825 al modulo atteso e ritrovato 58
 Questi dati misurano la struttura. Per isolare il contributo dell’IA servono confronti specifici.
 
 **Esempio.** Cedar contiene un negozio web, un pannello di amministrazione e un’API. Il passo 4 cerca
-le due interfacce e propone come avviarle. Se trova solo il negozio e il comando del pannello non indica
-la sua interfaccia, il passo 7 può saltare l’esplorazione del pannello. Se il modello risponde senza
+le due interfacce e propone come avviarle. Se il modello indica solo il negozio, il passo 7 avvia
+ed esplora anche il pannello, [come senza modello](adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md). Se il modello risponde senza
 indicare alcuna interfaccia valida (`ran`), il passo 7 [segnala `ui_no_targets`](../tests/test_ui_pipeline_and_runner.py)
 e mantiene gli avvii previsti.
 

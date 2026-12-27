@@ -877,10 +877,6 @@ def _module_for_root(graph: dict, by_id: dict, root: str) -> str | None:
     return None
 
 
-def _folder(root: object) -> str:
-    return posixpath.normpath(str(root or "."))
-
-
 def _collect_screens(
     root: str,
     entities: dict,
@@ -888,11 +884,16 @@ def _collect_screens(
     framework_pages: list[dict],
     observed_apps: list[dict],
     page_keys: dict[str, str],
+    taken: frozenset[str] = frozenset(),
 ) -> dict[str, dict]:
-    """Group the static routes and UI flows under `root` and the pages of `observed_apps` into screen entries (never
-    `controllo` nodes). A pressed control whose press navigated to another page of the app is a move of its screen to that page's (`moves`:
-    the target's key and the control); a page reached only that way (the exploration's cap) is a screen all the same."""
+    """Group static routes, observed pages, and UI flows under `root` into screen entries (never `controllo` nodes).
+    A pressed control whose press navigated to another page of the app is a move of its screen to that page's (`moves`:
+    the target's key and the control); a page reached only that way (the exploration's cap) is a screen all the same.
+    The files under the folders `taken` are another application's: they give no screen here."""
     screens: dict[str, dict] = {}
+
+    def owned(path: str) -> bool:
+        return _under_root(path, root) and not any(_under_root(path, one) for one in taken)
 
     def bucket(key: str, name: str, status: str) -> dict:
         screen = screens.setdefault(key, {"name": name, "status": status, "evidence": [], "flows": set(),
@@ -908,7 +909,7 @@ def _collect_screens(
 
     for row in framework_pages:
         site = _site(str(row.get("site") or ""))
-        if not row.get("page") or not site["path"] or not _under_root(site["path"], root):
+        if not row.get("page") or not site["path"] or not owned(site["path"]):
             continue
         page_path = str(row.get("path") or site["path"])
         scr = bucket(f"route:{page_path}", page_path, "confirmed")
@@ -920,6 +921,8 @@ def _collect_screens(
     from daodan.core import observed_entries
     moves = []
     for obs in observed_apps:
+        if posixpath.normpath(str(obs.get("root") or ".")) != root:
+            continue
         for page in obs.get("pages") or ():
             key = page_keys[str(page.get("url") or "/")]
             page_path = key.removeprefix("route:")
@@ -952,7 +955,7 @@ def _collect_screens(
             or entry_ent.get("node_type") == "schermata"
             or any(step.get("type") == "attiva" for step in flow.get("steps") or ())
         )
-        if not is_ui or not rel_path or not _under_root(rel_path, root):
+        if not is_ui or not rel_path or not owned(rel_path):
             continue
         scr = bucket(f"file:{rel_path}", PurePosixPath(rel_path).stem or rel_path, "confirmed")
         add_evidence(scr, site if site["path"] else {"path": rel_path, "line": None})
@@ -961,7 +964,7 @@ def _collect_screens(
             scr["handlers"].add(entry_ref)
 
     for ent in list(entities.values()):
-        if ent.get("type") == "symbol" and ent.get("node_type") == "schermata" and ent.get("path") and _under_root(ent["path"], root):
+        if ent.get("type") == "symbol" and ent.get("node_type") == "schermata" and ent.get("path") and owned(ent["path"]):
             scr = bucket(f"file:{ent['path']}", ent.get("name") or PurePosixPath(ent["path"]).stem, "confirmed")
             add_evidence(scr, {"path": ent["path"], "line": (ent.get("lines") or [None])[0]})
             scr["handlers"].add(ent["ref"])
@@ -982,10 +985,10 @@ def _ui_nodes(
     gaps: list | None = None,
 ) -> None:
     """Materialize deterministic `dispositivo`, `applicazione`, and `schermata` nodes from cached `ui.json`; the
-    observed controls are those of the snapshot of `digest` (`observed_entries.apps`). A folder the browser explored on
-    that snapshot and no target of a `ui.json` that ran covers (its own folder, or the one its command runs in) is an
-    application all the same, with no device (the exploration does not record its surface). A press that navigated is an
-    `attiva` relation, `observed`, from its screen to the page's, one per control name and event (`docs/concepts/map-model.md`, «The `attiva` edge»). What exists only
+    observed controls are those of the snapshot of `digest` (`observed_entries.apps`). Each folder the browser
+    explored on that snapshot and no target of a `ui.json` that ran names is an application all the same, with no device
+    (the exploration does not record its surface). A press that navigated is an `attiva` relation, `observed`, from
+    its screen to the page's, one per control name and event (`docs/concepts/map-model.md`, «The `attiva` edge»). What exists only
     because a target names it (its device, the module it uses, a screen with no page behind it) is `inferred` and says
     who gave the target (`generators`): the UI model, or the run that explored the folder."""
     from daodan.core import entry_points, observed_entries, ui_context
@@ -1001,15 +1004,9 @@ def _ui_nodes(
                    if isinstance(t, dict) and t.get("surface") and t.get("kind") and t.get("technology")]
     else:
         targets = []
-    roots = {_folder(target.get("root")) for target in targets}
-
-    def folders(target: dict) -> set[str]:
-        """The folders whose pages are the target's: its own, and its command's where no target has that one."""
-        root = _folder(target.get("root"))
-        return {root} | ({_folder((target.get("command") or {}).get("cwd") or root)} - roots)
-
-    covered = {folder for target in targets for folder in folders(target)}
-    targets += [{"root": one.get("root")} for one in observed_apps if _folder(one.get("root")) not in covered]
+    named = frozenset(posixpath.normpath(str(t.get("root") or ".")) for t in targets)
+    targets += [{"root": one.get("root")} for one in observed_apps
+                if posixpath.normpath(str(one.get("root") or ".")) not in named]
     observed = {"producer": "observed_entries"}
     proposed = {"producer": ui_context.PROPOSED_BY}
     model = ui_record.get("model")
@@ -1022,11 +1019,12 @@ def _ui_nodes(
     except (OSError, ValueError, KeyError, TypeError):
         framework_pages = []
 
-    ordered = sorted(targets, key=lambda t: (_folder(t.get("root")), *(
+    ordered = sorted(targets, key=lambda t: (posixpath.normpath(str(t.get("root") or ".")), *(
         str(t.get(field) or "") for field in ("surface", "kind", "technology", "name"))))
     for target in ordered:
-        root = _folder(target.get("root"))
-        who, source = (["model"], proposed) if target.get("surface") else (["run"], observed)
+        root = posixpath.normpath(str(target.get("root") or "."))
+        by_model = bool(target.get("surface"))
+        who, source = (["model"], proposed) if by_model else (["run"], observed)
         surface, ui_kind, tech = (str(target[field]) if target.get(field) else None
                                   for field in ("surface", "kind", "technology"))
         mod_ref = _module_for_root(graph, by_id, root)
@@ -1052,8 +1050,8 @@ def _ui_nodes(
         if mod_ref:
             relation("uses", app_ref, mod_ref, "inferred", generators=who)
 
-        explored = [one for one in observed_apps if _folder(one.get("root")) in folders(target)]
-        screens = _collect_screens(root, entities, envelope_flows, framework_pages, explored, page_keys)
+        screens = _collect_screens(root, entities, envelope_flows, framework_pages, observed_apps, page_keys,
+                                   frozenset() if by_model else named)
         # Only the fallback screen comes from the target. Real screens have their own route or browser evidence.
         fallback = not screens
         if fallback:
