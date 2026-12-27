@@ -110,3 +110,15 @@ Added later the same day, before the wide arm started and after reading the answ
 4. The product offers the event paths in the order of the list and stops at 16. In Bank of Anthos the two entries that
    reach a write are the 46th and the 53rd of 58, so the model is never asked about them. The wide arm offers only the
    entries that reach a write, to learn how the model answers there.
+
+Added at 19:00 in Italy, after six repetitions and one of the wide arm, before the repaired arm started:
+
+5. The rules, the nodes and the flows of every answer that could be read are empty objects, `{}`. The answer schema
+   declared them as `{"type": "object"}` and nothing else, and the server that decodes to the schema then lets the model
+   write nothing inside. The same question with the shop asked twelve times shows it: 3 empty answers of 3 with that
+   schema, none of 9 with `"additionalProperties": true`, with declared properties or with no schema. So the output limit
+   is not the reason, and the wide arm was stopped after one repetition.
+6. The schema is corrected in `graph_consolidation.py`. The **repaired** arm asks the links and the map again with it,
+   with the profile's own limit, on the entries of point 4, three repetitions for each project. It follows the same rows
+   of the table and gives the verdict on the link rules and on the map. It runs on `develop` of the same evening, while
+   another measure uses the same server, so its times are not comparable with those of the first arm.

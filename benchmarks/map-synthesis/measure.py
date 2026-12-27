@@ -3,6 +3,7 @@
     python benchmarks/map-synthesis/measure.py room <handoffs>
     python benchmarks/map-synthesis/measure.py ask <handoffs>
     python benchmarks/map-synthesis/measure.py wide <handoffs>
+    python benchmarks/map-synthesis/measure.py repaired <handoffs>
     python benchmarks/map-synthesis/measure.py score
     pytest --noconftest benchmarks/map-synthesis/measure.py
 
@@ -10,7 +11,7 @@
 by `benchmarks/blind-discovery/`. Each command copies one over `/work`, the path its records name, and deletes what was
 there. `room` counts what the code leaves to add and calls no model. `ask` runs the three functions of step 8 through
 Mukade (`DAODAN_MUKADE`), one call at a time, and keeps each call and the records left. `wide` asks the links and the
-map again with a larger output limit. `score` reads those files and `judgements.json`. The rule is in the README.
+map again with a larger output limit, `repaired` with the profile's limit and the corrected answer schema. `score` reads those files and `judgements.json`. The rule is in the README.
 """
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -31,7 +32,7 @@ CASES, REPEATS, PROFILE, SECONDS = ("bank-of-anthos", "linkding"), 3, "janura-be
 WORK, RESULTS = Path("/work"), HERE / "results"
 CONFIRMED, FALSE, NOT_SHOWN = "confirmed", "false", "not shown"
 EDGES_FOR_RULE, SYMBOL_CARDS = 10, 10
-FUNCTIONS = {"ask": ("links", "system_map", "cards"), "wide": ("links", "system_map")}
+FUNCTIONS = {"ask": ("links", "system_map", "cards"), "wide": ("links", "system_map"), "repaired": ("links", "system_map")}
 WIDE_OUTPUT = 49_152  # tokens; the profile has 16,384
 CARD_LISTS = ("preconditions", "postconditions", "side_effects", "failure_modes")
 
@@ -144,9 +145,9 @@ class Kept:
     def __getattr__(self, name):
         return getattr(self.engine, name)
 
-    def run(self, task: dict, **more) -> dict:
+    def run(self, task: dict, *more) -> dict:
         self.usage, started = None, time.perf_counter()
-        outcome = self.engine.run(task, **more)
+        outcome = self.engine.run(task, *more)
         self.calls.append({"function": task.get("schema_name"), "prompt": digest(task["prompt"]),
                            "prompt_chars": len(task["prompt"]), "state": outcome.get("state"),
                            "cause": outcome.get("cause"), "truncated": bool(outcome.get("truncated")),
@@ -218,8 +219,9 @@ def ask(handoffs: Path, arm: str) -> None:
     kept = {(one["case"], one["repeat"]) for one in done if not one["discarded"]}
     with tempfile.TemporaryDirectory() as folder:
         engine = llm_gateway.remote_engine(PROFILE, seconds=SECONDS, data_dir=Path(folder))
-        if arm == "wide":
+        if arm != "ask":
             ask_only_what_can_be_proved()
+        if arm == "wide":
             profiles = read(Path(folder) / "endpoints.json")
             profiles["endpoints"][PROFILE]["max_output"] = WIDE_OUTPUT
             (Path(folder) / "endpoints.json").write_text(json.dumps(profiles), encoding="utf-8")
@@ -267,7 +269,7 @@ def judged(runs: list[dict]) -> dict[str, dict]:
                 add(run, "edge", **{key: edge.get(key) for key in ("from", "to", "type", "site")})
         for flow in (run["map"] or {}).get("flows") or ():
             if flow.get("trace"):
-                add(run, "path", name=flow["name"], arrows=[[one["from"], one["to"], one["kind"], one["data"]]
+                add(run, "path", name=flow["name"], arrows=[[one["from"], one["to"], one["asserts"], one["data"]]
                                                               for one in flow["arrows"]])
             for arrow in () if flow.get("trace") else flow["arrows"]:
                 if arrow["status"] == "declared":
