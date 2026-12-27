@@ -93,7 +93,8 @@ The package is `daodan/core/entry_points/`. `entry_points.write` uses the suppli
 4. **Publish** (`entry_points.write`): the record is written whole to a temporary file and renamed. A snapshot that
    changed while the sources ran is refused with an error. During a full pass (`fast_scan=False`) with an active AI
    profile, `graph_consolidation.classify_entry_shapes` also classifies unknown syntax entry shapes into
-   `flow-rules.json` (`ingresso` rules with `source: modello`); a failure or missing engine never blocks Step 6.
+   `flow-rules.json` (`ingresso` rules with `source: modello`); a failed call is a `box_*` gap event, and neither
+   it nor a missing engine blocks Step 6.
 
 The record is not the last word on the entries. When the links are made (`flows.link_facts`):
 

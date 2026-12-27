@@ -529,6 +529,20 @@ def test_optional_model_failures_keep_the_graph_and_hide_private_diagnostics(tmp
     assert "private diagnostic" not in str(seen)
 
 
+def test_a_model_call_that_failed_is_a_gap_of_its_step_and_leaves_the_graph_verdict_alone(tmp_path, monkeypatch):
+    from daodan.core import graph_consolidation
+    manifest = _scanned_snapshot(tmp_path)
+    verdict = pipeline.run(manifest, start="assemble_graph")["assemble_graph"]["assembly"]["state"]
+    gap = {"kind": "box_engine_failed", "detail": "HTTP 503", "remedy": "check the profile"}
+    for name in ("classify_entry_shapes", "consolidate_links", "consolidate_system_map", "consolidate_cards"):
+        monkeypatch.setattr(graph_consolidation, name, lambda _manifest: {"state": "failed", "gaps": [gap]})
+    seen = []
+    result = pipeline.run(manifest, listeners=[seen.append], start="find_entry_points")
+    said = [event["step"] for event in seen if event["kind"] == "gap" and event["data"]["gap"] == gap]
+    assert said == ["find_entry_points"] + ["assemble_graph"] * 3
+    assert result["assemble_graph"]["assembly"]["state"] == verdict
+
+
 def test_the_union_reports_observed_route_count_beside_static_counts(tmp_path):
     """`AssembleGraph.routes` keeps `observed` beside `offered`, `called` and `linked` (`T3.B.20`)."""
     from daodan.core import flows
