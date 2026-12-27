@@ -61,7 +61,7 @@ from daodan.core import dynamic
 from daodan.core import preparation, tool_progress
 from daodan.core.dynamic import callgrind
 from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc for linking, dpkg, python3
-from daodan.core.paths import inside
+from daodan.core.paths import folder_of, inside, nearest_first
 from daodan.core.preparation import pkgconfig
 from daodan.core.preparation.rust import toolchain_at as _toolchain
 
@@ -192,18 +192,19 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
     # from the workspace. Only an explicit invocation belongs here. The workspace already owns the convention.
     # A suite can stand outside its package's folder (`--manifest-path src-tauri/Cargo.toml`) or below it.
     member_roots = {crate for crate in crates if homes.get(crate, crate) != crate}
-    cargo_roots = {*roots, *crates}
+    nearest = nearest_first({*roots, *crates})
     held_runs = {(run["root"], run.get("declared_in"), tuple(run["argv"])) for run in runs}
     for test, command, _ in suites:
         root = dynamic.slot(test)[0]
         if not test.get("declared_in") or not command:
             continue
         package = _package(test["argv"], root)
-        home = next((crate for crate in sorted(cargo_roots, key=len, reverse=True) if inside(package, crate)), None)
-        if home is None:
+        home = folder_of(nearest, package)
+        missing = (f"the pre-map names no Cargo package that holds {package}" if home is None else
+                   "" if root == "." or any(inside(rel, root) for rel in files) else f"the project has no folder {root}")
+        if missing:
             gaps.append({"kind": "not_planned", "path": test["declared_in"], "root": root, "runner": RUNNER,
-                         "detail": f"{test['declared_in']}: `{shlex.join(test['argv'])}` does not run: the pre-map names "
-                                   f"no Cargo package that holds {package}"})
+                         "detail": f"{test['declared_in']}: `{shlex.join(test['argv'])}` does not run: {missing}"})
         elif home in member_roots or home != root or cargo_target(test["argv"], root) is not None:
             key = (root, test["declared_in"], tuple(command))
             if key not in held_runs:

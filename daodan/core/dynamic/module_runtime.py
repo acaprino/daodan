@@ -126,18 +126,18 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
     for test in declarations:
         if posixpath.normpath(test.get("root") or ".") != root:
             continue
-        alternative = {**test, "kind": "tests", "root": root, "source": dynamic.source(test)}
+        argv, runner = test.get("argv"), test.get("runner")
+        if argv and (runner == test_runners.NEXTEST_RUNNER or test_runners.starts_nextest(argv)):
+            argv, runner = nextest.observed(record, test)[0], test_runners.RUST_RUNNER
+            if argv is None:
+                continue  # no command of `cargo test` runs it, and the container has no nextest
+        alternative = {**test, "kind": "tests", "root": root, "source": dynamic.source(test), "runner": runner, "argv": argv}
         if test.get("grade") == GRADES["assistant"] and not any(
                 dynamic._same(choice, alternative) for choice in choices or ()):
             continue
         path = test.get("declared_in") or ""
         if test.get("image"):
             continue  # Dockerfile test stages have their own runner before native apps
-        argv, runner = test.get("argv"), test.get("runner")
-        if argv and (runner == test_runners.NEXTEST_RUNNER or test_runners.starts_nextest(argv)):
-            argv, runner = nextest.observed(record, test)[0], test_runners.RUST_RUNNER
-            if argv is None:
-                continue  # no command of `cargo test` runs it, and the container has no nextest
         if argv and test.get("runner") == test_runners.DJANGO_RUNNER:
             inv = python.invocation(test)
             if not inv.get("script"):

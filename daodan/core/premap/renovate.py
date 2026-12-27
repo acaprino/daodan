@@ -1060,18 +1060,19 @@ def _ci_builds(rel: str, doc) -> list[dict]:
 
 def _without_nextest(script):
     """A CI's shell text with `:` in the place of each command that only installs cargo-nextest or starts it without
-    running a test (`test_runners.nextest_setup`): the container has no nextest, and `cargo test` runs its suites."""
+    running a test (`test_runners.nextest_setup`): the container has no nextest, and `cargo test` runs its suites. Every
+    reader of a pipeline takes its text from here, so they all follow the same folders."""
     if not isinstance(script, str) or "nextest" not in script:
         return script
     return shell.without(script, lambda words: test_runners.nextest_setup(words[compose._wrapped(words):]))
 
 
-def _step_fact(path: str, step: dict, cwd: str, env: dict, shell: str | None) -> dict | None:
+def _step_fact(path: str, step: dict, cwd: str, env: dict, program: str | None) -> dict | None:
     """A step before a job's tests as the `ci_steps` facet states it: `{declared_in, name, cwd, run, env, shell}`
     as GitHub's runner runs it, or `{declared_in, name, cause}` for one Daodan does not run; None for one that is
     not a step of Daodan's: the checkout (its copy), a toolchain's setup action (a toolchain the pre-map reads),
-    Docker Compose's `up`, `down` and the like (its services are the `compose` facet's) and one with no command left
-    (`_without_nextest`)."""
+    Docker Compose's `up`, `down` and the like (its services are the `compose` facet's) and one that does nothing
+    (`shell.nothing`), as where `_without_nextest` left no command."""
     base = {"declared_in": path, **({"name": str(step["name"])} if step.get("name") else {})}
     uses, script = step.get("uses"), step.get("run")
     if isinstance(uses, str):
@@ -1079,7 +1080,7 @@ def _step_fact(path: str, step: dict, cwd: str, env: dict, shell: str | None) ->
         if action == CHECKOUT or (not action.startswith(".") and SETUP.search(action.rsplit("/", 1)[-1])):
             return None
         return {**base, "cause": f"it uses {uses}: Daodan runs no action but the checkout and a toolchain's setup"}
-    if not isinstance(script, str) or script == ":":
+    if not isinstance(script, str) or shell.nothing(script):
         return None
     commands = compose.simple_commands(script)
     composed = [command for command in commands if compose.is_command(command)]
@@ -1089,7 +1090,7 @@ def _step_fact(path: str, step: dict, cwd: str, env: dict, shell: str | None) ->
                                  "needs an engine beside the tests"}
     if commands and len(composed) == len(commands):
         return None
-    shell = step.get("shell") or shell
+    program = step.get("shell") or program
     env = {key: _text(value) for key, value in env.items()}
     # An unused workflow-level secret must not prevent a literal install. Only discard it
     # when the parsed shell is a sequence of literal install commands, never arbitrary scripts.
@@ -1099,10 +1100,10 @@ def _step_fact(path: str, step: dict, cwd: str, env: dict, shell: str | None) ->
     expression = any("${{" in text for text in (script, cwd, *env.values()))
     cause = (UNRESOLVED if not _applies(step) else
              "it reads a CI expression that Daodan cannot evaluate. Supply literal step inputs." if expression else
-             f"it runs in {shell}, a shell Daodan does not run" if shell not in (None, "bash", "sh") else
+             f"it runs in {program}, a shell Daodan does not run" if program not in (None, "bash", "sh") else
              f"its folder {cwd} lies outside the checkout" if cwd.startswith(("/", "..")) else None)
     return {**base, "cause": cause} if cause else {**base, "cwd": cwd, "run": script, **({"env": env} if env else {}),
-                                                   **({"shell": shell} if shell else {})}
+                                                   **({"shell": program} if program else {})}
 
 
 def _install_step(step: dict, packages: list[str], remainder: str, target: str | None = None) -> dict:
@@ -1276,8 +1277,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
             continue
         if job.get("daodanUbuntu") is False:
             continue
-        steps = [{**step, **({"run": _without_nextest(step["run"])} if "run" in step else {})}
-                 if isinstance(step, dict) and step.get("daodanUbuntu") is not False else {} for step in job["steps"]]
+        steps = [step if isinstance(step, dict) and step.get("daodanUbuntu") is not False else {} for step in job["steps"]]
         folder, program = _directory(job) or where, _shell(job) or default
         cwds = [posixpath.normpath(str(step.get("working-directory") or folder or ".")) for step in steps]
         # where each step's own `cd`s leave it, None in a folder Daodan cannot tell
@@ -1370,7 +1370,8 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                     names and i <= first_other and steps[i].get("daodanUbuntu") is True and not tested[i]
                     for i, (names, _) in enumerate(installs[:index]))
                 for number in range(index):
-                    fact = None if tested[number] else _step_fact(
+                    # Of a test step with an expression only the start was read: what follows it does not run.
+                    fact = None if tested[number] and "${{" not in steps[number]["run"] else _step_fact(
                         f"{rel}#jobs.{job_id}.steps.{number}", steps[number], cwds[number],
                         {**top, **_env(job), **_env(steps[number])}, program)
                     packages, remainder = installs[number]
@@ -1553,8 +1554,8 @@ def _gitlab_jobs(rel: str, doc):
             continue
         before = job["before_script"] if "before_script" in job else (
             default.get("before_script", doc.get("before_script")) if _inherits(job, "default", "before_script") else None)
-        yield job_id, job, [(f"{rel}#{job_id}.{key}.{index}", line) for key, value in (("before_script", before),
-                                                                                         ("script", job["script"]))
+        yield job_id, job, [(f"{rel}#{job_id}.{key}.{index}", _without_nextest(line))
+                            for key, value in (("before_script", before), ("script", job["script"]))
                             for index, item in enumerate(_lines(value)) for line in item]
 
 
@@ -1632,7 +1633,6 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
     top = doc["variables"] if isinstance(doc.get("variables"), dict) else {}
     facts = []
     for job_id, job, lines in _gitlab_jobs(rel, doc):
-        lines = [(here, _without_nextest(line)) for here, line in lines]
         variables, computed, _ = _variables(top, job)
         guarded = not _gitlab_runs(doc, job)
         target = _apt_target(job, doc)
@@ -1672,7 +1672,7 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
                 claimed.add(entry["declared_in"])
                 taken[entry["declared_in"]] = number
                 name = {"tests": entry["declared_in"], "name": str(job_id)}
-                prior = [row for i, row in enumerate(lines[:number]) if not tested[i] and row[1] != ":"]
+                prior = [row for i, row in enumerate(lines[:number]) if not tested[i] and not shell.nothing(row[1])]
                 setup, late = _gitlab_setup(prior, name, variables, target) if prior else {}, []
                 if setup and "cause" not in setup:
                     # A GitLab setup runs in a single shell. APT left in its body followed a different command.
@@ -1830,7 +1830,7 @@ def _sourcehut_tasks(rel: str, doc: dict) -> list[tuple[str, str, str]]:
         if isinstance(item, dict) and len(item) == 1:
             name, script = next(iter(item.items()))
             if isinstance(name, str) and isinstance(script, str):
-                out.append((f"{rel}#tasks.{index}", name, script))
+                out.append((f"{rel}#tasks.{index}", name, _without_nextest(script)))
     return out
 
 
@@ -1937,8 +1937,7 @@ def _sourcehut_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> tu
     apt_pkgs, raw_pkgs = _sourcehut_packages(doc)
     pkg_site = f"{rel}#packages"
 
-    resolved_tasks = [(place, name, script, cwd, _without_nextest(body)) for place, name, script in tasks
-                      for cwd, body in [_sourcehut_task_body(script, clone)]]
+    resolved_tasks = [(place, name, script, *_sourcehut_task_body(script, clone)) for place, name, script in tasks]
     tested = [
         _tests_of(body, cwd, tests, read) if cwd is not None and not cwd.startswith(("/", "..")) else []
         for _place, _name, _script, cwd, body in resolved_tasks
@@ -1985,7 +1984,7 @@ def _sourcehut_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> tu
                         facts.append(_install_step(pkg_step, apt_pkgs, ":", target))
                 for prev in range(index):
                     p_place, p_name, _p_orig, p_cwd, p_body = resolved_tasks[prev]
-                    if tested[prev] or p_body == ":":
+                    if tested[prev] or shell.nothing(p_body):
                         continue
                     base = {"declared_in": p_place, "name": p_name, "tests": entry["declared_in"]}
                     if p_cwd is None:
@@ -2045,6 +2044,11 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             if shell.written("") is None:
                 gaps.append({"kind": "shell_grammar_unavailable", "path": rel,
                              "detail": "Restore the bundled Bash grammar to read the CI commands."})
+            for job in build_units._table(build_units._table(doc).get("jobs")).values():
+                steps = job.get("steps") if isinstance(job, dict) else None
+                for step in steps if isinstance(steps, list) else ():
+                    if isinstance(step, dict) and "run" in step:
+                        step["run"] = _without_nextest(step["run"])
             docs.append((rel, _referenced(doc, doc) if rel == GITLAB else doc))
     # The suite of a folder and runner is a job's Daodan runs; one whose condition is unresolved, only where none is.
     for resolved in (True, False):

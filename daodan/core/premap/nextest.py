@@ -19,7 +19,7 @@ import posixpath
 from daodan.core import test_runners
 from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import parse_error
-from daodan.core.paths import is_template_path
+from daodan.core.paths import folder_of, is_template_path, nearest_first
 from daodan.core.premap import command_nodes, compose
 
 NAME, VERSION, RANK = "nextest", "daodan/nextest/v1", "reader"
@@ -27,6 +27,7 @@ CONFIG = ".config/nextest.toml"
 SETTINGS = ("inherits", "default-filter", "retries", "slow-timeout", "test-threads", "threads-required", "fail-fast",
             "junit", "run-extra-args", "scripts")
 TEXTS = ("inherits", "default-filter")  # the settings `_setting` follows and a gap quotes
+ADDS = ("test-threads", "default-filter", "run-extra-args", "scripts")  # the settings `observed` keeps or says
 THREADS = "NEXTEST_TEST_THREADS"  # the variable that wins over the profile's `test-threads`
 
 
@@ -95,20 +96,29 @@ def _config(record: dict, test: dict, command: test_runners.Nextest) -> str | No
     if (named := command.last("--config-file")) is not None:
         path = posixpath.normpath(posixpath.join(root, named))
         return None if path.startswith(("/", "..")) else path
-    folder = posixpath.normpath(posixpath.join(root, posixpath.dirname(command.last("--manifest-path") or "")))
-    homes = {member: item["root"] for item in record.get("workspace") or () if item.get("tool") == "cargo"
-             for member in item.get("members") or ()}
-    return posixpath.normpath(posixpath.join(homes.get(folder, folder), CONFIG))
+    package = posixpath.normpath(posixpath.join(root, posixpath.dirname(command.last("--manifest-path") or "")))
+    homes = {posixpath.normpath(unit["root"] or "."): unit["root"] for unit in record.get("units") or ()
+             if unit["kind"] == "cargo-crate"}
+    for item in record.get("workspace") or ():
+        if item.get("tool") == "cargo":
+            homes |= {posixpath.normpath(folder or "."): item["root"]
+                      for folder in (item["root"], *(item.get("members") or ()))}
+    near = folder_of(nearest_first(homes), package)  # as Cargo, which looks for a manifest above the folder too
+    return posixpath.normpath(posixpath.join(package if near is None else homes[near], CONFIG))
 
 
 def _given(record: dict, test: dict, variable: str) -> tuple[str | None, bool]:
-    """What the CI gives a suite's step for `variable`, and whether Daodan can tell: not where the CI or the shell
-    computes it, nor where the CI job is one it cannot tell that it runs."""
+    """What a suite's command or its CI step gives for `variable`, and whether Daodan can tell: not where the CI or the
+    shell computes it, nor where the CI job is one it cannot tell that it runs."""
+    command = test_runners.nextest_run(test.get("argv") or ())
+    if command and variable in (own := dict(command.variables)):  # `env NAME=value cargo nextest run`
+        return own[variable], "$" not in own[variable] and "`" not in own[variable]
     step = next((step for step in record.get("ci_steps") or ()
                  if step.get("test") and step.get("tests") == test.get("declared_in")), None)
     if step is None:
         return None, test.get("source") != "ci"
     value = (step.get("env") or {}).get(variable)
+    value = None if value is None else str(value)  # GitLab's keep the type YAML gives them
     return value, variable not in (step.get("computed") or ()) and "${{" not in (value or "")
 
 
@@ -148,16 +158,23 @@ def _setting(record: dict, test: dict, key: str):
 
 def observed(record: dict, test: dict) -> tuple[list[str] | None, list[str]]:
     """The `cargo test` command that runs a suite of cargo-nextest in its place, and what of the suite is lost
-    (`test_runners.as_cargo_test`), with what its profile adds: one test at a time, a filter, arguments of the test
-    programs and scripts to run before them."""
+    (`test_runners.as_cargo_test`), with what its profile adds (`ADDS`): one test at a time, a filter, arguments of the
+    test programs and scripts to run before them. Where Daodan cannot tell the profile, those are lost too."""
     argv = test.get("argv") or ()
     threads = _given(record, test, THREADS)[0] or _setting(record, test, "test-threads")
     words, lost = test_runners.as_cargo_test(argv, serial=str(threads) == "1")
     if words is None:
         return None, lost
+    command = test_runners.nextest_run(argv)
+    named, config = command.last("--config-file"), _config(record, test, command)
+    rows = [row for row in record.get("test_profiles") or () if _file(row) == config]
+    if named is not None and not rows:
+        lost = [*lost, f"its configuration `{named}`, which Daodan does not read"]
+    elif profile(record, test)[0] is None and any(key in ADDS for row in rows for key in row.get("settings") or ()):
+        lost = [*lost, f"the settings of its profile in `{config}`, which Daodan cannot tell"]
     chosen = _setting(record, test, "default-filter")
     if chosen and not test_runners.every_test(chosen) and all(
-            name != "--ignore-default-filter" for name, _ in test_runners.nextest_run(argv).options):
+            name != "--ignore-default-filter" for name, _ in command.options):
         lost = [*lost, f"the `default-filter` `{chosen}` of its profile"]
     return words, [*lost, *(f"the `{key}` of its profile" for key in ("run-extra-args", "scripts")
                             if _setting(record, test, key))]

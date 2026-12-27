@@ -67,6 +67,7 @@ _NEXTEST_CHOICES = frozenset({"-E", "--filterset", "--filter-expr", "--partition
 _NEXTEST_BUILDS = frozenset({"--archive-file", "--archive-format", "--extract-to", "--cargo-metadata",
                              "--workspace-remap", "--binaries-metadata", "--target-dir-remap", "--build-dir-remap"})
 _NEXTEST_THREADS = frozenset({"-j", "--jobs", "--test-threads"})
+_NEXTEST_LOUD = frozenset({"--no-capture", "--nocapture"})
 _NEXTEST_IGNORED = {"only": "--ignored", "ignored-only": "--ignored", "all": "--include-ignored"}  # `--run-ignored`
 # The others say how the tests run and what is printed: the observer has its own container, CPUs and log.
 _NEXTEST_VALUED = frozenset({
@@ -226,8 +227,9 @@ def as_cargo_test(argv: Sequence[str], *, serial: bool = False) -> tuple[list[st
     is lost says why. `serial`: its profile runs one test at a time, unless the command says how many.
 
     `--profile` and `--jobs` are nextest's profile and test threads here, never Cargo's. Of the threads only 1 stays, as
-    those tests share something: any other number is the CI machine's. `--tests` stands for the targets of a command
-    that names none: nextest runs no doctest, and `cargo test` adds them to such a command."""
+    those tests share something: any other number is the CI machine's. libtest reads it from RUST_TEST_THREADS, and a
+    program with a harness of its own, which would refuse `--test-threads`, does not. `--tests` stands for the targets of
+    a command that names none: nextest runs no doctest, and `cargo test` adds them to such a command."""
     run = nextest_run(argv)
     if run is None:
         return None, ["it runs no test" if starts_nextest(argv) else "Daodan does not read the words before `nextest`"]
@@ -242,12 +244,12 @@ def as_cargo_test(argv: Sequence[str], *, serial: bool = False) -> tuple[list[st
         lost.append(f"the toolchain `{run.toolchain}`")
     targets = [] if _CARGO_TARGETS.intersection(name for name, _ in run.options) else ["--tests"]
     ignored = _NEXTEST_IGNORED.get(run.last("--run-ignored") or "")
-    tail = [*([ignored] if ignored else ()), *run.names,
-            *(word for word in run.arguments if word not in ("--nocapture", "--no-capture"))]
-    if (run.last(*_NEXTEST_THREADS) or str(int(serial))) == "1" and not any(
-            word.startswith("--test-threads") for word in run.arguments):
-        tail.append("--test-threads=1")
-    prefix = ["env", *(f"{name}={value}" for name, value in run.variables)] if run.variables else []
+    tail = [*([ignored] if ignored else ()), *run.names, *(word for word in run.arguments if word not in _NEXTEST_LOUD)]
+    # nextest shows the output of one test at a time, whatever the threads (runner/imp.rs, `CaptureStrategy::None`)
+    loud = not _NEXTEST_LOUD.isdisjoint([*run.arguments, *(name for name, _ in run.options)])
+    one = loud or (run.last(*_NEXTEST_THREADS) or str(int(serial))) == "1"
+    variables = [*run.variables, *([("RUST_TEST_THREADS", "1")] if one else ())]
+    prefix = ["env", *(f"{name}={value}" for name, value in variables)] if variables else []
     command = [*prefix, "cargo", "test", *_cargo_words(run), *targets, "--no-fail-fast", *(["--", *tail] if tail else ())]
     if computed := [word for word in command if "$" in word or "`" in word]:
         return None, [f"the shell decides `{word}`" for word in computed]  # as written, it would choose no test
