@@ -1,15 +1,19 @@
 """Pair the current stack review with indexed uses of each unassigned candidate seen in a single file: the first by
-path (B), or one per way the scan reaches it (C)."""
+path (B), or one per way the scan reaches it (C). D shows the source of one use, for assigned technologies too."""
 from collections import defaultdict
+from contextlib import contextmanager, nullcontext
 from functools import partial
 import json
 from pathlib import Path
 from unittest import mock
 
 import corpus
-from daodan.core import (delegated_tasks, ecosystems, edge_view, engine_pass, flows, graph_algorithms, modules,
-                         semantic_store, technologies)
+from daodan.core import (delegated_tasks, ecosystems, edge_store, edge_view, engine_pass, flows, graph_algorithms,
+                         module_inventory, modules, semantic_store, snapshot_store, technologies)
 from daodan.core.delegated_tasks import stack_review
+
+RADIUS = 3  # the lines shown on each side of a use, as in benchmarks/service-hosts/judgement.py
+BATCH = 8  # the questions of one call of D: with 21 in one call Healthchecks ran past 300 seconds
 
 
 def _key(manager: str, package: str) -> tuple[str, str]:
@@ -61,8 +65,71 @@ def by_role(uses, reached):
     return [shown[role][1:] for role in ("entry", "test", "neither") if role in shown]
 
 
+def one_use(uses, reached):
+    """D: the first use by path outside the tests, else the first in a test."""
+    return [(*min(uses, key=lambda use: (semantic_store._is_test_path(use[0]), use)), "")]
+
+
+def excerpt(text: str, places: list[tuple[int, bool]]) -> tuple[int, str] | None:
+    """The numbered lines around the first use of a file and the first one inside a declaration, secrets masked; None
+    where the masked file no longer has the same lines. `places` holds each use's line and whether it is inside one."""
+    masked = delegated_tasks._masked(text)
+    lines = masked.split("\n") if masked is not None else []
+    if not places or len(lines) != len(text.split("\n")) or max(places)[0] > len(lines):
+        return None
+    first = min(places)[0]
+    shown = {first, min((line for line, inside in places if inside), default=first)}
+    near = sorted({n for line in shown for n in range(max(1, line - RADIUS), min(len(lines), line + RADIUS) + 1)})
+    return first, "\n".join(f"{n}: {lines[n - 1][:stack_review.FIELD]}" for n in near if lines[n - 1].strip())
+
+
+@contextmanager
+def reader(manifest: Path):
+    """`excerpt` of a package in a file of this scan, from the uses `engine_pass.indexed_dependencies` counts and the
+    text the snapshot verified."""
+    with snapshot_store.open_snapshot(manifest) as store:
+        edges, _, reason = edge_store.read_edge_store(edge_store.default_edge_store(manifest), store)
+        if edges is None:
+            raise ValueError(reason)
+        places = defaultdict(list)
+        for edge in edges:
+            package = edge.get("external")
+            if package and edge["confidence"] != "uncertain" and edge["reference_id"] and edge["l0"]:
+                places[_key(package["manager"], package["package"]), edge["file"]].append(
+                    (edge["l0"], bool(edge["caller"])))
+        inventory = module_inventory._Inventory(store)
+        yield lambda key, path: excerpt(inventory.text(path), places[key, path])
+
+
+def _fits(call: dict) -> bool:
+    return stack_review.RESERVED + len(stack_review._text(call)) <= stack_review.CHARS
+
+
+def batches(given: dict) -> dict:
+    """The same questions in calls of at most `BATCH`, each within the review's own characters."""
+    calls, left = [], 0
+    for call in given["calls"]:
+        sites, chosen = {site["id"]: site for site in call["sites"]}, []
+        packed = partial(stack_review._call, call["module"], coverage=call["coverage"])
+
+        for question in call["questions"]:
+            question = {**question, "sites": [sites[i] for i in question["evidence"]]}
+            if not _fits(packed([question])):
+                left += 1
+                continue
+            if len(chosen) == BATCH or not _fits(packed([*chosen, question])):
+                calls.append(packed(chosen))
+                chosen = []
+            chosen.append(question)
+        if chosen:
+            calls.append(packed(chosen))
+    left += sum(len(call["questions"]) for call in calls[stack_review.CALLS:])
+    skipped = [delegated_tasks.gap("box_stack_review_questions_skipped", f"{left} questions left out")] if left else []
+    return {**given, "calls": calls[:stack_review.CALLS], "gaps": [*given["gaps"], *skipped]}
+
+
 def prepare(manifest: Path, case: str) -> dict:
-    """Freeze both inputs from the same verified scan. The caller checks coverage and the checkout pin."""
+    """Freeze the inputs from the same verified scan. The caller checks coverage and the checkout pin."""
     record, facts, graph = stack_review._verified(manifest)
     physical = [m for m in graph["modules"] if m.get("provenance") in modules.PHYSICAL]
     paths = {m["id"]: m["paths"] for m in physical}
@@ -82,9 +149,9 @@ def prepare(manifest: Path, case: str) -> dict:
 
     original = stack_review._module_sites
     reached, entries = reach(manifest)
-    roles = defaultdict(int)
+    roles, code = defaultdict(int), dict.fromkeys(("assigned", "omission", "withheld"), 0)
 
-    def indexed(unit, signs, services, tests, images, known, pick=first):
+    def indexed(unit, signs, services, tests, images, known, pick=first, read=None):
         sites = original(unit, signs, services, tests, images, known)
         declared = defaultdict(list)
         for lib in unit.get("libraries") or ():
@@ -99,14 +166,21 @@ def prepare(manifest: Path, case: str) -> dict:
                 continue
             [candidate] = candidates
             places = {s["path"] for s in sites.of(candidate)}
-            if candidate in units[unit["id"]]["technologies"] or len(places) != 1:
-                continue  # Leave existing questions and their evidence unchanged.
+            assigned = candidate in units[unit["id"]]["technologies"]
+            if not (assigned and read) and (assigned or len(places) != 1):
+                continue  # Leave existing questions and their evidence unchanged; D adds a use to an assigned one.
             uses = {(path, engine) for path, engine in used[key]
                     if path in owned[unit["id"]] and path not in places}
             for path, engine, how in pick(uses, reached) if uses else ():
                 # The v1 schema has only stack and premap. Name the actual indexer in the visible fact.
                 fact = f"Step 5 {engine} reference to {key[0]} package {stack_review._value(key[1]) or '?'}{how}"
-                sites.add(candidate, ("indexed", candidate, path), "source", "stack", fact, path, None)
+                line = None
+                if read:
+                    seen = read(key, path)
+                    code["withheld" if seen is None else "assigned" if assigned else "omission"] += 1
+                    if seen:
+                        line, fact = seen[0], f"{fact}; source:\n{seen[1]}"
+                sites.add(candidate, ("indexed", candidate, path), "source", "stack", fact, path, line)
                 if pick is by_role:
                     roles["test" if how == "; a test file" else "entry" if how else "neither"] += 1
         return sites
@@ -115,8 +189,11 @@ def prepare(manifest: Path, case: str) -> dict:
         enriched = stack_review.build(record, facts, graph, stack_review.ON)
     with mock.patch.object(stack_review, "_module_sites", partial(indexed, pick=by_role)):
         by_reach = stack_review.build(record, facts, graph, stack_review.ON)
+    with (reader(manifest) as read, mock.patch.object(stack_review, "CHARS", 10**9),
+          mock.patch.object(stack_review, "_module_sites", partial(indexed, pick=one_use, read=read))):
+        by_code = stack_review.build(record, facts, graph, stack_review.ON)
     return {"case": case, "commit": corpus.source(case)["commit"], "modules": units, "A": base, "B": enriched,
-            "C": by_reach, "reach": {"entries": entries, "files": len(reached), **roles}}
+            "C": by_reach, "D": batches(by_code), "code": code, "reach": {"entries": entries, "files": len(reached), **roles}}
 
 
 def test_indexed_questions_require_an_owned_use_and_an_unambiguous_declaration(tmp_path, monkeypatch):
@@ -142,6 +219,7 @@ def test_indexed_questions_require_an_owned_use_and_an_unambiguous_declaration(t
     monkeypatch.setattr(engine_pass, "indexed_dependencies", lambda _: ({"packages": {}}, refs, False))
     monkeypatch.setattr(corpus, "source", lambda _: {"commit": "pin"})
     monkeypatch.setattr(flows, "cached_links", lambda *_: {"entries": [], "edges": []})
+    monkeypatch.setattr(f"{__name__}.reader", lambda _: nullcontext(lambda *_: None))
     pair = json.loads(json.dumps(prepare(tmp_path / "manifest.sqlite", "shop")))
     assert pair["C"] == pair["B"] and pair["reach"] == {"entries": 0, "files": 0, "neither": 2}
     assert not pair["A"]["calls"] and pair["A"]["guidance"] == pair["B"]["guidance"]
@@ -182,6 +260,7 @@ def test_uses_by_role_show_the_nearest_entry_a_test_and_no_claim_for_an_unreache
     monkeypatch.setattr(engine_pass, "indexed_dependencies", lambda _: ({"packages": {}}, refs, False))
     monkeypatch.setattr(corpus, "source", lambda _: {"commit": "pin"})
     monkeypatch.setattr(flows, "cached_links", lambda *_: links)
+    monkeypatch.setattr(f"{__name__}.reader", lambda _: nullcontext(lambda *_: None))
     data = json.loads(json.dumps(prepare(tmp_path / "manifest.sqlite", "shop")))
     assert data["reach"] == {"entries": 1, "files": 3, "entry": 1, "test": 1, "neither": 1}
     assert stack_review.TASK.accepts(data["C"])
@@ -195,3 +274,71 @@ def test_uses_by_role_show_the_nearest_entry_a_test_and_no_claim_for_an_unreache
     assert shown("C") == [("a_helper.py", ""),
                           ("jobs/prune.py", "; entry point comando manage.py::main reaches this file in 2 calls"),
                           ("tests/test_prune.py", "; a test file")]
+
+
+def test_code_shows_the_first_use_and_the_first_inside_a_declaration_with_secrets_masked():
+    token = "ghp_" + "a1B2" * 9
+    text = "\n".join(["import client", "", f"TOKEN = '{token}'", *(f"x{n} = {n}" for n in range(4, 20)),
+                      "def prune():", "    client.delete()"])
+    line, shown = excerpt(text, [(21, True), (1, False)])
+    assert line == 1 and token not in shown
+    assert [row.split(":")[0] for row in shown.split("\n")] == ["1", "3", "4", "18", "19", "20", "21"]
+    assert excerpt(text, []) is None and excerpt(text, [(22, True)]) is None
+    with mock.patch.object(delegated_tasks, "_masked", return_value=None):
+        assert excerpt(text, [(1, False)]) is None
+
+
+def test_the_reader_joins_the_edge_store_with_the_text_of_the_snapshot(tmp_path):
+    from daodan.core import snapshot
+
+    project, manifest = tmp_path / "shop", tmp_path / "out" / "manifest.sqlite"
+    project.mkdir()
+    (project / "prune.py").write_text("from minio import Minio\n\n\ndef prune():\n    Minio()\n", encoding="utf-8")
+    snapshot.read_project(project, manifest)
+    with snapshot_store.open_snapshot(manifest) as store:
+        binding = {"schema": edge_store.EDGE_SCHEMA, "manifest_digest": snapshot_store.logical_digest(store),
+                   "parser_fingerprint": store.metadata.get("parser_fingerprint"),
+                   "resolver_version": semantic_store.RESOLVER_VERSION}
+        with semantic_store.semantic_reader(store) as db:
+            [(ident, line, caller)] = db.execute(
+                "SELECT id,l0,caller FROM sem_references WHERE kind='call'").fetchall()
+    edge = {"file": "prune.py", "language": "python", "kind": "call", "caller": caller, "l0": line,
+            "c0": 0, "verdict": "external", "target_id": None, "symbol": "minio", "resolver": "scip-python",
+            "confidence": "resolved", "payload": {},
+            "external": {"manager": "pip", "package": "minio", "version": "7"}}
+    edge_store.write_edge_store(edge_store.default_edge_store(manifest), [
+        {**edge, "reference_id": ident},
+        {**edge, "reference_id": ident, "l0": 1, "confidence": "uncertain"}], binding)
+    with reader(manifest) as read:
+        assert read(_key("pypi", "minio"), "prune.py") == (
+            5, "4: def prune():\n5:     Minio()")
+
+
+def test_code_reaches_an_assigned_technology_and_prefers_a_file_outside_the_tests(tmp_path, monkeypatch):
+    graph = {"modules": [{"id": "app", "provenance": "build", "kind": "node-package", "paths": ["."],
+                          "files": ["a.test.ts", "main.ts"], "manifests": ["package.json"]}]}
+    record = {"units": [{"id": "app", "technologies": ["react"],
+                         "technology_evidence": {"react": {"path": "package.json", "line": 4}},
+                         "libraries": [{"id": "react", "name": "react", "ecosystem": "npm", "path": "package.json",
+                                        "line": 4, "group": "devDependencies"},
+                                       *({"name": f"lib{n}", "ecosystem": "npm", "path": "package.json",
+                                          "line": 5 + n} for n in range(BATCH))]}]}
+    refs = [{"manager": "npm", "package": package, "path": path, "source": "scip-typescript"}
+            for package in ("react", *(f"lib{n}" for n in range(BATCH))) for path in graph["modules"][0]["files"]]
+    monkeypatch.setattr(stack_review, "_verified", lambda _: (record, {"inputs_digest": "scan"}, graph))
+    monkeypatch.setattr(engine_pass, "indexed_dependencies", lambda _: ({"packages": {}}, refs, False))
+    monkeypatch.setattr(corpus, "source", lambda _: {"commit": "pin"})
+    monkeypatch.setattr(flows, "cached_links", lambda *_: {"entries": [], "edges": []})
+    monkeypatch.setattr(f"{__name__}.reader", lambda _: nullcontext(lambda key, path: (2, f"2: use {key[1]}")))
+    data = json.loads(json.dumps(prepare(tmp_path / "manifest.sqlite", "shop")))
+    assert stack_review.TASK.accepts(data["D"]) and data["code"] == {"assigned": 1, "omission": BATCH, "withheld": 0}
+    assert [len(call["questions"]) for call in data["D"]["calls"]] == [BATCH, 1]
+
+    def asked(arm):
+        return {(c["module"], q["candidate"], q["issue"]) for c in data[arm]["calls"] for q in c["questions"]}
+
+    assert asked("B") == asked("D")
+    [react] = [s for s in data["D"]["calls"][0]["sites"] if "package react" in s["fact"] and s["kind"] == "source"]
+    assert (react["path"], react["line"]) == ("main.ts", 2) and react["fact"].endswith("source:\n2: use react")
+    assert not any("package react" in s["fact"] and s["kind"] == "source"
+                   for c in data["B"]["calls"] for s in c["sites"])

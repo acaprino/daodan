@@ -9,24 +9,92 @@ import pytest
 import ask
 import corpus
 import score
-from daodan.core import delegated_tasks, secret_mask
+from daodan.core import delegated_tasks, secret_mask, semantic_store
 from daodan.core.delegated_tasks import stack_review
 
-# The pair to replay: the current questions against the indexed use (A,B), or the first use against one per role (B,C).
+# The pair to replay: the current questions against the indexed use (A,B), the first use against one per role (B,C), or
+# against the source of a use (B,D).
 ARMS = tuple(os.getenv("STACK_ARMS", "A,B").split(","))
-if ARMS not in (("A", "B"), ("B", "C")):
-    raise ValueError("STACK_ARMS is A,B or B,C")
+if ARMS not in (("A", "B"), ("B", "C"), ("B", "D")):
+    raise ValueError("STACK_ARMS is A,B, B,C or B,D")
 OLD, NEW = ARMS
+FAILED = ("box_engine_failed", "box_answer_malformed", "box_prompt_withheld")
 
 
 def changed(data):
-    calls = {arm: {c["module"]: c for c in data[arm]["calls"]} for arm in ARMS}
+    calls = {arm: {} for arm in ARMS}
+    for arm in ARMS:
+        for call in data[arm]["calls"]:  # D asks a module in more than one call
+            calls[arm].setdefault(call["module"], []).append(call)
     modules = {m for m in calls[OLD].keys() | calls[NEW].keys() if calls[OLD].get(m) != calls[NEW].get(m)}
-    return {arm: {**data[arm], "calls": [c for m, c in calls[arm].items() if m in modules]} for arm in ARMS}
+    return {arm: {**data[arm], "calls": [c for c in data[arm]["calls"] if c["module"] in modules]} for arm in ARMS}
 
 
 def questions(given):
     return {(c["module"], q["candidate"], q["issue"]) for c in given["calls"] for q in c["questions"]}
+
+
+def rule(question, sites):
+    """The role without a model, from the sites the model reads. Cargo's own groups decide first: a package only in
+    dev-dependencies or build-dependencies is not in the program. Then a shown use, a test file or not. Then the group."""
+    held = [sites[i] for i in question["evidence"]]
+    declared = [s["fact"] for s in held if s["kind"] == "declaration"]
+    groups = [fact.partition("; group ")[2].partition(";")[0].lower() for fact in declared]
+    uses = [s["path"] for s in held if s["fact"].startswith("Step 5 ")]
+    if uses and not all(fact.startswith("crates ") for fact in declared):
+        return "test" if all(map(semantic_store._is_test_path, uses)) else "application"
+    named = [g for g in groups if g]
+    if named and all("dev" in g or "test" in g for g in named):
+        return "test"
+    if named and all("build" in g for g in named):
+        return "build"
+    return "test" if uses and all(map(semantic_store._is_test_path, uses)) else "application"
+
+
+def roles(data, labels, base, given, proposals=()):
+    """Each labelled question of an arm: its module and candidate, the label's role, the rule's and the answer's."""
+    said = {(p["module"], p["candidate"]): p["scope"] for p in proposals}
+    aliases, found = score._aliases(data), []
+    for call in given["calls"]:
+        rows = [r for r in base["rows"] if r["module"] == call["module"]]
+        sites = {s["id"]: s for s in call["sites"]}
+        for q in call["questions"]:
+            row = score._row(rows, labels, data["modules"][call["module"]], q["candidate"], aliases)
+            if row and labels[row["label"]].get("scope"):
+                found.append([call["module"], q["candidate"], labels[row["label"]]["scope"], rule(q, sites),
+                              said.get((call["module"], q["candidate"]))])
+    return found
+
+
+def test_the_rule_reads_cargo_groups_then_a_use_then_the_group():
+    def asked(*sites):
+        return rule({"evidence": list(range(len(sites)))}, dict(enumerate(
+            {"kind": kind, "fact": fact, "path": path} for kind, fact, path in sites)))
+
+    def use(path):
+        return "source", "Step 5 scip reference to x", path
+
+    cargo, npm = "crates package x; group ", "npm package x; group "
+    assert asked(("declaration", cargo + "dev-dependencies", "Cargo.toml"), use("src/cli.rs")) == "test"
+    assert asked(("declaration", cargo + "build-dependencies", "Cargo.toml"), use("build.rs")) == "build"
+    assert asked(("declaration", cargo + "dependencies", "Cargo.toml"),
+                 ("declaration", cargo + "dev-dependencies", "Cargo.toml")) == "application"
+    assert asked(("declaration", npm + "devDependencies", "package.json"), use("src/index.tsx")) == "application"
+    assert asked(("declaration", npm + "dependencies", "package.json"), use("src/a.test.ts")) == "test"
+    assert asked(("declaration", npm + "devDependencies", "package.json")) == "test"
+    assert asked(("declaration", "pypi package x", "requirements.txt")) == "application"
+
+
+def test_roles_pair_the_label_with_the_rule_and_the_answer():
+    question = {"candidate": "pypi:x", "issue": "omission", "evidence": [1]}
+    given = {"calls": [{"module": "m", "questions": [question, {**question, "candidate": "pypi:unlabelled"}],
+                        "sites": [{"id": 1, "kind": "declaration", "fact": "pypi package x", "path": "r.txt"}]}]}
+    data = {"modules": {"m": {"paths": ["."], "technologies": []}}}
+    labels = [{"module": ".", "ids": ["pypi:x"], "present": True, "scope": "build"}]
+    base = score.baseline(data, labels)
+    answer = [{"module": "m", "candidate": "pypi:x", "scope": "build"}]
+    assert roles(data, labels, base, given, answer) == [["m", "pypi:x", "build", "application", "build"]]
+    assert roles(data, labels, base, given) == [["m", "pypi:x", "build", "application", None]]
 
 
 def test_failed_turn_preserves_only_the_guard_diagnostics():
@@ -48,6 +116,9 @@ def measure(data, labels, arms):
         proposed = questions(data[arm])
         stats[arm] = {"questions": len(proposed), "changed_calls": len(arms[arm]["calls"]),
                       "reachable": score.asked(data, labels, base["rows"], proposed)}
+        known = roles(data, labels, base, arms[arm])
+        stats[arm]["roles"] = len(known)
+        stats[arm]["rule_right"] = sum(role == guess for _, _, role, guess, _ in known)
     new = questions(arms[NEW]) - questions(arms[OLD])
     direct = [{"module": module, "candidate": candidate, "decision": "suggest", "scope": "unknown"}
               for module, candidate, issue in new if issue == "omission"]
@@ -58,8 +129,9 @@ def measure(data, labels, arms):
 
 
 def test_identical_calls_cost_nothing_and_a_new_component_is_not_a_registry_hit():
-    same = {"module": "worker", "questions": [{"candidate": "redis", "issue": "scope"}]}
-    new = {"module": "shop", "questions": [{"candidate": "pypi:my-client", "issue": "omission"}]}
+    same = {"module": "worker", "sites": [], "questions": [{"candidate": "redis", "issue": "scope", "evidence": []}]}
+    new = {"module": "shop", "sites": [],
+           "questions": [{"candidate": "pypi:my-client", "issue": "omission", "evidence": []}]}
     data = {"case": "test", "index": "partial", OLD: {"calls": [same]}, NEW: {"calls": [same, new]},
             "modules": {name: {"paths": [name], "technologies": []} for name in ("worker", "shop")}}
     arms = changed(data)
@@ -90,7 +162,7 @@ def replay():
         given = data[arm]
         if not stack_review.TASK.accepts(given) or given["guidance"] != sorted(stack_review.ON):
             pytest.fail("unexpected task contract")
-        if len({c["module"] for c in given["calls"]}) != len(given["calls"]) or any(
+        if len({stack_review._text(c) for c in given["calls"]}) != len(given["calls"]) or any(
                 stack_review.RESERVED + len(stack_review._text(c)) > stack_review.CHARS for c in given["calls"]):
             pytest.fail("unexpected call budget")
     arms = changed(data)
@@ -121,17 +193,26 @@ def test_live_index(replay, trial, arm, monkeypatch, tmp_path):
     monkeypatch.setattr(engine, "run", lambda task, say, cancelled:
                         run({**task, "retry_on_transient": False}, say, cancelled))
     started = time.perf_counter()
-    result = delegated_tasks.run(stack_review.TASK, given, engine)
+    # One run per call: the review's check joins the answers by module, and D asks a module in more than one call.
+    # A failed call loses the pair, so none follows it.
+    results = []
+    for call in given["calls"]:
+        results.append(delegated_tasks.run(stack_review.TASK, {**given, "calls": [call]}, engine))
+        if any(gap["kind"] in FAILED for gap in results[-1]["gaps"]):
+            break
     elapsed = round((time.perf_counter() - started) * 1000)
-    gaps = [gap["kind"] for gap in result["gaps"]]
-    failed = (result["state"] != "ran" or len(calls) != len(given["calls"]) or
-              any(kind in ("box_engine_failed", "box_answer_malformed", "box_prompt_withheld") for kind in gaps))
+    gaps = [gap["kind"] for result in results for gap in result["gaps"]]
+    failed = (any(result["state"] != "ran" for result in results) or len(calls) != len(given["calls"]) or
+              any(kind in FAILED for kind in gaps))
     stats = {"case": data["case"], "index": data["index"], "trial": trial, "arm": arm, "calls": len(calls),
              "gaps": sorted(set(gaps)), "failed": failed, "effort": engine.effort}
     if failed:
         stats["attempts"] = diagnostics(calls)
     else:
-        stats.update(score.run_score(data, labels, base, {**result, "calls": calls, "ms": elapsed}))
+        proposals = [p for result in results for p in result["output"]["proposals"]]
+        stats.update(score.run_score(data, labels, base, {"output": {"proposals": proposals}, "calls": calls,
+                                                          "ms": elapsed}))
+        stats["roles"] = roles(data, labels, base, given, proposals)
         if not all("cost_usd" in c for c in calls):
             stats["cost_usd"] = None
     print("STACK-ANSWERS", json.dumps(stats), flush=True)

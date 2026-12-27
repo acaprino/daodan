@@ -25,9 +25,9 @@ on:
         type: string
         default: ''
       stack_arms:
-        description: The pair of question sets to compare (A,B the indexed use, B,C the use shown by role)
+        description: The pair of question sets to compare (A,B the indexed use, B,C the use shown by role, B,D its source)
         type: choice
-        options: ['A,B', 'B,C']
+        options: ['A,B', 'B,C', 'B,D']
         default: 'A,B'
 
 permissions:

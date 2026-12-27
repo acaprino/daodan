@@ -322,6 +322,58 @@ gh workflow run windows-containers.yml --ref develop -f stack_case=alacritty
 gh workflow run windows-containers.yml --ref develop -f stack_case=alacritty -f stack_run=CAPTURE_RUN_ID -f stack_arms=B,C
 ```
 
+#### Does the source of a use show the role?
+
+**Example.** A shop has two management commands. One deletes old orders with a storage
+client, the other colours the code samples of its manual with a highlighter. Both are
+started the same way, so the entry point says the same of each. The lines that call the
+package do not: one deletes a stored file, the other writes a page of the manual. Show
+the model those lines and compare the role it answers.
+
+Protocol fixed on 27 December 2026, before any capture with the source. The owner chose
+this comparison over B and C, which stays available and unrun. Hold the instructions,
+the reply schema, the characters of a call, the revision, the modules and the candidates
+of B fixed.
+
+- **B** is unchanged.
+- **D** shows one indexed use with its source: the first file by path outside the tests,
+  else the first test. It gives the lines around the file's first use and around the
+  first one inside a declaration, three on each side, with secrets masked before they
+  are cut. An assigned technology with a declared package gets its use too, which B
+  never shows. A call holds at most eight questions, because one of 21 ran past the
+  time limit on Healthchecks, so a module can take several calls.
+- **The rule** uses no model and reads the same rows as D. Cargo's own groups decide
+  first: a package only in `dev-dependencies` is for tests, only in `build-dependencies`
+  for the build. Then the shown use: a test file is `test`, any other is `application`.
+  With no use the declaration's group decides, and with no group it is `application`.
+
+D changes three things together: the file chosen, its source and the assigned
+technologies. A win says the whole request is better, not which part made it so.
+
+The rule was written after its author had read the labels and the saved B rows, so it is
+a bar for the model and not a measure of a rule on unseen projects. On those rows it is
+right on 24 of 24 labelled roles of Alacritty, 9 of 12 of Healthchecks and 9 of 16 of
+NormCap. Alacritty therefore has no role left for a model to gain and is the control.
+
+Three paired repetitions on Janura at `low` effort. A role the model leaves out or calls
+`unknown` is not right. D wins on a project only if all three pairs complete and in each
+one it has more right roles than B and than the rule on D's rows, no fewer corrections
+than B and no more false additions or false challenges. Adopt D only if it wins on
+Healthchecks and on NormCap, and on Alacritty no completed pair has fewer right roles,
+fewer corrections or more false additions or challenges than B, with all three complete.
+NormCap's index is partial: its uses are evidence, a missing one is not. If D beats B
+and not the rule, the role stays with the tools and the next variant changes the
+wording. A mixed result chooses nothing, and a failed or cut pair is not a zero.
+
+The capture prints under `code` how many uses reached a question, assigned or not, and how
+many had no source to show. With none, there is nothing to measure. Each answer line
+lists the labelled questions with the label's role, the rule's and the model's.
+
+```sh
+gh workflow run windows-containers.yml --ref develop -f stack_case=healthchecks
+gh workflow run windows-containers.yml --ref develop -f stack_case=healthchecks -f stack_run=CAPTURE_RUN_ID -f stack_arms=B,D
+```
+
 ### `hosts`
 
 The answer goes to `technologies.runtime_stack`, read by the MCP server and the command line only. It cannot add a service
