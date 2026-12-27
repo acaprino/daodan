@@ -140,7 +140,7 @@ def capture(work: Path, cases: list[str], jobs: int) -> None:
 
 # --- ask -------------------------------------------------------------------------------------------------------------
 
-def ask(work: Path, out: Path) -> None:
+def ask(work: Path, out: Path, repeats: list[int]) -> None:
     """The answers not in `out` yet. A failed one is written and asked once more by a new run; when a minimal request
     fails too the model is down, and the run stops with nothing written."""
     from daodan.core import delegated_tasks
@@ -155,7 +155,7 @@ def ask(work: Path, out: Path) -> None:
     with tempfile.TemporaryDirectory() as folder:
         engine = llm_gateway.remote_engine(PROFILE, seconds=300, data_dir=Path(folder))
         ui_type.up(engine)
-        for repeat in range(1, REPEATS + 1):
+        for repeat in repeats:
             for case in sample():
                 if not (work / "inputs" / f"{case}.json").is_file():
                     continue
@@ -411,13 +411,14 @@ def main(argv: list[str]) -> int:
     parser.add_argument("command", choices=("sample", "capture", "ask", "score", "ceiling", "scopes", "crossing"))
     parser.add_argument("paths", nargs="*")
     parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--repeat", type=int, action="append", help="ask only this repetition, in a file of its own")
     args = parser.parse_args(argv)
     if args.command == "sample":
         print("\n".join(sample()))
     elif args.command == "capture":
         capture(Path(args.paths[0]).resolve(), args.paths[1:], args.jobs)
     elif args.command == "ask":
-        ask(Path(args.paths[0]), Path(args.paths[1]))
+        ask(Path(args.paths[0]), Path(args.paths[1]), args.repeat or list(range(1, REPEATS + 1)))
     elif args.command == "score":
         import ui_type
         print(json.dumps(score(ui_type.rows(Path(args.paths[0]))), indent=1))
