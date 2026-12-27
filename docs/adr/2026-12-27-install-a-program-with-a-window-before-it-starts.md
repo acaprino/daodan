@@ -80,9 +80,8 @@ not a start.
 - [`tests/test_preparation_installed_programs.py`](../../tests/test_preparation_installed_programs.py): the command, the
   order of the preparation, the sources read
 - [`tests/test_desktop_languages.py`](../../tests/test_desktop_languages.py) (`meson-python`, `meson-gjs`, `gtk`, `qt`): each
-  reads something that only the installation puts in place. The first two ran on 27 December 2026 with Daodan's own
-  commands and image, in Docker and not in Kiri: both windows opened in a second, each with its title. The four in Kiri are
-  **unverified** ([command](../development.md#real-proofs)).
+  reads something that only the installation puts in place. In Kiri, on 27 December 2026, the four windows opened within two
+  seconds, each with its title ([run 52106647272](https://github.com/acaprino/daodan/actions/runs/52106647272))
 
 ## Related
 

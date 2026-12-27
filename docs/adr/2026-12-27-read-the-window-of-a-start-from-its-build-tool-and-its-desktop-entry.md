@@ -81,8 +81,9 @@ Each program with no window stayed off `desktop`. The three that did not open ha
 Daodan [chooses the version of a tool](2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md).
 After it all three opened, with their titles ([run 52098371828](https://github.com/acaprino/daodan/actions/runs/52098371828)).
 Qt with CMake and GTK with Meson, whose toolkits Daodan installs, joined them ([run 52098754985](https://github.com/acaprino/daodan/actions/runs/52098754985)).
-So all the rows stay: ten windows of ten, in eight small projects. Uno's `desktop` platform and GirCore's packages are read from
-recorded answers of the SDK, and their windows have not been measured yet. The
+Then Uno's `desktop` platform and two GNOME programs of Meson, in Python and in JavaScript ([run 52106647272](https://github.com/acaprino/daodan/actions/runs/52106647272)).
+So all the rows stay: thirteen windows of thirteen, in eleven small projects. GirCore's packages are read from recorded
+answers of the SDK, and no window of theirs has been measured yet. The
 [register of versions](../upstream-gaps.md#toolchains-and-build-tools) has the versions.
 
 ## Alternatives considered
