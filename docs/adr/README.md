@@ -196,7 +196,7 @@ reasons live here.
 | 2026-12-23 | [Run configured AI profiles across non-mechanical pipeline steps](2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) | Accepted |
 | 2026-12-27 | [Let a UI model speak only for the interfaces it names, and keep detection a stub until a person configures one](2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) | Accepted |
 | 2026-12-27 | [Share a single structured model call across analysis tasks](2026-12-27-share-structured-model-calls-across-analysis-tasks.md) | Proposed |
-| 2026-12-27 | [Review new evidence in one forward analysis](2026-12-27-review-new-evidence-in-one-forward-analysis.md) | Proposed |
+| 2026-12-27 | [Ask the step 4 questions once in one forward analysis](2026-12-27-ask-the-step-4-questions-once-in-one-forward-analysis.md) | Proposed |
 | 2026-12-27 | [Isolate the tool baseline across two analysis passes](2026-12-27-isolate-the-tool-baseline-across-two-analysis-passes.md) | Proposed |
 
 ### Map, project file and UI

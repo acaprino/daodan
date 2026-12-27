@@ -69,5 +69,5 @@ An otherwise parseable truncated answer is deliberately unusable in every adapte
 - [Call every model through Mukade](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)
 - [Run configured AI profiles across non-mechanical steps](2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
 - [Separate proposals from execution](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
-- [Review new evidence in one forward analysis](2026-12-27-review-new-evidence-in-one-forward-analysis.md)
+- [Ask the step 4 questions once in one forward analysis](2026-12-27-ask-the-step-4-questions-once-in-one-forward-analysis.md)
 - [Isolate the tool baseline across two analysis passes](2026-12-27-isolate-the-tool-baseline-across-two-analysis-passes.md)

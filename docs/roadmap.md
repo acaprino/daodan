@@ -30,11 +30,12 @@ Stato su `develop` al 27 dicembre 2026. La tabella riguarda un’analisi complet
 Senza motore configurato Daodan prosegue con gli strumenti. Il [catalogo tecnico](architecture/services/ai-touchpoints.md#inventory)
 descrive ogni chiamata, i dati forniti e i controlli sulla risposta.
 
-La [proposta di revisione cumulativa in avanti](specs/proposed/ia-revisione-cumulativa.md) lascia
-al passo 4 le quattro valutazioni di oggi. Dopo l’esecuzione del passo 7 si riaprirebbero soltanto
-le domande per cui le osservazioni portano prove nuove. La sintesi della mappa all’8 resta distinta
-dalla revisione. Il confronto con [due passate](specs/proposed/ia-due-passate.md) misurerà anche
-gli avvii che si potrebbero recuperare soltanto con una seconda esecuzione.
+La [proposta di una sola corsa in avanti](specs/proposed/ia-revisione-cumulativa.md) lascia
+al passo 4 le quattro valutazioni di oggi e le chiede una volta. Ciò che l’esecuzione del passo 7
+chiude lo scrivono gli strumenti: la [misura del 27 dicembre](../benchmarks/run-review/README.md#result)
+non ha trovato un caso per riesaminarle dopo. La sintesi della mappa resta all’8. Il confronto con
+[due passate](specs/proposed/ia-due-passate.md) misurerà anche gli avvii che si potrebbero recuperare
+soltanto con una seconda esecuzione.
 
 **Quando conviene chiedere all’IA?** I passi 1, 2, 3, 5 e 9 restano
 [deterministici](adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
@@ -113,7 +114,7 @@ rispetto al pianificatore locale, senza perdite di copertura o sicurezza. Per le
 | Compatibilità delle versioni per operazione | Registro manuale in uso. Fatti l'[inventario](../benchmarks/tool-coverage/version-support.md) (1.209 voci da esaminare su 2.714) e la prima misura: Next.js da 14 a 16. Da fare la consultazione nell'App, gli altri gruppi di tecnologie e il rilevamento automatico delle novità | [Registro](upstream-gaps.md#version-support) · [Decisione](adr/2026-12-26-record-version-support-by-operation.md) · [Specifica](specs/proposed/compatibilita-versioni.md) · [Piano](plans/compatibilita-versioni.md) |
 | Inventario, gestori, strumenti di build, osservatori e avvisi di sicurezza | Copertura diversa per fase. Il passo 9 confronta npm, PyPI e crates.io e mostra anche i componenti esclusi dal confronto. Estensione analizzata e pianificata in nove fasi; ogni tecnologia nuova valuta la sua copertura di sicurezza come criterio di completamento ([regola](../AGENTS.md)) | [Stato, lacune e priorità](plans/copertura-dipendenze.md), [analisi del motore SCA](plans/analisi-motore-sca.md) |
 | Mappa statica, moduli e stack per modulo | In uso | [Pipeline in nove passi](specs/pipeline-contract.md) |
-| Revisione cumulativa con IA | Proposta. Valutazioni al 4 come oggi, riesame mirato dopo l’esecuzione del 7, sintesi della mappa all’8 | [Specifica](specs/proposed/ia-revisione-cumulativa.md) |
+| IA in una sola corsa in avanti | Proposta. Valutazioni al 4 come oggi e chieste una volta, fatti dell’esecuzione scritti dagli strumenti, sintesi della mappa all’8 | [Specifica](specs/proposed/ia-revisione-cumulativa.md) |
 | Indicizzatori per linguaggio nel container e passo dinamico sui test (`tests`) | In uso | [Passo 5](architecture/steps/05-link-calls.md) · [Passo 7](architecture/steps/07-run-and-observe.md) |
 | Flussi, mappa del sistema e grafo dei moduli dai flussi | In uso. Il passo 8 fornisce al modello i dati della scansione e li aggiorna dopo la verifica delle regole. Resta da misurare l’effetto sui flussi verificati | [Passo 8](architecture/steps/08-assemble-graph.md) · [W7, contesto e prove](plans/prodotto-minimo/piano.md#69--d203--confrontare-la-mappa-generata-con-due-riferimenti-indipendenti) |
 | Revisione dei 238 progetti di riferimento dai sorgenti originali | Revisione statica conclusa sui 238 casi, con controllo incrociato, terzo passaggio e verifiche L1–L4. Le schede documentano le lacune residue | [Esiti per progetto](plans/revisione-corpus.md) |

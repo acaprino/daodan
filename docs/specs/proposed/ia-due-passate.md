@@ -2,7 +2,7 @@
 
 **Specifica architetturale proposta · v0.2 · 27 dicembre 2026**
 
-> **Alternativa di confronto.** La [specifica sulla revisione cumulativa in avanti](ia-revisione-cumulativa.md) è la proposta da provare per prima. Questa variante serve a misurare quanto si guadagna disponendo dei risultati di una corsa completa prima di scegliere gli avvii.
+> **Alternativa di confronto.** La [specifica sulla corsa unica in avanti](ia-revisione-cumulativa.md) è la proposta da provare per prima. Questa variante serve a misurare quanto si guadagna disponendo dei risultati di una corsa completa prima di scegliere gli avvii.
 
 Codice di riferimento · [`develop` a c5e24aecf](https://github.com/acaprino/daodan/commit/c5e24aecfb7a042a6dd0016a549b394731cbfa2e)
 
