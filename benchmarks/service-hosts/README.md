@@ -127,6 +127,46 @@ hosts in either variant. The result warrants testing parameter names on other si
 It does not explain the two abstentions in the batch. Keep the full context as the
 reference for automatic retrieval.
 
+### What does the configuration value add?
+
+**Example.** A shop uses the same client with a public API in one profile and a mock on
+localhost in another. A share button opens a third address in a browser. Ask for the host
+and its use separately so the button never counts as a call by the shop.
+
+Protocol for 27 December 2026, before inference. First count the distinct project and
+registry pairs in the step 4 baseline's reference graphs citing a `.properties` or
+`appsettings*.json` file. Count the subset absent from both baseline stack lists. In those
+cited files count literal HTTP(S) destinations, once per project and once globally. A citation
+can refer to a technology without any URL. This is a lower bound on file coverage, not an
+inventory of every configuration file or an attribution of URLs to services.
+
+Compare B (call, three lines either side, annotated definitions, file and selected key)
+with C (same plus the value of that key) on a separate [pinned sample](configuration.py).
+Read Java properties with the JDK and app settings with Microsoft's JSON configuration
+provider. Pass only reviewed public URLs without query, fragment or credentials, or the
+local server field. Never send the other settings. No project code runs.
+
+| Site | Evidence from the pinned project | Expected use |
+|---|---|---|
+| 1 | Ardalis, conditional DefaultConnection fallback | LocalDB, no hostname |
+| 2 | eShopSupport evaluation client, Endpoint | Placeholder in tests |
+| 3 | PDFsam news reader | Direct external |
+| 4–5 | PDFsam share buttons, Bluesky and Facebook | Browser |
+| 6–7 | Quarkus narration, dev/test and openai profiles | Localhost and direct external |
+
+Use three paired batches per variant on Janura, one request per batch. Count exact host
+sets, exact use classes and both together by site. Abstention, a missing or duplicate
+answer and an unsupported host cannot earn a joint match. Prefer C if it gains more joint
+matches than it loses in every pair, with no extra host or false direct external call.
+At equal accuracy and errors prefer fewer input tokens. Report changes per site, latency
+and tokens. A failed transport leaves the pair unmeasured. These selected cases share code
+and are separate from the 20-site comparison. Keys and profiles are chosen by hand.
+They establish neither automatic binding nor actual network traffic.
+
+```sh
+gh workflow run windows-containers.yml --ref develop -f host_context=configuration
+```
+
 ### Judging the labelled sites with their proof, 14 December 2026
 
 **That attempt yielded no accuracy measurement.** [Rule A](candidates.md) offered 20 of 20 labelled lines, including 14 and 15.
