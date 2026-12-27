@@ -10,12 +10,18 @@ on:
         description: What pytest runs, as on its command line
         required: true
         default: tests/test_tool_progress.py tests/test_machine.py -k "real_container or real_machine"
+      host_context:
+        description: Run the Janura host benchmark instead of the container tests
+        type: choice
+        options: ['off', compare, nearby, full, focused]
+        default: 'off'
 
 permissions:
   contents: read
 
 jobs:
   tests:
+    if: ${{ !inputs.host_context || inputs.host_context == 'off' }}
     runs-on: windows-2025
     timeout-minutes: 150
     env:
@@ -52,3 +58,39 @@ jobs:
           name: logs
           path: ${{ runner.temp }}/t/**/*.log
           retention-days: 14
+
+  service-hosts:
+    if: inputs.host_context && inputs.host_context != 'off' && github.ref == 'refs/heads/develop'
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -q pytest "keyring>=25" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
+      - name: Check masking, contexts, scoring and the gateway offline
+        run: >-
+          python -B -m pytest -q -m "not live_llm" benchmarks/service-hosts/judgement.py
+          tests/test_llm_gateway.py::test_default_mukade_env_stages_endpoints_outside_repo
+          tests/test_llm_gateway.py::test_mukade_remote_endpoint_profile_invokes_mukade_with_endpoint_and_data_dir
+          tests/test_llm_gateway.py::test_mukade_is_pinned_to_one_release_everywhere
+      - name: Install the pinned Mukade release
+        env:
+          PYTHONPATH: .
+        run: python tests/llm_gateway.py setup
+      # Never pass the free-form tests input or upload the live worker's files.
+      - name: Judge the same 20 masked sites
+        env:
+          DAODAN_LIVE_LLM: '1'
+          JANURA_LLM_API_KEY: ${{ secrets.JANURA_LLM_API_KEY }}
+          CONTEXT: ${{ inputs.host_context }}
+        run: |
+          $test = 'benchmarks/service-hosts/judgement.py::test_live_judgement'
+          if ($env:CONTEXT -in 'nearby','full','focused') { $test += "[$env:CONTEXT]" }
+          elseif ($env:CONTEXT -ne 'compare') { throw 'Unknown host context' }
+          python -B -m pytest -q -s -x --tb=no --disable-warnings -m live_llm $test
