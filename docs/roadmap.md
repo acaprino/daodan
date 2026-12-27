@@ -30,6 +30,13 @@ Stato su `develop` al 27 dicembre 2026. La tabella riguarda un’analisi complet
 Senza motore configurato Daodan prosegue con gli strumenti. Il [catalogo tecnico](architecture/services/ai-touchpoints.md#inventory)
 descrive ogni chiamata, i dati forniti e i controlli sulla risposta.
 
+**Quando conviene chiedere all’IA?** I passi 1, 2, 3, 5 e 9 restano
+[deterministici](adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
+Per gli altri, il [protocollo di scambio tramite Mukade](architecture/services/ai-task-protocol.md)
+descrive chi prepara la domanda, quali prove può chiedere il modello e chi controlla la risposta.
+Prima di aggiungere una chiamata, verifichiamo se le prove inviate permettono di correggere un errore noto.
+Poi confrontiamo risultati verificati, regressioni, tempi e costi con i soli strumenti.
+
 **Esempio.** Nel negozio Cedar l’IA riconosce il pannello ordini al passo 4 e propone il comando per avviarlo al 7.
 Se il pannello si apre solo dopo la scelta di un negozio, l’esploratore può ancora fermarsi lì.
 Per dimostrare uno sblocco serve osservare il passaggio alla schermata successiva e il codice che ha eseguito.
@@ -39,13 +46,40 @@ Per dimostrare uno sblocco serve osservare il passaggio alla schermata successiv
 | 1 · Elenco dei file | Nessuna chiamata. Gli strumenti delimitano i file da acquisire. | Se un file manca, si verifica il perimetro di acquisizione. |
 | 2 · Lettura del codice | Nessuna chiamata. Daodan conserva testo e riferimenti al sorgente. | Le parti illeggibili restano lacune esplicite. |
 | 3 · Riconoscimento dello stack | Nessuna chiamata. Gli strumenti riconoscono tecnologie e dichiarazioni. | La revisione IA avviene al passo 4. |
-| 4 · Moduli e interfacce | Classifica moduli avviabili, valuta riferimenti a servizi, rivede lo stack e cerca interfacce. | Sonnet ha conservato [68 unità pertinenti su 72](../benchmarks/box-context/runnable-taxonomy.md#result). Sui [dati storici dello stack](../benchmarks/stack-review/README.md#which-errors-reach-the-model) solo 1 errore su 132 è arrivato al modello e nessuno è stato corretto. D21.2 richiede nuovi dati. Manca una misura separata per servizi e interfacce. |
+| 4 · Moduli e interfacce | Classifica i moduli, valuta quali si possono avviare, esamina i riferimenti a servizi, rivede lo stack e cerca interfacce. | [Misure e prove mancanti per le quattro funzioni IA](#come-misurare-il-passo-4). |
 | 5 · Collegamento delle chiamate | Nessuna chiamata al modello. Gli indicizzatori risolvono le destinazioni. | Il passo 7 può osservare una chiamata rimasta incerta. |
 | 6 · Punti di ingresso | Classifica gli ingressi ambigui e propone regole che Daodan controlla. | Manca il conteggio degli ingressi corretti aggiunti e dei falsi positivi rispetto agli strumenti. |
 | 7 · Avvio, test e correzioni | Propone comandi e correzioni dopo un errore in Kiri. La persona sceglie quali eseguire. | [Tre confronti su cinque progetti](../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026) hanno dato zero obiettivi recuperati e zero persi. In 10 visite assistite su 15 è rimasto il piano di base. |
 | 7 · Esplorazione dell’app | Nell’analisi ordinaria i gesti seguono uno script. Il modello può scegliere il prossimo gesto solo in prove dedicate. | [D22.2](plans/prodotto-minimo/piano.md#73--d222--confrontare-navigazione-scritta-e-assistita-su-app-reali) deve mostrare quali funzioni in più si raggiungono sulle app reali. |
 | 8 · Grafo, mappa e schede | Propone collegamenti, ricostruisce flussi e scrive schede con riferimenti al codice. | [D20.4](../benchmarks/blind-discovery/README.md#decision-rule) misura i collegamenti e le mappe. Il confronto dei riferimenti con sé stessi valida il conteggio. Le quattro mappe IA e la misura della qualità delle schede restano da fare. |
 | 9 · Dipendenze | Nessuna chiamata al modello. Si usano le dipendenze documentate e gli avvisi del catalogo. | Le ipotesi dell’IA sullo stack restano separate dai pacchetti verificati. |
+
+### Come misurare il passo 4
+
+Il passo 1 elenca i file. Il [passo 4](architecture/steps/04-find-modules.md) li attribuisce ai moduli
+del progetto, tra cui librerie, servizi e applicazioni. Ricostruisce anche i legami dichiarati tra moduli.
+Nella [misura della 0.1.0](../benchmarks/minimum-product/README.md#d285--release-010-scorecard-25-december-2026)
+su 15 progetti, Daodan ha trovato 319 delle 329 unità attese e ne ha segnalate altre 80 fuori dal
+riferimento. Ha attribuito 21.534 file su 21.825 al modulo atteso e ritrovato 588 legami su 786.
+Questi dati misurano la struttura. Per isolare il contributo dell’IA servono confronti specifici.
+
+**Esempio.** Cedar contiene un negozio web, un pannello di amministrazione e un’API. Il passo 4 cerca
+le due interfacce e propone come avviarle. Se trova solo il negozio e il comando del pannello non indica
+la sua interfaccia, il passo 7 può saltare l’esplorazione del pannello. Se il modello risponde senza
+indicare alcuna interfaccia valida (`ran`), il passo 7 [segnala `ui_no_targets`](../tests/test_ui_pipeline_and_runner.py)
+e mantiene gli avvii previsti.
+
+| Funzione IA | Cosa sappiamo | Prova che manca |
+| --- | --- | --- |
+| Interfacce (`daodan.ui`) | Dai percorsi, dagli estratti dei file, dallo stack e dai moduli individua [possibili interfacce](../daodan/ui/README.md#contract) con tipo, tecnologia, piattaforma, cartella e comando se disponibile. | Contare per piattaforma le interfacce corrette, mancate e spurie. Includere progetti con più app e progetti senza interfaccia. Verificare a parte quanti comandi aprono l’interfaccia attesa al passo 7. |
+| Ruolo e avviabilità (`runnable`) | Su [13 progetti, due ripetizioni](../benchmarks/box-context/runnable-taxonomy.md#result), Sonnet ha mantenuto 68 unità pertinenti su 72 e lasciato passare 5 delle 98 non pertinenti. La classificazione coincide con il riferimento in 81 casi su 104. | Ripetere su progetti indipendenti con i dati completi di Kiri. Contare le app e i servizi persi, gli avvii superflui e quelli verificati. |
+| Tecnologie per modulo (`stack_review`) | Nei [dati storici](../benchmarks/stack-review/README.md#which-errors-reach-the-model) solo 1 errore su 132 è arrivato al modello. Aveva una sola prova e per contestarlo ne servivano due. | [D21.2](../benchmarks/stack-review/README.md#d212--before-spending-on-another-comparison) richiede nuovi dati dei sei progetti dopo W2. Prima di chiamare il modello, verificare che sia possibile migliorare su almeno due. |
+| Riferimenti a servizi (`hosts`) | La [prova sugli indirizzi](../benchmarks/service-hosts/README.md#dynamic-candidates) si è interrotta prima dei giudizi. L’accuratezza del compito attuale resta ignota. | Verificare su esempi classificati in modo indipendente se il modello distingue test, esempi, possibili integrazioni e casi incerti. Una citazione non dimostra una connessione. |
+
+**Confronto proposto.** Fissare prima le soglie per ogni funzione e i risultati attesi dai sorgenti.
+Sugli stessi progetti e revisioni, usare i soli strumenti, poi una funzione IA alla volta e infine il
+profilo completo. Ripetere le prove e riportare per funzione guadagni, perdite, risposte mancanti, tempo,
+token e costo. Tenere separati i risultati del passo 4 e le conferme in esecuzione del 7.
 
 ## Esplorazione dinamica
 

@@ -44,7 +44,8 @@ projection causes a cache miss. An invalid new projection follows the step's fai
 `analysis.Session` uses the same services for Python and JSON calls. Its `daodan/analysis/v1` messages
 carry session-bound references and typed summaries. The host chooses the execution policy before the first
 call. `python -B -m daodan analysis` prints the JSON Schemas for the calls and replies, plus the separate
-evidence and answer schemas for delegated AI tasks.
+evidence and answer schemas for delegated AI tasks. The [task protocol](../architecture/services/ai-task-protocol.md#contracts-and-owners)
+shows which fields stay local, which reach the model and how the owning step checks the reply.
 
 ## The nine steps
 
