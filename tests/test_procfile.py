@@ -68,7 +68,13 @@ def test_formats_catalog_inventories_procfiles_with_and_without_git_and_emits_ze
     assert expected <= set(headers)
     for rel in expected:
         assert headers[rel]["language"] is None
-    assert not ({"node_modules/pkg/Procfile", "vendor/bundle/Procfile.dev", "ignored/Procfile"} & set(inventory))
+    assert not ({"node_modules/pkg/Procfile", "ignored/Procfile"} & set(inventory))
+    procfile_starts = {
+        entry["declared_in"].split(":")[0]
+        for entry in record.get("starts", ())
+        if any(src.startswith("procfile@") for src in entry["sources"])
+    }
+    assert procfile_starts == expected
 
     no_analyzer_langs = {
         gap.get("language") for gap in record.get("gaps", ()) if gap.get("kind") == "no_analyzer"

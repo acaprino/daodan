@@ -41,6 +41,8 @@ def test_versions_and_host_confinement_never_execute_project_scripts(tmp_path: P
     assert npm_tests.VERSION == "daodan/premap/v10"
     assert npm_start.VERSION == "daodan/premap/v9"
 
+    import shlex
+
     marker = tmp_path / "host-executed"
     trap = f"python -c \"open({str(marker)!r}, 'w').write('ran')\""
     pkg = json.dumps(
@@ -50,7 +52,7 @@ def test_versions_and_host_confinement_never_execute_project_scripts(tmp_path: P
                 "build": "wireit",
                 "test": "run-s test:trap",
                 "test:trap": f"{trap} && vitest run",
-                "start": f"concurrently \"{trap}\" \"vite --port 3000\"",
+                "start": f"concurrently {shlex.quote(trap)} \"vite --port 3000\"",
             },
             "wireit": {
                 "build": {"command": f"{trap} && tsc -b"},

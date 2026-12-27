@@ -25,7 +25,7 @@ jobs:
             viewer/package-lock.json
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.13'
       - name: Build and verify Stack Analyzer 1.27.6-daodan.29
         run: |
           (
@@ -76,9 +76,6 @@ jobs:
             tests/test_python_script_runners.py \
             tests/test_poe_and_sourcehut.py \
             tests/test_findings_ci.py \
-            tests/test_codebase_map_patterns.py \
-            tests/test_codebase_map_premap_npm_start.py \
-            tests/test_codebase_map_premap.py \
             tests/test_codebase_map_file_formats.py \
             tests/test_command_nodes.py \
             tests/test_codebase_map_pipeline_tree.py \
@@ -86,8 +83,15 @@ jobs:
             tests/test_daodan_package.py \
             tests/test_codebase_map_stack_recognition.py \
             tests/test_stack_package_declarations.py \
-            tests/test_codebase_map_service_registry.py \
-            tests/test_secrets_stack_coverage.py
+            tests/test_secrets_stack_coverage.py \
+            tests/test_module_taxonomy.py \
+            tests/test_module_discovery_readers.py \
+            tests/test_premap_ownership.py \
+            tests/references/test_reference.py \
+            tests/references/test_real_references.py \
+            tests/references/test_case_pages.py \
+            tests/references/test_project_files.py \
+            tests/references/test_verify_corpus.py
       - name: Pack refreshed files
         run: |
           mkdir -p "$RUNNER_TEMP/out"

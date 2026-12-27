@@ -379,14 +379,14 @@ def test_putenv_script_chaining_cycle_guard_php_callbacks_and_malformed_manifest
     chained = json.dumps({
         "name": "acme/chained",
         "scripts": {
-            "callback-only": "App\\\\Scripts::postInstall",
+            "callback-only": "App\\Scripts::postInstall",
             "lint": "phpcs",
             "unit": "vendor/bin/phpunit --testsuite=Unit",
             "check": [
                 "@putenv APP_ENV=testing",
                 "@putenv SCRATCH=1",
                 "@putenv SCRATCH",
-                "App\\\\Scripts::postInstall",
+                "App\\Scripts::postInstall",
                 "@lint",
                 "@unit --stop-on-failure",
             ],
@@ -601,8 +601,7 @@ def test_polyglot_premap_and_dynamic_step_emit_clean_gaps_without_hijacking_phpu
 
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    readers_only = tuple(source for source in premap.SOURCES if isinstance(source, StaticSource))
-    record = premap.write(manifest, sources=readers_only)
+    record = premap.write(manifest)
 
     assert record["tests"] == [
         {

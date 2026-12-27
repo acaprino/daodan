@@ -20,10 +20,10 @@ from pathlib import PurePosixPath
 from daodan.core import graph_algorithms, test_runners
 from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import _table
-from daodan.core.paths import is_template_path
+from daodan.core.paths import inside, is_template_path
 from daodan.core.premap import npm_tests, shell
 
-NAME, VERSION, RANK = "composer-scripts", "daodan/premap/v1", "reader"
+NAME, VERSION, RANK = "composer-scripts", "daodan/premap/v2", "reader"
 DEPTH = 8
 
 # Complete closed set of Composer's official command, installer, solver and plugin event hooks
@@ -787,6 +787,18 @@ def _script_runners(
     return found
 
 
+def _is_vendored(rel: str, context: FactContext) -> bool:
+    if "vendor" in PurePosixPath(rel).parts[:-1]:
+        return True
+    store = getattr(context, "store", None)
+    excluded = store.get("excluded") if hasattr(store, "get") else ()
+    return any(
+        inside(rel, item["path"])
+        for item in (excluded or ())
+        if isinstance(item, dict) and item.get("why") == "vendored" and isinstance(item.get("path"), str)
+    )
+
+
 def run(context: FactContext) -> FactResult | None:
     inventory = context.inventory
     tests: list[dict] = []
@@ -794,7 +806,7 @@ def run(context: FactContext) -> FactResult | None:
     gaps: list[dict] = []
 
     for rel in inventory.files:
-        if PurePosixPath(rel).name != "composer.json" or is_template_path(rel):
+        if PurePosixPath(rel).name != "composer.json" or is_template_path(rel) or _is_vendored(rel, context):
             continue
         root = PurePosixPath(rel).parent.as_posix()
         text = inventory.text(rel)

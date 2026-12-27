@@ -24,10 +24,10 @@ from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.languages import _treesitter
-from daodan.core.paths import is_template_path
+from daodan.core.paths import inside, is_template_path
 from daodan.core.premap import shell
 
-NAME, VERSION, RANK = "procfile", "daodan/premap/v2", "reader"
+NAME, VERSION, RANK = "procfile", "daodan/premap/v3", "reader"
 PROCFILES = ("Procfile", "Procfile.dev")
 REMEDY = "Write each Procfile entry as `<process_type>: <command>` with valid POSIX shell quoting."
 
@@ -266,6 +266,22 @@ def _collect_opens(root, source: bytes) -> tuple[str, ...]:
     return tuple(found)
 
 
+def _has_unquoted_glob(raw: str) -> bool:
+    """True when an unquoted word carries shell tilde or filename globbing (excluding bracketed IPv6 host literals)."""
+    if raw.startswith("~") or "*" in raw or "?" in raw:
+        return True
+    i = 0
+    while (at := raw.find("[", i)) >= 0:
+        end = raw.find("]", at + 1)
+        if end < 0:
+            break
+        inner = raw[at + 1:end]
+        if not (":" in inner and inner and all(ch in "0123456789abcdefABCDEF:." for ch in inner)):
+            return True
+        i = end + 1
+    return False
+
+
 def _is_plain_single_command(root, cmd_node, source: bytes) -> bool:
     """True when `root` is a single simple command without pipes, lists, redirections, globs or expansions."""
     statements = [ch for ch in root.named_children if ch.type != "comment"]
@@ -284,10 +300,8 @@ def _is_plain_single_command(root, cmd_node, source: bytes) -> bool:
                     quoted = True
                     break
                 parent = parent.parent
-            if not quoted:
-                raw = _treesitter.node_text(node, source)
-                if raw.startswith("~") or any(ch in raw for ch in "*?["):
-                    return False
+            if not quoted and _has_unquoted_glob(_treesitter.node_text(node, source)):
+                return False
     return True
 
 
@@ -334,20 +348,20 @@ def _analyze_command(
     """Inspect one Procfile `<command>` via tree-sitter Bash (`daodan.core.premap.shell`)."""
     if any(ord(ch) < 32 and ch != "\t" for ch in command_text):
         return "error", "command contains a control character"
-    loaded = _treesitter.get_parser("bash")
-    if loaded is None:
-        return "unavailable", "the bash grammar is not available"
-    source = command_text.encode("utf-8")
-    root = loaded[0].parse(source).root_node
-    if error := _treesitter.check_syntax_errors(root):
+    try:
+        sites = shell.command_sites(command_text, strict=True)
+    except ValueError as error:
         return "error", f"Bash {error}"
-    sites = shell.command_sites(command_text, strict=True)
     if sites is None:
         return "unavailable", "the bash grammar is not available"
     top_sites = [(node, data) for node, data in sites if _is_top_level_command(node)]
     if not top_sites:
         return "error", "command declares no executable program"
 
+    source = command_text.encode("utf-8")
+    root = sites[0][0]
+    while root.parent is not None:
+        root = root.parent
     opens = _collect_opens(root, source)
     last_node, (last_assigned, last_words, _line, _whole) = top_sites[-1]
     env_vars = {**_exported_env(command_text), **last_assigned}
@@ -442,11 +456,23 @@ def nodes_of(file: str, text: str) -> tuple[list[dict], list[str]]:
     return nodes, gaps
 
 
+def _is_vendored(rel: str, context: FactContext) -> bool:
+    if "vendor" in PurePosixPath(rel).parts[:-1]:
+        return True
+    store = getattr(context, "store", None)
+    excluded = store.get("excluded") if hasattr(store, "get") else ()
+    return any(
+        inside(rel, item["path"])
+        for item in (excluded or ())
+        if isinstance(item, dict) and item.get("why") == "vendored" and isinstance(item.get("path"), str)
+    )
+
+
 def run(context: FactContext) -> FactResult | None:
     """Emit `starts` entries for `web` processes in `Procfile` (`mode='start'`) and `Procfile.dev` (`mode='dev'`)."""
     procfiles = sorted(
         rel for rel in context.inventory.headers
-        if posixpath.basename(rel) in PROCFILES and not is_template_path(rel)
+        if posixpath.basename(rel) in PROCFILES and not is_template_path(rel) and not _is_vendored(rel, context)
     )
     if not procfiles:
         return None
