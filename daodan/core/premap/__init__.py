@@ -420,8 +420,10 @@ def _prerequisites(record: dict, gaps: list[dict], models: set[str]) -> list[dic
     """A model that failed inside a folder whose CI job installs system packages, or whose configure lacked some, ran
     without them, but those its own configure lacked (`installed`): step 7 installs them (`container.beside`). Its gap
     keeps its kind and says which (`packages`, and `cause` when its source gave none of its own). An installation only
-    offered (`optional`) is no job's for the folder."""
-    apt = [p for p in record.get("packages", ()) if p.get("ecosystem") == "apt" and not p.get("optional")]
+    offered (`optional`) is no job's for the folder, and the libraries that a program's crates declare are its build's
+    alone: `cargo metadata` needs none."""
+    apt = [p for p in record.get("packages", ()) if p.get("ecosystem") == "apt" and not p.get("optional")
+           and p.get("sources") != [label(cargo)]]
     out = []
     for gap in gaps:
         lacking = sorted({p["name"] for p in apt if inside(gap.get("path") or ".", p["root"])}

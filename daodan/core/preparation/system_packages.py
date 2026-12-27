@@ -337,8 +337,9 @@ def installations(steps, tests) -> tuple[list[dict], list[dict]]:
 
 def lacked(top: str, names: list[str], place: str, tool: str, declared: dict) -> dict:
     """The facts of the packages the configure of `top` lacked (`configure_packages`), or that its build declares
-    (`premap.cargo`), at the file `place` of its `tool`: an installation each start and each test the build has `declared` takes by itself (`needed`). Its name is
-    its file's and folder's alone: Daodan makes the list, and a longer one asks the person nothing new."""
+    (`premap.cargo`), at the file `place` of its `tool`: an installation each start and each test the build has `declared`
+    takes by itself (`needed`). Its name is its file's and folder's alone: Daodan makes the list, and a longer one asks the
+    person nothing new."""
     words = ["apt-get", "install", *names]
     roots = dict.fromkeys((top, *(one["root"] for facet in ("starts", "tests") for one in declared.get(facet, ()))))
     steps, prepares = installations([{**option(root, words, place, source=tool), "needed": True,

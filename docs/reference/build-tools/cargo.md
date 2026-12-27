@@ -142,6 +142,8 @@ Cargo's resolved graph gives the crates. The surface is inferred: a `ui.json` of
 - It also installs, before the build, the development packages of the libraries that the crates of the program declare for
   [system-deps](https://docs.rs/system-deps) (`[package.metadata.system-deps]`), as those of GTK do. `cargo metadata` has
   the tables, and Ubuntu's index gives the package of each name (`_system_packages` in `daodan/core/premap/cargo.py`).
+  The workspace's tests get them too, because `cargo test --workspace` builds the program. So does a program whose window
+  only a menu entry of the project declares. A crate used on another platform alone counts as the others do.
 - A crate that asks pkg-config by itself, such as `alsa-sys`, declares nothing. Where the build stops for its library, the
   gap `system_package_unavailable` names the package.
 

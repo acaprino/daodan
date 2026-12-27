@@ -38,14 +38,14 @@ from daodan.core import graph_algorithms
 from daodan.core.languages import _treesitter
 from daodan.core.languages.semantic import rust_attributes, rust_bindings, rust_path
 from daodan.core.manifest_syntax import tree
-from daodan.core.premap import shell
+from daodan.core.premap import desktop_entries, shell
 from daodan.core.premap.origins import CRATES_INDEX, LOCAL, public, registries, source, stated, whole
 from daodan.core.preparation import pkgconfig, system_packages
 from daodan.core.test_runners import RUST_RUNNER
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
 CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v4", "cargo-workspace-roots-v1",
-              "cargo-package-origins-v3", "cargo-system-deps-v1")
+              "cargo-package-origins-v3", "cargo-system-deps-v2")
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
 # The crates the windows of a program come from, at the bottom of its toolkit's dependencies: winit (iced, Slint, egui's
 # eframe, floem, Bevy) and the bindings of GTK 4.
@@ -137,17 +137,20 @@ def _system_packages(data, packages, member: str) -> list[str]:
     and the `feature` that asks for it). The gtk-rs crates do, GTK's first. A library in several packages is left out.
 
     shortcut: a table for one platform (`cfg(...)`) and a name that a version changes are not read, until a crate of a
-    window toolkit uses one. A crate that asks pkg-config by itself (`alsa-sys`) declares nothing: the build's gap names
-    its package (`preparation.pkgconfig`)."""
+    window toolkit uses one. A dependency for another platform counts too, and its libraries are installed for nothing:
+    `cargo metadata --filter-platform` would tell, a second run of each workspace for the few that have one. A crate that
+    asks pkg-config by itself (`alsa-sys`) declares nothing: the build's gap names its package (`preparation.pkgconfig`)."""
     nodes = {node["id"]: node for node in (data.get("resolve") or {}).get("nodes", ())}
-    built = graph_algorithms.reachable([member], lambda ident: [
-        dep["pkg"] for dep in nodes[ident]["deps"] if any(kind["kind"] != "dev" for kind in dep["dep_kinds"])]) if nodes else ()
     known, found = pkgconfig.table(), set()
-    for ident in built:
-        declared = (packages[ident].get("metadata") or {}).get("system-deps")
-        for name, one in declared.items() if isinstance(declared, dict) else ():  # Cargo does not check a metadata table
+    for ident in graph_algorithms.reachable([member], lambda ident: [
+            dep["pkg"] for dep in nodes.get(ident, {}).get("deps", ())
+            if any(kind["kind"] != "dev" for kind in dep["dep_kinds"])]):
+        metadata = packages.get(ident, {}).get("metadata")  # any value: Cargo checks neither it nor its tables
+        declared = metadata.get("system-deps") if isinstance(metadata, dict) else None
+        for name, one in declared.items() if isinstance(declared, dict) else ():
             one = one if isinstance(one, dict) else {}
-            if name.startswith("cfg(") or one.get("optional") or one.get("feature", "") not in ("", *nodes[ident]["features"]):
+            if name.startswith("cfg(") or one.get("optional") or (
+                    one.get("feature", "") not in ("", *nodes.get(ident, {}).get("features", ()))):
                 continue
             owners = known.get(str(one.get("name", name)), ())
             found.update(owners if len(owners) == 1 else ())
@@ -240,7 +243,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             by_folder.setdefault(command["cwd"], {})[command["argv"][-1]] = result
     gaps, units, workspaces, toolchains = [], [], [], []
     starts, builds, tests, graphs, statements, system = [], [], [], [], [], {}
-    service_words = _service_words(context.inventory)
+    service_words, opened = _service_words(context.inventory), desktop_entries.programs(context.inventory)
 
     for folder, answers in sorted(by_folder.items(), key=lambda item: (len(PurePosixPath(item[0]).parts), item[0])):
         locked, plain = answers.get("--locked"), answers.get("--no-deps")
@@ -325,9 +328,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 if t["name"] in service_words and "surface" not in start:  # a window opens without the service's word
                     word, place = service_words[t["name"]]
                     starts.append({**start, "mode": "start", "argv": [*start["argv"], "--", word], "declared_in": place})
-            if any(start.get("surface") == "desktop" for start in starts if start["root"] == unit_root) and (
+            # The workspace's tests build it too. An entry of the menu gives a window later (`desktop_entries.attach`).
+            if (any(t["name"] in opened for t in bins) or any(
+                    start.get("surface") == "desktop" for start in starts if start["root"] == unit_root)) and (
                     names := _system_packages(data, packages, package["id"])):
-                for facet, items in system_packages.lacked(unit_root, names, manifest, "Cargo", {}).items():
+                for facet, items in system_packages.lacked(unit_root, names, manifest, "Cargo",
+                                                           {"tests": [{"root": ws_root}]}).items():
                     system.setdefault(facet, []).extend(items)
             if bins:
                 builds.append({"root": unit_root, "runner": "cargo", "argv": ["cargo", "build"], "declared_in": manifest})

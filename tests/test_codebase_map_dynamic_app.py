@@ -2140,6 +2140,24 @@ def test_a_start_with_a_window_ends_with_the_last_of_its_processes(tmp_path, com
     assert (record["state"], {key: record.get(key) for key in said}) == (state, said), record
 
 
+@pytest.mark.skipif(not shutil.which("node") or not Path("/proc/self/stat").exists(), reason="needs Node and Linux's /proc")
+def test_a_program_that_ends_well_after_its_window_has_ended_whatever_it_leaves(tmp_path):
+    """**Example.** The shop's till starts a helper for its printer and shows its window. A press of «Quit» ends the till:
+    Daodan says so at once, without a wait for the helper."""
+    driver = tmp_path / "in" / app.DRIVER.name
+    write(driver.parent, {driver.name: app.DRIVER.read_text(encoding="utf-8"), "window_probe.py": SHOWN})
+    (tmp_path / "work").mkdir()
+    done = subprocess.run(["node", "-e", """const { run } = require(process.argv[1]);
+        run(process.argv.slice(2), async (ready, out, name, app) => {
+          await new Promise(resolve => app.child.once('exit', () => setTimeout(resolve, 300)));
+          console.log(JSON.stringify([ready.state, app.ended])); }).then(() => process.exit(0));""", str(driver),
+                           str(tmp_path / "out"), "0", str(tmp_path / "work"), "-", "5",
+                           "(exec sleep 30) & touch shown; sleep 1; exit 0"],
+                          env={**os.environ, "DAODAN_READY_WINDOW": "1"}, cwd=tmp_path / "work", check=True, timeout=30,
+                          capture_output=True, text=True)
+    assert json.loads(done.stdout) == ["ready", {"code": 0, "signal": None}]
+
+
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 def test_real_kiri_starts_a_tkinter_script_without_a_manifest(tmp_path):
     project = write(tmp_path / "project", {"main.py": "import tkinter as tk\nr = tk.Tk()\n"

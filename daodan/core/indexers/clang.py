@@ -836,8 +836,8 @@ def structure(record: dict) -> dict:
             "workspace": record.get("workspace", []),
             "toolchains": [item for item in record.get("toolchains", []) if item.get("tool") in STATED],
             "absent": [gap["path"] for gap in record.get("gaps", []) if gap.get("kind") == "submodule_absent"],
-            "packages": sorted({name for step in record.get("ci_steps") or () if step.get("needed")
-                                for name in step["packages"]}),
+            "packages": sorted({name for step in record.get("ci_steps") or () if step.get("needed") and any(
+                source.partition("@")[0] in MODELS for source in step.get("sources") or ()) for name in step["packages"]}),
             **({"docker": builds} if builds else {})}
 
 

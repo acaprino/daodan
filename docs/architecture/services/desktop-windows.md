@@ -69,7 +69,8 @@ pressed control. Sharing its recording interval does not establish which functio
    looks for its settings and data.
 3. **The start.** The driver (`dynamic/app.cjs`) runs the declared command unchanged. The app is ready when a
    window is viewable on its screen (`window_probe.py`, python-xlib): any window, a splash screen too. A command that
-   ends well can leave its window to a process it started: the start ends with the last of its processes.
+   ends well before its window can leave it to a process it started: the start ends with the last of its processes.
+   A process with a session of its own (`setsid`) is not followed.
 
    **Example.** The shop's editor starts itself again with `--wait` and ends, to give the terminal back. Daodan keeps
    waiting for the window of the second process, and stops that one at the end. An editor that ends with an error is

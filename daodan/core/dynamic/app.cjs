@@ -55,6 +55,7 @@ function waitWindow(app, limit) {
         if (app.ended) return resolve({ state: 'exited' });
         if (error?.code === 2) return resolve({ state: 'not_launched', detail: `no visible window in ${limit} s` });
         if (error) return resolve({ state: 'display_failed', detail: failureDetail(stderr || error.message) });
+        app.shown = true;
         try { resolve({ state: 'ready', window: JSON.parse(stdout) }); }
         catch (err) { resolve({ state: 'display_failed', detail: err.message }); }
       });
@@ -249,8 +250,9 @@ function startApp(cwd, command, more = {}) {
   });
   child.on('exit', async (code, signal) => {
     // A program can hand its window to a process of its own and end well at once, to give the terminal back (Lapce starts
-    // itself again): a start with a window ends with the last of its processes (`members`).
-    if (code === 0 && process.env.DAODAN_READY_WINDOW === '1') while (members(child.pid).length) await sleep(100);
+    // itself again): one that ends well before its window ends with the last of its processes (`members`, which does not
+    // find one with a session of its own, as `setsid` gives). After its window, what it leaves is a helper.
+    if (code === 0 && !app.shown && process.env.DAODAN_READY_WINDOW === '1') while (members(child.pid).length) await sleep(100);
     app.ended = { code, signal };
   });
   child.on('error', error => { app.text += `${error.message}\n`; app.ended = { code: null, signal: null }; });

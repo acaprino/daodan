@@ -1112,9 +1112,11 @@ def test_the_stage_is_handed_the_go_modules_whose_c_files_cgo_compiles():
 
 def test_the_packages_the_configure_of_step_4_lacked_are_installed_before_the_index_run(tmp_path):
     """Step 5 configures in a container of its own: the run gets them as the steps that install system packages do
-    (`container.beside`), with a preparation. A step the CI only offers is not one of them."""
-    step = {"declared_in": "CMakeLists.txt#install-1", "optional": True, "packages": ["qt6-base-dev"]}
-    record = {"units": [UNIT], "ci_steps": [{**step, "needed": True}, {**step, "packages": ["doxygen"]}]}
+    (`container.beside`), with a preparation. A step the CI only offers is not one of them, nor the libraries of a
+    program in Rust beside them."""
+    step = {"declared_in": "CMakeLists.txt#install-1", "optional": True, "packages": ["qt6-base-dev"], "sources": ["cmake@4.4.5"]}
+    record = {"units": [UNIT], "ci_steps": [{**step, "needed": True}, {**step, "packages": ["doxygen"]},
+                                            {**step, "needed": True, "packages": ["libgtk-4-dev"], "sources": ["cargo@1.99.1"]}]}
     given = clang.structure(record)
     assert given["packages"] == ["qt6-base-dev"] and clang.structure({"units": [UNIT]})["packages"] == []
     run, seen = _fake_run(tmp_path, INDEXED)
