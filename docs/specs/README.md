@@ -39,6 +39,7 @@ and its state is one row of the [roadmap](../roadmap.md#stato-generale-dei-filon
 
 | Proposal | Proposes |
 |---|---|
+| [Two-pass analysis with AI review](proposed/ia-due-passate.md) | Preserve a tool-only baseline, review individual steps against evidence from the whole pipeline, then reconcile the results across steps. |
 | [Version compatibility by operation](proposed/compatibilita-versioni.md) | Show evidence and limits for the versions used by each module. Flag upstream changes for review. [Implementation plan](../plans/compatibilita-versioni.md) |
 | [Project guide and review decisions](proposed/guida-e-review.md) | Read a flow through its graph, cards and evidence, then use Mxplain on a single review finding and record a decision. [Implementation plan](../plans/guida-e-review.md) |
 | [Reviewing by property](proposed/review-by-property.md) | Give each review job the relations the map joins by a key as properties to verify, with a verdict for each and a count beside the files; built only if the benchmark's causes ask for it |
