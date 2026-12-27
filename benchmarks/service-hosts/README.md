@@ -1,7 +1,8 @@
 # Service host evidence
 
-The measure is the test file `benchmarks/service-hosts/measure.py`. It runs on Modal, which is no longer used, and
-waits for its [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+The [model comparison](#which-lines-should-accompany-a-call) runs on Windows in GitHub Actions.
+The separate scanner benchmark `measure.py` still awaits
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 Use the commit in each example's source.json for Atuin, Healthchecks and Caprine.
 Extract regular source/config files up to 2 MB, never run them. Compare those projects
 and the synthetic sites at the same revisions before and after the Stack Analyzer change.
@@ -110,6 +111,21 @@ This tests a selected failure in isolation. It cannot certify a shorter 20-site 
 ```sh
 gh workflow run windows-containers.yml --ref develop -f host_context=parameters
 ```
+
+**Janura, 27 December 2026.** The [isolated comparison](https://github.com/acaprino/daodan/actions/runs/52167292764)
+at `e8903fddc` passed 11 offline checks and ran all six single-site requests.
+
+| Lines | Exact host sets | Extra-host cases | Input tokens | Output tokens | Seconds |
+|---|---:|---|---:|---|---|
+| URL and two callers | 2/3 | Trial 3 | 373 | 1,073, 855, 424 | 13.9, 10.1, 6.1 |
+| Same plus signature | 3/3 | None | 447 | 302, 220, 219 | 4.4, 3.4, 3.4 |
+
+Both variants classified the destination as external every time. The signature cost 74 more
+input tokens and got the exact set on the trial where the control added an unsupported host.
+That error in the control rules out a gain under the predeclared requirement of no extra
+hosts in either variant. The result warrants testing parameter names on other sites.
+It does not explain the two abstentions in the batch. Keep the full context as the
+reference for automatic retrieval.
 
 ### Judging the labelled sites with their proof, 14 December 2026
 
