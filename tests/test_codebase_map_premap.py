@@ -109,7 +109,7 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
         "gitmodules": "not_needed", "python-tests": "not_needed", "npm-tests": "not_needed", "npm-start": "not_needed", "autotools": "not_needed",
         "vcpkg": "not_needed", "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
         "buildkit": "not_needed", "stack-analyser": "not_needed",
-        "go": "not_needed", "cargo": "not_needed",
+        "go": "not_needed", "cargo": "not_needed", "nextest": "not_needed",
         "uv": "not_needed", "poetry": "not_needed", "uv-pip": "not_needed", "tox": "not_needed",
         "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "npm-installed": "not_run", "nx": "not_needed", "lerna": "not_needed", "turbo": "not_needed", "cmake": "not_needed",
         "meson": "not_needed", "bazel": "not_needed",
