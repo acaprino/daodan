@@ -26,7 +26,7 @@
 - [x] Riesame IA dopo Kiri: misurato su 18 progetti e scartato ([§1.2 della specifica](../specs/proposed/ia-revisione-cumulativa.md#12-perché-non-riesaminare-dopo-lesecuzione)).
 - [x] Linea di zero senza IA [`benchmarks/step4-baseline/`](../../benchmarks/step4-baseline/README.md): tutti i 254 casi acquisiti in modalità `fast` e harness a 32 shard pronto per `container`.
 - [x] Misura delle quattro chiamate del passo 4, senza container ([`benchmarks/step4-value/`](../../benchmarks/step4-value/README.md#result), PR 278). Dice dove la richiesta di oggi è difettosa. `daodan.ui` porta le interfacce giuste da 5 a 33 su 40. La selezione di `runnable` toglie dal piano da 28 a 30 dei 35 moduli che non si avviano. Il tipo dei moduli è giusto nel 75–79% delle risposte. Le domande di `stack_review` non contengono nessuna delle 638 tecnologie mancanti. La risposta di `hosts` non ha lettori nella mappa né nell’App.
-- [x] Dal 27 dicembre l’analisi non chiama `hosts` e `stack_review` (PR 280): si chiedono con `daodan delegate`. Non è un’eliminazione. Rientrano nell’analisi quando decide il proprietario, al più tardi con la richiesta scelta dagli [esperimenti](#4-esperimenti-sulla-richiesta-e-chiusura).
+- [x] Dal 27 dicembre l’analisi non chiama `hosts` e `stack_review` (PR 280): si chiedono con `daodan delegate`. Non è un’eliminazione. Rientrano nell’analisi con la richiesta scelta dagli [esperimenti](#4-esperimenti-sulla-richiesta-e-chiusura) 2 e 3, non prima (decisione del proprietario, 27 dicembre).
 
 ## Incrementi in ordine di priorità
 
@@ -141,7 +141,6 @@ Priorità **5 (Misurazione)**. Gli esperimenti partono subito, sull’architettu
 ## Decisioni aperte del proprietario
 
 - **Endpoint remoti senza revisione stabile:** il gateway Janura può cambiare il modello servito dietro lo stesso nome. Limitare il riuso dei record IA alla sola analisi corrente costerebbe nuove chiamate a ogni corsa e non si attua finché non è deciso.
-- **Quando `hosts` e `stack_review` rientrano nell’analisi:** subito com’erano, oppure con la richiesta scelta dagli esperimenti 2 e 3.
 - **Rilancio automatico in `App._follow`:** decidere con i numeri dell’incremento 4 se spegnere il fallback post-passata nell’App.
 
 ## Che cosa guardare in review
