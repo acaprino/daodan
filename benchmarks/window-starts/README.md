@@ -124,7 +124,9 @@ What the misses say:
 - **PDFsam** has no Maven plugin that starts it. Its own script, `pdfsam.sh`, starts the packaged program, and a command that only a
   script writes is the [model's](../../docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md) to choose.
 - **Transmission** builds its GTK and Qt programs only where the toolkit is there (`ENABLE_GTK`, `ENABLE_QT`, both `AUTO`). Its
-  configure passes without them, and Daodan installs what a configure *fails* for lack of: neither program is built.
+  configure passes without them, and Daodan installed what a configure *fails* for lack of: neither program was built. Daodan
+  now also looks for [the toolkit of a program that the project's menu opens](../configure-packages/README.md#programs-that-a-configure-leaves-out),
+  and finds both.
 
 Lapce needed one more thing. With no word on its command line it starts itself again with `--wait` and ends
 (`lapce-app/src/app.rs:3833`), and Daodan took the end of the command for the end of the program. A start with a window now
@@ -132,7 +134,59 @@ ends with [the last of its processes](../../docs/architecture/services/desktop-w
 Czkawka's program in GTK 4 does not compile without `libgtk-4-dev`, which Daodan's image does not have. Daodan now installs
 [what its crates declare](../../docs/reference/build-tools/cargo.md#programs-with-a-window).
 
-No window has been opened yet.
+**The windows.** 27 December 2026, one run for each project, on `windows-2025` with Kiri 0.3.2. The runs are on Daodan
+`4dd0959a`. A project that stopped for a defect ran again on the revision that corrects it: Fyne and Supersonic on `5b721ccd`, NotepadNext and
+Subtitle Edit on `88051cdd` and then on `2585b279`. They ran the fifteen projects whose start step 4 knew then, and Lapce waits for its own.
+
+**Ten projects of fifteen opened a window of their own.** The other five stop for a limit, below.
+
+| Project | Toolkit | Window | Run |
+|---|---|---|---|
+| NotepadNext | Qt 6 | opened in 4 seconds, 300 controls, on the third run | [52113112582](https://github.com/acaprino/daodan/actions/runs/52113112582), [52116545187](https://github.com/acaprino/daodan/actions/runs/52116545187), [52118650934](https://github.com/acaprino/daodan/actions/runs/52118650934) |
+| Subtitle Edit | Avalonia | opened in 12 seconds, 53 controls, on the third run | [52113126117](https://github.com/acaprino/daodan/actions/runs/52113126117), [52116543025](https://github.com/acaprino/daodan/actions/runs/52116543025), [52118648996](https://github.com/acaprino/daodan/actions/runs/52118648996) |
+| ShareX's image editor | Avalonia | opened in 47 seconds, 39 controls | [52113121842](https://github.com/acaprino/daodan/actions/runs/52113121842) |
+| KotlinConf | Compose | opened in 37 seconds | [52113103809](https://github.com/acaprino/daodan/actions/runs/52113103809) |
+| PeopleInSpace | Compose | opened in 33 seconds | [52113117138](https://github.com/acaprino/daodan/actions/runs/52113117138) |
+| YoutubeDownloader | Avalonia | opened in 16 seconds, 5 controls | [52113135206](https://github.com/acaprino/daodan/actions/runs/52113135206) |
+| Fyne | Fyne | opened in 12 seconds, on the second run | [52113084595](https://github.com/acaprino/daodan/actions/runs/52113084595), [52114083599](https://github.com/acaprino/daodan/actions/runs/52114083599) |
+| Alacritty | winit | opened in 11 seconds | [52113068528](https://github.com/acaprino/daodan/actions/runs/52113068528) |
+| iced | iced | opened in 11 seconds | [52113094353](https://github.com/acaprino/daodan/actions/runs/52113094353) |
+| Czkawka, `czkawka_gui` | GTK 4 | opened in 5 seconds, 60 controls | [52113074148](https://github.com/acaprino/daodan/actions/runs/52113074148) |
+| Czkawka, `krokiet` | Slint | not compiled in 15 minutes | the same |
+| Neovide | winit | another window: its error, Neovim is missing | [52113108306](https://github.com/acaprino/daodan/actions/runs/52113108306) |
+| DevToys | GTK 4 | did not build | [52113079335](https://github.com/acaprino/daodan/actions/runs/52113079335) |
+| Halloy | iced | did not build | [52113089654](https://github.com/acaprino/daodan/actions/runs/52113089654) |
+| ILSpy | Avalonia | did not build | [52113099109](https://github.com/acaprino/daodan/actions/runs/52113099109) |
+| Supersonic | Fyne | did not build | [52113130864](https://github.com/acaprino/daodan/actions/runs/52113130864), [52114304012](https://github.com/acaprino/daodan/actions/runs/52114304012) |
+
+The time goes from the start command to the end of the reading of the controls. Where AT-SPI gives none, the table has none, and about ten
+of the seconds are the reader's wait. On those revisions the .NET programs but Subtitle Edit, and those in Compose, compiled inside that
+time. The others were built before it.
+
+Defects of Daodan, corrected (point 1 of the rule):
+
+- **Fyne** and **Supersonic**: their CI asks `actions/setup-go` for `stable`, a name mise does not have. Daodan now gives mise
+  [its own name](../../docs/upstream-gaps.md#version-support).
+- **NotepadNext**: its configure runs `qmake`, which Ubuntu keeps outside `PATH` for Qt 6, and then needs Qt's private headers,
+  which Ubuntu ships apart. Daodan now [has both](../../docs/reference/build-tools/cmake.md). The second run knew its window under the
+  wrong file: `qt_add_executable` is a function of Qt's, which calls `add_executable` in a file of its own. Daodan now names the
+  first line of the project on the way to it.
+- **Subtitle Edit**: `dotnet run` compiled it inside the 90 seconds of the wait. Daodan now
+  [builds a .NET program first](../../docs/reference/build-tools/dotnet.md#programs-with-a-window). In the second run it ended at once with
+  code 1 and no message. It lets Avalonia draw with OpenGL alone, and Avalonia refuses the software renderer through GLX. The
+  container now has EGL, which it accepts.
+
+Limits (point 2):
+
+- **Krokiet**, Czkawka's program in Slint, was still compiling when the 15 minutes of a build ended, on the three CPUs that the run had.
+- **Neovide** draws the window of Neovim, a program apart that no file of the project declares for its start.
+- **Halloy** needs `libasound2-dev`. Its crate `alsa-sys` asks pkg-config and declares nothing, and the project's CI reads the package
+  from a file of its own (`$(cat .github/linux-deps.txt)`). The gap names the package
+  ([Cargo](../../docs/reference/build-tools/cargo.md#programs-with-a-window)).
+- **Supersonic** includes `mpv/client.h`. Its CI and its dev container install `libmpv-dev`, but nothing that its Go build reads names it.
+  Daodan offers the packages of a job that builds the project without choosing them.
+- **DevToys** needs another project built first, an order that only its solution states, and **ILSpy**'s build runs PowerShell
+  ([.NET](../../docs/reference/build-tools/dotnet.md#programs-with-a-window)).
 
 ## Limits
 

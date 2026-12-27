@@ -73,8 +73,8 @@ library it binds: for `GirCore.WebKit-6.0` Daodan installs Ubuntu's `gir1.2-webk
   too, but in the 90 seconds in which Daodan waits for its window or its port, and a large program needs more.
 - The build of one project does not see an order that only the solution states (`ProjectDependencies` in the `.sln`, with no
   `ProjectReference`): where that order makes another project first, the build fails.
-- A build can run a program that the container does not have, such as PowerShell (`pwsh`). It then stops with code 127, and the
-  gap `build_failed` has its message.
+- A build can run a program that the container does not have, such as PowerShell (`pwsh`). It then fails, and the message of the
+  gap `build_failed` names the command, with its code 127.
 - `dotnet run` refuses a project with several target frameworks unless one is named. Daodan names the first one the
   container can run (`--framework`), or the first one for Windows where all its programs are for Windows.
 - For .NET Core 3.1 and earlier, out of support, MSBuild answers `Windows` for every project. A `WinExe` there has no

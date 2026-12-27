@@ -98,7 +98,7 @@ def measure(package: str, variant: str | None, menu: bool) -> dict:
             opens = set(filter(None, inside(name, f'cd {folder} && python3 -I -c "$1"', MENU).stdout.split("/")))
             said["menu"] = {"opens": sorted(opens), "built": sorted(opens & built)}
             if not opens <= built:  # else Daodan does not run it (`container_runner`)
-                more, _ = rounds("/".join(opens - built))
+                more, _ = rounds("/".join(opens))
                 now = configure_packages.programs(inside(name, f"cd {folder} && {ONCE}", *argv).stdout)
                 said["menu"] |= {"builds": sorted(opens & now), "lost": sorted(built - now), **more}
         lines = [line.strip() for line in done.stderr.splitlines() if line.strip()]

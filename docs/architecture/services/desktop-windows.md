@@ -68,7 +68,8 @@ pressed control. Sharing its recording interval does not establish which functio
    is also [installed before its start](../../adr/2026-12-27-install-a-program-with-a-window-before-it-starts.md), where it
    looks for its settings and data.
 3. **The start.** The driver (`dynamic/app.cjs`) runs the declared command unchanged. The app is ready when a
-   window is viewable on its screen (`window_probe.py`, python-xlib): any window, a splash screen too. A command that
+   window is viewable on its screen (`window_probe.py`, python-xlib): any window, a splash screen or an error too. The
+   observation has its title. Neovide, for one, opens a window that says Neovim is missing. A command that
    ends well before its window can leave it to a process it started: the start ends with the last of its processes.
    A process with a session of its own (`setsid`) is not followed.
 
