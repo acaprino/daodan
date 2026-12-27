@@ -2,7 +2,8 @@
 
 ## Status
 
-Rule written on 27 December 2026, before any count of this page. No result yet.
+Stage 1 measured on 27 December 2026: one question of the four tasks goes on, the type of an interface. Stage 2 has not
+started. The rule was committed before the counts (`fc6db4f1`).
 
 ## Question
 
@@ -22,8 +23,14 @@ Nothing of the product: the review does not exist yet. The questions are those o
 ## Method
 
 [measure.py](measure.py) reads records already in this repository and calls no model, runs no project and uses no
-network. The records are the starts observed in Kiri from 17 to 24 December 2026 (the pilot of five projects, the web
-starts, the Python windows) and the labels of `examples/`, `stack-review` and `box-context`.
+network. The records are the starts observed in Kiri in December 2026 that the repository keeps (the pilot of five
+projects, the web starts, the Python windows), the labels of `examples/` and `stack-review`, and [visits.json](visits.json):
+111 visits of 17 and 18 December with the modules `runnable` had kept, taken from the artifacts of their GitHub runs.
+
+```sh
+python benchmarks/run-review/measure.py          # writes counts.json
+pytest --noconftest benchmarks/run-review/measure.py
+```
 
 A question is a project, a folder and a task. For each one the script says, from the records alone:
 
@@ -67,3 +74,59 @@ at least two distinct projects, and in no repetition turns a right answer into a
 
 The two projects and the two repetitions of three are those of [stack-review](../stack-review/README.md) and
 [gui-python](../gui-python/README.md). The zero on right answers is the rule of `stack-review` on its controls.
+
+## Result
+
+27 December 2026, on the records at `6f5750b9`. No model was called and no project was run. 210 starts of 18 projects,
+in 32 folders ([counts.json](counts.json)).
+
+| Question | Settled by the run | Open | Failed | Untouched | Projects with an open one | Stage 1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `runnable` | 17 | 0 | 15 | 0 | 0 | stops |
+| UI, presence and surface | 15 | 0 | 16 | 1 | 0 | stops |
+| UI, type | 0 | 15 | 16 | 1 | 13 | goes on |
+
+| Task | What the records hold | Stage 1 |
+| --- | --- | --- |
+| `stack_review` | 101 labelled errors in four of the projects. Only NormCap keeps the calls of a run, and none reached a package of its errors | stops |
+| `hosts` | One contact in all, `api.github.com` in Porcupine, with no file beside it | stops |
+
+**`runnable`: the run corrects without a model.** In 16 of the visits Healthchecks came up, and in 14 of them step 4 had
+excluded its module. Its own start says so. The other project whose starts came up in the visits, NormCap, had been kept
+3 times of 3. Even if the question counted as open, the wrong answers are in one project, and stage 2 asks for two.
+
+**A failed start is no evidence.** 12 of the 15 folders whose starts all failed belong to modules that the reference says
+do start. A model that read the failure as «does not start» would be wrong on 12 of 15.
+
+**A tool's rule needs its own care.** Two facts settle more than they should:
+
+- A page alone is not an interface. In Robot Shop the browser read one page with no controls from `cart`, `mongo` and
+  `mysql`, which are services. A window or a page with controls gives none of these three.
+- A documentation site comes up too. The start of `docs` in Linkding is `ready`, and for the reference documentation is
+  not a module that starts.
+
+**Type of an interface.** The run shows content in 13 projects, and content does not say what the interface is for. The
+answer is shown («Ruolo UI» in the map and in the App) and no later step reads it. The room is small: where there is a
+reference, one of the observed interfaces is documentation (Linkding), three are the services of Robot Shop and the others
+are the product. How often step 4 gets the type wrong has never been measured.
+
+## Next
+
+Stage 2 on the type: one call of `daodan.ui` for each of the 13 projects, three repetitions, 39 calls. It is also the first
+measure of what `daodan.ui` answers at step 4. It waits for the owner's word. Stage 3 needs a prototype and is not
+planned until stage 2 passes.
+
+Any comparison that goes through step 7 comes after one defect: an answer that names one interface removes the
+exploration of the ones it does not name. On `6f5750b9`, `dynamic.app.plan` given two starts, `apps/shop` and
+`apps/admin`, and an answer with `shop` alone marks `admin` as `no_ui`, with no gap. Stage 2 reads the answers of step 4
+and is not touched by it.
+
+## Limits
+
+- The projects are not a sample. Most have a single interface, the case where the type is easiest.
+- `not_verified` was not in the rule. It counts as come up because the runner writes it for a start that came up and
+  failed a later check.
+- The records say how many controls a run read, not which. Stage 3 would need a run that keeps them.
+- `stack_review` and `hosts` stop for lack of evidence in what a run records today, not because a review was tried. A run that
+  kept calls or contacts with their file would reopen the count.
+- A new record of a run in the folders read changes the counts, so the script is not part of Verify.

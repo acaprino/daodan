@@ -381,6 +381,8 @@ Misurare per compito e progetto errori presenti, inviati e correggibili, recuper
 
 Nel [campione storico di Stack Review](../../../benchmarks/stack-review/README.md#which-errors-reach-the-model) è arrivato al modello un errore su 132 e nessuno era correggibile. Per D21.2 verificare prima con `received.py` che almeno due progetti compaiano in `possible_wins`. Per altre soglie servono input, etichette, procedura e risultati rieseguibili nel repository.
 
+Per il secondo confronto regola e soglie sono scritte in [run-review](../../../benchmarks/run-review/README.md#decision-rule), prima dei conteggi. La [prima fase](../../../benchmarks/run-review/README.md#result), senza modello, è del 27 dicembre su 18 progetti già eseguiti. Avviabilità e presenza di un’interfaccia le chiude l’esecuzione da sola. Su `stack_review` e `hosts` le esecuzioni registrate non portano prove. Resta una sola domanda per il modello: il tipo di interfaccia.
+
 ### 8.2 Ordine di adozione
 
 1. Separare la lettura dei record del 4 da quella della vista del 7. Verificare prima i percorsi a IA spenta, parziali e con risultati già validi.
