@@ -2,7 +2,7 @@
 
 [← Supported technologies](../technology-support.md) · [Interfaces](#interfaces) · [Frameworks](#frameworks) · [Libraries](#libraries) · [Tools](#tools) · [Services](#services) · [Without detection](#without-detection)
 
-Stack Analyzer `1.27.6-daodan.30` has [rules](../../stack-analyzer/src/rules/) for **1,375** of the **2,724** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
+Stack Analyzer `1.27.6-daodan.31` has [rules](../../stack-analyzer/src/rules/) for **1,377** of the **2,726** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
 
 ## Interfaces
 
@@ -537,7 +537,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Services
 
-**725 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**727 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · 1Password
 
@@ -551,9 +551,9 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **E** · eID Easy, Elastic Cloud, Elasticsearch, Elevenlabs, Enable Banking, Envoy, Equinix, etcd, Event Store, Evernote, Expo.dev
 
-**F** · Facebook, FastAPI Cloud, Fastly, Fathom, Figma, Firebase, Firebase Analytics, Firebase Cloud Messaging, Firebase Firestore, Firecrawl, Firepit, flagd, Fluentd, Flyio, Formbricks, FoundationDB, Freshdesk, Friendly Captcha, Frontegg, Fusionauth
+**F** · Facebook, FastAPI Cloud, Fastly, Fathom, Figma, Firebase, Firebase Analytics, Firebase Cloud Messaging, Firebase Firestore, Firecrawl, Firepit, flagd, Fluentd, Flyio, Forgejo Actions, Formbricks, FoundationDB, Freshdesk, Friendly Captcha, Frontegg, Fusionauth
 
-**G** · GCP, Gemini AI, Ghost, GIPHY, Gitbook, Gitea, GitGuardian, GitHub, Github Actions, GitHub CodeQL, GitHub OAuth, Github Pages, Gitlab, Gitlab CI, GitLab OAuth, Gmail, GoCardless Bank Account Data, Google, Google Ads, Google Analytics, Google App Engine, Google Calendar, Google Chat, Google Compute, Google DNS, Google Docs, Google Drive, Google Earth Engine, Google Fonts, Google Forms, Google Keep, Google Kubernetes, Google Maps, Google Meet, Google OAuth, Google Pay, Google reCAPTCHA, Google Sheets, Google Slides, Google Tasks, Google Translate, Gotenberg, Grafana, Grafana LGTM, Gravatar, Graylog, GreenMail, Groq
+**G** · GCP, Gemini AI, Ghost, GIPHY, Gitbook, Gitea, Gitea Actions, GitGuardian, GitHub, Github Actions, GitHub CodeQL, GitHub OAuth, Github Pages, Gitlab, Gitlab CI, GitLab OAuth, Gmail, GoCardless Bank Account Data, Google, Google Ads, Google Analytics, Google App Engine, Google Calendar, Google Chat, Google Compute, Google DNS, Google Docs, Google Drive, Google Earth Engine, Google Fonts, Google Forms, Google Keep, Google Kubernetes, Google Maps, Google Meet, Google OAuth, Google Pay, Google reCAPTCHA, Google Sheets, Google Slides, Google Tasks, Google Translate, Gotenberg, Grafana, Grafana LGTM, Gravatar, Graylog, GreenMail, Groq
 
 **H** · H2, Hanko, HAProxy, hCaptcha, Healthchecks.io, Help Scout, HERE Maps, Heroku, Hetzner, Honeybadger, Honeycomb, Hostinger, Hotjar, HSQLDB, HTTPD, Huawei Cloud OBS, HubSpot, Hugging Face, HyperDX, Hypertune
 
