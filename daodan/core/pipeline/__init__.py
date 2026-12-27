@@ -525,8 +525,6 @@ class AssembleGraph(Step[Context]):
                                  lambda r: {"verdict": r["assembly"]["state"], "gaps": len(r["assembly"]["gaps"])})}
     AFTER_FAILURE = ("check_dependencies",)
     WITHOUT, EXECUTES = None, "no"
-    # What a full pass asks a model: "links" and "system_map" did not earn their calls (benchmarks/map-synthesis).
-    SYNTHESIS = ("cards",)
 
     @staticmethod
     def state(report: dict) -> str:
@@ -671,13 +669,11 @@ class AssembleGraph(Step[Context]):
         enrich = state is not None and not context.fast_scan
         if state is not None:
             from daodan.core import graph_consolidation
-            consolidate("links", lambda manifest: graph_consolidation.consolidate_links(
-                manifest, ask=enrich and "links" in AssembleGraph.SYNTHESIS))
+            consolidate("links", lambda manifest: graph_consolidation.consolidate_links(manifest, ask=enrich))
         routes = AssembleGraph.routes(context, say) if state is not None else None
         if enrich and graph["state"] == "fresh":
-            for name in ("system_map", "cards"):
-                if name in AssembleGraph.SYNTHESIS:
-                    consolidate(name, getattr(graph_consolidation, f"consolidate_{name}"))
+            consolidate("system_map", graph_consolidation.consolidate_system_map)
+            consolidate("cards", graph_consolidation.consolidate_cards)
         ui_controls = (dynamic or {}).get("ui_controls", [])
         ui_gaps = (dynamic or {}).get("ui_gaps", [])
         optional = {"not-observed"} if dynamic is None else set()

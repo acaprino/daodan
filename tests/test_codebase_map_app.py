@@ -1953,7 +1953,7 @@ def quiet(query, should_stop):
                           "pulse": {"events": [], "next_cursor": 0}})]
 
 
-def test_when_the_pass_ends_fresh_the_graph_is_recorded_once_and_only_the_person_asks_the_engine(tmp_path, monkeypatch):
+def test_when_the_pass_ends_fresh_the_links_and_then_the_map_start_by_themselves_once(tmp_path, monkeypatch):
     service = Passing(("running", "running", "failed"), ("running", "fresh"))
     app = selecting(tmp_path, monkeypatch, service)
     engine = Doing(app)
@@ -1964,8 +1964,10 @@ def test_when_the_pass_ends_fresh_the_graph_is_recorded_once_and_only_the_person
     app._prepare("https://github.com/o/n", "main")  # the pass ends failed: nothing starts
     assert (engine.started, app.linked["state"], app.mapped["state"]) == ([], "idle", "idle")
     app.retry({})  # the pass starts again and ends fresh
-    waited(lambda: app._followed is app.context and app._following is None)
-    assert (engine.started, app.linked["state"], app.mapped["state"]) == ([], "idle", "idle")
+    assert ended(app, "mapped") == {"state": "done", "cause": None, "nodes": {"accepted": 1}, "flows": {}, "left": LEFT}
+    assert engine.started == [("Write", "running"), ("Map", "done")]  # the map once the links are found
+    assert app.linked == {"state": "done", "cause": None, "routes": {"offered": 2, "called": 2, "linked": 2},
+                          "stores": 0, "gaps": 0}
     read = list(service.asked)
     # reads of the state, a page that observes, the pass asked again and a second follower start nothing
     for _ in range(3):
@@ -1974,16 +1976,9 @@ def test_when_the_pass_ends_fresh_the_graph_is_recorded_once_and_only_the_person
     with pytest.raises(ValueError, match="did not start"):
         app.retry({})
     app._follow()
-    assert engine.started == [] and service.asked == read
-    # the graph is recorded once, in the repository's file beside the commits
-    assert recorded == [(str(tmp_path / repository.PROJECT), "idle")]
-    app.link({})
-    assert ended(app, "linked") == {"state": "done", "cause": None, "routes": {"offered": 2, "called": 2, "linked": 2},
-                                    "stores": 0, "gaps": 0}
-    app.map({})
-    assert ended(app, "mapped") == {"state": "done", "cause": None, "nodes": {"accepted": 1}, "flows": {}, "left": LEFT}
-    assert engine.started == [("Write", "running"), ("Map", "done")]
-    assert len(recorded) == 3  # the links and the map the person asked for reach the project file too
+    assert len(engine.started) == 2 and service.asked == read
+    # the graph is recorded once, at the chain's end, in the repository's file beside the commits
+    assert recorded == [(str(tmp_path / repository.PROJECT), "done")]
 
 
 def test_with_the_rules_and_a_map_recorded_for_the_snapshot_no_engine_is_asked_again(tmp_path, monkeypatch):
@@ -1996,6 +1991,22 @@ def test_with_the_rules_and_a_map_recorded_for_the_snapshot_no_engine_is_asked_a
     assert ended(app, "mapped") == {"state": "done", "cause": None, "nodes": {"accepted": 1}, "flows": {}, "left": LEFT}
     assert app.linked["state"] == "done" and engine.started == []
     assert service.asked == [None, "system_map"]  # what is recorded is read, nothing is written
+
+
+def test_links_the_person_asks_for_reach_the_project_file_when_the_engine_ends(tmp_path, monkeypatch):
+    """The chain of a pass records once, at its end; a request of the person after it records again."""
+    service = Passing(("fresh",))
+    app = selecting(tmp_path, monkeypatch, service)
+    engine = Doing(app, cause="the model is not reached")
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: engine)
+    recorded = []
+    monkeypatch.setattr(launcher.App, "_record", lambda self, context: recorded.append(self.linked["state"]))
+    app._prepare("https://github.com/o/n", "main")
+    assert recorded == ["failed"]
+    engine.cause = None
+    app.link({})
+    assert settled(app)["state"] == "done"
+    assert recorded == ["failed", "running"]  # recorded before the page reads that the links are done
 
 
 CI = {"kind": "tests", "root": ".", "runner": "pytest", "source": "ci", "declared_in": ".github/workflows/ci.yml",
@@ -2173,7 +2184,7 @@ def test_a_command_the_person_sets_plans_the_alternatives_again_off_the_request(
 
 
 @pytest.mark.parametrize("unresolved", [False, True])
-def test_a_stale_record_is_shown_and_rechecked_when_the_person_asks(tmp_path, monkeypatch, unresolved):
+def test_a_stale_record_gets_one_automatic_recheck_and_the_result_is_visible(tmp_path, monkeypatch, unresolved):
     service = Passing(("fresh",))
     service.rules, service.map = [RULE], PROPOSAL
     app = selecting(tmp_path, monkeypatch, service)
@@ -2190,10 +2201,7 @@ def test_a_stale_record_is_shown_and_rechecked_when_the_person_asks(tmp_path, mo
 
     monkeypatch.setattr(service, "system_map", recorded)
     app._prepare("https://github.com/o/n", "main")
-    shown = ended(app, "mapped")
-    assert (shown["state"], shown["needs_review"], engine.started) == ("incomplete", pending, [])
-    app.map({})
-    result = settled(app, "mapped")
+    result = ended(app, "mapped")
     if unresolved:
         assert result["state"] == "incomplete" and result["needs_review"] == pending and result["cause"]
     else:
@@ -2211,27 +2219,29 @@ def test_an_existing_partial_map_keeps_its_review_counts_without_an_engine(tmp_p
     monkeypatch.setattr(service, "system_map", lambda run: {**original(run), "needs_review": pending})
     app._prepare("https://github.com/o/n", "main")
     result = ended(app, "mapped")
-    assert result["state"] == "incomplete" and result["needs_review"] == pending and result["cause"]
+    assert result["state"] == "no_engine" and result["needs_review"] == pending
+    assert "set the engine" in result["cause"]
 
 
-def test_without_an_engine_the_state_says_its_cause_and_the_remedy_when_the_person_asks(tmp_path, monkeypatch):
+def test_without_an_engine_the_state_says_the_part_left_uncovered_its_cause_and_the_remedy(tmp_path, monkeypatch):
     app = selecting(tmp_path, monkeypatch, Passing(("running", "fresh")))
     app._prepare("https://github.com/o/n", "main")
     told = app.state({})
-    assert told["links"]["state"] == told["mapped"]["state"] == "idle"
-    told = app.link({})
-    cause = told["links"]["cause"]
-    assert told["links"]["state"] == "no_engine" and "no engine is chosen" in cause and "set the engine" in cause
-    assert not (tmp_path / "work" / "engine").exists()
+    assert told["links"]["state"] == told["mapped"]["state"] == "no_engine"
+    cause = told["mapped"]["cause"]
+    assert "the links are not found" in cause and "no engine is chosen" in cause and "set the engine" in cause
+    assert app.service.asked == [None] and not (tmp_path / "work" / "engine").exists()  # the map is not started
 
 
-def test_links_that_cannot_be_read_leave_the_map_unread_with_their_cause(tmp_path, monkeypatch):
+def test_links_that_are_not_found_leave_the_map_not_started_with_their_cause(tmp_path, monkeypatch):
     service = Passing(("fresh",))
     app = selecting(tmp_path, monkeypatch, service)
-    monkeypatch.setattr(service, "flows", lambda *_, **__: {"status": "stale", "reason": "the snapshot changed"})
+    engine = Doing(app, cause="the model is not reached")
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: engine)
     app._prepare("https://github.com/o/n", "main")
-    assert ended(app, "mapped") == {"state": "failed", "cause": "the links are not found: the snapshot changed"}
-    assert app.linked == {"state": "failed", "cause": "the snapshot changed"} and "system_map" not in service.asked
+    assert ended(app, "mapped") == {"state": "failed", "cause": "the links are not found: the model is not reached"}
+    assert app.linked == {"state": "failed", "cause": "the model is not reached"}
+    assert engine.started == [("Write", "running")] and "system_map" not in service.asked
 
 
 def raw(port: int, path: str) -> tuple[int, str, bytes]:

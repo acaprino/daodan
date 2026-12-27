@@ -232,7 +232,7 @@ replace it yet: its name is `locked_file` in the App's state until `project/unlo
 `locked_file_edited` beside it is true for the copy restored after a restart of the server, which may hold edits, and
 false for a file just opened. `{"forget": true}` asked when no file waits is no error.
 
-**After the pass.** When the selected run's pass ends `fresh`, `_follow` reads the recorded links and system map, then
+**After the pass.** When the selected run's pass ends `fresh`, `_follow` finds the links, maps the system, then
 `_record` passes the cached envelope to `project_recording.record`. When a person's own request for the links or the map
 ends, `_keep` records the graph again. After the delivery and freshness checks and
 the mirror write, `snapshot.publish_run` uses that same writer with `visual.build_envelope(symbols=False)`.

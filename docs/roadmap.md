@@ -41,7 +41,7 @@ il turno comune Mukade, il contratto UI per omissione, la protezione sulle esclu
 le chiavi di riuso su `ui.json` e `flow-rules.json` (con regole del modello disattivate a IA spenta) e la
 [linea di zero `fast` sui 254 casi](../benchmarks/step4-baseline/README.md). Il resto è proposto. La
 [misura della sintesi al passo 8](../benchmarks/map-synthesis/README.md#result) promuove le schede, boccia la mappa del sistema
-e non trova archi dovuti alle regole dei collegamenti: dal 27 dicembre mappa e regole si chiedono solo su richiesta. Il confronto con
+e non trova archi dovuti alle regole dei collegamenti. Il confronto con
 [due passate](specs/proposed/ia-due-passate.md) misurerà anche gli avvii che si potrebbero recuperare
 soltanto con una seconda esecuzione.
 
@@ -66,7 +66,7 @@ Per dimostrare uno sblocco serve osservare il passaggio alla schermata successiv
 | 6 · Punti di ingresso | Classifica gli ingressi ambigui e propone regole che Daodan controlla. | Manca il conteggio degli ingressi corretti aggiunti e dei falsi positivi rispetto agli strumenti. |
 | 7 · Avvio, test e correzioni | Propone comandi e correzioni dopo un errore in Kiri. La persona sceglie quali eseguire. | [Tre confronti su cinque progetti](../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026) hanno dato zero obiettivi recuperati e zero persi. In 10 visite assistite su 15 è rimasto il piano di base. |
 | 7 · Esplorazione dell’app | Nell’analisi ordinaria i gesti seguono uno script. Il modello può scegliere il prossimo gesto solo in prove dedicate. | [D22.2](plans/prodotto-minimo/piano.md#73--d222--confrontare-navigazione-scritta-e-assistita-su-app-reali) deve mostrare quali funzioni in più si raggiungono sulle app reali. |
-| 8 · Grafo, mappa e schede | Scrive schede con riferimenti al codice. I collegamenti e la mappa del sistema li propone solo su richiesta. | [D20.4](../benchmarks/blind-discovery/README.md#decision-rule) misura i collegamenti e le mappe. Il confronto dei riferimenti con sé stessi valida il conteggio. Le quattro mappe IA restano da fare. Le [160 affermazioni delle schede](../benchmarks/map-synthesis/README.md#result) controllate sul sorgente sono tutte vere. |
+| 8 · Grafo, mappa e schede | Propone collegamenti, ricostruisce flussi e scrive schede con riferimenti al codice. | [D20.4](../benchmarks/blind-discovery/README.md#decision-rule) misura i collegamenti e le mappe. Il confronto dei riferimenti con sé stessi valida il conteggio. Le quattro mappe IA e la misura della qualità delle schede restano da fare. |
 | 9 · Dipendenze | Nessuna chiamata al modello. Si usano le dipendenze documentate e gli avvisi del catalogo. | Le ipotesi dell’IA sullo stack restano separate dai pacchetti verificati. |
 
 ### Come misurare il passo 4

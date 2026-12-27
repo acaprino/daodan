@@ -523,7 +523,7 @@ def test_optional_model_failures_keep_the_graph_and_hide_private_diagnostics(tmp
     result = pipeline.run(manifest, listeners=[seen.append], start="assemble_graph")
     assert result["assemble_graph"]["assembly"]["state"] != "failed"
     warnings = [event for event in seen if event["message"].endswith("consolidation unavailable")]
-    assert len(warnings) == 2  # the links, read in every pass, and the cards
+    assert len(warnings) == 3
     assert all(w["level"] == "warning" and w["data"]["cause"] == "RuntimeError" and w["data"]["remedy"]
                for w in warnings)
     assert "private diagnostic" not in str(seen)
@@ -539,19 +539,8 @@ def test_a_model_call_that_failed_is_a_gap_of_its_step_and_leaves_the_graph_verd
     seen = []
     result = pipeline.run(manifest, listeners=[seen.append], start="find_entry_points")
     said = [event["step"] for event in seen if event["kind"] == "gap" and event["data"]["gap"] == gap]
-    assert said == ["find_entry_points"] + ["assemble_graph"] * 2
+    assert said == ["find_entry_points"] + ["assemble_graph"] * 3
     assert result["assemble_graph"]["assembly"]["state"] == verdict
-
-
-def test_a_full_pass_asks_the_model_of_step_8_for_the_cards_only(tmp_path, monkeypatch):
-    from daodan.core import graph_consolidation
-    manifest = _scanned_snapshot(tmp_path)
-    called = []
-    for name in ("consolidate_links", "consolidate_system_map", "consolidate_cards"):
-        monkeypatch.setattr(graph_consolidation, name,
-                            lambda _manifest, name=name, **options: called.append((name, options)) or {"state": "ran"})
-    pipeline.run(manifest, start="assemble_graph")
-    assert called == [("consolidate_links", {"ask": False}), ("consolidate_cards", {})]
 
 
 def test_the_union_reports_observed_route_count_beside_static_counts(tmp_path):

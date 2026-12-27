@@ -5,13 +5,9 @@
 Current. Measured on 27 December 2026 with the Janura model, from 17:00 to 20:20 in Italy. The rule was written before
 the counts. The three arms after the first were added during the measure, as written below.
 
-After this result the owner switched the link rules, the event paths and the system map off on 27 December 2026
-([ADR](../../docs/adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)). The cards stay on.
-`measure.py` calls the functions directly, so it still measures all of them.
-
 ## Question
 
-With an AI engine, step 8 asked the model for link rules, a map of the whole system and cards
+With an AI engine, step 8 asks the model for link rules, a map of the whole system and cards
 ([proposal, section 4](../../docs/specs/proposed/ia-revisione-cumulativa.md)). What does this add to the map the code
 builds alone, and how many of the additions are false?
 

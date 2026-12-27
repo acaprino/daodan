@@ -25,7 +25,7 @@ project runs on this machine. The chosen engine is kept in the work folder for t
 system's deposit of secrets (`engines.kept`); the key is said `set` or `missing`, never itself.
 Finding the links between modules is a task of the engine too: it writes the project's link rules through the flows
 tool and corrects them on what stays unlinked; what they link is the service's answer, never the engine's words.
-When the selected run's pass ends fresh, the app reads the links and the system map recorded before, asks no engine and
+When the selected run's pass ends fresh, the app finds the links and then maps the system by itself, once, and
 records the graph in the repository's project file (`project_file`, `repositories/<owner>/<name>/project.daodan`):
 a revision `analysis` each time, with the names and descriptions chosen by hand kept and shown on the graph, their
 conflicts and the history read and settled through `/api/app/project/*`. The same file keeps the project's network
@@ -412,11 +412,12 @@ class App:
         threading.Thread(target=self._follow, daemon=True).start()
 
     def _follow(self) -> None:
-        """When the selected run's pass ends `fresh`, read the rules and the system map recorded before (`link`, `map`
-        with `ask=False`: only the person asks the engine for them) and record the graph in the project file
-        (`_record`): once for a selection, however often it is followed again, and once more after each pass `run` or
-        `retry` starts. A pass that ends otherwise starts nothing; another selection or the app's end stops the wait.
-        Links that cannot be read leave the map unread, with their cause; a failure of the chain is the map's cause."""
+        """When the selected run's pass ends `fresh`, find the links and then map the system (`link`, `map`): once for
+        a selection, however often it is followed again, and once more after each pass `run` or `retry` starts. A pass
+        that ends otherwise starts nothing; another selection or the app's end stops the wait.
+        Links that are not found leave the map not started, with their cause; a failure of the chain is the map's
+        cause. At the chain's end the graph is recorded in the project file (`_record`). Rules and a map recorded
+        before are the service's already: following again asks the engine only for what the new pass made stale."""
         with self._lock:
             service, context = self.service, self.context
             if context is None or context is self._following or context is self._followed:
@@ -430,11 +431,11 @@ class App:
                 return
             for held in ("linked", "mapped"):
                 self._settled(held)  # what the person asked meanwhile ends first: what it records is not asked again
-            self.link({}, ask=False)
+            self.link({})
             linked = self._settled("linked")
             ended = None
-            if linked["state"] in ("done", "idle"):
-                self.map({}, ask=False)
+            if linked["state"] == "done":
+                self.map({})
                 self._settled("mapped")
                 if service is not None and (service.root / "runs" / context["run_id"] / "state.json").is_file():
                     from daodan.core import graph_consolidation
@@ -1935,10 +1936,10 @@ class App:
             summary["elapsed_ms"] = elapsed_ms
         return {**summary, "events": events, "next": total}
 
-    def link(self, body: dict, *, ask: bool = True) -> dict:
+    def link(self, body: dict) -> dict:
         """Find the links between the active run's modules. Without recorded rules the engine is given the rule format
         the service answers and writes the rules through the flows tool; at its end the service says what they link.
-        Rules recorded before are the service's already: no engine is asked again. Without `ask` they are only read."""
+        Rules recorded before are the service's already: no engine is asked again."""
         service, run = self._active()
         context, refused = self.context, []
         unfinished = self.linked["cause"] if self.linked["state"] == "done" else None
@@ -1948,8 +1949,6 @@ class App:
             if needs.get("status") != "needs_rules":
                 recorded = self._counted(needs)  # the rules an unfinished session left keep its cause
                 return {**recorded, "cause": recorded["cause"] or unfinished}
-            if not ask:
-                return {"state": "idle", "cause": None}
             if blocked := needs.get("blocked"):  # the engine would write rules that nothing can apply
                 return {"state": "failed", "cause": blocked}
             technologies = needs.get("technologies") or needs.get("technologies_unavailable")
@@ -1971,11 +1970,10 @@ class App:
         self._engage("linked", WRITING, {"state": "running", "cause": None}, start, beside=("mapped",))
         return self.state({})
 
-    def map(self, body: dict, *, ask: bool = True) -> dict:
+    def map(self, body: dict) -> dict:
         """Map the active run's system: the engine follows the sequence of the map format the service gives, writing
         the link rules first when the run has none; at its end the service says the recorded map's nodes and flows
-        and what its coverage leaves out. Reuse fresh maps and revisit stale or incomplete records once per call.
-        Without `ask` the recorded map is only read."""
+        and what its coverage leaves out. Reuse fresh maps and revisit stale or incomplete records once per call."""
         service, run = self._active()
         context, refused = self.context, []
         running = {"state": "running", "cause": None}
@@ -1994,15 +1992,11 @@ class App:
 
         def start():
             recorded = service.system_map(run)
-            if not ask and recorded.get("status") != "ok":
-                return {"state": "idle", "cause": None}
             needs_review = recorded.get("needs_review")
             prompt = review.prompt()
             if review.counts.get("count") or "effect_coverage" in review.counts or review.counts.get("remaining_shapes"):
                 with self._lock:
                     running["discovery"] = review.counts
-            if not ask:
-                return finish({"state": "done", "cause": None}, recorded)
             if prompt:
                 return {"prompt": prompt}, _refusals(refused), kept
             if (not needs_review and not needs_structure(recorded)
