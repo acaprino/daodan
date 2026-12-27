@@ -2,7 +2,8 @@
 
 ## Status
 
-Decision rule written on 27 December 2026, before the counts. Nothing measured yet.
+Current. Measured on 27 December 2026 with the Janura model, from 17:00 to 20:20 in Italy. The rule was written before
+the counts. The three arms after the first were added during the measure, as written below.
 
 ## Question
 
@@ -129,3 +130,67 @@ Added at 19:55 in Italy, after the repaired arm and before the last one:
    Point 5 first said that the limit was not a reason: it is the second one. The **repaired-wide** arm asks the map alone
    with the corrected schema and 49,152 tokens, from the link rules the repaired arm left, three repetitions for each
    project. It gives the verdict on the content of the map. No arm is added after this one.
+
+## Result
+
+208 calls in 19 repetitions, 238 additions judged on the source. The first arm is the product as it was, the others have
+the changes of points 3 to 7.
+
+| Function | Product as it was | After the correction |
+| --- | --- | --- |
+| Link rules | Bank of Anthos suspended, Linkding «yes» only by the letter: no edge comes from a link rule | «Yes» in both, again only by the letter: no edge from a link rule in 6 repetitions |
+| Event paths | Bank of Anthos no, 0 accepted. Linkding has no room | Bank of Anthos yes when asked on the right entries: 2 of 2 in every repetition, all confirmed |
+| System map | Suspended in both, no map in 6 repetitions | Suspended in both with the profile's limit, no in both with the larger one |
+| Cards | Yes in both: 160 statements judged, none false | Not asked again |
+
+**What helped.** Two things. The cards are true, and the review of an event path is right when the entry reaches a write.
+The model also adds edges, 11 in Bank of Anthos and 12 in Linkding, all confirmed, but by classifying the shapes of the
+entries. Step 6 already asks that question. When its answer is cut (one repetition of six in each arm) no edge is added.
+
+**The map of the system.** Asked twelve times with the corrected schema, it gave three maps.
+
+| Arm and project | Maps | Reference nodes found, best map (code alone) | Nodes right, best map | Declared arrows false |
+| --- | --- | --- | --- | --- |
+| Repaired, Bank of Anthos | 1 of 3, two cut at the limit | 10 of 55 (8) | 11 of 18 | 1 of 9 |
+| Repaired, Linkding | 0 of 3, all cut at the limit | | | |
+| Repaired-wide, Bank of Anthos | 1 of 3, two refused | 15 of 55 (8) | 16 of 21 | 3 of 14 |
+| Repaired-wide, Linkding | 1 of 3, two refused | 7 of 55 (2) | 8 of 12 | 2 of 18, one more not shown |
+
+No map recovers half of the nodes, a write or a flow of the reference. Of 41 declared arrows 6 are false. Four are the same
+one: the balances and the transactions come from Redis. The build files declare a Redis client, no source file uses it, and the
+cache is in memory.
+
+**Example.** The shop's `pom.xml` declares a Redis client left from an old version. The model draws «orders read from
+Redis» and cites line 1 of `pom.xml`. The line exists, so Daodan accepts the arrow, and the person sees a database the shop
+does not have.
+
+**Four causes are in Daodan.**
+
+1. The answer schema let the model write only empty objects. Corrected here, with a test.
+2. The event paths are offered in the order of the list and stop at 16. In Bank of Anthos the two entries that reach a
+   write come 46th and 53rd, so the product never asks about them. All 96 answers of the first arm were «unresolved».
+3. The map takes from 12,000 to 28,000 tokens of answer, most of them reasoning. The profile stops at 16,384.
+4. When a map is refused, the second question leaves out the description of the format. The model then invents fields
+   (`area`, `external`) and is refused again: 4 of 4 with the larger limit.
+
+**The repetitions.** No fact changes between them, and the answers do. In the first arm the shapes got the same answer in
+26 of 30 cases in Bank of Anthos, and in Linkding one repetition of three had none. The two maps of Bank of
+Anthos share the modules and few arrows.
+
+**Cost** of one repetition of the product as it was: 24 to 26 calls, 30,000 to 65,000 tokens of question, 52,000 to
+84,000 of answer, of which 44,000 to 76,000 of reasoning, 11 to 15 minutes one call at a time. The 16 reviews of the
+event paths are most of the calls. The links, the map and those reviews take more than half of the tokens and added nothing
+that step 6 does not already add.
+
+## Limits
+
+- Two projects, both with a web interface, one model, one day. A project without an interface or with many was not
+  measured.
+- The runs were prepared on 22 December, before the store readers added later. Linkding has 1 store in them and no
+  entry that reaches a write. Making the runs again needs Kiri, so GitHub Actions and a request of the owner.
+- The accepted paths write an in-memory cache. The save to Postgres one line above is not a write the code records in these
+  runs, so the review was right on the less useful of the two.
+- One reader, the session that wrote the script, judged the additions. Truth was judged, not usefulness: the flow cards
+  mostly say again the list of calls, and 4 statements of 160 contain a word in another language.
+- The verdict on the map after the correction comes from arms added during the measure. The rule did not change.
+- The times of the repaired arm are not comparable, because another measure used the server.

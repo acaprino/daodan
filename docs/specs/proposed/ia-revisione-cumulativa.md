@@ -185,6 +185,25 @@ Il grafo completo su disco alimenta al passo 8 (e nei pacchetti dei passi 6–7)
 | 3 · Dopo il grafo | `consolidate_system_map` | Raggruppa i percorsi candidati di `flow_paths` per componenti di risorse condivise (`system_brief._groups`), impacchettandoli entro il budget in **chiamate batch** (invece di 16 chiamate sequenziali da un flusso ciascuna, riducendo l’84% della varianza di costo legata ai turni). Ogni decisione passa da `flow_paths.record`, poi `system_map.record` convalida l’intera mappa. |
 | 4 · Dopo la mappa | `consolidate_cards` | Per le **Flow Cards**, costruisce per ogni flusso verificato la spina minima fino all’effetto terminale e verifica ogni riga con `flows.check_card` (`path:line` esatto). Per le **Meta-Code Cards**, ordina i simboli prioritari per SCC di Tarjan bottom-up (`strongly_connected_components` + `lexicographical_topological_sort`), allega a ogni simbolo le righe `purpose` già validate dei suoi chiamati diretti a 1 hop e verifica ogni scheda con `card_store.validate_card`. |
 
+### 4.3 Che cosa aggiunge oggi la sintesi
+
+La [misura del 27 dicembre](../../../benchmarks/map-synthesis/README.md#result) ha chiamato il modello su Bank of Anthos e
+Linkding, tre ripetizioni per progetto, prima delle modifiche del §4.2.
+
+| Funzione | Esito | Che cosa chiede al §4.2 |
+| --- | --- | --- |
+| Schede | Vale le sue chiamate: 160 affermazioni controllate sul sorgente, nessuna falsa | Resta. L’utilità è da misurare: le schede dei flussi per lo più ripetono le chiamate |
+| Percorsi d’evento | Giusti quando la domanda riguarda un ingresso che arriva a una scrittura. Oggi in Bank of Anthos quei due sono 46° e 53° e Daodan si ferma a 16 | Chiedere solo degli ingressi che arrivano a una scrittura |
+| Regole dei collegamenti | Nessun arco proprio in 12 ripetizioni. Gli archi in più, tutti giusti, vengono dalle forme d’ingresso del passo 6 | Senza un guadagno dopo le modifiche, la chiamata non serve |
+| Mappa del sistema | Non supera la regola: 3 mappe in 12 ripetizioni con lo schema corretto, 6 frecce false su 41 dichiarate | Schema chiuso con tutti i campi, una domanda più piccola e una freccia sostenuta da una riga che la mostra |
+
+**Esempio.** Cedar dichiara nel `pom.xml` un client Redis che nessun file usa. Il modello disegna «gli ordini si leggono da
+Redis» e cita la riga 1 del `pom.xml`. La riga esiste, quindi oggi Daodan accetta la freccia. Con la regola proposta la
+citazione deve essere il punto del codice che legge, e la freccia cade.
+
+La misura ha trovato un errore in Daodan: lo schema della risposta ammetteva soltanto oggetti vuoti per regole, nodi e
+flussi. È corretto in `graph_consolidation.py`.
+
 Nella corsa completa `App._follow` riusa i record freschi del passo 8 senza rilanciare `link()`, `map()` o `consolidate_cards()`. Il passo 9 calcola le vulnerabilità esclusivamente sui fatti grezzi dei passi 3–5 e sul catalogo locale, senza inferenze e senza un decimo passo.
 
 ## 5. Dialogo tramite Mukade
