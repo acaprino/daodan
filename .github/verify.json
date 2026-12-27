@@ -10,6 +10,7 @@
       "checks": [
         "cd viewer && npm run typecheck",
         "cd viewer && npm test",
+        "NODE_PATH=viewer/node_modules node --test --test-name-pattern='guided adapters' tests/ui_gestures.test.cjs",
         "cd viewer && npx --no sigrid-check src",
         "cd viewer && npx --no sigrid-check app",
         "cd viewer && npx --no sigrid-check start",

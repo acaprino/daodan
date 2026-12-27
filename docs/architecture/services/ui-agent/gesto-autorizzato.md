@@ -52,6 +52,11 @@ immagini sono spente. Il giro scritto ha i suoi controlli, descritti in [Finestr
 **L’esito parla del gesto che si è fermato, non di tutta la sessione.** I gesti già confermati stanno in `steps`: leggili
 prima di concludere che l’app è rimasta com’era.
 
+**Esempio.** Mentre si apre la registrazione, il negozio sostituisce il pulsante «Salva». Il controllo finale
+vede il cambio e restituisce `stale`, senza clic. Se il lettore della finestra conferma di aver rifiutato il
+gesto, l’esito è `blocked`. Se la risposta si perde dopo l’invio, resta `unknown` e Daodan non riprova.
+I [controlli dei due adattatori](../../../../tests/ui_gestures.test.cjs) contano gli invii con lettori simulati.
+
 ## Arresto sicuro
 
 Ogni esito della tabella ferma la sessione, o il prestito al modello se è lui ad aver sbagliato la richiesta.

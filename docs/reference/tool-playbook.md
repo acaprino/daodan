@@ -855,6 +855,9 @@ Page: [desktop windows](../architecture/services/desktop-windows.md)
   - Custom-drawn toolkits (`customtkinter`, Kivy, Dear PyGui, Alacritty canvas) expose no accessibility controls; NormCap
     tests need a screenshot desktop portal absent in the container.
   - Static handler bindings + press overlap alone is not proof (timers/loggers fire inside press intervals, #62, #69).
+  - **Guided presses (D22.2).** A recorder can stop before dispatch, or the target may change while it opens.
+    In `ui_buttons.cjs` check the target again inside the interval. In `ui_window.cjs` only an explicit
+    `not_delivered` from the reader rules out delivery after that check. See the [adapter tests](../../tests/ui_gestures.test.cjs).
   - **Electron without browser exploration (`601849ce`).** Starting Electron with `explore=False` crashed as `root` in
     Kiri without `--no-sandbox` and then had no port to wait for (`caprine`, `beekeeper-studio`). Electron modules now
     export `ELECTRON_DISABLE_SANDBOX=1` (read in `electron_main_delegate.cc` before the `getuid() == 0` check), install
