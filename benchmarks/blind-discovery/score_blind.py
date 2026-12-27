@@ -419,18 +419,59 @@ def score_run(run: dict, expected: dict) -> dict:
             totals = {"correct": 0, "wrong": 0, "pending": 0}
             for edge in session["model_edges"]:
                 verdict = edge.get("verdict")
-                judged = verdict in ("correct", "wrong") and str(edge.get("citation") or "").strip()
+                citation = edge.get("citation")
+                judged = verdict in ("correct", "wrong") and isinstance(citation, str) and citation.strip()
                 totals[verdict if judged else "pending"] += 1
             score["model_edges"] = totals
         results[profile] = score
     return results
 
 
+def compare(first: tuple[dict, dict], second: tuple[dict, dict]) -> dict:
+    """Pool flow counts by profile. Each project must independently meet the decision rule."""
+    projects = {}
+    for run, reference in (first, second):
+        case = reference["case"]
+        if case in projects:
+            raise ValueError(f"duplicate project: {case}")
+        projects[case] = score_run(run, reference)
+    results = {}
+    for profile in sorted(set().union(*projects.values())):
+        missing = [case for case, scores in projects.items() if "flows" not in scores.get(profile, {})]
+        if missing:
+            results[profile] = {"gap": missing, "recommendation": "pending"}
+            continue
+        scores = [project[profile] for project in projects.values()]
+        flows = [s["flows"] for s in scores]
+
+        def total(rows):
+            return _count(sum(row["found"] for row in rows), sum(row["of"] for row in rows))
+
+        recommendation = "pending"
+        if all(s["model_edges"] is not None and not s["model_edges"]["pending"] for s in scores):
+            meets = all(s["nodes"]["found"] * 2 >= s["nodes"]["of"]
+                        and s["precision"]["found"] * 3 >= 2 * s["precision"]["of"]
+                        and s["flows"]["proved_store_writes"] and not s["model_edges"]["wrong"] for s in scores)
+            recommendation = "profile" if meets else "on_demand"
+        results[profile] = {
+            "flows": {**total(flows), "with_write": total([f["with_write"] for f in flows]),
+                      "without_write": total([f["without_write"] for f in flows])},
+            "map_states": {case: project[profile]["map_state"] for case, project in projects.items()},
+            "recommendation": recommendation,
+        }
+    return results
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
+    if len(args) == 5 and args[0] == "--compare":
+        one, ref_one, two, ref_two = (json.loads(Path(arg).read_text(encoding="utf-8")) for arg in args[1:])
+        print(json.dumps(compare((one, ref_one), (two, ref_two)), indent=2, ensure_ascii=False))
+        return 0
     if len(args) != 3:
         sys.stderr.write("Usage: python score_blind.py MAP.json EXPECTED_SYSTEM.json FILES.txt\n"
-                         "       python score_blind.py --run RESULT.json EXPECTED_SYSTEM.json\n")
+                         "       python score_blind.py --run RESULT.json EXPECTED_SYSTEM.json\n"
+                         "       python score_blind.py --compare RUN1.json REF1.json RUN2.json REF2.json\n")
         return 2
     if args[0] == "--run":
         run, expected = (json.loads(Path(arg).read_text(encoding="utf-8")) for arg in args[1:])

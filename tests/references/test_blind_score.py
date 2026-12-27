@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "benchmarks/blind-discovery")]
 from project_files import existing_tree  # noqa: E402
-from score_blind import score_run, score_system  # noqa: E402
+from score_blind import compare, score_run, score_system  # noqa: E402
 
 
 @pytest.mark.parametrize("case, saves, reads", [("bank-of-anthos", 21, 20), ("linkding", 19, 9)])
@@ -120,3 +120,33 @@ def test_link_judgements_need_a_citation_and_interrupted_sessions_never_score_ze
     assert results["old"]["model_edges"] is None
     with pytest.raises(ValueError, match="commit"):
         score_run(run, {**expected, "commit": "other"})
+
+
+def test_totals_pool_actions_but_never_mix_profiles_or_hide_a_missing_project():
+    nodes = [{"name": n, "type": "altro", "members": [f"{n}.py"]} for n in ("api", "store")]
+    save = {"from": "api", "to": "store", "kind": "scrive", "asserts": ["scrive"],
+            "status": "proved", "via": ["db/log"]}
+    flow = {"name": "save", "nodes": ["api", "store"], "entries": [{"node": "api"}],
+            "effects": [{"node": "store"}], "arrows": [save]}
+    lookup = {**flow, "name": "lookup", "arrows": [{**save, "kind": "chiama", "asserts": ["chiama"]}]}
+    small = {"case": "small", "commit": "pin", "nodes": nodes, "flows": [flow]}
+    large = {**small, "case": "large", "flows": [flow, lookup]}
+    done = {"model": "one", "links": {"state": "done"}, "mapped": {"state": "done"},
+            "map": small, "model_edges": []}
+    run = {"source": {"commit": "pin"}, "files": ["api.py", "store.py"], "models": [done]}
+    other = {**done, "model_edges": [{"verdict": "wrong"}]}
+    second = {**run, "models": [other, {**done, "model": "two"}]}
+    result = compare((run, small), (second, large))
+    assert result["two"] == {"gap": ["small"], "recommendation": "pending"}
+    assert result["one"]["flows"] == {"found": 2, "of": 3, "with_write": {"found": 2, "of": 2},
+                                      "without_write": {"found": 0, "of": 1}}
+    assert result["one"]["recommendation"] == "pending"
+    edge = other["model_edges"][0]
+    edge["citation"] = "api.py:3"
+    assert compare((run, small), (second, large))["one"]["recommendation"] == "on_demand"
+    edge["verdict"] = "correct"
+    assert compare((run, small), (second, large))["one"]["recommendation"] == "profile"
+    other["map"] = {**small, "flows": []}
+    assert compare((run, small), (second, large))["one"]["recommendation"] == "on_demand"
+    with pytest.raises(ValueError, match="duplicate project"):
+        compare((run, small), (run, small))

@@ -102,6 +102,12 @@ Score both sessions with the original file list and the frozen reference, for ex
 `python benchmarks/blind-discovery/score_blind.py --run reviewed.json examples/linkding/system.json`.
 Keep incomplete maps visible with their state. A timeout or failed final engine call is a gap.
 
+For the combined result run
+`python benchmarks/blind-discovery/score_blind.py --compare bank.json examples/bank-of-anthos/system.json linkding.json examples/linkding/system.json`.
+Each profile gets one total and its two subtotals. Sum counts before division so that each action weighs the
+same. A missing project leaves the total unavailable for that profile. The recommendation applies the cutoffs
+to each project separately. It stays pending until the link review is complete.
+
 ### Store reads beside a directed path
 
 The separate offline check uses the flows in `examples/*/system.json`. Count a candidate only when the entries
