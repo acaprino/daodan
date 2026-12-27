@@ -192,6 +192,12 @@ jobs:
             tests/test_dynamic_workers.py
             tests/test_recording_time.py
             tests/test_tool_progress.py
+            tests/test_start_recipe.py
+            tests/test_review_regressions.py
+            tests/test_findings_outcomes.py
+            tests/test_codebase_map_dynamic_app.py
+            tests/test_findings_premap.py
+            tests/test_premap_ownership.py
           )
           git fetch -q --depth=1 origin develop
           git worktree add -q --detach "$RUNNER_TEMP/develop" FETCH_HEAD
