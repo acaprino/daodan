@@ -755,11 +755,14 @@ def test_each_answer_carries_the_memory_limit_of_the_run_it_comes_from_the_run_a
         (137, "/again", 6 * 2**30), (0, "/work", 3 * 2**30)]
 
 
-def configures(manifest, runs):
-    """The answers of `runner` for a preset's listing, the configure of `app` and the one of `lib`, the calls it made."""
+def configures(manifest, runs, opens=()):
+    """The answers of `runner` for a preset's listing, the configure of `app`, whose menu `opens` programs, and the one of
+    `lib`, the calls it made."""
     calls, folders = [], ("app", "app", "lib")
     script = ["sh", "-c", container_runner.cmake.SCRIPT, "cmake", "", "key"]
-    given = [command("cmake", cwd="app"), command("cmake", cwd="app", argv=script), command("cmake", cwd="lib", argv=script)]
+    presets = ["sh", "-c", container_runner.cmake.LISTED, "presets", "key"]
+    given = [command("cmake", cwd="app", argv=presets), command("cmake", cwd="app", argv=script, opens=opens),
+             command("cmake", cwd="lib", argv=script)]
 
     def run_commands(project, commands, **options):
         calls.append({"commands": commands, **options})
@@ -797,7 +800,7 @@ def test_a_configure_that_fails_runs_again_on_an_image_with_the_packages_its_too
     assert setup["phase"] == rounds["phase"] == "prepare" and {listed["phase"], configure["phase"]} == {"execute"}
     assert {one["cwd"] for one in (listed, configure, rounds)} == {"app"}
     assert rounds["argv"] == ["python3", "-I", f"{preparation.IN}/configure_packages.py", container.WORKDIR, preparation.IN,
-                              *configure["argv"]]
+                              "", *configure["argv"]]
     own = {"configure_packages.py", *container_runner.configure_packages.TABLES.values()}
     assert {f"{preparation.IN}/{name}" for name in own} <= set(calls[1]["inputs"]())
 
@@ -830,17 +833,30 @@ def test_a_name_in_two_packages_and_a_second_run_that_ends_early_are_gaps(tmp_pa
 
 
 def test_the_packages_of_two_folders_add_up_and_a_good_answer_stays(tmp_path, no_download):
-    """The folders are configured one after the other in one container: the second one finds what the first had
-    installed, and both have it among their packages."""
+    """The rounds of all the folders end before the execution, which configures each on an image with all the packages:
+    each has them all, or its program would start without what its answer was read with."""
     _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n", "lib/CMakeLists.txt": "\n"})
     first = {"results": [said(0), said(0, "presets"), said(1), said(1)]}
-    # `app` that its own rounds left without OpenGL passes at last with what Qt, installed for `lib`, brings
-    for passed, packages in ((True, ["qt6-base-dev"]), (False, ["qt6-base-dev", "gettext"])):
+    # `app` that its own rounds left without gettext passes at last with that of `lib`
+    for passed in (True, False):
         again = {"results": [said(0), said(1, "worse"), said(0, "app"), said(0, "lib"),
                              rounds_said(passed, "qt6-base-dev"), rounds_said(True, "gettext")]}
         answers, _ = configures(manifest, [first, again])
         assert [(a["stdout"], a.get("packages")) for a in answers] == [
-            ("presets", None), ("app", packages), ("lib", ["qt6-base-dev", "gettext"])]
+            ("presets", None), ("app", ["qt6-base-dev", "gettext"]), ("lib", ["qt6-base-dev", "gettext"])]
+
+
+def test_a_preset_that_configured_stays_where_it_fails_with_the_toolkit(tmp_path, no_download):
+    """**Example.** The shop's preset `full` asks for a printing library only where it finds Qt, and Ubuntu does not have it.
+    The run on the image with Qt loses that preset alone: the listing ends well whatever a preset does."""
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n", "lib/CMakeLists.txt": "\n"})
+    def listing(*presets):
+        return said(0, "Available configure presets:\n" + "".join(f"\x1d{name}\n{code}\n{text}\n" for name, code, text in presets))
+    first = {"results": [said(0), listing(("full", 0, "model"), ("qt", 1, "no Qt"), ("old", 1, "too old")), said(1), said(0)]}
+    again = {"results": [said(0), listing(("full", 1, "no printing"), ("qt", 0, "Qt"), ("old", 1, "still")), said(0, "app"),
+                         rounds_said(True, "qt6-base-dev")]}
+    answers, _ = configures(manifest, [first, again])
+    assert answers[0]["stdout"] == listing(("full", 0, "model"), ("qt", 0, "Qt"), ("old", 1, "still"))["stdout"]
 
 
 def test_a_configure_whose_restore_failed_gets_no_package_in_place_of_the_declared_ones(tmp_path, no_download):
@@ -865,10 +881,30 @@ def test_a_configure_whose_restore_failed_gets_no_package_in_place_of_the_declar
             ("system_packages_failed", True)] * (runs - 1)
 
 
+def built(*names, before=""):
+    """The answer of a configure that builds the programs `names`."""
+    return said(0, before + "".join(f"\x1etarget-{name}.json\n" + json.dumps({"type": "EXECUTABLE", "nameOnDisk": name}) for name in names))
+
+
 def test_a_configure_that_passes_runs_once(tmp_path, no_download):
+    """The programs that the menu's entries open are built, by a preset, by the folder's own configure or by another's."""
     _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n", "lib/CMakeLists.txt": "\n"})
-    answers, calls = configures(manifest, [{"results": [said(0)] * 4}])
+    runs = [{"results": [said(0), built("desk", before="\x1ddev\n0\n"), built("till"), built("labels")]}]
+    answers, calls = configures(manifest, runs, ["till", "labels", "desk"])
     assert len(calls) == 1 and not any("packages" in a for a in answers)
+
+
+def test_a_configure_that_leaves_out_a_program_of_the_menu_runs_again_with_its_toolkit(tmp_path, no_download):
+    """**Example.** The shop builds `till` only where it finds GTK, and its menu entry opens it: the configure passes
+    without it, so the rounds look for a toolkit. The other folder, with no entry, does not run again. The rounds know
+    the server that this configure builds too, and `labels`, which the other one builds, is not theirs to look for."""
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n", "lib/CMakeLists.txt": "\n"})
+    first = {"results": [said(0), said(0, "presets"), built("server"), built("labels")]}
+    again = {"results": [said(0), said(0, "presets"), built("server", "till"), rounds_said(True, "libgtk-4-dev")]}
+    answers, calls = configures(manifest, [first, again], ["till", "server", "labels"])
+    assert [a.get("packages") for a in answers] == [["libgtk-4-dev"], ["libgtk-4-dev"], None]
+    assert answers[1]["stdout"] == built("server", "till")["stdout"]
+    assert [one["argv"][5] for one in calls[1]["commands"] if "python3" in one["argv"]] == ["till/server"]
 
 
 def test_a_run_its_time_limit_ended_is_the_source_s_gap_that_names_the_limit(tmp_path, no_download):

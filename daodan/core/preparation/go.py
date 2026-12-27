@@ -20,6 +20,9 @@ ARCHIVE = (
 )
 NEED = {"files": [ARCHIVE], "setup": [f"tar -xzf {IN}/go.tar.gz -C {T}"], "version": VERSION}
 MINIMUMS = ("go.mod", "go.work")
+# actions/setup-go's name for the newest release (its README, «Supported version syntax»), which mise does not take.
+# shortcut: `oldstable` stays a gap; mise's `sub-0.1:latest` is it, once a run without network can resolve that name.
+CHANNELS = {"stable": "latest"}
 RESTORE = {
     "marks": ("go.mod",),
     "nested": True,

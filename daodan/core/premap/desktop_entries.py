@@ -10,7 +10,7 @@ An entry says so when its group `[Desktop Entry]` is an application (`Type`) tha
 `NoDisplay`, which background services have), and `Exec` holds the program alone, the codes the menu fills aside (`%F`,
 `%u`, a document to open). It says nothing where `Terminal` is true (the program writes in a terminal), and where `Exec`
 has another word: with an option or a subcommand the program can do something else than the start does, and `env`, `sh`
-or `flatpak` run another program. A template whose program is a variable (`Exec=@BIN@`) names no program. Two entries
+or `flatpak` run another program. A template whose program is a variable (`Exec=@BIN@`, `${BIN}`) names no program. Two entries
 of one program that disagree about the terminal say nothing. `programs` is the same reading for a build tool that says
 which programs it installs (`meson`): the entry tells those with a window among them.
 
@@ -27,6 +27,8 @@ from __future__ import annotations
 import configparser
 import posixpath
 import shlex
+
+from daodan.core.paths import inside
 
 GROUP = "Desktop Entry"
 
@@ -50,9 +52,17 @@ def programs(inventory) -> dict[str, str]:
             program, *words = shlex.split(held.get("exec") or "")
         except (configparser.Error, ValueError):  # no entry, a changed file, or a template's own syntax
             continue
-        if all(len(word) == 2 and word[0] == "%" for word in words):
-            said.setdefault(posixpath.basename(program), {}).setdefault(held.get("terminal") == "true", rel)
+        name = posixpath.basename(program)
+        if all(len(word) == 2 and word[0] == "%" for word in words) and not {"@", "$"} & set(name):
+            said.setdefault(name, {}).setdefault(held.get("terminal") == "true", rel)
     return {program: entries[False] for program, entries in said.items() if len(entries) == 1 and False in entries}
+
+
+def opens(opened: dict[str, str], folder: str) -> dict:
+    """What a configure command of `folder` carries for its runner: the programs of `opened` (`programs`) whose entry is in
+    that folder. A configure that passes and builds none of a name can have left it out (`configure_packages`)."""
+    names = [program for program, entry in opened.items() if inside(entry, folder)]
+    return {"opens": names} if names else {}
 
 
 def _program(start: dict) -> str | None:

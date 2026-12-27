@@ -29,7 +29,7 @@ that another tool, Make or Ninja, then runs. Family: [C and C++](families/c-cpp.
 What the model of step 4 states to run:
 
 - each `EXECUTABLE` target is a command node `cmake --build build --target <name>` at the line of its
-  `add_executable`, and a start (its artifact under `/daodan/state/build/cmake-<key>`), unless CTest names it as a
+  `add_executable`, or of the project's call that leads there (Qt's `qt_add_executable`), and a start (its artifact under `/daodan/state/build/cmake-<key>`), unless CTest names it as a
   test's program;
 - each test CTest registers is a command node `ctest --test-dir build -R ^<name>$` at the line of its `add_test`.
 
@@ -70,7 +70,9 @@ CMake writes what it looked for in vain in its
 [configure log](https://cmake.org/cmake/help/latest/manual/cmake-configure-log.7.html): the configuration files of each
 `find_package` and the programs. It does so from version 4.1. pkg-config's modules come from Daodan's
 [wrapper](../../../daodan/core/preparation/pkgconfig.py), with any CMake. Daodan installs the Ubuntu package of each,
-configures again and goes on until the configure passes or nothing new can be installed, for 20 rounds at most.
+configures again and goes on until the configure passes or nothing new can be installed, for 20 rounds at most. A
+configure that fails and asks for nothing more gets, once, the private headers that Ubuntu keeps apart from the libraries
+there, such as `qt6-base-private-dev`: a project that uses `Qt6::GuiPrivate` needs them, and only CMake's error says so.
 
 - The packages become facts of the project at its `CMakeLists.txt`. The index of step 5 and the starts and tests of
   step 7 install them without asking.
@@ -86,6 +88,15 @@ the program `shop-till` with its window.
 
 **Example.** The shop's remote desk asks for `find_package(FreeRDP)`. Ubuntu ships `FreeRDPConfig.cmake` in
 `freerdp2-dev` and in `freerdp3-dev`. Daodan installs neither, and the gap `system_package_unavailable` names both.
+
+A configure that passes runs again too, where a [menu entry](#programs-with-a-window) of its folder opens a program that
+no configure of CMake builds. The project may have left it out because it found no window toolkit. Then Daodan installs only the
+toolkits that CMake looked for in vain, the libraries made with one, and what the configure lacks with them. If the program does not come, those
+packages go away. A preset that configured in the first run and fails in the second keeps its first answer.
+
+**Example.** The shop's print server builds `labels` only if `find_package(Qt6 COMPONENTS Widgets)` finds Qt. The
+configure passes without it, and `labels.desktop` opens `labels`. Daodan installs `qt6-base-dev`, configures again and
+finds the program with its window.
 
 **Example.** During the second run Ubuntu's archive does not answer. The person reads that the till has no model because
 Qt is missing (`model_failed`), and that Daodan could not try to install it (`system_packages_failed`).

@@ -14,7 +14,13 @@
     ],
     "cwd": ".",
     "env": {},
-    "phase": "execute"
+    "phase": "execute",
+    "opens": [
+     "shop-scale",
+     "shop-stock",
+     "shop-till",
+     "shop-watch"
+    ]
    },
    "result": {
     "returncode": 0,
