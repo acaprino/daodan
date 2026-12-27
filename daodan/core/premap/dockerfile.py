@@ -21,7 +21,7 @@ on or places in what BuildKit reads (the target, an argument), or in a folder th
 one: what it builds is not written, and the Dockerfile Buildx finds for it is not read alone either.
 Any other file Linguist calls a Dockerfile (`detection.linguist_name`: `Dockerfile`, `Containerfile`,
 `*.Dockerfile`, `*.containerfile`), one no Compose file and no CI step builds, is read as
-`docker build -f <it> <its folder>` reads it: that folder the context, no argument. Such a build is a start only
+`docker build -f <it> <its folder>` reads it: that folder the context, no argument but those `devcontainer.json` gives a Dockerfile beside it. Such a build is a start only
 when that folder holds every source of its COPY and ADD; else it is an `image_build_unstated` gap naming the line
 and the source (`docker_build.absent_sources`).
 `read` states each as a `docker_builds` fact: `dockerfile`, `context`, `args`, BuildKit's `stages`, for Compose's
@@ -47,7 +47,7 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import docker_build
-from daodan.core.paths import is_template_path
+from daodan.core.paths import in_dev_container, is_template_path
 from daodan.core.premap import command_nodes, compose, shell
 from daodan.core.preparation import system_packages
 from daodan.formats import detection
@@ -72,7 +72,10 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
                  "cwd": ".", "env": {}, "phase": "execute"}
                 for rel, files in [*((rel, [posixpath.basename(rel)]) for rel in compose._primary_files(context)),
                                    *sorted(secondary.items())]]
-    alone = [{"tool": TOOL, "argv": [TOOL, rel, "{}"], "cwd": ".", "env": {}, "phase": "execute"}
+    from daodan.core.premap import devcontainer  # not at import: it reads other sources of this step
+
+    given = devcontainer.build_args(context) if any(map(in_dev_container, files)) else {}
+    alone = [{"tool": TOOL, "argv": [TOOL, rel, json.dumps(given.get(rel, {}))], "cwd": ".", "env": {}, "phase": "execute"}
              for rel in sorted(files)
              if not is_template_path(rel) and detection.linguist_name(PurePosixPath(rel)) == ["Dockerfile"]]
     ci = [{"tool": TOOL, "argv": [TOOL, "--cli", *item["argv"]], "cwd": item["cwd"], "env": {}, "phase": "execute",
@@ -253,8 +256,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                               **({"target": target} if target else {}),
                               **_ignored(answer, "" if command["cwd"] == "." else command["cwd"])})
             # the image the step builds is a start, as a Compose service's build is: the CI states its context
-            if not answer.get("target") and not any(start["image"].get("dockerfile") == dockerfile
-                                                     and start["image"].get("context") == ctx for start in starts):
+            if not answer.get("target") and not in_dev_container(dockerfile) and not any(
+                    start["image"].get("dockerfile") == dockerfile and start["image"].get("context") == ctx
+                    for start in starts):
                 starts.append({"root": ctx, "mode": "image", "runner": "docker", "argv": None, "declared_in": step,
                                "port": _exposed_port(answer["stages"]), "needs_build": False,
                                "image": {"dockerfile": dockerfile, "context": ctx, "args": answer["args"]}})
@@ -275,6 +279,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         args = json.loads(command["argv"][2])
         ignored = _ignored(answer, "")
         facts.append({"dockerfile": rel, "context": ctx, "args": args, "stages": answer["stages"], **ignored})
+        if in_dev_container(rel):  # the developer's environment: devcontainer.json builds it, and it serves nothing
+            continue
         # No Compose service and no CI step builds it: its folder as the context is Daodan's reading, so a build whose
         # COPY that folder cannot serve is no start (`benchmarks/module-runtime`, «Le immagini che nessuno costruisce»)
         absent = docker_build.absent_sources(

@@ -8475,6 +8475,21 @@
    "support": "full"
   },
   {
+   "id": "devcontainers",
+   "name": "Dev Containers",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://containers.dev",
+   "mark": "marks/devcontainers.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "devcycle",
    "name": "DevCycle",
    "kind": "project",

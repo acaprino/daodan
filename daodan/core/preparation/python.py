@@ -333,7 +333,7 @@ def family(entry: dict, record: dict) -> str | None:
 
 
 NON_PYTHON_RUNNERS = frozenset({
-    "composer", "php", "bundle", "bundler", "puma", "rails", "ruby", "rake",
+    "composer", "php", "symfony", "bundle", "bundler", "puma", "rails", "ruby", "rake",
     "java", "mvn", "mvnw", "gradle", "gradlew", "dotnet", "cargo", "go",
 })
 

@@ -229,6 +229,7 @@ person sees when opening a map before the container pass. The full scan replaces
 | CMake, Autotools, Meson, Make and Bazel | Static configuration and commands where available | Configured projects, targets and build relationships |
 | Node and Deno | npm declarations and scripts, standalone Nx declarations and Deno units | [The project's Node manager](../../adr/2026-12-21-query-node-projects-at-their-declared-workspace-scope.md) supplies package and workspace evidence, alongside Nx, Lerna and Angular models |
 | Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |
+| Dev Containers | Lifecycle commands, the servers among them, the image and the published Features of `devcontainer.json` | Nothing: the official CLI is not run |
 | Docker and Compose | Literal Compose service declarations | Resolved Compose configuration and external base images from BuildKit |
 
 A failed source, an unreadable declaration, a partial model result, a command without its origin, a tsconfig no unit
