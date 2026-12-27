@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
+import subprocess
 import sys
 import types
 
@@ -57,7 +58,7 @@ def record(mode: str = "fast", **meta) -> dict:
                         "starts": [start("web", "npm", "run", "start", surface="web"), start("tools", "node", "seed.js")]},
         "stack_baseline": {"technologies": ["express", "react", "stripe", "typescript", "vue"], "mentioned": ["redis"],
                            "open_questions_by_issue": {"conflict": 0, "omission": 1, "scope": 2},
-                           "modules": [stack("api", "express", libraries=("Left-Pad",)), stack("tools", "react"), stack("web", "react", "typescript")]},
+                           "modules": [stack("api", "express", libraries=("Left-Pad",)), stack("tools", "react"), stack("web", "react", "typescript", "npm")]},
         "hosts_baseline": {"sites": [{"tech": "stripe", "host": "api.stripe.com", "path": "api/pay.ts", "line": 4}],
                            "hints": {"domain": 1}, "hinted": ["slack"]}}
 
@@ -101,7 +102,7 @@ def steps(monkeypatch, state: str = "stub", *, premap: dict | None = None, ended
         (snapshot / "premap.json").write_text(json.dumps(premap or {}), encoding="utf-8")
         return {"state": ended, "seconds": {"snapshot": 1, "total": 2}, "network": [], "failed": {"find_modules": "it stopped"}}
     monkeypatch.setitem(sys.modules, "step4_baseline_module_discovery_discovery",
-                        types.SimpleNamespace(checkout=lambda *_: None, measure=measure))
+                        types.SimpleNamespace(checkout=lambda project, _: project.mkdir(), measure=measure))
     monkeypatch.setattr(baseline, "normalized", lambda case, mode, *_: record(mode, case=case))
     monkeypatch.setattr(baseline, "require_kiri", lambda: None)
     return seen
@@ -183,21 +184,19 @@ def test_steps_that_did_not_finish_and_a_record_with_a_secret_leave_no_record(ca
     assert "secret rules" in said and TOKEN not in said and not any(cases.iterdir())
 
 
-def _not_run(cause: str) -> dict:
-    return {"gaps": [{"kind": "model_not_run", "source": "maven", "cause": cause}]}
-
-
-def test_a_tool_the_container_did_not_run_leaves_no_container_record(cases, monkeypatch, capsys):
-    from daodan.core import compose_env, container
+def test_a_tool_that_gave_nothing_in_the_container_is_said_and_a_lost_engine_blocks(cases, monkeypatch, capsys):
+    from daodan.core import container
     monkeypatch.setattr(container, "find_engine", lambda: "kiri")
-    steps(monkeypatch, premap=_not_run("1.2 GB of memory free"))
-    assert baseline.capture([CASE, CORPUS[1]], "container") == 1
-    assert states(capsys) == [(CASE, "failed"), (CORPUS[1], "failed")] and not any(cases.iterdir())
-    monkeypatch.setattr(container, "find_engine", lambda: (_ for _ in ()).throw(container.Gap("the engine is gone", "start it")))
-    assert baseline.capture([CASE, CORPUS[1]], "container") == 2  # no engine for this case is none for the next
-    assert states(capsys) == [(CASE, "blocked")] and not any(cases.iterdir())
-    steps(monkeypatch, premap=_not_run(compose_env.ERROR))  # the project's own `.env`: that is what an analysis finds
+    lost = {"gaps": [{"kind": "model_not_run", "source": "npm", "detail": "the install failed"},
+                     {"kind": "source_failed", "source": "maven", "detail": "the container run ended failed"}]}
+    steps(monkeypatch, premap=lost)
     assert baseline.capture([CASE], "container") == 0
+    out = capsys.readouterr().out
+    assert "the install failed" in out and "the container run ended failed" in out
+    monkeypatch.setattr(container, "find_engine", lambda: (_ for _ in ()).throw(container.Gap("the engine is gone", "start it")))
+    assert baseline.capture([CASE, CORPUS[1]], "container", force=True) == 2  # none for this case is none for the next
+    assert '"state": "blocked"' in capsys.readouterr().out and [one.stem for one in cases.iterdir()] == [CASE]
+
 
 def test_without_kiri_a_container_capture_is_blocked_and_nothing_runs(cases, monkeypatch, capsys):
     from daodan.core import container
@@ -205,6 +204,22 @@ def test_without_kiri_a_container_capture_is_blocked_and_nothing_runs(cases, mon
     monkeypatch.setitem(sys.modules, "step4_baseline_module_discovery_discovery", None)  # any use of it is an error
     assert baseline.capture([CASE, CORPUS[1]], "container") == 2
     assert states(capsys) == [(CASE, "blocked")] and not any(cases.iterdir())
+
+
+def test_the_commit_of_a_record_is_the_last_that_changed_daodan(tmp_path, monkeypatch):
+    def git(*words: str) -> str:
+        return subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=shop", "-c", "user.email=shop@example.org", *words],
+                              check=True, capture_output=True, text=True).stdout.strip()
+    monkeypatch.setattr(baseline, "REPO", tmp_path)
+    git("init", "-q")
+    (tmp_path / "daodan").mkdir()
+    for name in ("daodan/core.py", "notes.txt"):
+        (tmp_path / name).write_text("", encoding="utf-8")
+        git("add", "."), git("commit", "-qm", name)
+    assert baseline.daodan_commit() == git("rev-parse", "HEAD~1")
+    (tmp_path / "daodan" / "core.py").write_text("changed", encoding="utf-8")
+    with pytest.raises(SystemExit, match="in no commit"):
+        baseline.daodan_commit()
 
 
 # What stays outside the repository, and what a record may hold
@@ -219,6 +234,17 @@ def test_a_snapshot_or_a_project_file_never_enters_the_repository(tmp_path, monk
     with pytest.raises(SystemExit, match="inside the repository"):
         baseline.main(["export-daodan", CASE, str(tmp_path / "shop.daodan"), "--run", str(baseline.HERE)])
     assert baseline.outside(tmp_path) == tmp_path.resolve()
+
+
+def test_an_export_uses_the_mode_it_is_asked_for(tmp_path, monkeypatch, capsys):
+    asked = []
+
+    def blocked(case, mode, work):
+        asked.append(mode)
+        raise baseline.Blocked("no engine")
+    monkeypatch.setattr(baseline, "run_steps", blocked)
+    assert baseline.main(["export-daodan", CASE, str(tmp_path / "shop.daodan"), "--mode", "container"]) == 2
+    assert asked == ["container"] and states(capsys) == [(CASE, "blocked")]
 
 
 def test_an_export_reads_a_kept_run_of_the_same_case_without_a_model(tmp_path, monkeypatch):
@@ -394,7 +420,7 @@ def test_compare_counts_each_task_against_the_reference():
          starts_given=2, starts_given_unmatched=1, projects_without_interface=0, false_desktop=0,
          applications_expected=1, applications_emitted=0, devices_expected=1, devices_emitted=0)
     # `left-pad` has no registry id: its name is unresolved, and it is an omission its library already names. The reference
-    # says `web` is written in TypeScript: that is neither expected nor extra.
+    # says `web` is written in TypeScript and built with npm: neither is extra.
     part("stack", module_found=2, module_missing_unit_found=0, module_extra=1, module_unresolved_name=1, declared_named=4,
          declared_extra=1, omissions=1,
          omissions_in_libraries=1, externals_expected=3, externals_declared=1, externals_mentioned_only=1, frameworks_expected=2,
@@ -422,6 +448,16 @@ def test_every_ratio_of_a_shop():
         "hosts": {"literal_recall": 0.3333, "literal_recall_with_catalogue_host": None}}
 
 
+def test_a_library_the_module_holds_under_its_registry_id_is_no_omission():
+    one, graph = record(), copy.deepcopy(GRAPH)
+    graph["modules"][1]["technologies"] = ["Express", "drizzle-orm-of-a-shop"]
+    api = one["stack_baseline"]["modules"][0]
+    api["libraries"] = [{"ecosystem": "npm", "name": "drizzle-orm-of-a-shop", "id": "express"}]
+    assert baseline.scored(one, graph, COMMANDS, SYSTEM, EXPECTED)["stack"]["omissions"] == 0
+    api["libraries"][0]["id"] = "stripe"  # an id the module does not have
+    assert baseline.scored(one, graph, COMMANDS, SYSTEM, EXPECTED)["stack"]["omissions"] == 1
+
+
 def test_an_interface_given_to_a_project_that_has_none_is_a_false_positive():
     graph = {**GRAPH, "modules": [module("api", "service", "program", "Express")]}
     got = baseline.scored(record(), graph, {"commands": [COMMANDS["commands"][1]]}, SYSTEM, EXPECTED)["ui"]
@@ -443,11 +479,12 @@ def test_the_same_command_or_the_same_line_covers_a_start_and_another_folder_doe
 
 def test_the_summary_keeps_the_two_modes_apart_and_names_what_was_not_captured(cases, capsys):
     (cases / f"{CASE}.json").write_text(baseline.dumps(record()), encoding="utf-8", newline="\n")
-    second = record("container", case=CORPUS[1])
+    second = record("container", case=CORPUS[1], premap_sources={"npm": {"state": "ran", "seconds": 1}, "uv": {"state": "failed", "seconds": 1}})
     (cases / f"{CORPUS[1]}.json").write_text(baseline.dumps(second), encoding="utf-8", newline="\n")
     assert baseline.main(["compare"]) == 0
     summary = baseline.read(baseline.SUMMARY)
     assert list(summary["fast"]["by_case"]) == [CASE] and list(summary["container"]["by_case"]) == [CORPUS[1]]
+    assert summary["incomplete"] == {CORPUS[1]: {"uv": "failed"}}
     assert summary["not_captured"] == CORPUS[2:] and summary["fast"]["daodan_commits"] == ["a" * 40]
     before = baseline.SUMMARY.read_bytes()
     assert baseline.main(["compare"]) == 0 and baseline.SUMMARY.read_bytes() == before

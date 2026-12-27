@@ -144,23 +144,23 @@ def run_steps(case: str, mode: str, work: Path) -> tuple[Path, dict]:
         raise RuntimeError(f"step 4 did not finish: {json.dumps(result.get('failed'), default=str)[:1500]}")
     verify_stubs(snapshot)
     if mode == "container":
-        require_every_tool(read(snapshot / "premap.json"))
+        report_lost(read(snapshot / "premap.json"))
     return run, result
 
 
-def require_every_tool(premap: dict) -> None:
-    """A tool the container did not run for a reason of this computer (no engine, no free memory) makes the record no
-    container's: `Blocked` when no engine answers, else the case fails. A `.env` Compose refuses is the project's own."""
-    from daodan.core import compose_env, container
-    lost = {gap.get("source"): gap.get("cause") for gap in premap.get("gaps") or ()
-            if gap.get("kind") == "model_not_run" and gap.get("cause") != compose_env.ERROR}
-    if not lost:
-        return
-    try:
-        container.find_engine()
-    except container.Gap as gap:
-        raise Blocked(f"{gap.cause}: {gap.remedy}") from gap
-    raise RuntimeError(f"not run in the container: {', '.join(sorted(map(str, lost)))} ({'; '.join(sorted(set(map(str, lost.values()))))})")
+def report_lost(premap: dict) -> None:
+    """Print why a tool gave nothing in the container; `Blocked` when no engine answers any more. The record is kept
+    otherwise: the cause can be the project's own (an install that fails), which is what an analysis of it finds, and
+    nothing in the pre-map tells it from a registry that refused. `compare` lists the case in `incomplete`."""
+    from daodan.core import container
+    lost = [gap for gap in premap.get("gaps") or () if gap.get("kind") in ("model_not_run", "source_failed")]
+    for gap in lost:
+        print(json.dumps({key: gap.get(key) for key in ("source", "kind", "detail")}, ensure_ascii=False), flush=True)
+    if any(gap["kind"] == "model_not_run" for gap in lost):
+        try:
+            container.find_engine()
+        except container.Gap as gap:
+            raise Blocked(f"{gap.cause}: {gap.remedy}") from gap
 
 
 def _seconds(snapshot: Path, result: dict) -> dict:
@@ -511,6 +511,11 @@ def _score_ui(record: dict, truth: dict, commands: dict, system: dict) -> dict:
             "devices_expected": nodes["dispositivo"], "devices_emitted": emitted["dispositivo"]}
 
 
+def _built_with(one: dict) -> set[str]:
+    """The languages, the build tool and the toolchains the reference gives a unit outside its `technologies`."""
+    return _tech_ids([*one["languages"], one.get("tool"), *(row.get("tool") for row in one.get("toolchains") or ())])[0]
+
+
 def _score_stack(record: dict, truth: dict, found: dict, graph: dict, expected: dict) -> dict:
     base = record["stack_baseline"]
     counts = Counter(dict.fromkeys(("module_expected", "module_unresolved_name", "module_missing_unit_not_found", "module_found",
@@ -527,9 +532,11 @@ def _score_stack(record: dict, truth: dict, found: dict, graph: dict, expected: 
         ours = modules[found[key]["id"]]
         have = set(ours["technologies"])
         counts.update(module_found=len(ids & have), module_missing_unit_found=len(ids - have),
-                      module_extra=len(have - ids - _tech_ids(one["languages"])[0]))
-        # An omission: a technology of the reference the found module does not have, with a registry id or without one.
+                      module_extra=len(have - ids - _built_with(one)))
+        # An omission: a name of the reference the found module does not have, with a registry id or without one.
         omitted = [raw for raw in one["technologies"] if isinstance(raw, str) and not _tech_ids([raw], one["languages"])[0] & have]
+        held = {library["name"].casefold() for library in ours["libraries"] if library.get("id") in have}
+        omitted = [raw for raw in omitted if raw.casefold() not in held]  # the same library under its registry id
         plain = {library["name"].casefold() for library in ours["libraries"] if "id" not in library}
         counts.update(omissions=len(omitted), omissions_in_libraries=sum(raw.casefold() in plain for raw in omitted))
     declared, mentioned = set(base["technologies"]), set(base["mentioned"])
@@ -542,8 +549,7 @@ def _score_stack(record: dict, truth: dict, found: dict, graph: dict, expected: 
         ids, unknown = _tech_ids([one["name"] for one in expected.get(field) or ()])
         named |= ids
         counts.update({f"{field}_expected": len(ids), f"{field}_found": len(ids & declared), f"{field}_unresolved_name": len(unknown)})
-    languages = {language for one in truth.values() for language in one["languages"]}
-    named |= _tech_ids(languages)[0]
+    named = named.union(*map(_built_with, truth.values()))
     counts.update(declared_named=len(declared & named), declared_extra=len(declared - named))
     return {**counts, **{f"questions_{issue}": base["open_questions_by_issue"][issue] for issue in ISSUES}}
 
@@ -615,7 +621,7 @@ def compared(cases: list[str]) -> dict:
     """`summary.json`: the two scan modes apart, each with its cases, its sums and every case's own counts."""
     modes: dict[str, dict] = {mode: {} for mode in MODES}
     commits: dict[str, set] = {mode: set() for mode in MODES}
-    missing = []
+    missing, incomplete = [], {}
     for case in cases:
         path = CASES / f"{case}.json"
         if not path.is_file():
@@ -626,7 +632,10 @@ def compared(cases: list[str]) -> dict:
         mode = record["meta"]["scan_mode"]
         modes[mode][case] = scored(record, *truth)
         commits[mode].add(record["meta"]["daodan_commit"])
-    return {"schema": SUMMARY_SCHEMA, "not_captured": missing,
+        lost = {source: row["state"] for source, row in record["meta"]["premap_sources"].items() if row["state"] in ("not_run", "failed")}
+        if mode == "container" and lost:
+            incomplete[case] = lost
+    return {"schema": SUMMARY_SCHEMA, "not_captured": missing, "incomplete": incomplete,
             **{mode: {"cases": len(found), "daodan_commits": sorted(commits[mode]), "pooled": pooled(found), "by_case": found}
                for mode, found in modes.items()}}
 

@@ -32,8 +32,8 @@ case and, the first time, the pinned Stack Analyzer and the Node.js that runs it
 - **`fast`** (`fast_scan=True`, no runner) runs the static readers and the Stack Analyzer. Nothing of a project runs.
 - **`container`** (`fast_scan=False`) also runs the project's build tools, in Kiri and nowhere else. A host they ask for
   is answered «consenti una volta», for that analysis only, and the answer is in the record. Without Kiri the case is
-  `blocked`, the command ends with 2 and nothing is written. If Kiri runs some tools and not others, for lack of memory
-  say, the case fails with the cause: half a container record would leave more to a task than an analysis does.
+  `blocked`, the command ends with 2 and nothing is written. A tool that gave nothing in the container is printed with
+  its cause, and `summary.json` lists its case in `incomplete`.
 - **No model.** The process loses every setting of an engine, a profile or a task and every variable that ends like a
   key. Its work folder is a new empty one, so no `settings.sqlite` turns a profile on. After step 4, `ui.json`,
   `runnable-box.json`, `stack-review-box.json` and `hosts-box.json` must be absent or `stub`, else the case fails.
@@ -67,8 +67,16 @@ python benchmarks/step4-baseline/baseline.py verify
 
 A case that failed is red in its run, with the cause, and is started again alone, by the name the run prints
 (`s03-fd`: a name without its shard can be part of another). A job ends after 150 minutes, and pytest on Windows ends
-with a case that passes its own limit: the later cases of the shard then have no record and no red line. They are in
-`not_captured` of `summary.json`.
+with a case that passes its own limit: the later cases of the shard then have no record and no red line. The container
+line is complete when `container.cases` in `summary.json` is 254 and `fast.cases` is 0.
+
+Before a decision, read the cause of each case in `incomplete`. One of the project, such as an install that fails, is
+what an analysis finds too, and the record stays. One of the computer, such as a lack of memory or a registry that
+refuses, means that the case is started again and imported with `--force`.
+
+**Example.** On one shard Maven Central refuses a request, and the shop's Maven modules are missing from its record. The
+run prints the refusal and the shop is in `incomplete` with `maven: failed`. Counted as it is, a model that names those
+modules would get credit for a gap of the network.
 
 ### What a record holds
 
@@ -101,19 +109,22 @@ stay apart in [`summary.json`](summary.json), with the sums, the ratios of the s
 - **Interfaces.** An interface is a pair of folder and surface. The expected ones are the `surfaces` of the units; the
   given ones come from the technologies and from the starts. `interfaces_missing` is the most `daodan.ui` can recover.
   `apps_covered` are the units of kind `app` with at least one of their interfaces. A project with no surface in any unit
-  or start is `without_interface`, and each surface given to it is false. `applications_*` and `devices_*` are totals of
-  the nodes, not matches: `system.json` gives those nodes no folder.
+  or start is in `projects_without_interface`, and each surface given to it is false. `applications_*` and `devices_*`
+  are totals of the nodes, not matches: `system.json` gives those nodes no folder.
 - **Starts.** An expected command is covered by a start in the same folder with the same words, or declared at the same
-  line. `start_units_*` are the units with at least one expected start; `starts_given_unmatched` cover no expected one;
-  `image_plans` are starts from an image, which have no words to compare.
+  line. `starts_with_surface_*` are those with a surface. `start_units_*` are the units with at least one expected start;
+  `starts_given_unmatched` cover no expected one; `image_plans` are starts from an image, which have no words to compare.
 - **Technologies.** Names become registry ids as in the corpus's own project files (`*_unresolved_name`: no id, or more
-  than one). `module_*` compares the technologies of each found unit; a language the reference gives the unit is neither
-  expected nor extra. `project_*` compares those of all units, and `externals_*`, `frameworks_*` and `services_*` those
-  of the project. `declared_extra` are the project's technologies the reference names nowhere. An omission is a
-  technology of a found unit that its module does not have; `omissions_in_libraries` are those its libraries already
-  name, with no registry id. `questions_*` are what `stack_review.build` would open.
+  than one). `module_*` compares the `technologies` of each found unit with those of its module, `project_*` those of all
+  units with the project's, and `externals_*`, `frameworks_*` and `services_*` the project's own lists.
+  `externals_mentioned_only` have only a mention. `*_extra` are the ids the tools add. A language, build tool or
+  toolchain the reference gives the unit is never extra, and is expected only when its `technologies` name it too.
+- **Omissions.** An omission is a name of the reference, with an id or without one, that a found unit's module does not
+  have; `omissions_in_libraries` are those its libraries already name, with no id. `questions_*` are what
+  `stack_review.build` would open.
 - **Hosts.** `externals_literal` are the expected services with a literal site, `externals_with_catalogue_host` those
-  the catalogue has a host for: the others can never have a site. `technologies_not_external` have a site and are no
+  the catalogue has a host for: the others can never have a site. `externals_hinted_only` have only a hint and
+  `externals_outside_registry` have no registry id. `technologies_not_external` have a site and are no
   external of the reference.
 
 **Example.** A shop's reference has a web page in `web` and an Android app in `phone`. The tools show `web` a web
@@ -154,23 +165,25 @@ the corpus, from [`summary.json`](summary.json).
 | --- | --- | --- | --- |
 | `runnable` | 413 of 2,103 units (20%); a start for 62 of 518 programs (12%) | 55 found programs without a start, 401 in units not found; 497 modules without a start | 85 starts on units that are no program: 56 `support`, 29 `module` |
 | `daodan.ui` | 46 of 349 interfaces (13%); 320 of 2,949 start commands (11%), in 214 of 817 units | 303 interfaces, 2,629 commands; no `applicazione` or `dispositivo` node, against 634 and 428 | 66 interfaces the reference does not have; on the 36 projects without one, a single false `desktop` (tqdm) |
-| `stack_review` | 3,695 of 4,425 technologies in the project (84%), 1,879 of 9,521 in their module (20%), 81% in the found units | 902 of 2,111 omissions already named by a library of the module; 7,328 open questions: 4,840 `scope`, 2,313 `omission`, 175 `conflict` | 1,706 technologies of a found unit (precision 52%), 1,236 of the project (79%) |
+| `stack_review` | 3,695 of 4,425 technologies in the project (84%), 1,879 of 9,521 in their module (20%), 81% in the found units | 902 of 2,043 omissions already named by a library of the module; 7,328 open questions: 4,840 `scope`, 2,313 `omission`, 175 `conflict` | 1,643 technologies of a found unit (precision 53%), 1,154 of the project (81%) |
 | `hosts` | A literal site for 153 of 2,384 external services (6%), and of the 339 whose host the catalogue has (45%) | 651 sites in 84 projects, no hint in any | 5 technologies with a site that are no external service |
 
 What it says today:
 
-1. **Units come first.** 156 projects have no unit found and 153 have only virtual modules, because Cargo, .NET, Gradle,
-   Go and Maven answer in the container. 88% of the programs with no start and 94% of the technologies missing from a
+1. **Units come first.** 156 projects have no unit found, mostly because the build tools (npm, Cargo, .NET, Gradle, uv,
+   Go, Maven) answer only in the container. 88% of the programs with no start and 94% of the technologies missing from a
    module are in units nobody found. No answer of a model can be judged there before the container line.
-2. **Inside the found units the tools already hold most technologies** (81%) and add many the reference does not name
-   there (precision 52%). Some are right ([limits](#limits)), so `stack_review` is also judged on what it removes.
+2. **Inside the found units the tools hold 81% of the technologies that have a registry id.** Of all the 3,990 names the
+   reference gives those units, 2,043 are missing, most because they have no id. The tools also add 1,643 the reference
+   does not name there. Some are right ([limits](#limits)), so `stack_review` is judged on what it removes too.
 3. **`hosts` has a site to be asked about in 84 projects of 254.** In the other 170 its call has nothing to read
    (rule 5).
 
 ## Limits
 
-- **Three definitions were corrected after partial counts**, on the findings of an independent review: a language of the
-  reference is no longer extra, a start covers only its own line, and names with no id are called unresolved. The
+- **Some definitions were corrected after the counts were seen**, on the findings of an independent review: a language,
+  build tool or toolchain of the reference is no longer extra (module precision from 46% on the first 56 cases, 53% on
+  all), a library held under its registry id is no longer an omission, and a start covers only its own line. The
   decision rule did not change.
 - **The fast line is lower than an analysis.** Most build tools answer only in the container. Without them many
   projects have only the virtual module `project`, so their units count as missing. Rule 1 follows from this.
@@ -182,8 +195,6 @@ What it says today:
   checked out, so a container record made there names a later commit than a fast one of the same code.
 - **A name is not always resolved.** Where the corpus's resolver does not know a name, or finds it twice, the name is
   left out of the recall, even when the registry has the technology under another one (Tailwind CSS, Amazon S3).
-- **A project can keep a tool from running in Kiri.** Where Compose refuses a tracked `.env`, that tool stays `not_run`
-  in a container record too, because that is what an analysis of the project gives.
 - **The hints have no grammar.** `technologies.json` says on which basis a hint rests and in which file, not in which
   language it was read.
 - **`compare --cases` writes nothing.** It prints those cases, so that `summary.json` always covers the corpus.
