@@ -169,7 +169,8 @@ stub. A scan with a configured engine and no eligible stack questions can finish
 
 Steps 4 and 7 use the registered runner for delegated tasks. Step 4's UI detector has its own
 [`_EngineUIModel`](../../../daodan/core/ui_context.py). Steps 6 and 8 use
-[`graph_consolidation._ask_json`](../../../daodan/core/graph_consolidation.py).
+[`graph_consolidation._ask_json`](../../../daodan/core/graph_consolidation.py), which reports a failed call with the
+same gap kinds and also stops at an unreachable engine.
 An empty `Step.TASKS` alone cannot establish that a step makes zero model calls.
 
 The [proposal](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md) is to reuse the

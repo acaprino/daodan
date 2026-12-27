@@ -32,6 +32,7 @@ from daodan import ui  # noqa: E402
 from daodan.core import (  # noqa: E402
     app_view,
     delegated_tasks,
+    entries,
     flows,
     graph_consolidation,
     llm_orchestrator,
@@ -428,7 +429,7 @@ def test_step_6_entry_shapes_and_step_8_links_system_map_and_cards(tmp_path: Pat
         name = task.get("schema_name")
         if name == "entry_shapes":
             rows = json.loads(task["prompt"].splitlines()[1])
-            return {"answers": [{"row": r["row"], "kind": "non è un ingresso"} for r in rows]}
+            return {"answers": [{"row": r["row"], "kind": entries.NO_ENTRY} for r in rows]}
         if name == "flow_rules":
             if "Requested files:" not in task["prompt"]:
                 return {"rules": [], "read": ["web/api.ts"]}
@@ -573,7 +574,7 @@ def test_step_8_consolidation_handles_unconverged_rules_needs_structure_and_map_
     # 1. A5: invalid rule round keeps `project_rules: False` so future runs can retry.
     bad_rules_engine = _SchemaRouterEngine(
         lambda task: (
-            {"answers": [{"row": r["row"], "kind": "non è un ingresso"}
+            {"answers": [{"row": r["row"], "kind": entries.NO_ENTRY}
                          for r in json.loads(task["prompt"].splitlines()[1])]}
             if task.get("schema_name") == "entry_shapes"
             else {"rules": [{"link": "bogus_kind", "written": "x"}], "read": []}
@@ -626,3 +627,123 @@ def test_step_8_consolidation_handles_unconverged_rules_needs_structure_and_map_
     loaded = system_map.load(manifest, fixture_rules)
     assert loaded is not None and len(loaded["flows"]) >= 1  # valid flows preserved, never wiped to []
     assert system_map.pending_work(loaded) == {} or "needs_structure" not in system_map.pending_work(loaded)
+
+
+class _FailingEngine(_SchemaRouterEngine):
+    """Fails every call whose `schema_name` is in `down` (every call when None) as Mukade reports it."""
+
+    def __init__(self, down=None, handler=None, **outcome):
+        super().__init__(handler)
+        self.down = down
+        self.outcome = {"state": "failed", "text": "", "session": None, "cause": "HTTP 503", **outcome}
+
+    def run(self, task: dict, say=None, cancelled=lambda: False) -> dict:
+        if self.down is None or task["schema_name"] in self.down:
+            self.calls.append(task)
+            return self.outcome
+        return super().run(task, say, cancelled)
+
+
+@pytest.fixture
+def flow_manifest(tmp_path, monkeypatch) -> Path:
+    """The analysed flow-model fixture with its link rules, so there are flows, a map and symbols to ask about."""
+    monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda text, name=None: text)
+    app_dir = tmp_path / "app"
+    shutil.copytree(BENCH / "app", app_dir)
+    (app_dir / "pyproject.toml").write_text('[project]\nname = "shop-flow"\nversion = "0.1.0"\n', encoding="utf-8")
+    _git_init(app_dir)
+    mcp_service.MapService(app_dir).create_run(".", "s1", engine=False)
+    run = app_dir / ".daodan/map/runs/s1"
+    manifest = resolve_run_snapshot(run, json.loads((run / "state.json").read_text(encoding="utf-8")))
+    rules = json.loads((BENCH / "rules.json").read_text(encoding="utf-8"))["rules"]
+    manifest.with_name("flow-rules.json").write_text(
+        json.dumps({"schema": flows.RULES_SCHEMA, "rules": rules, "project_rules": True}), encoding="utf-8")
+    return manifest
+
+
+def test_step_8_says_why_no_card_was_written_and_stops_at_an_unreachable_provider(flow_manifest) -> None:
+    failing = _FailingEngine()
+    result = graph_consolidation.consolidate_cards(flow_manifest, engine=failing)
+    assert (result["state"], result["flow_cards"], result["meta_cards"]) == ("failed", 0, 0)
+    assert len([c for c in failing.calls if c["schema_name"] == "meta_cards"]) >= 2  # one refused call stops no other
+    assert [(g["kind"], g["detail"]) for g in result["gaps"]] == [  # one cause said once
+        ("box_engine_failed", "flow_cards: HTTP 503"), ("box_engine_failed", "meta_cards: HTTP 503")]
+
+    down = _FailingEngine(unreachable=True)
+    result = graph_consolidation.consolidate_cards(flow_manifest, engine=down)
+    assert result["state"] == "failed" and len(down.calls) == 1
+    assert down.calls[0]["retry_on_transient"] is True  # what lets the engine tell a provider that is down
+    assert result["gaps"][0]["remedy"]
+
+
+def test_step_8_keeps_the_cards_it_wrote_beside_the_failed_call(flow_manifest) -> None:
+    def cards(task):
+        symbols = json.loads(task["prompt"].split(":\n", 1)[1])
+        return {"cards": [{"symbol_id": s["symbol_id"], "purpose": "Verificato.", "confidence": "high", "preconditions": [],
+                           "postconditions": [], "side_effects": [], "failure_modes": []} for s in symbols]}
+
+    result = graph_consolidation.consolidate_cards(flow_manifest, engine=_FailingEngine({"flow_cards"}, cards))
+    assert result["state"] == "ran" and result["meta_cards"] >= 1
+    assert [g["detail"] for g in result["gaps"]] == ["flow_cards: HTTP 503"]
+
+
+def test_step_8_map_says_why_it_was_not_drawn(flow_manifest) -> None:
+    failing = _FailingEngine()
+    result = graph_consolidation.consolidate_system_map(flow_manifest, engine=failing)
+    assert result["state"] == "failed" and result["mapped"] is False
+    assert {g["detail"] for g in result["gaps"]} == {"flow_review: HTTP 503", "system_map: HTTP 503"}
+
+    down = _FailingEngine(unreachable=True)
+    assert graph_consolidation.consolidate_system_map(flow_manifest, engine=down)["state"] == "failed"
+    assert len(down.calls) == 1
+
+
+@pytest.mark.parametrize("text,kind", [("no object", "box_answer_malformed"), ("[1]", "box_answer_malformed"),
+                                       ('{"cards": [{"index": 0}]}', "box_item_malformed")])
+def test_step_8_reports_an_answer_it_cannot_use(flow_manifest, text, kind) -> None:
+    result = graph_consolidation.consolidate_cards(flow_manifest, engine=_SchemaRouterEngine(lambda _task: text))
+    assert [g["kind"] for g in result["gaps"] if g["detail"].startswith("flow_cards: ")] == [kind]
+
+
+def test_step_8_sends_nothing_when_masking_fails_and_says_so(flow_manifest, monkeypatch) -> None:
+    def unavailable(_text, name=None):
+        raise ValueError("the secret check is unavailable")
+
+    monkeypatch.setattr(llm_orchestrator, "mask_prompt", unavailable)
+    engine = _FailingEngine()
+    result = graph_consolidation.consolidate_cards(flow_manifest, engine=engine)
+    assert engine.calls == [] and result["state"] == "failed"
+    assert {g["kind"] for g in result["gaps"]} == {"box_prompt_withheld"}
+
+
+def test_step_8_asks_for_the_link_rules_again_when_the_files_it_requested_were_never_answered(flow_manifest) -> None:
+    rules_path = flow_manifest.with_name("flow-rules.json")
+    rules_path.unlink()
+    asked = []
+
+    def handler(task):
+        if task["schema_name"] == "entry_shapes":
+            return {"answers": [{"row": r["row"], "kind": entries.NO_ENTRY}
+                                for r in json.loads(task["prompt"].splitlines()[1])]}
+        asked.append(task)
+        return {"rules": [], "read": ["web/api.ts"]} if len(asked) == 1 else "no object"
+
+    result = graph_consolidation.consolidate_links(flow_manifest, engine=_SchemaRouterEngine(handler))
+    assert len(asked) == 2 and result["project_rules"] is False and result["state"] == "incomplete"
+    assert [g["detail"] for g in result["gaps"]] == ["flow_rules: the answer holds no JSON object"]
+    assert json.loads(rules_path.read_text(encoding="utf-8"))["project_rules"] is False
+
+
+def test_step_6_names_the_no_entry_answer_the_schema_accepts(flow_manifest) -> None:
+    engine = _SchemaRouterEngine(lambda task: {"answers": [{"row": r["row"], "kind": entries.NO_ENTRY}
+                                               for r in json.loads(task["prompt"].splitlines()[1])]})
+    result = graph_consolidation.classify_entry_shapes(flow_manifest, engine=engine)
+    assert result["state"] == "ran" and "gaps" not in result
+    assert entries.NO_ENTRY in engine.calls[0]["system"]
+
+
+def test_step_8_links_send_nothing_after_the_entry_shapes_found_the_provider_down(flow_manifest) -> None:
+    flow_manifest.with_name("flow-rules.json").unlink()
+    down = _FailingEngine(unreachable=True)
+    result = graph_consolidation.consolidate_links(flow_manifest, engine=down)
+    assert result["state"] == "failed" and len(down.calls) == 1 and len(result["gaps"]) == 1

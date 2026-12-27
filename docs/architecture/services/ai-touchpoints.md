@@ -251,6 +251,15 @@ across App, CLI and MCP):
    Cards (`flow-cards.json`, checked by `flows.check_card`) and upserts Meta-Code symbol cards (`cards.sqlite`, checked
    by `card_store.validate_card` and bound to snapshot digests by `semantic_store.upsert_meta_cards`).
 
+A call that gives no usable answer leaves a [`box_*` gap](#gaps) that names the request and its cause, as a `gap`
+event of the step and in the consolidation's `gaps`. A consolidation whose calls all failed ends `failed`. One with
+some answers ends `ran` and keeps them. The verdict on the static graph does not change. A provider that is down
+twice stops the other calls of that consolidation, and the next one tries it again.
+
+**Example.** The shop's provider answers HTTP 503 while Daodan writes the cards. Daodan tries once more, then sends no
+other card request. The person sees the graph without cards and the gap `flow_cards: HTTP 503, twice: no further call
+was sent`.
+
 **Example.** A payment handler and a retry job both touch the same payment store. Once Daodan verifies the
 rules, the map request can show both entries next to that resource. The shared store alone establishes
 no call between them.
@@ -315,7 +324,7 @@ No text leaves the machine and no secret check runs.
 |---|---|
 | `box_engine_unavailable`, `box_setting_invalid` | no engine is set for a delegated task (the record is a stub); its setting cannot be read |
 | `box_prompt_withheld` | The secret check could not read the text; the call is not sent |
-| `box_engine_failed` | the engine failed, was cancelled, or was unreachable twice (no further call of the task is sent) |
+| `box_engine_failed` | the engine failed, was cancelled, or was unreachable twice (no further call of the task, or of the Step 6 or 8 consolidation, is sent) |
 | `box_answer_malformed`, `box_item_malformed` | the answer, or one item of it, breaks the schema |
 | `box_commands_dropped` | `commands.check` did not find the command in the project |
 | `box_places_unchecked`, `box_evidence_partial` | no project was given to check against; Git could not list the files outside the snapshot |
