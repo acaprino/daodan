@@ -353,7 +353,9 @@ The corpus accepts the last three only as declared commands, never as proposals.
   `not_run` with the gap `model_not_run`, and the units only it shows are missing.
 - **The model's answer stands.** `runnable` drops an answer for a unit that does not exist or is answered twice
   (`box_modules_dropped`), tells the units left without an answer (`box_modules_unanswered`), and flags an answer
-  that breaks the constraints (`box_module_inconsistent`) without rewriting it.
+  that breaks the constraints (`box_module_inconsistent`) without rewriting it. A `runnable: false` that breaks them
+  does not take the module out of the plan
+  ([example](../../daodan/core/delegated_tasks/README.md#the-runnable-task)).
 - **Surfaces the dynamic step does not run.** The step explores `web`, `webview` and, where a start states it,
   `desktop`. A module on another surface keeps its surface and gets the gap `ui_execution_deferred:<surface>`. See
   [07 · Run and observe](../architecture/steps/07-run-and-observe.md).

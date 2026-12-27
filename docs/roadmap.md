@@ -33,7 +33,9 @@ descrive ogni chiamata, i dati forniti e i controlli sulla risposta.
 La [proposta di una sola corsa in avanti](specs/proposed/ia-revisione-cumulativa.md) lascia
 al passo 4 le quattro valutazioni di oggi e le chiede una volta. Ciò che l’esecuzione del passo 7
 chiude lo scrivono gli strumenti: la [misura del 27 dicembre](../benchmarks/run-review/README.md#result)
-non ha trovato un caso per riesaminarle dopo. La sintesi della mappa resta all’8. Il confronto con
+non ha trovato un caso per riesaminarle dopo. Del [piano](plans/ia-revisione-cumulativa.md) è in codice
+la prima protezione: un «non si avvia» che contraddice la propria classificazione non toglie più il modulo
+dal piano. Il resto è proposto. La sintesi della mappa resta all’8. Il confronto con
 [due passate](specs/proposed/ia-due-passate.md) misurerà anche gli avvii che si potrebbero recuperare
 soltanto con una seconda esecuzione.
 

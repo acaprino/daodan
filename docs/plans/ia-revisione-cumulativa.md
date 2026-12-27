@@ -2,9 +2,9 @@
 
 [Specifica](../specs/proposed/ia-revisione-cumulativa.md) · [Decisione](../adr/2026-12-27-ask-the-step-4-questions-once-in-one-forward-analysis.md) · [Misura del riesame](../../benchmarks/run-review/README.md) · [Stato del filone](../roadmap.md#ia-nei-nove-passi)
 
-**Stato al 27 dicembre 2026**, su `develop` a `f0062ec8`. Il piano elenca ciò che resta da costruire. Gli incrementi 0, 1 e 2 sono avviati dal 27 dicembre. Gli altri non sono iniziati.
+**Stato al 27 dicembre 2026**, su `develop` a `c1cb1366`. L’incremento 1 è fatto. Gli incrementi 0 e 2 sono avviati dal 27 dicembre. Gli altri non sono iniziati. Il piano elenca ciò che resta da costruire.
 
-**Esempio.** Al passo 4 il modello dice che il modulo `tools` di Cedar è una riga di comando e che non si avvia. Le due cose non stanno insieme, e Daodan lo segnala. Oggi però toglie lo stesso il modulo dal piano. Dopo l’incremento 1 il modulo resta, con il motivo del conflitto accanto.
+**Esempio.** Al passo 4 il modello dice che il modulo `tools` di Cedar è una riga di comando e che non si avvia. Le due cose non stanno insieme, e Daodan lo segnala. Prima toglieva lo stesso il modulo dal piano. Con l’incremento 1 il modulo resta, con il motivo del conflitto accanto.
 
 **Obiettivo.** Portare nel codice le parti della specifica che ancora non ci sono, una per volta, ciascuna con il suo test e senza nuove chiamate al modello.
 
@@ -31,14 +31,14 @@
 | Incremento | Dipende da | Risultato da consegnare |
 | --- | --- | --- |
 | 0. Efficacia delle quattro integrazioni | La base senza IA, in corso | Per ciascuna integrazione del passo 4: mantenere, riprogettare o eliminare |
-| 1. Esclusioni coerenti | Nulla | Un verdetto incoerente di `runnable` non toglie il modulo dal piano |
+| 1. Esclusioni coerenti (fatto) | Nulla | Un verdetto incoerente di `runnable` non toglie il modulo dal piano |
 | 2. Chiave di riuso | Nulla | Cambiare motore invalida la risposta UI. Regole dei collegamenti non riusate a input cambiati |
 | 3. Fatti dell’esecuzione | Regola scritta prima | Una pagina senza controlli non diventa un’applicazione. Un avvio riuscito si vede sul modulo |
 | 4. Passo 8 | Esito della [misura in corso](#4-passo-8) | Nessuna domanda ripetuta fra i passi 6 e 8. Nessun rilancio automatico |
 | 5. Prove per stack e host | Nulla per l’incrocio. 3 per il formato dei record | L’incrocio con l’indice provato senza inferenza. Poi esecuzioni che conservano chiamate e contatti |
 | 6. Documentazione e chiusura | Ogni incremento | Pagine allineate al codice, stato della decisione e della specifica |
 
-Gli incrementi 0, 1 e 2 procedono in parallelo. Il 3 e il 5 chiedono una regola o una misura prima del codice. Il 4 aspetta un esito.
+L’incremento 1 è fatto. Gli incrementi 0 e 2 procedono in parallelo. Il 3 e il 5 chiedono una regola o una misura prima del codice. Il 4 aspetta un esito.
 
 L’incremento 0 può togliere un’integrazione. In quel caso cade anche la parte degli altri incrementi che la riguarda: l’1 per `runnable`, la risposta UI del 2, lo stack e gli host del 5. È lavoro a rischio accettato: l’1 e il 2 sono piccoli e correggono difetti che esistono finché l’integrazione resta.
 
@@ -64,13 +64,13 @@ La domanda è una sola, per ciascuna delle quattro integrazioni del passo 4 (int
 
 ## 1. Esclusioni coerenti
 
-Specifica: [§3](../specs/proposed/ia-revisione-cumulativa.md#3-prima-e-dopo-kiri). Oggi [`runnable.check`](../../daodan/core/delegated_tasks/runnable.py) registra `box_module_inconsistent` e conserva le parole del modello. [`runnable.units`](../../daodan/core/delegated_tasks/runnable.py) esclude comunque ogni modulo con `runnable: false`.
+Specifica: [§3](../specs/proposed/ia-revisione-cumulativa.md#3-prima-e-dopo-kiri). Fatto il 27 dicembre 2026. Prima [`runnable.check`](../../daodan/core/delegated_tasks/runnable.py) registrava `box_module_inconsistent` e conservava le parole del modello. [`runnable.units`](../../daodan/core/delegated_tasks/runnable.py) escludeva comunque ogni modulo con `runnable: false`.
 
-- [ ] In `tests/test_box_runnable.py` aggiungere il caso: un record `ran` con `kind: "cli"` e `runnable: false` per un modulo. Atteso: `runnable.units(given, record)` contiene quel modulo. Oggi fallisce.
-- [ ] Aggiungere il caso negativo: `runnable: false` con classificazione coerente. Atteso: il modulo resta escluso, come oggi.
-- [ ] In `runnable.units` tenere il modulo quando `module_taxonomy.validate_module_classification(verdetto)` restituisce problemi. Nessun campo nuovo nel record: il controllo è lo stesso che `check` già applica.
-- [ ] Verificare i tre punti che chiamano `runnable.units` in [`module_commands.py`](../../daodan/core/delegated_tasks/module_commands.py) (`ensure`, `revise` e la selezione prima di `prepared`): nessuno deve rileggere `runnable` per conto proprio.
-- [ ] **Documentazione.** Aggiornare l’esempio di [`delegated_tasks/README.md`](../../daodan/core/delegated_tasks/README.md) e il §3 della specifica, che oggi dice «richiede una modifica». Rileggere le pagine che nominano `runnable-box.json` e correggere solo quelle che dicono come un verdetto toglie un modulo dal piano: [passo 4](../architecture/steps/04-find-modules.md), [passo 7](../architecture/steps/07-run-and-observe.md), [moduli](../concepts/modules.md), [punti di contatto con l’IA](../architecture/services/ai-touchpoints.md#module-planner-variant).
+- [x] In `tests/test_box_runnable.py` aggiungere il caso: un record `ran` con `kind: "cli"` e `runnable: false` per un modulo. Atteso: `runnable.units(given, record)` contiene quel modulo.
+- [x] Aggiungere il caso negativo: `runnable: false` con classificazione coerente. Atteso: il modulo resta escluso, come oggi.
+- [x] In `runnable.units` tenere il modulo quando `module_taxonomy.validate_module_classification(verdetto)` restituisce problemi. Nessun campo nuovo nel record: il controllo è lo stesso che `check` già applica. Vale anche per un `false` senza classificazione, che la specifica non considera completo: `check` ora lo segnala, così ogni modulo tenuto ha il suo motivo.
+- [x] Verificare i tre punti che chiamano `runnable.units` in [`module_commands.py`](../../daodan/core/delegated_tasks/module_commands.py) (`ensure`, `revise` e la selezione prima di `prepared`): nessuno deve rileggere `runnable` per conto proprio.
+- [x] **Documentazione.** Aggiornare l’esempio di [`delegated_tasks/README.md`](../../daodan/core/delegated_tasks/README.md) e il §3 della specifica. Rileggere le pagine che nominano `runnable-box.json` e correggere solo quelle che dicono come un verdetto toglie un modulo dal piano: [passo 4](../architecture/steps/04-find-modules.md), [passo 7](../architecture/steps/07-run-and-observe.md), [moduli](../concepts/modules.md), [punti di contatto con l’IA](../architecture/services/ai-touchpoints.md#module-planner-variant).
 
 ## 2. Chiave di riuso
 

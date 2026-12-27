@@ -3,7 +3,7 @@
 Covers its calls (a JSON line a module, as many a call as its count holds), its answer checked against the input (the
 graph's id on each, one for no module and a second one dropped, the modules left without one told, the model's word
 on a module left as it is), what stays in the step after it where there is no judgement (a record that did not run,
-a module with no answer, a broken item), the registry
+a module with no answer, a broken item, a `false` its own classification contradicts), the registry
 (each row with the model's words), a row's join of the graph, the stack, the entries and the pre-map, and its record
 beside a snapshot, from the pipeline's records.
 """
@@ -127,9 +127,24 @@ def test_the_code_decides_nothing_and_the_model_s_word_on_a_module_stands():
         verdict("Lib", category="module", kind="library", runnable=True),
         verdict("Cfg", category="support", kind="config", runnable=False))))
     assert [one["runnable"] for one in record["output"]["modules"]] == [False, False, True, False]
-    assert [gap["kind"] for gap in record["gaps"]] == ["box_module_inconsistent"]
-    assert "'Lib'" in record["gaps"][0]["detail"]
-    assert runnable.units(asked, record) == ["Lib"]
+    assert [gap["kind"] for gap in record["gaps"]] == ["box_module_inconsistent"] * 2
+    assert "'Desk'" in record["gaps"][0]["detail"] and "'Lib'" in record["gaps"][1]["detail"]
+    assert runnable.units(asked, record) == ["Desk", "Lib"]  # a `false` with no classification takes nothing out
+
+
+def test_a_false_its_own_classification_contradicts_takes_no_module_out():
+    asked = given(row("Tools", entries=["package.json bin tools"]), row("Panel"), row("Lib"), row("Docs"))
+    record = delegated_tasks.run(runnable.TASK, asked, Said(answer(
+        verdict("Tools", category="module", kind="cli", runnable=False),  # a command line starts
+        verdict("Panel", category="support", kind="app", surfaces=["web"], runnable=False),  # no kind of support
+        verdict("Lib", category="module", kind="library", runnable=False),
+        verdict("Docs", category="support", kind="docs", runnable=False))))
+    assert record["state"] == "ran"
+    assert [one["runnable"] for one in record["output"]["modules"]] == [False] * 4  # the model's words stay
+    assert [gap["kind"] for gap in record["gaps"]] == ["box_module_inconsistent"] * 2
+    assert "'Tools'" in record["gaps"][0]["detail"] and "requires runnable=True" in record["gaps"][0]["detail"]
+    assert "'Panel'" in record["gaps"][1]["detail"]
+    assert runnable.units(asked, record) == ["Tools", "Panel"]
 
 
 def test_multi_surface_and_library_with_aux_cli_round_trip():
