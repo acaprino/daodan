@@ -134,6 +134,18 @@ No result here says anything about builds, tests or starts.
 The review runs in `find_modules` by default with the guidance on (the owner, 2026-12-18); the benchmark says whether
 it and the guidance earn their place.
 
+### D21.2 · Before spending on another comparison
+
+**Example.** A shop has two misassigned libraries. The question about the first cites a single file where the
+checker requires two sites. The second never reaches the model. Even a perfect review cannot correct either.
+
+Keep the decision rule above for the six new inputs after W2. First run `received.py` on those inputs alone.
+`possible_wins` lists projects where the number of labelled errors that can change exceeds A's existing credit.
+With fewer than two such projects, stop before inference and report the input limitation. Reaching two only
+makes a comparison possible. Keep the 18 December inputs paired with their original logs, separate from the
+new run. The offline checks replay all 18 logs, including the false challenge on NormCap. The score reports
+false challenges and false additions separately as well as their combined veto. This changes no product default.
+
 ## Result
 
 2026-12-18, `qwen/qwen4-35b-a3b` through OpenRouter (`openrouter-qwen4-35b`, Mukade 0.1.8), three repetitions per

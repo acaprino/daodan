@@ -93,6 +93,13 @@ def table() -> dict[str, list[dict]]:
     return {part: [row for one in found for row in one[part]] for part in ("errors", "controls", "no_module")}
 
 
+def possible_wins(rows: dict[str, list[dict]]) -> list[str]:
+    """Upper bound before any inference. Even perfect answers must beat A on two distinct projects."""
+    recoverable = Counter(row["case"] for row in rows["errors"] if row["can_change"])
+    wanted = {case["case"]: case["labels"] for case in labels()["cases"]}
+    return [name for name in CASES if recoverable[name] > score.baseline(frozen(name), wanted[name])["credit"]]
+
+
 def counts(rows: dict[str, list[dict]]) -> dict:
     """Per case and in all: the errors by outcome and by the state of module and technology, the controls and the
     labels without a module apart."""
@@ -128,7 +135,7 @@ def text(rows: dict[str, list[dict]]) -> str:
 def main() -> int:
     rows = table()
     FILE.write_text(text(rows), encoding="utf-8")
-    print(json.dumps(counts(rows), indent=1))
+    print(json.dumps({**counts(rows), "possible_wins": possible_wins(rows)}, indent=1))
     return 0
 
 
@@ -177,9 +184,22 @@ def test_the_saved_table_is_the_frozen_inputs_own():
     rows = table()
     assert FILE.read_text(encoding="utf-8") == text(rows)
     assert counts(rows)["all"]["errors"] == 132
+    assert possible_wins(rows) == []
     # `one_place` rests on this: an assignment with no question rests on a file name, never on an earlier scan's sign
     kinds = {gap["kind"] for name in CASES for gap in frozen(name)["given"]["gaps"]}
     assert "box_stack_review_stale" not in kinds
+
+
+def test_before_spending_two_distinct_projects_must_be_able_to_beat_the_baseline(monkeypatch):
+    monkeypatch.setitem(globals(), "CASES", ("p", "q"))
+    monkeypatch.setitem(globals(), "labels", lambda: {"cases": [{"case": name, "labels": [_label(["redis"], True)]}
+                                                               for name in CASES]})
+    monkeypatch.setitem(globals(), "frozen", lambda name: {**score._case([]),
+                                                           "gaps": [{"id": "redis"}] if name == "p" else []})
+    rows = {"errors": [{"case": "p", "can_change": True}, {"case": "q", "can_change": False}]}
+    assert possible_wins(rows) == []  # p can only tie A, q received no correctable error
+    rows["errors"].append({"case": "q", "can_change": True})
+    assert possible_wins(rows) == ["q"]
 
 
 if __name__ == "__main__":
