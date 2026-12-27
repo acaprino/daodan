@@ -75,6 +75,37 @@ at least two distinct projects, and in no repetition turns a right answer into a
 The two projects and the two repetitions of three are those of [stack-review](../stack-review/README.md) and
 [gui-python](../gui-python/README.md). The zero on right answers is the rule of `stack-review` on its controls.
 
+### Stage 2, fixed before the calls
+
+27 December 2026, on Daodan `25eca61d`. [ui_type.json](ui_type.json) has the 15 open questions of stage 1 in 13 projects,
+each with the type expected and where it comes from: the references of `examples/`, or the declared start for the three
+projects of `gui-python`. For `cart`, `mongo` and `mysql` of Robot Shop the right answer is no interface.
+
+[ui_type.py](ui_type.py) builds the input with Daodan's steps 1 to 4 at the pin of each project, then sends it with the
+code of step 4 (`ui_context._EngineUIModel`): one call per project, three repetitions, 39 calls, one at a time, to the
+Janura model through Mukade 0.1.22 (`janura-bench`). It keeps every answer as it came.
+
+- An answer is **wrong** on a question if an interface it names there has another type, or if it names one where there is
+  none. The interface is found by its folder in Linkding and Robot Shop, by its surface in the other projects, which have
+  one product.
+- An answer that does not name the interface is **missing**, and does not count as wrong: presence is the question the
+  run already settles. The score also says what would change if it counted.
+- A cut or malformed answer is not readable. 95% of 39 is 38 readable answers. A call the gateway did not answer is asked
+  once more.
+
+**Example.** For Linkding the model names the bookmarks app and, under `docs`, a site of type `docs`: right. If it called
+the site `app`, wrong. If it named only the bookmarks app, missing.
+
+The input is not exactly the product's: this ran with no Kiri, so the build tools' own models are missing and Alacritty,
+Linkding and Robot Shop have fewer modules than Daodan would list. The manifests and README files that name the
+interfaces are in the prompt all the same.
+
+```sh
+python benchmarks/run-review/ui_type.py freeze <folder outside the repository>
+DAODAN_MUKADE=<mukade> python benchmarks/run-review/ui_type.py ask <that folder> benchmarks/run-review/results/2026-12-27.jsonl
+python benchmarks/run-review/ui_type.py score benchmarks/run-review/results/2026-12-27.jsonl
+```
+
 ## Result
 
 27 December 2026, on the records at `6f5750b9`. No model was called and no project was run. 210 starts of 18 projects,

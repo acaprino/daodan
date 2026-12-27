@@ -1,0 +1,17 @@
+{"questions": [
+ {"project": "alacritty", "root": "alacritty", "surface": "desktop", "type": "app", "why": "The terminal emulator itself: `alacritty` in examples/alacritty/graph.json"},
+ {"project": "astro-paper", "root": ".", "surface": "web", "type": "app", "why": "The blog itself: examples/astro-paper/graph.json"},
+ {"project": "convertx", "root": ".", "surface": "web", "type": "app", "why": "The converter's own pages: examples/convertx/graph.json"},
+ {"project": "ctk-theme-builder", "root": ".", "surface": "desktop", "type": "app", "why": "The theme editor: examples/ctk-theme-builder/graph.json"},
+ {"project": "gtimelog", "root": ".", "surface": "desktop", "type": "app", "why": "The GTK time tracker of its gui_scripts entry: benchmarks/gui-python/cases/gtimelog/source.json"},
+ {"project": "linkding", "root": "docs", "folder": "docs", "type": "docs", "why": "The Astro site of the documentation: `linkding-docs` in examples/linkding/graph.json"},
+ {"project": "normcap", "root": ".", "surface": "desktop", "type": "app", "why": "The Qt text capture tool: examples/normcap/graph.json"},
+ {"project": "porcupine", "root": ".", "surface": "desktop", "type": "app", "why": "The tkinter editor: benchmarks/gui-python/cases/porcupine/source.json"},
+ {"project": "robot-shop", "root": "cart", "folder": "cart", "type": null, "why": "A service with no interface: examples/robot-shop/graph.json"},
+ {"project": "robot-shop", "root": "mongo", "folder": "mongo", "type": null, "why": "A database: examples/robot-shop/graph.json"},
+ {"project": "robot-shop", "root": "mysql", "folder": "mysql", "type": null, "why": "A database: examples/robot-shop/graph.json"},
+ {"project": "suncal", "root": ".", "surface": "desktop", "type": "app", "why": "The PyQt6 calculator: examples/suncal/graph.json"},
+ {"project": "sveltekit-realworld", "root": ".", "surface": "web", "type": "app", "why": "The blog application: examples/sveltekit-realworld/graph.json"},
+ {"project": "syncplay", "root": ".", "surface": "desktop", "type": "app", "why": "The Qt client of its gui_scripts entry: benchmarks/gui-python/cases/syncplay/source.json"},
+ {"project": "tap-adql-sandbox", "root": ".", "surface": "desktop", "type": "app", "why": "The Dear PyGui query tool: examples/tap-adql-sandbox/graph.json"}
+]}
