@@ -1,7 +1,8 @@
 """The Ubuntu packages a configure of CMake or Meson lacks, found and installed until it passes. This file is a program:
 the preparation runs it in the container as root, with the image's Python, and gives it the configure to repeat.
 
-    python3 -I configure_packages.py <the copy of the project> <folder of the tables> <configure, as an argument vector>
+    python3 -I configure_packages.py <the copy of the project> <folder of the tables> <programs, a `/` between two>
+                                     <configure, as an argument vector>
 
 Each round runs the configure as `USER`, without root's rights, because it is the project's code. Where it fails, the
 build tool itself says what it did not find:
@@ -15,9 +16,17 @@ build tool itself says what it did not find:
 The tables `libraries.py` builds from Ubuntu's indexes name the package of a configuration file or a pkg-config module.
 Ubuntu's own `command-not-found` names the package of a program, and a package of the program's own name that
 depends on that one is the whole program (`valac`, whose `valac-bin` has no bindings). A name in more than one package
-is a choice Daodan does not make, and nothing is installed for it. The last line of the output is `MARK` and a JSON
+is a choice Daodan does not make, and nothing is installed for it. Where a configure fails and asks for no package more,
+the private headers of the libraries there go in (`private`): Ubuntu keeps those of Qt apart, and CMake says that they are
+missing in its error alone. The last line of the output is `MARK` and a JSON
 object: `configured`, `packages`, those installed, and what the last configure still lacked: `choices`, the names in more
 than one package, and `refused`, the packages APT did not install.
+
+A configure that passes can leave a program out: its toolkit is optional, and the image has none (`feature` options of
+Meson at `auto`, a `find_package` that is not `REQUIRED`). The menu entries of the project name `programs` that open in a
+window. While one of them is not among those the configure builds, the rounds go on for the names of the window toolkits
+alone (`TOOLKITS`) that it looked for in vain, then for what the configure lacks with them. The configure that stays is the
+first one that built the most of these programs: the packages that came after it go away.
 
 Evaluated and not used: the error messages of CMake, whose text has no fixed form where the log has one; `apt-file`,
 which downloads about 240 MB of indexes into each container; `apt-get build-dep`, which knows only the projects Ubuntu
@@ -50,7 +59,11 @@ ROUNDS = 20  # each one but the last installs at least one package more
 KILLED = 137
 APT = ("/usr/bin/apt-get", "-o", "Acquire::Languages=none", "-qq")
 COMMANDS = Path("/var/lib/command-not-found/commands.db")
+PROGRAMS = "/usr/bin"  # `premap.meson.PROGRAMS`, which the container does not have
 TABLES = {".pc": "system-pkgconfig.tsv", ".cmake": "system-cmake.tsv", ".cps": "system-cmake.tsv"}
+# The packages of the libraries that a program's window comes from (`premap.linked_windows.WINDOWS`), in Ubuntu.
+TOOLKITS = {"qtbase5-dev", "qtdeclarative5-dev", "qt6-base-dev", "qt6-declarative-dev", "libgtk-3-dev", "libgtk-4-dev",
+            "libwxgtk3.2-dev", "libsdl2-dev", "libglfw3-dev"}
 MESON_PROGRAM = re.compile(r"^Program (.+?) found: NO", re.M)
 MESON_COMPILER = re.compile(r"ERROR: Could not execute \w+ compiler: (\S+)")
 
@@ -74,16 +87,15 @@ def gaps(tool: str, top: str, found: dict) -> list[dict]:
             for name, packages in found["choices"].items()] + refused
 
 
-def cmake_lookups(events: list[dict]):
-    """The file names of each search that failed, in the order CMake tries them."""
+def cmake_lookups(events: list[dict], passed: bool = False):
+    """The file names of each search that failed, in the order CMake tries them. Of the programs, where the configure
+    failed, only those of its last search, which can have stopped it."""
     for event in events:
         if event["kind"] == "find_package-v1" and not event.get("found"):
             yield [config["filename"] for config in event.get("configs") or ()]
     lost = [event for event in events if event["kind"] == "find-v1" and not event.get("found")]
     for event in lost:
-        if event["backtrace"][-1:] != lost[-1]["backtrace"][-1:]:
-            continue  # another call of the project's files: only the last one can have stopped the configure
-        if event["mode"] == "program":
+        if event["mode"] == "program" and (passed or event["backtrace"][-1:] == lost[-1]["backtrace"][-1:]):
             yield list(event["names"])
 
 
@@ -92,10 +104,27 @@ def meson_lookups(said: str):
         yield names.split()
 
 
+def programs(answer: str) -> set[str]:
+    """The files of the programs a configure that passed builds or installs, from its answer: the replies of CMake's File
+    API, each after a line with its name (`premap.cmake.SCRIPT`), or Meson's introspection."""
+    if answer.startswith("{"):
+        said = json.loads(answer)
+        built = [file for target in said["targets"] if target["type"] == "executable" for file in target["filename"]]
+        return {Path(file).name for file in (*built, *(
+            file for file in (said.get("installed") or {}).values() if str(Path(file).parent) == PROGRAMS))}
+    replies = [(name, json.loads(text)) for name, _, text in (reply.partition("\n") for reply in answer.split("\x1e"))
+               if name.startswith(("target-", "directory-"))]
+    return {said["nameOnDisk"] for name, said in replies
+            if name.startswith("target-") and said["type"] == "EXECUTABLE" and not said.get("imported")} | {
+        Path(path if isinstance(path, str) else path["to"]).name for name, said in replies
+        if name.startswith("directory-") for one in said["installers"]
+        if one["type"] == "file" and Path(one["destination"]).name == Path(PROGRAMS).name for path in one["paths"]}
+
+
 def events(folder: Path) -> list[dict]:
-    """What the log of the configure that failed under `folder` tells, in its order. The error index of the File API
-    names the file that says where the log is (`cmake-file-api(7)`)."""
-    index = max(folder.glob("**/.cmake/api/v1/reply/error-*.json"), default=None)
+    """What the log of the configure under `folder` tells, in its order. The index of the File API, or its error index
+    where the configure failed, names the file that says where the log is (`cmake-file-api(7)`)."""
+    index = next((file for kind in ("error", "index") for file in folder.glob(f"**/.cmake/api/v1/reply/{kind}-*.json")), None)
     logs = [json.loads(index.with_name(one["jsonFile"]).read_text("utf-8"))["path"]
             for one in json.loads(index.read_text("utf-8")).get("objects") or () if one["kind"] == "configureLog"] if index else []
     if not logs:
@@ -128,6 +157,12 @@ class Owners:
         return [name] if set(owners) & set(whole) - {name} else owners
 
 
+def toolkit(package: str) -> bool:
+    """Whether `package` is a window toolkit's, or needs one: `libgtkmm-4.0-dev`, `libayatana-appindicator3-dev`."""
+    needs = run(["apt-cache", "depends", "--important", "--", package], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    return package in TOOLKITS or bool(TOOLKITS & set(needs.stdout.split()))
+
+
 def run(argv, **options) -> subprocess.CompletedProcess:
     return subprocess.run(argv, stdin=subprocess.DEVNULL, text=True, errors="replace", **options)
 
@@ -151,6 +186,14 @@ def on_image() -> set[str]:
     return set(run(["dpkg-query", "-W", "-f=${Package}\n"], stdout=subprocess.PIPE).stdout.split())
 
 
+def private() -> list[str]:
+    """The packages, not there yet, with the private headers of the libraries that are: `qt6-base-private-dev` of
+    `qt6-base-dev`. A project that uses `Qt6::GuiPrivate` stops at the folder of those headers."""
+    there = on_image()
+    known = set(run(["apt-cache", "pkgnames"], stdout=subprocess.PIPE).stdout.split())
+    return sorted({f"{name.removesuffix('-dev')}-private-dev" for name in there if name.endswith("-dev")} & known - there)
+
+
 def prepare() -> sqlite3.Connection:
     """The parser of CMake's log, loaded, and Ubuntu's index of commands, which APT updates with its own."""
     before = on_image()
@@ -166,7 +209,7 @@ def prepare() -> sqlite3.Connection:
 
 
 def configure(argv: list[str]) -> tuple[int, str, list[list[str]]]:
-    """One configure as `USER`: its status, its output and the names of each search that failed."""
+    """One configure as `USER`: its status, its answer and the names of each search that failed."""
     with tempfile.TemporaryDirectory(prefix="daodan-configure-") as folder:
         os.chmod(folder, 0o755)
         room = Path(folder, "tmp")
@@ -174,40 +217,50 @@ def configure(argv: list[str]) -> tuple[int, str, list[list[str]]]:
         shutil.chown(room, int(USER), int(USER))
         modules = room / "modules"
         done = run(["setpriv", f"--reuid={USER}", f"--regid={USER}", "--clear-groups", "--no-new-privs", *argv],
-                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                   stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                    env={**os.environ, "HOME": str(room), "TMPDIR": str(room), "DAODAN_PKG_CONFIG_MISSING": str(modules)})
-        if done.returncode == 0:
-            return 0, done.stdout, []
+        print(done.stderr, file=sys.stderr)
         asked = modules.read_text("utf-8", "replace").split() if modules.is_file() else []
         lookups = [[f"{name}.pc"] for name in dict.fromkeys(asked)]
-        return done.returncode, done.stdout, [*lookups, *cmake_lookups(events(room)), *meson_lookups(done.stdout)]
+        return done.returncode, done.stdout, [
+            *lookups, *cmake_lookups(events(room), done.returncode == 0), *meson_lookups(done.stderr)]
 
 
-def main(copy: str, tables: str, argv: list[str]) -> dict:
-    owners, installed = Owners(Path(tables), prepare()), []
+def main(copy: str, tables: str, opened: set[str], argv: list[str]) -> dict:
+    owners, installed, passed = Owners(Path(tables), prepare()), [], None
     run(["chown", "-Rh", f"{USER}:{USER}", copy])
     for _ in range(ROUNDS):
         choices, refused = {}, []
-        code, said, lookups = configure(argv)
-        print(said, file=sys.stderr)
-        if code in (0, KILLED):
+        code, answer, lookups = configure(argv)
+        built = opened & programs(answer) if code == 0 else set()
+        if code == 0 and (not passed or len(built) > len(passed["built"])):
+            passed = {"built": built, "packages": list(installed), "image": on_image()}
+        if code == KILLED or code == 0 and built == opened:
             break
         fresh = []
         for names in lookups:
             name, packages = next(((name, found) for name in names if (found := owners.of(name))), ("", []))
+            if code == 0 and not (len(packages) == 1 and toolkit(*packages)):
+                continue
             if len(packages) > 1:
                 choices[name] = packages
             elif packages and packages[0] not in fresh and not present(*packages):
                 fresh += packages
+        if code != 0 and not fresh:
+            fresh = private()
         if fresh and not install(*fresh):  # one that cannot be installed beside another keeps none of them out
             taken = [package for package in fresh if install(package)]
             refused, fresh = [package for package in fresh if package not in taken], taken
         if not fresh:
             break
         installed += fresh
+    if passed:  # what came after it brought no program more
+        if added := sorted(on_image() - passed["image"]):
+            apt("purge", "-y", *added)
+        code, installed, choices, refused = 0, passed["packages"], {}, []
     run(["chown", "-Rh", "0:0", copy])
     return {"configured": code == 0, "packages": installed, "choices": choices, "refused": refused}
 
 
 if __name__ == "__main__":
-    print(MARK + json.dumps(main(*sys.argv[1:3], sys.argv[3:])))
+    print(MARK + json.dumps(main(*sys.argv[1:3], set(filter(None, sys.argv[3].split("/"))), sys.argv[4:])))

@@ -64,7 +64,7 @@ pressed control. Sharing its recording interval does not establish which functio
    adds the packages their toolkits name (`DESKTOP`), and for a .NET program the libraries of the GirCore packages it is
    restored with (`preparation.dotnet.typelibs`). A Rust program in GTK builds with the libraries
    [its crates declare](../../reference/build-tools/cargo.md#programs-with-a-window). A C or C++ program needs its
-   toolkit's development packages to build, and they bring the rest. A Go program with a window is compiled before its start. One that Meson or CMake builds
+   toolkit's development packages to build, and they bring the rest. A .NET program, and a Go program with a window, are compiled before their start. One that Meson or CMake builds
    is also [installed before its start](../../adr/2026-12-27-install-a-program-with-a-window-before-it-starts.md), where it
    looks for its settings and data.
 3. **The start.** The driver (`dynamic/app.cjs`) runs the declared command unchanged. The app is ready when a
@@ -178,6 +178,7 @@ If the readers found no actions in the first place, the report shows their count
 | The original window disappears, changes or has company | `window_not_explored` reports successful presses, eligible controls and the number skipped for that reason. Those controls carry `window_unavailable`, `window_changed` or `multiple_windows` and `not_delivered`. |
 | The start is not a Python app under the recorder | `window_not_explored`: the controls are read and counted, none is pressed |
 | A C or C++ project requires a toolkit that Daodan's image lacks | Daodan [installs its Ubuntu package](../../reference/build-tools/cmake.md#system-packages-the-configure-lacks) and configures again. Where that is not enough, `model_failed` at step 4 and no start for CMake, `model_partial` for Meson |
+| A C or C++ project builds a program of its menu only where it finds a toolkit | The same packages, installed only [for that program](../../reference/build-tools/cmake.md#system-packages-the-configure-lacks). Where it does not come, the start is missing |
 | A press ends the app (a «Quit», a «Close») | `window_not_explored`, naming the control: the ones after it are not pressed |
 | More than 40 presses, or 240 s of them | `explore_cap` |
 | The recorder does not answer a mark | `call_tree_not_recorded`, with how many presses |

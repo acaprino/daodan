@@ -52,6 +52,16 @@ def test_an_entry_that_does_not_open_the_program_s_window_says_nothing(tmp_path,
     assert "surface" not in surfaces(tmp_path, {"shop.desktop": text})["shop"]
 
 
+def test_the_entries_name_the_programs_that_a_folder_s_build_opens_and_no_variable_of_a_template():
+    texts = {"desk/till.desktop.in": ENTRY.replace("shop", "@CMAKE_INSTALL_FULL_BINDIR@/till"),
+             "labels/a.desktop": ENTRY.replace("shop", "labels"), "b.desktop.in": ENTRY.replace("shop", "desk-@KIND@"),
+             "c.desktop.in": ENTRY.replace("shop", "${DESK}")}
+    opened = desktop_entries.programs(SimpleNamespace(files=[*texts], text=texts.__getitem__))
+    assert opened == {"till": "desk/till.desktop.in", "labels": "labels/a.desktop"}
+    assert [desktop_entries.opens(opened, folder) for folder in (".", "desk", "server")] == [
+        {"opens": ["till", "labels"]}, {"opens": ["till"]}, {}]
+
+
 def test_two_entries_of_one_program_that_disagree_about_the_terminal_say_nothing(tmp_path):
     starts = surfaces(tmp_path, {"a.desktop": ENTRY, "b.desktop": ENTRY.replace("Terminal=false", "Terminal=true")})
     assert "surface" not in starts["shop"]

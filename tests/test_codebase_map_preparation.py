@@ -1878,8 +1878,9 @@ def test_a_name_is_handed_to_mise_and_nvm_s_names_become_mise_s():
     ci = {"tool": "go", "version": "stable", "declared_in": ".github/workflows/test.yml#jobs.lint.steps.1"}
     assert installed([ci])[0] == ["go@latest"]
     assert installed([{"tool": "go", "version": "1.22.0", "declared_in": "go.mod"}, ci])[1]["gaps"] == []
-    names, found = installed([{"tool": "node", "version": "lts-alpine", "declared_in": "web/Dockerfile"}])
-    assert names == [] and [(gap["tool"], gap["version"]) for gap in found["gaps"]] == [("node", "lts-alpine")]
+    for tag in ("lts-alpine", "current"):  # the gap names the tag as the file writes it
+        names, found = installed([{"tool": "node", "version": tag, "declared_in": "web/Dockerfile"}])
+        assert names == [] and [(gap["tool"], gap["version"]) for gap in found["gaps"]] == [("node", tag)]
 
 
 def test_an_npm_range_is_the_newest_release_mise_lists_that_npm_s_semver_admits():

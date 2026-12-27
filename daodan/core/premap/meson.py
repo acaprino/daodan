@@ -40,7 +40,7 @@ from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import MESON_RUNNER
 
 NAME, VERSION, RANK = "meson", "1.12.1", "model"
-CACHE_KEYS = ("meson-cross-files-v3", "meson-buildsystem-files-v1", "linked-windows-v1", "configure-packages-v1",
+CACHE_KEYS = ("meson-cross-files-v3", "meson-buildsystem-files-v1", "linked-windows-v1", "configure-packages-v2",
               "installed-programs-v1")
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "starts", "builds", "tests")
@@ -118,9 +118,10 @@ def _folder(rel: str) -> str:
 def commands(context: FactContext) -> list[NativeCommand] | None:
     builds = sorted({_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == FILE},
                     key=lambda f: (f.count("/"), f))
-    tops = outermost(builds)
+    tops, opened = outermost(builds), desktop_entries.programs(context.inventory)
     return [command for top in tops for command in (
-        {"tool": "meson", "argv": ["sh", "-c", SETUP], "cwd": top, "env": {}, "phase": "execute"},
+        {"tool": "meson", "argv": ["sh", "-c", SETUP], "cwd": top, "env": {}, "phase": "execute",
+         **desktop_entries.opens(opened, top)},
         {"tool": "meson", "argv": ["meson", "introspect", FILE, *SECTIONS], "cwd": top, "env": {},
          "phase": "execute"},
         *({"tool": "meson", "argv": ["sh", "-c", CROSS, "meson", cross], "cwd": top, "env": {}, "phase": "execute",

@@ -44,12 +44,12 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 from daodan.core import graph_algorithms, manifest_syntax, preparation
 from daodan.core.preparation import system_packages
 from daodan.core.languages import _treesitter
-from daodan.core.premap import command_nodes, linked_windows, meson
+from daodan.core.premap import command_nodes, desktop_entries, linked_windows, meson
 from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import CLANG_RUNNER
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"
-CACHE_KEYS = ("cmake-file-api-projects-v5", "linked-windows-v1", "configure-packages-v1")
+CACHE_KEYS = ("cmake-file-api-projects-v5", "linked-windows-v1", "configure-packages-v2")
 COMMAND_NODES = True  # its codemodel (2.11) lists interface libraries too
 DOWNLOAD = (("https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",
              "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0"),
@@ -372,6 +372,7 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
             gaps.append({"kind": "model_partial", "path": rel,
                          "detail": f"Could not identify nested CMake projects: {error}",
                          "remedy": "Check CMake syntax and grammar availability before rerunning the scan."})
+    opened = desktop_entries.programs(context.inventory)
     for top in tops:
         manager, choice = _manager(context, top)
         if manager:  # its resolution printed after it, whose failure leaves the restore its own (`_graph`)
@@ -381,7 +382,7 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
                         "cwd": top, "env": {}, "phase": "prepare", "needs": [manager[0]], "graph": manager[0],
                         **({"choice": choice} if choice else {})})
         out.append({"tool": "cmake", "argv": ["sh", "-c", SCRIPT, "cmake", "", _key(top)], "cwd": top, "env": {},
-                    "phase": "execute"})
+                    "phase": "execute", **desktop_entries.opens(opened, top)})
         if posixpath.join(top, PRESETS).removeprefix("./") in context.inventory.headers:
             needs = _compilers(context, top, gaps)
             out.append({"tool": "cmake", "argv": ["sh", "-c", LISTED, "presets", _key(top)], "cwd": top, "env": {},
@@ -408,6 +409,18 @@ def replies(stdout: str) -> dict[str, dict]:
         except ValueError:
             continue
     return out
+
+
+def kept(before: str, after: str) -> str:
+    """The answer `after` of `LISTED`, on an image with more packages than `before`'s, with the answer `before` of each
+    preset that configured there and does not any more: one that finds a toolkit can ask for what the image lacks."""
+    def status(group: str) -> str:
+        return group.split("\n", 2)[1]
+
+    first = {group.partition("\n")[0]: group for group in before.split(GROUP)[1:] if status(group) == "0"}
+    head, *groups = after.split(GROUP)
+    return GROUP.join([head, *(group if status(group) == "0" else first.get(group.partition("\n")[0], group)
+                               for group in groups)])
 
 
 def _listed(command: NativeCommand, result: CommandResult, gaps: list) -> list[tuple]:

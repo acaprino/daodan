@@ -139,7 +139,7 @@ Every project toolchain follows the [23 December 2026 decision](../adr/2026-12-2
 1. **Nearest declaration wins (`nearest_toolchains`):** per folder, the closest declaration at or above it applies; at the same depth, a native file (`.nvmrc`, `.python-version`, `rust-toolchain.toml`, `global.json`, `go.mod`) beats a `Dockerfile`.
 2. **Specificity order (`pin > name > range > minimum > default`):**
    - **Exact or partial pin (`24.3.1`, `24`, `24.3`):** wins over names and ranges. Two compatible pins (`24` and `24.21.0`) merge to the narrower one (`_fuzzy`). Two incompatible pins or names in one run fail with `toolchain_unavailable` (*one version per tool per run*).
-   - **Channel name (`lts`, `lts/iron`, `latest`, `stable`, `nightly`):** passed to `mise` (`2026.11.8`, SHA-256 verified), translating nvm aliases `mise` does not accept on the CLI (`node`/`stable` -> `latest`, `lts/*` -> `lts`, `preparation.node.NVM`).
+   - **Channel name (`lts`, `lts/iron`, `latest`, `stable`, `nightly`):** passed to `mise` (`2026.11.8`, SHA-256 verified), translating the aliases of nvm and of GitHub's setup actions that `mise` does not accept on the CLI (`preparation.CHANNELS`): `node`/`stable`/`current` -> `latest` and `lts/*` -> `lts` for Node, `stable` -> `latest` for Go. The same word is not the same alias for each tool: `rust@stable` goes as it is. On 27 December 2026 the word `stable` in a CI left Fyne and Supersonic without a Go, and so without a model, a build and a window.
    - **Docker image variant tag (`alpine`, `lts-alpine`, `bullseye`):** names a variant, not a release -> `toolchain_unavailable`, never silently rewritten to `latest`.
    - **Range (`>=20`, `^1.1`, `20.x`, `1.24.x`, `11.0.x`, `>=3.10,<3.13`):** resolved inside Kiri by the ecosystem's own resolver (`preparation.RESOLVERS`): npm's `semver` over `mise ls-remote <tool>` for `node`, `npm`, `bun`, `deno`, `go` and `dotnet` (`SEMVER_TOOLS`, `601849ce`), and pinned `uv python list --only-downloads --offline` for `python`. A pin alongside a range must satisfy it (`versions.constrain_tool`).
    - **Minimum (`MINIMUMS`):** `go.mod` / `go.work` specify a minimum Go release; Daodan's bundled Go (`1.27.3`) satisfies it if already `>=`, or it composes with a CI range (e.g. `1.24.x`) as `>=<min>` (`601849ce`).
@@ -685,6 +685,9 @@ by the kernel surface as `tests_killed`.
 - Two packages can ship the same file. Ubuntu's own dependencies tell which one its programs are built with
   (`qtbase5-dev` over `qtbase5-gles-dev`). `valac-bin` ships the program `valac` without its bindings: a package with the
   program's own name that depends on it is the whole one.
+- A configure that passes can have left the window out: Transmission builds its GTK and Qt programs only where it finds
+  the toolkits, and says nothing of it. Compare the programs it builds with those that the project's menu entries open.
+  Install only toolkits for such a program: every other optional library would change the build for no reason.
 - Steps 5 and 7 configure again in containers of their own. What step 4 installed has to reach them as a fact. A suite and
   a start with no saved variables take other paths there: check both (`dynamic._test_context`, `recipe.Needs.of`)
   ([decision](../adr/2026-12-27-install-the-ubuntu-packages-the-configure-of-a-c-or-cpp-project-lacks.md)).

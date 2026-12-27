@@ -363,7 +363,9 @@ def test_commands_configure_the_tops_the_projects_below_them_and_the_presets_cma
              "doc/CMakeLists.txt": "#[[\nproject(comment)\n]]\nmessage(\"\nproject(string)\n\")\n",
              "macro/CMakeLists.txt": "function(example)\nproject(example)\nendfunction()\n",
              "tools/gen/CMakeLists.txt": "cmake_minimum_required(VERSION 3.20)\n  Project (gen C)\n",
-             "CMakePresets.json": '{"configurePresets": [{"name": "base", "hidden": true}, {"name": "dev"}]}'}
+             "CMakePresets.json": '{"configurePresets": [{"name": "base", "hidden": true}, {"name": "dev"}]}',
+             "tools/gen/labels.desktop": "[Desktop Entry]\nType=Application\nExec=labels %f\n",
+             "server.desktop": "[Desktop Entry]\nType=Application\nExec=server --all\n"}
 
     class Inventory:
         files = [*texts, "src/a.c"]
@@ -376,6 +378,8 @@ def test_commands_configure_the_tops_the_projects_below_them_and_the_presets_cma
     commands = cmake.commands(Context())
     assert [(c["cwd"], c["argv"][3]) for c in commands] == [(".", "cmake"), (".", "presets"), ("tools/gen", "cmake")]
     assert {c["phase"] for c in commands} == {"execute"} and {c["tool"] for c in commands} == {"cmake"}
+    # the program of the menu that the runner looks for in what each folder builds
+    assert [c.get("opens") for c in commands] == [["labels"], None, ["labels"]]
 
 
 @pytest.mark.parametrize("presets", [

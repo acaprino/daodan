@@ -1,6 +1,6 @@
 """`configure_packages.py` with one kind of evidence less or more, for the second point of the decision rule.
 
-    python3 -I variant.py <kind> <the project> <folder of the tables> <configure>
+    python3 -I variant.py <kind> <the project> <folder of the tables> <programs> <configure>
 
 `without-package`, `without-module` and `without-program` take away the configuration files of CMake's packages,
 pkg-config's modules or the programs. `with-library` and `with-scan` give back the two kinds the first measure took out
@@ -57,6 +57,6 @@ if __name__ == "__main__":
     spec = importlib.util.spec_from_file_location("configure_packages", FILE)
     program = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(program)
-    kind, project, tables, *argv = sys.argv[1:]
+    kind, project, tables, programs, *argv = sys.argv[1:]
     less(program, kind) if kind in KINDS else {"with-library": libraries, "with-scan": scan}[kind](program)
-    print(program.MARK + json.dumps(program.main(project, tables, argv)))
+    print(program.MARK + json.dumps(program.main(project, tables, set(filter(None, programs.split("/"))), argv)))
