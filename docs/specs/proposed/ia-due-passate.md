@@ -1,210 +1,257 @@
 # Daodan · Analisi in due passate e revisione con IA
 
-**Specifica architetturale proposta · v0.1 · 27 dicembre 2026**
+**Specifica architetturale proposta · v0.2 · 27 dicembre 2026**
 
-Riferimento per il codice esistente · [`develop` a 6c28eb5c](https://github.com/acaprino/daodan/commit/6c28eb5c46c6f283659771fc6fa93a9ba9af807a)
+> **Alternativa di confronto.** La [specifica v0.3 sulla revisione cumulativa in avanti](ia-revisione-cumulativa.md) è la proposta da provare per prima. Questa variante serve a misurare quanto si guadagna disponendo dei risultati di una corsa completa prima di scegliere gli avvii.
 
-**Obiettivo.** Daodan costruisce una prima rappresentazione del progetto con gli strumenti. Nella seconda passata può verificare, completare e correggere il risultato di ogni passo alla luce di tutto ciò che ha già raccolto. Alla fine riconcilia i risultati tra loro e produce una mappa con prove, deduzioni e lacune distinguibili.
+Codice di riferimento · [`develop` a c5e24aecf](https://github.com/acaprino/daodan/commit/c5e24aecfb7a042a6dd0016a549b394731cbfa2e)
 
-**Esempio.** Nel negozio Cedar il passo 4 riconosce il sito pubblico. Il passo 6 trova anche le pagine di amministrazione e il 7 registra che si aprono dalla radice del progetto. Durante la seconda passata il passo 4 può recuperare il pannello omesso e associarlo all’avvio giusto. Nel consolidamento finale Daodan ricostruisce quali operazioni del pannello raggiungono il servizio ordini e quali restano da verificare.
+**Obiettivo.** Daodan costruisce una prima rappresentazione del progetto con gli strumenti. Nella seconda passata può verificare, completare e correggere il risultato di ogni passo alla luce delle prove raccolte. La [variante cumulativa](#31-revisione-cumulativa-dal-primo-passo-a-quello-corrente) riapre anche le conclusioni dei passi precedenti. Una revisione ha valore anche quando migliora soltanto la comprensione di un passo. Il consolidamento finale ricostruisce le relazioni fra i risultati e distingue quanto osservato da quanto resta da verificare.
+
+**Esempio.** Cedar dichiara due avvii, uno in `apps/shop` e uno in `apps/admin`. La prima passata registra una pagina ordini e i controlli raggiunti in `apps/admin`. Nella seconda il modello propone la prima classificazione del pannello come applicazione. La mappa finale distingue la richiesta inviata dal pannello dall’esecuzione, ancora da dimostrare, del gestore sul server.
 
 **Indice**
 
-1. [Perimetro e decisioni](#1-perimetro-e-decisioni)
-2. [Sequenza di esecuzione](#2-sequenza-di-esecuzione)
-3. [Revisione intermedia e consolidamento finale](#3-due-contratti-per-due-scopi)
-4. [Matrice dei nove passi](#4-applicazione-ai-nove-passi)
-5. [Organizzazione del codice e responsabilità](#5-organizzazione-del-codice-e-responsabilità)
-6. [Protocollo di comunicazione](#6-protocollo-di-comunicazione)
-7. [Esempio completo con richieste e risposte JSON](#7-esempio-completo--il-pannello-ordini-di-cedar)
-8. [Convalida, pubblicazione e riuso](#8-convalida-pubblicazione-e-riuso)
-9. [Verifica e criteri di adozione](#9-verifica-e-criteri-di-adozione)
-10. [Ordine di adozione proposto](#10-ordine-di-adozione-proposto)
+1. [Perimetro e vincoli](#1-perimetro-e-vincoli)
+2. [Esecuzione, isolamento e avanzamento](#2-esecuzione-isolamento-e-avanzamento)
+3. [Revisione e consolidamento](#3-revisione-e-consolidamento) · [Revisione cumulativa](#31-revisione-cumulativa-dal-primo-passo-a-quello-corrente)
+4. [Matrice dei nove passi](#4-matrice-dei-nove-passi)
+5. [Responsabilità del codice](#5-responsabilità-del-codice)
+6. [Dialogo tramite Mukade](#6-dialogo-tramite-mukade)
+7. [Esempio completo con richieste e risposte JSON](#7-il-pannello-ordini-di-cedar)
+8. [Validazione e riuso](#8-validazione-e-riuso)
+9. [Verifiche e misure](#9-verifiche-e-misure)
+10. [Ordine di adozione](#10-ordine-di-adozione)
 
-## 1. Perimetro e decisioni
+## 1. Perimetro e vincoli
 
-La specifica riguarda l’analisi completa dei nove passi. Oggi, con un profilo configurato, i passi 4, 6, 7 e 8 possono già interrogare un modello durante l’analisi. Le due passate, i contratti di revisione qui illustrati e la loro attivazione selettiva sono una proposta di evoluzione.
+La proposta introduce una modalità esplicita per l’analisi completa. Il comportamento attuale a passata singola resta disponibile. Le esecuzioni parziali, `discovery_only`, `fast_scan` e i comandi manuali mantengono il proprio perimetro. La scelta di un profilo, da sola, non attiva due passate.
 
-- **La prima passata produce il riferimento di confronto.** Ogni risultato conserva la revisione del progetto, la provenienza e la copertura effettiva.
-- **La revisione intermedia ha valore autonomo.** Una correzione del passo è utile anche quando nessun passo successivo ne cambia il comportamento.
-- **Il consolidamento finale riguarda il sistema.** Correla i risultati dei diversi passi e mette in evidenza i conflitti ancora aperti.
-- **L’IA è facoltativa.** Ogni passo può avere zero, uno o più compiti, intermedi, finali o entrambi. Ogni richiesta al modello transita da Mukade.
-- **Le prove restano consultabili.** Una proposta accettata può cambiare la vista usata dal consumatore. Il dato originale, la motivazione e la precedente attribuzione restano disponibili.
+| Vincolo accettato | Conseguenza per il progetto |
+| --- | --- |
+| [Profili e passi deterministici](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) | I passi 1, 2, 3, 5 e 9 fanno **zero chiamate al modello in entrambe le passate**. Solo 4, 6, 7 e 8 possono ospitare compiti IA nella seconda. |
+| [Archi prodotti dal codice](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) | Il modello propone regole o cita elementi esistenti. Soltanto Daodan costruisce archi, determina origine e generatori e limita la certezza a quella degli estremi. |
+| [Scelta umana dei comandi](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md) | Un comando proposto rimane `proposto`. L’esecuzione richiede la selezione della persona e avviene soltanto in Kiri. |
+| [Contratto della pipeline](../pipeline-contract.md) | Il registro conserva nove passi, produttori in ordine e riferimenti validi per una sola sessione. Il coordinatore delle due passate è esterno a `daodan/analysis/v1`. |
 
-## 2. Sequenza di esecuzione
+Le regole qui sotto sono requisiti per la nuova modalità. Il [protocollo attuale](../../architecture/services/ai-task-protocol.md) e la [proposta di condivisione di una chiamata](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md) descrivono il punto di partenza.
+
+## 2. Esecuzione, isolamento e avanzamento
 
 ```text
-Passata 1 · strumenti, nessuna inferenza
-    1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9
-    └── risultati, osservazioni e lacune della stessa revisione ──┐
-                                                               │
-Passata 2 · strumenti e revisioni selettive                      ↓
-    per ogni passo, nell’ordine della pipeline
-        riusa o ricalcola il risultato degli strumenti
-        esamina le prove disponibili da entrambe le passate
-        esegui le revisioni intermedie pertinenti
-        valida e pubblica il risultato per i consumatori
-    al termine
-        consolida le relazioni tra passi sulla vista stabilizzata
-        pubblica la mappa, le lacune e il confronto con la passata 1
+Analisi R · stessa revisione di sorgenti e perimetro
+  Passata 1    1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9      IA disabilitata
+               chiusura del riferimento B, in sola lettura
+  Passata 2    1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9      IA selettiva
+                           ↑       ↑   ↑   ↑
+                         compiti con accesso alle prove valide di B
+  Chiusura     proiezione deterministica e pubblicazione del confronto
 ```
 
-### 2.1 Prima passata
+### 2.1 Due sessioni, una revisione
 
-L’orchestratore disabilita tutte le chiamate al modello, incluse quelle degli adattatori dedicati e del grafo. Esclude anche le proposte IA rimaste in cache da analisi precedenti. Conserva le scelte esplicite della persona, registrandole separatamente dai risultati automatici.
+Un coordinatore locale comune ad App, CLI e MCP crea due sessioni ordinate. Ogni sessione genera richieste proprie tramite `analysis.Session.request()` e accetta soltanto la richiesta corrente in `invoke()`. Il chiamante non introduce percorsi, profili, flag di passata o riferimenti di un’altra sessione nel messaggio v1. `Registry` continua a rifiutare produttori successivi al consumatore.
 
-I primi due passi acquisiscono inventario e sorgenti. I successivi rispettano dipendenze, perimetro, autorizzazioni e regole di arresto della pipeline. Il passo 7 osserva soltanto ciò che è consentito eseguire in Kiri. Un risultato parziale conserva la sua causa. Una prova mancante lascia aperta la domanda.
+Il coordinatore associa a `Context`, ai contesti di acquisizione e ai lettori una politica locale immutabile. I nomi seguenti sono proposti.
 
-La passata si chiude con una vista immutabile dei prodotti disponibili e dei relativi identificativi di revisione. Daodan può conservarla per riferimento, senza duplicare i dati voluminosi.
-
-### 2.2 Seconda passata
-
-Per ogni passo l’orchestratore distingue tre fonti.
-
-| Fonte | Uso ammesso |
+| Campo locale | Regola |
 | --- | --- |
-| Risultato degli strumenti del passo corrente | Oggetto della verifica. Si riusa se ancora valido secondo il contratto del passo. |
-| Prima passata, inclusi i passi successivi | Contesto per formulare e verificare ipotesi. Ogni prova conserva le dipendenze che ne determinano la validità. |
-| Risultati già validati nella seconda passata | Input aggiornati per i consumatori che il contratto autorizza a usarli. |
+| `analysis_id`, `revision` | Identificano l’analisi e la revisione comune di contenuto, perimetro e scelte di partenza. |
+| `pass_no` | Vale 1 o 2. Nel journal si serializza come `pass`. |
+| `ai` | `off` nella prima passata. `configured` nella seconda, limitato ai compiti abilitati. `off` prevale su ogni configurazione. |
+| `baseline` | Assente nella prima. Nella seconda è un lettore locale in sola lettura, limitato alle prove autorizzate del riferimento B. |
+| `view` | Risolve la destinazione delle scritture e i prodotti visibili alla passata corrente. |
 
-L’orchestratore verifica la validità delle prove, applica prima gli incroci deterministici disponibili e seleziona le domande residue. Un compito può controllare anche un risultato apparentemente completo, per esempio confrontandolo con una prova indipendente. L’assenza di una lacuna esplicita non esclude la revisione.
+Il lettore di B fornisce contesto ai compiti di revisione. Il passo 4 della seconda passata può citare un’osservazione del passo 7 della prima senza aggiungere `observed` ai propri `Step.INPUTS`. La citazione porta revisione, produttore, soggetto e impronta delle fonti. Daodan la ricontrolla prima dell’uso e alla pubblicazione.
 
-Il passo pubblica la propria vista consolidata prima di passare al successivo. Si ricalcolano soltanto i prodotti interessati, rispettando le regole di riuso esistenti, comprese le verifiche che devono sempre essere eseguite. Le dipendenze tra prodotti determinano cosa cambia.
+**Esempio.** Un file di Cedar passa dal modulo A al modulo B dopo una rettifica dei confini. Il riferimento al simbolo può restare valido, mentre l’attribuzione precedente viene sospesa. Se invece cambiano i sorgenti tra le passate, il coordinatore interrompe il confronto e richiede una nuova base.
 
-**Esempio.** La prima passata collega un import a un pacchetto del modulo A. Se nella seconda cambia il confine fra A e B, il riferimento nel sorgente può restare valido mentre la sua attribuzione va ricalcolata. Fino a quel controllo l’attribuzione precedente resta visibile come storica.
+### 2.2 Passata 1 · strumenti completi e zero inferenze
 
-### 2.3 Chiusura della seconda passata
+`fast_scan=True` toglie anche il runner del container. `FindModules._fast_env` lascia disponibili configurazioni specifiche. La modalità proposta usa l’esecuzione completa, con `fast_scan=False`, e decide se usare l’IA **prima** di risolvere un motore, rileggere una proposta o avviare un processo.
 
-Il consolidamento finale legge una revisione stabile dei risultati validati. Può completare la mappa, spiegare conflitti e registrare richieste di verifica. Un rilievo che richieda nuovi input, comandi o osservazioni resta pendente con il passo responsabile e la prova mancante. Non si apre automaticamente una terza passata.
+| Punto di ingresso o lettura | Comportamento obbligatorio con `ai=off` |
+| --- | --- |
+| Motori e adattatori | Ignorare profili, `DAODAN_ENGINE`, `DAODAN_PROFILE`, `DAODAN_TASK`, `DAODAN_TASK_<NAME>`, `DAODAN_UI_ENGINE`, `DAODAN_UI_MODEL_URL`, `ui_runtime` e motori iniettati. Nessun avvio locale, sondaggio o invio a Mukade. L’esecutore blocca anche un’invocazione indiretta. |
+| `FindModules` e `ui_context.ensure` | Costruire i prodotti degli strumenti. Dove il contratto richiede un record IA, produrre uno `stub` della passata con causa esplicita. Mai leggere un precedente `ran` come risposta. |
+| `RunAndObserve.discover_commands`, `dynamic._app` | Conservare la scoperta nativa, il piano di base e le scelte umane valide. Saltare il pianificatore IA e `module_commands.revise`, anche dopo un errore in Kiri. |
+| `script_discovery.proposed`, `dynamic.app.plan` | Escludere gli apporti di `commands-box.json`, `ui.json` e del filtro `runnable`. Nessun `no_ui` derivato dal modello. |
+| `FindEntryPoints`, `AssembleGraph.routes`, `flows.cached_links` | Escludere classificazioni e regole IA, compreso `flow-rules.json` preesistente. Costruire `flow-links.json` con i soli fatti e le regole deterministiche del registro. |
+| `technologies.runtime_stack`, `reviewed_modules`, `visual.build_envelope`, App, export e MCP | Leggere la stessa vista priva di sovrapposizioni IA, inclusi schede, revisioni e mappe precedenti. Conservare fatti e osservazioni attribuibili alla passata. |
 
-Senza profilo IA, la vista degli strumenti rimane utilizzabile. Nelle analisi parziali si rispettano i passi selezionati. Un compito privo di prerequisiti registra la lacuna senza ampliare da sé il perimetro.
+Un risultato ottenuto con un comando di origine IA selezionato esplicitamente dalla persona conserva entrambe le provenienze. Il confronto con i soli strumenti lo separa dai comandi nativi. Un risultato storico privo di origine verificabile resta fuori dalla base.
 
-## 3. Due contratti per due scopi
+### 2.3 Persistenza, riuso e pubblicazione
+
+La prima passata scrive in uno spazio di lavoro proprio. Alla chiusura il coordinatore congela B con un indice dei prodotti, le loro impronte, le scelte, le lacune e lo stato di ciascun produttore. La seconda usa una vista separata con scritture proprie e riferimenti in sola lettura ai prodotti validi di B. Un record mutabile o un database SQLite condiviso in scrittura renderebbe il confronto invalido.
+
+**Esempio.** `passes/1/flow-links.json` conserva i collegamenti degli strumenti. `passes/2/flow-links.json` include anche quelli prodotti dal codice con le regole validate di `passes/2/flow-rules.json`. La lettura di un file mancante nella prima vista non cerca un omonimo nella seconda o in una vecchia analisi.
+
+I nomi indicano spazi logici proposti. Un risolutore per passata deve coprire anche i lettori che oggi cercano file accanto a `manifest.sqlite`. Ogni riuso attraversa il controllo di validità del prodotto. I prodotti derivati da input cambiati vengono ricalcolati. Se un’ipotesi cambia le condizioni della prova che la sosteneva, rimane pendente fino a una verifica indipendente.
+
+Il coordinatore pubblica atomicamente il riferimento alla vista conclusa. Annullamento, arresto o errore non sovrascrivono B né l’ultima vista completa. Senza profilo utilizzabile si pubblica B con la causa della mancata revisione. Un’analisi incompleta espone le lacune e mantiene le regole di arresto e prosecuzione dei passi indipendenti.
+
+### 2.4 Journal, piano e App
+
+**Esempio.** Il passo 4 riparte nella seconda passata. L’App mostra «Passata 2 di 2 · Moduli» e permette di consultare gli esiti 5–9 della prima. Tornando alla stessa analisi non avvia una seconda generazione delle schede.
+
+- `events.Bus.emit` riceve dal contesto `analysis_id`, `pass`, `attempt` e una sequenza ordinata. Il journal distingue apertura, chiusura e interruzione di ogni passata. I vecchi eventi senza `pass` appartengono alla modalità storica singola.
+- `plan.current` espone la passata attiva, le due viste e lo stato complessivo. `plan._steps` applica il proprio `floor` all’interno di una sola passata e del tentativo pertinente. Un riavvio invalida solo i prodotti dipendenti della vista interessata.
+- Il campo booleano `pass` del rapporto dell’indicizzatore mantiene il significato attuale. `pipeline.execute` conserva `pipeline_complete` nel rapporto privato di ciascuna passata secondo le condizioni di assemblaggio esistenti. Il coordinatore espone la conclusione globale solo dopo la pubblicazione terminale. `engine_pass.pass_state` e il servizio consultano prima il coordinatore per le analisi doppie. Una base conclusa con seconda passata attiva non è un’analisi `fresh`.
+- `App._follow` segue lo stato complessivo. Nella nuova modalità registra una sola volta la vista pubblicata e non invoca automaticamente `link()`, `map()` o `consolidate_cards()`. I compiti previsti restano nella pipeline. Nessun rilancio alla fine della prima passata, alla riapertura o dopo un annullamento.
+- Alla ripresa, il coordinatore verifica l’ultimo punto salvato e le impronte. Un’esecuzione dagli effetti incerti richiede riconciliazione prima di ogni tentativo. Una vista parziale resta identificabile come tale.
+
+### 2.5 Passo 7 · eseguire solo le differenze autorizzate
+
+**Esempio.** Un negozio è già stato esplorato. La revisione propone di cambiare gli argomenti del comando per il pannello. Daodan conserva il risultato del negozio e presenta solo il nuovo comando per la scelta. Senza selezione il pannello resta da verificare.
+
+1. Confrontare piano, identità del comando, argomenti, directory, build, ambiente, obiettivo di osservazione e validità del risultato. Riutilizzare le osservazioni equivalenti. Una nuova descrizione non avvia Kiri.
+2. Una nuova osservazione può usare un avvio dichiarato ammesso dalla politica originale oppure una selezione ancora valida per il comando esatto. Rispettare `run_commands=none`, rifiuti e limitazioni del perimetro. Una proposta nuova o modificata richiede selezione esplicita, anche dopo una correzione.
+3. Le due passate condividono le decisioni ancora valide della stessa analisi. Applicare le regole di `egress.decide` per host e sessione. Un nuovo host richiede la decisione prevista. Un permesso «una volta» scade con l’analisi e non diventa permanente.
+4. Riutilizzare un accesso soltanto se il meccanismo esistente conferma sessione, identità, destinazione e validità. Raggruppare in App le richieste identiche ancora pendenti. Se il login scade, chiedere un nuovo intervento. Credenziali e cookie restano fuori da prompt, chiavi di cache e journal.
+
+## 3. Revisione e consolidamento
+
+**Esempio.** Un modulo di Cedar usa una libreria soltanto nei test. La revisione del passo 4 può rettificarne il ruolo anche se il piano di avvio resta identico. Il consolidamento del passo 8 può poi spiegare quali parti del flusso di acquisto hanno una prova di esecuzione.
 
 | Aspetto | Revisione intermedia | Consolidamento finale |
 | --- | --- | --- |
-| Domanda | Il risultato di questo passo è corretto, completo e coerente? | Quali responsabilità, relazioni e flussi emergono dai risultati combinati? |
-| Input | Prodotto corrente, riferimenti di confronto, prove pertinenti anche da passi successivi della prima passata, eventuali contestazioni | Vista stabilizzata, osservazioni, provenienza, cambiamenti rispetto alla prima passata, contraddizioni e lacune residue |
-| Istruzioni | Controllare elementi identificabili, cercare omissioni, motivare ogni modifica e chiedere la prova mancante quando disponibile | Correlare entità fra passi, distinguere percorsi possibili e osservati, spiegare divergenze e delimitare le conclusioni |
-| Risultato | Conferma motivata, integrazione, deduzione, correzione, contestazione o incertezza per singolo elemento | Relazioni motivate, sintesi funzionali, conflitti, copertura e verifiche ancora necessarie |
-| Controllo | Identità, revisione, pertinenza delle prove, coerenza con il dominio, effetti ammessi | Esistenza e direzione dei collegamenti, continuità del percorso, compatibilità fra fonti e grado di prova |
-| Destinatari | Vista del passo e consumatori autorizzati | Mappa, schede, flussi, spiegazioni e rapporto delle lacune |
+| Domanda | Quale elemento è corretto, manca o va rettificato? | Quali responsabilità e percorsi si possono descrivere con le prove disponibili? |
+| Input | Prodotto corrente, valore iniziale anche assente, prove pertinenti di B, vincoli del singolo proprietario | Vista stabilizzata dei passi 1–8, differenze da B, percorsi numerati, fonti, lacune e conflitti residui |
+| Istruzioni | Controllare identità e completezza, cercare omissioni, indicare il fatto discriminante, astenersi quando manca | Correlare risultati già disponibili, citare percorsi esistenti, distinguere possibilità e osservazioni, segnalare verifiche aperte |
+| Risultato | Conferma, integrazione, deduzione, correzione, contestazione o incertezza per soggetto | Sintesi, riferimenti a elementi già prodotti, divergenze e richieste di verifica |
+| Controllo | Il proprietario verifica revisione, pertinenza e cambiamenti ammessi prima che il consumatore legga la vista | Daodan verifica appartenenza, direzione, continuità, attribuzione e grado di prova di ciascun tratto |
+| Effetto | Migliora il risultato locale e, se serve, l’input dei passi successivi | Arricchisce mappa e schede. Una richiesta che cambierebbe la base rimane pendente |
 
-### Che cosa significa correggere
+La revisione può aggiungere un elemento mancante o proporre una diversa interpretazione. Una correzione deve indicare il valore precedente e la prova che distingue le alternative. Un accordo del modello da solo non alza la certezza. Una contestazione conserva il dato precedente e il dissenso. Il codice del dominio evita duplicati, applica soltanto le modifiche previste e conserva l’originale. Errori di lettura, versioni risolte, osservazioni e verdetti di sicurezza richiedono una verifica del produttore competente.
 
-**Esempio.** Se il modello propone che una dipendenza appartenga al modulo di test, Daodan verifica le dichiarazioni, i percorsi e l’indice. Se le prove confermano l’attribuzione, la vista aggiornata indica il modulo di test e conserva quella precedente. Se due moduli restano plausibili, la mappa espone il conflitto.
+**Esempio.** La revisione del modulo A identifica un avvio già dichiarato. Il pianificatore B riceve il riferimento validato, applica le scelte della persona e può riusare un’osservazione. Se A migliora soltanto la descrizione del modulo, B conserva il piano corrente.
 
-| Azione del modello | Decisione di Daodan |
-| --- | --- |
-| Confermare | Registra l’accordo e le prove. Il solo accordo del modello non aumenta il grado di certezza. |
-| Integrare | Controlla l’identità dell’elemento mancante, evita duplicati e verifica la relazione proposta. |
-| Ampliare | Espone una deduzione motivata, distinguendola da un fatto dichiarato o osservato. |
-| Correggere | Richiede il valore precedente, il valore proposto e le prove discriminanti. Il proprietario del dato valida la sostituzione nella vista. |
-| Contestare | Conserva il dato contestato, la prova contraria e il motivo del disaccordo. |
-| Segnalare incertezza | Registra ciò che manca e l’eventuale strumento in grado di verificarlo. |
-| Chiedere approfondimenti | Richiede prove ammesse dal contratto. Daodan decide quali recuperare, con quali limiti e quando fermarsi. |
+### 3.1 Revisione cumulativa dal primo passo a quello corrente
 
-Un errore del lettore deterministico richiede una correzione del lettore o una nuova verifica da parte dello strumento competente. Una risposta IA non può cambiare il contenuto acquisito di un file, un’osservazione, un’autorizzazione, una versione risolta o un verdetto di sicurezza.
+**Esempio.** Nella variante che usa solo i risultati disponibili fino al passo corrente, al 4 il negozio Arco sembra avere una sola interfaccia. Al 6 emerge una rotta amministrativa. Al 7 una nuova osservazione la attribuisce a un altro avvio. Il revisore può riaprire la classificazione del 4 e spiegare quale prova ha cambiato la conclusione.
 
-## 4. Applicazione ai nove passi
+La variante da provare consente di **riesaminare ogni conclusione dal passo 1 al passo Y**. Il passo corrente fornisce l’occasione della verifica. La sua responsabilità di scrittura rimane circoscritta. Il coordinatore affianca al compito una vista di sola lettura dei risultati correnti 1…Y, distinta dalle prove storiche di B. Nessuna modifica agli input v1 del passo.
 
-Le tabelle indicano i compiti candidati. Ciascuna riga identifica il passo responsabile dei dati. L’orchestratore decide se attivare un compito. Il riconoscimento di base, l’indicizzazione e il controllo delle dipendenze restano deterministici.
-
-### 4.1 Revisioni intermedie
-
-| Passo | Prove e istruzione | Risultato ammesso e controllo |
+| Quando | Perimetro riesaminabile | Domanda nuova |
 | --- | --- | --- |
-| 1 · Elenco file | Confrontare inventario, esclusioni e riferimenti a file mancanti. | Segnalare incongruenze di perimetro. Il lettore verifica l’esistenza e rispetta le esclusioni. Nessuna chiamata dedicata prevista inizialmente. |
-| 2 · Lettura codice | Confrontare errori di lettura, simboli e riferimenti irrisolti. | Localizzare una lacuna da riesaminare con il parser competente. Nessuna ricostruzione di codice assente. Nessuna chiamata dedicata prevista inizialmente. |
-| 3 · Stack | Confrontare dichiarazioni, dipendenze risolte e usi indicizzati. Distinguere le tecnologie rilevate dal ruolo che svolgono. | Segnalare un conflitto da riesaminare al passo 4. Il passo 3 conserva `stack.json` e rimane senza chiamate proprie. |
-| 4 · Moduli e interfacce | Verificare confini, ruoli, tecnologie e UI con manifesti, indice, ingressi e osservazioni. | Proporre attribuzioni e bersagli con prove. Verificare separatamente build, test e avvio. Un’omissione preserva le opzioni esistenti. |
-| 5 · Collegamento chiamate | Confrontare candidati statici e tracce della prima passata. | Formulare un’ipotesi sui casi ambigui da verificare nei passi 6–8. Il grafo prodotto dall’indicizzatore rimane distinto dalle ipotesi. |
-| 6 · Punti di ingresso | Interpretare registrazioni, gestori e destinazioni ambigue con i riferimenti del codice. | Proporre una regola o un candidato. Daodan ne verifica i riferimenti e prova la regola sugli ingressi pertinenti. |
-| 7 · Avvio e osservazione | Esaminare piano di base, avvii mancanti, selezioni e diagnostica mascherata. | Proporre comandi o correzioni. Un nuovo comando richiede selezione. Solo Kiri può produrre una nuova osservazione. |
-| 8 · Grafo | Verificare relazioni locali mancanti o in conflitto con indici e osservazioni. | Proporre collegamenti e regole con estremi esistenti, direzione e prove controllabili. |
-| 9 · Dipendenze | Confrontare copertura, versioni e identificativi mancanti con i prodotti a monte. | Segnalare al passo proprietario il dato mancante. Il catalogo e il motore delle versioni determinano il verdetto. Nessuna chiamata propria. |
+| Dopo i fatti del 4 | 1–4 | Inventario, sorgenti e stack giustificano moduli, ruoli e UI? |
+| Dopo i fatti del 6 | 1–6 | Quali attribuzioni precedenti sono incompatibili con chiamate e ingressi? |
+| Al 7, con esiti disponibili | 1–7 | Le osservazioni confermano il modulo, la superficie e l’avvio associati alle azioni? |
+| All’8, prima della sintesi | 1–8 | Quali interpretazioni precedenti non reggono alla prova dei percorsi costruiti? |
 
-### 4.2 Consolidamenti finali
+Questi sono punti possibili, senza obbligo di quattro chiamate aggiuntive. Una verifica cumulativa può sostituire la verifica locale quando ne copre il contratto. Al 7 la pianificazione precede Kiri. La revisione delle nuove osservazioni non rilancia automaticamente la pianificazione. La sintesi finale resta una domanda distinta.
 
-Un solo compito finale può coprire più righe. Le domande seguenti si formulano dopo la stabilizzazione delle viste.
+| Strategia | Input e istruzione per la revisione |
+| --- | --- |
+| Integrale, da zero | Ripartire dai fatti originali ammessi di 1…Y. Ricostruire ogni conclusione senza vedere i giudizi IA precedenti. Per ciascun soggetto citare prove favorevoli, contrarie o mancanti. |
+| Incrementale | Partire dall’indice delle conclusioni, delle fonti e delle differenze. Recuperare gli originali pertinenti e riesaminare anche le conclusioni precedenti che condividono quelle prove. Se le dipendenze sono incerte, ampliare il perimetro fino al riesame integrale consentito dal budget. |
 
-| Prove di partenza | Istruzione finale | Risultato per la persona |
+Nella prima strategia il coordinatore confronta il giudizio indipendente con la vista corrente **dopo** la risposta. In entrambe distingue i fatti originali dagli effetti di decisioni IA già applicate. Il pacchetto può essere suddiviso per soggetto. Ogni parte indica copertura, esclusioni e input indisponibili. Un campione o un taglio per limiti del modello non vale come verifica integrale.
+
+### 3.2 Come torna una correzione a un passo precedente
+
+**Esempio.** Un avvio di Cedar ha una nuova etichetta. La mappa può mostrarla subito dopo la validazione. Se cambia invece il modulo proprietario, la vecchia osservazione non basta a dimostrare la nuova attribuzione.
+
+1. Il compito restituisce gli identificativi esaminati, i casi irrisolti e le conclusioni motivate secondo i contratti dei rispettivi domini. Daodan confronta il risultato con la vista corrente e produce un rilievo per ogni differenza con proprietario, soggetto, campo, revisione, valore iniziale, proposta, prove e motivo. Il coordinatore ricava dai prodotti letti i consumatori interessati. Il modello non decide quali passi eseguire.
+2. Il proprietario convalida la proposta contro il proprio contratto. Una rettifica che riguarda un fatto degli strumenti richiede la prova dello strumento competente. Un rilievo senza prova sufficiente rimane pendente.
+3. Per un’annotazione indipendente, pubblicare la rettifica nella vista della seconda passata. Se la rettifica cambierebbe un input già consumato, mantenere coerente la versione pubblicabile e segnalare insieme il rilievo e i derivati da riverificare. Riprendere dal produttore soltanto in una nuova sessione esplicita, con i controlli del §2. Nessun salto indietro nel registro.
+4. Registrare quali conclusioni sono state davvero riesaminate. Il silenzio su un elemento non vale come conferma. Un giudizio precedente e un suo derivato non sono due prove indipendenti.
+
+La base B contiene già tutti i passi. Se al 6 o al 7 si ritrovano gli stessi fatti di B, il semplice avanzamento del numero di passo non aggiunge informazioni. Per questo la prova distingue l’effetto di rivedere tutto da quello di ricevere prove nuove. Per misurare la variante strettamente progressiva, escludere anche i dati successivi di B e i loro derivati. Se questa variante offre gli stessi risultati, si può valutare di eliminare il primo giro completo.
+
+## 4. Matrice dei nove passi
+
+Per ogni riga la prima passata esegue il lavoro degli strumenti. Nella seconda Daodan riusa o ricalcola quel lavoro prima di valutare un intervento IA. Un compito richiede un profilo abilitato, una domanda aperta, prove utilizzabili, un esito verificabile e un budget. Le righe descrivono anche come i dati confluiscono nella vista finale.
+
+| Passo | Revisione durante la seconda passata | Contributo al risultato finale |
 | --- | --- | --- |
-| 1 · Inventario ed esclusioni | Collegare le parti escluse alle funzionalità che dipendono da esse. | Limiti del perimetro che incidono sulla mappa. |
-| 2 · File e simboli leggibili | Individuare quali percorsi si interrompono per errori di lettura. | Spiegazione della copertura incompleta. |
-| 3 · Tecnologie e dichiarazioni | Correlare stack, moduli e uso osservato. | Ruoli di sviluppo, build, test e produzione con fonti. |
-| 4 · Moduli e UI | Ricostruire responsabilità e relazioni tra interfacce, componenti e servizi. | Schede funzionali, attribuzioni contese e interfacce ancora da esplorare. |
-| 5 · Chiamate | Riconciliare risoluzione statica, alternative e percorsi osservati. | Destinazioni dimostrate, possibili o irrisolte. |
-| 6 · Ingressi | Collegare azioni, rotte, eventi e gestori ai flussi. | Ingressi coperti e percorsi privi di conferma. |
-| 7 · Osservazioni | Confrontare quanto atteso, avviato e realmente raggiunto. | Funzioni esercitate, ostacoli e verifiche pendenti. |
-| 8 · Grafo | Controllare la continuità dei flussi fra moduli e spiegare le responsabilità del sistema. | Mappa consolidata e schede con riferimenti navigabili. |
-| 9 · Dipendenze | Contestualizzare i risultati del controllo nei moduli e nei flussi interessati. | Spiegazione con riferimenti al verdetto originale. L’assenza di una traccia non esclude un rischio. |
+| 1 · Elenco file | Solo strumenti. Verificare perimetro, esistenza ed esclusioni. | Il codice collega esclusioni e riferimenti ai moduli identificabili. |
+| 2 · Lettura codice | Solo strumenti. Conservare errori e copertura del parser. | Il codice associa mancate letture a file e simboli noti. |
+| 3 · Stack | Solo strumenti. Conservare dichiarazioni e versioni in `stack.json`. | Il passo 4 può confrontare i ruoli con gli usi indicizzati in B. |
+| 4 · Moduli e interfacce | Valutare separatamente `stack_review`, `runnable`, `hosts` e la rilevazione UI. Verificare ruolo, avviabilità, destinazioni e bersagli con dichiarazioni, indice e osservazioni. | Fornire al piano e alla mappa attribuzioni controllate. Una menzione di host non dimostra traffico né lo autorizza. |
+| 5 · Collegamento chiamate | Solo strumenti. Risolvere le chiamate, conservare alternative e lacune. | Dare riferimenti statici ai passi 6 e 8. Le tracce si confrontano per identità verificata. |
+| 6 · Punti di ingresso | Classificare forme ambigue e controllare regole sugli ingressi pertinenti. | Offrire al grafo ingressi e prove, con le ambiguità residue. |
+| 7 · Avvio e osservazione | Proporre avvii o rettifiche sulla diagnostica ammessa. Applicare le regole del §2.5. | Solo le osservazioni attribuibili a un’esecuzione in Kiri documentano il comportamento a runtime. |
+| 8 · Grafo | Proporre regole per i casi irrisolti. Daodan valida le regole e costruisce gli archi. | Sintetizzare flussi già verificabili, motivare divergenze e generare schede. |
+| 9 · Dipendenze | Solo strumenti. Usare fatti grezzi dell’inventario, catalogo locale e motore delle versioni. Escludere le reinterpretazioni IA. | Collegare i verdetti tramite identità verificabili. Nessuna deduzione sull’esposizione basata sul solo nome. |
 
-## 5. Organizzazione del codice e responsabilità
+### 4.1 Collocazione dei quattro compiti del grafo
 
-Il disegno riusa il [contratto della pipeline](https://github.com/acaprino/daodan/blob/6c28eb5c46c6f283659771fc6fa93a9ba9af807a/docs/specs/pipeline-contract.md) e il [protocollo dei compiti IA](https://github.com/acaprino/daodan/blob/6c28eb5c46c6f283659771fc6fa93a9ba9af807a/docs/architecture/services/ai-task-protocol.md). I nomi di nuovi compiti e campi negli esempi sono proposti.
+**Esempio.** Il passo 6 ha già classificato una forma d’ingresso del negozio. Il passo 8 usa la regola validata e si concentra sui collegamenti ancora ambigui. Il contatore mostra un solo tentativo di classificazione per quella domanda.
 
-| Responsabile | Compito |
+| Ordine nella passata 2 | Funzione di `graph_consolidation.py` | Responsabilità nella proposta |
+| --- | --- | --- |
+| 6 | `classify_entry_shapes` | Proporre regole `ingresso` per forme sconosciute. Registrare esito e impronta delle prove, anche per astensione o lacuna. |
+| 8, prima di `AssembleGraph.routes` | `consolidate_links` | Consumare l’esito del 6. Eliminare in questa modalità la chiamata interna ripetuta a `classify_entry_shapes`. Validare le regole con `flows.validate_rules`, verificarne l’effetto sui fatti e ricostruire i collegamenti con il codice di `flows`. |
+| 8, dopo la costruzione dei percorsi | `consolidate_system_map` | Verificare sequenze già numerate tramite `flow_paths.record`. Conservare revisioni e mappa in `entry-reviews.sqlite` e `system-map.json`. |
+| 8, dopo la mappa | `consolidate_cards` | Validare le schede di flusso e di codice prima di aggiornare `flow-cards.json` e `cards.sqlite`. |
+
+Gli ultimi due compiti leggono una revisione stabile del grafo. Un nuovo collegamento necessario è una lacuna assegnata al proprietario. Il modello non produce coppie di estremi, origine, generatori o grado di certezza. Il codice può costruire archi a partire da regole validate nella fase precedente.
+
+### 4.2 Chiusura dopo il passo 9
+
+**Esempio.** Una dipendenza vulnerabile appartiene a un modulo di Cedar. La vista identifica quel modulo e i percorsi a cui partecipa. Se manca la prova che il codice vulnerabile venga eseguito, la vista riporta il limite.
+
+La sintesi IA termina **nel passo 8**. Alla chiusura il coordinatore proietta sulla vista i fatti disponibili, compresi gli esiti aggiornati del 9. Incrocia inventario, esclusioni, `modules.json`, `sem_coverage`, `flow-links.json` e `security.json` per identità di file, modulo, simbolo o componente con versione. Per ogni relazione conserva la fonte. Dove manca una chiave univoca lascia la lacuna. Anche B dispone di questa proiezione deterministica per il confronto.
+
+Questa operazione di lettura e pubblicazione rimane esterna a `Registry`. Non aggiunge un passo, non chiama Mukade e non rimanda il verdetto di sicurezza al passo 8. Se un nuovo fatto rende obsoleta una sintesi, il coordinatore la indica come da riesaminare e conserva i dati attuali. Nessuna terza passata automatica.
+
+## 5. Responsabilità del codice
+
+| Sede | Responsabilità proposta |
 | --- | --- |
-| Orchestratore in `daodan/core/pipeline/` | Seleziona passata, passi e modalità. Tiene separati gli input di riferimento e la vista corrente. Gestisce dipendenze, arresto e pubblicazione. |
-| Produttore deterministico | Raccoglie i fatti con gli strumenti ufficiali. Ricalcola ciò che serve e descrive la copertura. |
-| Compito di dominio | Definisce ammissibilità, dati, istruzioni, schemi versionati, richieste aggiuntive, controlli delle citazioni e regola di arresto. |
-| Esecutore comune in `daodan/core/delegated_tasks/` | Fornisce `ask(system, schema, text)`, applica la mascheratura e i controlli strutturali, gestisce riuso, annullamento, errori e metriche. |
-| Adattatore del motore in `daodan/core/engines.py` | Comunica esclusivamente con Mukade. Gestisce il trasporto e gli eventuali nuovi tentativi. |
-| Consumatore del risultato | Verifica che la proposta sia ancora applicabile, decide come rappresentarla e quali prodotti rivalutare. |
+| `daodan/core/pipeline/`, contesto e coordinatore | Ordinare le sessioni, risolvere la vista e le prove, verificare dipendenze, autorizzazioni e validità, pubblicare lo stato. |
+| Compito nel dominio o in `delegated_tasks/` | Definire soggetti, condizioni di attivazione, dati ammessi, schemi, istruzioni, limiti, turni, controlli per elemento ed esito del silenzio. Riusare `given`, `asked`, `check` ed `ensure` dove presenti. |
+| `delegated_tasks.run` e chiamata condivisa | Eseguire un turno, applicare le protezioni comuni, rendere disponibili causa e misure. |
+| `engines.py` | Risolvere il profilo ammesso, dialogare con Mukade, gestire trasporto, annullamento e tentativi. |
+| `ui_context._EngineUIModel` | Adattare le prove UI mantenendo il percorso locale per la mascheratura. Conservare il contratto autonomo di `daodan.ui`, indipendente da `daodan.core`. |
+| `graph_consolidation.py` e consumatori | Controllare regole, percorsi e schede con i rispettivi validatori. Applicare solo modifiche ammesse nella vista della passata. |
 
-### Una sola definizione per ogni contratto
+Identificare il contratto per passo, funzione, modalità e versione. Tenere insieme schema locale, dati trasmessi, schema di risposta, istruzioni, esempi e test. Documentare per ciascuno il consumatore, le cause di arresto e la misura di efficacia. I nomi `ui.review/v1` e `ui.consolidation/v1` del §7 sono proposti. Il primo appartiene all’adattatore UI del 4, il secondo è una specializzazione della sintesi dei percorsi dell’8. Non occorre un secondo esecutore o una chiamata aggiuntiva per ogni interfaccia.
 
-Registrare i compiti per **passo, funzione, modalità e versione**. Tenere vicini al dominio lo schema locale, lo schema inviato, lo schema di risposta, le istruzioni e i test. Creare moduli separati quando le due modalità hanno controlli o dipendenze distinti.
+## 6. Dialogo tramite Mukade
 
-```text
-daodan/core/
-  pipeline/                  ordine, revisioni, dipendenze
-  delegated_tasks/           esecutore e registro comuni
-    ...                      compiti già presenti
-    ui_review.py             proposta per la revisione intermedia
-    ui_consolidation.py      proposta per il consolidamento finale
-  ui_context.py              adattatore e mascheratura per file
-  graph_consolidation.py     regole e controlli del grafo
-  engines.py                 trasporto tramite Mukade
-daodan/ui/                   contratto UI autonomo
-```
+**Esempio.** Un file di Cedar contiene un segreto riconoscibile dal percorso. Il compito vuole inviarne dieci righe. Daodan controlla il file con il percorso prima di estrarre le righe e blocca il turno se la protezione fallisce.
 
-Per ogni compito documentare il consumatore, le condizioni di attivazione, le prove consentite, gli esempi di ogni turno, i limiti, la validazione, l’effetto dell’astensione e il criterio di efficacia. Riutilizzare le responsabilità già presenti in `given`, `asked`, `check` ed `ensure`. Il pacchetto autonomo `daodan.ui` mantiene l’indipendenza da `daodan.core`.
+### 6.1 Un turno condiviso
 
-## 6. Protocollo di comunicazione
+La proposta mantiene `ask(system, schema, text)` per testo semplice. Quando il contenuto dipende dal percorso, il chiamante fornisce all’esecutore segmenti ordinati con percorso locale, contenuto completo e intervallo richiesto, prima di concatenare o tagliare. Un percorso necessario mancante blocca l’invio. Il percorso assoluto rimane locale.
 
-Il contratto `daodan/analysis/v1` regola l’invocazione dei passi. Il dialogo qui descritto riguarda Daodan che interroga un modello. La chiamata comune passa da `engine.run` a `mukade ask --json`. L’adattatore legge `mukade.ask/1` e consegna al compito l’oggetto controllato o una causa di mancata risposta.
+1. Il compito seleziona prove e identificativi, prepara istruzioni di sistema fidate e uno schema di risposta chiuso. I dati del progetto, compresi nomi, commenti e log, restano dati non fidati.
+2. L’esecutore maschera ogni fonte con il relativo percorso, applica i ritagli e i limiti, assembla il messaggio e verifica di nuovo l’intero pacchetto. Ripete i controlli a ogni turno. Nella richiesta entrano solo dati pertinenti e consentiti.
+3. Il motore invoca esclusivamente `mukade ask --json`, in isolamento, senza strumenti o accesso diretto al progetto. Passa lo schema una volta. Delega al trasporto la sola politica di ritentativo transitorio. Controlla l’annullamento prima, durante e dopo la chiamata e durante l’attesa fra tentativi.
+4. `engines._ask_outcome` interpreta la busta `mukade.ask/1`. L’esecutore controlla errore e troncamento **prima** di estrarre o interpretare il JSON applicativo, incluso `answer_of`. Solo una risposta integra supera il controllo strutturale e passa al validatore del compito.
+5. Il chiamante riceve un oggetto controllato o `None`. Un esito locale separato conserva causa, misure e riferimenti del turno. I messaggi di avanzamento non devono esporre contenuto, chiavi o risposte grezze.
 
-### 6.1 Dati locali e dati trasmessi
+**Esempio.** Mukade restituisce un testo che comincia con `{"ok":true}` e indica `truncated=true`. Daodan scarta l’intero turno anche se il primo oggetto è leggibile. Nessun elemento di quel turno diventa un risultato o alimenta la cache.
 
-| Sede | Contenuto |
+Oggi `_ask_outcome` può già segnalare `truncated`. La proposta rende il blocco obbligatorio per `delegated_tasks.run` e la sua `invoke`, `graph_consolidation._ask_json` e `ui_context._EngineUIModel`. Conserva le segnalazioni specifiche già emesse e uniforma la causa del turno. Anche l’adattatore UI riceve `cancelled` e `retry_on_transient`.
+
+### 6.2 Domande successive e misure
+
+**Esempio.** Il modello chiede la prova `r7` offerta nella domanda. Daodan la trova nella base e la aggiunge al turno successivo. Una seconda richiesta identica senza nuove prove chiude il dialogo con la lacuna residua.
+
+Il compito sceglie se ammettere una proposta, un’astensione o una richiesta di contesto. Daodan verifica che il riferimento sia offerto, valido e non già esaurito. Il modello non apre file, non seleziona versioni e non ottiene nuovi permessi. Il compito termina con risposta conclusiva, nessuna nuova prova, annullamento o esaurimento di un limite. Definire prima della chiamata turni, dimensioni, durata e costi consentiti. Se un limite obbligatorio non è applicabile, segnalare il blocco.
+
+Un tentativo transitorio ripete la stessa richiesta entro il budget. Un nuovo turno contiene prove o un errore di validazione utile previsto dal compito. Nessuna ripetizione automatica per troncamento o per ottenere una decisione diversa.
+
+| Dati locali | Regola proposta |
 | --- | --- |
-| Locale, gestito da Daodan | Identificativo di analisi, passata, revisione, compito, modalità, versioni, profilo, limiti, autorizzazioni e corrispondenza fra identificativi e prove originali. |
-| Istruzione di sistema | Obiettivo del turno, operazioni ammesse, condizioni di astensione e regole sulle citazioni. Proviene dal codice del compito. |
-| Richiesta mascherata | Domanda, soggetti ammessi, valori da controllare, prove numerate, lacune ed eventuali riferimenti richiedibili. |
-| Risposta del modello | Risultato tipizzato del compito oppure richiesta motivata di ulteriore contesto previsto dal contratto. |
-| Esito locale | Risposta validata, esito per elemento, provenienza, modifiche ammesse, cause degli scarti e costi disponibili. |
+| Identità | Analisi, passata, compito, contratto, modalità, domanda, turno, tentativo e impronte delle prove. |
+| Causa | Distinguere disabilitato, non disponibile, input trattenuto, annullato, scaduto, errore motore, troncato, invalido, astensione ed esito valido. |
+| Misure | Propagare da `_ask_outcome` token di ingresso e uscita, importo, valuta o unità e durata del fornitore se presenti. Misurare separatamente il tempo trascorso con orologio monotono. Il timeout configurato è un limite. |
+| Rendiconto | Contare tutti i tentativi anche falliti. Distinguere dati ignoti da zero e totali parziali da totali completi. Un riuso non addebita di nuovo l’inferenza originaria. |
 
-La disponibilità dell’intera prima passata è una proprietà di Daodan. A Mukade arriva solo il contesto pertinente al turno. Tutti i contenuti del progetto, inclusi nomi, commenti e log, sono dati non fidati. Mascherare per file prima di ritagliare il testo quando il percorso conta, poi verificare il pacchetto completo a ogni turno. Se il controllo fallisce, bloccare l’invio.
+## 7. Il pannello ordini di Cedar
 
-### 6.2 Turni e regole di arresto
+**Esempio.** Cedar dichiara `s1` in `apps/shop` e `s2` in `apps/admin`. La persona ammette l’esplorazione di entrambi. La prima passata registra ingressi e controlli tramite gli strumenti, mentre `ui.json` e `runnable-box.json` restano `stub`. Al passo 4 della seconda passata si chiede la prima classificazione IA del pannello.
 
-1. Il compito prepara la domanda e verifica che le prove possano sostenere almeno un esito utile. Se uno strumento risolve già la domanda, registra il risultato localmente.
-2. L’esecutore convalida il pacchetto, applica i limiti e interroga Mukade in isolamento, senza accesso diretto del modello al progetto o agli strumenti.
-3. Il modello può rispondere, astenersi o chiedere altre prove fra quelle offerte. L’adattatore traduce gli stati nel formato del singolo compito.
-4. Daodan verifica identità, perimetro e disponibilità. Può allegare nuove prove o richiedere un approfondimento allo strumento competente entro le autorizzazioni esistenti. Ogni richiesta di nuova esecuzione segue le regole del passo 7.
-5. Il compito chiude il dialogo quando riceve un esito terminale, non ottiene nuove prove, raggiunge un limite o riceve un annullamento. Conserva gli esiti indipendenti già validi e segnala le domande rimaste aperte.
+Gli esempi sono fittizi. I JSON mostrano i contratti applicativi proposti, prima della codifica di trasporto. Identificativi, passata e validità sono controllati localmente. La radice dell’app e la directory di lavoro del comando sono attributi distinti anche quando coincidono.
 
-I limiti di turni, dimensioni, durata e costo sono definiti per compito prima dell’esecuzione. Un nuovo tentativo di trasporto ripete la stessa richiesta. Un turno ulteriore contiene informazioni nuove. Entrambi concorrono al consumo registrato. È vietato ripetere una domanda immutata per ottenere un verdetto preferito.
+### 7.1 Revisione del passo 4
 
-## 7. Esempio completo · Il pannello ordini di Cedar
-
-**Esempio.** Cedar avvia due app dallo stesso workspace. Il piano contiene già un avvio per il pannello ordini, ma il rilevatore lo ha classificato come documentazione. L’osservazione della prima passata consente di riesaminare questa attribuzione. I dati seguenti sono fittizi. I JSON illustrano i contenuti applicativi proposti, prima della codifica di trasporto.
-
-### 7.1 Revisione intermedia del passo 4
-
-**Istruzione.** Verifica il tipo di interfaccia e il collegamento al comando esistente. Distingui la radice dell’app dalla directory di esecuzione. Cita le prove che distinguono un’app da un esempio o dalla documentazione. Se manca una prova, chiedila fra quelle offerte o dichiara l’incertezza. Conserva gli altri bersagli.
+**Istruzione.** Verifica il tipo di interfaccia e il riferimento all’avvio. Distingui un’applicazione dalla documentazione e da un ambiente di prova. Cita le prove determinanti. Se manca un riscontro, chiedi una delle prove offerte oppure dichiara l’incertezza.
 
 **Prima richiesta di Daodan**
 
@@ -212,16 +259,16 @@ I limiti di turni, dimensioni, durata e costo sono definiti per compito prima de
 {
   "contract": "ui.review/v1",
   "question": "q4",
-  "subject": {"id": "admin", "root": "apps/admin", "kind": "docs"},
+  "subject": {"id": "admin", "root": "apps/admin", "kind": null},
   "evidence": [
-    {"id": "e1", "step": 4, "start": "s2", "cwd": ".", "workspace": "apps/admin"},
-    {"id": "e2", "step": 6, "module": "admin", "page": "/orders"}
+    {"id": "e1", "source": "B", "step": 4, "start": "s2", "cwd": "apps/admin"},
+    {"id": "e2", "source": "B", "step": 6, "module": "admin", "page": "/orders"}
   ],
   "available": [{"ref": "r7", "kind": "observed_controls", "start": "s2"}]
 }
 ```
 
-**Richiesta di approfondimento del modello**
+**Richiesta di contesto del modello**
 
 ```json
 {
@@ -231,7 +278,7 @@ I limiti di turni, dimensioni, durata e costo sono definiti per compito prima de
 }
 ```
 
-Daodan controlla che `r7` appartenga alla domanda e che l’osservazione sia ancora valida. In questo esempio il contratto consente un solo approfondimento. Il secondo turno ripete il contesto necessario e aggiunge la prova mascherata. Il modello non legge direttamente il registro degli avvii.
+Il contratto di esempio consente un solo approfondimento. Daodan verifica la validità di `r7` e ripete i dati necessari per un turno indipendente.
 
 **Seconda richiesta di Daodan**
 
@@ -239,11 +286,11 @@ Daodan controlla che `r7` appartenga alla domanda e che l’osservazione sia anc
 {
   "contract": "ui.review/v1",
   "question": "q4",
-  "subject": {"id": "admin", "root": "apps/admin", "kind": "docs"},
+  "subject": {"id": "admin", "root": "apps/admin", "kind": null},
   "evidence": [
-    {"id": "e1", "step": 4, "start": "s2", "cwd": ".", "workspace": "apps/admin"},
-    {"id": "e2", "step": 6, "module": "admin", "page": "/orders"},
-    {"id": "e3", "step": 7, "start": "s2", "page": "/orders",
+    {"id": "e1", "source": "B", "step": 4, "start": "s2", "cwd": "apps/admin"},
+    {"id": "e2", "source": "B", "step": 6, "module": "admin", "page": "/orders"},
+    {"id": "e3", "source": "B", "step": 7, "start": "s2", "page": "/orders",
      "controls": ["Filtra ordini", "Apri ordine"], "event": "order_opened"}
   ],
   "available": []
@@ -257,34 +304,43 @@ Daodan controlla che `r7` appartenga alla domanda e che l’osservazione sia anc
   "question": "q4",
   "status": "proposal",
   "subject": "admin",
-  "action": "correct",
+  "action": "classify",
   "field": "kind",
-  "before": "docs",
+  "before": null,
   "after": "app",
   "start": "s2",
   "evidence": ["e1", "e2", "e3"]
 }
 ```
 
-**Controllo.** Daodan verifica che il soggetto sia ancora classificato come `docs`, che il comando corrisponda al workspace e che pagina e azione siano attribuibili allo stesso avvio. Il tipo `app` rimane un’interpretazione attribuita al modello. Il gesto registrato resta un’osservazione. Se l’avvio serve anche un esempio indistinguibile, la correzione resta da verificare.
+Daodan controlla soggetto, valore iniziale, modulo e identità dell’avvio. Il tipo `app` rimane un’interpretazione del modello. Il gesto registrato resta un’osservazione. Per costruire un bersaglio UI servono anche tecnologia, superficie e comando verificati secondo il contratto nativo. Una proposta su `s2` lascia intatto `s1`.
 
-### 7.2 Consolidamento finale della stessa interfaccia
+**Esempio.** Se due avvii di Cedar competono per la stessa radice normalizzata `.`, l’App può selezionare un’alternativa. Non può certificare che entrambe siano state esplorate nella stessa selezione.
 
-**Istruzione.** Ricostruisci l’operazione dal controllo al servizio usando gli identificativi forniti. Specifica fin dove arriva la traccia e quali collegamenti sono soltanto possibili. Segnala il primo tratto privo di prova. Non proporre comandi o modifiche ai moduli.
+Oggi `dynamic.app.chosen` e `_picked` riducono la selezione degli avvii a una voce per radice. Il piano riflette questa scelta. Due nomi di app nel prompt non risolvono la collisione. Per distinguerle occorrerebbe prima propagare un’identità di avvio comune a piano, selettore, esecuzione, tracce e osservazioni. Fino ad allora l’attribuzione ambigua resta aperta.
 
-**Richiesta finale di Daodan**
+### 7.2 Consolidamento del passo 8
+
+**Esempio.** Il grafo del pannello dimostra che l’azione memorizza l’ordine selezionato. Il browser ha anche inviato una richiesta al servizio ordini. La sola registrazione della rotta sul server non prova quale gestore abbia risposto.
+
+**Istruzione.** Descrivi il percorso dimostrabile della scheda usando soltanto i numeri forniti e i dati scambiati. Distingui l’effetto locale, la richiesta osservata e la dichiarazione della rotta. Indica quale verifica resta aperta. Se il percorso è discontinuo o manca l’effetto, dichiaralo irrisolto.
+
+**Richiesta di Daodan**
 
 ```json
 {
   "contract": "ui.consolidation/v1",
   "question": "q8",
-  "subject": {"id": "admin", "kind": "app", "origin": "review:q4"},
-  "evidence": [
-    {"id": "e4", "step": 7, "trace": "t1", "from": "admin.open", "to": "client.load"},
-    {"id": "e5", "step": 7, "trace": "t1", "from": "client.load", "to": "GET /orders/{id}"},
-    {"id": "e6", "step": 6, "route": "GET /orders/{id}", "handler": "orders.read"}
+  "card_id": "c1",
+  "subject": "admin",
+  "steps": [
+    {"n": 1, "parent": null, "type": "chiama", "label": "Seleziona ordine"},
+    {"n": 2, "parent": 1, "type": "scrive", "target": "store:selected_order", "end": "effetto"}
   ],
-  "gaps": ["server_execution_unobserved"]
+  "evidence": [
+    {"id": "e4", "kind": "observed_request", "start": "s2", "request": "GET /orders/42"},
+    {"id": "e5", "kind": "declared_route", "route": "GET /orders/{id}", "handler": "orders.read"}
+  ]
 }
 ```
 
@@ -294,82 +350,101 @@ Daodan controlla che `r7` appartenga alla domanda e che l’osservazione sia anc
 {
   "question": "q8",
   "status": "proposal",
-  "flow": "Apertura di un ordine",
-  "links": [
-    {"from": "admin.open", "to": "client.load", "evidence": ["e4"]},
-    {"from": "client.load", "to": "GET /orders/{id}", "evidence": ["e5"]},
-    {"from": "GET /orders/{id}", "to": "orders.read", "evidence": ["e6"]}
-  ],
-  "open_checks": [{"target": "orders.read", "missing": "server_execution"}]
+  "card_id": "c1",
+  "name": "Selezione di un ordine",
+  "area": "amministrazione",
+  "types": ["ui_ux"],
+  "steps": [1, 2],
+  "data": ["Identificativo ordine", "Ordine selezionato"],
+  "open_checks": [{"evidence": ["e4", "e5"], "missing": "server_execution"}]
 }
 ```
 
-**Controllo.** Daodan ricostruisce il grado di prova di ogni tratto dagli originali. I primi due condividono la traccia `t1`. Il terzo è una registrazione di rotta. La mappa mostra la richiesta di apertura dell’ordine inviata dal pannello e il gestore dichiarato dal servizio. L’esecuzione del gestore resta da verificare.
+L’adattatore separa i controlli pendenti dalla decisione per `flow_paths.record`. Daodan risolve i numeri nella scheda della stessa revisione, controlla continuità, dati per tratto ed effetto terminale. Ricostruisce gli archi dagli originali. Se manca l’effetto, la decisione resta irrisolta. Le prove `e4` ed `e5` non creano un arco verso il gestore. Scambiare le risposte fra `q4` e `q8`, citare un numero estraneo o inviare `links`, `from`, `to` o un grado di certezza fa fallire la validazione.
 
-La risposta intermedia aggiorna un attributo del componente. La risposta finale descrive un flusso tra componenti. Invertire i due schemi deve produrre uno scarto prima di modificare la vista.
+## 8. Validazione e riuso
 
-## 8. Convalida, pubblicazione e riuso
+### 8.1 Tenere distinta la proposta dall’effetto
 
-Per ogni elemento conservare localmente soggetto, domanda, modalità, revisione, valore iniziale, proposta, riferimenti, esito, motivazione e consumatori interessati. Risolvere gli identificativi contro le prove concesse a quella domanda. Due citazioni concordi non sostengono una contestazione solo perché sono due.
+**Esempio.** Il modello restituisce `kind: cli` e `runnable: false`. Oggi `runnable.check` può segnalare `box_module_inconsistent`, ma `runnable.units` esclude comunque il modulo se il valore è `false`. Anche un `false` privo di classificazione può escluderlo.
 
-| Evento | Comportamento richiesto |
+La variante da provare richiede una **modifica esplicita a `runnable.units`** e ai consumatori che pianificano o rivedono i comandi. Applicare l’esclusione solo se la classificazione è completa, coerente e ammessa dal contratto. Altrimenti conservare la risposta, segnalare il conflitto e tenere il modulo fra i candidati. La scelta dei test resta separata dall’avvio autonomo. La permanenza nel piano non autorizza l’esecuzione.
+
+Per ogni elemento conservare domanda, modalità, revisione, soggetto, valore iniziale, proposta, fonti, esito e motivazione. Verificare che gli identificativi citati appartengano alla domanda e che gli originali siano ancora validi al momento della pubblicazione.
+
+| Esito | Azione |
 | --- | --- |
-| Proposta valida e pertinente | Pubblicare nella vista ammessa dal contratto. Una deduzione resta identificabile come tale. |
-| Astensione esplicita | Conservare il risultato disponibile e il motivo dell’incertezza. |
-| Risposta parziale o elemento omesso | Convalidare gli elementi indipendenti. Registrare gli identificativi rimasti senza risposta. Il silenzio non prova un’assenza. |
-| Citazione esterna, duplicato, soggetto estraneo o contraddizione | Scartare l’effetto dell’elemento, registrare la causa e preservare la prova originale. |
-| Risposta troncata o struttura principale illeggibile | Chiudere il turno come inutilizzabile. Conservare solo esiti già convalidati nei turni precedenti secondo il contratto. |
-| Motore assente, errore, blocco di riservatezza o limite raggiunto | Distinguere le cause. Conservare i risultati indipendenti e rendere visibili le lacune. |
-| Annullamento della persona | Fermare i turni e il lavoro restante. Non pubblicare risultati incompleti come definitivi. |
+| Proposta valida | Pubblicare nella sola vista ammessa, con provenienza e dipendenze. |
+| Astensione o omissione | Conservare il dato disponibile, registrare il motivo o il soggetto senza risposta. Un’omissione non produce `no_ui`. |
+| Risposta parziale integra | Accettare elementi indipendenti solo se il contratto lo consente. Mostrare la copertura effettiva. |
+| Duplicato, conflitto, prova estranea o obsoleta | Scartare l’effetto dell’elemento interessato e registrare il motivo. Una risposta recente da sola non risolve il conflitto. |
+| Busta troncata o struttura principale invalida | Scartare l’intero turno. Solo esiti indipendenti di turni precedenti già convalidati possono restare. |
+| Motore assente, errore, input trattenuto o limite raggiunto | Distinguere le cause. Mantenere i prodotti indipendenti disponibili. |
+| Annullamento | Fermare i turni, le esecuzioni e la pubblicazione incompleta. Conservare B e l’ultima vista conclusa. |
 
-**Esempio.** Se il modello propone `kind: cli` e `runnable: false`, la risposta originale resta consultabile. La variante proposta mantiene il modulo tra quelli da esaminare e segnala il conflitto. Le proposte di test per una libreria seguono un criterio separato dall’avvio autonomo.
+### 8.2 Quando una risposta è ancora applicabile
 
-**Riuso.** La chiave comprende modalità, versione del compito, schemi, istruzioni, profilo e modello noto, prove effettive, limiti e versione del validatore. Esclude i segreti. Una prova aggiunta al passo 6 può rendere superata una classificazione del passo 4. Registrare la causa del ricalcolo ed evitare una seconda chiamata quando le prove pertinenti sono identiche. Fallimenti e risposte parziali seguono le regole di validità del rispettivo compito.
+**Esempio.** La persona cambia profilo conservando gli stessi file. Daodan non riapplica la classificazione UI ottenuta col profilo precedente. Una nuova regola che cambia le relazioni porta a ricalcolare collegamenti, percorsi e schede dipendenti nella seconda vista.
 
-**Conflitti.** La risposta più recente non prevale automaticamente. Una proposta che contraddice una prova verificata richiede una verifica del proprietario. Se il conflitto rimane, si mostrano le alternative. L’IA non può autorizzare traffico, modificare le versioni degli strumenti, approvare esecuzioni o promuovere una semplice menzione a connessione osservata.
+La chiave comune comprende contratto e modalità, perimetro di revisione, versioni di compito e validatore, schemi di richiesta e risposta, istruzioni effettive, prove e dipendenze, limiti, politica di mascheratura, profilo e identità stabile del servizio se disponibile. Escludere segreti e credenziali. Separare le viste anche a parità di contenuto. A ogni lettura ricontrollare autorizzazioni, completezza, validità dei riferimenti e compatibilità della provenienza. Un fallimento non soddisfa una nuova domanda.
 
-## 9. Verifica e criteri di adozione
+| Punto critico attuale | Modifica richiesta |
+| --- | --- |
+| `ui_context._inputs_digest` tiene conto di inventario, versioni e prodotti ma non dell’intero contratto IA | Integrare l’impronta comune per `ui.json`. Uno stato `ran` da solo non basta. |
+| `consolidate_links` può uscire con `project_rules` presente | Verificare origine e impronta delle regole rispetto a snapshot, profilo e contratto. Conservare separatamente regole umane valide. Ricalcolare le derivate superate prima di `routes`. |
+| `delegated_tasks.digest` può conoscere soltanto il nome dell’endpoint | Se manca una revisione stabile e verificabile del servizio remoto, limitare il riuso alla stessa analisi e configurazione. Registrare data e profilo. L’alias da solo non autorizza il riuso tra analisi. |
 
-### Prove prima di nuove chiamate
+## 9. Verifiche e misure
+
+### 9.1 Casi di accettazione della proposta
+
+Questi casi descrivono verifiche da implementare. Non sono risultati di una corsa delle due passate.
 
 | Caso | Esito atteso |
 | --- | --- |
-| Prima passata con profilo configurato e cache IA popolata | Zero chiamate al modello e nessuna proposta precedente usata come fatto di partenza. |
-| Correzione del passo 4 senza effetti a valle | La vista del passo migliora, con valore precedente e prova conservati. Nessun ricalcolo superfluo. |
-| Due app avviate dalla stessa radice, risposta vuota o parziale | Nessuna app già esplorabile viene esclusa per omissione. Restano visibili le pagine osservate. |
-| Richiesta di una prova estranea o ripetuta | Nessuna divulgazione. Il dialogo si ferma se manca nuovo contesto utile. |
-| Input modificato, schema o profilo cambiato | Una risposta superata non viene applicata alla nuova revisione. |
-| Ruolo incompatibile con l’avviabilità | Il conflitto è visibile, i comandi di base e le opportunità di test sono preservati. |
-| Menzione di servizio classificata come candidata | Nessun nuovo permesso di rete e nessuna connessione dichiarata osservata. |
-| Traccia client senza evento del server | La mappa distingue la richiesta inviata dal gestore effettivamente eseguito. |
-| Risultato finale in conflitto con una revisione locale | Si registra la verifica pendente senza riscrivere gli originali o avviare un ciclo automatico. |
+| Profili per compito e UI, motore iniettato e vecchi prodotti IA già su disco | Nella prima passata zero chiamate e stessi fatti di una vista pulita. Kiri rimane disponibile per gli avvii ammessi. |
+| Regole IA, aggiornamento di una scheda e riavvio del 4 nella seconda passata | B resta immutato, inclusi i collegamenti e lo stato dei passi 5–9. Nessuna chiusura prematura o doppia sintesi in App. |
+| Avvio equivalente, nuovo comando proposto, nuovo host o login scaduto | Riuso solo nel primo caso. Negli altri si applicano le rispettive decisioni senza duplicare richieste valide. |
+| Avvii distinti, radice condivisa, UI omessa o risposta vuota | Distinguere l’avvio osservato, conservare gli altri candidati e lasciare esplicita l’attribuzione ambigua. |
+| Risposta UI, grafo o compito delegato con prefisso JSON valido e `truncated=true` | Nessun recupero del prefisso, scrittura o riuso. Causa distinta e misure disponibili conservate. |
+| Segreto riconoscibile solo dal percorso o a cavallo del ritaglio | Controllo sul file completo prima del taglio e verifica finale. Nessun invio se un controllo fallisce. |
+| Annullamento durante l’attesa o richiesta ripetuta di una prova | Nessun tentativo ulteriore. Stato annullato o lacuna motivata secondo la causa. |
+| Stessi sorgenti e diverso profilo, prompt, schema o servizio remoto senza revisione stabile | Invalidare i riusi interessati secondo il §8.2, comprese regole e viste derivate. |
+| Attribuzione del 4 contraddetta al 7, oppure semplice rettifica descrittiva | Nel primo caso esporre i dipendenti da riverificare. Nel secondo mantenere il piano valido. |
+| Percorso discontinuo, numero assente, arco suggerito, richiesta osservata senza esecuzione server | Nessun arco o effetto inventato. Il gestore rimane da verificare. |
+| `runnable: false` incoerente e comando di test valido | La variante conserva il candidato e il test. Confrontare con l’esclusione attuale. |
+| Proiezione finale con CVE e identità di modulo incerta | Zero chiamate dopo l’8. Conservare il verdetto senza attribuire l’esposizione a un percorso incerto. |
 
-### Come misurare il contributo dell’IA
+### 9.2 Misurare il valore del riesame
 
-Confrontare le stesse revisioni, gli stessi strumenti, le stesse autorizzazioni e obiettivi indipendenti. Distinguere il risultato degli strumenti, il risultato ottenibile incrociando i dati deterministici di tutti i passi e il contributo ulteriore delle due modalità IA. Questo confronto aggiuntivo appartiene solo al benchmark.
+**Esempio.** Due strategie trovano lo stesso errore al 7. Una lo poteva già correggere al 4 con i dati di B. L’altra ha avuto bisogno di una nuova osservazione. Il rapporto distingue il momento della scoperta dalla disponibilità della prova.
 
-- **Qualità locale.** Errori presenti, presentati e correggibili, correzioni verificate, omissioni recuperate, false aggiunte, false contestazioni e copertura dei controlli.
-- **Qualità globale.** Flussi verificati in più, collegamenti infondati, contraddizioni risolte, osservazioni perse e lacune ancora aperte.
-- **Costo e affidabilità.** Turni, tentativi, riusi, durata, caratteri, token e costo quando disponibili. Indicare come ignoto ciò che Mukade non comunica. Separare il tempo di Kiri.
-- **Decisione.** Fissare prima di ogni prova le soglie del compito, i controlli negativi e i motivi di arresto. Mostrare guadagni e perdite per progetto. Una risposta corretta deve poter superare il validatore con le prove realmente inviate.
+Confrontare sulle stesse revisioni, con strumenti e autorizzazioni uguali, etichette indipendenti e condizioni di arresto fissate prima della prova.
 
-**Esempio.** Nel [campione storico di Stack Review](https://github.com/acaprino/daodan/blob/6c28eb5c46c6f283659771fc6fa93a9ba9af807a/benchmarks/stack-review/README.md#which-errors-reach-the-model), su 132 errori uno solo è arrivato al modello e nessuno era correggibile. Su NormCap, il ricalcolo effettuato sui [dati della corsa del 26 dicembre](https://github.com/acaprino/daodan/actions/runs/51933760359) mostra che l’incrocio tra dichiarazioni e riferimenti del passo 5 recupera 6 omissioni su 14 senza modello. Il risultato riguarda un solo progetto Python. Per D21.2 servono almeno due progetti migliorabili rispetto alla base. Si propone di verificare anche il vantaggio rispetto all’incrocio deterministico prima di ripetere l’inferenza.
+1. Misurare gli strumenti soli e poi il miglior incrocio deterministico degli stessi fatti. Attribuire al codice i miglioramenti ottenuti senza inferenza.
+2. Confrontare revisione locale, riesame integrale 1…Y e riesame incrementale del §3.1. Tenere costante l’accesso a B e registrare ogni differenza di copertura. Ripetere senza i dati successivi di B per misurare se la prima passata completa serve davvero.
+3. Misurare separatamente il contributo della sintesi finale e quello delle nuove osservazioni in Kiri. Non attribuire all’IA un vantaggio dovuto soltanto a un permesso o a un’esecuzione aggiuntiva.
 
-## 10. Ordine di adozione proposto
+Per ogni strategia riportare per progetto errori presenti, inviati e correggibili, recuperi confermati, errori introdotti, false aggiunte e contestazioni, risultati persi, flussi dimostrati e lacune. Evidenziare le correzioni di passi precedenti trovate solo dal riesame integrale e le conclusioni corrette che ogni variante ha peggiorato. Registrare turni, tentativi, riusi, durata, token e costo con copertura dei dati. Separare tempo e avvii di Kiri. Scegliere per compito usando il guadagno verificato a parità di budget, con soglie dichiarate prima della misura.
 
-1. **Rendere confrontabili le passate.** Isolare il risultato senza IA, la provenienza delle prove e le modifiche della seconda passata. Verificare che disattivare l’IA ripristini la vista di riferimento.
-2. **Condividere un turno tramite Mukade.** Riprodurre le risposte registrate nei diversi adattatori e verificare mascheratura, annullamento, risposte parziali e diagnostica.
-3. **Provare entrambe le modalità su una UI.** Verificare il caso Cedar con risposte simulate, quindi misurare su progetti con zero, una e più interfacce. Separare il riconoscimento dall’esecuzione in Kiri.
-4. **Valutare ogni altro compito separatamente.** Per `runnable` separare classificazione e scelta delle attività. Per `stack_review` verificare prima le prove indicizzate. Per `hosts` distinguere il ruolo del file dalla destinazione e coordinarsi con il lavoro I2 del passo 6.
+**Esempio.** Nel [campione storico di Stack Review](../../../benchmarks/stack-review/README.md#which-errors-reach-the-model), su 132 errori etichettati ne è arrivato uno al modello e nessuno era correggibile. I 18 errori di NormCap del campione non sono arrivati al modello. Questa prova misura la disponibilità degli input.
 
-Restano da fissare per ciascun compito il budget numerico, le soglie di adozione e l’attivazione predefinita. Il completamento del protocollo comune non comporta l’attivazione automatica delle integrazioni.
+Per D21.2 eseguire prima `received.py` sui nuovi input. Servono almeno due progetti in `possible_wins` per procedere al confronto con inferenza. È un prerequisito del benchmark. Per usare nuove misure come soglie occorre prima conservare nel repository revisione, input, etichette, procedura rieseguibile e risultati.
+
+## 10. Ordine di adozione
+
+1. **Isolare la base.** Introdurre politica di esecuzione, viste, persistenza, journal e stato complessivo. Provare una prima passata completa anche in presenza di vecchi prodotti IA.
+2. **Condividere il turno tramite Mukade.** Riprodurre risposte registrate nei tre adattatori e verificare protezioni, errori, troncamento e misure.
+3. **Provare l’intero percorso su una UI.** Usare prima casi controllati come Cedar. Confrontare i tre metodi di revisione su progetti con zero, una e più interfacce. Separare il riconoscimento dalla possibilità di avvio e dalla sintesi finale.
+4. **Decidere per compito.** Per `runnable` verificare separatamente ruolo e filtro. Per `stack_review` misurare prima le prove indicizzate. Per `hosts` distinguere il ruolo del file dalla destinazione e coordinarsi con I2.
+
+Restano aperti budget, soglie di adozione, punti di revisione utili e attivazione predefinita. Il protocollo condiviso non abilita automaticamente alcun compito.
 
 ## Riferimenti
 
-- [Roadmap · IA nei nove passi](https://github.com/acaprino/daodan/blob/6c28eb5c46c6f283659771fc6fa93a9ba9af807a/docs/roadmap.md#ia-nei-nove-passi)
-- [Contratto dei nove passi](https://github.com/acaprino/daodan/blob/6c28eb5c46c6f283659771fc6fa93a9ba9af807a/docs/specs/pipeline-contract.md#the-nine-steps) e [registro della pipeline](https://github.com/acaprino/daodan/blob/6c28eb5c46c6f283659771fc6fa93a9ba9af807a/daodan/core/pipeline/__init__.py)
-- [Protocollo IA](https://github.com/acaprino/daodan/blob/6c28eb5c46c6f283659771fc6fa93a9ba9af807a/docs/architecture/services/ai-task-protocol.md) e [inventario delle chiamate](https://github.com/acaprino/daodan/blob/6c28eb5c46c6f283659771fc6fa93a9ba9af807a/docs/architecture/services/ai-touchpoints.md#inventory)
-- [Proposta di condivisione della singola chiamata](https://github.com/acaprino/daodan/blob/6c28eb5c46c6f283659771fc6fa93a9ba9af807a/docs/adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md)
-- [Proposta di comando e autorizzazione all’esecuzione](https://github.com/acaprino/daodan/blob/6c28eb5c46c6f283659771fc6fa93a9ba9af807a/docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
-- [Piano I2 · Indirizzi e connessioni](https://github.com/acaprino/daodan/blob/6c28eb5c46c6f283659771fc6fa93a9ba9af807a/docs/plans/indirizzi-e-connessioni.md#L139-L155)
-- [Misure e prove mancanti per le quattro integrazioni del passo 4](../../roadmap.md#come-misurare-il-passo-4)
+- [Roadmap · IA nei nove passi](../../roadmap.md#ia-nei-nove-passi) e [misure del passo 4](../../roadmap.md#come-misurare-il-passo-4)
+- [Contratto dei nove passi](../pipeline-contract.md#the-nine-steps) e [registro della pipeline](../../../daodan/core/pipeline/__init__.py)
+- [Proposta di isolamento delle due passate](../../adr/2026-12-27-isolate-the-tool-baseline-across-two-analysis-passes.md)
+- [Protocollo IA](../../architecture/services/ai-task-protocol.md) e [inventario delle chiamate](../../architecture/services/ai-touchpoints.md#inventory)
+- [Piano I2 · Indirizzi e connessioni](../../plans/indirizzi-e-connessioni.md)
+- [Consolidamento del grafo](../../../daodan/core/graph_consolidation.py) e [verifica dei percorsi](../../../daodan/core/flow_paths.py)
