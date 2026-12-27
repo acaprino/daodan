@@ -255,10 +255,17 @@ input alone. `VERSION` is 10 and the record is `runnable-box.json`.
   meaning of each axis is in [04 · `find_modules`](../../../docs/architecture/steps/04-find-modules.md).
 - **Checks**: an answer for no module of the project, or a second one for the same module, is dropped
   (`box_modules_dropped`); a contradiction with `module_taxonomy` is told (`box_module_inconsistent`) and the model's
-  words stay; modules without an answer are told (`box_modules_unanswered`, each name whole, in as many gaps as the
-  names take).
+  words stay, and a `runnable: false` with no classification is told the same way; modules without an answer are told
+  (`box_modules_unanswered`, each name whole, in as many gaps as the names take).
 - **Where there is no judgement the module stays in** (`runnable.units`): every module when the record did not run,
-  and each module without an answer. `runnable.registry` joins each row with the model's words by id.
+  each module without an answer, and each one whose `runnable: false` has no complete classification that agrees with
+  it (`module_taxonomy.validate_module_classification`). `runnable.registry` joins each row with the model's words by
+  id.
+
+  **Example.** The model says that `tools` of Cedar is a command-line tool (`kind: "cli"`) and that it does not run
+  (`runnable: false`). A command-line tool starts, so the two disagree: Daodan keeps both words, tells
+  `box_module_inconsistent` with the reason, and `tools` stays in the plan. `docs`, a documentation site that does not
+  run, is coherent and leaves it. Staying in the plan starts nothing: a proposed command still waits for the person.
 - **Who runs it**: `find_modules` (`FindModules.run`), `daodan delegate runnable`, and `run_and_observe` through
   `module_commands.ensure` (which reuses the fresh Step 4 record without a second call), planning only the units
   `runnable.units` keeps. When the record exists and its state is `ran`, `technologies.runtime_stack`,
