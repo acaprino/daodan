@@ -61,7 +61,8 @@ the same module, has no such dependency: Daodan waits for its port, as before.
   so for its programs the list is the one NuGet restored (`preparation.dotnet.typelibs`). A Rust program gets the
   development packages of the libraries that its crates declare for system-deps, whose purpose is that «other tools can
   read them» (`premap.cargo._system_packages`). They are facts of the project, like
-  [those a configure lacks](2026-12-27-install-the-ubuntu-packages-the-configure-of-a-c-or-cpp-project-lacks.md).
+  [those a configure lacks](2026-12-27-install-the-ubuntu-packages-the-configure-of-a-c-or-cpp-project-lacks.md). What
+  the crates do not declare, [Cargo says before the build](2026-12-27-ask-go-and-cargo-which-system-libraries-a-program-with-a-window-is-compiled-with.md).
 - A Go program with a window is compiled before its start (`go build -o /dev/null`, which writes no program). The first
   compilation of Fyne's or Gio's C code can take minutes, and the wait for a window is 90 seconds. Every .NET start that
   runs here is built first too, for the same reason: `dotnet build <file>`, for the framework of the start. `dotnet run` compiles inside the wait,

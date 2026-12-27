@@ -1971,6 +1971,21 @@ class FakeEngineTest(unittest.TestCase):
         self.assertTrue(all(call[-2:] == ["exit", "1"] for call in self.ran()), self.ran())
         self.assertFalse(any(g["kind"] == "execution_not_repeated" for g in result.get("gaps", ())))
 
+    def test_a_second_run_without_its_memory_leaves_the_result_and_the_outputs_of_the_first(self):
+        (self.state / "refused.log").write_text('@@daodan-asked {"host":"git.example.com","port":"443"}\n'
+                                                '@@daodan-gone {"host":"git.example.com","port":"443"}\n')
+        free = mock.Mock(side_effect=[64 * 2**30, 64 * 2**30, 2**30])  # sized, started, and not free any more
+        with mock.patch.dict(os.environ, {egress.ANSWERS: "app"}), mock.patch.object(egress, "POLL", 0.1), \
+                mock.patch.object(container, "free_memory", free):
+            person = self.answering("once")
+            result = container.run_in_container(self.project, ["emit", "/out/window.txt", "Till"], image="fake/runtime:1",
+                                                out_dir=self.out, engine=self.engine, outputs=["/out/window.txt"])
+            person.join(30)
+        self.assertEqual((result["state"], len(self.ran())), ("done", 1), result)
+        self.assertEqual((self.out / "window.txt").read_text(), "Till")
+        [kept] = [gap["detail"] for gap in result["gaps"] if gap["kind"] == "execution_not_repeated"]
+        self.assertIn("1.0 GB of memory free; the container's limit is 16.0 GB", kept)
+
     def test_in_the_app_a_tool_that_gave_up_waiting_runs_once_more_after_the_yes_and_after_a_no_is_denied(self):
         """A tool whose own timeout gave up the held connection (`@@daodan-gone`): the run waits, once ended, for the
         answer; after "once" it runs once more, with the host open from the start (`run_in_container`), its outputs
