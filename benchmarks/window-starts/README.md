@@ -136,9 +136,11 @@ Czkawka's program in GTK 4 does not compile without `libgtk-4-dev`, which Daodan
 
 **The windows.** 27 December 2026, one run for each project, on `windows-2025` with Kiri 0.3.2. The runs are on Daodan
 `4dd0959a`. A project that stopped for a defect ran again on the revision that corrects it: Fyne and Supersonic on `5b721ccd`, NotepadNext and
-Subtitle Edit on `88051cdd` and then on `2585b279`. They ran the fifteen projects whose start step 4 knew then, and Lapce waits for its own.
+Subtitle Edit on `88051cdd` and then on `2585b279`. Transmission, whose programs step 4 did not know at first, ran on `3c164ba5`.
+Supersonic, Halloy and Lapce ran on `b4255c1f`, which [installs their libraries](#the-libraries-a-program-is-compiled-with), and
+Lapce again on `da6823fc`. Of the nineteen projects, Dialect and PDFsam have no start to try.
 
-**Ten projects of fifteen opened a window of their own.** The other five stop for a limit, below.
+**Thirteen projects of seventeen opened a window of their own.** The others stop for a limit, below.
 
 | Project | Toolkit | Window | Run |
 |---|---|---|---|
@@ -153,11 +155,13 @@ Subtitle Edit on `88051cdd` and then on `2585b279`. They ran the fifteen project
 | iced | iced | opened in 11 seconds | [52113094353](https://github.com/acaprino/daodan/actions/runs/52113094353) |
 | Czkawka, `czkawka_gui` | GTK 4 | opened in 5 seconds, 60 controls | [52113074148](https://github.com/acaprino/daodan/actions/runs/52113074148) |
 | Czkawka, `krokiet` | Slint | not compiled in 15 minutes | the same |
+| Transmission, both programs | GTK 4, Qt 6 | opened in 2 seconds each, 59 and 70 controls | [52127103252](https://github.com/acaprino/daodan/actions/runs/52127103252) |
+| Supersonic | Fyne | opened in 13 seconds, on the third run | [52113130864](https://github.com/acaprino/daodan/actions/runs/52113130864), [52114304012](https://github.com/acaprino/daodan/actions/runs/52114304012), [52128863694](https://github.com/acaprino/daodan/actions/runs/52128863694) |
+| Lapce | floem | opened in 84 seconds, on the second run | [52128873886](https://github.com/acaprino/daodan/actions/runs/52128873886), [52133439144](https://github.com/acaprino/daodan/actions/runs/52133439144) |
 | Neovide | winit | another window: its error, Neovim is missing | [52113108306](https://github.com/acaprino/daodan/actions/runs/52113108306) |
 | DevToys | GTK 4 | did not build | [52113079335](https://github.com/acaprino/daodan/actions/runs/52113079335) |
-| Halloy | iced | did not build | [52113089654](https://github.com/acaprino/daodan/actions/runs/52113089654) |
+| Halloy | iced | not compiled in 15 minutes, on the second run | [52113089654](https://github.com/acaprino/daodan/actions/runs/52113089654), [52128852597](https://github.com/acaprino/daodan/actions/runs/52128852597) |
 | ILSpy | Avalonia | did not build | [52113099109](https://github.com/acaprino/daodan/actions/runs/52113099109) |
-| Supersonic | Fyne | did not build | [52113130864](https://github.com/acaprino/daodan/actions/runs/52113130864), [52114304012](https://github.com/acaprino/daodan/actions/runs/52114304012) |
 
 The time goes from the start command to the end of the reading of the controls. Where AT-SPI gives none, the table has none, and about ten
 of the seconds are the reader's wait. On those revisions the .NET programs but Subtitle Edit, and those in Compose, compiled inside that
@@ -175,14 +179,20 @@ Defects of Daodan, corrected (point 1 of the rule):
   [builds a .NET program first](../../docs/reference/build-tools/dotnet.md#programs-with-a-window). In the second run it ended at once with
   code 1 and no message. It lets Avalonia draw with OpenGL alone, and Avalonia refuses the software renderer through GLX. The
   container now has EGL, which it accepts.
-
-Limits (point 2):
-
-- **Krokiet**, Czkawka's program in Slint, was still compiling when the 15 minutes of a build ended, on the three CPUs that the run had.
-- **Neovide** draws the window of Neovim, a program apart that no file of the project declares for its start.
 - **Halloy** needs `libasound2-dev`, and **Supersonic** `libmpv-dev`. The first reading of these runs called both a limit, because
   no manifest declares the package. It was wrong: their own tools say it before the build
   ([below](#the-libraries-a-program-is-compiled-with)).
+- **Lapce** was built and started in its first run, and the result was lost. A request of the program was still waiting when the run
+  ended, and Daodan ran it again: the second run found less memory free than its limit, and that gap took the place of the first
+  result. Daodan now [keeps the first](../../docs/architecture/services/container-and-egress.md). The second run opened the window with
+  little to spare: `lapce-core/build.rs` watches `../.git/HEAD`, which Daodan's copy does not have, so `cargo run` compiled three crates
+  again for 68 of the 90 seconds of the wait ([backlog](../../docs/backlog.md)).
+
+Limits (point 2):
+
+- **Krokiet**, Czkawka's program in Slint, and **Halloy** were still compiling when the 15 minutes of a build ended, on the three
+  and four CPUs that the runs had. Halloy had compiled 570 crates of about a thousand: its development profile is optimized.
+- **Neovide** draws the window of Neovim, a program apart that no file of the project declares for its start.
 - **DevToys** needs another project built first, an order that only its solution states, and **ILSpy**'s build runs PowerShell
   ([.NET](../../docs/reference/build-tools/dotnet.md#programs-with-a-window)).
 
@@ -216,6 +226,26 @@ of them also install). Of the packages it gives, `libharfbuzz-dev`, `libdbus-1-d
 3. The question adds at most three minutes to the preparation of a program.
 
 A run that fails point 1 or 2 is a defect to correct, and point 3 decides whether the question stays as it is.
+
+27 December 2026, on `b4255c1f`, and Lapce again on `da6823fc`. Points 1 and 2 hold:
+
+| Program | Installed over the toolkit's packages | The program |
+|---|---|---|
+| Supersonic | `libmpv-dev` | its window opened ([52128863694](https://github.com/acaprino/daodan/actions/runs/52128863694)) |
+| Halloy | `libasound2-dev`, and 12 packages of X11 | compiled past the 15 minutes of a build, with no library missing ([52128852597](https://github.com/acaprino/daodan/actions/runs/52128852597)) |
+| Alacritty | nothing | its window opened as before, and the question took 10 seconds ([52128885515](https://github.com/acaprino/daodan/actions/runs/52128885515)) |
+| Lapce | nothing | its window opened, and the question took 3 minutes and 38 seconds on two CPUs ([52133439144](https://github.com/acaprino/daodan/actions/runs/52133439144)) |
+
+**Point 3 does not hold for Lapce**, by 38 seconds. The free memory of that machine gave the container two CPUs of its four, and the
+question compiled build scripts and macros that the build then compiled again in its nine minutes. So the question does not stay as
+it is: the next step is to let the build reuse what the question compiled ([backlog](../../docs/backlog.md)). Halloy's log does not
+say how long its question took.
+
+A script that passes can still have asked pkg-config in vain, and Daodan reads those names where another script failed. This is where
+Halloy's packages of X11 come from: `x11-dl` works without them, and they do no harm.
+
+Lapce's first run showed one more defect. Its question failed at `fnv`, whose `lib.rs` is `rw-r-----` in its package: Cargo
+unpacks it so, and the user of the build scripts could not read it. Daodan now lets that user read the sources of the crates.
 
 ## Limits
 

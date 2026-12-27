@@ -61,6 +61,13 @@ consenso) resta la lacuna dichiarata, con la causa.
   con una causa che vale per altri progetti. Ognuno chiede prima una regola di decisione e una misura:
   - l'ordine di compilazione scritto solo nella soluzione .NET (DevToys): si potrebbe compilare la soluzione e non il progetto;
   - PowerShell nel container per le build .NET che lo chiamano (ILSpy);
+  - una build che supera i 15 minuti (Halloy e Krokiet, su una macchina con 4 CPU): il limite è `BUILD` in
+    `daodan/core/dynamic/runner.py`, e da misurare è quanto serve davvero a un programma grande;
+  - la domanda a Cargo sulle librerie, che su Lapce costa 3 minuti e 38 secondi con due CPU, oltre i tre minuti che si era
+    data: compila in una cartella a parte ciò che la build ricompila subito dopo. Da provare è la cartella `target` del
+    programma, che accorcerebbe anche la build;
+  - un `cargo run` che ricompila dopo la build, dentro i 90 secondi dell'attesa di una finestra (Lapce ne usa 68): uno
+    script di compilazione che guarda `.git/HEAD` riparte sempre, perché la copia di Daodan non ha `.git`;
   - un sistema più recente di Ubuntu 24.04 per chi chiede GTK 4.17 (Dialect): lo decide il proprietario.
 - **Librerie di sistema di un programma Tauri**: Daodan le chiede a Cargo prima della build
   [solo per una finestra nativa](adr/2026-12-27-ask-go-and-cargo-which-system-libraries-a-program-with-a-window-is-compiled-with.md).

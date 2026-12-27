@@ -63,7 +63,8 @@ module and without a window, starts as before.
 ## Consequences
 
 - The build scripts and procedural macros of a Rust program with a window compile twice, once for the question and once
-  for the build.
+  for the build. The question took 10 seconds for Alacritty and 3 minutes and 38 seconds for Lapce on two CPUs, over the three
+  minutes of the rule written before the runs. Letting the build reuse that work is the next step ([backlog](../backlog.md)).
 - A Tauri program does not ask yet ([backlog](../backlog.md)).
 
 ## Evidence
