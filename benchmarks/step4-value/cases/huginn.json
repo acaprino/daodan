@@ -1,0 +1,317 @@
+{
+ "commit": "c769b539642887c6d7b4ac13e474a402d0a925f5",
+ "mentioned": [
+  "dropbox",
+  "github",
+  "openai",
+  "pushbullet",
+  "pushover",
+  "telegram",
+  "twitter"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "vendor/gems/dotenv-3.2.0",
+   "signal": false,
+   "technologies": [
+    "ruby"
+   ],
+   "tool": "rubygems",
+   "unit": "dotenv-3.2.0"
+  },
+  {
+   "described": false,
+   "libraries": 133,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "aws",
+    "aws.s3",
+    "bash",
+    "bundler",
+    "capistrano",
+    "capybara",
+    "css",
+    "docker",
+    "docker-compose",
+    "esbuild",
+    "fontawesome",
+    "foreman-procfile",
+    "gcp",
+    "gcp.translate",
+    "github.actions",
+    "golang",
+    "google",
+    "google.calendar",
+    "javascript",
+    "make",
+    "mergify",
+    "mise",
+    "mysql",
+    "nodejs",
+    "npm",
+    "postgresql",
+    "rails",
+    "renovate",
+    "rspec",
+    "ruby",
+    "scss",
+    "selenium",
+    "twilio"
+   ],
+   "tool": "bundler",
+   "unit": "huginn"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 10,
+   "openai": 24,
+   "pushbullet": 5,
+   "pushover": 1,
+   "telegram": 5
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "huginn": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "capistrano",
+     "scope"
+    ],
+    [
+     "capybara",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "fontawesome",
+     "scope"
+    ],
+    [
+     "foreman-procfile",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.translate",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-buildx-action",
+     "omission"
+    ],
+    [
+     "github-actions:step-security/harden-runner",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "google",
+     "scope"
+    ],
+    [
+     "google.calendar",
+     "scope"
+    ],
+    [
+     "mergify",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "rails",
+     "scope"
+    ],
+    [
+     "rspec",
+     "scope"
+    ],
+    [
+     "ruby",
+     "scope"
+    ],
+    [
+     "selenium",
+     "scope"
+    ],
+    [
+     "twilio",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "huginn": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "capistrano",
+     "scope"
+    ],
+    [
+     "capybara",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "fontawesome",
+     "scope"
+    ],
+    [
+     "foreman-procfile",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.translate",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-buildx-action",
+     "omission"
+    ],
+    [
+     "github-actions:step-security/harden-runner",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "google",
+     "scope"
+    ],
+    [
+     "google.calendar",
+     "scope"
+    ],
+    [
+     "mergify",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "rails",
+     "scope"
+    ],
+    [
+     "rspec",
+     "scope"
+    ],
+    [
+     "ruby",
+     "scope"
+    ],
+    [
+     "selenium",
+     "scope"
+    ],
+    [
+     "twilio",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "aws",
+  "aws.s3",
+  "bash",
+  "bundler",
+  "capistrano",
+  "capybara",
+  "css",
+  "docker",
+  "docker-compose",
+  "esbuild",
+  "fontawesome",
+  "foreman-procfile",
+  "gcp",
+  "gcp.translate",
+  "github.actions",
+  "golang",
+  "google",
+  "google.calendar",
+  "javascript",
+  "make",
+  "mergify",
+  "mise",
+  "mysql",
+  "nodejs",
+  "npm",
+  "postgresql",
+  "rails",
+  "renovate",
+  "rspec",
+  "ruby",
+  "scss",
+  "selenium",
+  "twilio"
+ ]
+}

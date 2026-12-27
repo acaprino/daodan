@@ -1,0 +1,198 @@
+{
+ "commit": "8d17edec9bceb568e23aed290202bc64c9f05eb3",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 74,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "clap",
+    "crates-io",
+    "crossterm",
+    "docker",
+    "github.actions",
+    "nix",
+    "ratatui",
+    "reqwest",
+    "rust",
+    "rustls",
+    "serde",
+    "serde-json",
+    "tokio",
+    "tracing",
+    "wiremock-rs"
+   ],
+   "tool": null,
+   "unit": "spotify-player"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "spotify-player": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "crates:anyhow",
+     "omission"
+    ],
+    [
+     "crates:log",
+     "omission"
+    ],
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "ratatui",
+     "scope"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "rust",
+     "scope"
+    ],
+    [
+     "rustls",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ],
+    [
+     "wiremock-rs",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "spotify-player": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "crates:anyhow",
+     "omission"
+    ],
+    [
+     "crates:log",
+     "omission"
+    ],
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "ratatui",
+     "scope"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "rust",
+     "scope"
+    ],
+    [
+     "rustls",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ],
+    [
+     "wiremock-rs",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "tui"
+  ]
+ },
+ "technologies": [
+  "cargo",
+  "clap",
+  "crates-io",
+  "crossterm",
+  "docker",
+  "github.actions",
+  "nix",
+  "ratatui",
+  "reqwest",
+  "rust",
+  "rustls",
+  "serde",
+  "serde-json",
+  "tokio",
+  "tracing",
+  "wiremock-rs"
+ ]
+}

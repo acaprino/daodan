@@ -1,0 +1,200 @@
+{
+ "commit": "63e9150ca17af4ed05880d4245e486481f73fcb4",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 3,
+   "root": "vote",
+   "signal": false,
+   "technologies": [
+    "css",
+    "docker",
+    "flask",
+    "gunicorn",
+    "pip",
+    "python",
+    "redis"
+   ],
+   "tool": "python",
+   "unit": "vote"
+  },
+  {
+   "described": false,
+   "libraries": 13,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "csharp",
+    "css",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "dotnet",
+    "express",
+    "github.actions",
+    "javascript",
+    "json-net",
+    "msbuild",
+    "nodejs",
+    "npm",
+    "nuget",
+    "postgresql",
+    "python",
+    "redis",
+    "socketio"
+   ],
+   "tool": null,
+   "unit": "voting-app"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "vote": [
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "gunicorn",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ]
+   ],
+   "voting-app": [
+    [
+     "express",
+     "scope"
+    ],
+    [
+     "github-actions:dockersamples/.github/.github/workflows/reusable-docker-build.yaml",
+     "omission"
+    ],
+    [
+     "json-net",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "socketio",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "vote": [
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "gunicorn",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ]
+   ],
+   "voting-app": [
+    [
+     "express",
+     "scope"
+    ],
+    [
+     "github-actions:dockersamples/.github/.github/workflows/reusable-docker-build.yaml",
+     "omission"
+    ],
+    [
+     "json-net",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "socketio",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "csharp",
+  "css",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "dotnet",
+  "express",
+  "flask",
+  "github.actions",
+  "gunicorn",
+  "javascript",
+  "json-net",
+  "msbuild",
+  "nodejs",
+  "npm",
+  "nuget",
+  "pip",
+  "postgresql",
+  "python",
+  "redis",
+  "socketio"
+ ]
+}

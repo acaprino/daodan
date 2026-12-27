@@ -39,7 +39,7 @@ and its state is one row of the [roadmap](../roadmap.md#stato-generale-dei-filon
 
 | Proposal | Proposes |
 |---|---|
-| [AI in one forward analysis](proposed/ia-revisione-cumulativa.md) | Keep today’s step 4 reviews and ask them once, let tools record what a run settles, then synthesise verified paths. Compare with [two passes](proposed/ia-due-passate.md). [Implementation plan](../plans/ia-revisione-cumulativa.md) |
+| [AI in one forward analysis](proposed/ia-revisione-cumulativa.md) | Build the complete deterministic graph in steps 1–5, ask static classifications once at step 6, project minimal verifiable subgraphs (Tarjan + BFS, 1-hop slicing, Budgeted Maximum Coverage, U-shaped layout) in steps 6–8, and measure afterwards. Compare with [two passes](proposed/ia-due-passate.md). [Implementation plan](../plans/ia-revisione-cumulativa.md) |
 | [Version compatibility by operation](proposed/compatibilita-versioni.md) | Show evidence and limits for the versions used by each module. Flag upstream changes for review. [Implementation plan](../plans/compatibilita-versioni.md) |
 | [Project guide and review decisions](proposed/guida-e-review.md) | Read a flow through its graph, cards and evidence, then use Mxplain on a single review finding and record a decision. [Implementation plan](../plans/guida-e-review.md) |
 | [Reviewing by property](proposed/review-by-property.md) | Give each review job the relations the map joins by a key as properties to verify, with a verdict for each and a count beside the files; built only if the benchmark's causes ask for it |

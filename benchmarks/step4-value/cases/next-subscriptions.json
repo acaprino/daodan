@@ -1,0 +1,166 @@
+{
+ "commit": "bdd0813206e47e6b218d42f15a7976c8a0d3c3eb",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 30,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "css",
+    "eslint",
+    "javascript",
+    "jsx",
+    "lucideicons",
+    "nextjs",
+    "nodejs",
+    "pnpm",
+    "postcss",
+    "prettier",
+    "radixui",
+    "react",
+    "react-dom",
+    "shadcn",
+    "stripe",
+    "supabase",
+    "tailwind",
+    "typescript"
+   ],
+   "tool": null,
+   "unit": "next-subscriptions"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "next-subscriptions": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "stripe",
+     "scope"
+    ],
+    [
+     "supabase",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "next-subscriptions": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "stripe",
+     "scope"
+    ],
+    [
+     "supabase",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "css",
+  "eslint",
+  "javascript",
+  "jsx",
+  "lucideicons",
+  "nextjs",
+  "nodejs",
+  "pnpm",
+  "postcss",
+  "prettier",
+  "radixui",
+  "react",
+  "react-dom",
+  "shadcn",
+  "stripe",
+  "supabase",
+  "tailwind",
+  "typescript"
+ ]
+}

@@ -1,0 +1,921 @@
+{
+ "commit": "592a3fc3bb83a2fe945cb0d8ab2c3ef35d19bc3e",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "e2e/addons",
+   "signal": false,
+   "technologies": [
+    "css",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "playwright",
+    "react",
+    "react-dom",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "addons"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "e2e/babel",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nodejs",
+    "playwright",
+    "react",
+    "react-dom",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "babel"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "e2e/baseweb",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nodejs",
+    "playwright",
+    "postcss",
+    "react",
+    "react-dom",
+    "tailwind",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "baseweb"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "e2e/config",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nodejs",
+    "playwright",
+    "react",
+    "react-dom",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "config"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "e2e/config-ts",
+   "signal": false,
+   "technologies": [
+    "jsx",
+    "nodejs",
+    "playwright",
+    "react",
+    "react-dom",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "config-ts"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": "e2e/css",
+   "signal": false,
+   "technologies": [
+    "css",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "playwright",
+    "postcss",
+    "react",
+    "react-dom",
+    "tailwind",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "css"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "e2e/decorators",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nodejs",
+    "playwright",
+    "react",
+    "react-dom",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "decorators"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "packages/example",
+   "signal": false,
+   "technologies": [
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "example"
+  },
+  {
+   "described": false,
+   "libraries": 28,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "commitlint",
+    "devcontainers",
+    "docker",
+    "eslint",
+    "github.actions",
+    "husky",
+    "javascript",
+    "jsx",
+    "lint-staged",
+    "nodejs",
+    "nvm",
+    "playwright",
+    "pnpm",
+    "prettier",
+    "turborepo",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "ladle@."
+  },
+  {
+   "described": false,
+   "libraries": 56,
+   "root": "packages/ladle",
+   "signal": false,
+   "technologies": [
+    "babel",
+    "css",
+    "javascript",
+    "jsx",
+    "koa",
+    "nodejs",
+    "react",
+    "react-dom",
+    "typescript",
+    "vite",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "ladle@packages/ladle"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "e2e/msw",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nodejs",
+    "playwright",
+    "postcss",
+    "react",
+    "react-dom",
+    "tailwind",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "msw"
+  },
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "e2e/playwright",
+   "signal": false,
+   "technologies": [
+    "jsx",
+    "nodejs",
+    "playwright",
+    "react",
+    "react-dom",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "playwright"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "e2e/playwright-config",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "playwright",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "playwright-config"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "e2e/programmatic",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nodejs",
+    "playwright",
+    "react",
+    "react-dom",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "programmatic"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "e2e/provider",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nodejs",
+    "playwright",
+    "react",
+    "react-dom",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "provider"
+  },
+  {
+   "described": false,
+   "libraries": 12,
+   "root": "packages/website",
+   "signal": true,
+   "technologies": [
+    "algolia",
+    "css",
+    "docusaurus",
+    "javascript",
+    "nodejs",
+    "react",
+    "react-dom",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "website"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "addons": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "babel": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "baseweb": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ],
+   "config": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "config-ts": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "css": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ],
+   "decorators": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "example": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "ladle@.": [
+    [
+     "commitlint",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "lint-staged",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "ladle@packages/ladle": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "koa",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "msw": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ],
+   "playwright": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "playwright-config": [
+    [
+     "playwright",
+     "scope"
+    ]
+   ],
+   "programmatic": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "provider": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "website": [
+    [
+     "algolia",
+     "scope"
+    ],
+    [
+     "docusaurus",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "addons": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "babel": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "baseweb": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ],
+   "config": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "config-ts": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "css": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ],
+   "decorators": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "example": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "ladle@.": [
+    [
+     "commitlint",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "lint-staged",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "ladle@packages/ladle": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "koa",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "msw": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ],
+   "playwright": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "playwright-config": [
+    [
+     "playwright",
+     "scope"
+    ]
+   ],
+   "programmatic": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "provider": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "website": [
+    [
+     "algolia",
+     "scope"
+    ],
+    [
+     "docusaurus",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "algolia",
+  "babel",
+  "bash",
+  "commitlint",
+  "css",
+  "devcontainers",
+  "docker",
+  "docusaurus",
+  "eslint",
+  "github.actions",
+  "husky",
+  "javascript",
+  "jsx",
+  "koa",
+  "lint-staged",
+  "nodejs",
+  "nvm",
+  "playwright",
+  "pnpm",
+  "postcss",
+  "prettier",
+  "react",
+  "react-dom",
+  "tailwind",
+  "turborepo",
+  "typescript",
+  "vite",
+  "vitest"
+ ]
+}

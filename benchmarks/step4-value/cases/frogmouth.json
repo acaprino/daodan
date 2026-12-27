@@ -1,0 +1,84 @@
+{
+ "commit": "15c3e85a6e84b2e4a6845723acf12beb54c81eb2",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": true,
+   "libraries": 9,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "httpx",
+    "make",
+    "mypy",
+    "poetry",
+    "pre-commit",
+    "python",
+    "textual"
+   ],
+   "tool": "python",
+   "unit": "frogmouth"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "frogmouth": [
+    [
+     "httpx",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "scope"
+    ],
+    [
+     "textual",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "frogmouth": [
+    [
+     "httpx",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "scope"
+    ],
+    [
+     "textual",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "tui"
+  ]
+ },
+ "technologies": [
+  "httpx",
+  "make",
+  "mypy",
+  "poetry",
+  "pre-commit",
+  "python",
+  "textual"
+ ]
+}

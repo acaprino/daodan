@@ -1,0 +1,1455 @@
+{
+ "commit": "d8d067df7c3796f7570f201e2056dfa813dafd0a",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 70,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "commitlint",
+    "dotenv",
+    "eslint",
+    "github",
+    "github.actions",
+    "husky",
+    "javascript",
+    "jsdom",
+    "lint-staged",
+    "nodejs",
+    "npm-run-all",
+    "nvm",
+    "pnpm",
+    "prettier",
+    "react",
+    "react-dom",
+    "renovate",
+    "rollup",
+    "storybook",
+    "testinglibrary",
+    "typescript",
+    "vite",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "chakra-ui"
+  },
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "packages/charts",
+   "signal": true,
+   "technologies": [
+    "chakraui",
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "charts"
+  },
+  {
+   "described": false,
+   "libraries": 25,
+   "root": "packages/cli",
+   "signal": true,
+   "technologies": [
+    "babel",
+    "chakraui",
+    "dotenv",
+    "esbuild",
+    "javascript",
+    "nodejs",
+    "prettier",
+    "typescript",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "cli"
+  },
+  {
+   "described": false,
+   "libraries": 13,
+   "root": "packages/codemod",
+   "signal": true,
+   "technologies": [
+    "chakraui",
+    "javascript",
+    "nodejs",
+    "prettier",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "codemod"
+  },
+  {
+   "described": false,
+   "libraries": 52,
+   "root": "apps/compositions",
+   "signal": false,
+   "technologies": [
+    "eslint",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "react-hook-form",
+    "reacticons",
+    "tiptap",
+    "typescript",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "compositions"
+  },
+  {
+   "described": false,
+   "libraries": 19,
+   "root": "sandbox/iframe",
+   "signal": true,
+   "technologies": [
+    "eslint",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "reacticons",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "iframe"
+  },
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "apps/mcp",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "express",
+    "mcp",
+    "nodejs",
+    "typescript",
+    "vercel",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "mcp"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "sandbox/next-app",
+   "signal": true,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "react",
+    "react-dom",
+    "reacticons",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "next-app"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "sandbox/next-app-streaming",
+   "signal": true,
+   "technologies": [
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "react",
+    "react-dom",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "next-app-streaming"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "sandbox/next-pages",
+   "signal": true,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "react",
+    "react-dom",
+    "reacticons",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "next-pages"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "packages/panda-preset",
+   "signal": true,
+   "technologies": [
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "panda-preset@packages/panda-preset"
+  },
+  {
+   "described": false,
+   "libraries": 14,
+   "root": "sandbox/panda-preset",
+   "signal": true,
+   "technologies": [
+    "css",
+    "eslint",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "panda-preset@sandbox/panda-preset"
+  },
+  {
+   "described": false,
+   "libraries": 15,
+   "root": "packages/react",
+   "signal": true,
+   "technologies": [
+    "arkui",
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "react"
+  },
+  {
+   "described": false,
+   "libraries": 19,
+   "root": "sandbox/react-router",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "reacticons",
+    "reactrouterdom",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "react-router"
+  },
+  {
+   "described": false,
+   "libraries": 27,
+   "root": "sandbox/remix-ts",
+   "signal": true,
+   "technologies": [
+    "eslint",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "postcss",
+    "react",
+    "react-dom",
+    "reacticons",
+    "remixrouter",
+    "remixrun",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "remix-ts"
+  },
+  {
+   "described": false,
+   "libraries": 18,
+   "root": "sandbox/shadow-dom",
+   "signal": true,
+   "technologies": [
+    "eslint",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "reacticons",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "shadow-dom"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "sandbox/storybook-ts",
+   "signal": true,
+   "technologies": [
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "storybook",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "storybook-ts"
+  },
+  {
+   "described": false,
+   "libraries": 12,
+   "root": "sandbox/tanstack-router",
+   "signal": true,
+   "technologies": [
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "reacticons",
+    "tanstackrouter",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "tanstack-router"
+  },
+  {
+   "described": false,
+   "libraries": 15,
+   "root": "sandbox/vite-jsx",
+   "signal": true,
+   "technologies": [
+    "eslint",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "reacticons",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "vite-jsx"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "sandbox/vite-ts",
+   "signal": true,
+   "technologies": [
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "reacticons",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "vite-ts"
+  },
+  {
+   "described": false,
+   "libraries": 35,
+   "root": "apps/www",
+   "signal": true,
+   "technologies": [
+    "arkui",
+    "css",
+    "eslint",
+    "javascript",
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "react",
+    "react-dom",
+    "reacticons",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "www"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "chakra-ui": [
+    [
+     "commitlint",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "lint-staged",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "charts": [
+    [
+     "chakraui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "cli": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "chakraui",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "codemod": [
+    [
+     "chakraui",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ]
+   ],
+   "compositions": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "tiptap",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "iframe": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "mcp": [
+    [
+     "express",
+     "scope"
+    ],
+    [
+     "mcp",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "next-app": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "next-app-streaming": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "next-pages": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "panda-preset@sandbox/panda-preset": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "react": [
+    [
+     "arkui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "react-router": [
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "remix-ts": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "remixrouter",
+     "scope"
+    ],
+    [
+     "remixrun",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "shadow-dom": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "storybook-ts": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ]
+   ],
+   "tanstack-router": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "tanstackrouter",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "vite-jsx": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "vite-ts": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "www": [
+    [
+     "arkui",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "chakra-ui": [
+    [
+     "commitlint",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "lint-staged",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "charts": [
+    [
+     "chakraui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "cli": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "chakraui",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "codemod": [
+    [
+     "chakraui",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ]
+   ],
+   "compositions": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "tiptap",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "iframe": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "mcp": [
+    [
+     "express",
+     "scope"
+    ],
+    [
+     "mcp",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "next-app": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "next-app-streaming": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "next-pages": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "panda-preset@sandbox/panda-preset": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "react": [
+    [
+     "arkui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "react-router": [
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "remix-ts": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "remixrouter",
+     "scope"
+    ],
+    [
+     "remixrun",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "shadow-dom": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "storybook-ts": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ]
+   ],
+   "tanstack-router": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "tanstackrouter",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "vite-jsx": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "vite-ts": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "www": [
+    [
+     "arkui",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "arkui",
+  "babel",
+  "bash",
+  "chakraui",
+  "commitlint",
+  "css",
+  "docker",
+  "dotenv",
+  "esbuild",
+  "eslint",
+  "express",
+  "github",
+  "github.actions",
+  "husky",
+  "javascript",
+  "jsdom",
+  "jsx",
+  "lint-staged",
+  "mcp",
+  "nextjs",
+  "nodejs",
+  "npm-run-all",
+  "nvm",
+  "pnpm",
+  "postcss",
+  "prettier",
+  "react",
+  "react-dom",
+  "react-hook-form",
+  "reacticons",
+  "reactrouterdom",
+  "remixrouter",
+  "remixrun",
+  "renovate",
+  "rollup",
+  "storybook",
+  "tanstackrouter",
+  "testinglibrary",
+  "tiptap",
+  "typescript",
+  "vercel",
+  "vite",
+  "vitest",
+  "zod"
+ ]
+}

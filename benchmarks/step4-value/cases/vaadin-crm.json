@@ -1,0 +1,126 @@
+{
+ "commit": "801f66514e12a946219b0b9de158166a0f74b307",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 26,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "css",
+    "docker",
+    "github.actions",
+    "h2",
+    "hibernate",
+    "java",
+    "junit-jupiter",
+    "maven",
+    "maven-central",
+    "mockito",
+    "nodejs",
+    "spring-boot",
+    "spring-data-jpa",
+    "spring-security"
+   ],
+   "tool": null,
+   "unit": "vaadin-crm"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "vaadin-crm": [
+    [
+     "h2",
+     "scope"
+    ],
+    [
+     "hibernate",
+     "scope"
+    ],
+    [
+     "junit-jupiter",
+     "scope"
+    ],
+    [
+     "mockito",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "spring-boot",
+     "scope"
+    ],
+    [
+     "spring-data-jpa",
+     "scope"
+    ],
+    [
+     "spring-security",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "vaadin-crm": [
+    [
+     "h2",
+     "scope"
+    ],
+    [
+     "hibernate",
+     "scope"
+    ],
+    [
+     "junit-jupiter",
+     "scope"
+    ],
+    [
+     "mockito",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "spring-boot",
+     "scope"
+    ],
+    [
+     "spring-data-jpa",
+     "scope"
+    ],
+    [
+     "spring-security",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "css",
+  "docker",
+  "github.actions",
+  "h2",
+  "hibernate",
+  "java",
+  "junit-jupiter",
+  "maven",
+  "maven-central",
+  "mockito",
+  "nodejs",
+  "spring-boot",
+  "spring-data-jpa",
+  "spring-security"
+ ]
+}

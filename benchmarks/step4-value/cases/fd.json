@@ -1,0 +1,68 @@
+{
+ "commit": "c74413f5015d0f99006592321321e96521e5168b",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 33,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "cargo",
+    "clap",
+    "crates-io",
+    "dependabot",
+    "github.actions",
+    "make",
+    "rust",
+    "tempfile-rust"
+   ],
+   "tool": null,
+   "unit": "fd"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "fd": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "tempfile-rust",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "fd": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "tempfile-rust",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "cargo",
+  "clap",
+  "crates-io",
+  "dependabot",
+  "github.actions",
+  "make",
+  "rust",
+  "tempfile-rust"
+ ]
+}

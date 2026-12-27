@@ -1,0 +1,399 @@
+{
+ "commit": "db35fea9fd090150e2398106aadb475576f80d94",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 116,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "bootstrap",
+    "css",
+    "cypressci",
+    "docker",
+    "gcp",
+    "github.actions",
+    "googlefonts",
+    "hibernate",
+    "istio",
+    "jackson",
+    "java",
+    "javascript",
+    "jquery",
+    "junit-jupiter",
+    "kubernetes",
+    "make",
+    "maven",
+    "maven-central",
+    "mockito",
+    "postgresql",
+    "python",
+    "redis",
+    "renovate",
+    "spring-boot",
+    "spring-data-jpa",
+    "spring-mvc"
+   ],
+   "tool": null,
+   "unit": "bank-of-anthos"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline",
+   "signal": false,
+   "technologies": [
+    "gcp",
+    "gcp.artifactregistry",
+    "gcp.cloudbuild",
+    "gcp.gcs",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "ci-cd-pipeline"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "iac/tf-anthos-gke",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "tf-anthos-gke"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "iac/tf-multienv-cicd-anthos-autopilot",
+   "signal": false,
+   "technologies": [
+    "gcp",
+    "gcp.artifactregistry",
+    "gcp.cloudbuild",
+    "gcp.gce",
+    "gcp.gcs",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "tf-multienv-cicd-anthos-autopilot"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "bank-of-anthos": [
+    [
+     "bootstrap",
+     "scope"
+    ],
+    [
+     "cypressci",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "googlefonts",
+     "scope"
+    ],
+    [
+     "hibernate",
+     "scope"
+    ],
+    [
+     "istio",
+     "scope"
+    ],
+    [
+     "jackson",
+     "scope"
+    ],
+    [
+     "jquery",
+     "scope"
+    ],
+    [
+     "junit-jupiter",
+     "scope"
+    ],
+    [
+     "maven:com.auth0:java-jwt",
+     "omission"
+    ],
+    [
+     "maven:com.google.cloud.tools:jib-maven-plugin",
+     "omission"
+    ],
+    [
+     "maven:com.google.cloud:libraries-bom",
+     "omission"
+    ],
+    [
+     "maven:com.google.cloud:spring-cloud-gcp-dependencies",
+     "omission"
+    ],
+    [
+     "maven:com.google.cloud:spring-cloud-gcp-starter",
+     "omission"
+    ],
+    [
+     "maven:com.google.cloud:spring-cloud-gcp-starter-trace",
+     "omission"
+    ],
+    [
+     "maven:com.google.guava:guava",
+     "omission"
+    ],
+    [
+     "maven:io.micrometer:micrometer-bom",
+     "omission"
+    ],
+    [
+     "maven:io.micrometer:micrometer-core",
+     "omission"
+    ],
+    [
+     "maven:io.micrometer:micrometer-registry-stackdriver",
+     "omission"
+    ],
+    [
+     "maven:org.apache.logging.log4j:log4j-api",
+     "omission"
+    ],
+    [
+     "maven:org.apache.logging.log4j:log4j-core",
+     "omission"
+    ],
+    [
+     "maven:org.apache.maven.plugins:maven-checkstyle-plugin",
+     "omission"
+    ],
+    [
+     "maven:org.apache.maven.plugins:maven-surefire-plugin",
+     "omission"
+    ],
+    [
+     "maven:org.jacoco:jacoco-maven-plugin",
+     "omission"
+    ],
+    [
+     "maven:org.springframework.cloud:spring-cloud-dependencies",
+     "omission"
+    ],
+    [
+     "mockito",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "spring-boot",
+     "scope"
+    ],
+    [
+     "spring-data-jpa",
+     "scope"
+    ],
+    [
+     "spring-mvc",
+     "scope"
+    ]
+   ],
+   "ci-cd-pipeline": [
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.artifactregistry",
+     "scope"
+    ],
+    [
+     "gcp.cloudbuild",
+     "scope"
+    ],
+    [
+     "gcp.gcs",
+     "scope"
+    ]
+   ],
+   "tf-multienv-cicd-anthos-autopilot": [
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.artifactregistry",
+     "scope"
+    ],
+    [
+     "gcp.cloudbuild",
+     "scope"
+    ],
+    [
+     "gcp.gce",
+     "scope"
+    ],
+    [
+     "gcp.gcs",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "bank-of-anthos": [
+    [
+     "bootstrap",
+     "scope"
+    ],
+    [
+     "cypressci",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "googlefonts",
+     "scope"
+    ],
+    [
+     "istio",
+     "scope"
+    ],
+    [
+     "jquery",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "spring-boot",
+     "scope"
+    ]
+   ],
+   "ci-cd-pipeline": [
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.artifactregistry",
+     "scope"
+    ],
+    [
+     "gcp.cloudbuild",
+     "scope"
+    ],
+    [
+     "gcp.gcs",
+     "scope"
+    ]
+   ],
+   "tf-multienv-cicd-anthos-autopilot": [
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.artifactregistry",
+     "scope"
+    ],
+    [
+     "gcp.cloudbuild",
+     "scope"
+    ],
+    [
+     "gcp.gce",
+     "scope"
+    ],
+    [
+     "gcp.gcs",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "bootstrap",
+  "click",
+  "css",
+  "cypressci",
+  "docker",
+  "flask",
+  "gcp",
+  "gcp.artifactregistry",
+  "gcp.cloudbuild",
+  "gcp.gce",
+  "gcp.gcs",
+  "github.actions",
+  "googlefonts",
+  "grpc",
+  "gunicorn",
+  "hibernate",
+  "istio",
+  "jackson",
+  "java",
+  "javascript",
+  "jinja",
+  "jquery",
+  "junit-jupiter",
+  "kubernetes",
+  "locust",
+  "make",
+  "maven",
+  "maven-central",
+  "mockito",
+  "postgresql",
+  "pypi",
+  "pytest",
+  "pytest-cov",
+  "python",
+  "redis",
+  "renovate",
+  "requests",
+  "spring-boot",
+  "spring-data-jpa",
+  "spring-mvc",
+  "sqlalchemy",
+  "terraform",
+  "uv"
+ ]
+}

@@ -1,0 +1,226 @@
+{
+ "commit": "6d6383fca42f7f451cc04c49b7bf828e18245a53",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 87,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "cloudflare",
+    "cloudflare.workers",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "github",
+    "github.actions",
+    "httpx",
+    "mypy",
+    "pdm",
+    "pillow",
+    "pydantic",
+    "pypi",
+    "pytest",
+    "pytest-cov",
+    "python",
+    "pyyaml",
+    "rich",
+    "ruff",
+    "uv",
+    "zensical"
+   ],
+   "tool": null,
+   "unit": "typer"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "typer": [
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.workers",
+     "scope"
+    ],
+    [
+     "github",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:astral-sh/setup-uv",
+     "omission"
+    ],
+    [
+     "github-actions:re-actors/alls-green",
+     "omission"
+    ],
+    [
+     "github-actions:tiangolo/pr-submit",
+     "omission"
+    ],
+    [
+     "httpx",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pillow",
+     "scope"
+    ],
+    [
+     "pydantic",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "pyyaml",
+     "scope"
+    ],
+    [
+     "rich",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "zensical",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "typer": [
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.workers",
+     "scope"
+    ],
+    [
+     "github",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:re-actors/alls-green",
+     "omission"
+    ],
+    [
+     "httpx",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pillow",
+     "scope"
+    ],
+    [
+     "pydantic",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "pyyaml",
+     "scope"
+    ],
+    [
+     "rich",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "zensical",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "cloudflare",
+  "cloudflare.workers",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "github",
+  "github.actions",
+  "httpx",
+  "mypy",
+  "pdm",
+  "pillow",
+  "pydantic",
+  "pypi",
+  "pytest",
+  "pytest-cov",
+  "python",
+  "pyyaml",
+  "rich",
+  "ruff",
+  "uv",
+  "zensical"
+ ]
+}

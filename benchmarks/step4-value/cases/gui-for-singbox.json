@@ -1,0 +1,218 @@
+{
+ "commit": "4e457a9f8ec26f51be896fb3067c59e668a684e7",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 59,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "codemirror",
+    "dompurify",
+    "eslint",
+    "github.actions",
+    "golang",
+    "javascript",
+    "less",
+    "marked",
+    "nodejs",
+    "npm-run-all",
+    "oxlint",
+    "pinia",
+    "pnpm",
+    "prettier",
+    "typescript",
+    "vite",
+    "vue",
+    "vue-router",
+    "vuejs",
+    "wails"
+   ],
+   "tool": null,
+   "unit": "gui-for-singbox"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 5
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "gui-for-singbox": [
+    [
+     "codemirror",
+     "scope"
+    ],
+    [
+     "dompurify",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "less",
+     "scope"
+    ],
+    [
+     "marked",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "pinia",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vue",
+     "scope"
+    ],
+    [
+     "vue-router",
+     "scope"
+    ],
+    [
+     "wails",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "gui-for-singbox": [
+    [
+     "codemirror",
+     "scope"
+    ],
+    [
+     "dompurify",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "less",
+     "scope"
+    ],
+    [
+     "marked",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "pinia",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vue",
+     "scope"
+    ],
+    [
+     "vue-router",
+     "scope"
+    ],
+    [
+     "wails",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "webview"
+  ]
+ },
+ "technologies": [
+  "codemirror",
+  "dompurify",
+  "eslint",
+  "github.actions",
+  "golang",
+  "javascript",
+  "less",
+  "marked",
+  "nodejs",
+  "npm-run-all",
+  "oxlint",
+  "pinia",
+  "pnpm",
+  "prettier",
+  "typescript",
+  "vite",
+  "vue",
+  "vue-router",
+  "vuejs",
+  "wails"
+ ]
+}

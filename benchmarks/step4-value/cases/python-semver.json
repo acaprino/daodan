@@ -1,0 +1,142 @@
+{
+ "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 25,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "dependabot",
+    "github.actions",
+    "github.codeql",
+    "make",
+    "mypy",
+    "pypi",
+    "pytest",
+    "pytest-cov",
+    "python",
+    "ruff",
+    "setuptools",
+    "sphinx",
+    "tox",
+    "uv"
+   ],
+   "tool": null,
+   "unit": "python-semver"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "python-semver": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pypi:sphinx-argparse",
+     "omission"
+    ],
+    [
+     "pypi:sphinx-autodoc-typehints",
+     "omission"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "sphinx",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "python-semver": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pypi:sphinx-argparse",
+     "omission"
+    ],
+    [
+     "pypi:sphinx-autodoc-typehints",
+     "omission"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "sphinx",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "dependabot",
+  "github.actions",
+  "github.codeql",
+  "make",
+  "mypy",
+  "pypi",
+  "pytest",
+  "pytest-cov",
+  "python",
+  "ruff",
+  "setuptools",
+  "sphinx",
+  "tox",
+  "uv"
+ ]
+}

@@ -1,0 +1,216 @@
+{
+ "commit": "92147c5982cfdf4fe34f742efbf9ae5ecf069beb",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 131,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "aws",
+    "aws.s3",
+    "aws.sqs",
+    "broadway",
+    "css",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "ecto",
+    "elixir",
+    "esbuild",
+    "exunit",
+    "gcp",
+    "github.actions",
+    "github.codeql",
+    "javascript",
+    "mix",
+    "oban",
+    "phoenix",
+    "phoenix-liveview",
+    "postgresql",
+    "sentry",
+    "tailwind"
+   ],
+   "tool": "mix",
+   "unit": "hexpm"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 76
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "hexpm": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "aws.sqs",
+     "scope"
+    ],
+    [
+     "broadway",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "ecto",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "exunit",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "oban",
+     "scope"
+    ],
+    [
+     "phoenix",
+     "scope"
+    ],
+    [
+     "phoenix-liveview",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "hexpm": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "aws.sqs",
+     "scope"
+    ],
+    [
+     "broadway",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "ecto",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "oban",
+     "scope"
+    ],
+    [
+     "phoenix",
+     "scope"
+    ],
+    [
+     "phoenix-liveview",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "aws",
+  "aws.s3",
+  "aws.sqs",
+  "broadway",
+  "css",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "ecto",
+  "elixir",
+  "esbuild",
+  "exunit",
+  "gcp",
+  "github.actions",
+  "github.codeql",
+  "javascript",
+  "mix",
+  "oban",
+  "phoenix",
+  "phoenix-liveview",
+  "postgresql",
+  "sentry",
+  "tailwind"
+ ]
+}

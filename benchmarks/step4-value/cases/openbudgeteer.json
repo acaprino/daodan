@@ -1,0 +1,202 @@
+{
+ "commit": "48eba0855d637f75364007f4e7912708b700e4d2",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 55,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "aspnetcore",
+    "blazor",
+    "csharp",
+    "css",
+    "docker",
+    "dotnet",
+    "entity-framework-core",
+    "github.actions",
+    "googlefonts",
+    "javascript",
+    "mariadb",
+    "msbuild",
+    "mudblazor",
+    "mysql",
+    "nuget",
+    "postgresql",
+    "redis",
+    "xunit"
+   ],
+   "tool": null,
+   "unit": "openbudgeteer"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "openbudgeteer": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "blazor",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:docker/build-push-action",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-buildx-action",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-qemu-action",
+     "omission"
+    ],
+    [
+     "googlefonts",
+     "scope"
+    ],
+    [
+     "mariadb",
+     "scope"
+    ],
+    [
+     "mudblazor",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "nuget:Microsoft.Extensions.Configuration",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.NET.Test.Sdk",
+     "omission"
+    ],
+    [
+     "nuget:coverlet.collector",
+     "omission"
+    ],
+    [
+     "nuget:xunit.runner.visualstudio",
+     "omission"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "xunit",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "openbudgeteer": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "blazor",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:docker/build-push-action",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-buildx-action",
+     "omission"
+    ],
+    [
+     "googlefonts",
+     "scope"
+    ],
+    [
+     "mariadb",
+     "scope"
+    ],
+    [
+     "mudblazor",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "xunit",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "aspnetcore",
+  "blazor",
+  "csharp",
+  "css",
+  "docker",
+  "dotnet",
+  "entity-framework-core",
+  "github.actions",
+  "googlefonts",
+  "javascript",
+  "mariadb",
+  "msbuild",
+  "mudblazor",
+  "mysql",
+  "nuget",
+  "postgresql",
+  "redis",
+  "xunit"
+ ]
+}

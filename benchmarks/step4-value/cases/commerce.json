@@ -1,0 +1,134 @@
+{
+ "commit": "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 19,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "css",
+    "headlessui",
+    "heroicons",
+    "javascript",
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "pnpm",
+    "postcss",
+    "prettier",
+    "react",
+    "react-dom",
+    "tailwind",
+    "typescript"
+   ],
+   "tool": null,
+   "unit": "commerce"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "commerce": [
+    [
+     "headlessui",
+     "scope"
+    ],
+    [
+     "heroicons",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "commerce": [
+    [
+     "headlessui",
+     "scope"
+    ],
+    [
+     "heroicons",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "css",
+  "headlessui",
+  "heroicons",
+  "javascript",
+  "jsx",
+  "nextjs",
+  "nodejs",
+  "pnpm",
+  "postcss",
+  "prettier",
+  "react",
+  "react-dom",
+  "tailwind",
+  "typescript"
+ ]
+}

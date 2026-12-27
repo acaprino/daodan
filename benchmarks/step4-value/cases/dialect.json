@@ -1,0 +1,106 @@
+{
+ "commit": "d237666bec2f364ba341c54fb27d9798204897ad",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 19,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "click",
+    "css",
+    "github.actions",
+    "gtk",
+    "meson",
+    "pypi",
+    "python",
+    "requests",
+    "ruff",
+    "uv"
+   ],
+   "tool": null,
+   "unit": "dialect"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "dialect": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "gtk",
+     "scope"
+    ],
+    [
+     "pypi:beautifulsoup4",
+     "omission"
+    ],
+    [
+     "pypi:gtts",
+     "omission"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "dialect": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "gtk",
+     "scope"
+    ],
+    [
+     "pypi:beautifulsoup4",
+     "omission"
+    ],
+    [
+     "pypi:gtts",
+     "omission"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "click",
+  "css",
+  "github.actions",
+  "gtk",
+  "meson",
+  "pypi",
+  "python",
+  "requests",
+  "ruff",
+  "uv"
+ ]
+}

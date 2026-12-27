@@ -1,0 +1,50 @@
+{
+ "commit": "925494cf31bcd97d3337aacd34e659e80cae7fe2",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 10,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "github.actions",
+    "javascript",
+    "nodejs",
+    "typescript"
+   ],
+   "tool": null,
+   "unit": "clsx"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "clsx": [
+    [
+     "nodejs",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "clsx": [
+    [
+     "nodejs",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "github.actions",
+  "javascript",
+  "nodejs",
+  "typescript"
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "commit": "15d22672a3a71415fffc868d0f1befb936baed6d",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 18,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "celery",
+    "css",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "grafana",
+    "javascript",
+    "prometheus",
+    "python",
+    "redis",
+    "scss",
+    "sphinx",
+    "tornado",
+    "tox"
+   ],
+   "tool": "python",
+   "unit": "flower"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 2
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "flower": [
+    [
+     "celery",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "grafana",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "sphinx",
+     "scope"
+    ],
+    [
+     "tornado",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "flower": [
+    [
+     "celery",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "grafana",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "sphinx",
+     "scope"
+    ],
+    [
+     "tornado",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "celery",
+  "css",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "grafana",
+  "javascript",
+  "prometheus",
+  "python",
+  "redis",
+  "scss",
+  "sphinx",
+  "tornado",
+  "tox"
+ ]
+}

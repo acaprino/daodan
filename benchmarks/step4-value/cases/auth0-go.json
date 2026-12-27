@@ -1,0 +1,122 @@
+{
+ "commit": "c497850bb91f05f452572aac022945ba9d5ab857",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 12,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "auth0",
+    "bash",
+    "css",
+    "dependabot",
+    "docker",
+    "gin",
+    "github.actions",
+    "golang",
+    "javascript",
+    "jquery",
+    "nodejs",
+    "playwright"
+   ],
+   "tool": null,
+   "unit": "auth0-go"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "auth0-go": [
+    [
+     "auth0",
+     "scope"
+    ],
+    [
+     "gin",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "go:github.com/joho/godotenv",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "jquery",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "auth0-go": [
+    [
+     "auth0",
+     "scope"
+    ],
+    [
+     "gin",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "go:github.com/joho/godotenv",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "jquery",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "auth0",
+  "bash",
+  "css",
+  "dependabot",
+  "docker",
+  "gin",
+  "github.actions",
+  "golang",
+  "javascript",
+  "jquery",
+  "nodejs",
+  "playwright"
+ ]
+}

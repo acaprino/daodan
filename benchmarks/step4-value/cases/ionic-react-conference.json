@@ -1,0 +1,280 @@
+{
+ "commit": "695f3e039d75fcd29026112e101d89e32a9fe731",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "ios/App/CapApp-SPM",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "CapApp-SPM"
+  },
+  {
+   "described": false,
+   "libraries": 51,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "android",
+    "css",
+    "eslint",
+    "github.actions",
+    "gradle",
+    "ionic",
+    "ionicons",
+    "ios",
+    "java",
+    "javascript",
+    "jsdom",
+    "jsx",
+    "junit",
+    "nodejs",
+    "npm",
+    "nvm",
+    "playwright",
+    "prettier",
+    "react",
+    "react-dom",
+    "reactrouterdom",
+    "renovate",
+    "sass",
+    "scss",
+    "swift",
+    "testinglibrary",
+    "typescript",
+    "uikit",
+    "vercel",
+    "vite",
+    "vitest",
+    "xcode"
+   ],
+   "tool": null,
+   "unit": "ionic-react-conference"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "CapApp-SPM": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "ionic-react-conference": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "ionic",
+     "scope"
+    ],
+    [
+     "ionicons",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "junit",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "CapApp-SPM": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "ionic-react-conference": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "ionic",
+     "scope"
+    ],
+    [
+     "ionicons",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "junit",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "web",
+   "android"
+  ]
+ },
+ "technologies": [
+  "android",
+  "css",
+  "eslint",
+  "github.actions",
+  "gradle",
+  "ionic",
+  "ionicons",
+  "ios",
+  "java",
+  "javascript",
+  "jsdom",
+  "jsx",
+  "junit",
+  "nodejs",
+  "npm",
+  "nvm",
+  "playwright",
+  "prettier",
+  "react",
+  "react-dom",
+  "reactrouterdom",
+  "renovate",
+  "sass",
+  "scss",
+  "swift",
+  "swiftpm",
+  "testinglibrary",
+  "typescript",
+  "uikit",
+  "vercel",
+  "vite",
+  "vitest",
+  "xcode"
+ ]
+}

@@ -1,0 +1,225 @@
+{
+ "commit": "73a61ff50d37201d329e1dbb96b18d2a621bde20",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": true,
+   "libraries": 96,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "css",
+    "dependabot",
+    "devcontainers",
+    "docker",
+    "github.actions",
+    "github.codeql",
+    "gtk",
+    "javascript",
+    "jsdelivr",
+    "make",
+    "pillow",
+    "poethepoet",
+    "poetry",
+    "pre-commit",
+    "pytest",
+    "pytest-cov",
+    "python",
+    "sphinx"
+   ],
+   "tool": "python",
+   "unit": "gaphor"
+  },
+  {
+   "described": true,
+   "libraries": 2,
+   "root": "test-plugin",
+   "signal": false,
+   "technologies": [
+    "python",
+    "setuptools"
+   ],
+   "tool": "python",
+   "unit": "gaphor-test-plugin"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "gaphor": [
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/create-github-app-token",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:peter-evans/create-pull-request",
+     "omission"
+    ],
+    [
+     "github-actions:step-security/harden-runner",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "gtk",
+     "scope"
+    ],
+    [
+     "jsdelivr",
+     "scope"
+    ],
+    [
+     "pillow",
+     "scope"
+    ],
+    [
+     "poethepoet",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "conflict"
+    ],
+    [
+     "pypi:babel",
+     "omission"
+    ],
+    [
+     "pytest",
+     "conflict"
+    ],
+    [
+     "pytest-cov",
+     "conflict"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "sphinx",
+     "scope"
+    ]
+   ],
+   "gaphor-test-plugin": [
+    [
+     "setuptools",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "gaphor": [
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/create-github-app-token",
+     "omission"
+    ],
+    [
+     "github-actions:step-security/harden-runner",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "jsdelivr",
+     "scope"
+    ],
+    [
+     "pillow",
+     "scope"
+    ],
+    [
+     "poethepoet",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "conflict"
+    ],
+    [
+     "pypi:babel",
+     "omission"
+    ],
+    [
+     "pytest",
+     "conflict"
+    ],
+    [
+     "pytest-cov",
+     "conflict"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "sphinx",
+     "scope"
+    ]
+   ],
+   "gaphor-test-plugin": [
+    [
+     "setuptools",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "css",
+  "dependabot",
+  "devcontainers",
+  "docker",
+  "github.actions",
+  "github.codeql",
+  "gtk",
+  "javascript",
+  "jsdelivr",
+  "make",
+  "pillow",
+  "poethepoet",
+  "poetry",
+  "pre-commit",
+  "pytest",
+  "pytest-cov",
+  "python",
+  "setuptools",
+  "sphinx"
+ ]
+}

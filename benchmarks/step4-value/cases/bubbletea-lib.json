@@ -1,0 +1,70 @@
+{
+ "commit": "61462ec8dab90dc853fcbe9de2c1316db4b1e8dc",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 22,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "codecov",
+    "dependabot",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "task"
+   ],
+   "tool": null,
+   "unit": "bubbletea-lib"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "bubbletea-lib": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "bubbletea-lib": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "codecov",
+  "dependabot",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "task"
+ ]
+}

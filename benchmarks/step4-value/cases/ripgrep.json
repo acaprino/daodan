@@ -1,0 +1,154 @@
+{
+ "commit": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 65,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "cargo",
+    "crates-io",
+    "github.actions",
+    "ruby",
+    "rust",
+    "serde",
+    "serde-json"
+   ],
+   "tool": null,
+   "unit": "ripgrep"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "ripgrep": [
+    [
+     "crates:bstr",
+     "omission"
+    ],
+    [
+     "crates:log",
+     "omission"
+    ],
+    [
+     "crates:memchr",
+     "omission"
+    ],
+    [
+     "crates:regex",
+     "omission"
+    ],
+    [
+     "crates:regex-automata",
+     "omission"
+    ],
+    [
+     "crates:regex-syntax",
+     "omission"
+    ],
+    [
+     "crates:termcolor",
+     "omission"
+    ],
+    [
+     "crates:walkdir",
+     "omission"
+    ],
+    [
+     "crates:winapi-util",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "ripgrep": [
+    [
+     "crates:bstr",
+     "omission"
+    ],
+    [
+     "crates:log",
+     "omission"
+    ],
+    [
+     "crates:memchr",
+     "omission"
+    ],
+    [
+     "crates:regex",
+     "omission"
+    ],
+    [
+     "crates:regex-automata",
+     "omission"
+    ],
+    [
+     "crates:regex-syntax",
+     "omission"
+    ],
+    [
+     "crates:termcolor",
+     "omission"
+    ],
+    [
+     "crates:walkdir",
+     "omission"
+    ],
+    [
+     "crates:winapi-util",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "cargo",
+  "crates-io",
+  "github.actions",
+  "ruby",
+  "rust",
+  "serde",
+  "serde-json"
+ ]
+}

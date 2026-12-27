@@ -1,0 +1,136 @@
+{
+ "commit": "30ccc36a276223ebbb85dbb290d6ff2facf001ed",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": true,
+   "libraries": 54,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "android",
+    "c",
+    "cmake",
+    "cocoapods",
+    "cplusplus",
+    "dart",
+    "flutter",
+    "github.actions",
+    "gradle",
+    "ios",
+    "kotlin",
+    "objectivec",
+    "python",
+    "swift",
+    "swiftui",
+    "uikit",
+    "xcode"
+   ],
+   "tool": "pub",
+   "unit": "wonders"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "wonders": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "flutter",
+     "scope"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:wlixcc/SFTP-Deploy-Action",
+     "omission"
+    ],
+    [
+     "maven:com.android.application",
+     "omission"
+    ],
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "wonders": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "flutter",
+     "scope"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:wlixcc/SFTP-Deploy-Action",
+     "omission"
+    ],
+    [
+     "maven:com.android.application",
+     "omission"
+    ],
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "android"
+  ]
+ },
+ "technologies": [
+  "android",
+  "c",
+  "cmake",
+  "cocoapods",
+  "cplusplus",
+  "dart",
+  "flutter",
+  "github.actions",
+  "gradle",
+  "ios",
+  "kotlin",
+  "objectivec",
+  "python",
+  "swift",
+  "swiftui",
+  "uikit",
+  "xcode"
+ ]
+}

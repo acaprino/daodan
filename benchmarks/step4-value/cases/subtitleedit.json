@@ -1,0 +1,186 @@
+{
+ "commit": "65e74c985991acec4bbb6813c72f39dc7807b7ca",
+ "mentioned": [
+  "geminiai",
+  "github",
+  "openai"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 83,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "avalonia",
+    "bash",
+    "csharp",
+    "dotnet",
+    "github.actions",
+    "github.pages",
+    "msbuild",
+    "nuget",
+    "python",
+    "xunit"
+   ],
+   "tool": null,
+   "unit": "subtitleedit"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "geminiai": 3,
+   "github": 1,
+   "openai": 8
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "subtitleedit": [
+    [
+     "avalonia",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:flatpak/flatpak-github-actions/flatpak-builder",
+     "omission"
+    ],
+    [
+     "github-actions:softprops/action-gh-release",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "nuget:CommunityToolkit.Mvvm",
+     "omission"
+    ],
+    [
+     "nuget:HarfBuzzSharp.NativeAssets.Linux",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.NET.Test.Sdk",
+     "omission"
+    ],
+    [
+     "nuget:SkiaSharp.HarfBuzz",
+     "omission"
+    ],
+    [
+     "nuget:SkiaSharp.NativeAssets.Linux",
+     "omission"
+    ],
+    [
+     "nuget:coverlet.collector",
+     "omission"
+    ],
+    [
+     "nuget:xunit.runner.visualstudio",
+     "omission"
+    ],
+    [
+     "xunit",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "subtitleedit": [
+    [
+     "avalonia",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:flatpak/flatpak-github-actions/flatpak-builder",
+     "omission"
+    ],
+    [
+     "github-actions:softprops/action-gh-release",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "nuget:CommunityToolkit.Mvvm",
+     "omission"
+    ],
+    [
+     "nuget:HarfBuzzSharp.NativeAssets.Linux",
+     "omission"
+    ],
+    [
+     "nuget:SkiaSharp.HarfBuzz",
+     "omission"
+    ],
+    [
+     "nuget:SkiaSharp.NativeAssets.Linux",
+     "omission"
+    ],
+    [
+     "nuget:coverlet.collector",
+     "omission"
+    ],
+    [
+     "xunit",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "avalonia",
+  "bash",
+  "csharp",
+  "dotnet",
+  "github.actions",
+  "github.pages",
+  "msbuild",
+  "nuget",
+  "python",
+  "xunit"
+ ]
+}

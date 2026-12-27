@@ -30,13 +30,16 @@ Stato su `develop` al 27 dicembre 2026. La tabella riguarda un’analisi complet
 Senza motore configurato Daodan prosegue con gli strumenti. Il [catalogo tecnico](architecture/services/ai-touchpoints.md#inventory)
 descrive ogni chiamata, i dati forniti e i controlli sulla risposta.
 
-La [proposta di una sola corsa in avanti](specs/proposed/ia-revisione-cumulativa.md) lascia
-al passo 4 le quattro valutazioni di oggi e le chiede una volta. Ciò che l’esecuzione del passo 7
+La [proposta v0.6 di una sola corsa in avanti](specs/proposed/ia-revisione-cumulativa.md) segue
+il principio *grafo completo, contesto essenziale, risposta verificabile*: lascia i passi 1–5 ai soli
+strumenti (incluso l’incrocio tra dichiarazioni del 4 e indice del 5), sposta le classificazioni statiche
+una volta sola a fine passo 6, proietta sottografi minimi nei passi 6–8 (Tarjan + BFS, slicing a 1 hop,
+Budgeted Maximum Coverage e layout a U) e rimanda le misurazioni a valle. Ciò che l’esecuzione del passo 7
 chiude lo scrivono gli strumenti: la [misura del 27 dicembre](../benchmarks/run-review/README.md#result)
-non ha trovato un caso per riesaminarle dopo. Del [piano](plans/ia-revisione-cumulativa.md) è in codice
-la prima protezione: un «non si avvia» che contraddice la propria classificazione non toglie più il modulo
-dal piano. È in codice anche la seconda: cambiare motore fa richiedere le interfacce, e le regole dei collegamenti
-scritte dal modello non si riusano quando cambia il progetto o con IA disabilitata. Il resto è proposto. La sintesi della mappa resta all’8. Il confronto con
+non ha trovato un caso per riesaminarle dopo. Del [piano](plans/ia-revisione-cumulativa.md) sono già in codice
+il turno comune Mukade, il contratto UI per omissione, la protezione sulle esclusioni incoerenti di `runnable`,
+le chiavi di riuso su `ui.json` e `flow-rules.json` (con regole del modello disattivate a IA spenta) e la
+[linea di zero `fast` sui 254 casi](../benchmarks/step4-baseline/README.md). Il resto è proposto. Il confronto con
 [due passate](specs/proposed/ia-due-passate.md) misurerà anche gli avvii che si potrebbero recuperare
 soltanto con una seconda esecuzione.
 
@@ -81,10 +84,10 @@ e mantiene gli avvii previsti.
 
 | Funzione IA | Cosa sappiamo | Prova che manca |
 | --- | --- | --- |
-| Interfacce (`daodan.ui`) | Dai percorsi, dagli estratti dei file, dallo stack e dai moduli individua [possibili interfacce](../daodan/ui/README.md#contract) con tipo, tecnologia, piattaforma, cartella e comando se disponibile. | Contare per piattaforma le interfacce corrette, mancate e spurie. Includere progetti con più app e progetti senza interfaccia. Verificare a parte quanti comandi aprono l’interfaccia attesa al passo 7. |
-| Ruolo e avviabilità (`runnable`) | Su [13 progetti, due ripetizioni](../benchmarks/box-context/runnable-taxonomy.md#result), Sonnet ha mantenuto 68 unità pertinenti su 72 e lasciato passare 5 delle 98 non pertinenti. La classificazione coincide con il riferimento in 81 casi su 104. | Ripetere su progetti indipendenti con i dati completi di Kiri. Contare le app e i servizi persi, gli avvii superflui e quelli verificati. |
-| Tecnologie per modulo (`stack_review`) | Nei [dati storici](../benchmarks/stack-review/README.md#which-errors-reach-the-model) solo 1 errore su 132 è arrivato al modello. Aveva una sola prova e per contestarlo ne servivano due. | [D21.2](../benchmarks/stack-review/README.md#d212--before-spending-on-another-comparison) richiede nuovi dati dei sei progetti dopo W2. Prima di chiamare il modello, verificare che sia possibile migliorare su almeno due. |
-| Riferimenti a servizi (`hosts`) | La [prova sugli indirizzi](../benchmarks/service-hosts/README.md#dynamic-candidates) si è interrotta prima dei giudizi. L’accuratezza del compito attuale resta ignota. | Verificare su esempi classificati in modo indipendente se il modello distingue test, esempi, possibili integrazioni e casi incerti. Una citazione non dimostra una connessione. |
+| Interfacce (`daodan.ui`) | Nella [misura del 27 dicembre](../benchmarks/step4-value/README.md#result), su 40 progetti e tre ripetizioni, porta le interfacce giuste da 5 a 33, 32 e 33. Ne perde una. **Resta** (decisione del 27 dicembre). | Contare per piattaforma. Verificare quanti comandi aprono l’interfaccia attesa al passo 7. Ripetere con i dati del container. |
+| Ruolo e avviabilità (`runnable`) | Nella stessa misura la selezione tiene 19, 22 e 21 dei 22 moduli che si avviano e toglie 28, 28 e 30 dei 35 che non si avviano: **resta**. Il tipo del modulo è giusto nel 75%, 79% e 79% delle risposte, sotto l’80% della regola: **si riprogetta**. Un terzo degli errori è un `workspace` chiamato `app`. | Riprogettare il tipo e rimisurarlo sugli stessi progetti. Ripetere con i dati completi di Kiri. |
+| Tecnologie per modulo (`stack_review`) | Su 254 progetti gli strumenti lasciano fuori 638 tecnologie e nessuna domanda inviata ne nomina una. Nei [dati storici](../benchmarks/stack-review/README.md#which-errors-reach-the-model) 1 errore su 132 era arrivato al modello. **Si spegne** (decisione del 27 dicembre). | L’incrocio senza inferenza fra pacchetti dichiarati e indice corregge 6 errori su 18 in un progetto, con un indice parziale. Misurarlo su progetti con un indice completo, poi riproporre se riaccendere il compito. |
+| Riferimenti a servizi (`hosts`) | La risposta arriva solo allo strumento MCP dello stack e alla riga di comando: mappa e App non la mostrano. Non aggiunge servizi. **Si spegne** (decisione del 27 dicembre). | Il giudizio sui siti dinamici con il loro codice è del [piano su indirizzi e connessioni](plans/indirizzi-e-connessioni.md). |
 
 **Confronto proposto.** Fissare prima le soglie per ogni funzione e i risultati attesi dai sorgenti.
 Sugli stessi progetti e revisioni, usare i soli strumenti, poi una funzione IA alla volta e infine il
@@ -117,7 +120,7 @@ rispetto al pianificatore locale, senza perdite di copertura o sicurezza. Per le
 | Compatibilità delle versioni per operazione | Registro manuale in uso. Fatti l'[inventario](../benchmarks/tool-coverage/version-support.md) (1.209 voci da esaminare su 2.714) e la prima misura: Next.js da 14 a 16. Da fare la consultazione nell'App, gli altri gruppi di tecnologie e il rilevamento automatico delle novità | [Registro](upstream-gaps.md#version-support) · [Decisione](adr/2026-12-26-record-version-support-by-operation.md) · [Specifica](specs/proposed/compatibilita-versioni.md) · [Piano](plans/compatibilita-versioni.md) |
 | Inventario, gestori, strumenti di build, osservatori e avvisi di sicurezza | Copertura diversa per fase. Il passo 9 confronta npm, PyPI e crates.io e mostra anche i componenti esclusi dal confronto. Estensione analizzata e pianificata in nove fasi; ogni tecnologia nuova valuta la sua copertura di sicurezza come criterio di completamento ([regola](../AGENTS.md)) | [Stato, lacune e priorità](plans/copertura-dipendenze.md), [analisi del motore SCA](plans/analisi-motore-sca.md) |
 | Mappa statica, moduli e stack per modulo | In uso | [Pipeline in nove passi](specs/pipeline-contract.md) |
-| IA in una sola corsa in avanti | Proposta. Valutazioni al 4 come oggi e chieste una volta, fatti dell’esecuzione scritti dagli strumenti, sintesi della mappa all’8 | [Specifica](specs/proposed/ia-revisione-cumulativa.md) · [Piano](plans/ia-revisione-cumulativa.md) |
+| IA in una sola corsa in avanti | Proposta (v0.6). Passi 1–5 solo strumenti, classificazioni statiche una sola volta a fine passo 6, sottografi essenziali (Tarjan + BFS, slicing a 1 hop, Budgeted Maximum Coverage, layout a U) ai passi 6–8, fatti dell’esecuzione scritti dagli strumenti, misurazione a valle | [Specifica](specs/proposed/ia-revisione-cumulativa.md) · [Piano](plans/ia-revisione-cumulativa.md) · [Decisione](adr/2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md) |
 | Indicizzatori per linguaggio nel container e passo dinamico sui test (`tests`) | In uso | [Passo 5](architecture/steps/05-link-calls.md) · [Passo 7](architecture/steps/07-run-and-observe.md) |
 | Flussi, mappa del sistema e grafo dei moduli dai flussi | In uso. Il passo 8 fornisce al modello i dati della scansione e li aggiorna dopo la verifica delle regole. Resta da misurare l’effetto sui flussi verificati | [Passo 8](architecture/steps/08-assemble-graph.md) · [W7, contesto e prove](plans/prodotto-minimo/piano.md#69--d203--confrontare-la-mappa-generata-con-due-riferimenti-indipendenti) |
 | Revisione dei 238 progetti di riferimento dai sorgenti originali | Revisione statica conclusa sui 238 casi, con controllo incrociato, terzo passaggio e verifiche L1–L4. Le schede documentano le lacune residue | [Esiti per progetto](plans/revisione-corpus.md) |

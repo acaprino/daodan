@@ -12,7 +12,7 @@ observations. The analysis session orders producers before consumers and gives e
 
 ## Decision
 
-This is the two-pass alternative to [asking the step 4 questions once in one forward analysis](2026-12-27-ask-the-step-4-questions-once-in-one-forward-analysis.md).
+This is the two-pass alternative to [calling models on complete evidence with minimal verifiable context in one forward analysis](2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md).
 The forward approach is the first candidate for evaluation.
 
 For an explicitly selected full two-pass analysis, coordinate two ordered sessions outside

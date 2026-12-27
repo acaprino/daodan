@@ -1,0 +1,154 @@
+{
+ "commit": "6c4e3eca96b831efae1932bcd77bc9914e514bd4",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 44,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "biomejs",
+    "bunsh",
+    "css",
+    "devcontainers",
+    "docker",
+    "docker-compose",
+    "elysiajs",
+    "eslint",
+    "ffmpeg",
+    "github.actions",
+    "javascript",
+    "jsx",
+    "mise",
+    "nodejs",
+    "npm-run-all",
+    "postcss",
+    "renovate",
+    "tailwind",
+    "typescript"
+   ],
+   "tool": null,
+   "unit": "convertx"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "convertx": [
+    [
+     "bunsh",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "elysiajs",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "ffmpeg",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "convertx": [
+    [
+     "bunsh",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "elysiajs",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "ffmpeg",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "biomejs",
+  "bunsh",
+  "css",
+  "devcontainers",
+  "docker",
+  "docker-compose",
+  "elysiajs",
+  "eslint",
+  "ffmpeg",
+  "github.actions",
+  "javascript",
+  "jsx",
+  "mise",
+  "nodejs",
+  "npm-run-all",
+  "postcss",
+  "renovate",
+  "tailwind",
+  "typescript"
+ ]
+}

@@ -1,0 +1,1061 @@
+{
+ "commit": "02cbb444c3a8ba1d338ea20ad82fdfada0852b46",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 12,
+   "root": "packages/create-email",
+   "signal": true,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "reactemail",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "create-email"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "apps/demo",
+   "signal": true,
+   "technologies": [
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "react",
+    "react-dom",
+    "tailwind",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "demo"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "packages/react-email/dev",
+   "signal": true,
+   "technologies": [
+    "javascript",
+    "nodejs"
+   ],
+   "tool": "pnpm",
+   "unit": "dev"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "apps/docs",
+   "signal": true,
+   "technologies": [
+    "css",
+    "nodejs"
+   ],
+   "tool": "pnpm",
+   "unit": "docs"
+  },
+  {
+   "described": false,
+   "libraries": 44,
+   "root": "packages/editor",
+   "signal": false,
+   "technologies": [
+    "css",
+    "jsx",
+    "nodejs",
+    "playwright",
+    "postcss",
+    "radixui",
+    "react",
+    "react-dom",
+    "testinglibrary",
+    "tiptap",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "editor"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "playground",
+   "signal": true,
+   "technologies": [
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "playground"
+  },
+  {
+   "described": false,
+   "libraries": 51,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "biomejs",
+    "github",
+    "github.actions",
+    "javascript",
+    "nodejs",
+    "playwright",
+    "pnpm",
+    "renovate",
+    "rollup",
+    "turborepo",
+    "typescript",
+    "vite",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "react-email@."
+  },
+  {
+   "described": false,
+   "libraries": 53,
+   "root": "packages/react-email",
+   "signal": true,
+   "technologies": [
+    "esbuild",
+    "javascript",
+    "jsx",
+    "marked",
+    "nextjs",
+    "nodejs",
+    "react",
+    "react-dom",
+    "socketio",
+    "tailwind",
+    "typescript",
+    "vite",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "react-email@packages/react-email"
+  },
+  {
+   "described": false,
+   "libraries": 40,
+   "root": "packages/render",
+   "signal": true,
+   "technologies": [
+    "css",
+    "eslint",
+    "javascript",
+    "jsdom",
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "npm",
+    "playwright",
+    "prettier",
+    "react",
+    "react-dom",
+    "tailwind",
+    "typescript",
+    "vite",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "render"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "benchmarks/tailwind",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "tailwind",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "tailwind"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "packages/tsconfig",
+   "signal": false,
+   "technologies": [
+    "nodejs"
+   ],
+   "tool": "pnpm",
+   "unit": "tsconfig"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "benchmarks/ui",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "ui@benchmarks/ui"
+  },
+  {
+   "described": false,
+   "libraries": 54,
+   "root": "packages/ui",
+   "signal": true,
+   "technologies": [
+    "babel",
+    "css",
+    "esbuild",
+    "javascript",
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "postcss",
+    "radixui",
+    "react",
+    "react-dom",
+    "resend",
+    "tailwind",
+    "typescript",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "ui@packages/ui"
+  },
+  {
+   "described": false,
+   "libraries": 47,
+   "root": "apps/web",
+   "signal": true,
+   "technologies": [
+    "css",
+    "javascript",
+    "jsx",
+    "lucideicons",
+    "nextjs",
+    "nodejs",
+    "postcss",
+    "radixui",
+    "react",
+    "react-dom",
+    "redis",
+    "resend",
+    "supabase",
+    "tailwind",
+    "tiptap",
+    "typescript",
+    "vercel",
+    "vercel.analytics",
+    "vercel.functions",
+    "vitest",
+    "webpack",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "web"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "create-email": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactemail",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "demo": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ],
+   "editor": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "tiptap",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "playground": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "react-email@.": [
+    [
+     "biomejs",
+     "scope"
+    ],
+    [
+     "github",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "react-email@packages/react-email": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "marked",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "npm:@types/react",
+     "omission"
+    ],
+    [
+     "npm:@types/react-dom",
+     "omission"
+    ],
+    [
+     "npm:yalc",
+     "omission"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactemail",
+     "omission"
+    ],
+    [
+     "socketio",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "render": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "npm:@react-email/render",
+     "omission"
+    ],
+    [
+     "npm:@types/react",
+     "omission"
+    ],
+    [
+     "npm:@types/react-dom",
+     "omission"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "tailwind": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "ui@benchmarks/ui": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "ui@packages/ui": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "resend",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "web": [
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "resend",
+     "scope"
+    ],
+    [
+     "supabase",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tiptap",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vercel",
+     "scope"
+    ],
+    [
+     "vercel.analytics",
+     "scope"
+    ],
+    [
+     "vercel.functions",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "create-email": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactemail",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "demo": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ],
+   "editor": [
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "tiptap",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "playground": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "react-email@.": [
+    [
+     "biomejs",
+     "scope"
+    ],
+    [
+     "github",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "react-email@packages/react-email": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "marked",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "npm:@types/react",
+     "omission"
+    ],
+    [
+     "npm:@types/react-dom",
+     "omission"
+    ],
+    [
+     "npm:yalc",
+     "omission"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactemail",
+     "omission"
+    ],
+    [
+     "socketio",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "render": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "npm:@react-email/render",
+     "omission"
+    ],
+    [
+     "npm:@types/react",
+     "omission"
+    ],
+    [
+     "npm:@types/react-dom",
+     "omission"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "tailwind": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "ui@benchmarks/ui": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "ui@packages/ui": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "resend",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "web": [
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "resend",
+     "scope"
+    ],
+    [
+     "supabase",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tiptap",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vercel",
+     "scope"
+    ],
+    [
+     "vercel.analytics",
+     "scope"
+    ],
+    [
+     "vercel.functions",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "babel",
+  "biomejs",
+  "css",
+  "esbuild",
+  "eslint",
+  "github",
+  "github.actions",
+  "javascript",
+  "jsdom",
+  "jsx",
+  "lucideicons",
+  "marked",
+  "nextjs",
+  "nodejs",
+  "npm",
+  "playwright",
+  "pnpm",
+  "postcss",
+  "prettier",
+  "radixui",
+  "react",
+  "react-dom",
+  "reactemail",
+  "redis",
+  "renovate",
+  "resend",
+  "rollup",
+  "socketio",
+  "supabase",
+  "tailwind",
+  "testinglibrary",
+  "tiptap",
+  "turborepo",
+  "typescript",
+  "vercel",
+  "vercel.analytics",
+  "vercel.functions",
+  "vite",
+  "vitest",
+  "webpack",
+  "zod"
+ ]
+}

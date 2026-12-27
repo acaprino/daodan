@@ -1,0 +1,544 @@
+{
+ "commit": "98098b9c4b5928f89f338203193c2bf40ab7f38c",
+ "mentioned": [
+  "duckduckgo-icons"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "Packages/Account",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui"
+   ],
+   "tool": "swiftpm",
+   "unit": "Account"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Packages/AppAccount",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui"
+   ],
+   "tool": "swiftpm",
+   "unit": "AppAccount"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Packages/Conversations",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui"
+   ],
+   "tool": "swiftpm",
+   "unit": "Conversations"
+  },
+  {
+   "described": false,
+   "libraries": 3,
+   "root": "Packages/DesignSystem",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui",
+    "uikit"
+   ],
+   "tool": "swiftpm",
+   "unit": "DesignSystem"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "Packages/Env",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui",
+    "uikit"
+   ],
+   "tool": "swiftpm",
+   "unit": "Env"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Packages/Explore",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui"
+   ],
+   "tool": "swiftpm",
+   "unit": "Explore"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Packages/Lists",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui"
+   ],
+   "tool": "swiftpm",
+   "unit": "Lists"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Packages/MediaUI",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui",
+    "uikit"
+   ],
+   "tool": "swiftpm",
+   "unit": "MediaUI"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "Packages/Models",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui"
+   ],
+   "tool": "swiftpm",
+   "unit": "Models"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Packages/NetworkClient",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui"
+   ],
+   "tool": "swiftpm",
+   "unit": "NetworkClient"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "Packages/Notifications",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui"
+   ],
+   "tool": "swiftpm",
+   "unit": "Notifications"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "Packages/StatusKit",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui",
+    "uikit"
+   ],
+   "tool": "swiftpm",
+   "unit": "StatusKit"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "Packages/Timeline",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm",
+    "swiftui"
+   ],
+   "tool": "swiftpm",
+   "unit": "Timeline"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "dependabot",
+    "github.actions",
+    "ios",
+    "javascript",
+    "ruby",
+    "swift",
+    "swiftui",
+    "uikit",
+    "xcode"
+   ],
+   "tool": null,
+   "unit": "icecubesapp"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "duckduckgo-icons": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "Account": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "AppAccount": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "Conversations": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "DesignSystem": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "Env": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "Explore": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "Lists": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "MediaUI": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "Models": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "NetworkClient": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "Notifications": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "StatusKit": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "Timeline": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "icecubesapp": [
+    [
+     "ruby",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "Account": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "AppAccount": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "Conversations": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "DesignSystem": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "Env": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "Explore": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "Lists": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "MediaUI": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "Models": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "NetworkClient": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "Notifications": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "StatusKit": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ],
+   "Timeline": [
+    [
+     "swiftpm",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ],
+   "icecubesapp": [
+    [
+     "ruby",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "dependabot",
+  "github.actions",
+  "ios",
+  "javascript",
+  "ruby",
+  "swift",
+  "swiftpm",
+  "swiftui",
+  "uikit",
+  "xcode"
+ ]
+}

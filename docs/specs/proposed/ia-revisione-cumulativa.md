@@ -1,328 +1,267 @@
-# Daodan · IA in una sola corsa in avanti
+# Daodan · IA in una sola corsa in avanti: grafo completo, contesto essenziale, risposta verificabile
 
-**Specifica proposta · v0.5 · 27 dicembre 2026**
+**Specifica proposta · v0.6 · 27 dicembre 2026**
 
-Il confronto parte da [`942ca1e1f`](https://github.com/acaprino/daodan/commit/942ca1e1f) ed è stato riesaminato su [`develop` a `7410bcae0`](https://github.com/acaprino/daodan/commit/7410bcae03d32f0938581ccc68a3857c87851194). Fino alla v0.4 la proposta si chiamava «revisione cumulativa in avanti» e aggiungeva un riesame dopo l’esecuzione. La [misura del 27 dicembre](../../../benchmarks/run-review/README.md) non gli ha trovato un caso, e il riesame è uscito dalla proposta (§1.2). Ciò che resta richiede modifiche al codice. La sua efficacia resta da misurare.
+Il confronto parte da [`develop` a `f40e1e343`](https://github.com/acaprino/daodan/commit/f40e1e343). Fino alla v0.4 la proposta prevedeva un riesame IA dopo l’esecuzione; la [misura del 27 dicembre](../../../benchmarks/run-review/README.md) lo ha escluso (§1.2). La v0.5 lasciava al passo 4 le quattro valutazioni statiche e rimandava ogni modifica a dopo le misure. L’ispezione dei pacchetti inviati al modello nei passi 4, 6, 7 e 8 ha mostrato che il passo 4 interroga il modello prima che gli indici del passo 5 e gli ingressi del passo 6 completino il grafo statico, causando chiamate cieche, ripetute o tronche. La v0.6 fissa cinque priorità ordinate e sposta la misurazione a valle dell’architettura corretta.
 
-**Esempio.** Cedar dichiara due avvii. Al passo 4 il rilevatore nomina soltanto il negozio. Con la protezione del §3 l’avvio del pannello resta offerto. Al 7 la persona lo sceglie e il browser osserva i controlli degli ordini. Che il pannello abbia un’interfaccia web lo dice l’osservazione: è un fatto dello strumento. Nessuna domanda torna al modello.
+**Decisione del proprietario, 27 dicembre 2026**, sulla [misura delle quattro chiamate del passo 4](../../../benchmarks/step4-value/README.md#result): restano `daodan.ui` e la selezione di `runnable`, si riprogetta il tipo dei moduli, si spengono `hosts` e `stack_review`. Dove questa pagina parlava di `stack_review` sulle domande `can_change`, ora dice che è spento. Riaccenderlo è una proposta nuova al proprietario, dopo la misura dell’incrocio con l’indice su progetti con un indice completo.
 
-La proposta preferisce una sola corsa in avanti. **Le quattro valutazioni del passo 4 si chiedono una volta e restano dove sono. Dopo il 4 nessuna di quelle domande torna al modello: ciò che l’esecuzione chiude lo scrive uno strumento.** Il modello torna all’8 per la sintesi della mappa. La [variante a due passate](ia-due-passate.md) rimane un termine di confronto.
+**Esempio.** Su Cedar il modello non rivede più le tecnologie di `shop-api` e non commenta più gli indirizzi dei servizi. La risposta sugli indirizzi non arrivava né alla mappa né all’App. La revisione dello stack non aggiungeva nessuna tecnologia mancante. Si perde l’ambito che il modello dava alle tecnologie, giusto nel 75–80% delle risposte e sotto la soglia della regola. Il pannello di amministrazione, che solo `daodan.ui` nomina, resta.
+
+**Principio guida: grafo completo, contesto essenziale, risposta verificabile.**
+
+1. **Completezza** — conservare nei record su disco tutte le prove raccolte dagli strumenti, comprese lacune (`gaps`) e contraddizioni (`conflicts`). Nessuna selezione per il prompt altera o cancella un fatto registrato.
+2. **Correttezza** — ogni arco e grado di certezza è costruito da codice deterministico con la propria provenienza. Ogni risposta del modello è validata contro uno schema chiuso, citazioni `path:line` o l’esito reale di Kiri.
+3. **Efficacia** — chiamare il modello nel primo passo che possiede tutte le prove per decidere: passi **1–5 solo strumenti e compilatori**, classificazioni statiche unificate a **fine passo 6**, pianificazione operativa sui soli buchi al **passo 7**, regole di frontiera e sintesi dal basso in alto al **passo 8**, sicurezza deterministica al **passo 9**.
+4. **Efficienza** — proiettare per ogni chiamata il minimo contesto sufficiente tramite quattro meccanismi con nome: condensazione dei cicli e cammini minimi (**Tarjan + BFS / 0-1 BFS**), **program slicing** a 1 hop attorno al sito (*DraCo*, *GraphCoder*), **Budgeted Maximum Coverage** per massimizzare i fatti coperti per token e disposizione posizionale a U (**Lost in the Middle**) con prefisso invariante per la cache dei prompt.
+5. **Misurazione** — valutare guadagno netto, precisione, token, turni e latenza contro la [linea di zero senza IA](../../../benchmarks/step4-baseline/README.md) dopo aver portato nel codice il posizionamento e i pacchetti corretti.
+
+**Esempio.** Cedar dichiara due avvii (`apps/shop` e `apps/admin`) e usa un pacchetto di traduzioni in un solo file. Ai passi 4 e 5 gli strumenti registrano i due avvii e l’indice risolve l’import delle traduzioni senza chiamare il modello. A fine passo 6 il modello riceve i moduli già collegati, gli avvii estratti e le pagine trovate: classifica le interfacce una sola volta senza poter escludere `apps/admin`. Al 7 il browser osserva i controlli degli ordini e lo strumento chiude il fatto da solo.
+
+La [variante a due passate](ia-due-passate.md) rimane un termine di confronto sperimentale.
 
 1. [Dove interviene il modello](#1-dove-interviene-il-modello)
 2. [Proprietà dei dati](#2-proprietà-dei-dati)
 3. [Prima e dopo Kiri](#3-prima-e-dopo-kiri)
-4. [Grafo, sintesi e sicurezza](#4-grafo-sintesi-e-sicurezza)
+4. [Grafo, contesto essenziale e sintesi](#4-grafo-contesto-essenziale-e-sintesi)
 5. [Dialogo tramite Mukade](#5-dialogo-tramite-mukade)
 6. [Il pannello ordini di Cedar](#6-il-pannello-ordini-di-cedar)
 7. [Casi di accettazione e misure](#7-casi-di-accettazione-e-misure)
 
 ## 1. Dove interviene il modello
 
-Ogni compito ha un contratto, un perimetro di prove e un criterio di utilità propri.
+Ogni compito interviene una sola volta, quando il grafo delle prove che gli servono è completo, con un contratto e un verificatore propri.
 
 ```text
-1 → 2 → 3 → 4                   Strumenti e valutazioni di oggi su UI, avviabilità, stack e host
-            ↓
-            5 → 6               Strumenti. Al 6 resta la sola classificazione delle forme d’ingresso
+1 → 2 → 3 → 4 → 5               Solo strumenti e compilatori: inventario, AST, stack, pre-map, indici SCIP e incrocio pacchetti
                 ↓
-                7               Piano con le risposte del 4 → Kiri → fatti osservati, scritti dagli strumenti
+                6               Strumenti rotte/pagine/siti AST → Punto IA ①: forme ignote, runnable, UI, indirizzi dinamici, conflitti stack
                 ↓
-                8               Regole e grafo → sintesi e schede
+                7               Punto IA ②: piano solo sui moduli senza ricetta ready → Kiri → fatti osservati + revise su errore reale
                 ↓
-                9               Controllo deterministico delle dipendenze
+                8               Punto IA ③: regole su frontiere raggruppate → unione grafo → flussi in batch e schede in ordine Tarjan bottom-up
+                ↓
+                9               Controllo deterministico delle dipendenze sui soli fatti grezzi
 ```
 
-| Passo | Cosa produce o usa nella corsa completa | Intervento IA proposto |
+| Passo | Cosa produce il codice deterministico | Intervento IA proposto |
 | --- | --- | --- |
-| 1 · Elenco file | Inventario ed esclusioni | Nessuno |
-| 2 · Lettura codice | File leggibili, simboli, copertura e lacune | Nessuno |
-| 3 · Stack | Dichiarazioni, strumenti, versioni e tecnologie | Nessuno |
-| 4 · Moduli e interfacce | Struttura dei moduli, piano preliminare e tecnologie per modulo | Le quattro valutazioni di oggi su UI, avviabilità, stack e host. Nessun cambiamento |
-| 5 · Collegamento chiamate | Indici disponibili, riferimenti e chiamate risolte | Nessuno |
-| 6 · Punti di ingresso | Pagine, rotte, gestori e indice del 5 se disponibile | Solo la classificazione, già esistente, delle forme d’ingresso sconosciute |
-| 7 · Avvio e osservazione | Piano, scelte, esiti, controlli raggiunti e tracce | Come oggi: compito `commands` prima di Kiri, `module_commands.revise` dopo. Nessuna nuova domanda sulle quattro valutazioni |
-| 8 · Grafo | Collegamenti determinati dal codice e percorsi numerati | Regole candidate e sintesi dei flussi dimostrabili |
-| 9 · Dipendenze | Inventario grezzo, catalogo locale, verdetti e copertura | Nessuno |
+| 1 · Elenco file | Inventario, lingue ed esclusioni | Nessuno |
+| 2 · Lettura codice | Simboli, import, riferimenti e lacune di lettura | Nessuno |
+| 3 · Stack | Segni tecnologici e host letterali dallo Stack Analyzer | Nessuno |
+| 4 · Moduli | `premap.json`, `modules.json` (struttura) e `technologies.json` | **Nessuno** (oggi esegue qui `runnable` e `daodan.ui` su grafo incompleto; `hosts` e `stack_review` si spengono per la decisione del 27 dicembre) |
+| 5 · Collegamento chiamate | `engine-edges.sqlite`, archi `imports`/`calls` tra moduli e `indexed_dependencies` (pacchetti dichiarati × file che li importano) | Nessuno |
+| 6 · Punti di ingresso | Rotte, pagine, template, callback desktop e siti AST `://` con le righe delle costanti | **Punto IA ① (fine passo 6):** `classify_entry_shapes` (una volta), `runnable` (una volta, su grafo e ingressi completi), `daodan.ui` (con `premap.starts` e pagine del 6), giudizio sui soli siti d’indirizzo dinamici (I2, proposta del piano sugli indirizzi). `stack_review` resta spento |
+| 7 · Avvio e osservazione | Ricette d’avvio, esecuzione in Kiri, `observed-controls.json` e tracce | **Punto IA ②:** `module_commands` in ingresso solo sui moduli con obiettivi privi di ricetta `ready`; `module_commands.revise` solo dopo un fallimento reale in Kiri. Nessun riesame delle classificazioni del 6 |
+| 8 · Grafo e sintesi | Unione deterministica dei collegamenti, percorsi numerati e copertura | **Punto IA ③:** `consolidate_links` su gap raggruppati e slice a 1 hop; `consolidate_system_map` in batch per gruppi di risorse; `consolidate_cards` su spina fino all’effetto e simboli in ordine topologico Tarjan bottom-up |
+| 9 · Dipendenze | Confronto tra versioni registrate e catalogo locale degli avvisi | Nessuno |
 
-### 1.1 Perché non attendere il 6
+### 1.1 Perché spostare le classificazioni statiche dal 4 alla fine del 6
 
-**Esempio.** Un modulo di Cedar dichiara un pacchetto per le traduzioni e lo usa in un solo file. L’indice del 5 elenca quel file. È un fatto dello strumento. Una regola lo incrocia con la dichiarazione senza chiedere nulla al modello.
+**Esempio.** Al passo 4 `ui_context.build_packet` non legge `premap.json` né le pagine del passo 6: invia 20 KB di manifest grezzi chiedendo al modello di indovinare comandi che il build tool ha già estratto. Nello stesso giro `runnable` classifica i moduli senza gli ingressi del 6, e all’inizio del 7 `module_commands.ensure` ricalcola la riga con quegli ingressi, invalida la cache e paga una seconda chiamata.
 
-Nel [registro](../../../daodan/core/pipeline/__init__.py) i lettori dei passi 5 e 6 non richiedono `ui.json`, `runnable-box.json`, `stack-review-box.json` o `hosts-box.json`. Rimandare le quattro valutazioni al 6 non romperebbe nulla. Non darebbe però a nessuna delle quattro una prova che oggi le manca.
+Chiamare il modello al passo 4 viola la priorità 3 (efficacia) e la priorità 4 (efficienza) per tutte e quattro le analisi:
 
-| Compito | Chi legge la risposta | Che cosa aggiungono i passi 5 e 6 |
+| Analisi | Difetto attuale al passo 4 | Cosa cambia spostandola a fine passo 6 |
 | --- | --- | --- |
-| `stack_review` | `technologies.reviewed_modules`, in lettura | L’indice del 5 elenca i file che usano un pacchetto installato (`engine_pass.indexed_dependencies`, già letto da `technologies.runtime_stack`). È un incrocio deterministico, da provare a parte come regola. Le rotte del 6 non riguardano la domanda. |
-| `hosts` | `technologies.runtime_stack`, in lettura. La restituiscono solo lo strumento MCP dello stack e la riga di comando: la mappa e l’App non la mostrano | Nulla. La domanda invia sei campi per riga. L’espressione e il valore della variabile, che deciderebbero un indirizzo dinamico, non nascono al 5 né al 6. |
-| `runnable` | `module_commands.ensure`, all’inizio del 7 | Gli ingressi del 6 entrano già nella riga del modulo (`commands.entries`, al più `ENTRY_ITEMS`). Se la cambiano, il record scade e il pianificatore richiede `runnable` prima del piano. |
-| UI | `script_discovery.proposed` e `dynamic.app`, al 7 | Pagine e gestori potrebbero distinguere un’app web dalla documentazione. Non è misurato. Per una finestra desktop il 6 non porta nulla. |
+| `runnable` | Vede `modules.json` senza archi `imports`/`calls` del 5 e senza ingressi del 6; quando il 6 trova ingressi, la riga cambia e il passo 7 richiama il modello una seconda volta. Inoltre le pagine possono saturare `ENTRY_ITEMS` espellendo i processi. | Viene chiamato **una sola volta** sul grafo completo dei moduli e sugli ingressi del 6, tenendo `starts` e `images` in un campo distinto dalle pagine web. La selezione resta: nella misura toglie dal piano da 28 a 30 dei 35 moduli che non si avviano. Il tipo del modulo (`kind`) va riprogettato: è giusto nel 75–79% delle risposte, sotto la soglia dell’80%, e un terzo degli errori è un `workspace` chiamato `app`. |
+| `daodan.ui` | `ui_context.build_packet` legge `stack.json`, `modules.json` e `technologies.json`, ma **ignora `premap.json`** (`starts`, `.desktop`, finestre riconosciute, servizi Compose) e non vede pagine o rotte del 6. | Riceve come fatti strutturati gli avvii di `premap.json`, le superfici e il conteggio di pagine/rotte del 6 per cartella; legge estratti di file (scelti con Budgeted Maximum Coverage) **solo** per i moduli candidati privi di avvio. |
+| `stack_review` | Su 132 errori storici 88 fallivano perché una dichiarazione senza ID di registro appariva in un solo file (`one_place`), mentre l’import stava nel codice. Gira fino a 64 chiamate per progetto a vuoto. | Al passo 5 `engine_pass.indexed_dependencies` incrocia deterministicamente i pacchetti dichiarati con i file del modulo che li importano. L’incrocio resta nel piano. `stack_review` è spento: su 254 progetti le sue domande non contengono nessuna delle 638 tecnologie mancanti. Chiamarlo a fine passo 6 sui soli moduli con una domanda `can_change` (≥2 siti indipendenti in conflitto o con ambito ambiguo) va riproposto dopo la misura dell’incrocio, che oggi corregge 6 errori su 18 in un progetto e non è misurabile negli altri cinque. |
+| `hosts` | `delegated_tasks/hosts.py` invia 6 campi (`site`, `basis`, `tech`, `host`, `path`, `line`) senza espressione né costanti; né mappa né App mostrano `host_review`, e in 170 progetti su 254 non esiste alcun sito. | `hosts.py` a 6 campi è spento per la decisione del 27 dicembre: la risposta non ha lettori nella mappa né nell’App e non aggiunge servizi. Gli host letterali restano segni deterministici (`mentioned`); il modello interviene al passo 6 solo sui siti dinamici estratti dall’AST (`://`) accompagnati dallo slice a 1 hop delle costanti interpolate ([piano I1–I2](../../plans/indirizzi-e-connessioni.md)). |
 
-Dopo il 4, quindi, l’unica fonte di prove che una domanda non aveva è l’esecuzione: l’esito di un avvio, i controlli raggiunti, le chiamate osservate. Il §1.2 dice perché nemmeno quelle giustificano una nuova domanda al modello.
-
-La seconda richiesta di `runnable` esiste già e la proposta non la estende. Va contata sui progetti reali. Va anche verificato che le pagine del 6 non tolgano un processo d’avvio dai primi `ENTRY_ITEMS` ingressi della riga.
+Con `discovery_only=True` il runner seleziona già i passi **3, 4, 6 e 9** ([`pipeline-contract.md`](../pipeline-contract.md#order-and-dependencies)): spostare i classificatori statici a fine passo 6 li mantiene disponibili anche nelle corse di sola scoperta. Quando il passo 5 non è selezionato o fallisce, il passo 6 usa il grafo strutturale del 4 e dichiara l’assenza dell’indice senza bloccare la classificazione.
 
 ### 1.2 Perché non riesaminare dopo l’esecuzione
 
-**Esempio.** Al 4 il pannello di Cedar era giudicato «non si avvia». Al 7 il suo avvio risponde sulla porta. L’avvio stesso chiude la domanda, senza modello. Una pagina che si apre non dice invece se è il prodotto o la sua documentazione: quella resta una domanda di giudizio.
+**Esempio.** A fine passo 6 un servizio di Cedar era giudicato «non si avvia». Al 7 il suo avvio risponde sulla porta. L’avvio stesso chiude la domanda, senza modello. Una pagina che si apre non dice invece se è il prodotto o la sua documentazione: quella resta una domanda di giudizio già risolta al 6 sulle pagine e sui manifesti.
 
-La [prima fase della misura](../../../benchmarks/run-review/README.md#stage-1) ha contato, sugli avvii già registrati di 18 progetti, che cosa l’esecuzione lascia a un modello. Non ha chiamato modelli né eseguito progetti. La [regola di decisione](../../../benchmarks/run-review/README.md#decision-rule) era scritta prima dei conteggi.
+La [prima fase della misura](../../../benchmarks/run-review/README.md#stage-1) ha contato, sugli avvii già registrati di 18 progetti, che cosa l’esecuzione lascia a un modello. La [regola di decisione](../../../benchmarks/run-review/README.md#decision-rule) era scritta prima dei conteggi.
 
 | Domanda | Che cosa porta l’esecuzione | Esito |
 | --- | --- | --- |
 | `runnable` | Un avvio `ready` chiude la domanda da solo. Un avvio fallito non è una prova: 12 delle 15 cartelle con tutti gli avvii falliti appartengono a moduli che il riferimento dice avviabili. | Nessuna domanda per il modello |
 | UI, presenza e superficie | Una finestra aperta o una pagina con controlli le chiudono da sole. | Nessuna domanda per il modello |
-| UI, tipo (`app`, `docs`, `workbench`) | Contenuto in 13 progetti. Il contenuto non dice a che cosa serve l’interfaccia. | Unica domanda aperta |
-| `stack_review` | Un solo progetto conserva le chiamate di un’esecuzione, e nessuna raggiunge un pacchetto dei suoi errori. | Nessuna prova |
-| `hosts` | Un solo contatto registrato, senza il file da cui nasce. | Nessuna prova |
+| UI, tipo (`app`, `docs`, `workbench`) | Contenuto in 13 progetti. Al passo 4 il modello Janura ha risposto giusto 42 volte su 45 (1 errata, 2 scartate per un difetto di validazione del comando poi corretto in `f8ebd8a09`). | Nessun prototipo di riesame |
+| `stack_review` e `hosts` | I record attuali dell’esecuzione non conservano chiamate ai pacchetti contestati né contatti di rete attribuiti al file chiamante. | Nessuna prova nuova per un riesame |
 
-Sul tipo di interfaccia la [seconda fase](../../../benchmarks/run-review/README.md#stage-2) ha posto al modello Janura le 15 domande aperte, in 13 progetti, tre volte ciascuna, il 27 dicembre 2026. Le risposte del passo 4 sono giuste 42 volte su 45, sbagliate 1 e non leggibili 2. Per la sua regola la prova è sospesa: 37 chiamate leggibili su 39, ne servivano 38. Anche contando come sbagliate le due non leggibili, l’errore si ripete in un solo progetto, e un prototipo ne chiedeva due. Il riesame non si costruisce.
+Dalla misura restano due regole permanenti:
 
-Dalla misura la proposta tiene tre cose.
-
-- **I fatti osservati sono degli strumenti.** Ciò che l’esecuzione chiude lo scrive lo strumento che lo osserva. Ogni regola si pesa a parte, perché due fatti chiudono più del dovuto: una pagina senza controlli non è un’interfaccia, e anche un sito di documentazione si avvia.
-- **Un errore sul tipo resta.** Se il passo 4 sbaglia il tipo di un’interfaccia, la corsa non lo corregge. La risposta cambia quando cambiano gli input del passo 4.
-- **La domanda si riapre con prove nuove.** La misura è di un solo modello in un solo giorno, su un input costruito senza Kiri, con una sola domanda su un sito di documentazione e nessuna su un ambiente di prova. Servono esecuzioni che conservino le chiamate o i contatti con il loro file, oppure progetti con più interfacce.
-
-Le due risposte non leggibili nascono da un [difetto di Daodan](../../../benchmarks/run-review/README.md#stage-2), non dal modello: una cartella assoluta nel comando faceva scartare l’intera interfaccia. Ora si perde [solo il comando](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md).
+- **I fatti osservati appartengono agli strumenti.** Ciò che l’esecuzione chiude lo scrive lo strumento del passo 7, pesando a parte i due casi limite: una pagina senza controlli e senza finestra non è un’interfaccia (tre servizi di Robot Shop servivano una pagina vuota), e un sito di documentazione che risponde `ready` in una sottocartella non trasforma il modulo padre in applicazione.
+- **La domanda si riapre solo con nuovi fatti registrati** (tracce runtime verso pacchetti esterni o connessioni del proxy attribuite al sito chiamante in I5–I6).
 
 ### 1.3 Analisi parziali e risultati già validi
 
-**Esempio.** Una richiesta termina al 6. Daodan mostra le valutazioni del 4. Sono le stesse che mostrerebbe dopo una corsa completa.
+**Esempio.** Una richiesta termina al passo 4 (`stop="find_modules"`). Daodan consegna la struttura deterministica dei moduli e lo stack, con i record IA in stato `stub` o assenti. Se la corsa arriva al 6 (`discovery_only=True` o corsa completa), le classificazioni statiche vengono prodotte una volta sola a fine passo 6.
 
 | Situazione | Regola |
 | --- | --- |
-| La selezione termina prima del 7 | Valgono le risposte del 4. Mai una chiamata al 5. |
-| Il 7 è selezionato con `run_commands=none` o senza attività scelte | Nessuna osservazione nuova. Il compito `commands` resta com’è. |
-| Si riprende dal 7 o dall’8 | Leggere le risposte del 4 ancora valide entro il perimetro, altrimenti conservare i fatti disponibili e dichiarare la lacuna. Nessun recupero implicito di passi esclusi. |
-| Il 5 o il 6 falliscono | Rispettare `AFTER_FAILURE` e la selezione. Se il 7 parte, il piano ha le risposte del 4. Nessun errore abilita un nuovo avvio. |
-| Il 7 fallisce o la persona annulla | Restano le risposte del 4. Uno strumento scrive solo osservazioni complete e attribuibili. |
-| IA disabilitata o nessun profilo applicabile | Nessuna inferenza e nessuna lettura di vecchie valutazioni come fatti. Gli strumenti conservano il proprio perimetro. |
+| `fast_scan=True` | Nessun container e nessuna chiamata IA sotto impostazioni condivise; i lettori statici aprono subito la mappa con lacune `deferred`. |
+| La selezione termina prima del 6 (`stop="find_modules"` o `"link_calls"`) | Nessuna chiamata IA: i passi 1–5 restano puramente meccanici. |
+| `discovery_only=True` (passi 3, 4, 6, 9) o selezione che termina al 6 | Il passo 6 esegue le classificazioni statiche sui fatti 1–4 + 6 (e sull’indice del 5 se già presente e valido). |
+| Il 5 fallisce | Rispettare `AFTER_FAILURE`: il 6 gira comunque senza gli archi del 5, registra il perimetro ridotto nella chiave delle fonti e produce le classificazioni statiche. |
+| Il 7 è selezionato con `run_commands=none` o fallisce/viene annullato | Valgono le classificazioni del 6. Uno strumento del 7 scrive solo osservazioni complete e attribuibili. |
+| IA disabilitata o nessun profilo applicabile | Zero inferenze e nessuna lettura di vecchie valutazioni, regole chieste dall’analisi o schede IA come fatti. |
 
-Il passo 7 non riceve un punto nuovo. [`analysis.Session.invoke`](../../../daodan/core/analysis.py) passa a `pipeline.execute` un passo per volta, e l’esecuzione in blocco e quella passo per passo restano uguali. Distinguere nel journal ciò che ha prodotto lo strumento da ciò che ha risposto il modello. Restano un’unica sequenza di passi, un solo avanzamento del piano e le condizioni esistenti di `pipeline_complete`.
+[`analysis.Session.invoke`](../../../daodan/core/analysis.py) continua a eseguire un passo per volta nella direzione `1 → 9`, senza dipendenze all’indietro.
 
 ### 1.4 Contratti e decisioni
 
-La direzione delle dipendenze è compatibile con [`Registry` e `daodan/analysis/v1`](../pipeline-contract.md). Non si aggiungono passaggi all’indietro, input futuri, comandi del chiamante o dati del progetto ai messaggi di controllo. La disponibilità delle prove è limitata a quanto il proprietario ha pubblicato per quell’analisi.
-
-L’[ADR sui profili](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) vieta chiamate ai passi 1, 2, 3, 5 e 9 e colloca i classificatori in `FindModules.run`. Il [contratto UI](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) descrive un pacchetto 1–4. La proposta lascia intatte entrambe le decisioni. Non aggiunge chiamate al passo 7, che chiama già il modello per il compito `commands` e per `module_commands.revise`. La [nuova decisione](../../adr/2026-12-27-ask-the-step-4-questions-once-in-one-forward-analysis.md) è proposta. Gli ADR accettati restano in vigore.
+La proposta aggiorna l’[ADR sui profili](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) su un punto preciso: **anche il passo 4 (`find_modules`) diventa puramente meccanico** accanto ai passi 1, 2, 3, 5 e 9, mentre i compiti di classificazione statica si spostano in `FindEntryPoints.run` (passo 6). Restano invariati l’isolamento dei segreti, l’unico trasporto tramite `delegated_tasks.turn` e Mukade ([ADR](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md)), il divieto per il modello di scrivere archi ([ADR](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)), l’obbligo di conferma umana per i comandi `proposto` ([ADR](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)) e la regola che `daodan.ui` parli solo per le interfacce che nomina ([ADR](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)). La nuova decisione è raccolta in [`2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md`](../../adr/2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md).
 
 ## 2. Proprietà dei dati
 
-**Esempio.** Al 4 Daodan classifica il negozio. Al 7 il browser osserva il pannello. La risposta sul negozio resta in `ui.json` com’era. L’osservazione del pannello sta nei record del passo 7. La schermata del piano eseguito continua a mostrare esattamente ciò che era stato scelto prima dell’avvio.
+**Esempio.** Al passo 4 Daodan registra `technologies.json` con i pacchetti dichiarati. Al passo 5 l’indicizzatore osserva che `shop-api` importa `babel` in `api/i18n.py`. L’uso indicizzato resta un fatto dello strumento letto da `technologies.runtime_stack`, mentre `technologies.json` conserva intatte le dichiarazioni grezze per il controllo di sicurezza del passo 9.
 
-Le risposte del passo 4 restano nei record dei rispettivi compiti: `ui.json`, `runnable-box.json`, `stack-review-box.json` e `hosts-box.json`, scritti da `ensure` come oggi. Nessun passo successivo li riscrive e nessuna vista di riesame si aggiunge. Ogni risposta ha così una sola fonte. Ciò che l’esecuzione osserva resta nei record del passo 7, come `observed-controls.json`, sotto il loro proprietario.
+Ogni fatto ha un solo proprietario su disco (priorità 1 e 2):
 
-I produttori deterministici possono completare i propri prodotti come previsto dal [contratto di proprietà](../../adr/2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md). Per esempio, `modules.ensure_graph` può completare il grafo dei moduli con i collegamenti del 5 e del 7.
+- **Fatti degli strumenti:** `stack.json` (passo 3), `premap.json`, `modules.json` e `technologies.json` (passo 4), `engine-edges.sqlite` (passo 5), `entry-points.json` ed `entry-candidates.json` (passo 6), osservazioni dinamiche e `observed-controls.json` (passo 7), `flow-links.json` (passo 8), `security.json` (passo 9). Conservano sempre lacune e conflitti tra fonti.
+- **Valutazioni IA statiche (scritte a fine passo 6, mai riscritte dopo):** `ui.json`, `runnable-box.json` e, se il piano sugli indirizzi lo introduce, il record dei siti d’indirizzo dinamici (I2). `hosts-box.json` e `stack-review-box.json` non si scrivono più, e un vecchio file su disco non ha effetto.
+- **Regole e sintesi IA (passi 6 e 8):** `flow-rules.json`, `entry-reviews.sqlite`, `system-map.json`, `flow-cards.json` e `cards.sqlite`.
 
-Con IA disabilitata il lettore ignora ogni risposta IA, incluse regole del modello, valutazioni e comandi di analisi precedenti. La sicurezza del 9 legge sempre i soli fatti grezzi.
+Con IA disabilitata ogni vista in lettura (`technologies.runtime_stack`, `reviewed_modules`, `visual.build_envelope`, `flows.load_rules`, App ed export) ignora qualsiasi record o regola chiesta dall’analisi in corse precedenti, conservando le sole regole fornite. Il passo 9 legge sempre e solo i fatti grezzi degli strumenti.
 
 ### 2.1 Quando il riuso è valido
 
-**Esempio.** Un profilo remoto rimane configurato con lo stesso nome. Se non è possibile verificare la revisione del servizio, Daodan non presume che una risposta prodotta in un’altra analisi sia ripetibile.
+**Esempio.** Il negozio Cedar è stato analizzato con un modello locale. La persona ne sceglie un altro e rilancia senza toccare il codice. Daodan chiede di nuovo quali interfacce ci sono, invece di mostrare la risposta del primo. Con lo stesso modello non chiede nulla.
 
-La chiave di riuso di una risposta comprende prove e copertura pertinenti, istruzione, contratto, schemi di richiesta e risposta, versione del validatore, politica di mascheratura, limiti e impronta non segreta del profilo. Un cambio di contratto o profilo invalida il riuso anche a prove uguali. Per un endpoint privo di revisione stabile limitare il riuso alla stessa analisi e configurazione. Una nuova esecuzione senza nuovi fatti resta fuori dalla chiave.
+La chiave di riuso di ogni record IA comprende: versione del compito e dello schema, impronta delle prove effettivamente lette (inclusa la presenza o assenza dell’indice del passo 5), versione delle istruzioni e impronta **non segreta** del motore/profilo selezionato.
 
-**In codice dal 27 dicembre 2026.**
+**In codice dal 27 dicembre 2026 (`f40e1e343`).**
 
 - La chiave di `ui.json` comprende il motore, senza chiave né credenziali dell’indirizzo ([UI detection model](../../architecture/services/ai-touchpoints.md#ui-detection-model)).
-- `flow-rules.json` separa le regole fornite da quelle chieste dall’analisi. Le seconde si ricalcolano quando cambiano file, tecnologie, rotte, domanda o motore, e con IA disabilitata non hanno effetto ([regole fornite e regole chieste](../../concepts/flows-and-links.md#supplied-rules-and-rules-the-analysis-asked-for)).
-
-**Esempio.** Il negozio Cedar è stato analizzato con un modello locale. La persona ne sceglie un altro e rilancia senza toccare il codice. Daodan chiede di nuovo quali interfacce ci sono, invece di mostrare la risposta del primo. Con lo stesso modello non chiede nulla.
+- `flow-rules.json` separa le regole fornite da quelle chieste dall’analisi (`_current_rules`). Le seconde si ricalcolano quando cambiano file, tecnologie, rotte, domanda o motore, e con IA disabilitata non hanno effetto ([regole fornite e regole chieste](../../concepts/flows-and-links.md#supplied-rules-and-rules-the-analysis-asked-for)).
 
 **Resta proposto.**
 
-- `FindModules.fresh` controlla i record dei quattro compiti, come oggi.
-- Il limite alla stessa analisi per un endpoint senza revisione stabile: aspetta la [decisione del proprietario](../../plans/ia-revisione-cumulativa.md#2-chiave-di-riuso).
-- `ui_context._inputs_digest` e `delegated_tasks.digest` da soli non verificano l’intero contratto proposto. Uno stato `ran` non basta. Nessuna lettura implicita di vecchi file come ripiego.
+- Spostare il controllo di freschezza dei classificatori statici da `FindModules.fresh` a `FindEntryPoints.fresh` ed evitare la seconda chiamata a `classify_entry_shapes` dentro `consolidate_links` quando il passo 6 ha già risposto per le stesse forme.
+- Il limite alla stessa analisi per un endpoint senza revisione stabile (come il gateway Janura): aspetta la [decisione del proprietario](../../plans/ia-revisione-cumulativa.md#decisioni-aperte-del-proprietario).
 - Invalidare, quando cambiano le regole, i soli collegamenti, percorsi e schede dipendenti.
 
 ### 2.2 Responsabilità del codice
 
-| Responsabile | Contratto |
+| Componente | Contratto |
 | --- | --- |
-| Compito di dominio | Definire soggetti, dipendenze, condizioni di attivazione, dati ammessi, schema, istruzioni, turni, convalida ed effetto dell’astensione. Riusare `given`, `asked`, `check` ed `ensure` dove presenti. |
-| Strumenti del passo 7 (`dynamic`) | Scrivere i fatti che l’esecuzione chiude, con la loro prova e la loro attribuzione. Nessun secondo giro di Kiri. |
-| `delegated_tasks.run` e `engines.py` | Eseguire un turno comune tramite Mukade con controllo delle cause e delle misure. |
-| `ui_context._EngineUIModel` | Adattare le prove al rilevatore. Tenere `daodan.ui` indipendente da `daodan.core`. |
-| `graph_consolidation.py` e consumatori | Convalidare le regole e usare percorsi esistenti per la sintesi. La costruzione del grafo resta affidata al codice. |
+| `daodan/core/graph_algorithms.py` | Unica sede degli algoritmi su grafo con nome ([`algorithms.md`](../../architecture/algorithms.md)): `strongly_connected_components` (Tarjan), `lexicographical_topological_sort` (Kahn), `closure` e `reach_counts` (Purdom), `breadth_first_search` (Moore), `least_cost` (Dijkstra / 0-1 BFS), `pagerank` e il nuovo selettore `budgeted_maximum_coverage` (Khuller, Moss & Naor 1999). |
+| `daodan/core/technologies.py` | Incrociare deterministicamente in `runtime_stack` i pacchetti dichiarati del passo 4 con i riferimenti esterni dell’indice del passo 5 (`engine_pass.indexed_dependencies`), ed esporre in lettura un avvio `ready` della revisione corrente accanto al verdetto di `runnable`. |
+| Compiti del passo 6 (`ui_context`, `runnable`, `classify_entry_shapes`) | Costruire pacchetti essenziali sui fatti completi 1–6 senza mutare i record dei passi 1–5; astenersi a costo zero quando non esistono domande aperte verificabili. |
+| Strumenti del passo 7 (`dynamic`, `module_commands`) | Saltare la pianificazione IA iniziale sui moduli i cui obiettivi hanno già tutti ricetta `ready` verificata; eseguire in Kiri solo scelte ammesse; registrare osservazioni complete e attribuibili. |
+| `daodan/core/graph_consolidation.py` | Applicare slicing a 1 hop, Budgeted Maximum Coverage, batching per gruppi di risorse, spina minima fino all’effetto, ordine topologico Tarjan bottom-up e layout posizionale a U (*Lost in the Middle*), lasciando la costruzione degli archi al codice deterministico. |
 
 ## 3. Prima e dopo Kiri
 
-**Esempio.** Il rilevatore del 4 non ha nominato il pannello. Il suo avvio dichiarato resta nel piano. Se la persona non lo sceglie, l’interfaccia attende verifica. Nessun avvio si presume eseguito.
+**Esempio.** A fine passo 6 il modello non nomina `apps/admin` in `ui.json`, oppure restituisce per `tools` la coppia incoerente `kind: "cli"` e `runnable: false`. L’avvio dichiarato di `apps/admin` e il modulo `tools` restano entrambi nel piano con la rispettiva motivazione; nessuna omissione o classificazione incoerente esclude un candidato.
 
 | Momento | Input e responsabilità | Risultato |
 | --- | --- | --- |
-| All’inizio del 7, prima di Kiri | `RunAndObserve.discover_commands`, `script_discovery.assist` e `module_commands.ensure` usano le risposte del 4 e la base dei comandi dichiarati. `module_commands.ensure` richiede `runnable` solo se gli ingressi del 6 ne hanno cambiato la riga, come oggi. | Piano candidato. Nessuna domanda nuova prima di Kiri. |
-| Selezione e avvio | `script_discovery.proposed`, `pipeline.plan` e `dynamic.app.plan` ricevono le stesse risposte. Congelare riferimenti e scelte del piano eseguito. | Kiri esegue soltanto le attività ammesse. Registrare esiti e osservazioni con la loro identità. |
-| Dopo l’osservazione | Diagnostica mascherata, esiti attribuibili, tracce e `observed-controls.json`. `module_commands.revise` resta com’è. | Gli strumenti scrivono ciò che l’esecuzione chiude. Nessuna delle quattro valutazioni si richiede di nuovo. Un eventuale comando corretto resta `proposto`. |
+| All’inizio del 7, prima di Kiri | `RunAndObserve.discover_commands` legge `runnable-box.json` e `ui.json` già prodotti a fine passo 6 (nessuna seconda chiamata a `runnable`). Per i moduli i cui obiettivi dichiarati hanno già tutti ricetta `ready`, `module_commands` non invia chiamate iniziali; per gli altri costruisce il sottografo operativo ordinato con `least_cost` (0 su `needs`/`calls`, 1 su `mentions`). | Piano candidato senza chiamate duplicate né inferenze su ciò che i build tool hanno già risolto. |
+| Selezione e avvio | `script_discovery.proposed`, `pipeline.plan` e `dynamic.app.plan` congelano il piano scelto. Un comando `proposto` parte solo su selezione umana ([ADR](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)). | Kiri esegue le sole attività ammesse e registra esiti, tracce e `observed-controls.json`. |
+| Dopo l’osservazione | `module_commands.revise` interviene solo sui moduli con una voce fallita in Kiri (fuori attesa di permessi host), usando il log mascherato come oracolo esterno (*Huang et al.*). | Gli strumenti scrivono ciò che l’esecuzione chiude (§1.2). Nessuna classificazione del passo 6 viene richiesta di nuovo e nessun secondo giro di Kiri parte in automatico. |
 
-Il passo 7 conserva la politica di esecuzione, `run_commands=none`, le scelte della persona, le regole su host e autenticazione. Ogni nuovo comando del modello o rettifica richiede [selezione umana](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md). Nessun esito provoca un secondo giro di Kiri. Non si può osservare durante la stessa corsa ciò che solo una nuova esecuzione renderebbe raggiungibile.
+Le due protezioni sulle esclusioni sono già attive nel codice:
+- **Omissione UI ([ADR accettato](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)):** un bersaglio in `ui.json` parla solo per la propria `root`; le altre cartelle mantengono gli avvii dichiarati; un comando invalido annulla solo `command` (`ui_command_rejected`) conservando il bersaglio.
+- **Coerenza `runnable` (`5eda76f28`):** `runnable.units` esclude un modulo con `runnable: false` solo se la sua classificazione è completa e supera `module_taxonomy.validate_module_classification`; in presenza di `box_module_inconsistent` il modulo resta nel piano.
 
-**Esempio.** Il modello dice che il modulo `tools` è `kind: cli` e `runnable: false`. Una riga di comando si avvia, quindi le due cose si contraddicono. `runnable.check` segnala `box_module_inconsistent` con il motivo e `runnable.units` tiene il modulo nel piano. I test per il modulo restano una decisione distinta.
+## 4. Grafo, contesto essenziale e sintesi
 
-Questa protezione è nel codice: per `runnable.units` un’esclusione richiede una classificazione coerente e completa. Anche un `false` senza classificazione lascia il modulo nel piano, con la stessa segnalazione. I consumatori in `module_commands` leggono solo quel risultato. Una risposta UI vuota o parziale non toglie un avvio omesso: [vale già](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) per `dynamic.app.plan`. Una menzione di host non prova una connessione né autorizza il traffico. Nessuna risposta può cambiare una versione scelta dagli strumenti.
+**Esempio.** Un flusso d’ordine di Cedar attraversa 21 chiamate interne prima di scrivere in `store:orders` alla riga `orders/repo.py:88`, mentre il client HTTP usa il wrapper `apiPost('/orders')` alla riga `web/client.ts:240`. Se Daodan leggesse solo le righe `1..160` di `web/client.ts` e tagliasse il flusso ai primi 16 archi, il modello non vedrebbe né il wrapper né la scrittura nel database. Con lo slicing sul sito e la spina minima fino all’effetto, riceve entrambi in meno token.
 
-## 4. Grafo, sintesi e sicurezza
+Il grafo completo su disco alimenta al passo 8 (e nei pacchetti dei passi 6–7) quattro meccanismi formali di riduzione e ordinamento del contesto, così che ogni token inviato porti informazione verificabile e non ridondante.
 
-**Esempio.** Il browser invia una richiesta per un ordine e il codice registra una rotta compatibile. La mappa può citare entrambi i fatti. L’esecuzione di uno specifico gestore sul server richiede una prova ulteriore.
+### 4.1 I quattro algoritmi di selezione e organizzazione del contesto
 
-La **sintesi** descrive responsabilità e percorsi dimostrabili nella mappa che il codice ha costruito. Non verifica e non corregge le quattro valutazioni del passo 4: ha un contratto proprio. Oggi `flows.py`, `graph_consolidation.py` e `flow_paths.py` non leggono nessuna di quelle valutazioni.
+| Algoritmo o principio | Riferimento scientifico | Implementazione unica in Daodan | Dove sostituisce euristiche o tagli ciechi |
+| --- | --- | --- | --- |
+| **Tarjan SCC + ordinamento topologico + BFS / 0-1 BFS** | Tarjan (1972); Purdom (1970); Moore (1959); Dijkstra (1959); *DocAgent* ([ACL 2025, W15](../../research/context-graph-literature.md)); *LIDL* ([W7](../../research/context-graph-literature.md)); *RepoScope* ([ICSE 2026, W12](../../research/context-graph-literature.md)) | `strongly_connected_components`, `lexicographical_topological_sort`, `closure` / `reach_counts`, `breadth_first_search`, `least_cost` in [`graph_algorithms.py`](../../../daodan/core/graph_algorithms.py) | 1) Condensa i cicli tra moduli e tra simboli; 2) estrae per ogni flusso la **spina minima** `entry → frontiera → effect` (`scrive store:*`) tenendo gli archi incerti come barriera, al posto di `flow["edges"][:16]`; 3) genera le schede Meta-Code **bottom-up** (chiamati prima dei chiamanti), passando ai chiamanti il `purpose` già verificato dei chiamati a 1 hop. |
+| **Program slicing a 1 hop** | Weiser (1981); Horwitz, Reps & Sagiv (1990); *DraCo* ([ACL 2024, W10](../../research/context-graph-literature.md)); *GraphCoder* ([ASE 2024, W9](../../research/context-graph-literature.md)); *Hierarchical Context Pruning* ([AAAI 2025, W11](../../research/context-graph-literature.md)) | `descendants` e `nodes_of_types` in [`languages/_treesitter.py`](../../../daodan/core/languages/_treesitter.py), `semantic_store._slice_names` e `reachable` su definizioni/costanti | Attorno a un sito non collegato (`gap["site"]`) o a un indirizzo dinamico estrae l’**intero simbolo contenitore** più le definizioni/costanti del file o a 1 hop che quel simbolo legge davvero, eliminando la lettura cieca delle righe `1..160` (`_read_excerpts`) e l’espansione lungo catene profonde di import. |
+| **Budgeted Maximum Coverage** | Khuller, Moss & Naor (1999), *The budgeted maximum coverage problem*, IPL 70(1) | `budgeted_maximum_coverage(items, universe_of, cost_of, budget)` in [`graph_algorithms.py`](../../../daodan/core/graph_algorithms.py) (registrato in [`algorithms.md`](../../architecture/algorithms.md)) | Seleziona sotto budget di caratteri gli elementi che massimizzano $\Delta\text{elementi non ancora coperti} / \Delta\text{costo}$ (con confronto della migliore unità singola per la garanzia $1 - 1/e$): sostituisce `tech_units[:24]`, `gaps[:25]` (coprendo classi distinte di wrapper/prefissi invece di 25 occorrenze dello stesso wrapper), `pending_flows[:12]` e la scelta degli snippet in `ui_context`. |
+| **Layout a U (*Lost in the Middle*) e stabilità del prefisso** | Liu et al. ([TACL 2024](../../research/prompt-design-literature.md)); *ManyIFEval* ([EMNLP 2025](../../research/prompt-design-literature.md)); *TurnCost* ([E1](../../research/context-cost-literature.md)); *Don't Break the Cache* ([E4](../../research/context-cost-literature.md)); *ALCE* ([EMNLP 2023](../../research/prompt-design-literature.md)) | Costruttore comune dei pacchetti nei compiti dei passi 6–8 + `--schema` chiuso in `delegated_tasks.turn` | 1) `SYSTEM` corto, privo di dati del progetto e identico tra chiamate dello stesso compito + JSON Schema chiuso per la sintassi (eliminando i 6.000 caratteri di `flows.__doc__` dal prompt utente); 2) nel prompt utente: **in testa** fatti certi degli strumenti e struttura condensata del grafo, **nel mezzo** gli slice di codice/tracce scelti dal budget, **in coda** le domande numerate con gli ID citabili e i vincoli di verifica `path:line`. |
 
-| Ordine | Funzione di [`graph_consolidation.py`](../../../daodan/core/graph_consolidation.py) | Vincolo |
+### 4.2 Ordine e batching al passo 8
+
+| Ordine | Funzione di [`graph_consolidation.py`](../../../daodan/core/graph_consolidation.py) | Contratto proposto |
 | --- | --- | --- |
-| 6, con gli ingressi disponibili | `classify_entry_shapes` | Proporre regole per forme sconosciute. Registrare prove ed esito per evitare la ripetizione interna a `consolidate_links` a input invariati. |
-| 8, prima di `AssembleGraph.routes` | `consolidate_links` | Proporre regole. `flows.validate_rules` e il codice dei collegamenti ne controllano l’effetto e costruiscono gli archi. |
-| 8, dopo la costruzione del grafo | `consolidate_system_map` | Citare passi numerati di una scheda verificata da `flow_paths.record`. Convalidare mappa e verifiche pendenti. |
-| 8, dopo la mappa | `consolidate_cards` | Verificare schede di flusso e di codice prima di pubblicarle. |
+| 1 · Prima di `AssembleGraph.routes` | `consolidate_links` | Nessuna nuova chiamata a `classify_entry_shapes` quando il passo 6 ha già risposto per le stesse forme. Seleziona moduli e classi di gap `routes-not-joined` con `budgeted_maximum_coverage`; al secondo turno legge gli slice centrati sui siti richiesti (mai `1..160`); valida ogni regola con `flows.validate_rules` e `flows.cached_links`. |
+| 2 · Costruzione archi | `AssembleGraph.routes` e `flows.link_facts` | Solo codice deterministico: applica i fatti degli strumenti e le regole validate marcando `origin: "dedotto"`, `rule: true` e `generators: ["model"]`. |
+| 3 · Dopo il grafo | `consolidate_system_map` | Raggruppa i percorsi candidati di `flow_paths` per componenti di risorse condivise (`system_brief._groups`), impacchettandoli entro il budget in **chiamate batch** (invece di 16 chiamate sequenziali da un flusso ciascuna, riducendo l’84% della varianza di costo legata ai turni). Ogni decisione passa da `flow_paths.record`, poi `system_map.record` convalida l’intera mappa. |
+| 4 · Dopo la mappa | `consolidate_cards` | Per le **Flow Cards**, costruisce per ogni flusso verificato la spina minima fino all’effetto terminale e verifica ogni riga con `flows.check_card` (`path:line` esatto). Per le **Meta-Code Cards**, ordina i simboli prioritari per SCC di Tarjan bottom-up (`strongly_connected_components` + `lexicographical_topological_sort`), allega a ogni simbolo le righe `purpose` già validate dei suoi chiamati diretti a 1 hop e verifica ogni scheda con `card_store.validate_card`. |
 
-Un modello non scrive [archi, provenienza o grado di certezza](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md). La sintesi non riapre la costruzione del grafo. Una relazione necessaria ma assente rimane una lacuna. Nella modalità proposta `App._follow` registra ciò che è disponibile senza rilanciare automaticamente `link()`, `map()` o `consolidate_cards()`.
-
-Il 9 determina le vulnerabilità dai fatti grezzi e dal catalogo locale. Alla presentazione Daodan associa deterministicamente inventario, esclusioni, `modules.json`, `sem_coverage`, `flow-links.json` e `security.json` usando identità verificabili. Un’associazione incerta resta aperta. Nessuna chiamata dopo l’8 e nessun decimo passo.
+Nella corsa completa `App._follow` riusa i record freschi del passo 8 senza rilanciare `link()`, `map()` o `consolidate_cards()`. Il passo 9 calcola le vulnerabilità esclusivamente sui fatti grezzi dei passi 3–5 e sul catalogo locale, senza inferenze e senza un decimo passo.
 
 ## 5. Dialogo tramite Mukade
 
-**Esempio.** Un file di Cedar contiene un segreto riconoscibile dal percorso. Il compito vuole inviarne dieci righe. Daodan controlla il file con il percorso prima di estrarre le righe e blocca il turno se la protezione fallisce.
+**Esempio.** Mukade restituisce un testo che inizia con un oggetto JSON valido ma segnala `truncated=true`, oppure un file `compose.yaml` contiene una password riconoscibile solo dal nome del file. `delegated_tasks.turn` maschera ogni file intero sotto il proprio percorso prima di estrarne lo slice e scarta l’intero turno troncato prima di leggere il JSON.
 
-### 5.1 Un turno condiviso
+Il trasporto unificato [`delegated_tasks.turn`](../../../daodan/core/delegated_tasks/__init__.py) ([ADR accettato](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md)) è già attivo nei tre adattatori (`delegated_tasks.run`, `graph_consolidation._ask_json`, `ui_context._EngineUIModel`):
 
-Il turno condiviso è costruito: `delegated_tasks.turn` ([decisione](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md)). `ask(system, schema, text)` resta per testo semplice. Chi legge un file per una domanda lo maschera intero con il suo percorso, prima di numerarlo, tagliarlo o citarlo. Il percorso assoluto rimane locale.
-
-1. Il compito seleziona prove e identificativi, prepara istruzioni di sistema fidate e uno schema di risposta chiuso. I dati del progetto, compresi nomi, commenti e log, restano dati non fidati.
-2. L’esecutore maschera ogni fonte con il relativo percorso, applica i ritagli e i limiti, assembla il messaggio e verifica di nuovo l’intero pacchetto. Ripete i controlli a ogni turno. Nella richiesta entrano solo dati pertinenti e consentiti.
-3. Il motore invoca esclusivamente `mukade ask --json`, in isolamento, senza strumenti o accesso diretto al progetto. Passa lo schema una volta. Delega al trasporto la sola politica di ritentativo transitorio. Controlla l’annullamento prima, durante e dopo la chiamata e durante l’attesa fra tentativi.
-4. `engines._ask_outcome` interpreta la busta `mukade.ask/1`. L’esecutore controlla errore e troncamento **prima** di estrarre o interpretare il JSON applicativo, incluso `answer_of`. Solo una risposta integra supera il controllo strutturale e passa al validatore del compito.
-5. Il chiamante riceve un oggetto controllato o `None`. Un esito locale separato conserva causa, misure e riferimenti del turno. I messaggi di avanzamento non devono esporre contenuto, chiavi o risposte grezze.
-
-**Esempio.** Mukade restituisce un testo che comincia con `{"ok":true}` e indica `truncated=true`. Daodan scarta l’intero turno anche se il primo oggetto è leggibile. Nessun elemento di quel turno diventa un risultato o alimenta la cache.
-
-`delegated_tasks.run`, `graph_consolidation._ask_json` e `ui_context._EngineUIModel` usano lo stesso turno, con le stesse cause, lo stesso ritentativo transitorio e lo stesso annullamento. Una risposta integra arrivata prima dell’annullamento si conserva. `daodan ui detect` e le domande della mappa (`flow_questions`) rifiutano da sole una risposta troncata.
-
-### 5.2 Domande successive e misure
-
-**Esempio.** Il modello chiede la prova `r5` offerta nella domanda. Daodan la trova nell’indice e la aggiunge al turno successivo. Una seconda richiesta identica senza nuove prove chiude il dialogo con la lacuna residua.
-
-Il [protocollo del compito](../../architecture/services/ai-task-protocol.md) e la [decisione sulla chiamata comune](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md) distinguono trasporto e decisione. Il compito sceglie se ammettere una proposta, un’astensione o una richiesta di contesto. Daodan verifica che il riferimento sia offerto, valido e non già esaurito. Il modello non apre file, non seleziona versioni e non ottiene nuovi permessi. Il compito termina con risposta conclusiva, nessuna nuova prova, annullamento o esaurimento di un limite. Definire prima della chiamata turni, dimensioni, durata e costi consentiti. Se un limite obbligatorio non è applicabile, segnalare il blocco.
-
-Un tentativo transitorio ripete la stessa richiesta entro il budget. Un nuovo turno contiene prove o un errore di validazione utile previsto dal compito. Nessuna ripetizione automatica per troncamento o per ottenere una decisione diversa.
-
-| Dati locali | Regola proposta |
-| --- | --- |
-| Identità | Analisi, passo, compito, contratto, modalità, domanda, turno, tentativo e impronte delle prove. |
-| Causa | Distinguere disabilitato, non disponibile, input trattenuto, annullato, scaduto, errore motore, troncato, invalido, astensione ed esito valido. |
-| Misure | Già in `model-calls.jsonl`, una riga per processo: token, `cost_usd` se presenti e tempo trascorso con orologio monotono. La durata del fornitore non c’è. Il timeout configurato è un limite. |
-| Rendiconto | Contare tutti i tentativi anche falliti. Distinguere dati ignoti da zero e totali parziali da totali completi. Un riuso non addebita di nuovo l’inferenza originaria. |
+1. **Separazione privilegiata istruzioni/dati (*Instruction Hierarchy*):** istruzioni fidate in `system`, schema chiuso passato a `mukade ask --json --schema`, dati del progetto sempre trattati come non fidati e mascherati per percorso intero prima di ogni slicing o taglio (`commands._safe`, `source_reader.read_packet(mask_named=True)`).
+2. **Nessuna auto-correzione non ancorata (*Huang et al.*):** un secondo turno è ammesso solo quando aggiunge prove richieste da un indice chiuso (`read`) oppure riporta un errore deterministico del validatore (`flows.validate_rules`, `flow_paths.record`, `system_map.record`, `Kiri REPORT`). Mai ripetere una chiamata per troncamento o per «far ricontrollare» la risposta al modello da solo.
+3. **Rendiconto in `model-calls.jsonl`:** ogni processo Mukade registra compito, tentativo, esito (`done`, `withheld`, `cancelled`, `timeout`, `unreachable`, `failed`, `truncated`, `malformed`), `ms` monotoni, token e `cost_usd` quando forniti dal provider (assenti se ignoti, mai zero).
 
 ## 6. Il pannello ordini di Cedar
 
-**Esempio.** Cedar dichiara `s1` in `apps/shop` e `s2` in `apps/admin`. Al 4 il rilevatore ha nominato soltanto il negozio. La persona sceglie anche `s2`. Il browser osserva due controlli nella pagina degli ordini. Lo strumento registra l’osservazione e nessuna domanda torna al modello.
+**Esempio.** Cedar dichiara `s1` in `apps/shop`, `s2` in `apps/admin` e il servizio `services/orders`. Ai passi 4–5 gli strumenti estraggono `s1`, `s2`, i legami SCIP e gli import reali. A fine passo 6 il modello riceve già `s1`, `s2` e le pagine di entrambe le cartelle: classifica `apps/shop` (`app`) e `apps/admin` (`app`, area amministrazione) in un’unica chiamata. Al 7 il browser esplora `s2` e osserva i controlli degli ordini; all’8 la spina fino a `store:selected_order` viene sintetizzata con la verifica pendente verso `services/orders`.
 
-I JSON sono esempi fittizi di contratti applicativi proposti. La radice dell’app e la directory di lavoro dell’avvio sono campi distinti. ID, fonti originali e revisione restano sotto il controllo di Daodan.
+### 6.1 Fatti completi prima della chiamata (passi 4–6)
 
-### 6.1 Risposta del passo 4
+Al passo 4 `premap.json` registra `s1` e `s2`; al passo 5 l’indice risolve le chiamate interne di ciascun modulo e i pacchetti effettivamente importati; al passo 6 `entry-points.json` elenca le pagine di `apps/shop`, le pagine di `apps/admin` e la rotta `GET /orders/{id}` di `services/orders`. Nessuna chiamata IA è ancora partita.
 
-Al 4 il rilevatore riceve il pacchetto di oggi, costruito sui passi 1–4 (`ui_context.build_packet`). La sua risposta sta in `ui.json` e nomina `apps/shop` come app web. Il contratto non cambia. Con la protezione del §3 l’assenza di `apps/admin` nella risposta non toglie `s2` dal piano.
+A fine passo 6:
+- `runnable` vede tutti e tre i moduli con i rispettivi `starts` e `routes`, classificandoli in una sola chiamata senza invalidazioni successive al passo 7.
+- `daodan.ui` vede `s1` e `s2` già estratti da `premap.json` insieme al conteggio delle pagine del passo 6: non consuma budget per indovinare i comandi d’avvio di `shop` o `admin`, e se anche omettesse `apps/admin`, `s2` resterebbe comunque nel piano del passo 7 (§3).
 
 ### 6.2 Dopo Kiri
 
-**Esempio.** La persona seleziona il pannello. Il browser osserva «Apri ordine» e «Filtra ordini» nella pagina prevista. Sul negozio non è emerso alcun fatto nuovo.
+Al passo 7 la persona avvia `s2`. Il browser osserva «Apri ordine» e «Filtra ordini» e invia `GET /orders/42`. Lo strumento scrive i controlli osservati nei record del passo 7, attribuiti a `s2`. Se `services/orders` avesse servito una pagina di stato priva di controlli e di finestra, `visual._ui_nodes` non creerebbe alcun nodo `applicazione` spurio. Nessuna domanda torna ai classificatori del passo 6.
 
-L’osservazione resta nei record del passo 7, attribuita all’avvio `s2`. Che `apps/admin` esponga un’interfaccia web è un fatto osservato, non un giudizio: una pagina con controlli lo chiude da sola. Il tipo non si chiede di nuovo. Sul pannello `ui.json` non diceva nulla e continua a non dirlo. La classificazione del negozio resta quella del 4.
+Oggi `dynamic.app.chosen` e `_picked` selezionano al più un avvio per radice normalizzata: se due avvii competono per la stessa radice `.`, l’ambiguità resta dichiarata finché un’identità di avvio non attraverserà piano, selettore e tracce.
 
-**Esempio.** Se due avvii di Cedar competono per la stessa radice normalizzata `.`, l’App può selezionare un’alternativa. Non può certificare che entrambe siano state esplorate nella stessa selezione.
+### 6.3 Sintesi del passo 8 con spina ed effetto verificati
 
-Oggi `dynamic.app.chosen` e `_picked` riducono la selezione degli avvii a una voce per radice. Il piano riflette questa scelta. Due nomi di app nel prompt non risolvono la collisione. Per distinguerle occorrerebbe prima propagare un’identità di avvio comune a piano, selettore, esecuzione, tracce e osservazioni. Fino ad allora l’attribuzione ambigua resta aperta.
-
-### 6.3 Consolidamento del passo 8
-
-**Esempio.** Il grafo del pannello dimostra che l’azione memorizza l’ordine selezionato. Il browser ha anche inviato una richiesta al servizio ordini. La sola registrazione della rotta sul server non prova quale gestore abbia risposto.
-
-**Istruzione.** Descrivi il percorso dimostrabile della scheda usando soltanto i numeri forniti e i dati scambiati. Distingui l’effetto locale, la richiesta osservata e la dichiarazione della rotta. Indica quale verifica resta aperta. Se il percorso è discontinuo o manca l’effetto, dichiaralo irrisolto.
-
-**Richiesta di Daodan**
-
-```json
-{
-  "contract": "ui.consolidation/v1",
-  "question": "q8",
-  "card_id": "c1",
-  "subject": "admin",
-  "steps": [
-    {"n": 1, "parent": null, "type": "chiama", "label": "Seleziona ordine"},
-    {"n": 2, "parent": 1, "type": "scrive", "target": "store:selected_order", "end": "effetto"}
-  ],
-  "evidence": [
-    {"id": "e4", "kind": "observed_request", "start": "s2", "request": "GET /orders/42"},
-    {"id": "e5", "kind": "declared_route", "route": "GET /orders/{id}", "handler": "orders.read"}
-  ]
-}
-```
-
-**Risposta finale**
+In `consolidate_system_map` i percorsi che toccano le stesse risorse di `admin` vengono valutati nello stesso batch, con i fatti strutturali in testa, la spina minima fino a `store:selected_order` nel mezzo e i vincoli di citazione in coda:
 
 ```json
 {
   "question": "q8",
-  "status": "proposal",
   "card_id": "c1",
-  "name": "Selezione di un ordine",
+  "disposition": "proved",
+  "name": "Selezione di un ordine nel pannello",
   "area": "amministrazione",
   "types": ["ui_ux"],
   "steps": [1, 2],
-  "data": ["Identificativo ordine", "Ordine selezionato"],
-  "open_checks": [{"evidence": ["e4", "e5"], "missing": "server_execution"}]
+  "data": ["Identificativo ordine", "Ordine selezionato"]
 }
 ```
 
-L’adattatore separa i controlli pendenti dalla decisione per `flow_paths.record`. Daodan risolve i numeri nella scheda della stessa revisione, controlla continuità, dati per tratto ed effetto terminale. Ricostruisce gli archi dagli originali. Se manca l’effetto, la decisione resta irrisolta. Le prove `e4` ed `e5` non creano un arco verso il gestore. Citare un numero estraneo o inviare `links`, `from`, `to` o un grado di certezza fa fallire la validazione.
+`flow_paths.record` verifica continuità, numerazione ed effetto terminale nella stessa revisione; `flows.check_card` accetta la scheda testuale solo se ogni riga cita un `path:line` esatto dei passi `1` e `2`. La richiesta osservata `GET /orders/42` e la rotta dichiarata `GET /orders/{id}` non generano un arco confermato sul gestore finché manca la prova d’esecuzione lato server.
 
 ## 7. Casi di accettazione e misure
 
-Questi casi definiscono il lavoro di verifica per una futura implementazione.
-
 | Caso | Esito atteso |
 | --- | --- |
-| Corsa completa in blocco e con `Session.invoke` | Al 4 le stesse chiamate di oggi. Dopo Kiri nessuna richiesta sulle quattro valutazioni. Nessun reset del piano o seconda chiusura. |
-| Selezione che termina prima del 7, oppure `run_commands=none` | Valgono le risposte del 4. Mai una chiamata al 5. |
-| Ingressi del 6 che cambiano la riga di `runnable` | Al più la richiesta già prevista da `module_commands.ensure`. Nessun processo d’avvio esce dalla riga per far posto alle pagine. Nessuna domanda nuova prima di Kiri. |
-| Tutte le prove restano invariate | Zero nuove inferenze per le stesse domande. I compiti di sintesi si misurano separatamente. |
-| L’esecuzione osserva un’interfaccia che il 4 non aveva nominato | Lo strumento registra presenza e superficie con la prova. Nessuna chiamata. Una pagina senza controlli non basta. |
-| Tutti gli avvii di un modulo falliscono | Nessun cambio di giudizio sul modulo: un avvio fallito non è una prova. |
-| Piano prima di Kiri, risposta UI che non nomina un avvio dichiarato | Usare i record del 4. Nessun avvio escluso per omissione. |
-| Esito del 7 suggerisce un diverso comando | Zero rilanci automatici. Un’eventuale rettifica resta `proposto`. |
-| Due applicazioni con radici diverse oppure stessa radice | Verificare singolarmente le prime. Dichiarare l’ambiguità della seconda configurazione. |
-| Interruzione, risposta parziale o profilo cambiato | Nessuna pubblicazione incoerente. Nessun riuso senza convalida. |
-| IA disabilitata con vecchi file IA presenti | Zero inferenze e nessun effetto di vecchie proposte, filtri, regole o schede. Kiri resta disponibile secondo le scelte. |
-| Segreto riconoscibile dal percorso, risposta troncata con prefisso valido, annullamento durante l’attesa | Rispettivamente blocco dell’invio, scarto dell’intero turno, nessun nuovo tentativo. Stessa gestione in ogni adattatore. |
-| Arco inventato, percorso discontinuo o identità di dipendenza incerta | Nessuna relazione promossa senza prova. Nessuna inferenza al 9 o dopo la chiusura. |
+| Passi 1–5 (o `stop="find_modules"` / `"link_calls"`) | Zero chiamate a Mukade; `premap.json`, `modules.json`, `technologies.json` ed `engine-edges.sqlite` completi con tutte le lacune e i conflitti conservati. |
+| Corsa completa e `discovery_only=True` | Classificazioni statiche eseguite **una sola volta** a fine passo 6; nessuna seconda chiamata a `runnable` all’inizio del 7 e nessuna seconda chiamata a `classify_entry_shapes` all’8. |
+| Pacchetto dichiarato in un solo file e importato nel codice del modulo | L’incrocio deterministico con `engine_pass.indexed_dependencies` registra l’evidenza d’uso senza chiamare il modello; `stack_review` è spento e non fa chiamate. |
+| Progetto senza siti d’indirizzo dinamici | Zero chiamate per gli host; i siti letterali restano `mentioned` dai soli strumenti. |
+| `ui_context.build_packet` a fine passo 6 | Contiene `premap.starts`, superfici e conteggi pagine/rotte del 6; seleziona eventuali estratti con `budgeted_maximum_coverage`; cambiare motore invalida `ui.json` senza salvare segreti. |
+| Modulo al passo 7 con tutti gli obiettivi già `ready` | Zero chiamate iniziali di `module_commands`; `revise` parte solo su fallimento reale in Kiri. |
+| `consolidate_links` su sito non collegato a riga > 160 | Lo slice estrae il simbolo contenitore attorno a `site` e le definizioni a 1 hop; nessun `flows.__doc__` nel prompt utente. |
+| Flusso > 16 archi e Meta-Code cards con chiamate tra simboli | La Flow Card conserva la spina fino all’`effect` terminale; le Meta-Code cards seguono l’ordine topologico Tarjan bottom-up passando ai chiamanti il `purpose` verificato dei chiamati a 1 hop. |
+| Pagina esplorata senza controlli né finestra; avvio `ready` su modulo con `runnable: false` | Nessun nodo `applicazione` spurio sulla mappa; il modulo mostra l’avvio osservato nella revisione corrente accanto al verdetto del modello. |
+| Vecchi `hosts-box.json` o `stack-review-box.json` presenti, IA attiva | Nessun effetto su stack, mappa o risposta MCP: i due compiti sono spenti. |
+| IA disabilitata con vecchi file IA presenti | Zero inferenze e zero effetto di vecchie valutazioni, regole chieste dall’analisi o schede; Step 9 legge solo i fatti grezzi. |
 
-### 7.1 Come decidere
+### 7.1 Come decidere nelle misurazioni successive
 
-**Esempio.** Un avvio omesso dal primo piano si scopre soltanto con le prove del 7. Una sola corsa non può osservare nella stessa analisi l’app mancante. Il confronto con le due passate deve contare questa perdita.
+Una volta completata e verificata l’implementazione (priorità 1–4), la priorità 5 misura l’architettura contro la linea di zero [`benchmarks/step4-baseline/`](../../../benchmarks/step4-baseline/README.md) (record `container` in Kiri su GitHub Actions) e i riferimenti indipendenti di `examples/`. Una prima misura senza container, la [misura delle quattro chiamate del passo 4](../../../benchmarks/step4-value/README.md#result), ha già deciso la sorte delle quattro chiamate. Restano da misurare, sull’architettura attuata:
 
-Prima dell’inferenza fissare revisioni, etichette indipendenti, profili, budget, autorizzazioni e criteri di arresto. Usare gli stessi strumenti e una base che includa gli incroci deterministici realizzabili. Rieseguire prima le decisioni su prove registrate, poi misurare separatamente le osservazioni ottenute con Kiri.
-
-| Confronto | Stato |
-| --- | --- |
-| Valutazioni al 4 contro le stesse più un riesame dopo l’osservazione | Misurato il 27 dicembre 2026 in [run-review](../../../benchmarks/run-review/README.md#result). Nessun compito giustifica il prototipo (§1.2). |
-| Solo strumenti e incroci deterministici contro le valutazioni di oggi al 4 | Da misurare. Quali errori vengono davvero corretti e quali nuove conclusioni sono false? |
-| Corsa in avanti contro due passate a parità di prove e poi di esecuzioni consentite | Da misurare. Quanto vale disporre delle osservazioni future prima di pianificare? Quanti avvii o controlli si perdono senza un secondo giro? |
-
-Misurare per compito e progetto errori presenti, inviati e correggibili, recuperi confermati, nuove omissioni, false aggiunte, false contestazioni e risposte che mutano senza nuovi fatti. Separare classificazione, avviabilità, osservazioni e flussi verificati. Registrare chiamate, tentativi, riusi, token, costo e latenza con la copertura dei dati. Contare a parte esecuzioni Kiri, richieste alla persona e rilanci necessari. Nessun moltiplicatore di costo si assume già misurato.
-
-Nel [campione storico di Stack Review](../../../benchmarks/stack-review/README.md#which-errors-reach-the-model) è arrivato al modello un errore su 132 e nessuno era correggibile. Per D21.2 verificare prima con `received.py` che almeno due progetti compaiano in `possible_wins`. Per altre soglie servono input, etichette, procedura e risultati rieseguibili nel repository.
-
-### 7.2 Ordine di adozione
-
-1. Turno Mukade comune: fatto, con gli stessi errori provati nei tre adattatori ([test](../../../tests/test_findings_model_tasks.py)).
-2. Applicare le protezioni del §3 prima di Kiri. Verificare i percorsi a IA spenta, parziali e con risultati già validi.
-3. Pesare a parte ogni regola che scrive un fatto chiuso dall’esecuzione, con i due casi del §1.2 come controlli.
-4. Provare Cedar dal piano all’osservazione e alla scheda con risposte registrate. Misurare la sintesi dell’8 anche su progetti senza UI, con più UI e con attribuzioni ambigue.
-5. Adottare ogni compito sulla base delle proprie prove. Conservare separati `runnable` e scelta dei test, `hosts` e permessi, `stack_review` e riconoscimento grezzo.
+1. **Confronto per punto IA contro soli strumenti:** su stessi progetti e commit, attivare un compito alla volta e poi il profilo completo; riportare guadagni verificati, regressioni, precisione, numero di turni, token di input/output, cache hit, latenza e costo da `model-calls.jsonl` (tre ripetizioni).
+2. **Soglia di mantenimento:** un compito resta acceso di default solo se il guadagno netto mediano supera la linea di zero in almeno due progetti, la somma sul campione è positiva e la precisione aggregata non scende di oltre due punti ([regola di `step4-baseline`](../../../benchmarks/step4-baseline/README.md#decision-rule)); altrimenti viene spento di default con un ADR dedicato.
+3. **Confronto con le [due passate](ia-due-passate.md):** misurare a parità di esecuzioni consentite quanti avvii o flussi verificati in più recupera una seconda passata rispetto al costo di coordinamento e ripetizione.
 
 ## Riferimenti
 
-- [Piano di implementazione](../../plans/ia-revisione-cumulativa.md)
-- [Roadmap · IA nei nove passi](../../roadmap.md#ia-nei-nove-passi) e [misure del passo 4](../../roadmap.md#come-misurare-il-passo-4)
-- [Contratto dei nove passi](../pipeline-contract.md#the-nine-steps) e [inventario delle chiamate](../../architecture/services/ai-touchpoints.md#inventory)
-- [Selezione dei comandi](../../../daodan/core/delegated_tasks/module_commands.py) e [piano delle interfacce](../../../daodan/core/dynamic/app.py)
-- [Consolidamento del grafo](../../../daodan/core/graph_consolidation.py) e [verifica dei percorsi](../../../daodan/core/flow_paths.py)
+- [Piano di implementazione](../../plans/ia-revisione-cumulativa.md) e [Decisione architetturale proposta](../../adr/2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md)
+- [Algoritmi su grafo e visite AST](../../architecture/algorithms.md) · [`daodan/core/graph_algorithms.py`](../../../daodan/core/graph_algorithms.py)
+- [Note di ricerca](../../research/README.md): [grafi per il contesto](../../research/context-graph-literature.md), [costo del contesto](../../research/context-cost-literature.md), [progettazione dei prompt](../../research/prompt-design-literature.md), [ricostruzione dei flussi](../../research/flow-reconstruction-literature.md)
+- [Linea di zero senza IA](../../../benchmarks/step4-baseline/README.md) · [Misura del riesame post-Kiri](../../../benchmarks/run-review/README.md)
+- [Contratto dei nove passi](../pipeline-contract.md) · [Inventario delle chiamate IA](../../architecture/services/ai-touchpoints.md)

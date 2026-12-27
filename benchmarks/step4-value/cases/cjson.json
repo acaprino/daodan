@@ -1,0 +1,48 @@
+{
+ "commit": "6d9f2443ab071f86e5d9b43025a40929ec41c46c",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 4,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "c",
+    "cmake",
+    "github.actions",
+    "make",
+    "nodejs",
+    "python",
+    "rubocop",
+    "ruby",
+    "travisci"
+   ],
+   "tool": null,
+   "unit": "cjson"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {},
+  "sent": {}
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "c",
+  "cmake",
+  "github.actions",
+  "make",
+  "nodejs",
+  "python",
+  "rubocop",
+  "ruby",
+  "travisci"
+ ]
+}

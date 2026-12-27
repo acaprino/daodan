@@ -1,0 +1,104 @@
+{
+ "commit": "25a0a5f4ed1988ff42117d3a17feb321062237fe",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 59,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "grpc",
+    "json-net",
+    "msbuild",
+    "nuget",
+    "winforms",
+    "winui",
+    "wpf"
+   ],
+   "tool": null,
+   "unit": "lively"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "lively": [
+    [
+     "grpc",
+     "scope"
+    ],
+    [
+     "json-net",
+     "scope"
+    ],
+    [
+     "nuget:CommandLineParser",
+     "omission"
+    ],
+    [
+     "nuget:GrpcDotNetNamedPipes",
+     "omission"
+    ],
+    [
+     "nuget:Magick.NET-Q8-AnyCPU",
+     "omission"
+    ],
+    [
+     "nuget:NLog",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "lively": [
+    [
+     "grpc",
+     "scope"
+    ],
+    [
+     "json-net",
+     "scope"
+    ],
+    [
+     "nuget:CommandLineParser",
+     "omission"
+    ],
+    [
+     "nuget:GrpcDotNetNamedPipes",
+     "omission"
+    ],
+    [
+     "nuget:Magick.NET-Q8-AnyCPU",
+     "omission"
+    ],
+    [
+     "nuget:NLog",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "windows"
+  ]
+ },
+ "technologies": [
+  "csharp",
+  "dotnet",
+  "grpc",
+  "json-net",
+  "msbuild",
+  "nuget",
+  "winforms",
+  "winui",
+  "wpf"
+ ]
+}

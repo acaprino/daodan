@@ -1,0 +1,58 @@
+{
+ "commit": "b5c02280292a5e9550974cc242a3096ba67099b0",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 5,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "github.actions",
+    "openai",
+    "python",
+    "reflex"
+   ],
+   "tool": "python",
+   "unit": "reflex-chat"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "reflex-chat": [
+    [
+     "openai",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "reflex-chat": [
+    [
+     "openai",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "github.actions",
+  "openai",
+  "python",
+  "reflex"
+ ]
+}

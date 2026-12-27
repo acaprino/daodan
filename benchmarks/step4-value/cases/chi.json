@@ -1,0 +1,58 @@
+{
+ "commit": "c64ed7d6635f33a8b2feaff7dcfa55677023ac7d",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 7,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "chi",
+    "github.actions",
+    "golang",
+    "make"
+   ],
+   "tool": null,
+   "unit": "chi"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "chi": [
+    [
+     "chi",
+     "scope"
+    ],
+    [
+     "go:github.com/go-chi/render",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "chi": [
+    [
+     "chi",
+     "scope"
+    ],
+    [
+     "go:github.com/go-chi/render",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "chi",
+  "github.actions",
+  "golang",
+  "make"
+ ]
+}

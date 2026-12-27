@@ -1,0 +1,241 @@
+{
+ "commit": "96c2b011247b1a9a011b21c3cb7afe9e358353e5",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tests/data/unit_tests/config",
+   "signal": false,
+   "technologies": [],
+   "tool": "python",
+   "unit": "config"
+  },
+  {
+   "described": false,
+   "libraries": 77,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "boto3",
+    "click",
+    "duckdb",
+    "github.actions",
+    "hatch",
+    "hatchling",
+    "jsonschema",
+    "make",
+    "mypy",
+    "pre-commit",
+    "pypi",
+    "pytest",
+    "python",
+    "pyyaml",
+    "renovate",
+    "ruff",
+    "textual",
+    "tree-sitter",
+    "uv"
+   ],
+   "tool": null,
+   "unit": "harlequin"
+  },
+  {
+   "described": true,
+   "libraries": 2,
+   "root": "packaging/hsql",
+   "signal": true,
+   "technologies": [
+    "hatch",
+    "hatchling"
+   ],
+   "tool": "python",
+   "unit": "hsql"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "harlequin": [
+    [
+     "boto3",
+     "scope"
+    ],
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "duckdb",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:astral-sh/setup-uv",
+     "omission"
+    ],
+    [
+     "github-actions:stefanzweifel/git-auto-commit-action",
+     "omission"
+    ],
+    [
+     "github-actions:thomaseizinger/create-pull-request",
+     "omission"
+    ],
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "jsonschema",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "pyyaml",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "textual",
+     "scope"
+    ],
+    [
+     "tree-sitter",
+     "scope"
+    ]
+   ],
+   "hsql": [
+    [
+     "hatchling",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "harlequin": [
+    [
+     "boto3",
+     "scope"
+    ],
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "duckdb",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:astral-sh/setup-uv",
+     "omission"
+    ],
+    [
+     "github-actions:stefanzweifel/git-auto-commit-action",
+     "omission"
+    ],
+    [
+     "github-actions:thomaseizinger/create-pull-request",
+     "omission"
+    ],
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "jsonschema",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "pyyaml",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "tree-sitter",
+     "scope"
+    ]
+   ],
+   "hsql": [
+    [
+     "hatchling",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "tui"
+  ]
+ },
+ "technologies": [
+  "boto3",
+  "click",
+  "duckdb",
+  "github.actions",
+  "hatch",
+  "hatchling",
+  "jsonschema",
+  "make",
+  "mypy",
+  "pre-commit",
+  "pypi",
+  "pytest",
+  "python",
+  "pyyaml",
+  "renovate",
+  "ruff",
+  "textual",
+  "tree-sitter",
+  "uv"
+ ]
+}

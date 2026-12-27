@@ -1,0 +1,86 @@
+{
+ "commit": "dff655f59e11bd0a571df43ca9128a96466c35bf",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 17,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "c",
+    "cmake",
+    "cplusplus",
+    "github.actions",
+    "make",
+    "renovate"
+   ],
+   "tool": null,
+   "unit": "btop"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "btop": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dorny/paths-filter",
+     "omission"
+    ],
+    [
+     "github-actions:vmactions/freebsd-vm",
+     "omission"
+    ],
+    [
+     "github-actions:vmactions/netbsd-vm",
+     "omission"
+    ],
+    [
+     "github-actions:vmactions/openbsd-vm",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "btop": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dorny/paths-filter",
+     "omission"
+    ],
+    [
+     "github-actions:vmactions/freebsd-vm",
+     "omission"
+    ],
+    [
+     "github-actions:vmactions/netbsd-vm",
+     "omission"
+    ],
+    [
+     "github-actions:vmactions/openbsd-vm",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "c",
+  "cmake",
+  "cplusplus",
+  "github.actions",
+  "make",
+  "renovate"
+ ]
+}

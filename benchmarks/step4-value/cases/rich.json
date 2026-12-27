@@ -1,0 +1,136 @@
+{
+ "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 28,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "codecov",
+    "dependabot",
+    "github.actions",
+    "github.codeql",
+    "make",
+    "mypy",
+    "pre-commit",
+    "pypi",
+    "pytest",
+    "pytest-cov",
+    "python",
+    "readthedocs",
+    "sphinx",
+    "tox",
+    "uv"
+   ],
+   "tool": null,
+   "unit": "rich"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "rich": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:peter-evans/create-or-update-comment",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "sphinx",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "rich": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:peter-evans/create-or-update-comment",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "sphinx",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "codecov",
+  "dependabot",
+  "github.actions",
+  "github.codeql",
+  "make",
+  "mypy",
+  "pre-commit",
+  "pypi",
+  "pytest",
+  "pytest-cov",
+  "python",
+  "readthedocs",
+  "sphinx",
+  "tox",
+  "uv"
+ ]
+}

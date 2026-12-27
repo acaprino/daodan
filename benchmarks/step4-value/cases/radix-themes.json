@@ -1,0 +1,281 @@
+{
+ "commit": "1faff10ac26ae17f09944d418c6949b93fc6b566",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 15,
+   "root": "apps/playground",
+   "signal": true,
+   "technologies": [
+    "css",
+    "eslint",
+    "javascript",
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "playwright",
+    "radixicons",
+    "radixui",
+    "react",
+    "react-dom",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "playground"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "github.actions",
+    "nodejs",
+    "nvm",
+    "pnpm",
+    "prettier",
+    "turborepo",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "radix-themes"
+  },
+  {
+   "described": false,
+   "libraries": 31,
+   "root": "packages/radix-ui-themes",
+   "signal": true,
+   "technologies": [
+    "css",
+    "esbuild",
+    "eslint",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "postcss",
+    "radixui",
+    "react",
+    "react-dom",
+    "stylelint",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "radix-ui-themes"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "playground": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "radixicons",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "radix-themes": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "radix-ui-themes": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "playground": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "radixicons",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "radix-themes": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "radix-ui-themes": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "css",
+  "esbuild",
+  "eslint",
+  "github.actions",
+  "javascript",
+  "jsx",
+  "nextjs",
+  "nodejs",
+  "nvm",
+  "playwright",
+  "pnpm",
+  "postcss",
+  "prettier",
+  "radixicons",
+  "radixui",
+  "react",
+  "react-dom",
+  "stylelint",
+  "turborepo",
+  "typescript"
+ ]
+}

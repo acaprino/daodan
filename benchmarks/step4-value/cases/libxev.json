@@ -1,0 +1,104 @@
+{
+ "commit": "451a2bc03644c2b70fb28a808313d12989bfa8e3",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 17,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "c",
+    "css",
+    "dependabot",
+    "eslint",
+    "github.actions",
+    "javascript",
+    "jsx",
+    "nextjs",
+    "nix",
+    "nodejs",
+    "npm",
+    "react",
+    "react-dom",
+    "typescript",
+    "zig"
+   ],
+   "tool": "zig",
+   "unit": "libxev"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "libxev": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "libxev": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "c",
+  "css",
+  "dependabot",
+  "eslint",
+  "github.actions",
+  "javascript",
+  "jsx",
+  "nextjs",
+  "nix",
+  "nodejs",
+  "npm",
+  "react",
+  "react-dom",
+  "typescript",
+  "zig"
+ ]
+}

@@ -1,0 +1,263 @@
+{
+ "commit": "7f0faeb32da8b77de15c0e26680fb7ab20bc9485",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 95,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "cargo",
+    "clap",
+    "codecov",
+    "crates-io",
+    "crossterm",
+    "github.actions",
+    "github.pages",
+    "pip",
+    "python",
+    "ratatui",
+    "rust",
+    "serde",
+    "serde-json",
+    "tempfile-rust"
+   ],
+   "tool": null,
+   "unit": "bottom"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "docs",
+   "signal": false,
+   "technologies": [
+    "mkdocs",
+    "mkdocs-material",
+    "python"
+   ],
+   "tool": "python",
+   "unit": "docs"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "scripts/schema",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "python"
+   ],
+   "tool": "python",
+   "unit": "schema"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "bottom": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "crates:anyhow",
+     "omission"
+    ],
+    [
+     "crates:itertools",
+     "omission"
+    ],
+    [
+     "crates:schemars",
+     "omission"
+    ],
+    [
+     "crates:strum",
+     "omission"
+    ],
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "github-actions:ClementTsang/cargo-action",
+     "omission"
+    ],
+    [
+     "github-actions:ClementTsang/skip-duplicate-actions",
+     "omission"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "ratatui",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tempfile-rust",
+     "scope"
+    ]
+   ],
+   "docs": [
+    [
+     "mkdocs",
+     "scope"
+    ],
+    [
+     "mkdocs-material",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "bottom": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "github-actions:ClementTsang/cargo-action",
+     "omission"
+    ],
+    [
+     "github-actions:ClementTsang/skip-duplicate-actions",
+     "omission"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "ratatui",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tempfile-rust",
+     "scope"
+    ]
+   ],
+   "docs": [
+    [
+     "mkdocs",
+     "scope"
+    ],
+    [
+     "mkdocs-material",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "tui"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "cargo",
+  "clap",
+  "codecov",
+  "crates-io",
+  "crossterm",
+  "github.actions",
+  "github.pages",
+  "mkdocs",
+  "mkdocs-material",
+  "pip",
+  "python",
+  "ratatui",
+  "rust",
+  "serde",
+  "serde-json",
+  "tempfile-rust"
+ ]
+}
