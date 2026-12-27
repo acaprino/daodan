@@ -90,8 +90,11 @@ Janura model through Mukade 0.1.22 (`janura-bench`). It keeps every answer as it
   one product.
 - An answer that does not name the interface is **missing**, and does not count as wrong: presence is the question the
   run already settles. The score also says what would change if it counted.
-- A cut or malformed answer is not readable. 95% of 39 is 38 readable answers. A call the gateway did not answer is asked
-  once more.
+- A cut or malformed answer is not readable. 95% of 39 is 38 readable answers. A failed call is asked once
+  more. If a minimal request fails too, the model is down and the run stops without writing an answer.
+
+The first attempt of 27 December measured nothing: 39 calls, 39 HTTP 500, because the gateway could not reach the server of
+the model. No answer was read. The minimal request was added after it, and nothing else changed.
 
 **Example.** For Linkding the model names the bookmarks app and, under `docs`, a site of type `docs`: right. If it called
 the site `app`, wrong. If it named only the bookmarks app, missing.

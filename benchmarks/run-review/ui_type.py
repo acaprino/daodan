@@ -103,8 +103,15 @@ def rows(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.is_file() else []
 
 
+def up(engine) -> None:
+    outcome = engine.run({"prompt": "Reply with OK"})
+    if outcome.get("state") != "done":
+        raise SystemExit(f"the model does not answer: {outcome.get('cause')}")
+
+
 def ask(packets: Path, out: Path) -> None:
-    """The calls not in `out` yet. A call the gateway did not answer is written too, and asked once more by a new run."""
+    """The calls not in `out` yet. A failed call is written, and asked once more by a new run. When a minimal request fails
+    too, the model is down: nothing is written, and the run stops there."""
     import llm_gateway
 
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -113,6 +120,7 @@ def ask(packets: Path, out: Path) -> None:
         before[one["case"], one["repeat"]].append(one["state"])
     with tempfile.TemporaryDirectory() as folder:
         engine = llm_gateway.remote_engine(PROFILE, seconds=300, data_dir=Path(folder))
+        up(engine)
         for repeat in range(1, REPEATS + 1):
             for case in sorted({one["project"] for one in questions()}):
                 if "done" in before[case, repeat] or len(before[case, repeat]) > 1:
@@ -120,6 +128,8 @@ def ask(packets: Path, out: Path) -> None:
                 given = measure.read(packets / f"{case}.json")
                 one = {"case": case, "repeat": repeat, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                        "commit": given["commit"], "prompt": given["sha256"], **answer(given["prompt"], engine)}
+                if one["state"] != "done":
+                    up(engine)
                 with out.open("a", encoding="utf-8") as stream:
                     stream.write(json.dumps(one, ensure_ascii=False, sort_keys=True) + "\n")
                 print(case, repeat, one["state"], one["cause"], one["ms"],
@@ -223,6 +233,20 @@ def test_the_call_is_the_one_of_step_4():
     found = answer("the frozen prompt", Fake())
     assert sent[0]["prompt"] == "the frozen prompt" and sent[0]["system"] == remote_model.SYSTEM_PROMPT
     assert [one["kind"] for one in found["targets"]] == ["docs"] and not found["malformed"]
+
+
+def test_a_model_that_is_down_writes_no_answer(tmp_path, monkeypatch):
+    import llm_gateway
+
+    class Down:
+        def run(self, task):
+            return {"state": "failed", "cause": "the provider answered HTTP 500"}
+    monkeypatch.setattr(llm_gateway, "remote_engine", lambda *_, **__: Down())
+    try:
+        ask(tmp_path, tmp_path / "out.jsonl")
+    except SystemExit as stop:
+        assert "HTTP 500" in str(stop)
+    assert not (tmp_path / "out.jsonl").exists()
 
 
 if __name__ == "__main__":
