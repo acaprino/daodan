@@ -150,20 +150,20 @@ The fast line is complete. The container line has no record yet: it waits for th
 failed and every AI record was a stub. A case took 8 seconds at the median and 238 at most. The figures are sums over
 the corpus, from [`summary.json`](summary.json).
 
-| Task | What the tools find | What they leave | False |
+| Task | What the tools find | What they leave | Not in the reference |
 | --- | --- | --- | --- |
 | `runnable` | 413 of 2,103 units (20%); a start for 62 of 518 programs (12%) | 55 found programs without a start, 401 in units not found; 497 modules without a start | 85 starts on units that are no program: 56 `support`, 29 `module` |
 | `daodan.ui` | 46 of 349 interfaces (13%); 320 of 2,949 start commands (11%), in 214 of 817 units | 303 interfaces, 2,629 commands; no `applicazione` or `dispositivo` node, against 634 and 428 | 66 interfaces the reference does not have; on the 36 projects without one, a single false `desktop` (tqdm) |
-| `stack_review` | 3,695 of 4,425 technologies in the project (84%), 1,879 of 9,521 in their module (20%), 81% in the found units | 902 of 2,111 omissions already named by a library of the module; 7,328 open questions: 4,840 `scope`, 2,313 `omission`, 175 `conflict` | 1,706 technologies in the wrong module (precision 52%), 1,236 in the project (79%) |
+| `stack_review` | 3,695 of 4,425 technologies in the project (84%), 1,879 of 9,521 in their module (20%), 81% in the found units | 902 of 2,111 omissions already named by a library of the module; 7,328 open questions: 4,840 `scope`, 2,313 `omission`, 175 `conflict` | 1,706 technologies of a found unit (precision 52%), 1,236 of the project (79%) |
 | `hosts` | A literal site for 153 of 2,384 external services (6%), and of the 339 whose host the catalogue has (45%) | 651 sites in 84 projects, no hint in any | 5 technologies with a site that are no external service |
 
 What it says today:
 
 1. **Units come first.** 156 projects have no unit found and 153 have only virtual modules, because Cargo, .NET, Gradle,
-   Go and Maven answer in the container. 79% of the programs with no start and 94% of the technologies missing from a
+   Go and Maven answer in the container. 88% of the programs with no start and 94% of the technologies missing from a
    module are in units nobody found. No answer of a model can be judged there before the container line.
-2. **Inside the found units the tools already hold most technologies** (81%), and give too many (precision 52%). There
-   the room of `stack_review` is in removing as much as in adding.
+2. **Inside the found units the tools already hold most technologies** (81%) and add many the reference does not name
+   there (precision 52%). Some are right ([limits](#limits)), so `stack_review` is also judged on what it removes.
 3. **`hosts` has a site to be asked about in 84 projects of 254.** In the other 170 its call has nothing to read
    (rule 5).
 
