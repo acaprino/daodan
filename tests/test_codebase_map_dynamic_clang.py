@@ -354,7 +354,8 @@ def test_the_calls_to_a_projects_shared_libraries_reach_their_functions(tmp_path
     is never one to `price_of`, which it calls.
 
     A package of the project's CI can bring a later C library than the image's: `valgrind` with its symbols, `gcc-multilib`
-    without. There the calls bound at the first call have no function, and a gap says so. No test runs again for that."""
+    without. There the calls bound at the first call have no function (`late`), and a gap says so: no test runs again for
+    that."""
     project = write_project(tmp_path / "project", SHOP)
     step = {"declared_in": "ci.yml#jobs.test.steps.1", "cwd": ".", "packages": packages}
     planned = {"runs": [{"root": ".", "runner": observer.RUNNER, "argv": observer.ARGV}], "toolchains": [], "gaps": []}
@@ -368,7 +369,8 @@ def test_the_calls_to_a_projects_shared_libraries_reach_their_functions(tmp_path
     assert [(run["exit_code"], run["tests"]) for run in result["runs"]] == [(0, {"passed": 2, "failed": 0})]
     apart = found.pop(("test_shop.c", "gift"))
     assert [end[:2] for end in apart] == [("external", "???")]
-    late = {("till.c", "price_total"), ("kiosk.c", "price_of"), ("counter.c", "price_of"), ("test_fixed.c", "sale")}
+    late = {("till.c", "price_total"), ("price.c", "price_of"), ("kiosk.c", "price_of"), ("counter.c", "price_of"),
+            ("test_fixed.c", "sale")}
     if packages == ["gcc-multilib"]:
         assert {place for place, ends in found.items() if any(end[2].startswith("0x") for end in ends)} == late
         assert [gap["kind"] for gap in result["gaps"]] == ["recorder_messages"] and result["facts"]["nameless"] == len(late)

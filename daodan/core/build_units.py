@@ -370,6 +370,99 @@ def _setup_py(inv, rel, text):
     return [unit]
 
 
+def hatch_toml_dependencies(data: dict, inv, rel: str) -> tuple[list[dict], list[dict], set[str]]:
+    return _python_requirements(python_manifests.hatch_toml_lists(data), inv, rel)
+
+
+def _hatch_toml(inv, rel, text):
+    if _join(_dirname(rel), "pyproject.toml") in python_manifests.uv_manifests(inv):
+        return []
+    data = python_manifests.document(inv, rel, text)
+    return [_python_unit(rel, None, hatch_toml_dependencies(data, inv, rel))]
+
+
+def pipfile_dependencies(data: dict, inv, rel: str) -> tuple[list[dict], list[dict], set[str], list[dict]]:
+    from packaging.markers import InvalidMarker, Marker
+
+    packages: list[dict] = []
+    gaps: list[dict] = []
+    remote: set[str] = set()
+    local_paths: list[dict] = []
+    unit_dir = _dirname(rel)
+    for section in ("packages", "dev-packages"):
+        tbl = data.get(section)
+        if tbl is None:
+            continue
+        if not isinstance(tbl, dict):
+            gaps.append({"kind": "manifest_unreadable", "cause": "invalid Pipfile table",
+                         "detail": f"{section} in Pipfile must be a TOML table.",
+                         "remedy": "Declare each dependency under [packages] or [dev-packages] as a string or table."})
+            continue
+        for name, spec in tbl.items():
+            if not isinstance(name, str) or not name:
+                continue
+            line = inv.line_of(rel, name) if inv is not None else None
+            if isinstance(spec, str):
+                ver = spec.strip()
+                packages.append({"ecosystem": "pypi", "name": name, "group": section,
+                                 "declared_in": f"{rel}#L{line}" if line else rel,
+                                 **({"version": ver} if ver and ver != "*" else {})})
+            elif isinstance(spec, dict):
+                if isinstance(spec.get("path"), str):
+                    local_paths.append({"name": name, "path": _join(unit_dir, spec["path"])})
+                    continue
+                if "file" in spec:
+                    file_val = spec.get("file")
+                    if not isinstance(file_val, str) or not file_val.strip():
+                        gaps.append({"kind": "manifest_unreadable", "cause": "invalid Pipfile file reference",
+                                     "detail": f"{section}.{name}.file must be a non-empty path or URL.",
+                                     "remedy": "Supply a valid local path or HTTP(S) archive URL."})
+                        continue
+                    parsed_url = urlsplit(file_val.strip())
+                    if parsed_url.scheme in ("", "file"):
+                        local_paths.append({"name": name, "path": _join(unit_dir, parsed_url.path or file_val.strip())})
+                        continue
+                    remote.add(name)
+                if spec.get("git"):
+                    remote.add(name)
+                marker = ""
+                if "markers" in spec:
+                    raw_m = spec.get("markers")
+                    if not isinstance(raw_m, str):
+                        gaps.append({"kind": "manifest_unreadable", "cause": "invalid Pipfile marker",
+                                     "detail": f"{section}.{name}.markers must be a PEP 508 marker string.",
+                                     "remedy": "Write a valid PEP 508 environment marker string."})
+                        continue
+                    try:
+                        marker = str(Marker(raw_m)) if raw_m.strip() else ""
+                    except InvalidMarker:
+                        gaps.append({"kind": "manifest_unreadable", "cause": "invalid Pipfile marker",
+                                     "detail": f"InvalidMarker in {section}.{name}.",
+                                     "remedy": "Correct the PEP 508 environment marker in Pipfile."})
+                        continue
+                raw_v = spec.get("version")
+                ver = raw_v.strip() if isinstance(raw_v, str) else ""
+                packages.append({"ecosystem": "pypi", "name": name, "group": section,
+                                 "declared_in": f"{rel}#L{line}" if line else rel,
+                                 **({"version": ver} if ver and ver != "*" else {}),
+                                 **({"marker": marker} if marker else {})})
+    return packages, gaps, remote, local_paths
+
+
+def _pipfile(inv, rel, text):
+    if _join(_dirname(rel), "pyproject.toml") in python_manifests.uv_manifests(inv):
+        return []
+    data = python_manifests.document(inv, rel, text)
+    packages, gaps, remote, local_paths = pipfile_dependencies(data, inv, rel)
+    unit = _python_unit(rel, None, (packages, gaps, remote))
+    for item in local_paths:
+        if _dependency_name(item["name"], "python") not in {_dependency_name(d, "python") for d in unit["dependencies"]}:
+            unit["dependencies"].append(item["name"])
+        unit["path_dependencies"].append(item)
+    unit["dependencies"] = sorted(unit["dependencies"])
+    return [unit]
+
+
 def _vcxproj(inv, rel, text):
     """One unit per project file: several share a folder, so the file is the unit's `slot`."""
     unit = _unit(rel, "msbuild-project", PurePosixPath(rel).stem, slot=rel)
@@ -901,6 +994,7 @@ READERS: dict[str, tuple[str, object]] = {
     "pnpm-workspace.yaml": ("pnpm", _yaml_workspace),
     "deno.json": ("deno", _deno), "deno.jsonc": ("deno", _deno),
     "project.json": ("nx", _nx_project), "pyproject.toml": ("python", _pyproject),
+    "hatch.toml": ("python", _hatch_toml), "Pipfile": ("python", _pipfile),
     "setup.cfg": ("python", _setup_cfg), "setup.py": ("python", _setup_py),
     "composer.json": ("composer", _composer), "Gemfile": ("bundler", _ruby),
     "pubspec.yaml": ("pub", _pubspec), "melos.yaml": ("melos", _yaml_workspace), "Package.swift": ("swiftpm", _package_swift),

@@ -49,6 +49,7 @@ export const detectNodeComponent: ComponentMatcher = async (files, provider) => 
 
     if (!isRecord(json)) continue;
     const name = typeof json.name === 'string' && json.name ? json.name : null;
+    const hasWireit = isRecord(json.wireit);
     const declared: Analyser['dependencies'] = [];
     const pl = new Payload({ name, folderPath: file.fp, dependencies: declared });
     const external = new Set<string>();
@@ -84,9 +85,15 @@ export const detectNodeComponent: ComponentMatcher = async (files, provider) => 
         });
       }
     }
-    if (name === null && declared.length === 0) continue;
+    if (name === null && declared.length === 0 && !hasWireit) continue;
 
     pl.addDependencyTechs([...external], { type: 'npm', file: file.fp });
+    if (hasWireit) {
+      pl.addTech('wireit', {
+        reason: ['matched file: package.json'],
+        evidence: [{ kind: 'file', value: 'package.json', path: file.fp }],
+      });
+    }
 
     if (typeof json.license === 'string' && json.license !== '') {
       const lic = detectLicense(json.license);

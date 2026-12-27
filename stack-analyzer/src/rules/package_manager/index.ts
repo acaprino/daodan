@@ -11,6 +11,7 @@ import './nix.js';
 import './npm.js';
 import './nuget.js';
 import './nvm.js';
+import './pdm.js';
 import './phpcomposer.js';
 import './phpenv.js';
 import './pipenv.js';

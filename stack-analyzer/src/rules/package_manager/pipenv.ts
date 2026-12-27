@@ -4,5 +4,6 @@ register({
   tech: 'pipenv',
   name: 'pipenv',
   type: 'package_manager',
-  files: ['Pipfile.lock'],
+  files: ['Pipfile', 'Pipfile.lock'],
+  dependencies: [{ type: 'python', name: 'pipenv' }],
 });

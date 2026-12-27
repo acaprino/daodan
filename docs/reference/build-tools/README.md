@@ -161,6 +161,9 @@ range produces a [toolchain gap](../../adr/2026-12-23-resolve-project-toolchains
   [Meson](meson.md).
 - Vite and Webpack have no model source of their own: they run through the scripts a `package.json` declares, as
   [npm](npm.md), [pnpm](pnpm.md), [Yarn](yarn.md) or [Bun](bun.md) run them.
+- Poe the Poet, Hatch, PDM, Taskipy and Pipenv have their declarative script tables read statically on the host and
+  unwrapped in CI (`premap/poe.py`, `premap/python_scripts.py`), and run inside the Python environment in step 7
+  ([Task runners](families/task-runners.md)).
 
 **Read from the manifest only.** `daodan/core/build_units.py` (`READERS`, `SUFFIX_READERS`) reads these manifests on
 the host as build units; `daodan/data/build-tools.json` names none of them and no command of theirs runs in the

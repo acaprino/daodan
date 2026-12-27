@@ -13,7 +13,7 @@ The problems met with it, the rule that holds today and the tests to run when it
 | Support level | 5/5 ([scale](README.md#support-scale)) |
 | Capabilities | Read on host: yes. Model: yes. Command nodes: partial (no `command_files`; the model states `starts`, `builds` and `tests`). Restore: yes. Index: yes. Run and test: yes |
 | Official site | [doc.rust-lang.org/cargo](https://doc.rust-lang.org/cargo/) |
-| Bundled tools | Rust and Cargo `1.99.1` (`VERSION` in `daodan/core/preparation/rust.py`; the same in `daodan/core/premap/cargo.py`), rust-analyzer `2026-11-09` (`RUST_ANALYZER_RELEASE` in `daodan/core/engine_tools.py`), Valgrind `3.22.0` and elfutils `0.194` (`VALGRIND_VERSION` and `ELFUTILS_VERSION` in `daodan/core/dynamic/callgrind.py`) |
+| Bundled tools | Rust and Cargo `1.99.1` (`VERSION` in `daodan/core/preparation/rust.py`; the same in `daodan/core/premap/cargo.py`), rust-analyzer `2026-11-09` (`RUST_ANALYZER_RELEASE` in `daodan/core/engine_tools.py`), Valgrind `3.22.0`, elfutils `0.194` and `libc6-dbg` `2.39-0ubuntu8.9` (`VALGRIND_VERSION`, `ELFUTILS_VERSION` and `LOADER_VERSION` in `daodan/core/dynamic/callgrind.py`) |
 | Trigger files | `Cargo.toml` (model, restore), `Cargo.lock` (locked restore), `rust-toolchain`, `rust-toolchain.toml` (toolchain), `*.service` (the subcommand of a second start) |
 | Gate | `"cargo": ["cargo"]` in `daodan/data/build-tools.json`: the model source runs when [step 3](../../architecture/steps/03-recognize-stack.md) names `cargo` |
 

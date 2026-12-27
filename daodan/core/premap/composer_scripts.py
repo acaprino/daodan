@@ -121,10 +121,17 @@ def _is_php_program(program: str) -> bool:
 
 
 def _split_words(text: str) -> list[str]:
+    stripped = text.strip()
+    if not stripped:
+        return []
     try:
-        return shlex.split(text)
+        return shell.argv(f"_ {stripped}")[1:]
     except ValueError:
-        return text.split()
+        return stripped.split()
+
+
+def _valid_argv(words: list[str]) -> bool:
+    return bool(words) and all(word.strip() and all(ord(ch) >= 32 for ch in word) for word in words)
 
 
 def _classify_step(raw_step: str, script_names: set[str], plugin_names: set[str]) -> tuple | None:
@@ -232,7 +239,7 @@ def nodes_of(file: str, text: str) -> tuple[list[dict], list[str]]:
     scripts, gaps = parse_scripts(file, text)
     nodes: list[dict] = []
     for name, spec in scripts.items():
-        if spec["lifecycle"] or not spec["runs"]:
+        if spec["lifecycle"] or not spec["runs"] or not _valid_argv(["composer", "run-script", name]):
             continue
         more = {"description": spec["description"]} if spec["description"] else {}
         nodes.append(command_nodes._node(
@@ -747,11 +754,17 @@ def _resolved_steps(
                                 folder = moved
                             continue
                         words = [*raw_words, *call_args] if call_args and single_cmd else list(raw_words)
-                        if folder == "." and not assigned:
+                        if folder == ".":
                             sub = invocation(words)
                             if (sub is not None and sub[0] in (None, ".")
                                     and sub[1] in scripts and not scripts[sub[1]]["lifecycle"]):
-                                walk(sub[1], sub[2], depth + 1)
+                                prev_env = dict(active_env)
+                                active_env.update(assigned)
+                                try:
+                                    walk(sub[1], sub[2], depth + 1)
+                                finally:
+                                    active_env.clear()
+                                    active_env.update(prev_env)
                                 continue
                         out.append((folder, {**active_env, **assigned}, words))
         finally:
@@ -769,7 +782,8 @@ def _script_runners(
     for folder, _, words in steps:
         if hit := runner_of(words, manifest):
             runner, argv, arg_count = hit
-            found.append((folder, runner, argv, arg_count))
+            if _valid_argv(argv):
+                found.append((folder, runner, argv, arg_count))
     return found
 
 
@@ -875,7 +889,7 @@ def run(context: FactContext) -> FactResult | None:
         # 2. Dev and start servers (`starts` facet) from callable `dev`, `serve` and `start` scripts.
         for name in START_SCRIPTS:
             steps = expanded.get(name)
-            if not steps:
+            if not steps or not _valid_argv(["composer", "run-script", name]):
                 continue
             cmds = [(env_map, words) for _, env_map, words in steps]
             if not any(_is_start_cmd(words, manifest) for _, words in cmds):

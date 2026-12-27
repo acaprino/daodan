@@ -401,4 +401,109 @@ describe('local dependencies inside and outside the copy', () => {
     expect(negatives.techs.has('poethepoet')).toBe(false);
     expect(negatives.techs.has('sourcehut')).toBe(false);
   });
+
+  it('should recognize Hatch, PDM, Taskipy and Pipenv from their manifests, tables and lockfiles without false positives', async () => {
+    const tables = await scan({
+      'pyproject.toml': [
+        '[project]',
+        'name = "runners"',
+        '[tool.hatch.envs.default.scripts]',
+        'test = "pytest"',
+        '[tool.pdm.scripts]',
+        'lint = "ruff check ."',
+        '[tool.taskipy.tasks]',
+        'check = "pytest -q"',
+      ].join('\n'),
+      Pipfile: '[scripts]\nunit = "python -m unittest"\n',
+    });
+
+    expect([...tables.techs]).toStrictEqual(
+      expect.arrayContaining(['hatch', 'pdm', 'taskipy', 'pipenv'])
+    );
+    expect(tables.techs.has('hatchling')).toBe(false);
+
+    const standalone = await scan({
+      'sub/hatch.toml': [
+        '[envs.default]',
+        'dependencies = ["pytest>=8"]',
+        '[envs.lint]',
+        'extra-dependencies = ["ruff>=0.6"]',
+        '[envs.default.scripts]',
+        'test = "pytest"',
+      ].join('\n'),
+      'api/pdm.lock': 'lock_version = "4.5"\n',
+      'web/Pipfile.lock': '{"_meta": {"hash": {"sha256": "0"}}}\n',
+    });
+
+    expect([...standalone.techs]).toStrictEqual(
+      expect.arrayContaining(['hatch', 'pdm', 'pipenv', 'pytest', 'ruff'])
+    );
+
+    const negatives = await scan({
+      'pyproject.toml': [
+        '[build-system]',
+        'requires = ["hatchling"]',
+        'build-backend = "hatchling.build"',
+        '[project]',
+        'name = "lib-only"',
+      ].join('\n'),
+      'Taskfile.yml': 'version: "3"\ntasks:\n  test:\n    cmds:\n      - pytest\n',
+    });
+
+    expect(negatives.techs.has('hatchling')).toBe(true);
+    expect(negatives.techs.has('hatch')).toBe(false);
+    expect(negatives.techs.has('pdm')).toBe(false);
+    expect(negatives.techs.has('taskipy')).toBe(false);
+    expect(negatives.techs.has('pipenv')).toBe(false);
+    expect(negatives.techs.has('task')).toBe(true);
+  });
+
+  it('should recognize Wireit, npm-run-all, Concurrently, Foreman (Procfile), Honcho and Overmind without false positives', async () => {
+    const positive = await scan({
+      'packages/core/package.json': JSON.stringify({
+        name: '@acme/core',
+        scripts: { build: 'wireit' },
+        wireit: { build: { command: 'tsc -b' } },
+      }),
+      'packages/web/package.json': JSON.stringify({
+        name: '@acme/web',
+        devDependencies: {
+          'npm-run-all2': '^7.0.0',
+          concurrently: '^9.1.0',
+        },
+      }),
+      'pyproject.toml': '[project]\nname = "shop"\ndependencies = ["honcho>=2.0"]\n',
+      Gemfile: 'source "https://rubygems.org"\ngem "foreman"\n',
+      '.overmind.env': 'OVERMIND_PORT=3000\n',
+    });
+
+    expect([...positive.techs]).toStrictEqual(
+      expect.arrayContaining([
+        'wireit',
+        'npm-run-all',
+        'concurrently',
+        'honcho',
+        'foreman-procfile',
+        'overmind',
+      ])
+    );
+
+    const plain = await scan({
+      'package.json': JSON.stringify({
+        name: '@acme/plain',
+        scripts: { test: 'vitest run' },
+      }),
+    });
+
+    for (const tech of [
+      'wireit',
+      'npm-run-all',
+      'concurrently',
+      'honcho',
+      'foreman-procfile',
+      'overmind',
+    ] as const) {
+      expect(plain.techs.has(tech), tech).toBe(false);
+    }
+  });
 });

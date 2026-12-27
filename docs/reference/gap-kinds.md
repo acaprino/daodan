@@ -315,7 +315,7 @@ Each observer names the outcome of a run through its own `gap` function, with th
 | `nothing_recorded`, `processes_killed`, `bun_inspection_incomplete` | `javascript.py` | the recorder wrote nothing, processes were killed, or Bun's inspection is incomplete |
 | `services_unreachable` | `javascript.py`, `python.py` | the tests could not reach a service |
 | `recorder_failed` | `callgrind.py`, `dotnet.py`, `go.py`, `jvm.py` | the recorder did not rewrite or read what ran |
-| `recorder_messages` | `callgrind.py` | Valgrind wrote messages, a process it could not run among the causes, a program was killed, or became another, before its trace was whole, the line table of one was not read, or a program was deleted before the traces were read, as rustdoc does with each documentation example |
+| `recorder_messages` | `callgrind.py` | Valgrind wrote messages, a process it could not run among the causes, a program was killed, or became another, before its trace was whole, the line table of one was not read, a program was deleted before the traces were read, as rustdoc does with each documentation example, or a call enters code with no name, as through a shared library's linkage table where the dynamic linker's symbols were not found |
 | `recorder_timeouts` | `callgrind.py` | tests that ran out of time under Callgrind and passed alone at normal speed: their later calls, or all those of a test CTest killed, are not observed |
 | `recorder_unverified` | `python.py` | the tests ran on a Python version the recorder is not verified on |
 | `sites_ambiguous` | `dotnet.py`, `jvm.py` | observed sites share a line with another call of the same name and are not placed |

@@ -158,6 +158,26 @@ riconosce `pytest` quando trova `pdm run pytest`, ma non risolve il nome `ci` ne
 Il risultato atteso è poter risalire alla suite e alle variabili d’ambiente dallo script, come per
 [Poe the Poet](../../daodan/core/premap/poe.py).
 
+**Stato del Lotto 2 (lettura statica ed espansione CI di Hatch, PDM, Taskipy e Pipenv, voci 19–22).** Con
+[`python_scripts.py`](../../daodan/core/premap/python_scripts.py) integrato in
+[`command_nodes.py`](../../daodan/core/premap/command_nodes.py),
+[`python_tests.py`](../../daodan/core/premap/python_tests.py) (`daodan/premap/v9`) e
+[`renovate.py`](../../daodan/core/premap/renovate.py) (`ci-prerequisites-v14`), Daodan legge con `tomllib` e la
+grammatica `toml` di tree-sitter (zero espressioni regolari) i nodi comando statici e srotola nei workflow CI le
+invocazioni di **Hatch** (`[tool.hatch.envs.*.scripts]` e `hatch.toml`, ereditarietà `template`/`default`, `detached`,
+`env-vars`, `matrix`, selettori `+py=...`, prefisso `-` e `hatch run` / `hatch env run` / `hatch test`), **PDM**
+(`[tool.pdm.scripts]`: `cmd`, `shell`, `composite`, `pre_*`/`post_*`, `--skip`, `_` condiviso, `env`, `working_dir`,
+lacuna statica per `env_file` e guardia non-shell su `{call}`), **Taskipy** (`[tool.taskipy.*]` con `variables`
+ricorsive, `settings`, `pre_*`/`post_*` e isolamento da Go Task `Taskfile.*`) e **Pipenv** (`Pipfile` `[scripts]`),
+mantenendo condizionali le espressioni di matrice CI irrisolte (`${{ matrix.env }}` in `locust`) e terminando sui
+riferimenti ciclici ([test positivi e negativi](../../tests/test_python_script_runners.py)). Stack Analyzer
+(`1.27.6-daodan.28`), [`service-registry.json`](../../daodan/data/service-registry.json),
+[`stack-catalog.md`](../reference/stack-catalog.md), [`stack-review.json`](../../benchmarks/secret-detection/stack-review.json),
+[`ecosystems.py`](../../daodan/core/ecosystems.py), [`copertura-dipendenze.md`](copertura-dipendenze.md) e il
+[registro delle versioni](../upstream-gaps.md#toolchains-and-build-tools) sono allineati; l’esecuzione viva in Kiri dei
+quattro strumenti e le voci 23–26 (Nox, Invoke, Doit, Pixi) restano aperte per i lotti successivi (la tabella seguente
+conserva la fotografia iniziale del piano).
+
 | # | Strumento | Dove cercare | Che cosa manca |
 | ---: | --- | --- | --- |
 | 19 | Hatch | `pyproject.toml`, `[tool.hatch.envs.*.scripts]`, `hatch.toml` | Daodan legge le dipendenze. Restano gli script e le matrici di ambiente per `hatch run test` e `hatch test`. |
@@ -177,7 +197,7 @@ Il lettore proposto mostrerebbe separatamente il comando del server e quello che
 
 **Stato del Lotto 5 (`Procfile` e `Procfile.dev`).** Con `Procfile` e `Procfile.dev` registrati in `manifests`
 ([`file-formats.json`](../../daodan/formats/data/file-formats.json), escludendo il falso avviso `no_analyzer` per la voce
-Linguist `"Procfile"`), il lettore statico [`procfile.py`](../../daodan/core/premap/procfile.py) (`procfile@daodan/premap/v1`)
+Linguist `"Procfile"`), il lettore statico [`procfile.py`](../../daodan/core/premap/procfile.py) (`procfile@daodan/premap/v2`)
 e [`command_nodes.py`](../../daodan/core/premap/command_nodes.py) distinguono `web:` (unico processo promosso in `starts`
 con `mode` `start` o `dev`, porta letterale estratta dall'AST Bash e `port: None` quando la porta arriva da `$PORT`) da
 `release:` e dai processi ausiliari o watcher degli asset (`worker:`, `webpack:`, `js:`, `css:`, mantenuti come nodi
@@ -230,7 +250,7 @@ la suite Vitest e le sue dipendenze occorre seguire il rimando a Wireit.
 tra pacchetti) e `service`, espande in ordine `run-s`, `run-p` e `npm-run-all` con globbing per segmento `:` e argomenti
 inoltrati, ed espande `concurrently` (abbreviazioni `<pm>:<pattern>` con esclusioni `(!...)` e comandi shell paralleli),
 distinguendo il server applicativo dai watcher/checker secondari ([`test_npm_script_wrappers.py`](../../tests/test_npm_script_wrappers.py)
-sui casi Blueprint e Bootzooka). L'esecuzione diretta in Kiri resta da misurare per versione.
+sui casi Blueprint e Bootzooka) e allineando Stack Analyzer (`wireit`, `npm-run-all`, `concurrently`). L'esecuzione diretta in Kiri resta da misurare per versione.
 
 | # | Strumento | Dove cercare | Che cosa manca |
 | ---: | --- | --- | --- |
@@ -281,7 +301,7 @@ distinti gli script eseguiti durante l’installazione.
 
 **Stato del Lotto 4 (`Composer Scripts`).** Il lettore statico [`composer_scripts.py`](../../daodan/core/premap/composer_scripts.py)
 (`composer-scripts@daodan/premap/v1`), collegato a [`command_nodes.py`](../../daodan/core/premap/command_nodes.py),
-[`renovate.py`](../../daodan/core/premap/renovate.py) (`composer-scripts-ci-v1`) e [`dynamic/__init__.py`](../../daodan/core/dynamic/__init__.py),
+[`renovate.py`](../../daodan/core/premap/renovate.py) (`composer-scripts-ci-v2`) e [`dynamic/__init__.py`](../../daodan/core/dynamic/__init__.py),
 risolve gli script utente di `composer.json` (`@php`, `@composer`, `@putenv`, catene `@<script>`), collega `composer test` /
 `composer run[-script]` e `./vendor/bin/phpunit` / `php artisan test` / `vendor/bin/pest` alle suite PHPUnit e Pest (inclusi
 prerequisiti APT e servizi CI come MySQL in BookStack), estrae gli avvii `dev`/`serve`/`start` ignorando

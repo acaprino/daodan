@@ -415,3 +415,26 @@ def test_procfile_comments_malformed_lines_and_duplicates_report_manifest_partia
         ("Procfile:web", 10),
     ]
     assert len(node_gaps) == 5
+
+
+def test_procfile_utf8_bom_template_exclusion_and_polyglot_python_ruby_runner_guard(tmp_path: Path) -> None:
+    project = _write_tree(tmp_path / "bom-and-template", {
+        "pyproject.toml": '[project]\nname = "poly-ruby-py"\nversion = "0.1.0"\n',
+        "Gemfile": 'source "https://rubygems.org"\ngem "puma"\n',
+        "Procfile": "\ufeffweb: bundle exec puma -p 3000 -C config/puma.rb\n",
+        "{{cookiecutter.slug}}/Procfile": "web: gunicorn demo:app --bind 0.0.0.0:9999\n",
+    })
+    manifest = tmp_path / "out-bom" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest)
+
+    assert [g for g in record.get("gaps", ()) if g.get("kind") == "manifest_partial"] == []
+    starts = [s for s in record.get("starts", ()) if any(src.startswith("procfile@") for src in s["sources"])]
+    assert len(starts) == 1
+    assert (starts[0]["declared_in"], starts[0]["runner"], starts[0]["port"]) == ("Procfile:1", "bundle", 3000)
+
+    # A Ruby `bundle` start inside a folder that also declares `pyproject.toml` must NOT be hijacked into `family="python"`.
+    assert dynamic_runner.family(starts[0], record) is None
+    planned = dynamic.app.plan(record)
+    assert planned["apps"] == []
+    assert [(g["kind"], g["runner"]) for g in planned["gaps"]] == [("start_runner_not_supported", "bundle")]

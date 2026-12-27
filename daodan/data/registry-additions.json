@@ -1663,6 +1663,12 @@
    "by": "catalog"
   },
   {
+   "id": "concurrently",
+   "site": "https://github.com/open-cli-tools/concurrently",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "conekta",
    "name": "Conekta",
    "kind": "service",
@@ -2590,6 +2596,14 @@
    "by": "catalog"
   },
   {
+   "id": "foreman-procfile",
+   "site": "https://github.com/ddollar/foreman",
+   "category": "tool",
+   "simple_icon": false,
+   "rune": false,
+   "by": "catalog"
+  },
+  {
    "id": "formbricks",
    "name": "Formbricks",
    "kind": "service",
@@ -3315,11 +3329,18 @@
    "by": "model"
   },
   {
+   "id": "hatch",
+   "site": "https://hatch.pypa.io",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "hatchling",
    "by": "corpus",
    "name": "Hatchling",
    "kind": "project",
    "type": "altro",
+   "site": "https://hatch.pypa.io",
    "category": "tool"
   },
   {
@@ -3414,6 +3435,12 @@
    "id": "hibernate-reactive",
    "by": "model",
    "type": "database"
+  },
+  {
+   "id": "honcho",
+   "site": "https://honcho.readthedocs.io",
+   "category": "tool",
+   "by": "catalog"
   },
   {
    "id": "honeycomb",
@@ -4964,6 +4991,12 @@
    "by": "catalog"
   },
   {
+   "id": "npm-run-all",
+   "site": "https://github.com/bcomnes/npm-run-all2",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "nuget",
    "category": "service",
    "by": "catalog"
@@ -5201,6 +5234,12 @@
    "by": "catalog"
   },
   {
+   "id": "overmind",
+   "site": "https://github.com/DarthSim/overmind",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "ovh",
    "site": "https://www.ovhcloud.com",
    "by": "model"
@@ -5301,6 +5340,12 @@
    "id": "paypal",
    "site": "https://www.paypal.com",
    "by": "model"
+  },
+  {
+   "id": "pdm",
+   "site": "https://pdm-project.org",
+   "category": "tool",
+   "by": "catalog"
   },
   {
    "id": "pebble",
@@ -5492,6 +5537,7 @@
   },
   {
    "id": "pipenv",
+   "site": "https://pipenv.pypa.io",
    "category": "tool",
    "by": "catalog"
   },
@@ -7365,6 +7411,12 @@
    "site": "https://taskfile.dev"
   },
   {
+   "id": "taskipy",
+   "site": "https://github.com/taskipy/taskipy",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "tauri",
    "category": "framework",
    "surface": "webview",
@@ -8132,6 +8184,12 @@
    "id": "winui",
    "by": "model",
    "type": "schermata"
+  },
+  {
+   "id": "wireit",
+   "site": "https://github.com/google/wireit",
+   "category": "tool",
+   "by": "catalog"
   },
   {
    "id": "wiremock-java",

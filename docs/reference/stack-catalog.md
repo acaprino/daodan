@@ -2,7 +2,7 @@
 
 [← Supported technologies](../technology-support.md) · [Interfaces](#interfaces) · [Frameworks](#frameworks) · [Libraries](#libraries) · [Tools](#tools) · [Services](#services) · [Without detection](#without-detection)
 
-Stack Analyzer `1.27.6-daodan.27` has [rules](../../stack-analyzer/src/rules/) for **1,365** of the **2,714** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
+Stack Analyzer `1.27.6-daodan.28` has [rules](../../stack-analyzer/src/rules/) for **1,368** of the **2,717** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
 
 ## Interfaces
 
@@ -479,7 +479,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Tools
 
-**201 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**204 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · .NET SDK
 
@@ -497,7 +497,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **G** · Gatling, GLSL, GNU Autotools, GNU Make, goenv, Golang, GolangCI Lint, Gradle, Grafana K6, GraphiQL, Grunt, gulp, Gunicorn
 
-**H** · Haskell, Hatchling, Helm, Husky
+**H** · Haskell, Hatch, Hatchling, Helm, Husky
 
 **I** · iOS
 
@@ -513,7 +513,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **O** · oapi-codegen, Objective-C, OxLint
 
-**P** · Pact, Parcel, Perl, PHP, PHP Pest, phpenv, PHPStan, PHPUnit, pip, pipenv, Playwright, pnpm, Podman, Poe the Poet, Poetry, PostCSS, pre-commit, Prettier, Protractor, Pulumi, pytest, pytest-cov, Python
+**P** · Pact, Parcel, PDM, Perl, PHP, PHP Pest, phpenv, PHPStan, PHPUnit, pip, pipenv, Playwright, pnpm, Podman, Poe the Poet, Poetry, PostCSS, pre-commit, Prettier, Protractor, Pulumi, pytest, pytest-cov, Python
 
 **Q** · Quinoa
 
@@ -521,7 +521,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **S** · Sass, sbt, Scala, ScalaTest, SCSS, setuptools, SharpFuzz, SonarLint, sqlc, SQLDelight, Storybook, Stylelint, Stylus, SWC, Swift, Swift Package Manager
 
-**T** · Task, Terraform, Terragrunt, Testcontainers, TestNG, tox, ts-node, Turborepo, Typescript
+**T** · Task, Taskipy, Terraform, Terragrunt, Testcontainers, TestNG, tox, ts-node, Turborepo, Typescript
 
 **U** · Ultracite, UnoCSS, uv, Uvicorn
 

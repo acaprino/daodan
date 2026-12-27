@@ -532,3 +532,54 @@ def test_forwarded_ports_and_needs_build_across_wrappers(
     assert entry["port"] == expected_port
     assert entry["needs_build"] is expected_needs_build
 
+
+def test_workspace_recursive_dispatches_cross_package_wireit_and_default_passthrough_placeholders(
+    tmp_path: Path,
+) -> None:
+    root_pnpm = json.dumps(
+        {
+            "name": "mono-pnpm",
+            "scripts": {
+                "dev": "pnpm -r run dev",
+                "start": "npm --workspace=apps/web run start",
+            },
+        }
+    )
+    root_yarn = json.dumps(
+        {
+            "name": "mono-yarn",
+            "scripts": {
+                "dev": "yarn workspace web dev",
+                "start": 'conc -P "npm:serve -- --port {1:-5173}"',
+                "serve": "vite",
+            },
+        }
+    )
+    cross_wireit = json.dumps(
+        {
+            "name": "mono-wireit",
+            "scripts": {"dev": "wireit"},
+            "wireit": {"dev": {"dependencies": ["./packages/app:dev"]}},
+        }
+    )
+    record = _premapped(
+        tmp_path,
+        {
+            "pnpm-root/package.json": root_pnpm,
+            "pnpm-root/pnpm-lock.yaml": "",
+            "yarn-root/package.json": root_yarn,
+            "yarn-root/yarn.lock": "",
+            "wireit-root/package.json": cross_wireit,
+        },
+    )
+    assert [g for g in record["gaps"] if g["kind"] == "no_start_command"] == []
+    by_decl = {entry["declared_in"]: entry for entry in _plain(record["starts"])}
+    assert set(by_decl) == {
+        "pnpm-root/package.json#scripts.dev",
+        "pnpm-root/package.json#scripts.start",
+        "yarn-root/package.json#scripts.dev",
+        "yarn-root/package.json#scripts.start",
+        "wireit-root/package.json#scripts.dev",
+    }
+    assert by_decl["yarn-root/package.json#scripts.start"]["port"] == 5173
+

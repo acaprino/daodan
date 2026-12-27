@@ -656,8 +656,20 @@ by the kernel surface as `tests_killed`.
   one job: each job of GitHub Actions gets another machine, and the same tests took 1.6 times as long on one of them.
 - Take elfutils from Ubuntu 26.04's archive. Version 0.190, the one of the image's Ubuntu 24.04, finds no line in an object
   without `.debug_aranges`, which clang does not write ([0.191's NEWS](https://sourceware.org/git/?p=elfutils.git;a=blob;f=NEWS)).
-- Pass `--debuginfo-path=` empty. With the C library's debug package installed, every first call through the dynamic
-  linker would otherwise appear as a call to its resolver.
+- Pass `--debuginfo-path=` empty to `eu-addr2line`: it then reads the object alone. Otherwise the C library's functions
+  would have a line in the projects whose image has its debug package, and none in the others.
+- A callee with an address for a name and `???` for its object is most often a stub of `.plt.sec`, where GCC on Ubuntu puts
+  the jumps to shared libraries. Callgrind skips the section `.plt` alone. Give the call to the function the stub jumps
+  to only where the trace shows that the code does nothing else: code made as the program runs looks the same at first
+  ([rule](../../benchmarks/recording-time/README.md#calls-through-a-linkage-table)).
+- Raise `LOADER_VERSION` in `callgrind.py` with the image (`IMAGE`). It is the version of the image's `libc6`, and gives
+  Callgrind the name of the dynamic linker's resolver. Without it the first call of each function of a shared library
+  goes to the resolver, and the calls through that stub have no function: `recorder_messages` counts them. A package of
+  the project's CI can bring a later C library too. `valgrind` brings its symbols with it, `gcc-multilib` does not.
+- Never make a missing help of the recorder a `DAODAN-MISSING`. It becomes `toolchain_unavailable`, a gap that the next
+  analysis tries again: the tests would run under Callgrind each time, with the same result.
+- Do not set `LD_BIND_NOW` to keep the resolver out of the traces. It changes what the program does: a plugin that needs
+  a function nobody defines, and never calls it, stops loading.
 - A trace without `totals:` at its end was cut short. One such trace made Bottom lose every call until 26 December 2026.
 - Name what only Unix has (`fcntl`, `resource`, `signal.SIGHUP`) inside the function that uses it. `callgrind_run.py` runs in
   the container, but the host loads it with every other module of `daodan/core/dynamic/`. On 26 December 2026 one such name
@@ -670,7 +682,7 @@ Debug mode.
 **Reference tests.** `tests/test_real_compiled_build_tools.py` (gate `BUILD_TOOLS`), `tests/test_codebase_map_premap_cmake.py`,
 `tests/test_codebase_map_premap_meson.py`, `tests/test_codebase_map_premap_autotools.py`,
 `tests/test_codebase_map_premap_vcpkg.py`, `tests/test_codebase_map_premap_bazel.py`,
-`tests/test_codebase_map_indexers_clang.py` (gate `CLANG`), `tests/test_codebase_map_dynamic_clang.py`,
+`tests/test_codebase_map_indexers_clang.py` (gate `CLANG`), `tests/test_codebase_map_dynamic_clang.py` (gate `LINKAGE`),
 `tests/test_callgrind_run.py` and `tests/test_tool_progress.py` (gate `CONTAINER`). Re-record models with `tests/fixtures/premap/cmake/record.py` or
 `meson/record.py`.
 
@@ -754,9 +766,19 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   `poe_tasks.{toml,yaml,json}` (`cmd`, `shell`, `ref`, `sequence`, `deps`, `cwd`, `env`, `include`) so preceding APT
   installs and job/task variables bind to the underlying test suite (e.g. `uv run poe cicd-check` -> `pytest` on
   `normcap`).
+- **Hatch, PDM, Taskipy and Pipenv script unwrapping (`premap/python_scripts.py`):** CI steps invoking
+  `hatch run` / `hatch -e <env> run` / `hatch env run` / `hatch test` (`[tool.hatch.envs.*.scripts]` and `hatch.toml`,
+  with `template` / `default` inheritance, `detached`, `env-vars`, `matrix` and `{args}` / `{env:...}` placeholders),
+  `pdm run` (`[tool.pdm.scripts]`: `cmd`, `shell`, `composite`, `pre_*` / `post_*`, `--skip`, `env`, `working_dir`,
+  with `env_file` reported as a static gap and `{call = "mod:fn"}` kept non-shell), `task` / `python -m taskipy.cli`
+  (`[tool.taskipy.*]`, yielding to Go Task whenever a folder declares `Taskfile.*` without `[tool.taskipy.tasks]`),
+  and `pipenv run` (`Pipfile` `[scripts]`) expand to their underlying `pytest`, `unittest`, `manage.py test` or
+  `coverage run` commands (including inside `uv run`, `poetry run`, `pdm run` and `pipenv run`). Unresolved CI matrix
+  expressions (such as `${{ matrix.env }}` on `locust`) keep `model_partial` and `computed` alternatives instead of
+  fabricating an unconditional test binding.
 - **npm script wrappers (`premap/npm_wrappers.py`), Composer scripts (`premap/composer_scripts.py`) & Procfiles (`premap/procfile.py`):**
   - `package.json` `"wireit"` (`command`, `dependencies`, `service`), `npm-run-all`/`run-s`/`run-p` (`:`-segment globs and forwarded flags) and `concurrently` (`<pm>:<pattern>` with `(!...)` exclusions and shell strings) are expanded statically across `command_nodes`, `npm_tests`, `npm_start` and CI matching so served dev servers (e.g. `vite` beside `yarn watch:openapi`) and test suites behind wrappers are distinguished from watchers and checkers.
-  - `composer.json` `"scripts"` are parsed on the host via tree-sitter JSON and Bash (`@php`, `@composer`, `@putenv`, `@<script>` chains), linking `composer test` / `./vendor/bin/phpunit` / `php artisan test` / `vendor/bin/pest` to PHPUnit/Pest suites and CI setup while excluding all 26 Composer installer/lifecycle hooks (`post-autoload-dump`, `post-install-cmd`, etc.), plugin maps (`auto-scripts`) and PHP static callbacks (`Vendor\Class::method`, `Composer\Config::disableProcessTimeout`); `"phpunit"` and `"pest"` stay in `test_runners.UNOBSERVED_RUNNERS` so polyglot roots with `package.json` never hijack PHP suites into `dynamic.scripted`.
+  - `composer.json` `"scripts"` are parsed on the host via tree-sitter JSON and Bash (`@php`, `@composer`, `@putenv`, `@<script>` chains), linking `composer test` / `./vendor/bin/phpunit` / `php artisan test` / `vendor/bin/pest` to PHPUnit/Pest suites and CI setup while excluding all 26 Composer installer/lifecycle hooks (`post-autoload-dump`, `post-install-cmd`, etc.), plugin maps (`auto-scripts`) and PHP static callbacks (`Vendor\Class::method`, `Composer\Config::disableProcessTimeout`); `"phpunit"` and `"pest"` stay in `test_runners.UNOBSERVED_RUNNERS` so polyglot roots with `package.json` or `pyproject.toml` never hijack PHP suites or starts.
   - `Procfile` and `Procfile.dev` enter the snapshot as manifests (`MANIFEST_LANGUAGES = {"Procfile"}` suppresses a false Linguist `no_analyzer` gap): only `web:` becomes a `starts` entry (literal port from Bash AST, `None` when `$PORT` is platform-supplied), while `release:` and asset/background processes (`worker:`, `webpack:`, `js:`, `css:`) remain distinct `command_nodes`.
 - **APT installs (#39, #166):** literal Ubuntu `apt-get` installs (`sudo -E`, `DEBIAN_FRONTEND=...`, `-qqy`, `g++`,
   recommended packages, plus top-level SourceHut `packages:` on `ubuntu/24.04`, `ubuntu/noble` and `ubuntu/lts`) are
@@ -801,10 +823,16 @@ Daodan installs `libssl-dev` on Ubuntu 24.04, checks it and runs the pip line. H
 `libasound2`, which Ubuntu 24.04 lacks, APT would install neither. The person would see that step failed, with both
 names and the job's release, and the pip line and the tests would still run.
 
+**Example.** The shop declares `[tool.pdm.scripts]` with `test = "pytest"` and `complete = { call = "shop.cli:done" }`,
+while its `go-gateway/` subfolder has a `Taskfile.yml`. In CI, `pdm run test` binds preceding APT packages and shared
+`_` `env` variables to `pytest`, `pdm run complete` stays a Python callable node rather than a shell command, and
+`task test` inside `go-gateway/` stays with Go Task instead of matching a root `[tool.taskipy.tasks]`.
+
 **Reference tests.** `tests/test_findings_system_packages.py`, `tests/test_findings_ci.py` (gate `MODULE_RUNTIME`),
 `tests/test_ci_prerequisites.py` (gates `CI_PACKAGES`, `NORMCAP`, `NORMCAP_DBUS`),
 `tests/test_findings_ci_conditions.py`, `tests/test_command_nodes.py`, `tests/test_poe_and_sourcehut.py`,
-`tests/test_native_command_nodes.py` and `tests/test_real_native_task_tools.py` (gate `BUILD_TOOLS`).
+`tests/test_python_script_runners.py`, `tests/test_native_command_nodes.py` and
+`tests/test_real_native_task_tools.py` (gate `BUILD_TOOLS`).
 
 ---
 
@@ -879,7 +907,7 @@ provenance, without a container CLI or preparation specialist:
 | OWASP ZAP | Active scan would mutate app data | Passive only, over gateway port 3128; version verified in report | `tests/test_codebase_map_zap.py`, `tests/test_zap_launcher_pairs.py` (gate `MODULE_RUNTIME`), [`zap-proxy`](../../benchmarks/zap-proxy/README.md) |
 | OWASP Noir (`1.5.0`) | Express mount prefixes via external router factories lost (`anything-llm`) | Sole route source for Express/Hono/Django/FastAPI/Flask ([ADR 09/12](../adr/2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md)); prefix gap left to upstream; `flows._read_once` deduplicates pathless hits (#188) | `tests/test_codebase_map_premap_noir.py`, `tests/test_codebase_map_flows_noir_binding.py` |
 | SCIP indexers | Fixed Node heaps; upstream defects (`scip-dotnet`, `scip-clang`); OOM ignored on exit 0 | Node heap `4/5` of container RAM (`node.heap_mb`, #181); lightest-first stop on OOM; fork only at pinned commit with register row | `tests/test_codebase_map_indexers_*.py` (gates `INDEXER`, `JVM`, `CLANG`) |
-| Stack Analyzer (`1.27.6-daodan.27`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds | Internal MIT package (`daodan/data/stack-analyzer.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py` |
+| Stack Analyzer (`1.27.6-daodan.28`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds | Internal MIT package (`daodan/data/stack-analyzer.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py` |
 | Secrets engine (`daodan/secrets/`) | External Secretlint CLI slow (206 s) and disabled by repo `secretlint-disable`; missing base64/UTF-16; short secrets broke JSON | In-process `google-re2` + `pyahocorasick` (70 s on 80 repos), unifies Secretlint `14.1.0`, Betterleaks `2.0.3`, Kingfisher `2.22.0`, Titus `1.3.1`, MS `security-utilities 1.21.0`; updated via [secret-catalog agent](../../.claude/agents/secret-catalog.md) | `tests/test_secrets_*.py`, `tests/test_secrets_channels.py` |
 | Vago & Mukade CLI | Pin drifted across 3 files (#117, #164); disappeared release broke desktop build (#154); direct HTTP bypassed Mukade | Every outgoing AI call (including local `llama-server`/Ollama) goes through Mukade CLI; `MUKADE_VERSION` (`engines.py`), `MUKADE_TAG` (`tests/llm_gateway.py`) and `MUKADE_REF` (`tests/modal_live_llm.py`) move together | `tests/test_llm_gateway.py` |
 | GitHub's hosted Windows (`windows-2025`) | The list `wsl --install` reads answered 503; `upload-artifact` left out the hidden folder `.daodan`; an empty input of a run started by hand became its default, and no test was selected | WSL is tried five times; `include-hidden-files: true`; one input that is pytest's own command line | [Real proofs](../development.md#real-proofs) (`windows-containers.yml`, `windows-app.yml`) |

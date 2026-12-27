@@ -24,9 +24,10 @@ from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.languages import _treesitter
+from daodan.core.paths import is_template_path
 from daodan.core.premap import shell
 
-NAME, VERSION, RANK = "procfile", "daodan/premap/v1", "reader"
+NAME, VERSION, RANK = "procfile", "daodan/premap/v2", "reader"
 PROCFILES = ("Procfile", "Procfile.dev")
 REMEDY = "Write each Procfile entry as `<process_type>: <command>` with valid POSIX shell quoting."
 
@@ -378,6 +379,7 @@ def parse(text: str) -> tuple[list[ProcessEntry], list[tuple[int, str]], bool]:
     Blank lines and `#` comment lines are ignored. Duplicate process types keep the last declaration (matching Honcho's
     ordered mapping and `command_nodes` node-ID uniqueness) while reporting the overridden line in `line_errors`.
     """
+    text = text.removeprefix("\ufeff")
     by_name: dict[str, ProcessEntry] = {}
     errors: list[tuple[int, str]] = []
     for line_no, raw_line in enumerate(text.split("\n"), start=1):
@@ -443,7 +445,8 @@ def nodes_of(file: str, text: str) -> tuple[list[dict], list[str]]:
 def run(context: FactContext) -> FactResult | None:
     """Emit `starts` entries for `web` processes in `Procfile` (`mode='start'`) and `Procfile.dev` (`mode='dev'`)."""
     procfiles = sorted(
-        rel for rel in context.inventory.headers if posixpath.basename(rel) in PROCFILES
+        rel for rel in context.inventory.headers
+        if posixpath.basename(rel) in PROCFILES and not is_template_path(rel)
     )
     if not procfiles:
         return None

@@ -117,7 +117,9 @@ def _expanded_commands(
             if depth < npm_wrappers.DEPTH and (extra := npm_wrappers.wireit_invocation(argv)) is not None:
                 entry = npm_wrappers.wireit_entry(wireit, current) if current else None
                 if entry is None:
+                    out.append((env, "wireit", extra))
                     continue
+                before = len(out)
                 for dep in entry["local_dependencies"]:
                     if dep in seen:
                         continue
@@ -138,6 +140,9 @@ def _expanded_commands(
                     if sub is None:
                         return None
                     out.extend(_with_forwarded(sub, env, extra))
+                elif len(out) == before and len(entry["dependencies"]) > len(entry["local_dependencies"]):
+                    # Cross-package-only Wireit target (`dependencies: ["./packages/app:dev"]`): keep as a valid start.
+                    out.append((env, "wireit", extra))
                 continue
             if depth < npm_wrappers.DEPTH and (groups := npm_wrappers.parse_npm_run_all(argv, scripts)) is not None:
                 for group in groups:

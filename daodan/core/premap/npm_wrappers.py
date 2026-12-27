@@ -52,6 +52,37 @@ CONCURRENTLY_VALUED = frozenset({
 CONCURRENTLY_SHORT_BOOL = frozenset({"k", "r", "g", "i", "P"})
 CONCURRENTLY_SHORT_VALUED = frozenset({"m", "n", "s", "p", "c", "l", "t"})
 
+PM_WORKSPACE_FLAGS = frozenset({
+    "-r", "--recursive", "--workspaces", "-ws", "-w", "--workspace",
+    "--filter", "-F", "--prefix", "--cwd", "--dir", "-C",
+})
+PM_WORKSPACE_PREFIXES = (
+    "--workspace=", "--workspaces=", "--filter=", "--prefix=", "--cwd=", "--dir=",
+)
+PM_VALUED_FLAGS = frozenset({"--loglevel", "--userconfig", "--globalconfig", "--cache"})
+
+
+def _consume_pm_flags(tokens: list[str]) -> list[str] | None:
+    """Strip local package-manager flags, returning `None` when workspace/recursive/directory flags target other packages."""
+    rest = list(tokens)
+    while rest and rest[0].startswith("-"):
+        opt = rest[0]
+        if opt == "--":
+            return rest[1:]
+        if (
+            opt in PM_WORKSPACE_FLAGS
+            or opt.startswith(PM_WORKSPACE_PREFIXES)
+            or (opt.startswith(("-C", "-w", "-F")) and not opt.startswith("--") and len(opt) > 2)
+        ):
+            return None
+        if "=" not in opt and opt in PM_VALUED_FLAGS:
+            if len(rest) < 2:
+                return None
+            rest = rest[2:]
+        else:
+            rest = rest[1:]
+    return rest
+
 
 def unwrap_env(assigned: Mapping[str, str], words: Sequence[str]) -> tuple[dict[str, str], list[str]]:
     """Unwrap launcher wrappers (`cross-env`, `env`, `npx`, `bunx`, `c8`, `nyc`), preserving literal env assignments."""
@@ -95,20 +126,25 @@ def dispatched(words: Sequence[str], scripts: Container[str]) -> tuple[str | Non
     """The local package script invoked by `words` (`npm run x`, `yarn x`, `pnpm x`, `bun run x`) and its arguments."""
     if not words:
         return None, []
-    tool, rest = posixpath.basename(words[0]), list(words[1:])
+    tool = posixpath.basename(words[0])
     if tool not in ("npm", "pnpm", "yarn", "bun"):
         return None, []
-    while rest and rest[0].startswith("-"):
-        rest = rest[1:]
+    rest = _consume_pm_flags(list(words[1:]))
+    if not rest:
+        return None, []
+    if tool == "yarn" and rest[0] in ("workspace", "workspaces"):
+        return None, []
     if rest[:1] in (["run"], ["run-script"]):
-        rest = rest[1:]
+        rest = _consume_pm_flags(rest[1:])
+        if not rest:
+            return None, []
     elif tool != "bun" and rest and rest[0] in ("t", "tst", "test"):
         rest = ["test", *rest[1:]]
     elif tool != "bun" and rest[:1] == ["start"] and "start" in scripts:
         rest = ["start", *rest[1:]]
     elif tool not in ("yarn", "pnpm") or not rest or rest[0] not in scripts:
         return None, []
-    if not rest:
+    if not rest or rest[0].startswith("-"):
         return None, []
     return rest[0], rest[2:] if rest[1:2] == ["--"] else rest[1:]
 
@@ -521,7 +557,7 @@ def parse_concurrently(words: Sequence[str], scripts: Iterable[str]) -> list[dic
     script_set = set(script_list)
     items: list[dict] = []
     for raw in raw_items:
-        text = _replace_in_word(raw, rest).strip() if (passthrough and rest and "{" in raw) else raw.strip()
+        text = _replace_in_word(raw, rest).strip() if (passthrough and "{" in raw) else raw.strip()
         if not text:
             continue
         pm, sep, after = text.partition(":")

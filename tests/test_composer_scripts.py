@@ -666,3 +666,71 @@ def test_polyglot_premap_and_dynamic_step_emit_clean_gaps_without_hijacking_phpu
     assert (observed_gaps[0]["path"], observed_gaps[0]["runner"]) == (".", "phpunit")
     assert "composer.json#scripts.test" in observed_gaps[0]["detail"]
     assert not mark.exists()
+
+
+def test_direct_ci_phpunit_without_composer_script_inline_env_chaining_and_python_polyglot_guard(
+    tmp_path: Path,
+) -> None:
+    # 1. Symfony-Demo-style repository: no `"scripts": {"test": ...}` in `composer.json`, direct `./vendor/bin/simple-phpunit` in CI.
+    symfony_files = {
+        "composer.json": json.dumps({
+            "name": "symfony/symfony-demo",
+            "require": {"php": ">=8.2"},
+            "require-dev": {"symfony/phpunit-bridge": "^7.2"},
+            "scripts": {
+                "auto-scripts": {"cache:clear": "symfony-cmd"},
+                "serve:http": "@php artisan octane:start",
+                "serve": "PORT=8085 composer serve:http",
+            },
+        }),
+    }
+    pre_res = composer_scripts.run(_ctx(symfony_files))
+    assert pre_res is not None
+    assert "tests" not in pre_res["facts"]
+    assert pre_res["facts"]["starts"][0]["port"] == 8085
+
+    wf = {
+        "on": "push",
+        "jobs": {
+            "tests": {
+                "runs-on": "ubuntu-24.04",
+                "daodanUbuntu": True,
+                "services": {"postgres": {"image": "postgres:16", "ports": ["5432:5432"]}},
+                "steps": [
+                    {"daodanUbuntu": True, "run": "sudo apt-get install -y php-intl php-sqlite3"},
+                    {"daodanUbuntu": True, "env": {"APP_ENV": "test"}, "run": "./vendor/bin/simple-phpunit"},
+                ],
+            }
+        },
+    }
+    facts, gaps = _workflows(symfony_files, (".github/workflows/ci.yml", wf), tests=[])
+    assert gaps == []
+    assert facts["tests"] == [
+        {
+            "root": ".",
+            "runner": "phpunit",
+            "argv": ["./vendor/bin/simple-phpunit"],
+            "declared_in": ".github/workflows/ci.yml#jobs.tests.steps.1",
+            "source": "ci",
+        }
+    ]
+    assert [pkg["name"] for pkg in facts["packages"] if not pkg.get("optional")] == ["php-intl", "php-sqlite3"]
+    svc_plans = dynamic.service_plans(facts, ["."])
+    assert [svc["image"] for svc in svc_plans["."]["services"]] == ["postgres:16"]
+
+    # 2. Polyglot Python + PHP root: `fallback_family` must NOT classify `runner="composer"` as `family="python"`.
+    poly = tmp_path / "poly-py-php"
+    for rel, body in {
+        "pyproject.toml": '[project]\nname = "py-helper"\nversion = "0.1.0"\n',
+        "composer.json": symfony_files["composer.json"],
+    }.items():
+        p = poly / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(body, encoding="utf-8", newline="\n")
+    manifest = tmp_path / "poly-out" / "manifest.sqlite"
+    snapshot.read_project(poly, manifest)
+    readers_only = tuple(source for source in premap.SOURCES if isinstance(source, StaticSource))
+    poly_record = premap.write(manifest, sources=readers_only)
+    planned = dynamic_app.plan(poly_record)
+    assert planned["apps"] == []
+    assert [(g["kind"], g["runner"]) for g in planned["gaps"]] == [("start_runner_not_supported", "composer")]

@@ -141,10 +141,11 @@ with uftrace, LLVM XRay, `-finstrument-functions` and perf is written at the top
 ([Observe calls with exact recorders](../../../adr/2026-11-28-observe-calls-with-exact-recorders-injected-through-the-environment.md)).
 
 - Valgrind is Ubuntu noble's package `3.22.0`, checked by SHA-256, unpacked with `dpkg-deb -x` in the preparation
-  and never installed in the system.
+  and never installed in the system. It reads one more file: the symbols of the image's dynamic linker, out of Ubuntu's
+  `libc6-dbg` at the version of the image's C library (`LOADER`).
 - Its options (`callgrind.OPTIONS`): `-q --tool=callgrind --vgdb=no --dump-instr=yes --dump-line=no
-  --compress-pos=no --trace-children=yes --trace-children-skip=/usr/*,/bin/*,/sbin/*,/daodan/state/tools/*`, with one
-  `callgrind.out.<pid>` per traced process.
+  --compress-pos=no --extra-debuginfo-path=/daodan/state/tools/loader --trace-children=yes
+  --trace-children-skip=/usr/*,/bin/*,/sbin/*,/daodan/state/tools/*`, with one `callgrind.out.<pid>` per traced process.
 - A CMake, Meson or Autotools root is built for debugging (the build type `Debug` or `debug`, `-g -O0` for
   Autotools) in `/daodan/state/build/`, outside the copy, then its tests run under Callgrind. One root's configure,
   build and tests may take 3600 seconds (`LIMIT`).
@@ -155,11 +156,22 @@ with uftrace, LLVM XRay, `-finstrument-functions` and perf is written at the top
   objects' DWARF line tables (`eu-addr2line` of elfutils `0.194`, from Ubuntu 26.04's archive, checked by SHA-256 and
   unpacked like Valgrind), within 900 seconds (`SYMBOLIZE`). On the host each site is placed on the call expression
   tree-sitter reads.
+- A call to a function of a shared library reaches that function, the project's own libraries included. In between is a
+  stub, a piece of code of the linkage table that jumps to the function. Callgrind skips the stubs of the section `.plt`
+  alone, so for those of GCC's `.plt.sec` the reader does it
+  ([rule](../../../../benchmarks/recording-time/README.md#calls-through-a-linkage-table)).
 - CTest starts through `callgrind_run.py`. A test it reports as `Timeout` runs once more, alone and without Callgrind
   ([decision](../../../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). Meson has no limit under the
   recorder, and no test of Bazel, Make, Autotools or a script runs again.
 - Not seen: an inlined call, a call written inside a macro's arguments or made by an operator or a destructor, code
   without line tables, a program started through a shell or an interpreter of the system.
+- Seen without its place: a function in a section of its own (GCC's `section` attribute). The call to it stays external,
+  with `???` for its package, because Callgrind knows the code of `.text` alone.
+
+**Example.** The shop's test calls `receipt` in `libtill.so`, which calls `price_total` in `libprice.so`. Both calls go
+through a stub. The person sees `test_shop.c` reach `receipt` in `till.c`, and `till.c` reach `price_total` in `price.c`.
+If the shop's CI installs `gcc-multilib`, the C library changes and its symbols are not there. The second call then has no
+function, and the person reads in `recorder_messages` how many calls are like it.
 
 A module's executable is started by `dynamic/runner.py` (families `cmake`, `meson`, `autotools`): the configure runs
 in the preparation, the build and the artifact in the execution.
@@ -218,7 +230,7 @@ Gap kinds are defined in [gap kinds](../../gap-kinds.md).
 | `tests_failed`, `tests_timeout`, `tests_killed` | the outcome of a run under Callgrind |
 | `recorder_timeouts` | tests CTest stopped for time under Callgrind, which passed alone at normal speed |
 | `not_observed` | a Make run ended well and recorded no call in its folder |
-| `recorder_failed`, `recorder_messages` | Valgrind did not run, the traces or a program's line table were not read, or a trace was cut short |
+| `recorder_failed`, `recorder_messages` | Valgrind did not run, the traces or a program's line table were not read, a trace was cut short, or a call enters code with no name |
 | `approval_required`, `host_denied` | a host outside the registries that nobody allowed, or that the person refused |
 
 ## Code
