@@ -251,9 +251,39 @@ def test_a_command_that_does_not_serve_is_no_start(tmp_path, command):
      ["sh", "-c", "npm ci && uvicorn app:app --port 8003; echo ready"], 8003),
     ("nohup uvicorn app:app --port 8004 > /tmp/log 2>&1 &", "uvicorn",
      ["sh", "-c", "nohup uvicorn app:app --port 8004 > /tmp/log 2>&1 & wait"], 8004),
-    ('bash -c "npm ci && flask run -p 8005"', "flask", ["sh", "-c", 'bash -c "npm ci && flask run -p 8005"'], 8005)])
+    ('bash -c "npm ci && flask run -p 8005"', "flask", ["sh", "-c", 'bash -c "npm ci && flask run -p 8005"'], 8005),
+    ("uvicorn app:app --port 8006 & echo started", "uvicorn",
+     ["sh", "-c", "uvicorn app:app --port 8006 & echo started\nwait"], 8006),
+    ("npm ci\nuvicorn app:app --port 8007", "uvicorn", ["sh", "-c", "npm ci\nuvicorn app:app --port 8007"], 8007),
+    (["bash", "-c", "npm ci\nflask run -p 8008"], "flask", ["bash", "-c", "npm ci\nflask run -p 8008"], 8008),
+    ("hugo serve -D", "hugo", ["hugo", "serve", "-D"], None),
+    ("yarn vite --port 5174", "yarn", ["yarn", "vite", "--port", "5174"], 5174),
+    ("uv run --env-file .env fastapi dev --port 8009", "uv",
+     ["uv", "run", "--env-file", ".env", "fastapi", "dev", "--port", "8009"], 8009),
+    ("python -m http.server --directory site 8010", "python",
+     ["python", "-m", "http.server", "--directory", "site", "8010"], 8010),
+    ("streamlit run app.py --server.port 8502", "streamlit", ["streamlit", "run", "app.py", "--server.port", "8502"], 8502),
+    ("mkdocs serve -a 0.0.0.0:8011", "mkdocs", ["mkdocs", "serve", "-a", "0.0.0.0:8011"], 8011),
+    ("npx serve -l 8012", "npx", ["npx", "serve", "-l", "8012"], 8012),
+    ("bundle exec puma -b tcp://0.0.0.0:8013", "bundle", ["bundle", "exec", "puma", "-b", "tcp://0.0.0.0:8013"], 8013)])
 def test_a_command_that_serves_is_a_start_with_the_port_it_states(tmp_path, command, runner, argv, port):
     assert _starts(tmp_path, {"postStartCommand": command}) == [(runner, argv, port)]
+
+
+@pytest.mark.parametrize("command", ["nohup bash -c 'npm run dev &'", "(npm run dev &)", ["bash", "-c", "npm run dev &"]])
+def test_a_server_a_nested_shell_leaves_in_the_background_is_a_gap(tmp_path, command):
+    """That shell ends at once and the server with it, so the start would look like an application that exits."""
+    record = _record(tmp_path, {CONFIG: json.dumps({"postStartCommand": command})})
+    assert _own(record, "starts") == []
+    [gap] = [gap for gap in record["gaps"] if gap.get("path") == CONFIG]
+    assert gap["kind"] == "manifest_partial" and "background" in gap["detail"]
+
+
+def test_a_list_is_the_program_s_arguments_as_they_are():
+    said = ["git", "config", "core.pager", "", "a && b"]
+    nodes, _, gaps = command_nodes.read(CONFIG, json.dumps({"postCreateCommand": said, "postStartCommand": "npm ci\nnpm test"}))
+    assert gaps == [] and nodes[0]["call"] == said
+    assert [text for _, text in nodes[1]["runs"]] == ["npm ci", "npm test"]
 
 
 def test_parallel_commands_are_apart_and_only_the_server_starts(tmp_path):
@@ -264,8 +294,9 @@ def test_parallel_commands_are_apart_and_only_the_server_starts(tmp_path):
 
 
 def test_two_servers_on_one_line_are_one_start_and_a_gap(tmp_path):
-    record = _record(tmp_path, {CONFIG: '{"postStartCommand": {"web": "vite", "api": "flask run"}}'})
-    assert [start["argv"] for start in _own(record, "starts")] == [["vite"]]
+    record = _record(tmp_path, {CONFIG: '{"postStartCommand": {"web": "vite", "api": "flask run"}, "forwardPorts": [5000]}'})
+    # the port may be the second server's
+    assert [(start["argv"], start["port"]) for start in _own(record, "starts")] == [(["vite"], None)]
     [gap] = [gap for gap in record["gaps"] if gap.get("path") == CONFIG]
     assert gap["kind"] == "manifest_partial" and "postStartCommand.api" in gap["detail"]
 
@@ -285,6 +316,25 @@ def test_a_script_is_read_in_the_folder_the_command_enters_and_composer_s_too(tm
         "web/package.json": '{"name": "web", "scripts": {"dev": "vite --port 5175"}}',
         "composer.json": '{"name": "a/b", "scripts": {"dev": "@php artisan serve", "lint": "phpstan"}}'}) == [
         ("npm", ["sh", "-c", "cd web && npm run dev"], 5175), ("composer", ["composer", "run", "dev"], None)]
+
+
+@pytest.mark.parametrize(("command", "port"), [
+    ("npm ci && cd web && npm run dev", 5175), ("bash -c 'cd web && npm run dev'", 5175), ("(cd web); npm run dev", 4000),
+    ("cd $APP && npm run dev", None),  # the folder is computed: the script's name alone says that it starts
+    ("npm run dev --workspace=web", None), ("npm run dev -w web", None), ("pnpm --filter web dev", None),
+    ("yarn workspace web dev", None), ("npm run dev -- --port 5180", 4000)])
+def test_the_script_is_the_one_of_the_folder_and_the_package_the_command_names(tmp_path, command, port):
+    [start] = _starts(tmp_path, {"postStartCommand": command}, {
+        "package.json": '{"name": "shop", "scripts": {"dev": "next dev -p 4000"}}',
+        "web/package.json": '{"name": "web", "scripts": {"dev": "vite --port 5175"}}'})
+    assert start[2] == port
+
+
+@pytest.mark.parametrize("scripts", ["build", True, [None], None])
+def test_scripts_of_another_type_lose_no_other_fact(tmp_path, scripts):
+    record = _record(tmp_path, {"package.json": json.dumps({"name": "shop", "scripts": scripts}), CONFIG: json.dumps(
+        {"image": "python:3.13", "postStartCommand": {"web": "npm start", "api": "flask run"}}, indent=1)})
+    assert [start["runner"] for start in _own(record, "starts")] == ["flask"] and _own(record, "packages")
 
 
 # ------------------------------------------------------------------ ports, variables, folder
@@ -311,7 +361,10 @@ def test_a_declared_port_starts_nothing_and_never_replaces_the_command_s(tmp_pat
             ({"forwardPorts": [3000], "appPort": [3000]}, []),
             ({"forwardPorts": [3000], "postStartCommand": "uvicorn app:app --port 8000"}, [8000]),
             ({"forwardPorts": [3000], "postStartCommand": "uvicorn app:app --port $WEB_PORT"}, [None]),
-            ({"forwardPorts": [3000], "postStartCommand": {"a": "vite", "b": "flask run"}}, [None, None])]):
+            ({"forwardPorts": [3000], "postStartCommand": "npm run dev -- --port $WEB_PORT"}, [None]),
+            ({"forwardPorts": [3000], "postStartCommand": "PORT=$WEB_PORT next dev"}, [None]),
+            ({"forwardPorts": [3000], "postStartCommand": {"a": "vite", "b": "flask run"}}, [None, None]),
+            ({"forwardPorts": [3000], "postStartCommand": {"a": "vite", "b": "flask run -p ${localEnv:API}"}}, [None])]):
         assert [port for _, _, port in _starts(tmp_path / str(index), config)] == ports
 
 
@@ -320,6 +373,9 @@ def test_a_literal_port_variable_of_the_container_reaches_the_command_that_names
     for index, (config, start) in enumerate([
             ({"containerEnv": {"PORT": "8000", "KEY": "private"}, "postStartCommand": served},
              ("uvicorn", ["env", "PORT=8000", "sh", "-c", served], 8000)),
+            ({"containerEnv": {"PORT": "8000"}, "postStartCommand": ["sh", "-c", served]},
+             ("uvicorn", ["env", "PORT=8000", "sh", "-c", served], 8000)),
+            ({"containerEnv": {"PORT": "9" * 5000}, "postStartCommand": served}, ("uvicorn", ["sh", "-c", served], None)),
             ({"containerEnv": {"PORT": "8000"}, "remoteEnv": {"PORT": "9000"}, "postStartCommand": served},
              ("uvicorn", ["env", "PORT=9000", "sh", "-c", served], 9000)),
             ({"containerEnv": {"PORT": "${localEnv:PORT}"}, "postStartCommand": served},
@@ -330,7 +386,7 @@ def test_a_literal_port_variable_of_the_container_reaches_the_command_that_names
 
 
 def test_a_variable_only_the_official_tool_replaces_is_open_and_its_server_no_start(tmp_path):
-    config = {"containerEnv": {"HOME_DIR": "${localEnv:HOME}"},
+    config = {"containerEnv": {"HOME_DIR": "${localEnv:HOME:private}"},  # the default is a value: its name alone
               "postCreateCommand": "ls ${containerWorkspaceFolder} $CACHE",
               "postStartCommand": {"web": "uvicorn app:app --port ${localEnv:WEB:8000}", "dirs": ["ls", "${containerEnv:DIR}"]}}
     record = _record(tmp_path, {CONFIG: json.dumps(config, indent=1)})
@@ -349,11 +405,23 @@ def test_a_variable_only_the_official_tool_replaces_is_open_and_its_server_no_st
     ({"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}/api"}, "api"),
     ({"workspaceFolder": "/src/api", "workspaceMount": "source=${localWorkspaceFolder},target=/src,type=bind"}, "api"),
     ({"workspaceFolder": "/src/api", "workspaceMount": "source=/elsewhere,target=/src,type=bind"}, "."),
+    ({"workspaceFolder": "/src", "workspaceMount": "source=${localWorkspaceFolder}/api,target=/src,type=bind"}, "api"),
+    ({"workspaceFolder": "/src", "workspaceMount": "source=${localWorkspaceFolder}/../api,target=/src,type=bind"}, "."),
     ({"workspaceFolder": "/workspaces/shop/gone"}, "."), ({"workspaceFolder": "/workspaces/shop/../../etc"}, "."),
     ({"workspaceFolder": "${localEnv:HOME}/api"}, "."), ({"workspaceFolder": "/api"}, "."), ({"workspaceFolder": 3}, ".")])
 def test_a_literal_workspace_folder_of_the_checkout_is_where_the_command_runs(tmp_path, stated, root):
     record = _record(tmp_path, {"api/app.py": "app = None\n",
                                 CONFIG: json.dumps({"postStartCommand": "uvicorn app:app", **stated})})
+    assert [start["root"] for start in _own(record, "starts")] == [root]
+
+
+@pytest.mark.parametrize(("folder", "root"), [
+    (None, "web"), ("/workspaces/shop", "."), ("/workspaces/shop/api", "api"), ("/workspaces/shop/web", "web"),
+    ("/workspaces/${localWorkspaceFolderBasename}", "web"), ("/workspaces/web", "web")])
+def test_a_configuration_of_a_subfolder_runs_where_the_mounted_checkout_says(tmp_path, folder, root):
+    config = {"postStartCommand": "uvicorn app:app", **({"workspaceFolder": folder} if folder else {})}
+    record = _record(tmp_path, {"api/app.py": "app = None\n", "web/app.py": "app = None\n",
+                                f"web/{CONFIG}": json.dumps(config)})
     assert [start["root"] for start in _own(record, "starts")] == [root]
 
 
@@ -372,7 +440,8 @@ def test_a_malformed_configuration_is_a_gap_and_its_sibling_is_read(tmp_path):
     assert nodes == [] and said
 
 
-@pytest.mark.parametrize("text", ["", "[]", "null", "{'a': 1}", '{"a": run()}', "{" * 5000])
+@pytest.mark.parametrize("text", ["", "[]", "null", "{'a': 1}", '{"a": run()}', "{" * 5000,
+                                  '{"image": "acme/\\ud800app"}'])
 def test_a_text_that_is_no_configuration_never_raises(tmp_path, text):
     record = _record(tmp_path, {CONFIG: text or "\n"})
     assert [gap["kind"] for gap in record["gaps"] if gap.get("path") == CONFIG] == ["manifest_unreadable"]
@@ -393,7 +462,7 @@ def test_a_lifecycle_command_of_another_shape_is_a_gap_beside_the_others(tmp_pat
 
 # ------------------------------------------------------------------ the other readers, dependencies
 
-def test_the_developer_s_image_and_compose_file_are_read_and_start_nothing():
+def test_the_developer_s_image_is_read_and_starts_nothing():
     answer = {"stages": [{"base": "golang:1.26", "line": 1, "commands": []}]}
     files = (".devcontainer/Dockerfile", "api/Dockerfile")
     context = SimpleNamespace(inventory=SimpleNamespace(files=list(files), text=lambda rel: ""), stated={})
@@ -403,18 +472,28 @@ def test_the_developer_s_image_and_compose_file_are_read_and_start_nothing():
     assert [start["declared_in"] for start in facts["starts"]] == ["api/Dockerfile"]
     assert {package["declared_in"] for package in facts["packages"]} == {f"{rel}#L1" for rel in files}
 
-    text = "services:\n  app:\n    build: .\n  db:\n    image: postgres:18\n"
-    model = {"services": {"app": {"build": {"context": "/work/x", "dockerfile": "Dockerfile"}}, "db": {"image": "postgres:18"}}}
-    for folder, started in ((".devcontainer", 0), ("deploy", 1)):
-        rel = f"{folder}/docker-compose.yml"
-        context = SimpleNamespace(stated={}, inventory=SimpleNamespace(
-            files=[rel], headers={rel: {}}, directories={".", folder}, text=lambda _: text, root="/nowhere"))
-        commands = compose.commands(context)
-        facts = compose.read(context, commands, [
-            {"returncode": 0, "stdout": "app\ndb\n" if "--services" in one["argv"] else json.dumps(model), "stderr": "",
-             "root": "/work"} for one in commands])["facts"]
-        assert len(facts.get("starts", ())) == started
-        assert "postgres" in {package["name"] for package in facts["packages"]}
+    step = {"argv": ["build", "-f", ".devcontainer/Dockerfile", "."], "cwd": ".", "declared_in": ".github/workflows/ci.yml#a"}
+    context.stated = {"ci_builds": [step]}
+    built = {**answer, "dockerfile": ".devcontainer/Dockerfile", "context": ".", "args": {}}
+    commands = dockerfile.commands(context)
+    facts = dockerfile.read(context, commands, [{"returncode": 0, "stderr": "", "stdout": json.dumps(
+        built if "--cli" in one["argv"] else answer)} for one in commands])["facts"]
+    assert [start["declared_in"] for start in facts["starts"]] == ["api/Dockerfile"]
+
+
+def test_a_compose_file_of_the_workspace_is_text_and_never_hides_the_application_s_dockerfile(tmp_path):
+    """The layer the editor generates is invalid without the application's file, and a service of it can build the
+    Dockerfile of the application."""
+    files = {"Dockerfile": "FROM python:3.13\n", "docker-compose.yml": "services:\n  web:\n    image: nginx:1\n",
+             ".devcontainer/docker-compose.yml": "services:\n  web:\n    command: sleep infinity\n"
+                                                 "  app:\n    build: ..\n  db:\n    image: postgres:18\n"}
+    record = _record(tmp_path, {"pyproject.toml": PYPROJECT, **files})
+    assert "postgres" in {package["name"] for package in record["packages"]}
+    context = SimpleNamespace(stated={}, inventory=SimpleNamespace(files=sorted(files), text=files.__getitem__))
+    assert {one["cwd"] for one in compose.commands(context)} == {"."}
+    commands = dockerfile.commands(context)
+    assert [one["argv"][-1] for one in commands if one["argv"][0] == "sh"] == ["docker-compose.yml"]
+    assert [one["argv"][1] for one in commands if one["argv"][0] != "sh"] == ["Dockerfile"]
 
 
 def test_renovate_alone_states_the_toolchain_of_the_image(tmp_path):

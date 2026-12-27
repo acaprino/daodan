@@ -6,6 +6,6 @@ register({
   name: 'Dev Containers',
   type: 'tool',
   matchFullPath: true,
-  files: /(?:^|\/)(?:\.devcontainer(?:\/[^/]+)?\/devcontainer\.json|\.devcontainer\.json)$/,
+  files: /(?:^|\/)(?:\.devcontainer(?:\/[^/]+)?\/devcontainer\.json|(?<!\.devcontainer\/)\.devcontainer\.json)$/,
   example: '.devcontainer/devcontainer.json',
 });

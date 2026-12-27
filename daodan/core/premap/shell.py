@@ -278,6 +278,7 @@ def chdir(words, cwd):
 
 SAFE_LEADING = frozenset({"set", "true", ":"})
 FOLDER_CHANGERS = frozenset({"cd", "pushd", "popd"})
+OWN_SHELLS = frozenset({"subshell", "command_substitution", "process_substitution", "function_definition"})
 SKIPPED_LEADING = frozenset({"comment", "declaration_command", "unset_command", "variable_assignment"})
 
 
@@ -299,6 +300,33 @@ def _and_commands(node) -> list | None:
             return None
         chain.append(part)
     return chain
+
+
+def place(node, source: bytes, cwd: str | None) -> tuple[str | None, str]:
+    """Where `node`, a command of `source` started in `cwd`, runs, and how it is left in the background. The folder
+    follows each literal `cd` before it in its own shell, and is None where one is computed or conditional. The
+    second is "top" for a statement of the script itself followed by `&`, "inner" for one of a group or a subshell."""
+    left, above, top = "", [], node
+    while top.parent is not None:
+        if not left and top.next_sibling is not None and top.next_sibling.type == "&":
+            left = "top" if top.parent.type == "program" else "inner"
+        top = top.parent
+        above.append(top)
+    for command in _treesitter.nodes_of_types("bash", top, ("command",)):
+        name = command.child_by_field_name("name")
+        if command.start_byte >= node.start_byte or name is None or _word(name, source) not in FOLDER_CHANGERS:
+            continue
+        around, scope = [], command.parent
+        while scope not in above:
+            around.append(scope)
+            scope = scope.parent
+        if any(part.type in OWN_SHELLS for part in around):
+            continue
+        plain = all(part.type == "list" for part in around) and not any(
+            child.type == "||" for part in (*around, scope) for child in part.children)
+        words = _words(command, source)
+        cwd = chdir(words, cwd) if plain and words[0] == "cd" else None
+    return cwd, left
 
 
 def folder(script, cwd):

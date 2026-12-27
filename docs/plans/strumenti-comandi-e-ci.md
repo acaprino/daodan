@@ -277,7 +277,7 @@ snapshot con e senza Git. Ogni comando del ciclo di vita è un nodo con la sua r
 alla macchina di chi sviluppa e non è mai un avvio, come i tre comandi di creazione. `postStartCommand` e
 `postAttachCommand` danno un avvio solo quando il programma serve l'applicazione. Le porte dichiarate non creano
 avvii ([`test_devcontainers.py`](../../tests/test_devcontainers.py), con il file di Symfony Demo). Stack Analyzer
-riconosce `devcontainers`. Restano nodi i server avviati da uno script del progetto. La prova in Kiri è da fare e
+riconosce `devcontainers`. Restano nodi i server avviati da uno script di shell, da `make` o da `node <file>`. La prova in Kiri è da fare e
 la copertura delle `features` è nel [piano delle dipendenze](copertura-dipendenze.md#programmi-esterni-sistema-e-immagini).
 
 | # | Strumento | Dove cercare | Che cosa manca |

@@ -164,7 +164,7 @@ def env_examples(context) -> tuple[list[dict], list[dict]]:
     pairs: dict[str, tuple[str, str]] = {}
     withheld: dict[str, dict] = {}
     for rel in sorted(getattr(inventory, "files", None) or ()):
-        if is_template_path(rel) or not is_compose_file(posixpath.basename(rel)):
+        if _unmodelled(rel) or not is_compose_file(posixpath.basename(rel)):
             continue
         for service in file_services(rel, read_text(rel))[0]:
             for name in service.get("env_files") or ():
@@ -596,12 +596,19 @@ def scripts(context) -> tuple[list[dict], list[dict]]:
     return found, gaps
 
 
+def _unmodelled(rel: str) -> bool:
+    """A Compose file Compose is not asked about: an unrendered template, or one of a `.devcontainer` folder. That is
+    often a layer over the application's file, invalid alone, and it runs the developer's workspace. The readers of its
+    text (`module_graph.external_packages`, `command_nodes`) still state its images and services."""
+    return is_template_path(rel) or in_dev_container(rel)
+
+
 def _primary_files(context) -> list[str]:
     """One primary Compose file per folder in `context.inventory.files`, in Compose's own filename order."""
     files = getattr(getattr(context, "inventory", None), "files", None) or ()
     chosen: dict[str, str] = {}
     for rel in files:
-        if is_template_path(rel):
+        if _unmodelled(rel):
             continue
         folder, name = posixpath.dirname(rel), posixpath.basename(rel)
         if name in COMPOSE_FILES and (folder not in chosen or COMPOSE_FILES.index(name)
@@ -629,7 +636,7 @@ def _secondaries(context) -> dict[str, str | None]:
     files = getattr(getattr(context, "inventory", None), "files", None) or ()
     primaries = {posixpath.dirname(rel): rel for rel in _primary_files(context)}
     return {rel: primaries.get(posixpath.dirname(rel)) for rel in sorted(files)
-            if not is_template_path(rel) and is_compose_file(name := posixpath.basename(rel))
+            if not _unmodelled(rel) and is_compose_file(name := posixpath.basename(rel))
             and name not in COMPOSE_FILES and name not in OVERRIDE_FILES}
 
 
@@ -659,7 +666,7 @@ def _profile_commands(context) -> list[dict]:
     out: list[dict] = []
     for rel in sorted(files):
         name = posixpath.basename(rel)
-        if is_template_path(rel) or not is_compose_file(name) or rel in overrides.values():
+        if _unmodelled(rel) or not is_compose_file(name) or rel in overrides.values():
             continue
         merged = [rel, *([overrides[rel]] if rel in overrides else [])]
         services = [svc for path in merged for svc in file_services(path, read_text(path))[0]]

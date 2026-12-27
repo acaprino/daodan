@@ -61,6 +61,7 @@ describe('all', () => {
       ['.devcontainer/a/b/devcontainer.json', 'file', 'devcontainers', false],
       ['.devcontainer/devcontainer-lock.json', 'file', 'devcontainers', false],
       ['my.devcontainer.json', 'file', 'devcontainers', false],
+      ['.devcontainer/.devcontainer.json', 'file', 'devcontainers', false],
     ];
     for (const [relative, type, tech, expected] of cases) {
       const name = relative.split('/').pop()!;

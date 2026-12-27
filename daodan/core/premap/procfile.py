@@ -36,6 +36,10 @@ _PORT_PREFIXES = ("--port=", "-port=", "-p=", "--http-port=")
 _BIND_FLAGS = frozenset({"-b", "--bind", "--http", "--http-socket", "--socket", "--listen"})
 _BIND_PREFIXES = ("--bind=", "-b=", "--http=", "--http-socket=", "--socket=", "--listen=")
 _RUN_WRAPPERS = frozenset({"uv", "poetry", "pipenv", "pdm"})
+_RUN_VALUED = frozenset({  # the options of `uv run` that take the next word
+    "--python", "-p", "--with", "--with-editable", "--with-requirements", "--group", "--no-group", "--only-group",
+    "--extra", "--package", "--env-file", "--directory", "--project", "--index",
+})
 _EXEC_WRAPPERS = frozenset({"npx", "bunx"})
 _SHELL_NODE_TYPES = frozenset({
     "simple_expansion",
@@ -69,7 +73,7 @@ def _valid_process_type(name: str) -> bool:
 
 
 def _port_number(raw: str) -> int | None:
-    if not raw or not raw.isascii() or not raw.isdecimal():
+    if not raw or len(raw) > 9 or not raw.isascii() or not raw.isdecimal():  # Python refuses to convert 5000 digits
         return None
     port = int(raw)
     return port if 0 < port < 65536 else None
@@ -167,7 +171,7 @@ def _unwrap_server_words(words: list[str]) -> list[str]:
                 if opt == "--":
                     idx += 1
                     break
-                idx += 2 if opt in ("--python", "-p", "--with", "--group", "--extra", "--package") else 1
+                idx += 2 if opt in _RUN_VALUED else 1
             if idx >= len(cur):
                 break
             cur = cur[idx:]
@@ -343,12 +347,14 @@ def _direct_argv(root, last_node, last_assigned: dict[str, str], last_words: lis
 
 
 def _analyze_command(
-    command_text: str, *, depth: int = 0, serves=None, env: dict[str, str] | None = None
+    command_text: str, *, depth: int = 0, serves=None, env: dict[str, str] | None = None,
+    place: tuple[str | None, str] = (None, ""),
 ) -> tuple[str, tuple[str, list[str], int | None, tuple[str, ...]] | str]:
     """Inspect one Procfile `<command>` via tree-sitter Bash (`daodan.core.premap.shell`). A process type's command is
-    the last one of its line. With `serves` (`premap.devcontainer`) it is the first whose words that function accepts,
-    and `"idle"` where it accepts none. `env` holds the literal variables set around the command."""
-    if any(ord(ch) < 32 and ch != "\t" for ch in command_text):
+    the last one of its line. With `serves` (`premap.devcontainer`) it is the first that function accepts, by its
+    words, its variables, its folder and how it is left in the background (`shell.place`, from the outer command's
+    `place`), and `"idle"` where it accepts none. `env` holds the literal variables set around the command."""
+    if any(ord(ch) < 32 and ch not in "\t\n" for ch in command_text):
         return "error", "command contains a control character"
     try:
         sites = shell.command_sites(command_text, strict=True)
@@ -372,6 +378,10 @@ def _analyze_command(
         launcher_words = _unwrap_env_commands(stripped_exec, env_vars)
         if launcher_words[:1] == ["nohup"] and len(launcher_words) > 1:
             launcher_words = launcher_words[1:]
+        here = place
+        if serves:
+            folder, left = shell.place(node, source, place[0])
+            here = (folder, "inner" if "inner" in (left, place[1]) or (left and depth) else left or place[1])
         if (
             depth < 2
             and len(launcher_words) == 3
@@ -380,12 +390,12 @@ def _analyze_command(
             and launcher_words[2].strip()
         ):
             inner_status, inner_payload = _analyze_command(
-                launcher_words[2].strip(), depth=depth + 1, serves=serves, env=env)
+                launcher_words[2].strip(), depth=depth + 1, serves=serves, env=env, place=here)
             if inner_status == "ok" and isinstance(inner_payload, tuple):
                 inner_runner, _inner_argv, inner_port, inner_opens = inner_payload
                 merged = tuple(dict.fromkeys((*opens, *inner_opens)))
                 return "ok", (inner_runner, ["sh", "-c", command_text.replace("\t", " ")], inner_port, merged)
-        if serves and not serves(launcher_words):
+        if serves and not serves(launcher_words, env_vars, *here):
             continue
 
         runner = PurePosixPath((launcher_words or stripped_exec or words)[0]).name or "sh"

@@ -24,9 +24,10 @@ commands that run in parallel, one node each.
 its port only when the command states none, the file declares one port in all, it has one start and it runs in one
 container: with a Compose file the port can be another service's (`_only_port`).
 
-shortcut: a server a script of the project starts (`bash start.sh`, `node server.js`, `make dev`) stays a node, as a
-launch script does (`docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md`), and so does an unresolved
-`${localEnv:…}` one. Read further when a tool states what a program does.
+shortcut: a server behind a shell script, `make` or `node server.js` stays a node, as a launch script does
+(`docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md`). A package script named `dev`, `serve` or
+`start` is a start (`_script`). A server whose command holds an unresolved `${localEnv:…}`, or that a nested shell
+leaves in the background, is a gap. Read further when a tool states what a program does.
 """
 from __future__ import annotations
 
@@ -73,9 +74,15 @@ SERVE_COMMANDS = {
     "docusaurus": {"start", "serve"}, "nest": {"start"}, "wrangler": {"dev"},
     "manage.py": {"runserver"}, "django-admin": {"runserver"}, "flask": {"run"}, "fastapi": {"dev", "run"},
     "streamlit": {"run"}, "mkdocs": {"serve"}, "jupyter": {"lab", "notebook", "server"},
-    "rails": {"server", "s"}, "jekyll": {"serve", "s"}, "hugo": {"server"}, "mix": {"phx.server"},
+    "rails": {"server", "s"}, "jekyll": {"serve", "s"}, "hugo": {"server", "serve"}, "mix": {"phx.server"},
     "artisan": {"serve"}, "symfony": {"serve", "server:start", "local:server:start"},
 }
+# The options by which a server states its port or address, beside the usual ones (`procfile._command_port`).
+PORT_OPTIONS = {
+    "streamlit": {"--server.port"}, "mkdocs": {"-a", "--dev-addr"}, "serve": {"-l", "--listen"},
+    "puma": {"-b", "--bind"}, "unicorn": {"-l", "--listen"}, "jekyll": {"-P"},
+}
+HTTP_SERVER_VALUED = frozenset({"-b", "--bind", "-d", "--directory", "-p", "--protocol"})  # of Python's `http.server`
 VALUED = frozenset({"--app", "-A", "--env-file", "-e", "--config", "-c"})  # options that stand before a subcommand
 # Programs that only build or watch assets, whatever the name of the script that runs them.
 ASSETS = frozenset({"webpack", "rollup", "esbuild", "tailwindcss", "postcss", "sass", "tsup", "vite", "parcel"})
@@ -117,6 +124,7 @@ def parse(text: str) -> tuple[dict, dict[tuple[str, ...], int]]:
 
     text = text.removeprefix("\ufeff")
     data = jsonc(text)
+    json.dumps(data, ensure_ascii=False).encode("utf-8")  # a lone surrogate (`\ud800`) is no text a record can hold
     root, said, _ = command_nodes._tree("javascript", f"({text}\n)")
     top = root
     while top is not None and top.type != "object":
@@ -156,7 +164,7 @@ def tasks(data: dict, lines: dict) -> tuple[list[Task], list[tuple[int, str]]]:
             if command is None or command == [] or (isinstance(command, str) and not command.strip()):
                 continue
             if isinstance(command, str) or (isinstance(command, list) and all(isinstance(word, str) for word in command)
-                                            and procfile._valid_argv(command)):
+                                            and command[0].strip()):
                 found.append(Task(hook, name, line, command))
             else:
                 errors.append((line, f"`{name}` is neither a string nor a list of strings"))
@@ -197,9 +205,12 @@ def nodes_of(file: str, text: str) -> tuple[list[dict], list[str]]:
         profile = [] if beside in (HIDDEN, f".devcontainer/{FILE}") else ["--config", beside]
         nodes.append(command_nodes._node(
             file, made[0][0], "devcontainer", ["devcontainer", "up", "--workspace-folder", ".", *profile], made,
-            opens=_substitutions(json.dumps({key: data.get(key) for key in CONTEXT}))[1]))
+            # by name: the default of `${localEnv:TOKEN:<default>}` is a value, and this node has none
+            opens=["${" + ":".join(one[2:-1].split(":")[:2]) + "}"
+                   for one in _substitutions(json.dumps({key: data.get(key) for key in CONTEXT}))[1]]))
     before: list[str] = []
-    folder = _subfolder(data)
+    root, folder = base(file), _workspace(base(file), data)
+    folder = posixpath.relpath(folder, root) if folder != root and inside(folder, root) else None
     for hook in (HOST, *SETUP, *RUNNING):
         names = []
         for task in (task for task in found if task.hook == hook):
@@ -216,7 +227,8 @@ def nodes_of(file: str, text: str) -> tuple[list[dict], list[str]]:
                 call = ["sh", "-c", said] if opens else read[1]
                 opens = [*opens, *read[3]]
             more = {"description": ON_HOST} if hook == HOST else {"dir": folder} if folder else {}
-            nodes.append(command_nodes._node(file, task.line, task.name, call, [(task.line, said)],
+            nodes.append(command_nodes._node(file, task.line, task.name, call,
+                                             [(task.line, row) for row in said.splitlines()],
                                              needs=() if hook == HOST else before, opens=opens, **more))
             names.append(task.name)
         if hook != HOST and names:
@@ -224,41 +236,41 @@ def nodes_of(file: str, text: str) -> tuple[list[dict], list[str]]:
     return nodes, gaps
 
 
-def _subfolder(data: dict) -> str | None:
-    """The folder of the checkout that a literal `workspaceFolder` names, below where the checkout is mounted: the
-    target of a `workspaceMount` whose source is the checkout, else `/workspaces/<name>`. None for the checkout itself
-    and for a path that is computed or outside it."""
-    target = data.get("workspaceFolder")
+def _workspace(held: str, data: dict) -> str:
+    """The folder of the checkout a literal `workspaceFolder` names, for a configuration of the folder `held`: below
+    the target of a `workspaceMount` whose source is `held` or a folder in it, else below `/workspaces/<name>`, where
+    the tool mounts the whole Git checkout (`held` alone where `<name>` is its own). `held` for a path that is computed
+    or outside the checkout."""
+    target, mount = data.get("workspaceFolder"), data.get("workspaceMount")
     if not isinstance(target, str):
-        return None
+        return held
+    own = posixpath.basename(held) if held != "." else "_"
     for name in ("${localWorkspaceFolderBasename}", "${containerWorkspaceFolderBasename}"):
-        target = target.replace(name, "_")
-    mount = data.get("workspaceMount")
+        target = target.replace(name, own)
     if isinstance(mount, str):
         fields = dict(part.partition("=")[::2] for part in mount.split(","))
-        source = fields.get("source", fields.get("src"))
-        root = fields.get("target", fields.get("destination", fields.get("dst")))
-        if source != "${localWorkspaceFolder}" or not root:
-            return None
-        root = root.replace("${localWorkspaceFolderBasename}", "_").rstrip("/")
+        source = fields.get("source", fields.get("src", ""))
+        root = fields.get("target", fields.get("destination", fields.get("dst", "")))
+        root = root.replace("${localWorkspaceFolderBasename}", own).rstrip("/")
+        opened, _, below = source.partition("/")
+        if opened != "${localWorkspaceFolder}":
+            return held
+        start = f"{held}/{below}"
     else:
         name = target.removeprefix(WORKSPACES).partition("/")[0]
-        root = WORKSPACES + name if target.startswith(WORKSPACES) and name else None
-    if not root or not target.startswith(f"{root}/") or "$" in target:
-        return None
-    folder = posixpath.normpath(target[len(root) + 1:])
-    return None if folder in (".", "..") or folder.startswith(("../", "/")) else folder
+        if not target.startswith(WORKSPACES) or not name:
+            return held
+        root, start = WORKSPACES + name, held if name == own else "."
+    if not root or not inside(target, root) or "$" in target + start:
+        return held
+    folder = posixpath.normpath(f"{start}/{target[len(root):]}")
+    return held if folder == ".." or folder.startswith("../") else folder
 
 
 def _root(rel: str, data: dict, directories) -> str:
-    """The folder the commands run in: `_subfolder` where the snapshot holds it, from the configuration's folder or
-    from the checkout's root (the tool mounts the whole Git checkout), else the configuration's folder."""
-    held, folder = base(rel), _subfolder(data)
-    if folder:
-        for path in (posixpath.normpath(posixpath.join(held, folder)), folder):
-            if path in directories and inside(path, held):
-                return path
-    return held
+    """The folder the commands run in: `_workspace` where the snapshot holds it, else the configuration's folder."""
+    folder = _workspace(base(rel), data)
+    return folder if folder == "." or folder in directories else base(rel)
 
 
 def _serves(name: str, arguments: list[str]) -> bool:
@@ -315,17 +327,42 @@ def _serving(words: list[str], folder: str | None, context: FactContext, depth: 
     return [({}, name, arguments)] if _serves(name, arguments) else []
 
 
+def _elsewhere(words: list[str]) -> list[str] | None:
+    """`words` without the package manager's selectors of other packages (`npm run dev -w web`, `pnpm --filter web dev`,
+    `yarn workspace web dev`); None without one. npm reads its options after the script's name too."""
+    tool, rest = PurePosixPath(words[0]).name, list(words[1:])
+    if tool == "yarn" and rest[:1] == ["workspace"]:
+        return [words[0], *rest[2:]]
+    kept, found = [words[0]], False
+    while rest and rest[0] != "--" and (tool == "npm" or kept[1:] in ([], ["run"])):
+        word = rest.pop(0)
+        if word in ("-r", "--recursive", "-ws", "--workspaces") or (tool == "pnpm" and word == "-w"):
+            found = True
+        elif word in npm_wrappers.PM_WORKSPACE_FLAGS:
+            found = True
+            rest[:1] = []
+        elif word.startswith(npm_wrappers.PM_WORKSPACE_PREFIXES):
+            found = True
+        elif not word.startswith("-") or tool == "npm":
+            kept.append(word)
+    return [*kept, *rest] if found else None
+
+
 def _script(words: list[str], folder: str | None, context: FactContext, depth: int) -> list[tuple]:
     """`_serving` of a script of `package.json`. One named `dev`, `serve` or `start` also starts a program these tables
     do not know (`nodemon server.js`), never a checker, a test runner or an asset builder."""
     names = composer_scripts.START_SCRIPTS  # not at import: that module and this one import each other
     manifest = npm_lock.manifests(context).get(folder) if folder else None
-    if manifest is None:  # the package is not in the snapshot: only the name of its script says it starts
-        target, _ = npm_wrappers.dispatched(words, names)
+    if (selected := _elsewhere(words)) or manifest is None:  # another package's, or one the snapshot does not hold:
+        target, _ = npm_wrappers.dispatched(selected or words, names)  # only the script's name says that it starts
         return [({}, words[0], words[1:])] if target in names else []
     scripts = manifest.get("scripts")
-    target, _ = npm_wrappers.dispatched(words, scripts) if isinstance(scripts, dict) else (None, [])
-    if target not in (scripts or {}):
+    if not isinstance(scripts, dict):
+        return []
+    target, _ = npm_wrappers.dispatched(words, scripts)
+    if target is None and PurePosixPath(words[0]).name in ("yarn", "pnpm") and words[1:]:
+        return _serving(words[1:], folder, context, depth + 1)  # they run a dependency's program by its name alone
+    if target not in scripts:
         return []
     wireit = manifest.get("wireit")
     rel = posixpath.normpath(posixpath.join(folder, "package.json"))
@@ -376,35 +413,60 @@ def _literal_port(data: dict) -> str | None:
     return value if isinstance(value, str) and procfile._port_number(value) else None
 
 
+def _own_port(name: str, arguments: list[str]) -> tuple[bool, int | None]:
+    """Whether a server states its port in its own form (`PORT_OPTIONS`), and the port where it is literal."""
+    for index, word in enumerate(arguments):
+        option, joined, value = word.partition("=")
+        if option in PORT_OPTIONS.get(name, ()):
+            value = value if joined else "".join(arguments[index + 1:index + 2])
+            return True, procfile._host_port(value.rpartition("://")[2], allow_bare=True)
+    if name == "http.server":  # `python -m http.server --directory site 8000`
+        for before, word in zip(["", *arguments], arguments):
+            if not word.startswith("-") and before not in HTTP_SERVER_VALUED:
+                return True, procfile._port_number(word)
+    return False, None
+
+
 def _start(task: Task, root: str, port: str | None, context: FactContext):
-    """`(entry, variables of the specification left open, whether its words hold a shell's expansion)` for a task that
-    serves an application, None for one that does not."""
+    """`(entry, None, open port)` for a task that serves an application, `(None, (cause, remedy), …)` for one whose
+    server Daodan cannot start as written, None for one that serves nothing. The third says that the command states a
+    port only its shell or its program knows."""
     said = task.command if isinstance(task.command, str) else shlex.join(task.command)
     masked, opens = _substitutions(said)
-    serving: list[tuple] = []
+    found: dict = {}
 
-    def serves(words: list[str]) -> bool:
-        serving[:] = _serving(words, shell.folder(masked, root), context)
+    def serves(words: list[str], variables: dict[str, str], folder: str | None, background: str) -> bool:
+        serving = _serving(words, folder, context)
+        if serving:
+            found.update(serving=serving, background=background, words=[*words, variables.get("PORT", "")])
         return bool(serving)
 
-    status, read = procfile._analyze_command(masked, serves=serves)
+    status, read = procfile._analyze_command(masked, serves=serves, place=(root, ""))
     if status != "ok":
         return None
+    if opens:
+        return None, (f"`{task.name}` starts a server with {', '.join(opens)}, which only the Dev Container tool "
+                      "replaces", "Write literal values in the command, or state the start to Daodan."), True
+    if found["background"] == "inner":
+        return None, (f"`{task.name}` leaves its server in the background of a nested shell, which ends at once",
+                      "Write the server as the command itself, in the foreground."), True
     runner, argv, stated, variables = read
-    if port and "PORT" in variables:
-        _, (runner, argv, stated, _) = procfile._analyze_command(masked, serves=serves, env={"PORT": port})
-        argv = ["env", f"PORT={port}", *argv]
     if isinstance(task.command, list):
         argv = list(task.command)
-    elif masked.rstrip().endswith("&") and argv[-2:-1] == ["-c"]:
-        argv = [*argv[:-1], f"{argv[-1].rstrip()} wait"]  # a server left in the background ends with its shell
-    computed = any("$" in word or "`" in word for _, _, arguments in serving for word in arguments)
-    if stated is None and not computed:
-        name, arguments = serving[0][1:]
-        stated = npm_start._port(serving) or (  # `python -m http.server 8000`
-            procfile._port_number(next(iter(arguments), "")) if name == "http.server" else None)
+    elif found["background"]:  # its shell would end, and the server with it
+        argv = [*argv[:-1], argv[-1].rstrip() + (" wait" if argv[-1].rstrip().endswith("&") else "\nwait")]
+    if port and "PORT" in variables:
+        _, (_, _, stated, _) = procfile._analyze_command(masked, serves=serves, env={"PORT": port}, place=(root, ""))
+        argv = ["env", f"PORT={port}", *argv]
+    serving = found["serving"]
+    unknown = any("$" in word or "`" in word for word in (
+        *found["words"], *(word for _, _, arguments in serving for word in arguments)))
+    if stated is None and not unknown:
+        own, stated = _own_port(*serving[0][1:])
+        stated = stated or npm_start._port(serving)
+        unknown = own and stated is None
     entry = {"root": root, "mode": "dev", "runner": runner, "argv": argv, "port": stated, "needs_build": False}
-    return entry, opens, computed
+    return entry, None, unknown
 
 
 def _packages(rel: str, data: dict, lines: dict) -> list[dict]:
@@ -455,7 +517,7 @@ def run(context: FactContext) -> FactResult | None:
             partial(rel, line, cause)
         root, port = _root(rel, data, context.inventory.directories), _literal_port(data)
         own: dict[int, dict] = {}
-        free = []
+        servers, free = 0, []
         for task in found:
             if isinstance(task.command, str):
                 status, cause = procfile._analyze_command(_substitutions(task.command)[0])
@@ -469,19 +531,17 @@ def run(context: FactContext) -> FactResult | None:
                     continue
             if task.hook not in RUNNING or (read := _start(task, root, port, context)) is None:
                 continue
-            entry, opens, computed = read
-            if opens:
-                partial(rel, task.line,
-                        f"`{task.name}` starts a server with {', '.join(opens)}, which only the Dev Container tool "
-                        "replaces",
-                        "Write literal values in the command, or state the start to Daodan.")
+            servers += 1
+            entry, refused, unknown = read
+            if refused:
+                partial(rel, task.line, *refused)
             elif task.line in own:
                 partial(rel, task.line, f"`{task.name}` is a second server on the same line",
                         "Write each parallel command on its own line.")
             else:
                 own[task.line] = {**entry, "declared_in": f"{rel}:{task.line}"}
-                free += [] if computed else [own[task.line]]
-        if len(own) == 1 and free and free[0]["port"] is None:
+                free += [] if unknown else [own[task.line]]
+        if servers == 1 and free and free[0]["port"] is None:
             free[0]["port"] = _only_port(data)
         starts += own.values()
     starts.sort(key=lambda item: (item["root"], item["declared_in"]))

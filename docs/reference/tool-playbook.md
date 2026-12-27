@@ -794,15 +794,18 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   - A string is Bash, a list is the arguments as they are, an object names parallel commands. `needs` follows
     `onCreateCommand`, `updateContentCommand`, `postCreateCommand`, `postStartCommand`, `postAttachCommand`.
     `initializeCommand` belongs to the developer's machine: a node that says so, outside that chain, never run.
-  - Only `postStartCommand` and `postAttachCommand` give `starts`, and only for a program known to serve. A server that a
-    project script, `make` or `node server.js` starts stays a node.
+  - Only `postStartCommand` and `postAttachCommand` give `starts`, and only for a program known to serve or a package
+    script named `dev`, `serve` or `start`. A shell script, `make` or `node server.js` stays a node. A server that a
+    nested shell leaves in the background (`bash -c 'npm run dev &'`) is a gap: that shell ends at once.
   - `forwardPorts`, `appPort` and `portsAttributes` never make a start. One declared port goes to the file's one start when
     its command states none. With two ports, two starts, a Compose file or an unresolved variable the port stays empty:
     in `[8000, 5432]` nothing says which one is the server's.
   - `${localEnv:…}` and the other variables of the specification are replaced before the shell reads the text. They are
     listed in the node's `open`, and a server whose command holds one is a gap, not a start.
-  - Dockerfiles and Compose files under `.devcontainer/` keep their images, packages and build units and give no
-    `starts`: they start the developer's workspace. Renovate alone reads the toolchain in an official image's tag.
+  - A Dockerfile under `.devcontainer/` keeps its image and packages and gives no `starts`, also when a CI step builds
+    it: it is the developer's workspace. A Compose file there is read as text for its images. `docker compose config`
+    does not run on it, because it is often a layer that is invalid without the application's file.
+  - Renovate alone reads the toolchain in an official image's tag.
 - **APT installs (#39, #166):** literal Ubuntu `apt-get` installs (`sudo -E`, `DEBIAN_FRONTEND=...`, `-qqy`, `g++`,
   recommended packages, plus top-level SourceHut `packages:` on `ubuntu/24.04`, `ubuntu/noble` and `ubuntu/lts`) are
   verified on the image and attached to the suite they precede, one step at a time. A refused package fails only
