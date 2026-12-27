@@ -45,7 +45,7 @@ def test_network_answers_belong_to_this_analysis_only(monkeypatch, tmp_path):
         answered.set()
 
     def run(manifest, *, listeners, stop, run_commands, report_path):
-        assert stop == "link_calls" and run_commands == "none"
+        assert stop == "find_entry_points" and run_commands == "none"
         with egress.scope("shop", "a" * 32):
             listeners[0]({"kind": "step.started"})
             assert answered.wait(5)
@@ -85,13 +85,14 @@ def index(manifest: Path) -> tuple[dict, list[dict]]:
     with mock.patch.dict(os.environ, {egress.ANSWERS: "app"}), ThreadPoolExecutor(max_workers=1) as pool:
         try:
             # The default engine-report is for a whole pass through assembly, which this measure omits.
-            steps = pipeline.run(manifest, listeners=[started], stop="link_calls", run_commands="none",
+            steps = pipeline.run(manifest, listeners=[started], stop="find_entry_points", run_commands="none",
                                  report_path=manifest.with_name("index-report.json"))
         finally:
             stop.set()
         if answer is None:
             raise RuntimeError("no analysis scope for network decisions")
         answer.result()
+    # Step 6 is run for the role comparison alone: its entry points are read with the links, not from this report.
     return steps["link_calls"], [{"host": row["host"], "reply": row["reply"]} for row in asked]
 
 
@@ -116,13 +117,16 @@ def capture(case: str, output: Path, folder: Path) -> dict:
     incomplete = not report.get("available") or any(row["state"] != "fresh" for row in expected.values())
     state = coverage(edges, set(expected), missing or incomplete)
     data = prepare(manifest, case)
-    data = {field: data[field] for field in ("case", "commit", "A", "B", "modules")}
+    reach = data["reach"]
+    data = {field: data[field] for field in ("case", "commit", "A", "B", "C", "modules")}
     data.update(index=state, network=network)
     stats = {"case": case, "index": state, "decisions": len(network),
              "languages": {lang: row["state"] for lang, row in expected.items()},
              "unserved": len(edges.get("no_analyzer", {})),
              "references": Counter(f"{row['source']}/{row['language']}" for row in references),
-             "questions": {arm: sum(len(call["questions"]) for call in data[arm]["calls"]) for arm in ("A", "B")}}
+             "questions": {arm: sum(len(call["questions"]) for call in data[arm]["calls"])
+                           for arm in ("A", "B", "C")},
+             "reach": reach}
     checked = {"data": data, "stats": stats}
     if secret_mask.tool_result(checked) != checked:
         raise ValueError("unsafe replay withheld")

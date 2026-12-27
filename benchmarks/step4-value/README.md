@@ -313,7 +313,7 @@ complete and in each one C has more correct roles than B, no fewer corrections a
 more false additions or false challenges. Adopt C for the request only if that holds on
 both projects with a complete index, Alacritty and Healthchecks. At equal counts keep B,
 which sends less. A mixed result is reported by project and chooses nothing. A failed or
-cut pair is not a zero. This compares two selections of hand-checked uses with one
+cut pair is not a zero. This compares two selections of indexed uses with one
 wording. It does not test the proposed wording, uses in build scripts or examples, or
 the return of `stack_review` to the analysis.
 
