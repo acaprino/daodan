@@ -5,6 +5,8 @@ agent, always called through Mukade). Daodan builds the input from the analysis 
 answer, checks the answer against the project and keeps the result as a record beside the snapshot. The code gathers
 facts, the model judges, and only a person confirms
 ([ADR](../../../docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)). `TASKS` lists `commands`, `runnable`, `hosts` and `stack_review`.
+See the [task protocol](../../../docs/architecture/services/ai-task-protocol.md) for the division of
+responsibilities and examples of a single question and a follow-up.
 
 ## The record
 
@@ -14,25 +16,30 @@ Every task answers with the same record, schema `daodan/box/v1`:
 | --- | --- |
 | `schema` | `daodan/box/v1` |
 | `box` | `commands`, `runnable`, `hosts` or `stack_review` |
-| `version` | the task's `VERSION`; a record of another version is read as `missing` |
+| `version` | `Task.version`. The reader treats another version as `missing`. |
 | `state` | `ran`, `stub` or `failed` |
 | `engine` | the name of the engine that answered (`remote`, or a harness such as `claude_code` or `codex`); `null` without one |
-| `output` | the answer, valid for the task's schema and checked by the task's `check`; `null` unless `state` is `ran` |
+| `model` | optional model name when available and permitted |
+| `output` | the aggregate after `Task.check`, which can join local evidence or drop items. It is `null` unless `state` is `ran`. |
 | `gaps` | what is missing or was dropped, each `kind`, `detail` and optional `remedy` |
 | `digest` | what the record answers (see «Freshness»); written by `ensure` |
 
 States:
 
 - `stub`: no engine is set. One gap, `box_engine_unavailable`.
-- `failed`: the setting cannot be read (`box_setting_invalid`), or calls were made and none was answered.
-- `ran`: at least one call was answered. `output` holds what passed the checks, and `gaps` holds the rest.
+- `failed` means an invalid setting (`box_setting_invalid`), malformed input (`box_input_malformed`)
+  or no aggregate answer from `asked`.
+- `ran` means `check` processed the aggregate. Inspect `output` and `gaps` for what survived.
+
+**Example.** Cedar has no stack questions for its modules. With an engine configured,
+`stack_review` returns `ran` with an empty list of proposals and makes zero calls.
 
 Gaps of every task: `box_engine_failed` (a call failed, or the run was cancelled; after a provider fails a call as
 unreachable no further call is sent), `box_prompt_withheld` (masking could not run), `box_answer_malformed` (no JSON
 object, or one that breaks the schema) and `box_item_malformed` (one item of a list breaks the schema and is dropped).
 
-A task module exposes `TASK` (a `Task`: `name`, `version`, `schema`, `asked`, `check`), `given(manifest)` (the input),
-`project(root)`, and `path`, `recorded`, `state` and `ensure` for the record beside a manifest.
+A registered task exposes `TASK`, `given(manifest)` and the functions that manage its record beside the
+manifest. Only tasks accepting a project root need `project(root)`. Private tasks require verified records.
 
 ## Engines and settings
 
@@ -74,6 +81,7 @@ DAODAN_TASK='{"engine": "claude_code"}'
 digest covers the record schema, the task's name and version, a digest of the input's sources and the text of the
 setting. A `failed` record is never fresh, nor is a `ran` one with a call that failed (`box_engine_failed`) or a unit
 no call answered (`box_modules_unanswered`). A `stub` is kept and becomes stale once a setting is there.
+A private `ran` record also becomes stale on any gap outside the task's `settled` list.
 
 ## The `hosts` task
 

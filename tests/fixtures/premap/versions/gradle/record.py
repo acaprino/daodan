@@ -94,8 +94,7 @@ def record_case(case: str, jdk: Path, bin_dir: Path) -> None:
         print(case, command["cwd"], done.returncode, flush=True)
         runs.append({"command": command, "result": {"returncode": done.returncode, "stdout": done.stdout,
                                                     "stderr": done.stderr, "root": str(work)}})
-    record = {"source": f"{case}: gradle {gradle.VERSION} on Temurin 17.0.21, Modal's image (tests/modal_pytest.py),"
-                        " recorded by record.py", "runs": runs}
+    record = {"source": f"{case}: gradle {gradle.VERSION} on Temurin 17.0.21, in a container, recorded by record.py", "runs": runs}
     (HERE / f"{case}.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
 
 

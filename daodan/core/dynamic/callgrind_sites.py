@@ -114,16 +114,17 @@ def _through(text: str, calls: collections.Counter, into: dict, out: dict) -> No
     """Gives, in `calls`, each call of a stub to the function the stub jumps to. `into` and `out` are the calls to and
     from the functions with no object, the first by the function's name, the second by its number and name, as `text`
     has them. A stub has an address for a name and is told by what it did: it was left as often as it was entered, from
-    one instruction and to one function, and the instruction that follows never ran, as it does when what a function calls
-    comes back. Any other code with no object (made as the program runs, or in a section of its own) keeps the calls to
-    it, and so does a function whose instructions `text` has in two places or not to the end: it is not in `out`, or no
-    empty line closes it."""
+    one instruction and to one function, it ran no more instructions than a stub has, and the one that follows the jump
+    never ran, as it does when what a function calls comes back. Any other code with no object (made as the program runs,
+    or in a section of its own) keeps the calls to it, and so does a function whose instructions `text` has in two places
+    or not to the end: it is not in `out`, or no empty line closes it."""
     end = 0
     for (number, name), left in out.items():  # in the order of `text`, which is gone through once
         [(_obj, _file, at, *to), *others] = sorted(left, key=lambda call: call[5])  # `f` before `f'2`, `f` called by itself
-        if not name.startswith("0x") or to[0] == NOWHERE or sum(left.values()) != sum(into[name].values()):
+        if not name.startswith("0x") or sum(left.values()) != sum(into[name].values()):
             continue
-        if LOADER in to[0] and to[2].startswith("0x"):  # the resolver, where its symbols were not found
+        # to code with neither a name nor an object, or to the resolver where its symbols were not found
+        if to[2].startswith("0x") and (to[0] == NOWHERE or LOADER in to[0]):
             continue
         if any((call[2], call[3], call[6]) != (at, to[0], to[3]) for call in others):
             continue
@@ -131,8 +132,10 @@ def _through(text: str, calls: collections.Counter, into: dict, out: dict) -> No
         end = text.find("\n\n", start)
         if end < 0:
             return
-        # x86-64's longest instruction has 15 bytes. A stub can jump to a stub of another object, at any address.
-        if any(at < int(line.split()[0], 16) <= at + 15 for line in text[start:end].split("\n") if line.startswith("0x")):
+        ran = {int(line.split()[0], 16) for line in text[start:end].split("\n") if line.startswith("0x")}
+        # A stub is `endbr64` and a jump, and it can jump to a stub of another object, at any address: four instructions.
+        # x86-64's longest has 15 bytes.
+        if len(ran) > 4 or any(at < address <= at + 15 for address in ran):
             continue
         for call, count in into[name].items():
             del calls[call]

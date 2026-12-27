@@ -49,7 +49,7 @@ from daodan.core import test_runners  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose,
-                    composer_scripts, dockerfile, dotnet,  # noqa: E402
+                    composer_scripts, desktop_entries, dockerfile, dotnet,  # noqa: E402
                     documented_setup, gitmodules, go, gradle, jvm_files, lerna, make, maven, meson, module_graph, npm, npm_installed, npm_lock, npm_start, nx,
                     npm_tests, origins, procfile, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
                     poetry, stack_packages, suffix_table, task_commands, tox, tsc, turbo, uv, uv_pip, vcpkg, zig)
@@ -614,7 +614,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 def _inputs(digest, root, sources, stack=None, decisions=None) -> str:
     value = [digest, root, source_inputs(sources, stack), decisions, SCHEMA, "package-used-in-v3", "model-gaps-v8",
              "compose-dotenv-v3", "checked-rows-v1", "package-origins-v2", "unbound-job-env-v1", "checked-gap-words-v2",
-             "procfile-v3"]
+             "desktop-entries-v1", "procfile-v3"]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -909,6 +909,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
                            if unit["kind"] != "python-project" or unit.get("manifest")
                            or modules._join(unit["root"], "pyproject.toml") not in locked]
     npm_lock.attach(record)
+    desktop_entries.attach(record, context.inventory)
     if record.get("packages"):  # the units' own packages leave; PyPI's also by the module graph
         python = any(p["ecosystem"] == "pypi" for p in record["packages"])
         record["packages"] = module_graph.external_packages(context.graph if python else {"modules": [], "edges": []},

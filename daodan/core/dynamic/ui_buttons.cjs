@@ -49,12 +49,12 @@ function attach(page, origin, allowed, confirmed, measure) {
     if (!before || command?.snapshot_id !== before.snapshot_id) return { status: 'stale' };
     const choice = before.targets.find((_, index) => command.ref === 'r' + index);
     if (!choice || Object.keys(command).length !== 2) return { status: 'denied' };
-    const target = page.getByRef(choice.ref);
     const same = async () => await active() &&
       JSON.stringify(await page.ariaSnapshotJSON({ mode: 'ai' })) === before.tree;
-    let evidence;
+    let target, evidence;
     try {
       if (!await same()) return { status: 'stale' };
+      target = page.getByRef(choice.ref);
       await target.click({ trial: true, timeout: 1500 });
       if (!await same() || !await target.evaluate(plainButton)) return { status: 'stale' };
       // Playwright's click completion alone cannot show where the browser delivered the event.
@@ -66,18 +66,26 @@ function attach(page, origin, allowed, confirmed, measure) {
       });
     } catch { return { status: 'blocked' }; }
 
+    let status = 'blocked';
     try {
       // One dispatch. A lost acknowledgement is never a reason for another click.
       const dispatch = async () => {
         // Opening the interval can itself take seconds. Never use a target replaced during that wait.
-        if (measure && (!await same() || !await target.evaluate(plainButton))) return false;
+        if (status !== 'blocked') return false;
+        if (!await same() || !await target.evaluate(plainButton)) {
+          status = 'stale';
+          return false;
+        }
+        status = 'unknown';
         await target.click({ timeout: 3000 });
         await new Promise(resolve => setTimeout(resolve, 400));
-        return evidence.evaluate(({ events }) => events.length === 1 && events[0]).catch(() => false);
+        return evidence.evaluate(({ events }) => events.length === 1 && events[0]);
       };
-      const hit = await (measure ? measure(choice, dispatch) : dispatch()).catch(() => null);
-      if (hit === null) return { status: 'unknown' };
-      return { status: 'executed', hit: hit ? choice.name : null, view: await observe().catch(() => null) };
+      const hit = await (measure ? measure(choice, dispatch) : dispatch());
+      if (status !== 'unknown' || !hit) return { status };
+      return { status: 'executed', hit: choice.name, view: await observe().catch(() => null) };
+    } catch {
+      return { status };
     } finally {
       await evidence.evaluate(({ controller }) => controller.abort()).catch(() => {});
       await evidence.dispose().catch(() => {});

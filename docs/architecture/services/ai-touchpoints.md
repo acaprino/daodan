@@ -13,6 +13,7 @@
 ## Responsibility
 
 This page is the single inventory of every place where a model is called or where a model's output enters the map.
+Use the [task protocol](ai-task-protocol.md) to decide when to ask, define the exchange and check the reply.
 A **model** here is a language model (remote or local), the local embedding model, or an AI assistant that reaches
 Daodan over MCP or a plugin. Parsers, compilers, build tools and call-resolution analyzers are not models; "build
 model" and "evidence model" are data models.

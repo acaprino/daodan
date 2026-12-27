@@ -54,6 +54,7 @@ to see which implementations the project needs. A plan alone grants no permissio
 | Prepare a runtime | [`Technology`](../../daodan/core/preparation/base.py) | Register in `preparation.TECHNOLOGIES`. Supply `used`. Shared defaults or the specialist's `plan` produce a `PreparationPlan` for the container. An optional `PLANNING` table holds its [planner cards](#give-the-planner-guidance-for-a-technology). |
 | Resolve calls or stylesheet edges | [`CodeGraphStrategy`](../../daodan/core/analyzer_strategy.py) | `indexers.analyzers()` discovers installed modules. `ModuleIndexerAdapter` supplies the common strategy. `build` returns a `GraphBatch` for the shared writer. |
 | Infer targets from execution | [`Observer`](../../daodan/core/analysis_services.py) | `dynamic.observers()` discovers recorders. `plan` selects commands, `observe` returns sites and coverage, `external` describes outside callees. |
+| Ask a model to interpret evidence | [`Task`](../../daodan/core/delegated_tasks/__init__.py) | Use the [task protocol](services/ai-task-protocol.md). The task owns the question, follow-ups and evidence checks. Mukade carries every model call. |
 | Join server calls to a UI action | [`ControlObserver`](../../daodan/core/analysis_services.py) | Declare a unique `CONTROL_FAMILY` and implement `control_sites(control)` to validate and normalize the recorded sites before the shared join. |
 | Own a pipeline operation | [`Step` and `Product`](../../daodan/core/pipeline/contracts.py) | The ordered [registry](../../daodan/core/pipeline/__init__.py) defines dependencies, public data, execution scope and failure handling. |
 
@@ -333,7 +334,9 @@ has no calls. Keep the raw reports, local paths, event stream, provider diagnost
 inside the host. Once `request()` returns `None`, inspect the final state and local diagnostics before using
 the graph. References expire with the session.
 
-**Daodan asking AI.** The catalog's `tasks` section describes [delegated tasks](../../daodan/core/delegated_tasks/__init__.py).
+**Daodan asking AI.** Start with the [task protocol](services/ai-task-protocol.md) and
+[document the question](services/ai-task-protocol.md#document-a-new-question) in the owning step.
+The catalog's `tasks` section describes [delegated tasks](../../daodan/core/delegated_tasks/__init__.py).
 Each task declares its version, local input schema and expected answer per provider call. The commands task
 also declares the auxiliary file selection answer. Use `tasks.commands.variants.module_commands` for
 module-level inference with its own inputs and answer schema. Its guidance comes from reviewed local text.

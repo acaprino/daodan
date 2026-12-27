@@ -12,12 +12,15 @@
 
 A desktop app answers on no port, so Daodan cannot visit it as it visits a page. This page follows one such app,
 a Python program with a window, from its manifest to the calls a click on one of its buttons runs, in the order
-things happen.
+things happen. A program in another language follows the same path up to its controls, which are read and not pressed
+([limits](#limits-and-gaps)).
 
 ```text
+4 find_modules        the starts a build tool or a      premap/{dotnet,go,gradle,maven}.py,
+                      desktop entry gives a window      premap/desktop_entries.py
 5 link_calls          the graph of what a start runs    scip-python
 6 find_entry_points   possible interface handlers       entry_points/desktop.py, entries._passed
-7 run_and_observe     which start opens a window        launchers.surfaces, on that graph
+7 run_and_observe     which other start opens one       launchers.surfaces, on that graph
                       the system packages it needs      preparation.display, preparation.python
                       the start, on a private screen    app.cjs, window_probe.py
                       the calls of the start            python_record.py
@@ -37,12 +40,22 @@ pressed control. Sharing its recording interval does not establish which functio
    (`[project.gui-scripts]`, a `ui.json` target). One with no surface of its own (a program of `[project.scripts]`,
    of `setup.cfg` or of `setup()`) is put there when what starting it runs reaches a desktop toolkit. The walk is on
    the graph `link_calls` built with scip-python (`script_discovery/launchers.py`, `surfaces` and `reaches`): what
-   importing its module runs, then what its function calls. No model takes part in the walk.
+   importing its module runs, then what its function calls. No model takes part in the walk. In the other languages
+   the build tool answers ([.NET](../../reference/build-tools/dotnet.md#programs-with-a-window),
+   [Go](../../reference/build-tools/go.md#programs-with-a-window),
+   [Gradle](../../reference/build-tools/gradle.md#programs-with-a-window),
+   [Maven](../../reference/build-tools/maven.md#programs-with-a-window)). In every language a desktop entry of the
+   project (`*.desktop`, `*.desktop.in`) that runs the start's program alone, outside a terminal, says that it opens a
+   window ([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)).
+
+   **Example.** The shop's till is a C++ program that CMake builds. Its `shop-till.desktop` has `Exec=shop-till %U`, so
+   Daodan waits for its window. For the shop's `stock-top`, whose entry has `Terminal=true`, nothing changes.
 2. **What the start needs.** The display specialist (`preparation/display.py`) gives it a screen and a session bus
    of its own (`PRIVATE_SCREEN`: `dbus-run-session` around `xvfb-run`) and the packages of the probe and the
    readers (`WINDOW`). The Python specialist adds the extra that installs the toolkit, the APT packages of the CI
    jobs that install the project, and for PyGObject the packages of its source build and the typelibs the code asks
-   (`preparation/python.py`, `SOURCE_BUILDS`, `typelibs`).
+   (`preparation/python.py`, `SOURCE_BUILDS`, `typelibs`). For .NET, Go, Gradle and Maven the display specialist adds
+   the packages their toolkits name (`DESKTOP`). A Go program with a window is compiled before its start.
 3. **The start.** The driver (`dynamic/app.cjs`) runs the declared command unchanged. The app is ready when a
    window is viewable on its screen (`window_probe.py`, python-xlib): any window, a splash screen too.
 4. **The calls of the start.** A Python start runs under the call recorder (`python_record.py`, `sys.monitoring`,
@@ -160,7 +173,8 @@ The readers add nothing to the dependency check of step 9
 They report classes, roles and texts of a window: no dependency of the analysed project becomes identifiable and no
 field enters the inventory. Their packages (`preparation.display.WINDOW`: `xauth`, `python3-tk`, `python3-gi`,
 `gir1.2-atspi-2.0`, `at-spi2-core`, `dbus-daemon`, `python3-xlib`) are Daodan's own tools in the container, in no
-fact of the project, so they are not components of its inventory. The registry of ecosystems, `versions.py`, the
+fact of the project, so they are not components of its inventory. Nor are the system packages Daodan chooses for a
+toolkit (`DESKTOP`). The toolkit itself is a package of NuGet, Go or Maven, already in the inventory. The registry of ecosystems, `versions.py`, the
 advisory sources and the catalogue are untouched.
 
 ## A reader for another toolkit

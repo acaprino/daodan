@@ -55,8 +55,22 @@ def test_a_project_msbuild_evaluates_as_an_executable_is_a_start_and_a_library_i
     record = build(tmp_path, "property-reference")
     assert [{key: value for key, value in entry.items() if key != "sources"} for entry in record["starts"]] == [
         {"root": "src/App", "mode": "run", "runner": "dotnet", "argv": ["dotnet", "run", "--project", "App.csproj"],
-         "declared_in": "src/App/App.csproj", "port": None, "needs_build": False}]
+         "declared_in": "src/App/App.csproj", "program": "App", "port": None, "needs_build": False}]
     assert record["starts"][0]["sources"] == [LABEL] and "builds" not in record
+
+
+def test_a_program_with_windows_starts_on_the_desktop_unless_its_framework_is_for_windows_alone(tmp_path):
+    """`WinExe` as MSBuild evaluates it. `Desk` (net8.0) opens its window on Linux; `Wpf` (net8.0-windows) and `Forms`
+    (net48) run on Windows alone and start nothing here. `Multi` and `Tool` target several frameworks: `dotnet run`
+    refuses them without `--framework`, so each names the first its inner builds make a program of for no platform
+    (`Multi`'s netstandard2.0 is a library). `Tool`, a console program, states no surface."""
+    record = build(tmp_path, "desktop-programs")
+    assert [(s["root"], s["argv"][2:], s["program"], s.get("surface")) for s in record["starts"]] == [
+        ("src/Desk", ["--project", "Desk.csproj"], "shop-desk", "desktop"),
+        ("src/Multi", ["--project", "Multi.csproj", "--framework", "net8.0"], "Multi", "desktop"),
+        ("src/Tool", ["--project", "Tool.csproj", "--framework", "net8.0"], "Tool", None)]
+    assert not any("reaches" in start for start in record["starts"])  # the project file states it
+    assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
 
 
 def test_only_msbuild_states_the_project_and_its_references(tmp_path):

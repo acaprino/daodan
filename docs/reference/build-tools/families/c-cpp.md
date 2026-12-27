@@ -166,7 +166,10 @@ with uftrace, LLVM XRay, `-finstrument-functions` and perf is written at the top
 - Not seen: an inlined call, a call written inside a macro's arguments or made by an operator or a destructor, code
   without line tables, a program started through a shell or an interpreter of the system.
 - Seen without its place: a function in a section of its own (GCC's `section` attribute). The call to it stays external,
-  with `???` for its package, because Callgrind knows the code of `.text` alone.
+  with `???` for its package, because Callgrind knows the code of `.text` alone. The calls it makes are not seen, and no
+  gap says so.
+- Seen without its name: a function the C library chooses by the processor, such as `memcpy` or `strlen`. The call says
+  `libc.so.6` and an address, and no gap says so.
 
 **Example.** The shop's test calls `receipt` in `libtill.so`, which calls `price_total` in `libprice.so`. Both calls go
 through a stub. The person sees `test_shop.c` reach `receipt` in `till.c`, and `till.c` reach `price_total` in `price.c`.
@@ -230,7 +233,7 @@ Gap kinds are defined in [gap kinds](../../gap-kinds.md).
 | `tests_failed`, `tests_timeout`, `tests_killed` | the outcome of a run under Callgrind |
 | `recorder_timeouts` | tests CTest stopped for time under Callgrind, which passed alone at normal speed |
 | `not_observed` | a Make run ended well and recorded no call in its folder |
-| `recorder_failed`, `recorder_messages` | Valgrind did not run, the traces or a program's line table were not read, a trace was cut short, or a call enters code with no name |
+| `recorder_failed`, `recorder_messages` | Valgrind did not run, the traces or a program's line table were not read, a trace was cut short, or a call stops in a linkage table or in code made as the program runs |
 | `approval_required`, `host_denied` | a host outside the registries that nobody allowed, or that the person refused |
 
 ## Code

@@ -52,6 +52,13 @@ immagini sono spente. Il giro scritto ha i suoi controlli, descritti in [Finestr
 **L’esito parla del gesto che si è fermato, non di tutta la sessione.** I gesti già confermati stanno in `steps`: leggili
 prima di concludere che l’app è rimasta com’era.
 
+**Esempio.** Mentre si apre la registrazione, il negozio sostituisce il pulsante «Salva». Il controllo finale
+vede il cambio e restituisce `stale`, senza clic. Se il lettore della finestra conferma di aver rifiutato il
+gesto, l’esito è `blocked`. Se la risposta si perde dopo l’invio, resta `unknown` e Daodan non riprova.
+I [controlli dei due adattatori](../../../../tests/ui_gestures.test.cjs) contano gli invii con lettori simulati.
+Se la finestra si chiude subito dopo un gesto confermato, la [prova del lettore desktop](../../../../benchmarks/ui-vision/generalize.test.cjs)
+conserva il gesto e lascia vuota la vista successiva. Senza conferma dopo l’invio si ferma con `unknown`.
+
 ## Arresto sicuro
 
 Ogni esito della tabella ferma la sessione, o il prestito al modello se è lui ad aver sbagliato la richiesta.
@@ -85,7 +92,6 @@ Per ogni gesto: la proposta, chi l’ha fatta (pianificatore o modello), l’esi
 | Lacuna | Conseguenza | Dove si decide |
 | --- | --- | --- |
 | Dopo `stale` la sessione finisce. È deciso che rilegga e continui, consumando un turno. | Oggi il primo cambiamento chiude la visita. | [Il turno, passo 2](../../../plans/esplorazione-ui-guidata-dall-ai/osserva-agisci-verifica.md#decisioni-per-alfio) |
-| Con il recorder collegato, [`ui_buttons.cjs`](../../../../daodan/core/dynamic/ui_buttons.cjs) dà `event_mismatch` se la schermata cambia mentre si apre l’intervallo, e [`ui_window.cjs`](../../../../daodan/core/dynamic/ui_window.cjs) dà `unknown` oltre il tetto. | Nulla è inviato, ma la causa è sbagliata. Tocca solo le prove sintetiche. | Prima di usarli su un’app reale |
 | Aprire la sessione concede ogni riferimento nativo. Non c’è una sessione di sola lettura. | Un controllo «Elimina» è premibile come gli altri. | [Decisione 4 del piano, effetti remoti reali](../../../plans/esplorazione-ui-guidata-dall-ai.md#decisioni-per-alfio) |
 | Su [ConvertX](../../../../benchmarks/ui-vision/convertx.md) la barra dei link esce senza un’impronta rivista. | Il ritaglio è limitato ai link, ma nessuno ne ha approvato il contenuto. | Prima del confronto su app reali |
 | I pixel di un’app reale non si possono mascherare. | Sulle finestre desktop escono solo i ritagli rivisti uno per uno. | [Immagini e input a coordinate](../../../plans/esplorazione-ui-guidata-dall-ai.md#immagini-e-input-a-coordinate) |

@@ -148,6 +148,14 @@ The dynamic linker's resolver (`_dl_runtime_resolve`, the name Callgrind itself 
 - The trace has to hold all the function did, in one place. Callgrind can write a function in two, and a trace can be cut.
 - Without the symbols of the dynamic linker the resolver has no name. A call that would go to it stays as it was.
 
+*(added)* A second review, after the runs of `d2b0237f` and before those of the form it led to, found two rare traces.
+
+- Code made as the program runs can work and then jump to a function: a comparator that loops and ends in `memcmp` was
+  taken for a stub. So one more thing is asked: it ran four instructions at most. A stub has two, and the stub of another
+  object it can jump to has two more.
+- A function of a library in a section of its own has a name and no object. The points above hold for a call that goes to
+  one, and the reader left it at the stub. Now it goes on to the name.
+
 **What enters.** All of these hold.
 
 1. On TinyXML2 and zlib every call site and callee of the version before is still there, but the callees with no object.
@@ -248,6 +256,44 @@ None enters.
 - **`serial`** fails the first two. The tests of ripgrep and Bottom each start a program, and these programs no longer run
   side by side.
 
+### Calls to a project's own shared library
+
+**Example.** The shop's test calls `price_total` in the shop's library. Before, the map had a call to an address outside
+the project. Now it has a call to `price_total`, in `price.c`.
+
+`067bfc3a` is the product with the [rule above](#calls-through-a-linkage-table), `4dbf0ff8` the one before it. `239c4794` and
+`d2b0237f` in the results are its earlier forms, with the same calls in all these projects.
+
+| Project | Calls before | Calls after | No object before | No object after | To the project's functions before | After |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| zlib | 319 | 296 | 195 | 0 | 124 | 231 |
+| TinyXML2 | 2,115 | 2,115 | 92 | 0 | 2,023 | 2,023 |
+
+It enters. Point by point:
+
+1. Every call site of both projects is still there, 285 in zlib and 1,780 in TinyXML2. So is every callee that had an
+   object. zlib has 23 calls fewer because its test program is built twice, as `example` and `example64`, and a stub can
+   have another address in each: one call to one function was then counted twice.
+2. No callee without an object is left. In zlib 107 calls more reach the project's functions and 65 reach the C library.
+   All 92 of TinyXML2 reach the C library.
+3. The tests pass as before.
+4. ripgrep keeps its 12,972 calls, Indicatif its 1,189 and Axum its 7,781. LLDAP and Bottom were not measured again.
+5. On ripgrep the command and the reading take 304 seconds against the 314 of `nameless`. On `239c4794` it was 526 against
+   518, 1.5% more. Both are within the 5%.
+
+The symbols of the dynamic linker enter too. Without them 90 calls of zlib, from 89 call sites, still have no function,
+and the gap counts the 89 sites.
+
+A small project of its own (`-k shared_libraries_reach`, in `tests/test_codebase_map_dynamic_clang.py`) has three cases
+these two do not: a library that calls another one of the project, a program linked with `-no-pie`, and a library's
+function in a section of its own. It runs in three containers.
+
+| What the project's CI installs | What happens |
+| --- | --- |
+| Nothing | Every call through a stub reaches its function |
+| `valgrind`, which brings a newer C library and its symbols | The same: Valgrind finds those symbols by itself |
+| `gcc-multilib`, which brings the newer C library alone | Five calls have no function, those the resolver finds at the first call, and the gap counts them |
+
 ## Limits
 
 - An `assert!` with a message that holds a timeout value's own words is read as a timeout. It runs again, and a real defect
@@ -260,5 +306,8 @@ None enters.
 - The calls of Bottom change from run to run, since its tests kill the program they start. Five of six runs of
   `recorded` differ by a few percent. The other one has 1,895 and shares only about 1,250 with each of them. So on
   Bottom the fourth point of the rule decides nothing. Axum's change by a few calls.
+- The C library chooses some of its functions by the processor, `memcpy` and `strlen` among them. Their names are only in
+  its own symbols, which Daodan does not give to Valgrind: the call says `libc.so.6` and an address. They are 19 of TinyXML2's
+  calls and 29 of zlib's.
 - Two arms that would cost calls or hide failures were never measured: dividing a test program into several processes,
   which breaks tests that share a state, and leaving out the project's `debug-assertions`, which changes what runs.

@@ -204,7 +204,7 @@ def gaps(back: Path, codes: dict[str, str] | None = None, facts: dict | None = N
         out.append({"kind": "recorder_messages",
                     "detail": f"{nameless} calls of the project enter code with no name, so the function they reach is not known: "
                               "the table that links a shared library, where the symbols of the container's dynamic linker "
-                              "(libc6-dbg) were not found, or code made as the program runs"})
+                              "(libc6-dbg) were not found or the trace was cut short, or code made as the program runs"})
     text = _text(back / "valgrind.log")
     said = [line.strip() for line in text.splitlines() if line.strip()]
     if said:

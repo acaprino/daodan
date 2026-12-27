@@ -7,6 +7,11 @@
 la voce con stato, data, prove, eventuale PR e ciò che manca. Riporta l’esito nella scheda del piano.
 Le dipendenze in `dopo` e `decisioni` determinano che cosa può partire.
 
+**27 dicembre 2026 · giro 124.** [W7](piano.md#w7--funzioni-con-il-modello) ha sei attività chiuse su dieci.
+D20.4 ora distingue le azioni con e senza salvataggio nel totale dei flussi. D21.2 controlla quanti errori il modello
+può correggere prima di spendere per una prova. D22.2 distingue i gesti fermati da quelli inviati senza ricevuta.
+Mancano le nuove misure su GitHub Actions. D22.3 attende il confronto di D22.2.
+
 **26 dicembre 2026 · giro 123.** Sono chiuse tutte e 63 le attività principali su 63 del prodotto minimo (60 su 60 originali più D07.9, D16.4 e D28.6; le sette sotto-attività di D03.2 si contano a parte, con solo D03.2e parcheggiata per Lua), **tutti i cancelli W0–W5 sono passati** e **tutte e 30 le decisioni (DR-D1–DR-D30) sono decise**.
 [W0 è chiusa](../../../benchmarks/minimum-product/w0.md) con quattro verifiche sulla 0.0.7, che è il commit `791769c78` del 21 dicembre e contiene i giri 1–11; il driver automatico di riapertura nella finestra Windows (`viewer/test/window-recovery.mjs`) è rimesso in `.github/workflows/release.yml` (DR-D30).
 D07.9 ([tabella dei 21 obiettivi e profilo della candidata](../../../benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile)), D16.4 ([valori della conversazione nei canali protetti](../../../benchmarks/minimum-product/README.md#d164--values-given-in-the-conversation-across-the-protected-channels)), D28.3 ([inventario rifatto e 9 rimozioni atomiche](../../../benchmarks/minimum-product/findings.md#d283--refreshed-simplification-inventory-at-bd184b6bb-24-december-2026)) e D28.6 ([misura unica della candidata `fa44b825f`](../../../benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026), `20.344,93 s` di VM Kiri e `325,99 min` di Kiri) sono chiuse; il lotto correttivo `DR-D28` (PR [#236](https://github.com/acaprino/daodan/pull/236) e [#237](https://github.com/acaprino/daodan/pull/237)) e i rilanci mirati su Modal (PR [#238](https://github.com/acaprino/daodan/pull/238), giro 121) hanno chiuso tutti i rilievi `R-0017`–`R-0023` e passato i cancelli di W2, W3 e W4.

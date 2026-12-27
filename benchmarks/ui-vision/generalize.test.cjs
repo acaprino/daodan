@@ -183,6 +183,44 @@ test('wait for a stable view without dispatching a second time', async () => {
   assert.equal('path' in reply.view.buttons[0], false);
 });
 
+test('guided adapters: a lost desktop reading preserves the last delivery evidence', async () => {
+  for (const [failAt, expected] of [[1, 'blocked'], [2, 'unknown'], [3, 'executed']]) {
+    let reads = 0, sent = 0;
+    const adapter = windowAdapter(before, async () => {
+      if (++reads === failAt) throw Error('reader closed');
+      return sent ? changed : before;
+    }, async (_, proof) => {
+      if (!await proof.current()) return false;
+      sent++;
+      return proof.delivered();
+    }, async () => {});
+    const command = { snapshot_id: adapter.observe().snapshot_id, ref: 'r0' };
+    const reply = await adapter.press(command);
+    assert.equal(reply.status, expected);
+    if (expected === 'executed') assert.deepEqual(reply, { status: expected, hit: control.name, view: null });
+    assert.equal((await adapter.press(command)).status, 'denied');
+    assert.equal(sent, failAt === 1 ? 0 : 1);
+  }
+});
+
+test('guided adapters: a failed recorder after a visual point cannot prove non-delivery', async () => {
+  let events = 0;
+  const adapter = visualAdapter(async send => {
+    await send();
+    throw Error('recorder closed');
+  }, async request => {
+    if (!request) return { slot: 0, stamp: 'local' };
+    if (!('x' in request)) return { stamp: 'local', png: 'AA==', width: 10, height: 10 };
+    events++;
+    return { status: 'executed' };
+  });
+  await adapter.observe();
+  const frame = await adapter.capture();
+  assert.deepEqual(await adapter.point({ x: 1, y: 1 }, frame), { status: 'unknown' });
+  assert.deepEqual(await adapter.point({ x: 1, y: 1 }, frame), { status: 'stale' });
+  assert.equal(events, 1);
+});
+
 test('keep a confirmed action but refuse an ambiguous or unstable next target', async () => {
   const invalid = [{ apps: 2 }, { cut: true }, { complete: false }];
   for (const part of invalid) assert.equal(windowAdapter({ ...before, ...part }).observe(), null);

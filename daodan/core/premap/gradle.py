@@ -44,13 +44,16 @@ for its Java version. A folder with settings that no earlier command lists (a sa
 its own, configured in its folder. A build an earlier command printed whose own command stops before its settings is
 `model_partial` there, not `model_failed`.
 
-A project the model says applies Spring Boot's plugin or `application` (`STARTS`, the first it applies) is a `starts`
-entry `{root, mode, runner, argv, declared_in, port, needs_build}` in its folder: `gradle <path>:bootRun` or
-`gradle <path>:run`, the task the plugin adds, by the project's path in its own build (Gradle finds that build's
-settings from the project's folder up), `declared_in` the build file and the plugin
-(`build.gradle.kts#plugins.application`: the model says the plugin applies, not which script applies it). The task
-compiles what it runs, so no build comes first; no port (Spring Boot's `server.port` is the app's configuration, which
-Gradle's model does not hold).
+A project the model says applies Spring Boot's plugin, `application` or Compose Multiplatform's with a desktop
+application (`STARTS`, the first it applies) is a `starts` entry `{root, mode, runner, argv, declared_in, port,
+needs_build}` in its folder: `gradle <path>:bootRun` or `gradle <path>:run`, the task the plugin adds, by the project's
+path in its own build (Gradle finds that build's settings from the project's folder up), `declared_in` the build file
+and the plugin (`build.gradle.kts#plugins.application`: the model says the plugin applies, not which script applies it).
+The task compiles what it runs, so no build comes first; no port (Spring Boot's `server.port` is the app's configuration, which
+Gradle's model does not hold). Compose's `run` opens a window, so its start is on the `desktop` surface. So is
+`application`'s in a project that applies JavaFX's plugin too, which adds JavaFX to what the program runs with: the
+model does not say that the main class shows a window, so `reaches` says the surface is inferred
+(`dynamic.app.stated`).
 """
 from __future__ import annotations
 
@@ -70,7 +73,7 @@ NAME, VERSION, RANK = "gradle", "9.9.1", "model"  # the Gradle of `indexers/jvm.
 CACHE_KEYS = (
     "jvm-model-display-and-wrapper-v2",
     "gradle-platforms-v1",
-    "gradle-starts-v1",
+    "gradle-starts-v2",
     "gradle-covers-v1",
     "gradle-android-remedy-v1",
     "gradle-build-owners-v1",
@@ -98,7 +101,8 @@ SCRIPT = ('grep -qsxF "$PWD" /tmp/gradle-answered.txt && exit 0; rm -f /tmp/grad
           ' [ $r -eq 0 ] && cat /tmp/gradle-configured.txt >> /tmp/gradle-answered.txt 2>/dev/null; exit $r')
 # The plugins that give a project the task that starts it, with the task; the first one applied wins. The init script
 # asks the model for these ids (`applies`).
-STARTS = (("org.springframework.boot", "bootRun"), ("application", "run"))
+COMPOSE, JAVAFX = "org.jetbrains.compose", "org.openjfx.javafxplugin"
+STARTS = (("org.springframework.boot", "bootRun"), ("application", "run"), (COMPOSE, "run"))
 
 
 def _folder(rel: str) -> str:
@@ -234,13 +238,18 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                              for to in targets]
             if unit is not None:
                 registries[key] |= {origin(url) for url in project.get("repositories") or ()}
-            plugin, task = next(((plugin, task) for plugin, task in STARTS if plugin in project.get("applies", ())),
-                                (None, None))
+            applies = project.get("applies", ())
+            plugin, task = next(((plugin, task) for plugin, task in STARTS if plugin in applies), (None, None))
             if plugin and unit is not None and build_file and result["returncode"] == 0:
                 path = project["path"]
                 start = {"root": unit["root"], "mode": "start", "runner": "gradle",
                          "argv": ["gradle", f"{'' if path == ':' else path}:{task}"],
                          "declared_in": f"{build_file}#plugins.{plugin}", "port": None, "needs_build": False}
+                if plugin == COMPOSE:
+                    start["surface"] = "desktop"
+                elif plugin == "application" and JAVAFX in applies:
+                    start |= {"surface": "desktop",
+                              "reaches": {"chain": [build_file], "tech": "javafx", "import": JAVAFX}}
                 if start not in starts:  # a build an earlier command configured in part prints it again
                     starts.append(start)
             for name in project.get("platforms") or () if build_file and result["returncode"] == 0 else ():

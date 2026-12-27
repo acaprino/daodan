@@ -27,22 +27,22 @@ function attach(first, read, invoke, allowed, inspect) {
     if (!before || command?.snapshot_id !== before.snapshot_id) return { status: 'stale' };
     const target = before.targets.find((_, i) => command.ref === 'r' + i);
     if (!target || Object.keys(command).length !== 2) return { status: 'denied' };
-    let stale = false, delivered = false;
+    let status = 'blocked', delivered = false;
     try {
       const pressed = await invoke(target, {
         async current() {
-          stale = !same(await read(), before.reading) || !same(await inspect(), before.state);
-          return !stale;
+          status = same(await read(), before.reading) && same(await inspect(), before.state) ? 'unknown' : 'stale';
+          return status === 'unknown';
         },
+        refused() { status = 'blocked'; }, // The reader explicitly reported not_delivered.
         async delivered() {
           delivered = same((await inspect()).events, [...before.state.events, target.name]);
           return delivered;
         },
       });
-      if (stale) return { status: 'stale' };
-      if (!pressed || !delivered) return { status: 'unknown' };
-      return { status: 'executed', hit: target.name, view: await observe() };
-    } catch { return { status: 'unknown' }; }
+      if (!pressed || !delivered) return { status };
+      return { status: 'executed', hit: target.name, view: await observe().catch(() => null) };
+    } catch { return { status }; }
   }
   return { observe, press };
 }
