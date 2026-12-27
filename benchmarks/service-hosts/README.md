@@ -48,8 +48,13 @@ without introducing new extra hosts. Prefer the smaller focused request if it pr
 exact host set from the full request, adds no extra-host cases and uses fewer input tokens
 (masked bytes if tokens are unavailable). Otherwise report the trade-off by case. The old
 20/20 threshold still describes the full challenge. A green run means the comparison ran.
-Transport failures leave quality unmeasured. One draw per context with hand-picked proof
-cannot establish repeatability, automatic retrieval, caller attribution or actual network use.
+Transport failures leave quality unmeasured.
+
+For the [three repetitions](../../docs/plans/ia-revisione-cumulativa.md#4-esperimenti-sulla-richiesta-e-chiusura)
+use the same inputs and instructions each time. Report paired gains and losses for each run,
+cases that change, and the median input tokens. Only recommend a reduction that meets the rule
+in all three runs. This isolates the source lines to send. Hand-picked proof cannot establish
+automatic retrieval, the value of other configuration files, caller attribution or network use.
 
 Run only on the owner's request. For an interrupted comparison select only the missing context.
 
