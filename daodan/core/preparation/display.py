@@ -48,10 +48,24 @@ WINDOW = ("xauth", "python3-xlib", "dbus-daemon", "at-spi2-core", "python3-gi", 
 # of `libraries` cannot find them. Python: Tk, a module of the system interpreter, and that interpreter's `python` name
 # (a script with no environment of its own runs with it). The libraries of a toolkit's wheels, Qt's among them, come
 # from the scan (`benchmarks/module-runtime/README.md`, «Decision rule», system libraries).
+# JavaFX and Compose unpack their libraries from a jar when the program starts, where the scan does not look: what those
+# of openjfx 21.0.5 and skiko 0.9.22 need (`readelf -d`, `libraries.TABLE`), with the X11 libraries of the JDK's windows
+# (Ubuntu's openjdk-17-jre depends on them).
+JVM = ("libgtk-3-0t64", "libgl1", "libxxf86vm1", "libxtst6", "libxi6", "libxrender1", "libxext6", "libfontconfig1",
+       "libasound2t64")
 DESKTOP = {
     "python": ("python3-tk", "python-is-python3"),
     # Native window runtimes load X11, keyboard and software rendering libraries dynamically.
     "cargo": ("libx11-xcb1", "libxcursor1", "libxi6", "libxkbcommon-x11-0", "libegl1", "libgl1", "libgl1-mesa-dri"),
+    # Fyne (https://docs.fyne.io/started/quick/) and Gio (https://gioui.org/doc/install/linux) compile C against these.
+    "go": ("gcc", "pkg-config", "libgl1-mesa-dev", "xorg-dev", "libwayland-dev", "libxkbcommon-dev", "libx11-dev",
+           "libx11-xcb-dev", "libxkbcommon-x11-dev", "libgles2-mesa-dev", "libegl1-mesa-dev", "libffi-dev",
+           "libxcursor-dev", "libvulkan-dev"),
+    # Avalonia's own list (https://docs.avaloniaui.net/docs/deployment/linux), then the X11 libraries its assembly and
+    # Uno's name for the runtime to load (`DllImport`, read in Avalonia.X11 11.2.3 and Uno.WinUI.Runtime.Skia.X11 5.6.30).
+    "dotnet": ("libx11-6", "libice6", "libsm6", "libfontconfig1", "libxcursor1", "libxext6", "libxi6", "libxrandr2",
+               "libgl1"),
+    **dict.fromkeys(("gradle", "maven"), JVM),
 }
 # Where a desktop start's shared objects are: the project, the Python environments its restores made (uv's and pip's in
 # `VENVS`, Poetry's under `HOME`), and the interpreters uv downloads (under `HOME`).
