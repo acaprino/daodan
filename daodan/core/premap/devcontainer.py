@@ -352,18 +352,19 @@ def _script(words: list[str], folder: str | None, context: FactContext, depth: i
     """`_serving` of a script of `package.json`. One named `dev`, `serve` or `start` also starts a program these tables
     do not know (`nodemon server.js`), never a checker, a test runner or an asset builder."""
     names = composer_scripts.START_SCRIPTS  # not at import: that module and this one import each other
-    manifest = npm_lock.manifests(context).get(folder) if folder else None
-    if (selected := _elsewhere(words)) or manifest is None:  # another package's, or one the snapshot does not hold:
-        target, _ = npm_wrappers.dispatched(selected or words, names)  # only the script's name says that it starts
-        return [({}, words[0], words[1:])] if target in names else []
-    scripts = manifest.get("scripts")
-    if not isinstance(scripts, dict):
-        return []
-    target, _ = npm_wrappers.dispatched(words, scripts)
-    if target is None and PurePosixPath(words[0]).name in ("yarn", "pnpm") and words[1:]:
-        return _serving(words[1:], folder, context, depth + 1)  # they run a dependency's program by its name alone
+    selected = _elsewhere(words)
+    manifest = npm_lock.manifests(context).get(folder) if folder and not selected else None
+    scripts = names  # another package's, or of one the snapshot does not hold: only the script's name says it starts
+    if manifest is not None:
+        scripts = manifest["scripts"] if isinstance(manifest.get("scripts"), dict) else {}
+    said = selected or words
+    target, _ = npm_wrappers.dispatched(said, scripts)
+    if target is None and PurePosixPath(said[0]).name in ("yarn", "pnpm") and said[1:]:
+        return _serving(said[1:], None if selected else folder, context, depth + 1)  # a dependency's program by its name
     if target not in scripts:
         return []
+    if manifest is None:
+        return [({}, words[0], words[1:])]
     wireit = manifest.get("wireit")
     rel = posixpath.normpath(posixpath.join(folder, "package.json"))
     wireit = wireit if isinstance(wireit, dict) else None

@@ -322,7 +322,7 @@ def test_a_script_is_read_in_the_folder_the_command_enters_and_composer_s_too(tm
     ("npm ci && cd web && npm run dev", 5175), ("bash -c 'cd web && npm run dev'", 5175), ("(cd web); npm run dev", 4000),
     ("cd $APP && npm run dev", None),  # the folder is computed: the script's name alone says that it starts
     ("npm run dev --workspace=web", None), ("npm run dev -w web", None), ("pnpm --filter web dev", None),
-    ("yarn workspace web dev", None), ("npm run dev -- --port 5180", 4000)])
+    ("yarn workspace web dev", None), ("npm run dev -- --port 5180", 5180)])
 def test_the_script_is_the_one_of_the_folder_and_the_package_the_command_names(tmp_path, command, port):
     [start] = _starts(tmp_path, {"postStartCommand": command}, {
         "package.json": '{"name": "shop", "scripts": {"dev": "next dev -p 4000"}}',
