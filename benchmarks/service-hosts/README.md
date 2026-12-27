@@ -21,6 +21,42 @@ hardware-independent speed claim or pass/fail based on elapsed time.
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
 sites separately from literal controls. Only the optional second stage uses a model.
 
+### Which lines should accompany a call?
+
+**Example.** A shop builds a URL from a variable set forty lines earlier. The nearby lines show
+the request but omit its destination. Compare what Janura recovers when given the definition,
+and whether it still gets the same hosts after removing the surrounding lines.
+
+Protocol fixed on 27 December 2026 before comparing the [20 labelled sites](cases.json).
+On a Windows Actions runner, read the pinned public files once as data. Mask before slicing
+and check the final payload again. Keep the [instructions, ordering and scoring](judgement.md)
+identical across three independent batches, one Janura request each, without tools or retries.
+
+| Context | Lines sent | Question |
+|---|---|---|
+| `nearby` | Site and up to three lines on either side, with only visible proof coordinates | What can a window tell us? |
+| `full` | The same window plus all annotated proof lines | What does adding distant definitions recover? |
+| `focused` | Site and all annotated proof lines alone | Can we omit neighbours? |
+
+Compare exact host sets by case. Record gains **and** losses, extra hosts, nonempty subsets,
+explicit empty lists, other unanswered rows, target class, masked bytes, latency, usage and cost
+when reported. Cases 4, 5, 7, 8 and 10–15 have distant proof. Cases 1–3, 6 and 9 have nearby
+definitions. Cases 16–20 are literal controls. Changes on identical inputs show variability.
+
+Prefer adding distant lines if they recover more exact sets than they lose on the distant group
+without introducing new extra hosts. Prefer the smaller focused request if it preserves every
+exact host set from the full request, adds no extra-host cases and uses fewer input tokens
+(masked bytes if tokens are unavailable). Otherwise report the trade-off by case. The old
+20/20 threshold still describes the full challenge. A green run means the comparison ran.
+Transport failures leave quality unmeasured. One draw per context with hand-picked proof
+cannot establish repeatability, automatic retrieval, caller attribution or actual network use.
+
+Run only on the owner's request. For an interrupted comparison select only the missing context.
+
+```sh
+gh workflow run windows-containers.yml --ref develop -f host_context=compare
+```
+
 ### Judging the labelled sites with their proof, 14 December 2026
 
 **Accuracy is unknown.** [Rule A](candidates.md) offered 20 of 20 labelled lines, including 14 and 15.
@@ -57,14 +93,7 @@ the [earlier offline checks](https://modal.com/apps/alfio-caprino/main/ap-2LUjsE
 at two cores and 4 GiB gives about $0.00020 for pytest alone at [Modal rates](https://modal.com/pricing).
 The gateway charge cannot be estimated from this response.
 
-Run serially. The ordinary worker has no model key. The last command requires the isolated
-`daodan-llm` worker and spends one new inference attempt.
-
-```sh
-pip install 'modal[api-proxy-support]'
-modal run tests/modal_pytest.py --args "benchmarks/service-hosts/judgement.py benchmarks/service-hosts/review.py -s -q"
-modal run tests/modal_live_llm.py --args "benchmarks/service-hosts/judgement.py -s -q -x"
-```
+For a single replay use the Windows command above with `host_context=full`.
 
 ### Scanner controls
 

@@ -116,6 +116,7 @@ nothing: the repository is public and the runners are the standard ones.
 | Proof | Command |
 | --- | --- |
 | Real containers on Windows: how far each of 17 tools is, «Avvia» and «Spegni» | `gh workflow run windows-containers.yml --ref develop` |
+| [Compare three contexts for the same 20 service hosts](../benchmarks/service-hosts/README.md#which-lines-should-accompany-a-call) on Windows with Janura, without running project code | `gh workflow run windows-containers.yml --ref develop -f host_context=compare` |
 | One of those tools | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_tool_progress.py -k "real_container and maven"'` |
 | Next.js routes, one version ([all the cases](../benchmarks/tool-coverage/version-cases.json)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_next_versions.py -k "routers-14.2.35"'` |
 | The windows of Rust, .NET (Avalonia, Uno and GirCore), Go, Gradle, Maven, Qt with CMake, GTK with Meson in C, Python and JavaScript, and a desktop entry ([decision](adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_desktop_languages.py -k real_window'` |
