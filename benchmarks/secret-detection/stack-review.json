@@ -129,7 +129,7 @@
       "vuepress", "zensical"
     ],
     "test": [
-      "archunit", "ava", "capybara", "chai", "dart-test", "detox", "exunit", "faker",
+      "archunit", "ava", "capybara", "cargo-nextest", "chai", "dart-test", "detox", "exunit", "faker",
       "flutter-test", "fscheck", "jest", "jsdom", "junit", "junit-jupiter", "kotest", "kotlin-test", "lighthouse",
       "locust", "mochajs", "mockall", "mockito", "mockk", "mockserver", "mstest", "node-test", "nunit", "phppest",
       "phpunit", "proptest", "protractor", "pytest", "pytest-cov", "reqnroll", "rest-assured", "robolectric", "rspec",

@@ -46,6 +46,7 @@ def test_every_id_has_one_destination_and_every_integration_its_owner(result):
     assert by_id["pdm"]["operations"]["read-commands"] == ["_pyproject"]
     assert by_id["taskipy"]["operations"]["read-commands"] == ["_pyproject"]
     assert by_id["pipenv"]["operations"]["read-commands"] == ["_pipenv"]
+    assert by_id["cargo-nextest"]["operations"]["read-model"] == ["nextest"]
     assert "buildkite" not in by_id  # a service recognized by a file: no package, no version in the project
     assert {"vcpkg", "conan", "lerna"} <= {row["name"] for row in result["additional"]}
 
