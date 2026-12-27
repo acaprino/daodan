@@ -1866,12 +1866,18 @@ def installed(stated):
 def test_a_name_is_handed_to_mise_and_nvm_s_names_become_mise_s():
     """mise resolves `lts`, `lts/<line>` and `latest` itself (mise v2026.11.8, node.rs `get_aliases`), and rustup's
     channels through its Rust backend. nvm's `lts/*` (which mise reads only in an `.nvmrc` of its own) and `node`
-    it does not take: as mise's (`node.NVM`). An image's tag that holds no version names a variant, never a release."""
-    for version, asked in (("lts/*", "node@lts"), ("node", "node@latest"), ("lts/hydrogen", "node@lts/hydrogen")):
+    it does not take, nor setup-node's `current` and setup-go's `stable`: as mise's (`CHANNELS`). An image's tag that
+    holds no version names a variant, never a release."""
+    for version, asked in (("lts/*", "node@lts"), ("node", "node@latest"), ("lts/hydrogen", "node@lts/hydrogen"),
+                           ("current", "node@latest")):
         names, found = installed([{"tool": "node", "version": version, "declared_in": ".nvmrc"}])
         assert names == [asked] and found["gaps"] == [] and found["files"] == [preparation.MISE]
     rustup = {"tool": "rust", "version": "stable", "declared_in": "rust-toolchain.toml"}
     assert installed([rustup])[0] == ["rust@stable"]
+    # Fyne: the CI's `stable` beside the minimum of `go.mod`
+    ci = {"tool": "go", "version": "stable", "declared_in": ".github/workflows/test.yml#jobs.lint.steps.1"}
+    assert installed([ci])[0] == ["go@latest"]
+    assert installed([{"tool": "go", "version": "1.22.0", "declared_in": "go.mod"}, ci])[1]["gaps"] == []
     names, found = installed([{"tool": "node", "version": "lts-alpine", "declared_in": "web/Dockerfile"}])
     assert names == [] and [(gap["tool"], gap["version"]) for gap in found["gaps"]] == [("node", "lts-alpine")]
 

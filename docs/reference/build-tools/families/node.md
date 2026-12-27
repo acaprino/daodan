@@ -90,7 +90,7 @@ Node without stating an npm version, Daodan keeps the npm shipped with that decl
 ([ADR](../../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)):
 
 - A whole or partial version and a name (`lts`, `lts/iron`, `latest`) go to mise as written. nvm's `node`, `stable`
-  and `lts/*` become mise's `latest`, `latest` and `lts` (`NVM`).
+  and `lts/*` become mise's `latest`, `latest` and `lts` (`NVM`). `current` of `actions/setup-node` is `latest` too.
 - A range (`engines` `>=20`, `^1.1`, `20.x`) becomes the newest release of `mise ls-remote <tool>` that npm's own
   `semver` admits, judged on Daodan's Node in the container (`newest`); mise installs that release. A version or a name
   of the same tool beside the range is installed instead, and the range is only checked by `verify`.

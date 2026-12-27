@@ -305,6 +305,7 @@ RESOLVERS = {
     "python": python.newest,
 }
 MINIMUMS = {"go": go.MINIMUMS}
+CHANNELS = {"go": go.CHANNELS, "node": node.NVM}  # the names that mise does not take, as its own
 
 RESTORES = {
     **jvm.RESTORES,
@@ -386,8 +387,7 @@ def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tup
         minimum = posixpath.basename(str(item.get("declared_in") or "").split("#")[0]) in MINIMUMS.get(tool, ())
         if minimum and tool == "go":
             version = version.removeprefix("go")
-        if tool == "node":
-            version = node.NVM.get(version, version)
+        version = CHANNELS.get(tool, {}).get(version, version)
         # Native publishers use calendar tags or Arm release identifiers. Their installer checks
         # the complete identifier against the upstream format before using it in a URL.
         kind = "pin" if tool in NATIVE_HOSTS and version[:1].isdigit() else versions.tool_request(version)
