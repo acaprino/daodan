@@ -107,7 +107,7 @@ variables of the suite's own job ([decision](../../adr/2026-12-27-observe-nextes
 | one test at a time: `--test-threads 1`, `-j 1`, `--no-capture`, `NEXTEST_TEST_THREADS`, the profile's `test-threads` | `env RUST_TEST_THREADS=1` before the command: libtest reads it, and a benchmark with a harness of its own does not refuse it |
 | `-P` and `--profile`, retries, timeouts, another number of threads, reports | left out: they are nextest's |
 | `-E`, `--partition`, `+<toolchain>`, the profile's `default-filter`, `run-extra-args` and `scripts`, the settings of a profile that the shell or an unresolved CI job chooses | left out, with the gap `test_selection_widened` |
-| `--archive-file` and the other builds made elsewhere, an unknown option, a word the shell computes that `cargo test` would take, `cross-env` or an option of `env` before `cargo` | the suite does not run, with the gap `runner_not_observed` |
+| `--archive-file` and the other builds made elsewhere, an unknown option, a word the shell computes that `cargo test` would take, `cross-env` or `env -u` before `cargo` | the suite does not run, with the gap `runner_not_observed` |
 
 **Example.** The shop's CI runs `cargo nextest run --profile ci -p inventory`. The App shows that command, and Daodan
 runs `cargo test -p inventory --tests --no-fail-fast`. `ci` stays out: Cargo would look for that profile in

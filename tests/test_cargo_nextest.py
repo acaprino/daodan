@@ -481,7 +481,7 @@ def test_the_profiles_have_their_line_and_settings():
 
 
 def test_a_suite_behind_a_program_daodan_does_not_read_is_a_gap_and_never_starts_nextest():
-    for line in ("cross-env RUST_LOG=1 cargo nextest run", "env --chdir=cart cargo nextest run"):
+    for line in ("cross-env RUST_LOG=1 cargo nextest run", "env -u RUST_LOG cargo nextest run"):
         facts, _ = read_ci((WORKFLOW, workflow(test=job(line))))
         assert suites(facts) == [line.split()]
         plan = rust.plan(record_of(*suites(facts)), sorted(CRATE), CRATE.get)
