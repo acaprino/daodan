@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import time
+import urllib.error
 import urllib.request
 
 import pytest
@@ -59,16 +60,58 @@ def context_row(row, context):
             "lines": {i: text for i, text in row["lines"].items() if int(i) in keep}}
 
 
+def test_read_site_uses_the_same_revision_when_raw_is_unavailable(monkeypatch):
+    from io import BytesIO
+
+    requests = []
+
+    def open_source(request, *, timeout):
+        requests.append(request.full_url)
+        if len(requests) == 1:
+            raise urllib.error.HTTPError(request.full_url, 503, "unavailable", {}, None)
+        assert request.get_header("Accept") == "application/vnd.github.raw+json"
+        return BytesIO(b"definition\ncall")
+
+    monkeypatch.setattr(urllib.request, "urlopen", open_source)
+    case = {"repo": "shop/shop", "commit": "abc", "path": "api.py", "line": 2, "proof": 1}
+    assert read_site(1, case)["lines"] == {"1": "definition", "2": "call"}
+    assert requests == ["https://raw.githubusercontent.com/shop/shop/abc/api.py",
+                        "https://api.github.com/repos/shop/shop/contents/api.py?ref=abc"]
+
+
+def test_read_site_stops_before_inference_if_both_reads_fail(monkeypatch):
+    def unavailable(request, *, timeout):
+        raise urllib.error.HTTPError(request.full_url, 404, "private detail", {}, None)
+
+    monkeypatch.setattr(urllib.request, "urlopen", unavailable)
+    with pytest.raises(pytest.fail.Exception) as failure:
+        read_site(3, {"repo": "shop/shop", "commit": "abc", "path": "api.py"})
+    assert str(failure.value) == "could not read site 3 (raw, API: HTTP 404, HTTP 404)"
+
+
 def read_site(site, case):
-    url = "https://raw.githubusercontent.com/{repo}/{commit}/{path}".format(**case)
+    raw = "https://raw.githubusercontent.com/{repo}/{commit}/{path}".format(**case)
+    api = "https://api.github.com/repos/{repo}/contents/{path}?ref={commit}".format(**case)
+    failures = []
+    for url in (raw, api):
+        request = urllib.request.Request(url, headers={"Accept": "application/vnd.github.raw+json"})
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                source = response.read(2_000_001)
+            break
+        except urllib.error.HTTPError as error:
+            error.close()
+            failures.append(f"HTTP {error.code}")
+        except OSError as error:
+            failures.append(type(error).__name__)
+    else:
+        pytest.fail(f"could not read site {site} (raw, API: {', '.join(failures)})", pytrace=False)
+    if len(source) > 2_000_000:
+        pytest.fail(f"oversized file at site {site}", pytrace=False)
     try:
-        with urllib.request.urlopen(url, timeout=30) as response:
-            source = response.read(2_000_001)
-        if len(source) > 2_000_000:
-            pytest.fail(f"oversized file at site {site}", pytrace=False)
         return excerpt(site, case, source.decode("utf-8"))
-    except (OSError, UnicodeError) as error:
-        pytest.fail(f"could not read site {site} ({type(error).__name__})", pytrace=False)
+    except UnicodeError:
+        pytest.fail(f"invalid UTF-8 at site {site}", pytrace=False)
     except ValueError as error:
         pytest.fail(str(error), pytrace=False)
 

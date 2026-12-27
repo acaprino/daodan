@@ -57,6 +57,12 @@ Run only on the owner's request. For an interrupted comparison select only the m
 gh workflow run windows-containers.yml --ref develop -f host_context=compare
 ```
 
+The [first Windows attempt](https://github.com/acaprino/daodan/actions/runs/52164631513)
+at `5edefd1ff` passed eight offline checks. The first file (case 8 in the reference)
+returned an HTTP error before any model request. The status was not recorded. If the raw
+download fails, read the same path and commit through GitHub's Contents API. Failure on
+both stops the experiment. No case is substituted or removed.
+
 ### Judging the labelled sites with their proof, 14 December 2026
 
 **Accuracy is unknown.** [Rule A](candidates.md) offered 20 of 20 labelled lines, including 14 and 15.
