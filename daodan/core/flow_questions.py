@@ -5,6 +5,7 @@ import hashlib
 import json
 
 from daodan.core import entries, flow_paths
+from daodan.core.delegated_tasks import CUT
 from daodan.core.system_brief import LIMIT
 
 
@@ -196,6 +197,8 @@ class Review:
             broken = f"{NOT_TEXT} ({error})"
         except (ValueError, RecursionError) as error:
             broken = f"{NOT_JSON} ({error})"
+        if outcome.get("truncated"):
+            broken = CUT
         if broken:
             self.refused = broken
         else:

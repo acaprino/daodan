@@ -53,7 +53,7 @@ Nel [registro](../../../daodan/core/pipeline/__init__.py) i lettori dei passi 5 
 | Compito | Chi legge la risposta | Che cosa aggiungono i passi 5 e 6 |
 | --- | --- | --- |
 | `stack_review` | `technologies.reviewed_modules`, in lettura | L’indice del 5 elenca i file che usano un pacchetto installato (`engine_pass.indexed_dependencies`, già letto da `technologies.runtime_stack`). È un incrocio deterministico, da provare a parte come regola. Le rotte del 6 non riguardano la domanda. |
-| `hosts` | `technologies.runtime_stack`, in lettura | Nulla. La domanda invia sei campi per riga. L’espressione e il valore della variabile, che deciderebbero un indirizzo dinamico, non nascono al 5 né al 6. |
+| `hosts` | `technologies.runtime_stack`, in lettura. La restituiscono solo lo strumento MCP dello stack e la riga di comando: la mappa e l’App non la mostrano | Nulla. La domanda invia sei campi per riga. L’espressione e il valore della variabile, che deciderebbero un indirizzo dinamico, non nascono al 5 né al 6. |
 | `runnable` | `module_commands.ensure`, all’inizio del 7 | Gli ingressi del 6 entrano già nella riga del modulo (`commands.entries`, al più `ENTRY_ITEMS`). Se la cambiano, il record scade e il pianificatore richiede `runnable` prima del piano. |
 | UI | `script_discovery.proposed` e `dynamic.app`, al 7 | Pagine e gestori potrebbero distinguere un’app web dalla documentazione. Non è misurato. Per una finestra desktop il 6 non porta nulla. |
 
@@ -122,9 +122,19 @@ Con IA disabilitata il lettore ignora ogni risposta IA, incluse regole del model
 
 La chiave di riuso di una risposta comprende prove e copertura pertinenti, istruzione, contratto, schemi di richiesta e risposta, versione del validatore, politica di mascheratura, limiti e impronta non segreta del profilo. Un cambio di contratto o profilo invalida il riuso anche a prove uguali. Per un endpoint privo di revisione stabile limitare il riuso alla stessa analisi e configurazione. Una nuova esecuzione senza nuovi fatti resta fuori dalla chiave.
 
-- `FindModules.fresh` resta com’è e controlla i record dei quattro compiti.
+**In codice dal 27 dicembre 2026.**
+
+- La chiave di `ui.json` comprende il motore, senza chiave né credenziali dell’indirizzo ([UI detection model](../../architecture/services/ai-touchpoints.md#ui-detection-model)).
+- `flow-rules.json` separa le regole fornite da quelle chieste dall’analisi. Le seconde si ricalcolano quando cambiano file, tecnologie, rotte, domanda o motore, e con IA disabilitata non hanno effetto ([regole fornite e regole chieste](../../concepts/flows-and-links.md#supplied-rules-and-rules-the-analysis-asked-for)).
+
+**Esempio.** Il negozio Cedar è stato analizzato con un modello locale. La persona ne sceglie un altro e rilancia senza toccare il codice. Daodan chiede di nuovo quali interfacce ci sono, invece di mostrare la risposta del primo. Con lo stesso modello non chiede nulla.
+
+**Resta proposto.**
+
+- `FindModules.fresh` controlla i record dei quattro compiti, come oggi.
+- Il limite alla stessa analisi per un endpoint senza revisione stabile: aspetta la [decisione del proprietario](../../plans/ia-revisione-cumulativa.md#2-chiave-di-riuso).
 - `ui_context._inputs_digest` e `delegated_tasks.digest` da soli non verificano l’intero contratto proposto. Uno stato `ran` non basta. Nessuna lettura implicita di vecchi file come ripiego.
-- La presenza di `project_rules` in `consolidate_links` non prova che le regole del modello siano ancora applicabili. Separare le regole della persona, verificare gli input e invalidare i soli collegamenti, percorsi e schede dipendenti.
+- Invalidare, quando cambiano le regole, i soli collegamenti, percorsi e schede dipendenti.
 
 ### 2.2 Responsabilità del codice
 
@@ -148,9 +158,9 @@ La chiave di riuso di una risposta comprende prove e copertura pertinenti, istru
 
 Il passo 7 conserva la politica di esecuzione, `run_commands=none`, le scelte della persona, le regole su host e autenticazione. Ogni nuovo comando del modello o rettifica richiede [selezione umana](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md). Nessun esito provoca un secondo giro di Kiri. Non si può osservare durante la stessa corsa ciò che solo una nuova esecuzione renderebbe raggiungibile.
 
-**Esempio.** Un verdetto `kind: cli` e `runnable: false` può oggi produrre `box_module_inconsistent` in `runnable.check`, mentre `runnable.units` esclude il modulo comunque. La proposta conserva il candidato e il motivo del conflitto. I test per il modulo restano una decisione distinta.
+**Esempio.** Il modello dice che il modulo `tools` è `kind: cli` e `runnable: false`. Una riga di comando si avvia, quindi le due cose si contraddicono. `runnable.check` segnala `box_module_inconsistent` con il motivo e `runnable.units` tiene il modulo nel piano. I test per il modulo restano una decisione distinta.
 
-Questa protezione richiede una modifica a `runnable.units` e ai suoi consumatori. Un’esclusione richiede una classificazione coerente e completa. Una risposta UI vuota o parziale non toglie un avvio omesso: [vale già](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) per `dynamic.app.plan`. Una menzione di host non prova una connessione né autorizza il traffico. Nessuna risposta può cambiare una versione scelta dagli strumenti.
+Questa protezione è nel codice: per `runnable.units` un’esclusione richiede una classificazione coerente e completa. Anche un `false` senza classificazione lascia il modulo nel piano, con la stessa segnalazione. I consumatori in `module_commands` leggono solo quel risultato. Una risposta UI vuota o parziale non toglie un avvio omesso: [vale già](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) per `dynamic.app.plan`. Una menzione di host non prova una connessione né autorizza il traffico. Nessuna risposta può cambiare una versione scelta dagli strumenti.
 
 ## 4. Grafo, sintesi e sicurezza
 
@@ -175,7 +185,7 @@ Il 9 determina le vulnerabilità dai fatti grezzi e dal catalogo locale. Alla pr
 
 ### 5.1 Un turno condiviso
 
-La proposta mantiene `ask(system, schema, text)` per testo semplice. Quando il contenuto dipende dal percorso, il chiamante fornisce all’esecutore segmenti ordinati con percorso locale, contenuto completo e intervallo richiesto, prima di concatenare o tagliare. Un percorso necessario mancante blocca l’invio. Il percorso assoluto rimane locale.
+Il turno condiviso è costruito: `delegated_tasks.turn` ([decisione](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md)). `ask(system, schema, text)` resta per testo semplice. Chi legge un file per una domanda lo maschera intero con il suo percorso, prima di numerarlo, tagliarlo o citarlo. Il percorso assoluto rimane locale.
 
 1. Il compito seleziona prove e identificativi, prepara istruzioni di sistema fidate e uno schema di risposta chiuso. I dati del progetto, compresi nomi, commenti e log, restano dati non fidati.
 2. L’esecutore maschera ogni fonte con il relativo percorso, applica i ritagli e i limiti, assembla il messaggio e verifica di nuovo l’intero pacchetto. Ripete i controlli a ogni turno. Nella richiesta entrano solo dati pertinenti e consentiti.
@@ -185,13 +195,13 @@ La proposta mantiene `ask(system, schema, text)` per testo semplice. Quando il c
 
 **Esempio.** Mukade restituisce un testo che comincia con `{"ok":true}` e indica `truncated=true`. Daodan scarta l’intero turno anche se il primo oggetto è leggibile. Nessun elemento di quel turno diventa un risultato o alimenta la cache.
 
-Oggi `_ask_outcome` può già segnalare `truncated`. La proposta rende il blocco obbligatorio per `delegated_tasks.run` e la sua `invoke`, `graph_consolidation._ask_json` e `ui_context._EngineUIModel`. Conserva le segnalazioni specifiche già emesse e uniforma la causa del turno. Anche l’adattatore UI riceve `cancelled` e `retry_on_transient`.
+`delegated_tasks.run`, `graph_consolidation._ask_json` e `ui_context._EngineUIModel` usano lo stesso turno, con le stesse cause, lo stesso ritentativo transitorio e lo stesso annullamento. Una risposta integra arrivata prima dell’annullamento si conserva. `daodan ui detect` e le domande della mappa (`flow_questions`) rifiutano da sole una risposta troncata.
 
 ### 5.2 Domande successive e misure
 
 **Esempio.** Il modello chiede la prova `r5` offerta nella domanda. Daodan la trova nell’indice e la aggiunge al turno successivo. Una seconda richiesta identica senza nuove prove chiude il dialogo con la lacuna residua.
 
-Il [protocollo del compito](../../architecture/services/ai-task-protocol.md) e la [proposta di chiamata comune](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md) distinguono trasporto e decisione. Il compito sceglie se ammettere una proposta, un’astensione o una richiesta di contesto. Daodan verifica che il riferimento sia offerto, valido e non già esaurito. Il modello non apre file, non seleziona versioni e non ottiene nuovi permessi. Il compito termina con risposta conclusiva, nessuna nuova prova, annullamento o esaurimento di un limite. Definire prima della chiamata turni, dimensioni, durata e costi consentiti. Se un limite obbligatorio non è applicabile, segnalare il blocco.
+Il [protocollo del compito](../../architecture/services/ai-task-protocol.md) e la [decisione sulla chiamata comune](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md) distinguono trasporto e decisione. Il compito sceglie se ammettere una proposta, un’astensione o una richiesta di contesto. Daodan verifica che il riferimento sia offerto, valido e non già esaurito. Il modello non apre file, non seleziona versioni e non ottiene nuovi permessi. Il compito termina con risposta conclusiva, nessuna nuova prova, annullamento o esaurimento di un limite. Definire prima della chiamata turni, dimensioni, durata e costi consentiti. Se un limite obbligatorio non è applicabile, segnalare il blocco.
 
 Un tentativo transitorio ripete la stessa richiesta entro il budget. Un nuovo turno contiene prove o un errore di validazione utile previsto dal compito. Nessuna ripetizione automatica per troncamento o per ottenere una decisione diversa.
 
@@ -199,7 +209,7 @@ Un tentativo transitorio ripete la stessa richiesta entro il budget. Un nuovo tu
 | --- | --- |
 | Identità | Analisi, passo, compito, contratto, modalità, domanda, turno, tentativo e impronte delle prove. |
 | Causa | Distinguere disabilitato, non disponibile, input trattenuto, annullato, scaduto, errore motore, troncato, invalido, astensione ed esito valido. |
-| Misure | Propagare da `_ask_outcome` token di ingresso e uscita, importo, valuta o unità e durata del fornitore se presenti. Misurare separatamente il tempo trascorso con orologio monotono. Il timeout configurato è un limite. |
+| Misure | Già in `model-calls.jsonl`, una riga per processo: token, `cost_usd` se presenti e tempo trascorso con orologio monotono. La durata del fornitore non c’è. Il timeout configurato è un limite. |
 | Rendiconto | Contare tutti i tentativi anche falliti. Distinguere dati ignoti da zero e totali parziali da totali completi. Un riuso non addebita di nuovo l’inferenza originaria. |
 
 ## 6. Il pannello ordini di Cedar
@@ -303,7 +313,7 @@ Nel [campione storico di Stack Review](../../../benchmarks/stack-review/README.m
 
 ### 7.2 Ordine di adozione
 
-1. Rendere comune il turno Mukade. Provare gli stessi errori nei tre adattatori, a partire dalla risposta troncata.
+1. Turno Mukade comune: fatto, con gli stessi errori provati nei tre adattatori ([test](../../../tests/test_findings_model_tasks.py)).
 2. Applicare le protezioni del §3 prima di Kiri. Verificare i percorsi a IA spenta, parziali e con risultati già validi.
 3. Pesare a parte ogni regola che scrive un fatto chiuso dall’esecuzione, con i due casi del §1.2 come controlli.
 4. Provare Cedar dal piano all’osservazione e alla scheda con risposte registrate. Misurare la sintesi dell’8 anche su progetti senza UI, con più UI e con attribuzioni ambigue.
@@ -311,6 +321,7 @@ Nel [campione storico di Stack Review](../../../benchmarks/stack-review/README.m
 
 ## Riferimenti
 
+- [Piano di implementazione](../../plans/ia-revisione-cumulativa.md)
 - [Roadmap · IA nei nove passi](../../roadmap.md#ia-nei-nove-passi) e [misure del passo 4](../../roadmap.md#come-misurare-il-passo-4)
 - [Contratto dei nove passi](../pipeline-contract.md#the-nine-steps) e [inventario delle chiamate](../../architecture/services/ai-touchpoints.md#inventory)
 - [Selezione dei comandi](../../../daodan/core/delegated_tasks/module_commands.py) e [piano delle interfacce](../../../daodan/core/dynamic/app.py)

@@ -1,0 +1,362 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "winui-gallery",
+  "commit": "6da9e3ab57e4bdfd00082d47b151ac96b5d7ce9a",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "4551c19c41f686924c8a274a7ecd3d0de5df378c644b6e27af568c0b1c792151",
+   "premap": "4b51e40ceb59eaae296332ff9eaf99a891d708a6f0280c40f69e6f8440da0d1f",
+   "stack": "1e01992240f516503afb3b253f9716c5af969eba53562340bf0de888fc67ca49",
+   "technologies": "c74effcf9ad99fb677b2b9e5ec434e7125df1959cbe12c260d0a027754602211"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 2,
+    "model_unit_missing": 7,
+    "toolchain_undeclared": 2
+   },
+   "premap": {
+    "code_outside_units": 6,
+    "model_not_run": 2,
+    "model_unit_missing": 7,
+    "no_analyzer": 1,
+    "toolchain_undeclared": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.034,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.004,
+    "state": "not_run"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.006,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.028,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/microsoft/WinUI-Gallery",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.7,
+   "snapshot": 9.1
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winui"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 299,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "mstest",
+      "name": "MSTest.TestFramework"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Appium.WebDriver"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Axe.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "ColorCode.Core"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "ColorCode.WinUI"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Animations"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Controls.Primitives"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Controls.SettingsControls"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Converters"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MSTest.TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.Analyzers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CodeAnalysis.CSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Graphics.Win2D"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.TestPlatform.TestHost"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.CsWin32"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.CsWinRT"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.BuildTools"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.BuildTools.MSIX"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsAppSDK"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Text.Json"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "azure.ci": {
+      "file/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 153
+     },
+     "dotnet": {
+      "file/declared": 6
+     },
+     "msbuild": {
+      "file/declared": 6
+     },
+     "mstest": {
+      "package/declared": 3
+     },
+     "nuget": {
+      "file/declared": 6
+     },
+     "winui": {
+      "file/declared": 2
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 5,
+   "scope": 1
+  },
+  "technologies": [
+   "azure.ci",
+   "csharp",
+   "dotnet",
+   "msbuild",
+   "mstest",
+   "nuget",
+   "winui"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {
+   ".": [
+    "windows"
+   ]
+  }
+ }
+}

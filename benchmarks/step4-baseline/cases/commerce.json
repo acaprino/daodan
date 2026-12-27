@@ -1,0 +1,447 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "commerce",
+  "commit": "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "195f514263dac2e9db11fc9fc64f3dceb23ab173015a4e1f4d0b9702fde9acd4",
+   "premap": "6f919e515da22551535374c3d2335e9bdb54f58fcfbef0e46555eb3c253a1fa2",
+   "stack": "07162d290279f9eff9b80d98e9fef7d8e3158c6cbff25e41fd3b17a72e17c214",
+   "technologies": "f4fe76dc1bf2f1117eb3731fc282d05fea8303caa752f6050db084aae0af9a80"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 4,
+    "model_unit_missing": 1
+   },
+   "premap": {
+    "code_outside_units": 2,
+    "model_not_run": 4,
+    "model_unit_missing": 1
+   },
+   "stack": {},
+   "technologies": {}
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.008,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/vercel/commerce",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.5,
+   "snapshot": 1.4
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 2,
+   "ecosystems": [],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "nextjs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 67,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "headlessui",
+      "name": "@headlessui/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "heroicons",
+      "name": "@heroicons/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "geist"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sonner"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/container-queries"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/typography"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-tailwindcss"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "headlessui": {
+      "package/declared": 1
+     },
+     "heroicons": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 14
+     },
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 20,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 9
+  },
+  "technologies": [
+   "css",
+   "headlessui",
+   "heroicons",
+   "javascript",
+   "jsx",
+   "nextjs",
+   "nodejs",
+   "pnpm",
+   "postcss",
+   "prettier",
+   "react",
+   "react-dom",
+   "tailwind",
+   "typescript"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "package.json#scripts.start",
+    "image": false,
+    "line": 6,
+    "mode": "start",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "package.json#scripts.dev",
+    "image": false,
+    "line": 4,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

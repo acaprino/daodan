@@ -112,3 +112,16 @@ def version_lines(one: dict, number: int, own: dict) -> list[str]:
         f"( cd {cwd} && v=$(cargo -V 2>/dev/null | awk '{{print $2}}')"
         f' && [ -n "$v" ] && printf "DAODAN-VERSION {number} cargo %s\\n" "$v" || true )',
     ]
+
+
+def native_libraries(apps: Sequence[dict]) -> list[tuple[str, list[str]]]:
+    """For each program that opens a window, the command in which Cargo runs the build scripts of its crates
+    (`native_libraries.py`), with the options of the program's build, or of a `cargo run` that builds it."""
+    found = {}
+    for one in apps:
+        if one.get("surface") == "desktop" and (crates := crates_root(one)) is not None:
+            words = next((run["argv"] for run in (one.get("build"), one) if run and (run.get("argv") or ())[:2]
+                          in (["cargo", "build"], ["cargo", "run"])), [])
+            options = words[2:words.index("--") if "--" in words else None]
+            found[crates, *options] = ["cargo", "check", *options]
+    return [(root, command) for (root, *_), command in found.items()]

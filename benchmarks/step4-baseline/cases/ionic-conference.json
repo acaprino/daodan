@@ -1,0 +1,748 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "ionic-conference",
+  "commit": "189c41561fdcce7825cef5645797827a89d072d0",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "ba3bb9844b333f868452f52f0c8d779c8ffe1db233df0f8f06fa4cdd8ac6aec5",
+   "premap": "c56a6c8854d23350f89ab8189be6229b472116f5df7e31e4b34a110c2722acd3",
+   "stack": "e64ab67520f5cbc36e76170a2db0b202b1bd165188bbad3dc100983c747f6ae3",
+   "technologies": "f5bb7ed4c209e97a99dfad8bd2499db095a5538fee324ff69808df942bf715ce"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 6,
+    "model_unit_missing": 5,
+    "toolchain_undeclared": 1
+   },
+   "premap": {
+    "code_outside_units": 5,
+    "dependency_unresolved": 6,
+    "model_not_run": 6,
+    "model_unit_missing": 5,
+    "no_analyzer": 3,
+    "not_executed": 1,
+    "toolchain_undeclared": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.255,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.016,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.01,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/ionic-team/ionic-conference-app",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.8,
+   "snapshot": 2.0
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "capapp-spm",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "ios/App/CapApp-SPM/Package.swift",
+   "provenance": "build",
+   "root": "ios/App/CapApp-SPM",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "CapApp-SPM",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 1,
+   "ecosystems": [],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "android",
+    "angular",
+    "capacitorjs",
+    "ionic",
+    "uikit"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "css",
+    "html",
+    "java",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 94,
+   "surfaces": [
+    "web",
+    "android"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "capapp-spm",
+    "libraries": [
+     {
+      "ecosystem": "swiftpm",
+      "name": "capacitor-swift-pm"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.application:com.android.application.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.coordinatorlayout:coordinatorlayout"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core-splashscreen"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.espresso:espresso-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.ext:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.tools.build:gradle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.gms:google-services"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/common"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/forms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/platform-browser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/service-worker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "capacitorjs",
+      "name": "@capacitor/app"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "ionic",
+      "name": "@ionic/angular"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor/android"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor/haptics"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor/ios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor/keyboard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor/preferences"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor/splash-screen"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@capacitor/status-bar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "leaflet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rxjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tslib"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/build"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/compiler-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/language-service"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "ionic",
+      "name": "@ionic/angular-toolkit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "ionic",
+      "name": "@ionic/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "ionic",
+      "name": "@ionic/eslint-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "ionic",
+      "name": "@ionic/prettier-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "stylelint",
+      "name": "stylelint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@angular-eslint/builder"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@angular-eslint/schematics"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@capacitor/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/leaflet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "angular-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard-scss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-order"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 44,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "angular": {
+      "file/declared": 1,
+      "package/declared": 11
+     },
+     "capacitorjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "gradle": {
+      "file/declared": 2
+     },
+     "ionic": {
+      "package/declared": 5
+     },
+     "ios": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 3
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "renovate": {
+      "file/declared": 1
+     },
+     "scss": {
+      "extension/declared": 16
+     },
+     "stylelint": {
+      "package/declared": 1
+     },
+     "swift": {
+      "extension/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 20,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "uikit": {
+      "source/declared": 2
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "xcode": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 1,
+   "scope": 15
+  },
+  "technologies": [
+   "android",
+   "angular",
+   "capacitorjs",
+   "eslint",
+   "github.actions",
+   "gradle",
+   "ionic",
+   "ios",
+   "java",
+   "javascript",
+   "jsdom",
+   "junit",
+   "nodejs",
+   "npm",
+   "nvm",
+   "playwright",
+   "prettier",
+   "renovate",
+   "scss",
+   "stylelint",
+   "swift",
+   "swiftpm",
+   "typescript",
+   "uikit",
+   "vitest",
+   "xcode"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "package.json#scripts.start",
+    "image": false,
+    "line": 9,
+    "mode": "start",
+    "program": "npm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "web",
+    "android"
+   ]
+  }
+ }
+}

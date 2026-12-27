@@ -1,0 +1,415 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "suncal",
+  "commit": "1c3bb6846ccf9eb62ef3337230da72b551716fa5",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "7246d3ed551ea3ef913276bf9d354c2c6125bba85d724c1f618c5b5bd2a24aad",
+   "premap": "73fa1c68a0364aef0b9cf20cc382ec9bd1a4425dc8804663a64ad608fc0b62e8",
+   "stack": "1d0ca3554c10fb372d69ee79e1c8fb81e91efb576a35e9c4684795399d730ccd",
+   "technologies": "39474638fba5bfabb6153bc96ed327caf600867c92492c03b26f52582ac9d314"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 1
+   },
+   "premap": {
+    "model_not_run": 1,
+    "no_analyzer": 3
+   },
+   "stack": {},
+   "technologies": {}
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.012,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/sandialabs/suncal",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.8,
+   "snapshot": 12.8
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 12,
+   "declared_starts_count": 6,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 6,
+   "frameworks": [
+    "pyqt"
+   ],
+   "has_tool_start": true,
+   "id": "suncal",
+   "kind": "python-package",
+   "languages": [
+    "python"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 205,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "suncal",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "suncal",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "setuptools",
+      "name": "setuptools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "options.extras_require.gui",
+      "id": "pyqt",
+      "name": "pyqt6"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "options.install_requires",
+      "id": "matplotlib",
+      "name": "matplotlib"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "options.install_requires",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "options.install_requires",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "options.install_requires",
+      "id": "scipy",
+      "name": "scipy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "options.install_requires",
+      "name": "markdown"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "options.install_requires",
+      "name": "pint"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "options.install_requires",
+      "name": "sympy"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "matplotlib": {
+      "package/declared": 1
+     },
+     "numpy": {
+      "package/declared": 1
+     },
+     "pyqt": {
+      "package/declared": 1,
+      "source/declared": 46
+     },
+     "python": {
+      "extension/declared": 33
+     },
+     "pyyaml": {
+      "package/declared": 1
+     },
+     "scipy": {
+      "package/declared": 1
+     },
+     "setuptools": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 6
+  },
+  "technologies": [
+   "bash",
+   "matplotlib",
+   "numpy",
+   "pyqt",
+   "python",
+   "pyyaml",
+   "scipy",
+   "setuptools"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "46396f916100a7eee833482178bb8f4a9cfafb6cc4adaaaa6f0d31dd58950429",
+    "declared_in": "setup.cfg#options.entry_points.gui-scripts.suncalui",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "suncalui",
+    "root": ".",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "652ba97276586884f72050476c9caeee4eaadd57f5fea776cadc4669e8470cec",
+    "declared_in": "setup.cfg#options.entry_points.scripts.suncalrisk",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "suncalrisk",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "97d77615a748c1b2d52624f104fce14a8818a526592484ff4d850e698d944e03",
+    "declared_in": "setup.cfg#options.entry_points.scripts.suncalfit",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "suncalfit",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ca9ee28734dee07e7bce2b9bd5baf6b2532f94d8de256261d8e4583f3ba1b93c",
+    "declared_in": "setup.cfg#options.entry_points.scripts.suncalf",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "suncalf",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "debbad3e26e59a7219d02b0767ecdc546577fe783ca2c67a4603944dc1afce8f",
+    "declared_in": "setup.cfg#options.entry_points.scripts.suncalrev",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "suncalrev",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e6fd6b1d6afe64f1d064fa131647f24e3de15ce66af9b56bc09075c3ada01ed6",
+    "declared_in": "setup.cfg#options.entry_points.scripts.suncal",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "suncal",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "desktop"
+   ]
+  }
+ }
+}

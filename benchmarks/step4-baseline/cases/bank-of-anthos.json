@@ -1,0 +1,681 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "bank-of-anthos",
+  "commit": "db35fea9fd090150e2398106aadb475576f80d94",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "429217227ad179cfe3f5ebb3ce4fbd49aefa6e28c24dd575f69f3a18e74c5ad6",
+   "premap": "9155a4eaadaadd70c84a72653066dbc8848f7a2c2cc7ca0570825a10204afd97",
+   "stack": "75bc64093901234aa2697d5e05f831e3f7380a08500113bbe5e2021aa685d9f9",
+   "technologies": "828bf3ecc131722fa77502aa4bd40dd186d16658909b9c12f49e59b829d9f86a"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_unreadable": 1,
+    "model_not_run": 6,
+    "model_unit_missing": 9
+   },
+   "premap": {
+    "code_outside_units": 14,
+    "manifest_unreadable": 1,
+    "model_not_run": 6,
+    "model_unit_missing": 9,
+    "no_analyzer": 5,
+    "profile_mechanism_not_supported": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.008,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.022,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.043,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.005,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.307,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.111,
+    "state": "ran"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_run"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.105,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.015,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.007,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/GoogleCloudPlatform/bank-of-anthos",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.3,
+   "snapshot": 3.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ci-cd-pipeline",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline/cloud-build-trigger.tf",
+   "provenance": "build",
+   "root": "iac/tf-multienv-cicd-anthos-autopilot/modules/ci-cd-pipeline",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ci-cd-pipeline",
+   "used_by": [
+    "tf-multienv-cicd-anthos-autopilot"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 29,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "spring-boot",
+    "spring-data-jpa",
+    "spring-mvc"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "css",
+    "html",
+    "java",
+    "javascript",
+    "python",
+    "sql"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 86,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "tf-anthos-gke",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "iac/tf-anthos-gke/acm.tf",
+   "provenance": "build",
+   "root": "iac/tf-anthos-gke",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tf-anthos-gke",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "tf-multienv-cicd-anthos-autopilot",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "iac/tf-multienv-cicd-anthos-autopilot/apis.tf",
+   "provenance": "build",
+   "root": "iac/tf-multienv-cicd-anthos-autopilot",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tf-multienv-cicd-anthos-autopilot",
+   "used_by": [],
+   "uses": [
+    "ci-cd-pipeline"
+   ]
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "ci-cd-pipeline",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gcp": {
+      "package/declared": 5
+     },
+     "gcp.artifactregistry": {
+      "package/declared": 1
+     },
+     "gcp.cloudbuild": {
+      "package/declared": 1
+     },
+     "gcp.gcs": {
+      "package/declared": 3
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "gcp",
+      "name": "google-github-actions/auth"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "gcp",
+      "name": "google-github-actions/setup-gcloud"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jackson",
+      "name": "com.fasterxml.jackson.core:jackson-databind"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "postgresql",
+      "name": "org.postgresql:postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "redis",
+      "name": "io.lettuce:lettuce-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-log4j2"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-parent"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-web"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.auth0:java-jwt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud.tools:jib-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:libraries-bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-dependencies"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud:spring-cloud-gcp-starter-trace"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.guava:guava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-registry-stackdriver"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.logging.log4j:log4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.logging.log4j:log4j-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-checkstyle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jacoco:jacoco-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-dependencies"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 9
+     },
+     "bootstrap": {
+      "package/declared": 2
+     },
+     "css": {
+      "extension/declared": 2
+     },
+     "cypressci": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 7
+     },
+     "gcp": {
+      "package/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "googlefonts": {
+      "source/declared": 1
+     },
+     "hibernate": {
+      "package/declared": 4
+     },
+     "istio": {
+      "source/declared": 1
+     },
+     "jackson": {
+      "package/declared": 4
+     },
+     "java": {
+      "extension/declared": 7
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "jquery": {
+      "package/declared": 1
+     },
+     "junit-jupiter": {
+      "package/declared": 4
+     },
+     "kubernetes": {
+      "file/declared": 73
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "maven": {
+      "file/declared": 5
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 4
+     },
+     "postgresql": {
+      "package/declared": 6
+     },
+     "python": {
+      "extension/declared": 7,
+      "package/declared": 4
+     },
+     "redis": {
+      "package/declared": 4
+     },
+     "renovate": {
+      "file/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 27
+     },
+     "spring-data-jpa": {
+      "package/declared": 4
+     },
+     "spring-mvc": {
+      "package/declared": 4
+     }
+    }
+   },
+   {
+    "id": "tf-anthos-gke",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tf-multienv-cicd-anthos-autopilot",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gcp": {
+      "package/declared": 9
+     },
+     "gcp.artifactregistry": {
+      "package/declared": 1
+     },
+     "gcp.cloudbuild": {
+      "package/declared": 1
+     },
+     "gcp.gce": {
+      "package/declared": 4
+     },
+     "gcp.gcs": {
+      "package/declared": 3
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 17,
+   "scope": 25
+  },
+  "technologies": [
+   "bash",
+   "bootstrap",
+   "click",
+   "css",
+   "cypressci",
+   "docker",
+   "flask",
+   "gcp",
+   "gcp.artifactregistry",
+   "gcp.cloudbuild",
+   "gcp.gce",
+   "gcp.gcs",
+   "github.actions",
+   "googlefonts",
+   "grpc",
+   "gunicorn",
+   "hibernate",
+   "istio",
+   "jackson",
+   "java",
+   "javascript",
+   "jinja",
+   "jquery",
+   "junit-jupiter",
+   "kubernetes",
+   "locust",
+   "make",
+   "maven",
+   "maven-central",
+   "mockito",
+   "postgresql",
+   "pypi",
+   "pytest",
+   "pytest-cov",
+   "python",
+   "redis",
+   "renovate",
+   "requests",
+   "spring-boot",
+   "spring-data-jpa",
+   "spring-mvc",
+   "sqlalchemy",
+   "terraform",
+   "uv"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

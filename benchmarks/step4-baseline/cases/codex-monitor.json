@@ -1,0 +1,836 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 4,
+    "path": "src/features/update/utils/postUpdateRelease.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 76,
+    "path": "src-tauri/src/shared/account.rs",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 79,
+    "path": "src-tauri/src/shared/account.rs",
+    "tech": "openai"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "codex-monitor",
+  "commit": "dd61b9abd37de5ded86e82b9fe8a83fd49d46fa5",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "660864e45bccc63ef425767f185119a4cd24d870d3c154de7621d86123a64bb1",
+   "premap": "88b3668cfc7068debeabec8cdfdfa66385d50aee801de6676ea32dc89e6fe4b4",
+   "stack": "abc2f9c6a6ffe788d93e5fc041e04c4121e15241ba322eae47ae07f60080791e",
+   "technologies": "e21438a9732819f76eb85e11bbe76e22ba96e98258fb695d5e7935a5a24e4e93"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 5,
+    "model_unit_missing": 2
+   },
+   "premap": {
+    "code_outside_units": 4,
+    "model_not_run": 5,
+    "model_unit_missing": 2,
+    "no_analyzer": 3,
+    "not_executed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "cargo@1.99.1": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.026,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.014,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.009,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/Dimillian/CodexMonitor",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.8,
+   "snapshot": 25.1
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 35,
+   "declared_starts_count": 2,
+   "ecosystems": [],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react",
+    "tauri"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "cpp",
+    "css",
+    "html",
+    "javascript",
+    "rust",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 710,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github",
+   "openai"
+  ],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "id": "tauri",
+      "name": "tauri-build"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "tauri"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "block2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "cpal"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fix-path-env"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "git2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ignore"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-app-kit"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-av-foundation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-foundation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "portable-pty"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sha2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "shell-words"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-dialog"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-liquid-glass"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-notification"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-opener"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-process"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-updater"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-window-state"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-tungstenite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "toml_edit"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "whisper-rs"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "swatinem/rust-cache"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sentry",
+      "name": "@sentry/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-dialog"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-notification"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-opener"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-process"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-updater"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@pierre/diffs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-virtual"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@xterm/addon-fit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@xterm/xterm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "prismjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remark-gfm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tauri-plugin-liquid-glass-api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vscode-material-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/prismjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     }
+    ],
+    "mentioned": [
+     "github",
+     "openai"
+    ],
+    "resolved_libraries": 34,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "ios": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 3
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 42
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "nix": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 17,
+      "file/declared": 1
+     },
+     "sentry": {
+      "package/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tauri": {
+      "file/declared": 1,
+      "package/declared": 9
+     },
+     "testinglibrary": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 70,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     },
+     "xcode": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 2,
+   "scope": 16
+  },
+  "technologies": [
+   "bash",
+   "cargo",
+   "crates-io",
+   "css",
+   "eslint",
+   "github.actions",
+   "ios",
+   "javascript",
+   "jsdom",
+   "jsx",
+   "lucideicons",
+   "nix",
+   "nodejs",
+   "npm",
+   "react",
+   "react-dom",
+   "reqwest",
+   "rust",
+   "sentry",
+   "serde",
+   "serde-json",
+   "tauri",
+   "testinglibrary",
+   "tokio",
+   "typescript",
+   "vite",
+   "vitest",
+   "xcode"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "b52aab75681a41b49810e9169125293bbfde336bc1f54f24c0f9f052adbc5aad",
+    "declared_in": "package.json#scripts.tauri",
+    "image": false,
+    "line": 28,
+    "mode": "dev",
+    "program": "npm",
+    "root": ".",
+    "service": null,
+    "surface": "webview"
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "package.json#scripts.dev",
+    "image": false,
+    "line": 10,
+    "mode": "dev",
+    "program": "npm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "webview"
+   ]
+  }
+ }
+}

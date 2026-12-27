@@ -1,0 +1,1618 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "zlib",
+  "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "5b4e62622e0b903b1ee818368982e10a727ecef22dc1bb88ff5a875d39a0872d",
+   "premap": "ad6f5535cb0cbcf2304d452f019dc0fa9a87d6445c4be0f6f600ebcbb9fcee2d",
+   "stack": "88e2bc7a1d581e9efe707667bdb101ce798f7645472eed82bf25019fc1e49660",
+   "technologies": "04a96348bb5e5897260e4f877ddefcf7fd80807c4c90bde0984a9b6c1d938289"
+  },
+  "gaps": {
+   "modules": {
+    "dependency_unresolved": 15,
+    "manifest_unreadable": 1,
+    "model_not_run": 5,
+    "model_unit_missing": 11,
+    "ownership_ambiguous": 6
+   },
+   "premap": {
+    "code_outside_units": 6,
+    "manifest_unreadable": 1,
+    "model_not_run": 5,
+    "model_unit_missing": 11,
+    "no_analyzer": 10,
+    "ownership_ambiguous": 6
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "cargo@1.99.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.037,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.012,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.005,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/madler/zlib.git",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.7,
+   "snapshot": 8.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "miniunz@contrib/vstudio/vc10",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc10/miniunz.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc10",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "miniunz@contrib/vstudio/vc10",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "miniunz@contrib/vstudio/vc11",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc11/miniunz.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc11",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "miniunz@contrib/vstudio/vc11",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "miniunz@contrib/vstudio/vc12",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc12/miniunz.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc12",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "miniunz@contrib/vstudio/vc12",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "miniunz@contrib/vstudio/vc14",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc14/miniunz.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc14",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "miniunz@contrib/vstudio/vc14",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "miniunz@contrib/vstudio/vc17",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc17/miniunz.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc17",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "miniunz@contrib/vstudio/vc17",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "miniunz@contrib/vstudio/vc9",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc9/miniunz.vcproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc9",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "miniunz@contrib/vstudio/vc9",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "minizip@contrib/vstudio/vc10",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc10/minizip.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc10",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "minizip@contrib/vstudio/vc10",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "minizip@contrib/vstudio/vc11",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc11/minizip.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc11",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "minizip@contrib/vstudio/vc11",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "minizip@contrib/vstudio/vc12",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc12/minizip.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc12",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "minizip@contrib/vstudio/vc12",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "minizip@contrib/vstudio/vc14",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc14/minizip.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc14",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "minizip@contrib/vstudio/vc14",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "minizip@contrib/vstudio/vc17",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc17/minizip.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc17",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "minizip@contrib/vstudio/vc17",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "minizip@contrib/vstudio/vc9",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc9/minizip.vcproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc9",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "minizip@contrib/vstudio/vc9",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "c",
+    "cpp",
+    "csharp"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 84,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testzlib@contrib/vstudio/vc10",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc10/testzlib.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc10",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "testzlib@contrib/vstudio/vc10",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testzlib@contrib/vstudio/vc11",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc11/testzlib.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc11",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "testzlib@contrib/vstudio/vc11",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testzlib@contrib/vstudio/vc12",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc12/testzlib.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc12",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "testzlib@contrib/vstudio/vc12",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testzlib@contrib/vstudio/vc14",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc14/testzlib.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc14",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "testzlib@contrib/vstudio/vc14",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testzlib@contrib/vstudio/vc17",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc17/testzlib.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc17",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "testzlib@contrib/vstudio/vc17",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testzlib@contrib/vstudio/vc9",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc9/testzlib.vcproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc9",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "testzlib@contrib/vstudio/vc9",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testzlibdll@contrib/vstudio/vc10",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc10/testzlibdll.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc10",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "testzlibdll@contrib/vstudio/vc10",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testzlibdll@contrib/vstudio/vc11",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc11/testzlibdll.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc11",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "testzlibdll@contrib/vstudio/vc11",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testzlibdll@contrib/vstudio/vc12",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc12/testzlibdll.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc12",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "testzlibdll@contrib/vstudio/vc12",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testzlibdll@contrib/vstudio/vc14",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc14/testzlibdll.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc14",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "testzlibdll@contrib/vstudio/vc14",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testzlibdll@contrib/vstudio/vc17",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc17/testzlibdll.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc17",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "testzlibdll@contrib/vstudio/vc17",
+   "used_by": [],
+   "uses": [
+    "zlibvc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testzlibdll@contrib/vstudio/vc9",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc9/testzlibdll.vcproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc9",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "testzlibdll@contrib/vstudio/vc9",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "zlibstat@contrib/vstudio/vc10",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc10/zlibstat.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc10",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "zlibstat@contrib/vstudio/vc10",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "zlibstat@contrib/vstudio/vc11",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc11/zlibstat.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc11",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "zlibstat@contrib/vstudio/vc11",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "zlibstat@contrib/vstudio/vc12",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc12/zlibstat.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc12",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "zlibstat@contrib/vstudio/vc12",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "zlibstat@contrib/vstudio/vc14",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc14/zlibstat.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc14",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "zlibstat@contrib/vstudio/vc14",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "zlibstat@contrib/vstudio/vc17",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc17/zlibstat.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc17",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "zlibstat@contrib/vstudio/vc17",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "zlibstat@contrib/vstudio/vc9",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc9/zlibstat.vcproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc9",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "zlibstat@contrib/vstudio/vc9",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "zlibvc@contrib/vstudio/vc10",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc10/zlibvc.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc10",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "zlibvc@contrib/vstudio/vc10",
+   "used_by": [
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "minizip",
+    "minizip",
+    "minizip",
+    "minizip",
+    "minizip",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "zlibvc@contrib/vstudio/vc11",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc11/zlibvc.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc11",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "zlibvc@contrib/vstudio/vc11",
+   "used_by": [
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "minizip",
+    "minizip",
+    "minizip",
+    "minizip",
+    "minizip",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "zlibvc@contrib/vstudio/vc12",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc12/zlibvc.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc12",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "zlibvc@contrib/vstudio/vc12",
+   "used_by": [
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "minizip",
+    "minizip",
+    "minizip",
+    "minizip",
+    "minizip",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "zlibvc@contrib/vstudio/vc14",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc14/zlibvc.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc14",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "zlibvc@contrib/vstudio/vc14",
+   "used_by": [
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "minizip",
+    "minizip",
+    "minizip",
+    "minizip",
+    "minizip",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "zlibvc@contrib/vstudio/vc17",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc17/zlibvc.vcxproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc17",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "zlibvc@contrib/vstudio/vc17",
+   "used_by": [
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "minizip",
+    "minizip",
+    "minizip",
+    "minizip",
+    "minizip",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "zlibvc@contrib/vstudio/vc9",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "contrib/vstudio/vc9/zlibvc.vcproj",
+   "provenance": "build",
+   "root": "contrib/vstudio/vc9",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "zlibvc@contrib/vstudio/vc9",
+   "used_by": [
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "miniunz",
+    "minizip",
+    "minizip",
+    "minizip",
+    "minizip",
+    "minizip",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll",
+    "testzlibdll"
+   ],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "miniunz@contrib/vstudio/vc10",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "miniunz@contrib/vstudio/vc11",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "miniunz@contrib/vstudio/vc12",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "miniunz@contrib/vstudio/vc14",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "miniunz@contrib/vstudio/vc17",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "miniunz@contrib/vstudio/vc9",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "minizip@contrib/vstudio/vc10",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "minizip@contrib/vstudio/vc11",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "minizip@contrib/vstudio/vc12",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "minizip@contrib/vstudio/vc14",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "minizip@contrib/vstudio/vc17",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "minizip@contrib/vstudio/vc9",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/build_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/run_fuzzers"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "c": {
+      "extension/declared": 8
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 3
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 3
+     },
+     "make": {
+      "file/declared": 6
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "testzlib@contrib/vstudio/vc10",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "testzlib@contrib/vstudio/vc11",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "testzlib@contrib/vstudio/vc12",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "testzlib@contrib/vstudio/vc14",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "testzlib@contrib/vstudio/vc17",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "testzlib@contrib/vstudio/vc9",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "testzlibdll@contrib/vstudio/vc10",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "testzlibdll@contrib/vstudio/vc11",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "testzlibdll@contrib/vstudio/vc12",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "testzlibdll@contrib/vstudio/vc14",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "testzlibdll@contrib/vstudio/vc17",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "testzlibdll@contrib/vstudio/vc9",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "zlibstat@contrib/vstudio/vc10",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "zlibstat@contrib/vstudio/vc11",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "zlibstat@contrib/vstudio/vc12",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "zlibstat@contrib/vstudio/vc14",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "zlibstat@contrib/vstudio/vc17",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "zlibstat@contrib/vstudio/vc9",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "zlibvc@contrib/vstudio/vc10",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "zlibvc@contrib/vstudio/vc11",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "zlibvc@contrib/vstudio/vc12",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "zlibvc@contrib/vstudio/vc14",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "zlibvc@contrib/vstudio/vc17",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 6
+     }
+    }
+   },
+   {
+    "id": "zlibvc@contrib/vstudio/vc9",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 2,
+   "scope": 0
+  },
+  "technologies": [
+   "bash",
+   "c",
+   "cmake",
+   "cplusplus",
+   "csharp",
+   "dotnet",
+   "github.actions",
+   "make",
+   "msbuild",
+   "nuget"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

@@ -1,0 +1,439 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "koa",
+  "commit": "22eb9fa6262c33a2083d64b5de0271aa6948bb92",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "d04e18da279d7892ff6bdce1971f29f45917bfcb0f67cad4b37e23a0dd3ed2cb",
+   "premap": "6a24867d2ce9c34ad0e2c116635a4a0660f7df8449f0a3c928a0039c1dfa286a",
+   "stack": "dac67bea2b0980f31c4117253ba3aa461412c567dacd8d84d02d5d3e98a0c45d",
+   "technologies": "fd81af1388d299de4ee7b748e4e8eed6dcdb1ab81df1d3183b37f0a9428666f9"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 3,
+    "model_unit_missing": 1
+   },
+   "premap": {
+    "code_outside_units": 4,
+    "model_not_run": 3,
+    "model_unit_missing": 1,
+    "not_executed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.011,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/koajs/koa",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.6,
+   "snapshot": 2.4
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 91,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "codecov",
+      "name": "codecov/codecov-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "accepts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "content-disposition"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "content-type"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cookies"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "delegates"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "destroy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "encodeurl"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "escape-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fresh"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "http-assert"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "http-errors"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "koa-compose"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mime-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "on-finished"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "parseurl"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "statuses"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "type-is"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vary"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsonschema",
+      "name": "ajv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "c8"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "gen-esm-wrapper"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "snazzy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "standard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "supertest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tinybench"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 25,
+    "technologies": {
+     "codecov": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "javascript": {
+      "extension/declared": 13
+     },
+     "jsonschema": {
+      "package/declared": 1
+     },
+     "node-test": {
+      "source/declared": 75
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "npm": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 1,
+   "scope": 4
+  },
+  "technologies": [
+   "codecov",
+   "dependabot",
+   "github.actions",
+   "javascript",
+   "jsonschema",
+   "node-test",
+   "nodejs",
+   "npm"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

@@ -939,17 +939,13 @@ class MapService:
             stored = _json(recorded) if recorded.is_file() else {}
             if stored and (stored.get("schema") != flow_model.RULES_SCHEMA or not isinstance(stored.get("rules"), list)):
                 raise ValueError("unrecognized flow rules schema")
-            saved_rules = flow_model.validate_rules(stored["rules"], recorded=True) if stored else []
+            saved_rules = flow_model.recorded_rules(stored) if stored else []
             classified = flow_questions.answered(manifest.path, saved_rules, shape_answers) if shape_answers is not None else []
             ready = rules is not None or bool(stored and stored.get("project_rules", True))
-            if rules is not None:
-                # Updating the route/store rules preserves previously classified shapes.
-                replaced = {(r.get("reader"), r.get("shape")) for r in rules}
-                saved_rules = [r for r in saved_rules if "shape" in r and (r["reader"], r["shape"]) not in replaced] + rules
             rule_update = None
             if rules is not None or classified:
-                saved_rules = flow_model.validate_rules([*saved_rules, *classified], recorded=True)
-                proposed = {"schema": flow_model.RULES_SCHEMA, "rules": saved_rules, "project_rules": ready}
+                proposed = flow_model.supplied(stored, rules, classified)
+                saved_rules = flow_model.recorded_rules(proposed)
                 if proposed != stored:
                     if trace_decision is not None:
                         rule_update = proposed

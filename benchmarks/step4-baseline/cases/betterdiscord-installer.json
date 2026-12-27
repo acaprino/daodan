@@ -1,0 +1,541 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 15,
+    "path": "betterdiscord/download.go",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 20,
+    "path": "betterdiscord/download.go",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 39,
+    "path": "app.go",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "betterdiscord-installer",
+  "commit": "ee51577234459dff98cd206cbaf78dae70b9b9d6",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "6155674acec6ec39fce53b52ae03013a3866bff637c43cae47d88b9da6ae3695",
+   "premap": "a1df4a5c12f35300f96a30d67221adc626a0e1895c708a9a5de0c4354d6d2a96",
+   "stack": "dff0fad5f8ab06e4fd5afe7317fe2beaa09fdb60d72f6a0a3c116ea56e732250",
+   "technologies": "3440bd1eb7895899627131d90bc2569916df5d32b85eb84c9b6db2081e086cb1"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 6,
+    "model_unit_missing": 3
+   },
+   "premap": {
+    "code_outside_units": 6,
+    "model_not_run": 6,
+    "model_unit_missing": 3,
+    "no_analyzer": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.017,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/BetterDiscord/Installer",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.7,
+   "snapshot": 4.0
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 21,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "sveltejs",
+    "sveltekit",
+    "wails"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "css",
+    "go",
+    "html",
+    "javascript",
+    "svelte",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 87,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "bunsh",
+      "name": "oven-sh/setup-bun"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "goreleaser/goreleaser-action"
+     },
+     {
+      "ecosystem": "go",
+      "id": "wails",
+      "name": "github.com/wailsapp/wails/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pkg/browser"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/shirou/gopsutil/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tc-hib/winres"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sveltejs",
+      "name": "svelte"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sveltekit",
+      "name": "@sveltejs/kit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/svelte"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@sveltejs/adapter-static"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@sveltejs/vite-plugin-svelte"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/bun"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@zerebos/eslint-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@zerebos/eslint-config-svelte"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@zerebos/eslint-config-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "focus-visible"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "svelte-check"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bunsh": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 3
+     },
+     "golang": {
+      "extension/declared": 6,
+      "file/declared": 3
+     },
+     "javascript": {
+      "extension/declared": 5
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 2
+     },
+     "sveltejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "sveltekit": {
+      "package/declared": 1
+     },
+     "task": {
+      "file/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 3
+     },
+     "typescript": {
+      "extension/declared": 11,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     },
+     "wails": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 3,
+   "scope": 10
+  },
+  "technologies": [
+   "bash",
+   "bunsh",
+   "css",
+   "eslint",
+   "github.actions",
+   "golang",
+   "javascript",
+   "jsdom",
+   "nodejs",
+   "sveltejs",
+   "sveltekit",
+   "task",
+   "testinglibrary",
+   "typescript",
+   "vite",
+   "vitest",
+   "wails"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "330ebfa7d6c85f83ebdc4a659fa3dbb4433aeb0579f4b95495da362182029aa9",
+    "declared_in": "frontend/package.json#scripts.dev",
+    "image": false,
+    "line": 10,
+    "mode": "dev",
+    "program": "bun",
+    "root": "frontend",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "webview"
+   ]
+  }
+ }
+}

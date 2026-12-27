@@ -79,6 +79,19 @@ def configured() -> bool:
     return bool(_env(ui_server.ENV_GGUF_PATH) or _env(ui_server.ENV_GGUF_URL) or GGUF_ASSET)
 
 
+def weights() -> list | None:
+    """Which GGUF file `ensure_model` takes, without reading or downloading it: its path, size and time of change, or
+    the digest its download is checked against."""
+    explicit = _env(ui_server.ENV_GGUF_PATH)
+    if explicit:
+        gguf = Path(explicit).expanduser().resolve()
+        stat = gguf.stat()
+        return [str(gguf), stat.st_size, stat.st_mtime_ns]
+    if _env(ui_server.ENV_GGUF_URL):
+        return [_env(ui_server.ENV_GGUF_SHA256).lower()]
+    return [GGUF_ASSET[2]] if GGUF_ASSET is not None else None
+
+
 def _find_installed_binary(home: Path) -> Path | None:
     if not (home / ".installed").is_file():
         return None

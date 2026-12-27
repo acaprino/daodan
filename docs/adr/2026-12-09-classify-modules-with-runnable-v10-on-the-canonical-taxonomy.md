@@ -42,7 +42,9 @@ version (81 of 104 with Sonnet). No further instruction tuning on these 13 stati
   does not run).
 - Measured on static records only: after the decision to use only Kiri, the native benchmark engine stopped before
   starting a sandbox.
-- A verdict that contradicts the taxonomy keeps the model's words, with the gap `box_module_inconsistent`.
+- A verdict that contradicts the taxonomy keeps the model's words, with the gap `box_module_inconsistent`. Since
+  27 December 2026 its `runnable: false` no longer takes the module out of the plan (`runnable.units`): an exclusion
+  needs a complete classification that agrees.
 
 ## Evidence
 

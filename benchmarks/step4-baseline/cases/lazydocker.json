@@ -1,0 +1,489 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "lazydocker",
+  "commit": "596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "b05d5f9d4ff0fb81d8dcc968640ca2198519b7ecd5740b36cc4b025125592968",
+   "premap": "d786040d18cc68c6a599011534459d2223fce64d7369aca9422d9648da9fda40",
+   "stack": "794150b85797d8b1d2e542ea83c4be61917acb203393bd5d9fa8957e4c239e9d",
+   "technologies": "c70ad0c1256363ef2678bd7bc84a5c1a5c6777fc6a19f4b282275f84cd13724b"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_unreadable": 1,
+    "model_not_run": 6,
+    "model_unit_missing": 1
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "manifest_unreadable": 1,
+    "model_not_run": 6,
+    "model_unit_missing": 1,
+    "no_analyzer": 4
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.046,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.168,
+    "state": "not_run"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.006,
+    "state": "ran"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.196,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.013,
+    "state": "not_run"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.012,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.016,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.029,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.029,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.022,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.034,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.02,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/jesseduffield/lazydocker",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 5.2,
+   "snapshot": 58.6
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 66,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 5,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "go"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 1175,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/common-utils"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/docker-from-docker"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/git"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "golangcilint",
+      "name": "golangci/golangci-lint-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "JamesIves/github-sponsors-readme-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "goreleaser/goreleaser-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-pull-request"
+     },
+     {
+      "ecosystem": "go",
+      "id": "docker",
+      "name": "github.com/docker/docker"
+     },
+     {
+      "ecosystem": "go",
+      "id": "testify",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/OpenPeeDeeP/xdg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/boz/go-throttle"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cloudfoundry/jibber_jabber"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/docker/cli"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/fatih/color"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-errors/errors"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/goccy/go-yaml"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gookit/color"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/imdario/mergo"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/integrii/flaggy"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jesseduffield/asciigraph"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jesseduffield/gocui"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jesseduffield/kill"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jesseduffield/lazycore"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jesseduffield/yaml"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-runewidth"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mcuadros/go-lookup"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mgutz/str"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/samber/lo"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sasha-s/go-deadlock"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sirupsen/logrus"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/spkg/bom"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/xerrors"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "appveyor": {
+      "file/declared": 2
+     },
+     "bash": {
+      "extension/declared": 11
+     },
+     "c": {
+      "extension/declared": 2
+     },
+     "circleci": {
+      "file/declared": 1
+     },
+     "codecov": {
+      "file/declared": 1
+     },
+     "deepsource": {
+      "file/declared": 1
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 7,
+      "package/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 3
+     },
+     "github.actions": {
+      "file/declared": 3
+     },
+     "golang": {
+      "extension/declared": 180,
+      "file/declared": 4,
+      "package/declared": 2
+     },
+     "golangcilint": {
+      "file/declared": 7,
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 7
+     },
+     "renovate": {
+      "file/declared": 2
+     },
+     "testify": {
+      "package/declared": 1
+     },
+     "travisci": {
+      "file/declared": 19
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 2,
+   "scope": 4
+  },
+  "technologies": [
+   "appveyor",
+   "bash",
+   "c",
+   "circleci",
+   "codecov",
+   "deepsource",
+   "devcontainers",
+   "docker",
+   "docker-compose",
+   "github.actions",
+   "golang",
+   "golangcilint",
+   "make",
+   "python",
+   "renovate",
+   "testify",
+   "travisci"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

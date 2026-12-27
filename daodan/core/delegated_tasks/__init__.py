@@ -19,6 +19,7 @@ import tempfile
 from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +29,9 @@ ENV, ENV_EVERY = "DAODAN_TASK_", "DAODAN_TASK"
 # each task's module: `TASK`, `given`, `project`, `ensure`
 TASKS = {name: f"daodan.core.delegated_tasks.{name}" for name in ("commands", "runnable", "hosts", "stack_review")}
 GAP_TEXT = 300  # the characters of a message a gap keeps
+CUT = "Mukade says the model's answer was cut before its end: nothing of it is used"
+STOPPED = "the run was cancelled"
+CALLS = "model-calls.jsonl"  # beside a snapshot: a line for each process a model call started (`_log`)
 ANSWER = "Answer with one JSON object of this schema and nothing else:\n"
 
 
@@ -195,8 +199,62 @@ def _record(task: Task, engine, state: str, output: dict | None = None, gaps=())
             "output": output, "gaps": list(gaps)}
 
 
+def _log(path: Path | None, name: str, ended: str, attempts: list[dict]) -> None:
+    """A line of `CALLS` for each process a turn started: numbers and codes, no text of the project or of the model."""
+    if path is None or not attempts:
+        return
+    at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    rows = [{"at": at, "task": name, "attempt": number, "ended": ended, **one} for number, one in enumerate(attempts, 1)]
+    try:
+        with path.open("a", encoding="utf-8", newline="\n") as stream:  # one write: calls may end side by side
+            stream.write("".join(json.dumps(row, sort_keys=True) + "\n" for row in rows))
+    except OSError:
+        pass  # a measure that cannot be kept never costs the answer
+
+
+def turn(engine, name: str, system: str, schema: dict, prompt, *, mask, log: Path | None = None,
+         say=lambda kind, **data: None, cancelled=lambda: False) -> dict:
+    """One structured call to a model, the same for every caller: `prompt` through `mask`, sent with no tools from an
+    empty folder, its reply refused or read. `{ended, answer, text, cause}`: `answer` holds the JSON object only where
+    `ended` is `done`; else `ended` is `withheld`, `cancelled`, `timeout`, `unreachable` (failed twice, as a provider
+    that is down does), `failed`, `truncated` or `malformed`, and `cause` says it. The schema of the answer is the
+    caller's to check. Only the engine asks again, and only after a transient failure. `log` is `CALLS` of a snapshot."""
+    def ended(how: str, cause: str | None = None, **more) -> dict:
+        return {"ended": how, "answer": None, "text": "", "cause": cause, **more}
+
+    if cancelled():
+        return ended("cancelled", STOPPED)
+    try:
+        masked = mask(prompt)
+    except ValueError as error:
+        return ended("withheld", str(error))
+    if masked is None:
+        from daodan.core import secret_mask
+        return ended("withheld", secret_mask.UNAVAILABLE)
+    with tempfile.TemporaryDirectory(prefix="daodan-task-") as folder:
+        outcome = engine.run({"system": instruction(system, schema, engine), "prompt": masked, "schema": schema,
+                              "schema_name": name, "cwd": folder, "retry_on_transient": True}, say, cancelled)
+    text = outcome.get("text") or ""
+    if outcome["state"] == "cancelled":  # a whole answer that came first is kept: a stopped run asks no other
+        result = ended("cancelled", STOPPED)
+    elif outcome["state"] != "done":
+        how = "unreachable" if outcome.get("unreachable") else "timeout" if outcome.get("timeout") else "failed"
+        result = ended(how, outcome.get("cause") or f"the engine was {outcome['state']}")
+    elif outcome.get("truncated"):  # before `answer_of`: the first object of a cut answer can be whole
+        result = ended("truncated", CUT)
+    else:
+        try:
+            answer = answer_of(text)
+        except (ValueError, RecursionError):
+            answer = None
+        result = ({"ended": "done", "answer": answer, "text": text, "cause": None} if isinstance(answer, dict) else
+                  ended("malformed", "the answer holds no JSON object", text=text))
+    _log(log, name, result["ended"], outcome.get("attempts") or [])
+    return result
+
+
 def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, **data: None,
-        cancelled=lambda: False) -> dict:
+        cancelled=lambda: False, log: Path | None = None) -> dict:
     """The record of `task` asked of `engine` on `given`, its answer checked against `project` (see the module)."""
     if engine is None:
         return _record(task, engine, "stub", gaps=[gap(
@@ -208,8 +266,11 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
     down: list[bool] = []  # the provider failed a call twice (`unreachable`): no further call is sent
 
     def ask(system: str, schema: dict, text: str) -> dict | None:
+        if down:
+            return None
         try:
-            return invoke(system, schema, text)
+            made = turn(engine, task.name, system, schema, text, mask=_masked, log=log,
+                        say=(lambda *_args, **_kwargs: None) if task.private else say, cancelled=cancelled)
         except Exception:
             if not task.private:
                 raise
@@ -217,41 +278,22 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
             failed.append(gap("box_engine_failed", "provider failure"))
             down.append(True)
             return None
-
-    def invoke(system: str, schema: dict, text: str) -> dict | None:
-        from daodan.core import secret_mask
-        if down:
-            return None
-        masked = None if cancelled() else _masked(text)
-        if masked is None:
-            failed.append(gap("box_engine_failed", "the run was cancelled") if cancelled() else
-                          gap("box_prompt_withheld", secret_mask.UNAVAILABLE))
-            return None
-        with tempfile.TemporaryDirectory(prefix="daodan-task-") as folder:
-            outcome = engine.run(
-                {"system": instruction(system, schema, engine), "prompt": masked, "schema": schema, "cwd": folder,
-                 **({"retry_on_transient": True} if task.name in ("commands", "hosts", "stack_review") else {})},
-                (lambda *_args, **_kwargs: None) if task.private else say, cancelled,
-            )
-        if outcome["state"] != "done":
-            cause = outcome["cause"] or f"the engine was {outcome['state']}"
-            if outcome.get("unreachable"):
-                down.append(True)
-                if not task.private:
-                    say("unreachable", cause=cause)
-                failed.append(gap("box_engine_failed", f"{cause}, twice: no further call of the task was sent"[:GAP_TEXT],
-                                  "retry later: the next run asks the task again"))
-            else:
-                failed.append(gap("box_engine_failed", cause))
-            return None
-        try:
-            answer = answer_of(outcome["text"])
-        except (ValueError, RecursionError) as error:
-            failed.append(gap("box_answer_malformed", f"{error}: {outcome['text'][:200]}"))
-            return None
-        output, dropped = well_formed(answer, schema)
-        failed.extend(dropped)
-        return output
+        ended, cause = made["ended"], made["cause"]
+        if ended == "done":
+            output, dropped = well_formed(made["answer"], schema)
+            failed.extend(dropped)
+            return output
+        if ended == "unreachable":
+            down.append(True)
+            if not task.private:
+                say("unreachable", cause=cause)
+            failed.append(gap("box_engine_failed", f"{cause}, twice: no further call of the task was sent"[:GAP_TEXT],
+                              "retry later: the next run asks the task again"))
+        elif ended == "malformed":
+            failed.append(gap("box_answer_malformed", f"{cause}: {made['text'][:200]}"))
+        else:
+            failed.append(gap("box_prompt_withheld" if ended == "withheld" else "box_engine_failed", cause))
+        return None
 
     answer = task.asked(given, ask, project)
     gaps = list({json.dumps(one, sort_keys=True): one for one in failed}.values())  # one cause said once
@@ -321,7 +363,7 @@ def ensure(task: Task, path: Path, sources: str, given: Callable[[], dict], proj
         said = f"{ENV}{task.name.upper()}: {error}"[:GAP_TEXT]
         made = _record(task, None, "failed", gaps=[gap("box_setting_invalid", said)])
     else:
-        made = run(task, given(), engine, project, say=say, cancelled=cancelled)
+        made = run(task, given(), engine, project, say=say, cancelled=cancelled, log=Path(path).with_name(CALLS))
     made = {**made, "digest": key}
     target = Path(path)
     if task.private:

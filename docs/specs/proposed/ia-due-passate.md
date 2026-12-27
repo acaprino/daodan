@@ -34,7 +34,7 @@ La proposta introduce una modalità esplicita per l’analisi completa. Il compo
 | [Scelta umana dei comandi](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md) | Un comando proposto rimane `proposto`. L’esecuzione richiede la selezione della persona e avviene soltanto in Kiri. |
 | [Contratto della pipeline](../pipeline-contract.md) | Il registro conserva nove passi, produttori in ordine e riferimenti validi per una sola sessione. Il coordinatore delle due passate è esterno a `daodan/analysis/v1`. |
 
-Le regole qui sotto sono requisiti per la nuova modalità. Il [protocollo attuale](../../architecture/services/ai-task-protocol.md) e la [proposta di condivisione di una chiamata](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md) descrivono il punto di partenza.
+Le regole qui sotto sono requisiti per la nuova modalità. Il [protocollo attuale](../../architecture/services/ai-task-protocol.md) e la [decisione sulla chiamata condivisa](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md) descrivono il punto di partenza.
 
 ## 2. Esecuzione, isolamento e avanzamento
 
@@ -366,9 +366,9 @@ L’adattatore separa i controlli pendenti dalla decisione per `flow_paths.recor
 
 ### 8.1 Tenere distinta la proposta dall’effetto
 
-**Esempio.** Il modello restituisce `kind: cli` e `runnable: false`. Oggi `runnable.check` può segnalare `box_module_inconsistent`, ma `runnable.units` esclude comunque il modulo se il valore è `false`. Anche un `false` privo di classificazione può escluderlo.
+**Esempio.** Il modello restituisce `kind: cli` e `runnable: false`. `runnable.check` segnala `box_module_inconsistent` e `runnable.units` tiene il modulo nel piano. Vale anche per un `false` privo di classificazione.
 
-La variante da provare richiede una **modifica esplicita a `runnable.units`** e ai consumatori che pianificano o rivedono i comandi. Applicare l’esclusione solo se la classificazione è completa, coerente e ammessa dal contratto. Altrimenti conservare la risposta, segnalare il conflitto e tenere il modulo fra i candidati. La scelta dei test resta separata dall’avvio autonomo. La permanenza nel piano non autorizza l’esecuzione.
+Questa parte è [già nel codice](ia-revisione-cumulativa.md#3-prima-e-dopo-kiri) e vale anche per la variante. Applicare l’esclusione solo se la classificazione è completa, coerente e ammessa dal contratto. Altrimenti conservare la risposta, segnalare il conflitto e tenere il modulo fra i candidati. La scelta dei test resta separata dall’avvio autonomo. La permanenza nel piano non autorizza l’esecuzione.
 
 Per ogni elemento conservare domanda, modalità, revisione, soggetto, valore iniziale, proposta, fonti, esito e motivazione. Verificare che gli identificativi citati appartengano alla domanda e che gli originali siano ancora validi al momento della pubblicazione.
 
@@ -390,8 +390,8 @@ La chiave comune comprende contratto e modalità, perimetro di revisione, versio
 
 | Punto critico attuale | Modifica richiesta |
 | --- | --- |
-| `ui_context._inputs_digest` tiene conto di inventario, versioni e prodotti ma non dell’intero contratto IA | Integrare l’impronta comune per `ui.json`. Uno stato `ran` da solo non basta. |
-| `consolidate_links` può uscire con `project_rules` presente | Verificare origine e impronta delle regole rispetto a snapshot, profilo e contratto. Conservare separatamente regole umane valide. Ricalcolare le derivate superate prima di `routes`. |
+| `ui_context._inputs_digest` tiene conto di inventario, versioni, prodotti e motore ma non dell’intero contratto IA | Integrare l’impronta comune per `ui.json`. Uno stato `ran` da solo non basta. |
+| `consolidate_links` riusa le regole del modello finché la loro impronta coincide e tiene a parte quelle fornite (in codice dal 27 dicembre 2026) | Estendere l’impronta alle osservazioni della prima passata, che oggi non vi entrano. |
 | `delegated_tasks.digest` può conoscere soltanto il nome dell’endpoint | Se manca una revisione stabile e verificabile del servizio remoto, limitare il riuso alla stessa analisi e configurazione. Registrare data e profilo. L’alias da solo non autorizza il riuso tra analisi. |
 
 ## 9. Verifiche e misure
@@ -412,7 +412,7 @@ Questi casi descrivono verifiche da implementare. Non sono risultati di una cors
 | Stessi sorgenti e diverso profilo, prompt, schema o servizio remoto senza revisione stabile | Invalidare i riusi interessati secondo il §8.2, comprese regole e viste derivate. |
 | Attribuzione del 4 contraddetta al 7, oppure semplice rettifica descrittiva | Nel primo caso esporre i dipendenti da riverificare. Nel secondo mantenere il piano valido. |
 | Percorso discontinuo, numero assente, arco suggerito, richiesta osservata senza esecuzione server | Nessun arco o effetto inventato. Il gestore rimane da verificare. |
-| `runnable: false` incoerente e comando di test valido | La variante conserva il candidato e il test. Confrontare con l’esclusione attuale. |
+| `runnable: false` incoerente e comando di test valido | Il candidato resta, [come già oggi](ia-revisione-cumulativa.md#3-prima-e-dopo-kiri). La variante conserva anche il test. |
 | Proiezione finale con CVE e identità di modulo incerta | Zero chiamate dopo l’8. Conservare il verdetto senza attribuire l’esposizione a un percorso incerto. |
 
 ### 9.2 Misurare il valore del riesame

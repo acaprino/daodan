@@ -1,0 +1,388 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 17,
+    "path": "ScreenToGif.Util/GitHubHelper.cs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 242,
+    "path": "ScreenToGif.Util/LocalizationHelper.cs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 283,
+    "path": "ScreenToGif.Util/LocalizationHelper.cs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 336,
+    "path": "Other/Translator/TranslatorWindow.xaml.cs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 385,
+    "path": "Other/Translator/TranslatorWindow.xaml.cs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 973,
+    "path": "ScreenToGif/ViewModel/ApplicationViewModel.cs",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "screentogif",
+  "commit": "a4d0a67c2131cd048ceec86cd40afc2f1a06f2fd",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "8025c60682be8fa381f8fe2fcd83aabad3f23386fb6050a24548d8da422cbcbe",
+   "premap": "78284aba60b246fccd90a8826389445151b9f545647747bbba4e7d8dc43d46eb",
+   "stack": "0132ed2768ea1c0a96bd70aff04832ccb8e66c5db312c98ef160139ba1ed3bdc",
+   "technologies": "7d9db3e40bcb904dbbf4243cf7d027e1019438866b4c6ab36346f91ccbf4f3fd"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 2,
+    "model_unit_missing": 8
+   },
+   "premap": {
+    "code_outside_units": 16,
+    "model_not_run": 2,
+    "model_unit_missing": 8
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.029,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.007,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.005,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.011,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/NickeManarin/ScreenToGif",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.8,
+   "snapshot": 17.4
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms",
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "csharp",
+    "css"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 649,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "nhevia/discord-styled-releases"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "KGySoft.CoreLibraries"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "KGySoft.Drawing"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "KGySoft.Drawing.Core"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "KGySoft.Drawing.Wpf"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.Compatibility"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SharpCompress"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SharpDX.Direct3D11"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Drawing.Common"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Management"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.collector"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "xunit.runner.visualstudio"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 91
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 7
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 7
+     },
+     "nuget": {
+      "file/declared": 7
+     },
+     "winforms": {
+      "file/declared": 2
+     },
+     "wpf": {
+      "file/declared": 5
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 1
+  },
+  "technologies": [
+   "csharp",
+   "css",
+   "dotnet",
+   "github.actions",
+   "msbuild",
+   "nuget",
+   "winforms",
+   "wpf",
+   "xunit"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {
+   ".": [
+    "windows"
+   ]
+  }
+ }
+}

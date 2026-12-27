@@ -252,7 +252,12 @@ Symbols are in `container.py` unless another module is named.
     App, `Asked.settle` waits what is left of each host’s own ten minutes. A late approval
     normally permits one more run. With `replay_execution=False` only a run that
     ended before entering `execute` can be repeated. Otherwise Daodan keeps the first
-    output and reports `execution_not_repeated`.
+    output and reports `execution_not_repeated`. It does the same where the PC no longer has the memory
+    for a second run (`goes_again`).
+
+**Example.** A late approval without memory. The till showed its window while a request for the shop's prices still
+waited, and you allowed the host. By then another program has the PC's memory. Daodan keeps the window it saw and says
+that it did not repeat the run.
 
 **Example.** The time limit of step 12. A run may last ten minutes. After two it asks for a host that nobody has
 decided about, and you answer in the App five minutes later. The five minutes of waiting do not count, so the run
@@ -521,7 +526,7 @@ Each case ends every container run in `container.Gap` with its cause and remedy,
 | Model endpoints are outside the egress policy: `http` and local addresses are accepted | medium | `engines.py` (`validate_url(allow_http=True, allow_local=True)`) | Refuse plain `http` off loopback | Yes ([ADR][perimeter]) |
 | The BuildKit daemon runs with seccomp and AppArmor unconfined, `SETUID` and `SETGID`, without `no-new-privileges` | low | `BUILDKIT_FLAGS`, `BUILDKIT_ARGS` | None | Yes ([ADR][buildkit]) |
 | No `create` passes a proxy variable, so nothing overrides one that a proxy configuration of the engine's own command line would add | low | `phase`, `start_pod`, `start_services` | Pass empty proxy variables to every `create` | No |
-| Gradle, Maven, uv, Poetry, pip and dotnet restores execute build logic; only Node restores turn scripts off | low | `preparation.RESTORES` | None | Yes ([ADR][perimeter]) |
+| Gradle, Maven, uv, Poetry, pip and dotnet restores execute build logic, and Cargo runs the build scripts of a program with a window as `65532` in the preparation, which reaches the allowed hosts; only Node restores turn scripts off | low | `preparation.RESTORES`, `preparation/native_libraries.py` | None | Yes ([ADR][perimeter]) |
 | The proxy's log is uncapped | low | `attached`, `start_proxy` | Cap the log | Yes ([ADR][perimeter]) |
 | A killed Daodan leaves its containers, its proxy and its temporary folder until the next run's `sweep` (a run killed with another temporary folder set leaves the folder); a started service has no time limit | low | `sweep`, `start_services` | Run `sweep` at App start | No |
 | Client headers other than hop-by-hop ones and `Host` are forwarded to an `apt` archive | low | `EgressProxy.fetch` | Forward a fixed set of headers | Yes ([ADR][perimeter]) |

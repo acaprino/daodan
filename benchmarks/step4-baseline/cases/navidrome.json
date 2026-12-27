@@ -1,0 +1,1255 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.listenbrainz.org",
+    "line": 113,
+    "path": "consts/consts.go",
+    "tech": "listenbrainz"
+   },
+   {
+    "host": "api.listenbrainz.org",
+    "line": 130,
+    "path": "adapters/listenbrainz/client_test.go",
+    "tech": "listenbrainz"
+   },
+   {
+    "host": "api.listenbrainz.org",
+    "line": 178,
+    "path": "adapters/listenbrainz/client_test.go",
+    "tech": "listenbrainz"
+   },
+   {
+    "host": "api.listenbrainz.org",
+    "line": 21,
+    "path": "adapters/listenbrainz/client.go",
+    "tech": "listenbrainz"
+   },
+   {
+    "host": "labs.api.listenbrainz.org",
+    "line": 22,
+    "path": "adapters/listenbrainz/client.go",
+    "tech": "listenbrainz"
+   },
+   {
+    "host": "labs.api.listenbrainz.org",
+    "line": 264,
+    "path": "adapters/listenbrainz/client_test.go",
+    "tech": "listenbrainz"
+   },
+   {
+    "host": "labs.api.listenbrainz.org",
+    "line": 334,
+    "path": "adapters/listenbrainz/client_test.go",
+    "tech": "listenbrainz"
+   },
+   {
+    "host": "labs.api.listenbrainz.org",
+    "line": 341,
+    "path": "adapters/listenbrainz/agent_test.go",
+    "tech": "listenbrainz"
+   },
+   {
+    "host": "labs.api.listenbrainz.org",
+    "line": 402,
+    "path": "adapters/listenbrainz/agent_test.go",
+    "tech": "listenbrainz"
+   },
+   {
+    "host": "ws.audioscrobbler.com",
+    "line": 23,
+    "path": "adapters/lastfm/client.go",
+    "tech": "lastfm"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "navidrome",
+  "commit": "498fb5e14acff9122c723e3791c24ff2784e704a",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "23a0ad96f829a68d51b46f297c967d52fb908af0d8de258a52b65571cdfd988e",
+   "premap": "746c3076b7a22e9663d45822f4279ef4c4f1ca2c65e46e87ee4e74b473e0cf6e",
+   "stack": "e7561b81d68cb93d808d85b8a7b8cc6c0cb68c61b94ba426914cde8937b93347",
+   "technologies": "f395cad1e59355b5ed13b1832d1eb59d6f9629dce563f69f89fb71d31ca6a390"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_unreadable": 3,
+    "model_not_run": 9,
+    "model_unit_missing": 36
+   },
+   "premap": {
+    "code_outside_units": 11,
+    "manifest_unreadable": 3,
+    "model_not_run": 9,
+    "model_unit_missing": 36,
+    "no_analyzer": 3,
+    "not_executed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.033,
+    "state": "not_run"
+   },
+   "cargo@1.99.1": {
+    "seconds": 0.004,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.173,
+    "state": "not_run"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.007,
+    "state": "ran"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.101,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.009,
+    "state": "not_run"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.008,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.021,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.027,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.035,
+    "state": "ran"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.019,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.034,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.04,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.02,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.004,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/navidrome/navidrome",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 2.6,
+   "snapshot": 66.2
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 87,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 6,
+   "frameworks": [
+    "chi",
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "css",
+    "go",
+    "html",
+    "javascript",
+    "python",
+    "rust",
+    "sql"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 1744,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "lastfm",
+   "listenbrainz"
+  ],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "extism-pdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "golangcilint",
+      "name": "golangci/golangci-lint-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dessant/lock-threads"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "goreleaser/goreleaser-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "k1LoW/octocov-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "msys2/setup-msys2"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "nick-fields/retry"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-pull-request"
+     },
+     {
+      "ecosystem": "go",
+      "id": "chi",
+      "name": "github.com/go-chi/chi/v5"
+     },
+     {
+      "ecosystem": "go",
+      "id": "cobra",
+      "name": "github.com/spf13/cobra"
+     },
+     {
+      "ecosystem": "go",
+      "id": "sqlite",
+      "name": "github.com/mattn/go-sqlite3"
+     },
+     {
+      "ecosystem": "go",
+      "id": "testify",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "id": "viper",
+      "name": "github.com/spf13/viper"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/andybalholm/cascadia"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/bmatcuk/doublestar/v4"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/deluan/rest"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/deluan/sanitize"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/dexterlb/mpvipc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/djherbis/atime"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/djherbis/fscache"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/djherbis/stream"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/djherbis/times"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/dustin/go-humanize"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-sdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gen2brain/webp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/getkin/kin-openapi"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-chi/cors"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-chi/httprate"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-chi/jwtauth/v5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-viper/encoding/ini"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-viper/mapstructure/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gohugoio/hashstructure"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/golangci/plugin-module-register"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/go-pipeline"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/uuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/wire"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/websocket"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/hashicorp/go-multierror"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jellydator/ttlcache/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/kardianos/service"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/kr/pretty"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/jwx/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/microcosm-cc/bluemonday"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mileusna/useragent"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/oapi-codegen/runtime"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/onsi/ginkgo/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/onsi/gomega"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pelletier/go-toml/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pressly/goose/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/prometheus/client_golang"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rjeczalik/notify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/robfig/cron/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sabhiram/go-gitignore"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/santhosh-tekuri/jsonschema/v6"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sirupsen/logrus"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tetratelabs/wazero"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/unrolled/secure"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/xrash/smetrics"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/zeebo/xxh3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.senan.xyz/taglib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.uber.org/goleak"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/image"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/net"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sync"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/term"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/time"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/tools"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "dompurify",
+      "name": "dompurify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "google",
+      "name": "react-ga"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "materialui",
+      "name": "@material-ui/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reacticons",
+      "name": "react-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactrouterdom",
+      "name": "react-router-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "redux",
+      "name": "redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@jsonforms/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@jsonforms/material-renderers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@jsonforms/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@material-ui/icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@material-ui/lab"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@material-ui/styles"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "blueimp-md5"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "connected-react-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "deepmerge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "history"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "inflection"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jwt-decode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash.throttle"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "navidrome-music-player"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "prop-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ra-data-json-server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ra-i18n-polyglot"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-admin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-dnd"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-dnd-html5-backend"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-drag-listview"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-hotkeys"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-image-lightbox"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-measure"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "redux-saga"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "workbox-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/coverage-v8"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-jsx-a11y"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-refresh"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "happy-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ra-test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-pwa"
+     }
+    ],
+    "mentioned": [
+     "lastfm",
+     "listenbrainz"
+    ],
+    "resolved_libraries": 62,
+    "technologies": {
+     "bash": {
+      "extension/declared": 8
+     },
+     "caddy": {
+      "package/declared": 1
+     },
+     "cargo": {
+      "file/declared": 8
+     },
+     "chi": {
+      "package/declared": 1
+     },
+     "cobra": {
+      "package/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 6
+     },
+     "docker-compose": {
+      "file/declared": 3
+     },
+     "dompurify": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "package/declared": 1
+     },
+     "ffmpeg": {
+      "source/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "golang": {
+      "extension/declared": 116,
+      "file/declared": 51,
+      "package/declared": 1
+     },
+     "golangcilint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "google": {
+      "package/declared": 1
+     },
+     "google.analytics": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 26
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 22
+     },
+     "make": {
+      "file/declared": 5
+     },
+     "materialui": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "openapi": {
+      "file/declared": 3
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 2
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reacticons": {
+      "package/declared": 1
+     },
+     "reactrouterdom": {
+      "package/declared": 1
+     },
+     "redux": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 9,
+      "file/declared": 8
+     },
+     "serde": {
+      "package/declared": 8
+     },
+     "serde-json": {
+      "package/declared": 8
+     },
+     "sqlite": {
+      "package/declared": 1
+     },
+     "testify": {
+      "package/declared": 2
+     },
+     "testinglibrary": {
+      "package/declared": 4
+     },
+     "traefik": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "viper": {
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 14,
+   "scope": 29
+  },
+  "technologies": [
+   "bash",
+   "caddy",
+   "cargo",
+   "chi",
+   "cobra",
+   "crates-io",
+   "css",
+   "dependabot",
+   "devcontainers",
+   "docker",
+   "docker-compose",
+   "dompurify",
+   "eslint",
+   "ffmpeg",
+   "github.actions",
+   "golang",
+   "golangcilint",
+   "google",
+   "google.analytics",
+   "javascript",
+   "jsdom",
+   "jsx",
+   "make",
+   "materialui",
+   "nodejs",
+   "npm",
+   "nvm",
+   "openapi",
+   "prettier",
+   "python",
+   "react",
+   "react-dom",
+   "reacticons",
+   "reactrouterdom",
+   "redux",
+   "rust",
+   "serde",
+   "serde-json",
+   "sqlite",
+   "testify",
+   "testinglibrary",
+   "traefik",
+   "typescript",
+   "viper",
+   "vite",
+   "vitest"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "ui/package.json#scripts.start",
+    "image": false,
+    "line": 6,
+    "mode": "start",
+    "program": "npm",
+    "root": "ui",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

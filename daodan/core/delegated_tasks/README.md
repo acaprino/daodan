@@ -34,9 +34,13 @@ States:
 **Example.** Cedar has no stack questions for its modules. With an engine configured,
 `stack_review` returns `ran` with an empty list of proposals and makes zero calls.
 
-Gaps of every task: `box_engine_failed` (a call failed, or the run was cancelled; after a provider fails a call as
-unreachable no further call is sent), `box_prompt_withheld` (masking could not run), `box_answer_malformed` (no JSON
-object, or one that breaks the schema) and `box_item_malformed` (one item of a list breaks the schema and is dropped).
+Gaps of every task: `box_engine_failed` (a call failed, its answer was cut before its end, or the run was cancelled;
+after a provider fails a call as unreachable no further call is sent), `box_prompt_withheld` (masking could not run),
+`box_answer_malformed` (no JSON object, or one that breaks the schema) and `box_item_malformed` (one item of a list
+breaks the schema and is dropped).
+
+**Example.** The model answers `{"commands": []} {"comm` and Mukade marks the reply `truncated`. The first object is
+whole, but the call gives nothing, its gap says the answer was cut, and the next analysis asks the task again.
 
 A registered task exposes `TASK`, `given(manifest)` and the functions that manage its record beside the
 manifest. Only tasks accepting a project root need `project(root)`. Private tasks require verified records.
@@ -68,8 +72,12 @@ DAODAN_TASK='{"engine": "claude_code"}'
 - **Environment files.** Command discovery can include the contents of a checked example. Private files
   contribute names only. [A command's permission in Kiri](../../../docs/reference/configuration.md#project-settings-in-kiri)
   gives the model no access to the values.
-- **Masking.** Secretlint (`daodan.core.secret_mask`) checks each prompt. If it cannot check the text,
-  Daodan withholds the call.
+- **One turn.** `turn` sends every call, here, in UI detection and in graph consolidation, and says how it ended
+  ([ADR](../../../docs/adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md)).
+- **Masking.** `daodan.core.secret_mask` checks each file whole under its own path before the task numbers, cuts or
+  quotes it (`commands._safe`), then each prompt. If it cannot check the prompt, Daodan withholds the call.
+- **Measures.** Each Mukade process leaves a line in `model-calls.jsonl` beside the record: how it ended, elapsed time,
+  and the tokens and cost the reply gave. A reused record adds none.
 - **Empty folder**: each call runs in a temporary folder of its own, never in the project's.
 - **Schema**: the answer is the first JSON object in the engine's text, validated with JSON Schema; the schemas are
   strict (every field required, `null` where it says nothing).
@@ -247,10 +255,17 @@ input alone. `VERSION` is 10 and the record is `runnable-box.json`.
   meaning of each axis is in [04 · `find_modules`](../../../docs/architecture/steps/04-find-modules.md).
 - **Checks**: an answer for no module of the project, or a second one for the same module, is dropped
   (`box_modules_dropped`); a contradiction with `module_taxonomy` is told (`box_module_inconsistent`) and the model's
-  words stay; modules without an answer are told (`box_modules_unanswered`, each name whole, in as many gaps as the
-  names take).
+  words stay, and a `runnable: false` with no classification is told the same way; modules without an answer are told
+  (`box_modules_unanswered`, each name whole, in as many gaps as the names take).
 - **Where there is no judgement the module stays in** (`runnable.units`): every module when the record did not run,
-  and each module without an answer. `runnable.registry` joins each row with the model's words by id.
+  each module without an answer, and each one whose `runnable: false` has no complete classification that agrees with
+  it (`module_taxonomy.validate_module_classification`). `runnable.registry` joins each row with the model's words by
+  id.
+
+  **Example.** The model says that `tools` of Cedar is a command-line tool (`kind: "cli"`) and that it does not run
+  (`runnable: false`). A command-line tool starts, so the two disagree: Daodan keeps both words, tells
+  `box_module_inconsistent` with the reason, and `tools` stays in the plan. `docs`, a documentation site that does not
+  run, is coherent and leaves it. Staying in the plan starts nothing: a proposed command still waits for the person.
 - **Who runs it**: `find_modules` (`FindModules.run`), `daodan delegate runnable`, and `run_and_observe` through
   `module_commands.ensure` (which reuses the fresh Step 4 record without a second call), planning only the units
   `runnable.units` keeps. When the record exists and its state is `ran`, `technologies.runtime_stack`,

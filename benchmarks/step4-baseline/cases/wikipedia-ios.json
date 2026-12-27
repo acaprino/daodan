@@ -1,0 +1,579 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "wikipedia-ios",
+  "commit": "13a5863a501f800b07c2d511a3688a55817f7f83",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "f9381adf4ee2d0c3ad32ffbf1c9c55a672a42f925300f7157212e8b8ac8eaba4",
+   "premap": "9f0d8d53a6a3c98b8fcfe79751be2c512273d60ee1ad35dc303d91945fb5f2ca",
+   "stack": "c5e1d3b9812fbb2841251d5db5b091bb003b52505f4f1dd8454e54dd2ac75e32",
+   "technologies": "1a82d2d559fca7a92a71aa5493142ea26371ca3fa6a0ff3b399c5ea44d65c8e2"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 1
+   },
+   "premap": {
+    "code_outside_units": 7,
+    "model_not_run": 1,
+    "no_analyzer": 5
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.029,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.05,
+    "state": "not_needed"
+   },
+   "cargo@1.99.1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.157,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "go@1.27.3": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.051,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.035,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.027,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.017,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.024,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.047,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.044,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/wikimedia/wikipedia-ios",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 2.8,
+   "snapshot": 10.3
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui",
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "wmfcomponents",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "WMFComponents/Package.swift",
+   "provenance": "build",
+   "root": "WMFComponents",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "WMFComponents",
+   "used_by": [],
+   "uses": [
+    "WMFData",
+    "WMFLocalizations"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "wmfdata",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "WMFData/Package.swift",
+   "provenance": "build",
+   "root": "WMFData",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "WMFData",
+   "used_by": [
+    "WMFComponents"
+   ],
+   "uses": [
+    "WMFTestKitchen"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "wmflocalizations",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "WMFLocalizations/Package.swift",
+   "provenance": "build",
+   "root": "WMFLocalizations",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "WMFLocalizations",
+   "used_by": [
+    "WMFComponents"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "wmftestkitchen",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "WMFTestKitchen/Package.swift",
+   "provenance": "build",
+   "root": "WMFTestKitchen",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "WMFTestKitchen",
+   "used_by": [
+    "WMFData"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "bundler"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "mapkit",
+    "swiftui",
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "ruby-bundle",
+   "languages": [
+    "c",
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "Gemfile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 57,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/save"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "fastlane",
+      "name": "fastlane"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "bundler": {
+      "file/declared": 1
+     },
+     "c": {
+      "extension/declared": 7
+     },
+     "css": {
+      "extension/declared": 3
+     },
+     "fastlane": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 16
+     },
+     "ios": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "mapkit": {
+      "source/declared": 11
+     },
+     "objectivec": {
+      "source/declared": 11
+     },
+     "php": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "swift": {
+      "extension/declared": 36
+     },
+     "swiftui": {
+      "source/declared": 52
+     },
+     "uikit": {
+      "source/declared": 199
+     },
+     "xcode": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "wmfcomponents",
+    "libraries": [
+     {
+      "ecosystem": "swiftpm",
+      "name": "SDWebImage"
+     },
+     {
+      "ecosystem": "swiftpm",
+      "name": "rive-ios"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 90,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 223
+     },
+     "uikit": {
+      "source/declared": 155
+     }
+    }
+   },
+   {
+    "id": "wmfdata",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 50,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "uikit": {
+      "source/declared": 4
+     }
+    }
+   },
+   {
+    "id": "wmflocalizations",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "wmftestkitchen",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 7,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 2,
+   "scope": 12
+  },
+  "technologies": [
+   "bash",
+   "bundler",
+   "c",
+   "css",
+   "fastlane",
+   "github.actions",
+   "ios",
+   "javascript",
+   "mapkit",
+   "objectivec",
+   "php",
+   "ruby",
+   "swift",
+   "swiftpm",
+   "swiftui",
+   "uikit",
+   "xcode"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}
