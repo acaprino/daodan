@@ -2,7 +2,7 @@
 
 [← Supported technologies](../technology-support.md) · [Interfaces](#interfaces) · [Frameworks](#frameworks) · [Libraries](#libraries) · [Tools](#tools) · [Services](#services) · [Without detection](#without-detection)
 
-Stack Analyzer `1.27.6-daodan.28` has [rules](../../stack-analyzer/src/rules/) for **1,368** of the **2,717** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
+Stack Analyzer `1.27.6-daodan.30` has [rules](../../stack-analyzer/src/rules/) for **1,369** of the **2,718** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
 
 ## Interfaces
 
@@ -479,7 +479,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Tools
 
-**204 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**205 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · .NET SDK
 
@@ -487,7 +487,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **B** · Babel, Bash, Bazel, Biome JS, Bun, Bundler, Bytebase
 
-**C** · C, C#, C++, Capistrano, Capybara, Cargo, Chai, Chef, Clojure, CMake, COBOL, CocoaPods, CoffeeScript, Commitizen, commitlint, Composer, containerd, Create React App, CSS, Cypress
+**C** · C, C#, C++, Capistrano, Capybara, Cargo, cargo-nextest, Chai, Chef, Clojure, CMake, COBOL, CocoaPods, CoffeeScript, Commitizen, commitlint, Composer, containerd, Create React App, CSS, Cypress
 
 **D** · Dapr, Dart, dbt, Deno, Detox, Docker, Docker Compose
 
