@@ -273,6 +273,14 @@ across App, CLI and MCP):
    Cards (`flow-cards.json`, checked by `flows.check_card`) and upserts Meta-Code symbol cards (`cards.sqlite`, checked
    by `card_store.validate_card` and bound to snapshot digests by `semantic_store.upsert_meta_cards`).
 
+An object the schema leaves open (a rule, a node, a flow) declares `additionalProperties: true`, and Daodan's own validator
+checks it. Without it a provider that decodes to the schema lets the model write only `{}`.
+
+**Example.** The model finds that the shop's `api.post` calls a route. With `{"type": "object"}` its rule arrives as `{}` and
+adds nothing. With `additionalProperties: true` it arrives whole, and `flows.validate_rules` accepts or refuses it.
+
+What these calls add to the map, and how much of it is false, is in [map-synthesis](../../../benchmarks/map-synthesis/README.md#result).
+
 A call that gives no usable answer leaves a [`box_*` gap](#gaps) that names the request and its cause, as a `gap`
 event of the step and in the consolidation's `gaps`. The map and the cards end `failed` when no call was answered,
 else `ran` with what the answers gave. The link rules stay open (`project_rules: false`) after any such gap, so the
