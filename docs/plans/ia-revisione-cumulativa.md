@@ -2,7 +2,7 @@
 
 [Specifica](../specs/proposed/ia-revisione-cumulativa.md) · [Decisione](../adr/2026-12-27-ask-the-step-4-questions-once-in-one-forward-analysis.md) · [Misura del riesame](../../benchmarks/run-review/README.md) · [Stato del filone](../roadmap.md#ia-nei-nove-passi)
 
-**Stato al 27 dicembre 2026**, su `develop` a `13dd86cd`. Gli incrementi 1 e 2 sono fatti. Il piano elenca ciò che resta da costruire.
+**Stato al 27 dicembre 2026**, su `develop` a `715a1836`. Gli incrementi 1 e 2 sono fatti. L’incremento 0 è avviato dal 27 dicembre. Gli altri non sono iniziati. Il piano elenca ciò che resta da costruire.
 
 **Esempio.** Al passo 4 il modello dice che il modulo `tools` di Cedar è una riga di comando e che non si avvia. Le due cose non stanno insieme, e Daodan lo segnala. Prima toglieva lo stesso il modulo dal piano. Con l’incremento 1 il modulo resta, con il motivo del conflitto accanto.
 
@@ -30,14 +30,37 @@
 
 | Incremento | Dipende da | Risultato da consegnare |
 | --- | --- | --- |
+| 0. Efficacia delle quattro integrazioni | La base senza IA, in corso | Per ciascuna integrazione del passo 4: mantenere, riprogettare o eliminare |
 | 1. Esclusioni coerenti (fatto) | Nulla | Un verdetto incoerente di `runnable` non toglie il modulo dal piano |
 | 2. Chiave di riuso (fatto) | Nulla | Cambiare motore invalida la risposta UI. Regole dei collegamenti non riusate a input cambiati |
 | 3. Fatti dell’esecuzione | Regola scritta prima | Una pagina senza controlli non diventa un’applicazione. Un avvio riuscito si vede sul modulo |
 | 4. Passo 8 | Esito della [misura in corso](#4-passo-8) | Nessuna domanda ripetuta fra i passi 6 e 8. Nessun rilancio automatico |
-| 5. Prove per stack e host | 3 per il formato dei record | Esecuzioni che conservano chiamate e contatti, poi di nuovo il conteggio |
+| 5. Prove per stack e host | Nulla per l’incrocio. 3 per il formato dei record | L’incrocio con l’indice provato senza inferenza. Poi esecuzioni che conservano chiamate e contatti |
 | 6. Documentazione e chiusura | Ogni incremento | Pagine allineate al codice, stato della decisione e della specifica |
 
-Gli incrementi 1 e 2 sono fatti. Il 3 e il 5 chiedono una regola o una misura prima del codice. Il 4 aspetta un esito.
+Gli incrementi 1 e 2 sono fatti. L’incremento 0 è in corso. Il 3 e il 5 chiedono una regola o una misura prima del codice. Il 4 aspetta un esito.
+
+L’incremento 0 può togliere un’integrazione. In quel caso cade anche la parte degli altri incrementi che la riguarda: l’1 per `runnable`, la risposta UI del 2, lo stack e gli host del 5. È lavoro a rischio accettato: l’1 e il 2 sono piccoli e correggono difetti che esistono finché l’integrazione resta.
+
+## 0. Efficacia delle quattro integrazioni
+
+**Esempio.** Su Cedar spegniamo solo la valutazione degli host. Se la mappa mostra gli stessi servizi di prima, con le stesse prove, quella chiamata non dà nulla a chi usa Daodan. Se invece sparisce il magazzino esterno, sappiamo che cosa perderemmo.
+
+La domanda è una sola, per ciascuna delle quattro integrazioni del passo 4 (interfacce, `runnable`, `stack_review`, `hosts`): se la spegniamo, quali risultati concreti si perdono. Viene prima di ogni lavoro che le migliora.
+
+| Integrazione | Che cosa sappiamo oggi | Lettura |
+| --- | --- | --- |
+| Interfacce | Nessun conteggio per piattaforma di interfacce corrette, mancate e spurie | Non misurata |
+| `runnable` | Su [13 progetti](../../benchmarks/box-context/runnable-taxonomy.md#result) ha tenuto 68 unità pertinenti su 72 e lasciato passare 5 delle 98 non pertinenti | Utile su quella prova, da ripetere su progetti indipendenti |
+| `stack_review` | Al modello è arrivato [1 errore su 132](../../benchmarks/stack-review/README.md#which-errors-reach-the-model). `possible_wins` è vuoto | Con i pacchetti di oggi nemmeno risposte perfette battono la base senza IA |
+| `hosts` | La [prova](../../benchmarks/service-hosts/README.md#dynamic-candidates) si è fermata prima dei giudizi. L’esito (`host_review`) esce solo dallo strumento MCP dello stack e dalla riga di comando: la mappa e l’App non lo mostrano | Accuratezza ignota, e pochi lettori |
+
+- [ ] Scrivere la regola prima dei conteggi, una per integrazione. **Mantenere**: batte la base senza IA in almeno due progetti e non scende sotto in nessuno. **Riprogettare**: le prove che servirebbero non arrivano al modello, come oggi per lo stack. **Eliminare**: le prove arrivano e il risultato non batte la base.
+- [ ] Usare come zero la base senza IA del passo 4 (`benchmarks/step4-baseline/`, in misura sui casi di `examples/`). Stessi progetti e stesse revisioni per ogni braccio.
+- [ ] Accendere un’integrazione alla volta, poi il profilo completo, come chiede il [confronto in roadmap](../roadmap.md#come-misurare-il-passo-4). Riportare per integrazione guadagni, perdite, risposte mancanti, tempo, token e costo, con la data della corsa.
+- [ ] Per `stack_review` provare prima, senza inferenza, l’incrocio del [§5.1](#51-incrocio-con-lindice-senza-inferenza). Se dà da solo le prove mancanti, la chiamata è superflua. Se le porta solo fino alla domanda, va riprogettata.
+- [ ] Portare l’esito al proprietario. Togliere un’integrazione cambia ciò che il prodotto fa: la decisione è sua, con il suo ADR.
+- [ ] **Documentazione.** Scrivere metodo e risultati nel README di `benchmarks/step4-value/`, che ospita la misura, con la sua riga nell’indice dei benchmark. Aggiornare la tabella in [roadmap](../roadmap.md#come-misurare-il-passo-4) e questa. Se un’integrazione cade: ADR, [inventario delle chiamate](../architecture/services/ai-touchpoints.md#inventory), [passo 4](../architecture/steps/04-find-modules.md) e gli incrementi di questo piano che la toccano.
 
 ## 1. Esclusioni coerenti
 
@@ -112,8 +135,22 @@ Specifica: [§4](../specs/proposed/ia-revisione-cumulativa.md#4-grafo-sintesi-e-
 
 La misura si è fermata su `stack_review` e `hosts` per mancanza di prove, non perché un riesame sia stato provato.
 
+### 5.1 Incrocio con l’indice, senza inferenza
+
+**Esempio.** Un modulo di Cedar dichiara un pacchetto per le traduzioni in un solo file. Per il controllo dello stack un posto solo non basta ad assegnare la tecnologia. L’indice del passo 5 nomina il file che usa quel pacchetto: è il secondo posto, e lo dà uno strumento.
+
+Questo esperimento non aspetta `possible_wins`. Quel conteggio dice quanto può correggere il modello con i pacchetti di oggi, e oggi è vuoto. L’incrocio serve proprio a cambiare le prove: metterlo dopo quel cancello lo avrebbe reso irraggiungibile. Il cancello [D21.2](../../benchmarks/stack-review/README.md#d212--before-spending-on-another-comparison) resta dov’è nato, prima di spendere in inferenza.
+
+- [ ] Scrivere la regola prima dei conteggi in `benchmarks/step4-value/`, che ospita l’esperimento e il suo esito e riusa etichette e `score.py` di `benchmarks/stack-review`. Braccio nuovo: la base A più l’incrocio. Per ogni pacchetto dichiarato nel modulo, i riferimenti esterni dell’indice (`engine_pass.indexed_dependencies`) dicono quali file del modulo lo usano. Il braccio avanza con la regola che il benchmark ha già: corregge più errori di A in almeno due progetti, non scende sotto A in nessuno, nessuna aggiunta falsa su un controllo.
+- [ ] Trovare l’indice. Gli input congelati sono record del passo 4 e non lo contengono. Cercare prima un indice già registrato per le stesse revisioni. Se manca, gli indicizzatori girano nel container: è una prova vera, su GitHub Actions, solo su richiesta del proprietario.
+- [ ] Contare con `score.py` sui 132 errori etichettati. Dove l’indice di un linguaggio è parziale o assente, il caso è «non misurabile», mai zero.
+- [ ] Riportare a parte le due popolazioni di `received.json`: 88 errori sono omissioni di una tecnologia che il record ha in un posto solo, e l’incrocio può dare il secondo. 42 non sono nel record: l’incrocio li raggiunge solo se l’indice nomina un pacchetto che nessuna dichiarazione porta.
+- [ ] Se il braccio avanza: la regola entra dove il fatto nasce, nella lettura dell’indice che `technologies.runtime_stack` già fa, con il suo test. Poi rilanciare `received.py` sui record con l’incrocio: `possible_wins` dice se al modello resta qualcosa da aggiungere.
+- [ ] Se non avanza: `stack_review` non ha né la via statica né quella del modello. L’esito va all’incremento 0.
+
+### 5.2 Prove dall’esecuzione
+
 - [ ] **Stack.** I controlli osservati tengono già i simboli chiamati (`joined` in `observed-controls.json`, scritto da `dynamic.app._join_control_calls`). Nella misura solo un progetto li aveva. Rifare le esecuzioni dei progetti con errori etichettati in `benchmarks/stack-review` conservando `presses[].joined`, poi rilanciare `measure.py`. Sono prove vere: partono su GitHub Actions, solo su richiesta del proprietario.
-- [ ] Prima ancora, la via statica del [§1.1](../specs/proposed/ia-revisione-cumulativa.md#11-perché-non-attendere-il-6): con `benchmarks/stack-review/received.py` verificare che almeno due progetti compaiano in `possible_wins`. Solo allora scrivere la regola che incrocia `engine_pass.indexed_dependencies` con le dichiarazioni.
 - [ ] **Host.** Attribuire un contatto di rete al punto del codice che lo fa è il lavoro del [piano su indirizzi e connessioni](indirizzi-e-connessioni.md). Qui non si duplica: quando quel piano registra le connessioni con il sito, si rilancia `measure.py`.
 - [ ] Se dopo le nuove prove una domanda supera la prima fase della regola, riaprire la decisione sul riesame con la sua seconda fase.
 - [ ] **Documentazione.** Scrivere i nuovi conteggi, con la data della corsa, in `benchmarks/run-review/README.md` e in `benchmarks/stack-review`, e aggiornare il §1.2 della specifica. Un problema che è costato una corsa va nel [playbook degli strumenti](../reference/tool-playbook.md), nella stessa modifica.
@@ -143,7 +180,7 @@ Nessun incremento cambia il supporto di uno strumento, quindi il [registro delle
 ## Fuori dal piano
 
 - **Due avvii nella stessa radice** ([§6.2](../specs/proposed/ia-revisione-cumulativa.md#62-dopo-kiri)). `dynamic.app.chosen` e `_picked` tengono un avvio per cartella. Serve un’identità di avvio da piano a osservazione. Nessun progetto misurato lo chiede: resta una lacuna dichiarata.
-- **Confronto con le due passate** e **base senza IA**: sono misure, in corso o da fare nei loro filoni ([§7.1](../specs/proposed/ia-revisione-cumulativa.md#71-come-decidere)).
+- **Confronto con le due passate**: è una misura, da fare nel suo filone ([§7.1](../specs/proposed/ia-revisione-cumulativa.md#71-come-decidere)).
 - **Prova con un modello reale** del turno comune: resta da fare, nel filone che l’ha costruito.
 
 ## Che cosa guardare in review

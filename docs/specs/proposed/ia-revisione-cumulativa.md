@@ -53,7 +53,7 @@ Nel [registro](../../../daodan/core/pipeline/__init__.py) i lettori dei passi 5 
 | Compito | Chi legge la risposta | Che cosa aggiungono i passi 5 e 6 |
 | --- | --- | --- |
 | `stack_review` | `technologies.reviewed_modules`, in lettura | L’indice del 5 elenca i file che usano un pacchetto installato (`engine_pass.indexed_dependencies`, già letto da `technologies.runtime_stack`). È un incrocio deterministico, da provare a parte come regola. Le rotte del 6 non riguardano la domanda. |
-| `hosts` | `technologies.runtime_stack`, in lettura | Nulla. La domanda invia sei campi per riga. L’espressione e il valore della variabile, che deciderebbero un indirizzo dinamico, non nascono al 5 né al 6. |
+| `hosts` | `technologies.runtime_stack`, in lettura. La restituiscono solo lo strumento MCP dello stack e la riga di comando: la mappa e l’App non la mostrano | Nulla. La domanda invia sei campi per riga. L’espressione e il valore della variabile, che deciderebbero un indirizzo dinamico, non nascono al 5 né al 6. |
 | `runnable` | `module_commands.ensure`, all’inizio del 7 | Gli ingressi del 6 entrano già nella riga del modulo (`commands.entries`, al più `ENTRY_ITEMS`). Se la cambiano, il record scade e il pianificatore richiede `runnable` prima del piano. |
 | UI | `script_discovery.proposed` e `dynamic.app`, al 7 | Pagine e gestori potrebbero distinguere un’app web dalla documentazione. Non è misurato. Per una finestra desktop il 6 non porta nulla. |
 
