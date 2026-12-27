@@ -76,6 +76,14 @@ NO_BUILD = "--no-build"
 # The options `dotnet test` has with Microsoft.Testing.Platform alone, which has no logger of VSTest's
 # (learn.microsoft.com/dotnet/core/tools/dotnet-test-mtp).
 PLATFORM = frozenset({"--project", "--solution", "--test-modules"})
+# Reads `dotnet list package --format json` (https://learn.microsoft.com/dotnet/core/tools/dotnet-package-list).
+GIRCORE = """import json, sys
+for project in json.load(sys.stdin)["projects"]:
+    for framework in project.get("frameworks", ()):
+        for package in (*framework.get("topLevelPackages", ()), *framework.get("transitivePackages", ())):
+            owner, _, name = package["id"].partition(".")
+            if owner.casefold() == "gircore" and name.rpartition("-")[2].replace(".", "").isdigit():
+                print(name + ".typelib")"""  # `GirCore.Gtk-4.0.Integration` and the like bind no library
 LIST = 60  # the seconds the list may take: about one for a project
 
 
@@ -107,6 +115,21 @@ def counted(argv: Sequence[str], hook: str = "") -> str:
         return f"export {WATCHED} && "
     listed = f"{hook}timeout -k 30 {LIST} {shlex.join(option(argv, '--list-tests'))} > /dev/null 2>&1"
     return f"export {WATCHED} && {{ {listed} || ( : > {tool_progress.FILE} ) 2>/dev/null || true; }} && "
+
+
+def typelibs(apps: Sequence[dict]) -> list[str]:
+    """A command for each program with a window that prints the typelibs of the GirCore packages it is restored with, one
+    a line (`GirCore.Gtk-4.0`: `Gtk-4.0.typelib`). GirCore names a package after the namespace it binds and brings no
+    library (https://gircore.github.io/docs/get-started.html#required-binaries). It loads it as the program runs, so
+    nothing links it, and the package of the namespace's typelib brings it (`libraries.TYPELIBS`). The command evaluates
+    the project once more, as the restore did and with its limits. An SDK before 7.0.200 has no `--format`: a line of the
+    log says that the names were not read."""
+    projects = dict.fromkeys(
+        (one["root"], next((argv[at + 1] for at, word in enumerate(argv[:-1]) if word == "--project"), ""))
+        for one in apps if used(one) and one.get("surface") == "desktop" for argv in [one.get("argv") or []])
+    return [f"( {RESTORE['before']}; cd {folder(root)} && dotnet list {shlex.quote(project) if project else ''} package"
+            f" --include-transitive --format json | /usr/bin/python3 -I -c {shlex.quote(GIRCORE)} )"
+            for root, project in projects]
 
 
 def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:

@@ -95,11 +95,11 @@ gradle.projectsEvaluated { g ->
         }
         uses.remove(p.path)
         // the plugins that give the project a task to start it (`gradle.STARTS`), by their ids, and JavaFX's, which
-        // says what `application` starts (`gradle.JAVAFX`)
+        // says what `application` starts, as Compose's does beside it (`gradle.TOOLKITS`)
         def applies = ['org.springframework.boot', 'application', 'org.openjfx.javafxplugin'].findAll {
             p.pluginManager.hasPlugin(it) }
         // Compose's plugin adds `run` only where the build configures `compose.desktop.application`
-        if (p.pluginManager.hasPlugin('org.jetbrains.compose') && 'run' in p.tasks.names && !('application' in applies)) {
+        if (p.pluginManager.hasPlugin('org.jetbrains.compose') && 'run' in p.tasks.names) {
             applies << 'org.jetbrains.compose'
         }
         def sets = p.extensions.findByName('sourceSets')

@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 from types import SimpleNamespace
 
 from daodan.core import preparation
 from daodan.core.dynamic import runner
-from daodan.core.preparation import desktop_wheels, display, libraries
+from daodan.core.preparation import desktop_wheels, display, dotnet, libraries
 
 CONTENTS = """\
 usr/lib/x86_64-linux-gnu/libdbus-1.so.3                     libs/libdbus-1-3
@@ -76,6 +78,7 @@ TABLE = """\
 libasound.so.2\tlibasound2t64
 libdbus-1.so.3\tlibdbus-1-3
 libtwice.so.1\tlibtwice1 libtwice1-alt
+cairo-1.0.typelib\tgir1.2-freedesktop
 """
 # What glibc's ldd writes for an object with libraries the loader does not find. On an object the loader cannot read (a
 # truncated one: `ld.so --verify` dies) it stops, and the files after it in the same call are lost.
@@ -198,14 +201,14 @@ def test_the_release_file_gives_the_digest_of_each_index():
         raise AssertionError("a file the Release does not list has no digest")
 
 
-def scan(tmp_path: Path, install: str) -> subprocess.CompletedProcess:
+def scan(tmp_path: Path, install: str, asked=()) -> subprocess.CompletedProcess:
     (tmp_path / "bin").mkdir()
     (tmp_path / "bin" / "ldd").write_text(LDD, encoding="utf-8")
     (tmp_path / "bin" / "ldd").chmod(0o755)
     (tmp_path / "env" / "pkg").mkdir(parents=True, exist_ok=True)
     (tmp_path / "env" / "pkg" / "core.abi3.so").write_bytes(b"\x7fELF")
     (tmp_path / "table.tsv").write_text(TABLE, encoding="utf-8")
-    script = "\n".join(libraries.lines([str(tmp_path / "env")], install, str(tmp_path / "table.tsv")))
+    script = "\n".join(libraries.lines([str(tmp_path / "env")], install, str(tmp_path / "table.tsv"), asked=asked))
     environment = {**os.environ, "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}", "TMPDIR": str(tmp_path)}
     return subprocess.run(["sh", "-c", script], capture_output=True, text=True, env=environment, timeout=60)
 
@@ -230,6 +233,35 @@ def test_a_failed_install_is_the_gap_of_the_libraries(tmp_path):
     [gap] = preparation.missing(scan(tmp_path, "false").stderr)
     assert (gap["kind"], gap["tool"], gap["version"]) == ("toolchain_unavailable", "libraries", "ubuntu")
     assert "did not install" in gap["detail"]
+
+
+def test_the_names_a_program_asks_for_are_installed_with_those_its_objects_need(tmp_path):
+    said = scan(tmp_path, "echo INSTALLED", ["printf '%s\\n' libasound.so.2 Cairo-1.0.typelib", "false"]).stderr
+    installed = next(line.split()[1:] for line in said.splitlines() if line.startswith("INSTALLED "))
+    assert set(installed) >= {"libasound2t64", "gir1.2-freedesktop"} and "Cairo" not in said
+    assert "DAODAN-LIBRARIES the names a program asks for were not read" in said and preparation.missing(said) == []
+
+
+def test_a_gircore_program_asks_for_the_typelibs_of_the_packages_it_is_restored_with(tmp_path, monkeypatch):
+    """**Example.** `Till` references `GirCore.Gtk-4.0`, whose own references bring `GirCore.Pango-1.0`. The preparation
+    installs `gir1.2-gtk-4.0` and `gir1.2-pango-1.0`, with the libraries GirCore loads as the program runs."""
+    said = {"version": 1, "projects": [
+        {"path": "/work/Till/Till.csproj", "frameworks": [{
+            "framework": "net10.0", "topLevelPackages": [{"id": "gircore.Gtk-4.0"}, {"id": "Serilog"}],
+            "transitivePackages": [{"id": "GirCore.Pango-1.0"}, {"id": "GirCore.GObject-2.0.Integration"}]}]},
+        {"path": "/work/Core/Core.csproj"}]}  # a project with no package
+    (tmp_path / "dotnet").write_text(f"#!/bin/sh\n[ \"$*\" = 'list Till.csproj package --include-transitive --format json' ]"
+                                     f" && echo '{json.dumps(said)}'\n", encoding="utf-8")
+    (tmp_path / "dotnet").chmod(0o755)
+    (tmp_path / "Till").mkdir()
+    monkeypatch.setattr(dotnet, "folder", lambda root: str(tmp_path / root))
+    till = {"root": "Till", "surface": "desktop", "runner": "dotnet", "argv": ["dotnet", "run", "--project", "Till.csproj"]}
+    [command] = dotnet.typelibs([till, till, {**till, "root": "Api", "surface": "web"}, DESKTOP])
+    command = command.replace("/usr/bin/python3", sys.executable)  # the container's own
+    done = subprocess.run(["sh", "-c", command], capture_output=True, text=True, timeout=60,
+                          env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"})
+    assert done.stdout.split() == ["Gtk-4.0.typelib", "Pango-1.0.typelib"]
+    assert libraries.packages(["Gtk-4.0.typelib"]) == {"Gtk-4.0.typelib": ["gir1.2-gtk-4.0"]}
 
 
 def test_a_desktop_start_scans_its_environment_after_the_restores_and_gets_the_table():

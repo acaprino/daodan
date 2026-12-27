@@ -1955,10 +1955,12 @@ def test_a_gradle_project_that_applies_spring_boot_or_application_starts_by_the_
 
 def test_a_gradle_project_that_starts_a_window_is_on_the_desktop_surface():
     """Compose's plugin gives `run` to a project with a desktop application, whose window the plugin's own model states;
-    `application` beside JavaFX's plugin is inferred (`reaches`); JavaFX's plugin alone, in a library, starts nothing."""
+    `application` beside JavaFX's plugin or Compose's is inferred (`reaches`), because `run` is then `application`'s;
+    JavaFX's plugin alone, in a library, starts nothing."""
     from daodan.core.premap import gradle
 
-    folders = {":desk": ["org.jetbrains.compose"], ":fx": ["application", gradle.JAVAFX], ":ui": [gradle.JAVAFX]}
+    folders = {":desk": ["org.jetbrains.compose"], ":fx": ["application", gradle.JAVAFX], ":ui": [gradle.JAVAFX],
+               ":mix": ["application", gradle.COMPOSE]}
     tree = {"kind": "build", "root": "/w", "name": "shop", "nested": False, "gradle": "9.9.1", "projects": [
         {"path": path, "dir": f"/w/{path[1:]}", "buildFile": f"/w/{path[1:]}/build.gradle", "buildFileExists": True}
         for path in folders]}
@@ -1971,7 +1973,9 @@ def test_a_gradle_project_that_starts_a_window_is_on_the_desktop_surface():
         {**start, "root": "desk", "argv": ["gradle", ":desk:run"],
          "declared_in": "desk/build.gradle#plugins.org.jetbrains.compose"},
         {**start, "root": "fx", "argv": ["gradle", ":fx:run"], "declared_in": "fx/build.gradle#plugins.application",
-         "reaches": {"chain": ["fx/build.gradle"], "tech": "javafx", "import": gradle.JAVAFX}}]
+         "reaches": {"chain": ["fx/build.gradle"], "tech": "javafx", "import": gradle.JAVAFX}},
+        {**start, "root": "mix", "argv": ["gradle", ":mix:run"], "declared_in": "mix/build.gradle#plugins.application",
+         "reaches": {"chain": ["mix/build.gradle"], "tech": "compose-multiplatform", "import": gradle.COMPOSE}}]
 
 
 # The sources with model commands that no build tool of the registry names, each with why.

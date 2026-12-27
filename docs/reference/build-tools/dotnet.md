@@ -57,6 +57,14 @@ console. Avalonia's template writes `WinExe` for Linux too, so its start is on t
 for `net10.0-desktop`, the platform that [Uno's SDK adds](https://platform.uno/docs/articles/features/using-skia-desktop.html)
 for Windows, macOS and Linux. The preparation installs the X11 and font libraries that Avalonia and Uno load.
 
+[GirCore](https://gircore.github.io/docs/get-started.html) binds GTK 4 and the other GNOME libraries, and its programs are
+`Exe`. A project that references `GirCore.Gtk-4.0`, or its package for libadwaita, GtkSourceView or WebKitGTK, is on the `desktop` surface too. Its packages bring no
+library, so after the restore Daodan asks `dotnet list package --include-transitive` for them. Each has the name of the
+library it binds: for `GirCore.WebKit-6.0` Daodan installs Ubuntu's `gir1.2-webkit-6.0`, which brings WebKitGTK 6.
+
+- `GtkSharp`, the older binding of GTK 3, is not read: a program that uses it and is a `WinExe`, as its template writes, starts
+  without GTK 3 and stops. A window that only a referenced project's packages open is not read either, nor one whose package is conditioned on one of
+  several target frameworks.
 - A `WinExe` whose target framework is for Windows alone (`TargetPlatformIdentifier`: WPF, Windows Forms, .NET
   Framework) is on the `windows` surface. Daodan's container is Linux, so step 7 does not start it and names it in the gap
   `ui_execution_deferred:windows`. Step 7 starts one program for each folder, so in a folder with another one the gap may
@@ -69,7 +77,8 @@ for Windows, macOS and Linux. The preparation installs the X11 and font librarie
 **Example.** The shop's `Till` targets `net10.0` with `OutputType` `WinExe`, and `TillAdmin` targets `net10.0-windows`
 with WPF. Daodan starts `Till` on a private screen and waits for its window. It does not start `TillAdmin`: a gap names
 `TillAdmin.csproj` and says that it is for Windows alone. `Kiosk`, an Uno project, targets `net10.0-windows10.0.26100` and
-`net10.0-desktop`: Daodan starts the second.
+`net10.0-desktop`: Daodan starts the second. `Stock` is an `Exe` that references `GirCore.Gtk-4.0`: Daodan installs GTK 4 and
+waits for its window.
 
 ## Commands Daodan runs
 
@@ -97,6 +106,12 @@ folder, and where that fails each project the solution lists:
 ```sh
 dotnet restore <solution>
 dotnet sln <solution> list      # then `dotnet restore <project>` for each
+```
+
+After it, for a start with a window, the packages it was restored with (`--format` is in the SDK from 7.0.200):
+
+```sh
+dotnet list <project> package --include-transitive --format json
 ```
 
 Step 5, with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY=false

@@ -305,10 +305,12 @@ def _rows(at: Path) -> Iterator[tuple[str, list[str]]]:
             yield name, owners.split()
 
 
-def lines(folders: Sequence[str], install: str, at: str, interpreters: Sequence[str] = ()) -> list[str]:
+def lines(folders: Sequence[str], install: str, at: str, interpreters: Sequence[str] = (),
+          asked: Sequence[str] = ()) -> list[str]:
     """Preparation lines that install the libraries the shared objects under `folders` need and the loader does not
     find: `ldd` names them, the table at `at` gives their packages, `install` (an `apt-get install` command) installs
-    them. A library in no package or in more than one is a `DAODAN-LIBRARIES` line of the log."""
+    them. Each command of `asked` prints more names of the table, one a line. A library in no package or in more than one
+    is a `DAODAN-LIBRARIES` line of the log."""
     where = " ".join(shlex.quote(folder) for folder in folders)
     helper = posixpath.join(posixpath.dirname(at), WHEELS.name)
     wheels = []
@@ -330,7 +332,11 @@ def lines(folders: Sequence[str], install: str, at: str, interpreters: Sequence[
         " sh -c \"for f do ldd \\\"\\$f\\\"; done\" sh \"$@\"; fi;"
         " for f do ldd \"$f\"; done' sh {} + 2>/dev/null"
         f" | awk '$2 == \"=>\" && $3 == \"not\" {{ print $1 }}' | sort -u > {NEEDED}",
-        "awk -F '\\t' 'FILENAME == ARGV[1] { need[$1]; next } ($1 in need) { delete need[$1];"
+        *(f"{command} >> {NEEDED} || echo 'DAODAN-LIBRARIES the names a program asks for were not read' >&2"
+          for command in asked),
+        # A typelib's name counts in any case: GirCore writes `Cairo-1.0`, and the file is `cairo-1.0.typelib`.
+        "awk -F '\\t' 'function key(n) { return n ~ /\\.typelib$/ ? tolower(n) : n }"
+        " FILENAME == ARGV[1] { need[key($1)]; next } (key($1) in need) { delete need[key($1)];"
         " if (split($2, p, \" \") == 1) print $2;"
         " else print \"DAODAN-LIBRARIES \" $1 \" is in more than one package: \" $2 > \"/dev/stderr\" }"
         " END { for (n in need) print \"DAODAN-LIBRARIES \" n \" is in no package that puts it in the search path\""
