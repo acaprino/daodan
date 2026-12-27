@@ -250,8 +250,8 @@ Other forms are not used:
   that the [table](#a-suite-of-cargo-nextest) does not name. nextest runs each test in a process of its own, `cargo test`
   the tests of a program in one: a test that needs that isolation can fail here and pass in the CI. A `default-filter`
   for one platform (`[[profile.ci.overrides]]`) has no gap. A command such as `cargo llvm-cov nextest`, an alias of Cargo
-  and a suite behind `make`, `timeout` or `xvfb-run` are not read. No suite of nextest has run in Kiri yet
-  ([register](../../upstream-gaps.md#toolchains-and-build-tools)).
+  and a suite behind `make`, `timeout` or `xvfb-run` are not read. The suites of an
+  invented shop and of Neovide have run in Kiri ([register](../../upstream-gaps.md#toolchains-and-build-tools)).
 - Two jobs that run the same words in the same folder are one suite, the first job's. The packages and variables of the
   second, `NEXTEST_PROFILE` too, do not reach it.
 
@@ -272,7 +272,8 @@ Other forms are not used:
 - [`tests/test_cargo_resolution.py`](../../../tests/test_cargo_resolution.py)
 - [`tests/test_codebase_map_indexers_rust.py`](../../../tests/test_codebase_map_indexers_rust.py)
 - [`tests/test_codebase_map_dynamic_rust.py`](../../../tests/test_codebase_map_dynamic_rust.py)
-- [`tests/test_cargo_nextest.py`](../../../tests/test_cargo_nextest.py): the suites and profiles of cargo-nextest
+- [`tests/test_cargo_nextest.py`](../../../tests/test_cargo_nextest.py): the suites and profiles of cargo-nextest, and
+  two real ones in Kiri by hand ([Real proofs](../../development.md#real-proofs))
 - [`tests/test_callgrind_run.py`](../../../tests/test_callgrind_run.py): the second run at normal speed
 - [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py), with a Cargo on the `PATH`
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py), with the real tools.

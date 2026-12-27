@@ -10,16 +10,22 @@ The rule of decision, written before the cases:
 - the container has no nextest: the observer runs the `cargo test` command of the same test programs, and a gap says
   what `cargo test` cannot do as nextest does. A suite that no such command runs is a gap, never `0 passed`.
 
-The cases have the forms of the corpus's projects (`examples/`). Those that hold a project's own steps say so."""
+The cases have the forms of the corpus's projects (`examples/`). Those that hold a project's own steps say so. The last one
+analyzes two projects in Daodan's own Kiri, only by hand (docs/development.md, «Real proofs»):
+
+    DAODAN_NEXTEST_SMOKE=1 python -B -m pytest -q -s -p no:cacheprovider tests/test_cargo_nextest.py -k "real_suite and shop"
+"""
 from __future__ import annotations
 
 import json
+import os
+from pathlib import Path
 import shlex
 from types import SimpleNamespace
 
 import pytest
 
-from daodan.core import commands, dynamic, premap, snapshot, test_runners
+from daodan.core import commands, dynamic, pipeline, premap, snapshot, test_runners
 from daodan.core.dynamic import module_runtime, rust
 from daodan.core.premap import compose, nextest, renovate, shell
 from daodan.security.coverage import coverage_gaps
@@ -882,3 +888,120 @@ def test_every_observer_leaves_nextest_to_rust_s():
     assert dynamic.arbitrary(record) == []
     assert dynamic.slot(record["tests"][0]) == dynamic.slot({"root": "", "runner": "cargo test"})
     assert test_runners.NEXTEST_RUNNER in test_runners.ALL_OBSERVED_RUNNERS
+
+
+# One test fails without each of these: the variable of the job, the package of the job, the `test-threads` of the profile,
+# and the documentation example left out, which nextest does not run.
+SHOP = {
+    "Cargo.toml": '[workspace]\nmembers = ["stock", "till"]\nresolver = "2"\n',
+    "stock/Cargo.toml": '[package]\nname = "stock"\nversion = "0.1.0"\nedition = "2021"\n',
+    "stock/src/lib.rs": """/// ```
+/// panic!("nextest runs no documentation example");
+/// ```
+pub fn price(pieces: u32) -> u32 {
+    pieces * 3
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn three_pieces() {
+        assert_eq!(super::price(3), 9);
+    }
+}
+""",
+    "till/Cargo.toml": '[package]\nname = "till"\nversion = "0.1.0"\nedition = "2021"\n\n'
+                       '[dependencies]\nstock = { path = "../stock" }\n',
+    "till/src/lib.rs": "pub fn total(pieces: u32) -> u32 {\n    stock::price(pieces) + 1\n}\n",
+    "till/tests/sales.rs": """use std::sync::atomic::{AtomicBool, Ordering};
+
+static OPEN: AtomicBool = AtomicBool::new(false);
+
+fn sale(pieces: u32, total: u32) {
+    assert!(!OPEN.swap(true, Ordering::SeqCst), "another sale is open");
+    std::thread::sleep(std::time::Duration::from_millis(500));
+    assert_eq!(till::total(pieces), total);
+    OPEN.store(false, Ordering::SeqCst);
+}
+
+#[test]
+fn the_first_sale_is_alone() {
+    sale(1, 4);
+}
+
+#[test]
+fn the_second_sale_is_alone() {
+    sale(2, 7);
+}
+
+#[test]
+fn the_job_gives_the_currency() {
+    assert_eq!(std::env::var("SHOP_CURRENCY").as_deref(), Ok("EUR"));
+}
+
+#[test]
+fn the_job_installs_the_printer_of_the_receipt() {
+    let receipt = std::process::Command::new("qrencode").args(["-t", "UTF8", "-o", "-", "7 EUR"]).output().unwrap();
+    assert!(receipt.status.success() && !receipt.stdout.is_empty());
+}
+""",
+    CONFIG: '[profile.ci]\ntest-threads = 1\nretries = 2\nfail-fast = false\n\n[profile.ci.junit]\npath = "results.xml"\n',
+    WORKFLOW: """name: Build
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      SHOP_CURRENCY: EUR
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y qrencode
+      - run: cargo install cargo-nextest --locked
+      - run: |
+          cargo nextest run --profile ci
+          mv target/nextest/ci/results.xml results-${{ github.sha }}.xml
+""",
+}
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_NEXTEST_SMOKE") != "1", reason="set DAODAN_NEXTEST_SMOKE=1 to run a real container")
+@pytest.mark.timeout(7800)  # Neovide is indexed, then built twice: for its tests and for its window
+@pytest.mark.parametrize("case", ["shop", "neovide"])
+def test_a_real_suite_of_nextest_runs_in_kiri_and_its_calls_are_observed(tmp_path, case):
+    """The whole analysis through step 7, with the commands that Daodan chooses. The rule, written before the run: the
+    suite runs once, as `cargo test`, with what its job gives it. Every test of the shop passes. Neovide's programs
+    build and run, and a test can fail only for the Neovim that an action of its job installs and Daodan does not."""
+    from real_build_tools import checkout_source
+
+    project, manifest, seen = tmp_path / "project", tmp_path / "out" / "manifest.sqlite", []
+    if case == "shop":
+        for rel, text in SHOP.items():
+            (project / rel).parent.mkdir(parents=True, exist_ok=True)
+            (project / rel).write_text(text, encoding="utf-8", newline="\n")
+    else:
+        source = Path(__file__).resolve().parents[1] / "examples" / case / "source.json"
+        checkout_source(project, json.loads(source.read_text(encoding="utf-8")))
+    snapshot.read_project(project, manifest)
+    observed = pipeline.run(manifest, [seen.append], stop="run_and_observe", run_commands="preselected",
+                            allow_all_hosts=True)["run_and_observe"]
+    said = [event for event in seen if event["step"] == "run_and_observe"]
+    gaps = [event["data"]["gap"] for event in said if event["kind"] == "gap"]
+    receipts = manifest.parent / dynamic.RUNS / rust.NAME / "execution.json"
+    runs = json.loads(receipts.read_text(encoding="utf-8"))["tests"] if receipts.is_file() else []
+    print("EVIDENCE", json.dumps({
+        "case": case, "run": os.environ.get("GITHUB_RUN_ID"), "commit": os.environ.get("GITHUB_SHA"),
+        "suites": premap.current(manifest)["tests"], "runs": runs, "rust": observed.get("languages", {}).get("rust"),
+        "gaps": gaps, "failed": [event["message"] for event in seen if event["level"] == "error"],
+        "hosts_once": sorted({row["host"] for event in seen for row in event["data"].get("answers") or ()
+                              if row["answer"] == "once"})}, default=str), flush=True)
+    [run] = runs
+    words = ["cargo", "test", "--tests", "--no-fail-fast"]
+    assert run["argv"] == (["env", "RUST_TEST_THREADS=1", *words] if case == "shop" else words)
+    assert run["state"] == "ran" and run["tests"]["passed"]
+    assert observed["languages"]["rust"]["state"] == "observed"
+    assert not {"ci_step_failed", "test_selection_widened"} & {gap["kind"] for gap in gaps}
+    if case == "shop":
+        assert (run["exit_code"], run["tests"]) == (0, {"passed": 5, "failed": 0})
+        assert not {"ci_step_not_run", "ci_step_incomplete"} & {gap["kind"] for gap in gaps}

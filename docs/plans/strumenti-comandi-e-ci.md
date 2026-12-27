@@ -255,7 +255,10 @@ suite. Kiri non installa nextest: al passo 7 [`rust.py`](../../daodan/core/dynam
 di Halloy che installa i pacchetti ne legge una parte da `.github/linux-deps.txt` con `$(cat …)`: Daodan non ne installa
 nessuno, e la lacuna nomina quelli scritti nel passo (`git`, `mold`, `clang`), non quelli del file. Un'altra dice che ai
 test manca `RUSTFLAGS`, che viene dalla matrice. Restano aperti le suite di GitUI dietro `make test`, le pipeline
-Buildkite di Atuin, `cargo llvm-cov nextest` e gli alias di Cargo. Nessuna suite di nextest è ancora girata in Kiri. La tabella seguente
+Buildkite di Atuin, `cargo llvm-cov nextest` e gli alias di Cargo. Il 27 dicembre 2026 due suite di
+nextest sono girate in Kiri: [quella di un negozio inventato](https://github.com/acaprino/daodan/actions/runs/52087441568), 5 test su 5, e
+[quella di Neovide](https://github.com/acaprino/daodan/actions/runs/52087443932), 234 su 237. Gli altri tre avviano `nvim`, che installa
+un'azione del job che Daodan non esegue. La tabella seguente
 conserva la fotografia iniziale del piano.
 
 | # | Strumento | Dove cercare | Che cosa manca |
