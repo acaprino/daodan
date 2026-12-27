@@ -8,23 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "fd",
   "commit": "c74413f5015d0f99006592321321e96521e5168b",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "79ca0240fcd22d4c60c24bdef7104cedae30c43f590ba68c923655f8a5b0f897",
-   "premap": "bf4a73ebdbcba350fc295d270fae1d733ec669f7f8d942e5616d8adc18b32d79",
-   "stack": "a8f1ebe6295c3d4a7e3e6a3d2fbe1ddd37e210c7dc2f37d449d7996d95ad8f6b",
-   "technologies": "57259a7b2d76023a60d42c8cd04bed6130655027a0c177898c4f215fbe830922"
+   "modules": "c8fad0e042d3ace06daee90b2a101eddce58973505d6ea593541b3189c611b05",
+   "premap": "d90f4b5139f349e35eb79533ba37c3409a52831972d4a331b8f83271f1dbf8ed",
+   "stack": "1d750a74df6277ba00d01cb8716182e342cea080602583e5bd15b9b7cd26eee3",
+   "technologies": "c543e39a0462405a2f22365f32dd8836e9bfbd2f19909e30c132a05b26f87898"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 1
+    "compose_not_read": 1,
+    "model_partial": 1,
+    "ownership_ambiguous": 1
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 3,
-    "model_unit_missing": 1,
+    "compose_not_read": 1,
+    "model_partial": 1,
     "no_analyzer": 4
    },
    "stack": {
@@ -34,7 +34,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -45,11 +70,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -61,8 +86,8 @@
     "state": "not_needed"
    },
    "cargo@1.99.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 37.817,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -73,7 +98,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -85,7 +110,7 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.032,
+    "seconds": 0.018,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -109,8 +134,8 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 5.083,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.0,
@@ -141,7 +166,7 @@
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -153,8 +178,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 82.071,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -182,32 +207,195 @@
    }
   },
   "repo": "https://github.com/sharkdp/fd",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.8,
-   "snapshot": 2.9
+   "find_modules": 125.3,
+   "snapshot": 2.1
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 15,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "command_nodes_count": 17,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 5,
    "frameworks": [],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "autocomplete-fd",
+   "kind": "make-target",
    "languages": [
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "Makefile",
+   "provenance": "build",
    "root": ".",
    "source_files": 25,
    "surfaces": [],
-   "unit": "project",
+   "unit": "autocomplete/_fd",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 17,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "autocomplete-fd-ps1",
+   "kind": "make-target",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 25,
+   "surfaces": [],
+   "unit": "autocomplete/_fd.ps1",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 17,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "autocomplete-fdfind",
+   "kind": "make-target",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 25,
+   "surfaces": [],
+   "unit": "autocomplete/_fdfind",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 17,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "autocomplete-fd-bash",
+   "kind": "make-target",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 25,
+   "surfaces": [],
+   "unit": "autocomplete/fd.bash",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 17,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "autocomplete-fd-fish",
+   "kind": "make-target",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 25,
+   "surfaces": [],
+   "unit": "autocomplete/fd.fish",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 17,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "autocomplete-fdfind-bash",
+   "kind": "make-target",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 25,
+   "surfaces": [],
+   "unit": "autocomplete/fdfind.bash",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 17,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "autocomplete-fdfind-fish",
+   "kind": "make-target",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 25,
+   "surfaces": [],
+   "unit": "autocomplete/fdfind.fish",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 17,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "fd-find",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 25,
+   "surfaces": [],
+   "unit": "fd-find",
    "used_by": [],
    "uses": []
   }
@@ -216,7 +404,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "autocomplete-fd",
     "libraries": [
      {
       "ecosystem": "crates",
@@ -367,7 +555,15 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "github-actions",
@@ -406,12 +602,1412 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "autocomplete-fd-bash",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "aho-corasick"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "argmax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crossbeam-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ctrlc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "etcetera"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "faccess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "globset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ignore"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "jiff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lscolors"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "normpath"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nu-ansi-term"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex-syntax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tikv-jemallocator"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "diff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "filetime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "test-case"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "msys2/setup-msys2"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal9/winget-releaser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 6,
+      "file/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "autocomplete-fd-fish",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "aho-corasick"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "argmax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crossbeam-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ctrlc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "etcetera"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "faccess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "globset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ignore"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "jiff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lscolors"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "normpath"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nu-ansi-term"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex-syntax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tikv-jemallocator"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "diff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "filetime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "test-case"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "msys2/setup-msys2"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal9/winget-releaser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 6,
+      "file/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "autocomplete-fd-ps1",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "aho-corasick"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "argmax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crossbeam-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ctrlc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "etcetera"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "faccess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "globset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ignore"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "jiff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lscolors"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "normpath"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nu-ansi-term"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex-syntax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tikv-jemallocator"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "diff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "filetime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "test-case"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "msys2/setup-msys2"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal9/winget-releaser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 6,
+      "file/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "autocomplete-fdfind",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "aho-corasick"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "argmax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crossbeam-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ctrlc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "etcetera"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "faccess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "globset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ignore"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "jiff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lscolors"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "normpath"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nu-ansi-term"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex-syntax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tikv-jemallocator"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "diff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "filetime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "test-case"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "msys2/setup-msys2"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal9/winget-releaser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 6,
+      "file/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "autocomplete-fdfind-bash",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "aho-corasick"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "argmax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crossbeam-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ctrlc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "etcetera"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "faccess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "globset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ignore"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "jiff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lscolors"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "normpath"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nu-ansi-term"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex-syntax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tikv-jemallocator"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "diff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "filetime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "test-case"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "msys2/setup-msys2"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal9/winget-releaser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 6,
+      "file/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "autocomplete-fdfind-fish",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "aho-corasick"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "argmax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crossbeam-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ctrlc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "etcetera"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "faccess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "globset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ignore"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "jiff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lscolors"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "normpath"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nu-ansi-term"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex-syntax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tikv-jemallocator"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "diff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "filetime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "test-case"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "msys2/setup-msys2"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal9/winget-releaser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 6,
+      "file/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "fd-find",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "aho-corasick"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "argmax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crossbeam-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ctrlc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "etcetera"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "faccess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "globset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ignore"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "jiff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lscolors"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "normpath"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nu-ansi-term"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex-syntax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tikv-jemallocator"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "diff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "filetime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "test-case"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "msys2/setup-msys2"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal9/winget-releaser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 88,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 6,
+      "file/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
+   "conflict": 16,
    "omission": 0,
-   "scope": 2
+   "scope": 0
   },
   "technologies": [
    "bash",
@@ -427,7 +2023,19 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "ca8261294072e3921d11a7e6937155eef3dfabab0d7e23c3a41bac66e2b649b3",
+    "declared_in": "src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

@@ -27,21 +27,18 @@
   "ai_records_verified_stub": true,
   "case": "lobsters",
   "commit": "28bc8d6b53f405cf0d7b18e16f4c5b2f7448e470",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "371b6d71923ffa56a239902650cd897e159cc96c211358c0bf07251b9b90e985",
-   "premap": "6eba99d077dd1c216e75bc84d8a3c1a4d9197d5916185ff8fe6e559d1a5dde07",
-   "stack": "336086f70af0c0ec12911987272045c4aeb980393bfebee9bd1de31ba008b7a4",
-   "technologies": "b633e7af3308b7e6257074c75a5362157c29045d589d50f99fc59ec143a4f6c7"
+   "modules": "dd27975c7e5b86f281135b2f4f07b6697a4a07ccd2e610ad18e9e5474baa633c",
+   "premap": "8d3c5a381c9c4a027f4849ca3930117438ec9236446445eeb46001755c8462eb",
+   "stack": "17ee41b85730a64c75551f0a7c000ee1965686fe6257f956bc38175fadc0f061",
+   "technologies": "34466a474d576374323c560468269eef58cb802d6a50b71bf968904f148795fd"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 4
-   },
+   "modules": {},
    "premap": {
     "code_outside_units": 2,
-    "model_not_run": 4,
     "no_analyzer": 5
    },
    "stack": {
@@ -56,7 +53,7 @@
   "network_answers": [],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -64,47 +61,47 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.001,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.008,
-    "state": "not_run"
+    "seconds": 183.514,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.031,
-    "state": "not_run"
+    "seconds": 7.728,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "ran"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.004,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -112,31 +109,31 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 7.023,
+    "state": "ran"
    },
    "meson@1.12.1": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.017,
+    "seconds": 0.312,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -144,39 +141,39 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
-    "seconds": 0.007,
+    "seconds": 0.001,
     "state": "ran"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.006,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.011,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.009,
-    "state": "not_run"
+    "seconds": 85.091,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.006,
+    "seconds": 0.025,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -188,15 +185,15 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -217,21 +214,42 @@
    }
   },
   "repo": "https://github.com/lobsters/lobsters",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.4,
-   "snapshot": 2.8
+   "find_modules": 284.4,
+   "snapshot": 5.2
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 10,
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "app",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 11,
    "declared_starts_count": 1,
    "ecosystems": [
     "bundler"
    ],
-   "entries_or_images_count": 2,
+   "entries_or_images_count": 9,
    "frameworks": [
     "rails"
    ],
@@ -261,8 +279,27 @@
   ],
   "modules": [
    {
+    "id": "app",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
     "id": "project",
     "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "libvips",
+      "optional": true
+     },
      {
       "ecosystem": "devcontainer-feature",
       "name": "ghcr.io/devcontainers/features/git"
@@ -283,6 +320,14 @@
      {
       "ecosystem": "github-actions",
       "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ruby"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "rubygems",
@@ -598,7 +643,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 2,
    "scope": 8
   },
   "technologies": [
@@ -635,6 +680,17 @@
     "program": "bundle",
     "root": ".",
     "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.app",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "app",
     "surface": null
    }
   ],

@@ -8,21 +8,17 @@
   "ai_records_verified_stub": true,
   "case": "streamlit-llm-examples",
   "commit": "7cf260745675e41f92e7436d3777aafdab9dad9f",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "974b6c9079ac01282f4c623053b6ab50ced416b630951154ba02fd729388bdf5",
-   "premap": "14bdb1929f8cac08fbcf04ba2aa7595a9f05484572c5c6601c3aaa87504af07b",
-   "stack": "c3257ab4d6b6cd126e561cf0f9ae1ce26f56b8de8505cbb6b8bc56b79d2f4515",
-   "technologies": "5c4c3c111c22a793c756defa4281e16388acee51a176064456fce1ae4f1576b5"
+   "modules": "e2abe8757af2d1107ca58d19554fd64804d0dda55732df09a9e4dd254ee76fff",
+   "premap": "5410cfded676db7ca10a2239aeca60834e8e4488b898993bb1c48ab652ee769f",
+   "stack": "6ba5e25b86f23a4821a5a2ac843785c9af94cd13b1a06882ecb75e48d1d721e9",
+   "technologies": "b22c8bbc3f3f3dfd39f43f1e03cd65647704d99570dbb04c410f94eeba68fa69"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 2
-   },
-   "premap": {
-    "model_not_run": 2
-   },
+   "modules": {},
+   "premap": {},
    "stack": {
     "evidence_outside_snapshot": 1,
     "host_values_unreadable": 1
@@ -47,7 +43,7 @@
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -55,7 +51,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -67,7 +63,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -75,7 +71,7 @@
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.002,
+    "seconds": 0.961,
     "state": "ran"
    },
    "documented-setup@daodan/premap/v1": {
@@ -135,7 +131,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -151,15 +147,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 99.633,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.004,
+    "seconds": 0.02,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -183,8 +179,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 9.726,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -200,11 +196,11 @@
    }
   },
   "repo": "https://github.com/streamlit/llm-examples",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 0.9
+   "find_modules": 110.8,
+   "snapshot": 1.1
   }
  },
  "runnable_baseline": [
@@ -214,7 +210,7 @@
    "ecosystems": [
     "python"
    ],
-   "entries_or_images_count": 1,
+   "entries_or_images_count": 3,
    "frameworks": [
     "streamlit"
    ],
@@ -255,7 +251,15 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "streamlit/streamlit-app-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "pypi",
@@ -318,7 +322,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 97,
     "technologies": {
      "anthropic": {
       "package/declared": 1

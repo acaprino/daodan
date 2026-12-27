@@ -21,22 +21,24 @@
   "ai_records_verified_stub": true,
   "case": "flower",
   "commit": "15d22672a3a71415fffc868d0f1befb936baed6d",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "a12de64a9740548e8083257cbd303786d1ccb03867e3d27f5b9d2d5e72332af7",
-   "premap": "7c0eadad95db20d61356306da73b11a8c3656d2c2cfb5d2793ac0095c544b9c3",
-   "stack": "c662528562afcbdfd3b1ae4f7e89296c2e14f0c2b90e47587fbfb1a35d2c4da4",
-   "technologies": "e23482ffc6cc45549f6e72e90b5222bf48c5733557056ebb70f5d4b04d458828"
+   "modules": "9a2a465ce89852259c357b551c1018419d7cc95a2632a1152f699f0a56999d78",
+   "premap": "67a4b85d0b46d117bd61e8be84c00d70839f692ad68a7edd06c455f84fd1f1cd",
+   "stack": "705275b52b61d55c00d1c3b2f0460d21f0ef8835eb981cc570aa0778df05889c",
+   "technologies": "f19ced628abbf886c00c55fff44c5eda799ad46190144c31f74f86e6e2c2754a"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 6,
+    "model_failed": 1,
+    "model_partial": 3,
     "not_executed": 2
    },
    "premap": {
     "code_outside_units": 1,
-    "model_not_run": 6,
+    "model_failed": 1,
+    "model_partial": 3,
     "no_analyzer": 3,
     "not_executed": 1
    },
@@ -47,7 +49,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tox"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -58,7 +85,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -70,8 +97,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 139.293,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -82,8 +109,8 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.007,
-    "state": "not_run"
+    "seconds": 4.65,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.0,
@@ -118,8 +145,8 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 3.412,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.0,
@@ -130,7 +157,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.007,
+    "seconds": 0.287,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -142,7 +169,7 @@
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -150,7 +177,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -158,23 +185,23 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.012,
+    "seconds": 0.02,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 62.228,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.006,
+    "seconds": 0.015,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -190,16 +217,16 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 10.591,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 9.052,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -215,27 +242,27 @@
    }
   },
   "repo": "https://github.com/mher/flower",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.7,
-   "snapshot": 9.0
+   "find_modules": 229.9,
+   "snapshot": 7.9
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 39,
+   "command_nodes_count": 58,
    "declared_starts_count": 0,
    "ecosystems": [
     "python"
    ],
-   "entries_or_images_count": 5,
+   "entries_or_images_count": 16,
    "frameworks": [
     "celery",
     "sphinx",
     "tornado"
    ],
-   "has_tool_start": false,
+   "has_tool_start": true,
    "id": "flower",
    "kind": "python-package",
    "languages": [
@@ -249,9 +276,128 @@
    "root": ".",
    "source_files": 86,
    "surfaces": [],
-   "unit": "flower",
+   "unit": "flower@.@python",
    "used_by": [],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "flower@.",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "flower@.@docker-compose",
+   "used_by": [],
+   "uses": [
+    "redis",
+    "worker"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "grafana",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "grafana",
+   "used_by": [],
+   "uses": [
+    "prometheus"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "prometheus",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "prometheus",
+   "used_by": [
+    "grafana"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "redis",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "redis",
+   "used_by": [
+    "flower",
+    "worker"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "worker",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "worker",
+   "used_by": [
+    "flower"
+   ],
+   "uses": [
+    "redis"
+   ]
   }
  ],
  "stack_baseline": {
@@ -291,6 +437,14 @@
      {
       "ecosystem": "github-actions",
       "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "pypi",
@@ -340,7 +494,7 @@
     "mentioned": [
      "github"
     ],
-    "resolved_libraries": 0,
+    "resolved_libraries": 56,
     "technologies": {
      "bash": {
       "extension/declared": 2
@@ -393,12 +547,91 @@
       "file/declared": 1
      }
     }
+   },
+   {
+    "id": "flower@.",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "grafana",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "grafana": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "prometheus",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "prometheus": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "redis",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "worker",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 1,
-   "scope": 8
+   "conflict": 6,
+   "omission": 2,
+   "scope": 5
   },
   "technologies": [
    "bash",
@@ -421,7 +654,41 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/docker.yml#jobs.docker.steps.5",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yml#services.flower",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "flower",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yml#services.worker",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "worker",
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

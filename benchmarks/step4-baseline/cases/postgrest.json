@@ -8,23 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "postgrest",
   "commit": "ad0180282780070d4f8affe1fe3f557a3ca19c5a",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "b83b9bd232f132c3037501adbbc61cd6d0238d89be507a9a785d3d3d04b9cda6",
-   "premap": "e66f7b17a62109edf75e41a20efb82e64cf6382ebd4a2135d99883346737f378",
-   "stack": "412b7f77983b1e20e32daa547ee1d7506d22dc8715b83a3e67a115d66e64aa7f",
-   "technologies": "aa956ce34bb8aa3be026fe72768987611eec62ea0146695c6596394374da80ff"
+   "modules": "0c7988a3c14999b87fe00ce42d453bb357d57a644f1c3ff9b36977ab3771d7e9",
+   "premap": "0ce52e523bad8f5f5f2c4dcc6caba616eb54032f827cda7039fa2b7d9038db1d",
+   "stack": "912348d746de007eea2c1193366371fa519a28e5d813dd866366264336e19173",
+   "technologies": "a4e7954fef1ba8067cbc28411f9225c468203dee3958591ae2ca76fc1eaa4cae"
   },
   "gaps": {
    "modules": {
     "manifest_partial": 1,
-    "model_not_run": 2
+    "model_partial": 14
    },
    "premap": {
     "code_outside_units": 2,
     "manifest_partial": 1,
-    "model_not_run": 2,
+    "model_partial": 14,
     "no_analyzer": 3
    },
    "stack": {
@@ -45,7 +45,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -57,8 +57,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.004,
-    "state": "not_needed"
+    "seconds": 135.599,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -69,7 +69,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.013,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -81,11 +81,11 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.018,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -117,7 +117,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.006,
+    "seconds": 0.004,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -137,7 +137,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.006,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -153,12 +153,12 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.006,
+    "seconds": 0.004,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 62.739,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
     "seconds": 0.009,
@@ -185,8 +185,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 7.714,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -202,11 +202,11 @@
    }
   },
   "repo": "https://github.com/PostgREST/postgrest",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.8,
-   "snapshot": 3.8
+   "find_modules": 206.5,
+   "snapshot": 3.6
   }
  },
  "runnable_baseline": [
@@ -240,7 +240,7 @@
     "cabal",
     "stack"
    ],
-   "entries_or_images_count": 0,
+   "entries_or_images_count": 14,
    "frameworks": [],
    "has_tool_start": false,
    "id": "project",
@@ -292,7 +292,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 29,
     "technologies": {
      "python": {
       "file/declared": 1
@@ -306,6 +306,16 @@
     "id": "project",
     "libraries": [
      {
+      "ecosystem": "apt",
+      "name": "libbotan-3-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "pkg-config",
+      "optional": true
+     },
+     {
       "ecosystem": "github-actions",
       "id": "codecov",
       "name": "codecov/codecov-action"
@@ -314,6 +324,10 @@
       "ecosystem": "github-actions",
       "id": "docker",
       "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
      },
      {
       "ecosystem": "github-actions",
@@ -333,6 +347,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "cachix/cachix-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "docker/setup-buildx-action"
      },
      {
@@ -345,11 +363,27 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "nixbuild/nix-quick-install-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "peter-evans/create-or-update-comment"
      },
      {
       "ecosystem": "github-actions",
       "name": "peter-evans/dockerhub-description"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vmactions/freebsd-vm"
      }
     ],
     "mentioned": [],
@@ -385,7 +419,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 3,
+   "omission": 4,
    "scope": 3
   },
   "technologies": [

@@ -8,24 +8,18 @@
   "ai_records_verified_stub": true,
   "case": "chakra-ui",
   "commit": "d8d067df7c3796f7570f201e2056dfa813dafd0a",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "e5a9abef06352152277966509cc01ba22b78e1f15ed4a8ece17b105216348eef",
-   "premap": "a6d008ef658e808031043def1221a2a7aabe62baea870ab6001f4b472df15540",
-   "stack": "274e523e75d14b1ee101126daa737732b19bf1156b1e2e81795aa22ab4861435",
-   "technologies": "506cf9470fa69b1744de33016486003aa3cf42a842f55d50756a8e07e5f885c8"
+   "modules": "1ea832876ee1a8c924c49fb629cba2b7df40a4d58d1d526aa17d11e170b786b6",
+   "premap": "92b2d87fafc740eb92259f9a2b479a100708398dcce3361fc1471337308f0a35",
+   "stack": "1b4a8a3c8a1eb637b5cd24c367dcc94c7b818285d217978ea0ba2b500d588163",
+   "technologies": "6e7a2bdae3236d49b881ba15b432baa587423bc26f18f83725ada96dae487356"
   },
   "gaps": {
-   "modules": {
-    "member_missing": 20,
-    "model_not_run": 5,
-    "model_unit_missing": 21
-   },
+   "modules": {},
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 5,
-    "model_unit_missing": 21,
+    "image_build_unstated": 1,
     "no_analyzer": 2,
     "not_executed": 1,
     "test_script_placeholder": 1
@@ -39,58 +33,83 @@
     "host_values_unreadable": 8
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.006,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "ant@1.10.18": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.004,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.013,
+    "seconds": 0.014,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.006,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.039,
-    "state": "not_run"
+    "seconds": 119.437,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.006,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.21,
+    "seconds": 0.132,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.009,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.008,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.037,
+    "seconds": 0.183,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.014,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -102,11 +121,11 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.008,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.006,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "make@4.3": {
@@ -114,7 +133,7 @@
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.006,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -122,7 +141,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.069,
+    "seconds": 0.226,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -130,27 +149,27 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.337,
+    "seconds": 0.378,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 114.938,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.004,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.003,
+    "seconds": 0.181,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.002,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 26.161,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.006,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -158,31 +177,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.033,
+    "seconds": 0.029,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.018,
+    "seconds": 0.019,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.016,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.011,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.052,
-    "state": "not_run"
+    "seconds": 78.319,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "stack-analyser@1.27.6-daodan.32": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "ran"
    },
    "task@3.55.0": {
@@ -190,35 +209,36 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.006,
-    "state": "not_run"
+    "seconds": 91.787,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.01,
-    "state": "not_needed"
-   },
-   "vcpkg@daodan/premap/v1": {
     "seconds": 0.008,
     "state": "not_needed"
    },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
    "zig@0.16.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    }
   },
   "repo": "https://github.com/chakra-ui/chakra-ui",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 4.0,
-   "snapshot": 34.1
+   "find_modules": 434.5,
+   "snapshot": 22.6
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 7,
+   "command_nodes_count": 8,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -226,72 +246,89 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "charts",
-   "kind": "workspace-member",
+   "id": "chakra-ui-charts",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/charts/package.json",
    "provenance": "build",
    "root": "packages/charts",
    "source_files": 11,
    "surfaces": [],
-   "unit": "charts",
-   "used_by": [],
-   "uses": []
+   "unit": "@chakra-ui/charts",
+   "used_by": [
+    "@chakra-ui/compositions",
+    "@chakra-ui/www"
+   ],
+   "uses": [
+    "@chakra-ui/react"
+   ]
   },
   {
-   "command_nodes_count": 7,
+   "command_nodes_count": 8,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
    "frameworks": [],
    "has_tool_start": true,
-   "id": "cli",
-   "kind": "workspace-member",
+   "id": "chakra-ui-cli",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/cli/package.json",
    "provenance": "build",
    "root": "packages/cli",
    "source_files": 30,
    "surfaces": [],
-   "unit": "cli",
-   "used_by": [],
-   "uses": []
+   "unit": "@chakra-ui/cli",
+   "used_by": [
+    "@chakra-ui/panda-preset",
+    "chakra-ui",
+    "react-router-ts",
+    "tanstack-router-ts"
+   ],
+   "uses": [
+    "@chakra-ui/react"
+   ]
   },
   {
-   "command_nodes_count": 9,
+   "command_nodes_count": 10,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
    "frameworks": [],
    "has_tool_start": true,
-   "id": "codemod",
-   "kind": "workspace-member",
+   "id": "chakra-ui-codemod",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/codemod/package.json",
    "provenance": "build",
    "root": "packages/codemod",
    "source_files": 129,
    "surfaces": [],
-   "unit": "codemod",
+   "unit": "@chakra-ui/codemod",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@chakra-ui/react"
+   ]
   },
   {
    "command_nodes_count": 2,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
@@ -299,25 +336,57 @@
     "react"
    ],
    "has_tool_start": false,
-   "id": "compositions",
-   "kind": "workspace-member",
+   "id": "chakra-ui-compositions",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "apps/compositions/package.json",
    "provenance": "build",
    "root": "apps/compositions",
    "source_files": 1482,
    "surfaces": [],
-   "unit": "compositions",
+   "unit": "@chakra-ui/compositions",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@chakra-ui/charts",
+    "@chakra-ui/react"
+   ]
   },
   {
-   "command_nodes_count": 4,
+   "command_nodes_count": 12,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "chakra-ui-panda-preset",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/panda-preset/package.json",
+   "provenance": "build",
+   "root": "packages/panda-preset",
+   "source_files": 112,
+   "surfaces": [],
+   "unit": "@chakra-ui/panda-preset",
+   "used_by": [
+    "panda-preset"
+   ],
+   "uses": [
+    "@chakra-ui/cli"
+   ]
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -325,26 +394,42 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "iframe",
-   "kind": "workspace-member",
+   "id": "chakra-ui-react",
+   "kind": "npm-package",
    "languages": [
-    "html",
-    "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/react/package.json",
    "provenance": "build",
-   "root": "sandbox/iframe",
-   "source_files": 8,
+   "root": "packages/react",
+   "source_files": 677,
    "surfaces": [],
-   "unit": "iframe",
-   "used_by": [],
+   "unit": "@chakra-ui/react",
+   "used_by": [
+    "@chakra-ui/charts",
+    "@chakra-ui/cli",
+    "@chakra-ui/codemod",
+    "@chakra-ui/compositions",
+    "@chakra-ui/www",
+    "next-app",
+    "next-app-streaming",
+    "next-pages",
+    "react-router-ts",
+    "remix-ts",
+    "sandbox-iframe",
+    "shadow-dom",
+    "storybook-ts",
+    "tanstack-router-ts",
+    "vite-jsx",
+    "vite-ts"
+   ],
    "uses": []
   },
   {
-   "command_nodes_count": 5,
+   "command_nodes_count": 6,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -352,24 +437,25 @@
     "express"
    ],
    "has_tool_start": true,
-   "id": "mcp",
-   "kind": "workspace-member",
+   "id": "chakra-ui-react-mcp",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "apps/mcp/package.json",
    "provenance": "build",
    "root": "apps/mcp",
    "source_files": 18,
    "surfaces": [],
-   "unit": "mcp",
+   "unit": "@chakra-ui/react-mcp",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 4,
+   "command_nodes_count": 15,
    "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 2,
@@ -378,138 +464,39 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "next-app",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "sandbox/next-app",
-   "source_files": 8,
-   "surfaces": [],
-   "unit": "next-app",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 5,
-   "declared_starts_count": 2,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 2,
-   "frameworks": [
-    "nextjs",
-    "react"
-   ],
-   "has_tool_start": true,
-   "id": "next-app-streaming",
-   "kind": "workspace-member",
-   "languages": [
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "sandbox/next-app-streaming",
-   "source_files": 7,
-   "surfaces": [],
-   "unit": "next-app-streaming",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 4,
-   "declared_starts_count": 2,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 2,
-   "frameworks": [
-    "nextjs",
-    "react"
-   ],
-   "has_tool_start": true,
-   "id": "next-pages",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "sandbox/next-pages",
-   "source_files": 9,
-   "surfaces": [],
-   "unit": "next-pages",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 11,
-   "declared_starts_count": 1,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 1,
-   "frameworks": [],
-   "has_tool_start": true,
-   "id": "panda-preset@packages/panda-preset",
-   "kind": "workspace-member",
-   "languages": [
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/panda-preset",
-   "source_files": 112,
-   "surfaces": [],
-   "unit": "panda-preset@packages/panda-preset",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 4,
-   "declared_starts_count": 1,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 1,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": true,
-   "id": "panda-preset@sandbox/panda-preset",
-   "kind": "workspace-member",
+   "id": "chakra-ui-www",
+   "kind": "npm-package",
    "languages": [
     "css",
-    "html",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "apps/www/package.json",
    "provenance": "build",
-   "root": "sandbox/panda-preset",
-   "source_files": 9,
+   "root": "apps/www",
+   "source_files": 290,
    "surfaces": [],
-   "unit": "panda-preset@sandbox/panda-preset",
+   "unit": "@chakra-ui/www",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@chakra-ui/charts",
+    "@chakra-ui/react"
+   ]
   },
   {
-   "command_nodes_count": 33,
+   "command_nodes_count": 34,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
-   "entries_or_images_count": 1,
+   "entries_or_images_count": 6,
    "frameworks": [
     "react"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "pnpm-workspace",
+   "id": "chakra-ui",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
@@ -519,14 +506,106 @@
    "root": ".",
    "source_files": 12,
    "surfaces": [],
-   "unit": "project",
+   "unit": "chakra-ui",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@chakra-ui/cli"
+   ]
   },
   {
-   "command_nodes_count": 8,
+   "command_nodes_count": 5,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "nextjs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "next-app",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "sandbox/next-app/package.json",
+   "provenance": "build",
+   "root": "sandbox/next-app",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "next-app",
+   "used_by": [],
+   "uses": [
+    "@chakra-ui/react"
+   ]
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "nextjs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "next-app-streaming",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "sandbox/next-app-streaming/package.json",
+   "provenance": "build",
+   "root": "sandbox/next-app-streaming",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "next-app-streaming",
+   "used_by": [],
+   "uses": [
+    "@chakra-ui/react"
+   ]
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "nextjs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "next-pages",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "sandbox/next-pages/package.json",
+   "provenance": "build",
+   "root": "sandbox/next-pages",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "next-pages",
+   "used_by": [],
+   "uses": [
+    "@chakra-ui/react"
+   ]
+  },
+  {
+   "command_nodes_count": 6,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -534,24 +613,30 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "react",
-   "kind": "workspace-member",
+   "id": "panda-preset",
+   "kind": "npm-package",
    "languages": [
+    "css",
+    "html",
+    "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "sandbox/panda-preset/package.json",
    "provenance": "build",
-   "root": "packages/react",
-   "source_files": 677,
+   "root": "sandbox/panda-preset",
+   "source_files": 9,
    "surfaces": [],
-   "unit": "react",
+   "unit": "panda-preset",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@chakra-ui/panda-preset"
+   ]
   },
   {
    "command_nodes_count": 4,
    "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 2,
@@ -559,24 +644,28 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "react-router",
-   "kind": "workspace-member",
+   "id": "react-router-ts",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "sandbox/react-router/package.json",
    "provenance": "build",
    "root": "sandbox/react-router",
    "source_files": 14,
    "surfaces": [],
-   "unit": "react-router",
+   "unit": "react-router-ts",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@chakra-ui/cli",
+    "@chakra-ui/react"
+   ]
   },
   {
    "command_nodes_count": 5,
    "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 2,
@@ -586,24 +675,57 @@
    ],
    "has_tool_start": true,
    "id": "remix-ts",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "sandbox/remix-ts/package.json",
    "provenance": "build",
    "root": "sandbox/remix-ts",
    "source_files": 11,
    "surfaces": [],
    "unit": "remix-ts",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@chakra-ui/react"
+   ]
   },
   {
-   "command_nodes_count": 4,
+   "command_nodes_count": 6,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "sandbox-iframe",
+   "kind": "npm-package",
+   "languages": [
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "sandbox/iframe/package.json",
+   "provenance": "build",
+   "root": "sandbox/iframe",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "sandbox-iframe",
+   "used_by": [],
+   "uses": [
+    "@chakra-ui/react"
+   ]
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -612,25 +734,28 @@
    ],
    "has_tool_start": true,
    "id": "shadow-dom",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "html",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "sandbox/shadow-dom/package.json",
    "provenance": "build",
    "root": "sandbox/shadow-dom",
    "source_files": 9,
    "surfaces": [],
    "unit": "shadow-dom",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@chakra-ui/react"
+   ]
   },
   {
-   "command_nodes_count": 3,
+   "command_nodes_count": 4,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -639,23 +764,26 @@
    ],
    "has_tool_start": true,
    "id": "storybook-ts",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "sandbox/storybook-ts/package.json",
    "provenance": "build",
    "root": "sandbox/storybook-ts",
    "source_files": 1,
    "surfaces": [],
    "unit": "storybook-ts",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@chakra-ui/react"
+   ]
   },
   {
-   "command_nodes_count": 3,
+   "command_nodes_count": 4,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -663,25 +791,29 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "tanstack-router",
-   "kind": "workspace-member",
+   "id": "tanstack-router-ts",
+   "kind": "npm-package",
    "languages": [
     "html",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "sandbox/tanstack-router/package.json",
    "provenance": "build",
    "root": "sandbox/tanstack-router",
    "source_files": 9,
    "surfaces": [],
-   "unit": "tanstack-router",
+   "unit": "tanstack-router-ts",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@chakra-ui/cli",
+    "@chakra-ui/react"
+   ]
   },
   {
    "command_nodes_count": 4,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -690,24 +822,27 @@
    ],
    "has_tool_start": true,
    "id": "vite-jsx",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "html",
     "javascript"
    ],
-   "manifest": null,
+   "manifest": "sandbox/vite-jsx/package.json",
    "provenance": "build",
    "root": "sandbox/vite-jsx",
    "source_files": 19,
    "surfaces": [],
    "unit": "vite-jsx",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@chakra-ui/react"
+   ]
   },
   {
-   "command_nodes_count": 3,
+   "command_nodes_count": 4,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -716,1362 +851,36 @@
    ],
    "has_tool_start": true,
    "id": "vite-ts",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "html",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "sandbox/vite-ts/package.json",
    "provenance": "build",
    "root": "sandbox/vite-ts",
    "source_files": 6,
    "surfaces": [],
    "unit": "vite-ts",
    "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 14,
-   "declared_starts_count": 2,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 2,
-   "frameworks": [
-    "nextjs",
-    "react"
-   ],
-   "has_tool_start": true,
-   "id": "www",
-   "kind": "workspace-member",
-   "languages": [
-    "css",
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "apps/www",
-   "source_files": 290,
-   "surfaces": [],
-   "unit": "www",
-   "used_by": [],
-   "uses": []
+   "uses": [
+    "@chakra-ui/react"
+   ]
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
    {
-    "id": "charts",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "recharts"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "chakraui",
-      "name": "@chakra-ui/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "recharts"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "chakraui": {
-      "package/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 3
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 4,
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "cli",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "babel",
-      "name": "@babel/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "dotenv",
-      "name": "dotenv"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "esbuild",
-      "name": "esbuild"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "prettier",
-      "name": "prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "zod",
-      "name": "zod"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@babel/parser"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@babel/plugin-transform-typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@clack/prompts"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@pandacss/is-valid-prop"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/babel__core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/cli-table"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/debug"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@visulima/boxen"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "chokidar"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "cli-table"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "commander"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "debug"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "get-tsconfig"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "globby"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "look-it-up"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "package-manager-detector"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "recast"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "scule"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "undici"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "chakraui",
-      "name": "@chakra-ui/react"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "babel": {
-      "package/declared": 1
-     },
-     "chakraui": {
-      "package/declared": 1
-     },
-     "dotenv": {
-      "package/declared": 1
-     },
-     "esbuild": {
-      "package/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "prettier": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 4,
-      "file/declared": 1
-     },
-     "vitest": {
-      "file/declared": 1
-     },
-     "zod": {
-      "package/declared": 1
-     }
-    }
-   },
-   {
-    "id": "codemod",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "prettier",
-      "name": "prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@clack/prompts"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@emotion/is-prop-valid"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "commander"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "html-element-attributes"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "is-git-clean"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "package-manager-detector"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "picocolors"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "semver"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "ts-morph"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/semver"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "chakraui",
-      "name": "@chakra-ui/react"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "chakraui": {
-      "package/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "prettier": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 8,
-      "file/declared": 1
-     },
-     "vitest": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "compositions",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-hook-form",
-      "name": "react-hook-form"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "reacticons",
-      "name": "react-icons"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-code-block-lowlight"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-color"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-drag-handle-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-emoji"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-heading"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-highlight"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-image"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-link"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-mention"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-placeholder"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-subscript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-superscript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-task-item"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-task-list"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-text-align"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-text-style"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extensions"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/markdown"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/pm"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/starter-kit"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tiptap",
-      "name": "@tiptap/suggestion"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "zod",
-      "name": "zod"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@floating-ui/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@hookform/resolvers"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@internationalized/date"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@tanstack/react-table"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@tanstack/react-virtual"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "check-password-strength"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "emojibase-data"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "es-toolkit"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "highlight.js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "lowlight"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "next-themes"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-frame-component"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-lorem-ipsum"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-markdown"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-payment-inputs"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-spinners"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-use"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "recharts"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "shiki"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "use-mask-input"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "use-stick-to-bottom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react-payment-inputs"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "eslint": {
-      "file/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 8
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "react-hook-form": {
-      "package/declared": 1
-     },
-     "reacticons": {
-      "package/declared": 1
-     },
-     "tiptap": {
-      "package/declared": 23
-     },
-     "typescript": {
-      "extension/declared": 8,
-      "file/declared": 1
-     },
-     "zod": {
-      "package/declared": 1
-     }
-    }
-   },
-   {
-    "id": "iframe",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "reacticons",
-      "name": "react-icons"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@emotion/cache"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@emotion/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@emotion/weak-memoize"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "next-themes"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-frame-component"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "eslint",
-      "name": "eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "vite",
-      "name": "vite"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@eslint/js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@vitejs/plugin-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-react-hooks"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-react-refresh"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "globals"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "typescript-eslint"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "eslint": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 2
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "reacticons": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 2,
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "vite": {
-      "file/declared": 1,
-      "package/declared": 1
-     }
-    }
-   },
-   {
-    "id": "mcp",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "express",
-      "name": "express"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "mcp",
-      "name": "@modelcontextprotocol/sdk"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "zod",
-      "name": "zod"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@release-it/keep-a-changelog"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@tsconfig/node24"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/express"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/fs-extra"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "release-it"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "tsup"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "tsx"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "bash": {
-      "extension/declared": 1
-     },
-     "express": {
-      "package/declared": 1
-     },
-     "mcp": {
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3,
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "vercel": {
-      "file/declared": 1
-     },
-     "zod": {
-      "package/declared": 1
-     }
-    }
-   },
-   {
-    "id": "next-app",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "nextjs",
-      "name": "next"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "reacticons",
-      "name": "react-icons"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@emotion/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "next-themes"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 3
-     },
-     "nextjs": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "reacticons": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3,
-      "file/declared": 1,
-      "package/declared": 1
-     }
-    }
-   },
-   {
-    "id": "next-app-streaming",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "nextjs",
-      "name": "next"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@emotion/cache"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@emotion/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "next-themes"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "jsx": {
-      "extension/declared": 3
-     },
-     "nextjs": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3,
-      "file/declared": 1,
-      "package/declared": 1
-     }
-    }
-   },
-   {
-    "id": "next-pages",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "nextjs",
-      "name": "next"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "reacticons",
-      "name": "react-icons"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@emotion/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "next-themes"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 3
-     },
-     "nextjs": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "reacticons": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3,
-      "file/declared": 1,
-      "package/declared": 1
-     }
-    }
-   },
-   {
-    "id": "panda-preset@packages/panda-preset",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@pandacss/types"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "globby"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "nodejs": {
-      "file/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 6,
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "panda-preset@sandbox/panda-preset",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "eslint",
-      "name": "eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "vite",
-      "name": "vite"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@eslint/js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@pandacss/dev"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@vitejs/plugin-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-react-hooks"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-react-refresh"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "globals"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "typescript-eslint"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "css": {
-      "extension/declared": 1
-     },
-     "eslint": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 1,
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "vite": {
-      "file/declared": 1,
-      "package/declared": 1
-     }
-    }
-   },
-   {
-    "id": "project",
+    "id": "chakra-ui",
     "libraries": [
      {
       "ecosystem": "github-actions",
       "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-node"
      },
      {
       "ecosystem": "github-actions",
@@ -2080,6 +889,18 @@
      {
       "ecosystem": "github-actions",
       "name": "changesets/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -2430,6 +1251,22 @@
       "ecosystem": "npm",
       "group": "dependencies",
       "name": "vitest-matchmedia-mock"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@internationalized/date"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "immer"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "react-dom"
      }
     ],
     "mentioned": [],
@@ -2511,7 +1348,680 @@
     }
    },
    {
-    "id": "react",
+    "id": "chakra-ui-charts",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "recharts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "recharts"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "chakraui": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 4,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "chakra-ui-cli",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/plugin-transform-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@clack/prompts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@pandacss/is-valid-prop"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/babel__core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/cli-table"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/debug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@visulima/boxen"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "chokidar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cli-table"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "commander"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "debug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "get-tsconfig"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "globby"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "look-it-up"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "package-manager-detector"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "recast"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "scule"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "undici"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "chakraui": {
+      "package/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "chakra-ui-codemod",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@clack/prompts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/is-prop-valid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "commander"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "html-element-attributes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "is-git-clean"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "package-manager-detector"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "picocolors"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ts-morph"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/semver"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "chakraui": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 8,
+      "file/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "chakra-ui-compositions",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-hook-form",
+      "name": "react-hook-form"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reacticons",
+      "name": "react-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-code-block-lowlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-color"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-drag-handle-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-emoji"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-heading"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-highlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-image"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-link"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-mention"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-placeholder"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-subscript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-superscript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-task-item"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-task-list"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-text-align"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-text-style"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extensions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/pm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/starter-kit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/suggestion"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@floating-ui/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hookform/resolvers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@internationalized/date"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-table"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-virtual"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "check-password-strength"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "emojibase-data"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "es-toolkit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "highlight.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lowlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-themes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-frame-component"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-lorem-ipsum"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-payment-inputs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-spinners"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-use"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "recharts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "shiki"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "use-mask-input"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "use-stick-to-bottom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-payment-inputs"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "eslint": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 8
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "react-hook-form": {
+      "package/declared": 1
+     },
+     "reacticons": {
+      "package/declared": 1
+     },
+     "tiptap": {
+      "package/declared": 23
+     },
+     "typescript": {
+      "extension/declared": 8,
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "chakra-ui-panda-preset",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@pandacss/types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globby"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 6,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "chakra-ui-react",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2619,7 +2129,707 @@
     }
    },
    {
-    "id": "react-router",
+    "id": "chakra-ui-react-mcp",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "express",
+      "name": "express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mcp",
+      "name": "@modelcontextprotocol/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@release-it/keep-a-changelog"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tsconfig/node24"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/fs-extra"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "release-it"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "express": {
+      "package/declared": 1
+     },
+     "mcp": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vercel": {
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "chakra-ui-www",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "arkui",
+      "name": "@ark-ui/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reacticons",
+      "name": "react-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@shikijs/rehype"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@shikijs/transformers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@stackblitz/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "compositions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fuse.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "hastscript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "match-sorter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mdast"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-themes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "recharts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rehype-autolink-headings"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rehype-slug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remark-directive"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remark-gfm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "scule"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "shiki"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "unist-util-visit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "velite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@svgr/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/mdast"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "color2k"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "markdown-table"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-morph"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "arkui": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 21
+     },
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reacticons": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 39,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "next-app",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reacticons",
+      "name": "react-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-themes"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 3
+     },
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reacticons": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "next-app-streaming",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/cache"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-themes"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 3
+     },
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "next-pages",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reacticons",
+      "name": "react-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-themes"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 3
+     },
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reacticons": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "panda-preset",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@pandacss/dev"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-refresh"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "react-router-ts",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2954,6 +3164,147 @@
     }
    },
    {
+    "id": "sandbox-iframe",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reacticons",
+      "name": "react-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/cache"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/weak-memoize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-themes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-frame-component"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-refresh"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reacticons": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
     "id": "shadow-dom",
     "libraries": [
      {
@@ -3166,7 +3517,7 @@
     }
    },
    {
-    "id": "tanstack-router",
+    "id": "tanstack-router-ts",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -3464,239 +3815,11 @@
       "package/declared": 1
      }
     }
-   },
-   {
-    "id": "www",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "arkui",
-      "name": "@ark-ui/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "nextjs",
-      "name": "next"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "reacticons",
-      "name": "react-icons"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@emotion/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@shikijs/rehype"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@shikijs/transformers"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@stackblitz/sdk"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "compositions"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "fuse.js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "hastscript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "match-sorter"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "mdast"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "next-themes"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "recharts"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "rehype-autolink-headings"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "rehype-slug"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "remark-directive"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "remark-gfm"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "scule"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "shiki"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "unist-util-visit"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "velite"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "eslint",
-      "name": "eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@svgr/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/mdast"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "color2k"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-config-next"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "markdown-table"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "ts-morph"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "arkui": {
-      "package/declared": 1
-     },
-     "css": {
-      "extension/declared": 1
-     },
-     "eslint": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 21
-     },
-     "nextjs": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "reacticons": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 39,
-      "file/declared": 1,
-      "package/declared": 1
-     }
-    }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 2,
    "scope": 114
   },
   "technologies": [

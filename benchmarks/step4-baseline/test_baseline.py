@@ -329,6 +329,27 @@ def test_an_image_is_a_tools_start_like_a_declared_command():
     assert baseline._runnable([{**row, "starts": ["npm start"]}], graph, {})[0]["has_tool_start"]
 
 
+def test_a_library_imported_by_its_address_is_named_by_host_and_path():
+    address = "https://" + "someone@deno.land/x/shop@v1/mod.ts?shelf=two#x"
+    assert baseline._library({"ecosystem": "deno", "name": address}) == {"ecosystem": "deno", "name": "deno.land/x/shop@v1/mod.ts"}
+    for name, wanted in (("jsr:https://" + "jsr.io/@shop/web/1.0.0/mod.ts", "jsr.io/@shop/web/1.0.0/mod.ts"), ("file:///shop/a.ts", "/shop/a.ts")):
+        assert baseline._library({"ecosystem": "deno", "name": name})["name"] == wanted
+    inner = "https://" + "shop.io/a.ts?next=https://" + "other.io/b.ts"
+    assert baseline._library({"ecosystem": "deno", "name": inner})["name"] == "shop.io/a.ts"
+    assert baseline._library({"ecosystem": "deno", "name": "https://" + "[bad]/x"}) is None
+    assert baseline._library({"ecosystem": "npm", "name": "shop", "package_name": "@shop/web"})["name"] == "@shop/web"
+
+
+@pytest.mark.parametrize("line", ("MODE=shop deno run -A main.ts", "deno task ok && deno test", "shop -xpaid",
+                                  "deno run https://" + "shop.io/m.ts --shelf two", "deno\trun"))
+def test_a_task_reported_as_a_library_leaves_no_command_line_in_a_record(line):
+    assert baseline._library({"ecosystem": "npm", "name": line}) is None
+    assert baseline._library({"ecosystem": "npm", "name": "shop@>=2.0.0 <3.0.0"})["name"] == "shop@>=2.0.0 <3.0.0"
+    one = record()
+    one["stack_baseline"]["modules"][0]["libraries"] = [{"ecosystem": "npm", "name": line}]
+    assert any("libraries/0/name" in said for said in baseline.problems(baseline.dumps(one), f"{CASE}.json"))
+
+
 def test_a_literal_host_is_a_site_and_a_hint_is_only_counted(monkeypatch):
     from daodan.core.delegated_tasks import hosts
     site = {"tech": "stripe", "host": "api.stripe.com", "path": "api/pay.ts", "line": 4, "scan": "x"}
@@ -393,6 +414,16 @@ def test_the_logs_of_a_container_run_become_records_and_a_wrong_one_does_not(cas
     assert baseline.collect(logs) == 0 and baseline.read(cases / f"{CASE}.json") == record("container")
     (logs / f"{CORPUS[1]}.log").write_text(baseline.dumps(record("container")), encoding="utf-8", newline="\n")
     assert baseline.collect(logs) == 1 and [one.stem for one in cases.iterdir()] == [CASE]
+
+
+def test_records_of_two_checkouts_with_the_same_daodan_name_one_commit(cases, tmp_path, monkeypatch):
+    monkeypatch.setattr(baseline, "last_daodan_change", {"a" * 40: "c" * 40, "b" * 40: ""}.get)
+    for commit, wanted in (("a" * 40, "c" * 40), ("b" * 40, "b" * 40)):  # the second is not in this clone: it stays
+        one = record("container")
+        one["meta"]["daodan_commit"] = commit
+        (tmp_path / f"{CASE}.log").write_text(baseline.dumps(one), encoding="utf-8", newline="\n")
+        assert baseline.collect(tmp_path) == 0
+        assert baseline.read(cases / f"{CASE}.json")["meta"]["daodan_commit"] == wanted
 
 
 def test_shards_cover_the_corpus_once():

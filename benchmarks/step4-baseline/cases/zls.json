@@ -8,20 +8,22 @@
   "ai_records_verified_stub": true,
   "case": "zls",
   "commit": "37a0d59803419dda5f97133cbc8fe6c68098386d",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "4c3afd8bba4e3e592ef38cac170ec75bfffb75a01445c34c9fead46340ff7be7",
-   "premap": "985d97b5b1ca5d5df5d685d06f484125c976147241347addf3582d9f118b35cf",
-   "stack": "4148b7cfb137859ca63694b6036631b8d2d3cdcedc40ec2359a3653d5540daec",
-   "technologies": "642893dc35c842f71ad5dab850a5c2cbc1da4044a62e8f928941a93020251014"
+   "modules": "6994feb3bfc9c66b11018e7acf7d07482def9014634241e6f21d0a69d5c3fc1e",
+   "premap": "eaa655bfdddaf634286686dee96db644457c0c7eeac751582be31322f4707dff",
+   "stack": "29c8bdadef968f0a946a0eef786019f6c172f410ade5b7934395c5f0459b5ac8",
+   "technologies": "cff1bf8372028393feabf9a683e749c01c19d2585c97d58362f5d2f1ea5448be"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2
+    "model_failed": 1,
+    "model_partial": 2
    },
    "premap": {
-    "model_not_run": 2,
+    "model_failed": 1,
+    "model_partial": 2,
     "no_analyzer": 2
    },
    "stack": {
@@ -31,7 +33,38 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "zig"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "zig"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "zig"
+   },
+   {
+    "answer": "once",
+    "host": "pkg.earth",
+    "port": "443",
+    "tool": "zig"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "zig"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -42,11 +75,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -130,7 +163,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.002,
+    "seconds": 0.268,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -170,7 +203,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -190,11 +223,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 80.885,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -233,17 +266,17 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "zig@0.16.0": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "zig@0.17.1": {
+    "seconds": 157.612,
+    "state": "ran"
    }
   },
   "repo": "https://github.com/zigtools/zls",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 0.9
+   "find_modules": 239.1,
+   "snapshot": 1.0
   }
  },
  "runnable_baseline": [
@@ -253,7 +286,7 @@
    "ecosystems": [
     "zig"
    ],
-   "entries_or_images_count": 0,
+   "entries_or_images_count": 8,
    "frameworks": [],
    "has_tool_start": false,
    "id": "zls",
@@ -276,6 +309,31 @@
     "id": "zls",
     "libraries": [
      {
+      "ecosystem": "apt",
+      "name": "7zip",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libdw-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "patchelf",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "s3cmd",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "tar",
+      "optional": true
+     },
+     {
       "ecosystem": "github-actions",
       "id": "codecov",
       "name": "codecov/codecov-action"
@@ -287,6 +345,10 @@
      {
       "ecosystem": "github-actions",
       "name": "mlugg/setup-zig"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
     "mentioned": [],
@@ -310,7 +372,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 2,
+   "omission": 3,
    "scope": 1
   },
   "technologies": [

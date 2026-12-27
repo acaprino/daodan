@@ -27,13 +27,13 @@
   "ai_records_verified_stub": true,
   "case": "gin-vue-admin",
   "commit": "0592a692884bc0ed78f5172ab2f597abb5aa7cb6",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "53991c6d060c1d655630ee2c9e88ccf2862773c065638db62568a1d2f56ba476",
-   "premap": "b3bf9f3c950fd17f4aa15ea345c3272de80d87b2b5efcd0312785311b6f38a3f",
-   "stack": "fb62d94b31eac3bbfa2f931c8e130d54924b274763a4702206606beb8d45c148",
-   "technologies": "079bb2c5d17cfaeb4d43478d7212944b88f7e2da2ed4f287196aedc213aa8962"
+   "modules": "29df5652dc08e4a36ca7ba2cef59c279ebfa77b39cc412bbc74d98f1a542a205",
+   "premap": "0a955c846f3ebc71b0892aac279237436fe7c6ae6c1392f0115723da77be380d",
+   "stack": "7b8f3b2943b183db6c1ae69c66fc33ad7e28f34c4220adf13e5e04e390ff085b",
+   "technologies": "14fdbdf44f9d7d1e161e3984b9c67a20fb39fca711bfdaffec98a1e2b1264fc9"
   },
   "gaps": {
    "modules": {
@@ -53,10 +53,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -64,11 +89,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.003,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.006,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -76,7 +101,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.011,
+    "seconds": 18.553,
     "state": "not_run"
    },
    "clojure@1.12.8.1686": {
@@ -88,7 +113,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.042,
+    "seconds": 2.211,
     "state": "not_run"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -100,11 +125,11 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.013,
+    "seconds": 0.021,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -112,7 +137,7 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.003,
+    "seconds": 2.301,
     "state": "not_run"
    },
    "just@1.59.0": {
@@ -128,7 +153,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.003,
+    "seconds": 2.02,
     "state": "not_run"
    },
    "meson@1.12.1": {
@@ -136,11 +161,11 @@
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.009,
+    "seconds": 0.01,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -148,11 +173,11 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.005,
+    "seconds": 0.006,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 2.56,
     "state": "not_run"
    },
    "npm-start@daodan/premap/v9": {
@@ -160,15 +185,15 @@
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "npm@bundled with Node": {
-    "seconds": 0.0,
+    "seconds": 2.494,
     "state": "not_run"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -176,7 +201,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.013,
+    "seconds": 0.017,
     "state": "ran"
    },
    "profiles@daodan/premap/v3": {
@@ -184,7 +209,7 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -192,7 +217,7 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.011,
+    "seconds": 5.066,
     "state": "not_run"
    },
    "sbt@1.13.1": {
@@ -204,7 +229,7 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
@@ -221,11 +246,11 @@
    }
   },
   "repo": "https://github.com/flipped-aurora/gin-vue-admin",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.1,
-   "snapshot": 14.0
+   "find_modules": 36.1,
+   "snapshot": 15.8
   }
  },
  "runnable_baseline": [

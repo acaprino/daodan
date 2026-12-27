@@ -8,24 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "lldap",
   "commit": "99c510a7a603df1cdaca00a9ffff95ec73b296eb",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "4b66037cc8870fa9b381af9b758b71e080d239a0a63ef581db3f3948f24eee72",
-   "premap": "1756bf7f98ba54b9c5fdb0d3ca8b8a92f0019815cac2a171947d9bb4f0cfcbf7",
-   "stack": "33c0befcacf2b3079b52669556f9e8e934310de6aac416be1870fc224adac384",
-   "technologies": "de426723e52bc5cde18ebb57c9cb886fed414b9f5a0bc8295065056a685dba0b"
+   "modules": "a3f343e95a4b0cc79597d615cc241c3a291bab2c27bafd2f7c09d05be998d73e",
+   "premap": "254c490aaa588943676c92b96ec56603b5b786a1ae81e6de369625cccd0ff39e",
+   "stack": "4f257d536a8951544df61aef19ae4b6969773a64208211d83dab64b060a7a90e",
+   "technologies": "08ac0b3716cd666c53f717361c57f09f8ad10681d86692e40f44c7d185f2c072"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 17
+    "model_partial": 10
    },
    "premap": {
-    "code_outside_units": 18,
-    "model_not_run": 4,
-    "model_unit_missing": 17,
-    "no_analyzer": 5
+    "code_outside_units": 1,
+    "model_partial": 10,
+    "no_analyzer": 5,
+    "toolchain_unavailable": 3
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -34,7 +33,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -45,11 +69,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -57,12 +81,12 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 136.364,
+    "state": "ran"
    },
    "cargo@1.99.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 44.449,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -73,7 +97,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.014,
+    "seconds": 0.017,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -81,11 +105,11 @@
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.01,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -109,8 +133,8 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 4.264,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.001,
@@ -121,11 +145,11 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "ran"
    },
    "nx@daodan/premap/v5": {
@@ -137,7 +161,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -145,7 +169,7 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -153,8 +177,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.006,
-    "state": "not_run"
+    "seconds": 79.553,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -182,36 +206,546 @@
    }
   },
   "repo": "https://github.com/lldap/lldap",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.6,
-   "snapshot": 4.5
+   "find_modules": 265.1,
+   "snapshot": 5.1
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 12,
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "actixweb"
+   ],
+   "has_tool_start": true,
+   "id": "lldap",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "server/Cargo.toml",
+   "provenance": "build",
+   "root": "server",
+   "source_files": 26,
+   "surfaces": [],
+   "unit": "lldap",
+   "used_by": [],
+   "uses": [
+    "lldap_access_control",
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_handlers",
+    "lldap_domain_model",
+    "lldap_frontend_options",
+    "lldap_graphql_server",
+    "lldap_ldap",
+    "lldap_opaque_handler",
+    "lldap_sql_backend_handler",
+    "lldap_test_utils",
+    "lldap_validation"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lldap-access-control",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/access-control/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/access-control",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "lldap_access_control",
+   "used_by": [
+    "lldap",
+    "lldap_graphql_server",
+    "lldap_ldap",
+    "lldap_sql_backend_handler",
+    "lldap_test_utils"
+   ],
+   "uses": [
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_handlers",
+    "lldap_domain_model"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [
-    "actixweb",
     "yew"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "lldap-app",
+   "kind": "cargo-crate",
    "languages": [
     "css",
     "html",
     "javascript",
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "app/Cargo.toml",
+   "provenance": "build",
+   "root": "app",
+   "source_files": 58,
+   "surfaces": [],
+   "unit": "lldap_app",
+   "used_by": [],
+   "uses": [
+    "lldap_auth",
+    "lldap_frontend_options",
+    "lldap_validation"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lldap-auth",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/auth/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/auth",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "lldap_auth",
+   "used_by": [
+    "lldap",
+    "lldap_access_control",
+    "lldap_app",
+    "lldap_domain",
+    "lldap_domain_handlers",
+    "lldap_domain_model",
+    "lldap_graphql_server",
+    "lldap_ldap",
+    "lldap_migration_tool",
+    "lldap_opaque_handler",
+    "lldap_set_password",
+    "lldap_sql_backend_handler"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lldap-domain",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/domain/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/domain",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "lldap_domain",
+   "used_by": [
+    "lldap",
+    "lldap_access_control",
+    "lldap_domain_handlers",
+    "lldap_domain_model",
+    "lldap_graphql_server",
+    "lldap_ldap",
+    "lldap_opaque_handler",
+    "lldap_sql_backend_handler",
+    "lldap_test_utils"
+   ],
+   "uses": [
+    "lldap_auth"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lldap-domain-handlers",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/domain-handlers/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/domain-handlers",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "lldap_domain_handlers",
+   "used_by": [
+    "lldap",
+    "lldap_access_control",
+    "lldap_graphql_server",
+    "lldap_ldap",
+    "lldap_sql_backend_handler",
+    "lldap_test_utils"
+   ],
+   "uses": [
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_model"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lldap-domain-model",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/domain-model/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/domain-model",
+   "source_files": 17,
+   "surfaces": [],
+   "unit": "lldap_domain_model",
+   "used_by": [
+    "lldap",
+    "lldap_access_control",
+    "lldap_domain_handlers",
+    "lldap_graphql_server",
+    "lldap_ldap",
+    "lldap_opaque_handler",
+    "lldap_sql_backend_handler",
+    "lldap_test_utils"
+   ],
+   "uses": [
+    "lldap_auth",
+    "lldap_domain"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lldap-frontend-options",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/frontend-options/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/frontend-options",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "lldap_frontend_options",
+   "used_by": [
+    "lldap",
+    "lldap_app"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lldap-graphql-server",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/graphql-server/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/graphql-server",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "lldap_graphql_server",
+   "used_by": [
+    "lldap"
+   ],
+   "uses": [
+    "lldap_access_control",
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_handlers",
+    "lldap_domain_model",
+    "lldap_ldap",
+    "lldap_sql_backend_handler",
+    "lldap_test_utils",
+    "lldap_validation"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lldap-ldap",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/ldap/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/ldap",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "lldap_ldap",
+   "used_by": [
+    "lldap",
+    "lldap_graphql_server"
+   ],
+   "uses": [
+    "lldap_access_control",
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_handlers",
+    "lldap_domain_model",
+    "lldap_opaque_handler",
+    "lldap_test_utils"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "lldap-migration-tool",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "migration-tool/Cargo.toml",
+   "provenance": "build",
+   "root": "migration-tool",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "lldap_migration_tool",
+   "used_by": [],
+   "uses": [
+    "lldap_auth"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lldap-opaque-handler",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/opaque-handler/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/opaque-handler",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "lldap_opaque_handler",
+   "used_by": [
+    "lldap",
+    "lldap_ldap",
+    "lldap_sql_backend_handler",
+    "lldap_test_utils"
+   ],
+   "uses": [
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_model"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "lldap-set-password",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "set-password/Cargo.toml",
+   "provenance": "build",
+   "root": "set-password",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "lldap_set_password",
+   "used_by": [],
+   "uses": [
+    "lldap_auth"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lldap-sql-backend-handler",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/sql-backend-handler/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/sql-backend-handler",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "lldap_sql_backend_handler",
+   "used_by": [
+    "lldap",
+    "lldap_graphql_server"
+   ],
+   "uses": [
+    "lldap_access_control",
+    "lldap_auth",
+    "lldap_domain",
+    "lldap_domain_handlers",
+    "lldap_domain_model",
+    "lldap_opaque_handler",
+    "lldap_test_utils"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lldap-test-utils",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/test-utils/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/test-utils",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "lldap_test_utils",
+   "used_by": [
+    "lldap",
+    "lldap_graphql_server",
+    "lldap_ldap",
+    "lldap_sql_backend_handler"
+   ],
+   "uses": [
+    "lldap_access_control",
+    "lldap_domain",
+    "lldap_domain_handlers",
+    "lldap_domain_model",
+    "lldap_opaque_handler"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lldap-validation",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/validation/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/validation",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "lldap_validation",
+   "used_by": [
+    "lldap",
+    "lldap_app",
+    "lldap_graphql_server"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 11,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 9,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "cargo-workspace",
+   "languages": [],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
    "root": ".",
-   "source_files": 155,
+   "source_files": 0,
    "surfaces": [],
    "unit": "project",
    "used_by": [],
@@ -222,7 +756,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "lldap",
     "libraries": [
      {
       "ecosystem": "crates",
@@ -239,20 +773,8 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "id": "graphql-client-rust",
-      "name": "graphql_client"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "id": "juniper",
       "name": "juniper"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "mockall",
-      "name": "mockall"
      },
      {
       "ecosystem": "crates",
@@ -295,12 +817,6 @@
       "group": "dependencies",
       "id": "tracing",
       "name": "tracing"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "yew",
-      "name": "yew"
      },
      {
       "ecosystem": "crates",
@@ -355,11 +871,6 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "base64"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "bincode"
      },
      {
@@ -375,22 +886,12 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "curve25519-dalek"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "derive_builder"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "derive_more"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "digest"
      },
      {
       "ecosystem": "crates",
@@ -415,57 +916,12 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "generic-array"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "getrandom"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "gloo-console"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "gloo-file"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "gloo-net"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "hmac"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "image"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "indexmap"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "itertools"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "jwt"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "ldap3"
      },
      {
       "ecosystem": "crates",
@@ -490,32 +946,12 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "orion"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "percent-encoding"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "rand"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "rand_chacha"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "requestty"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "rust-argon2"
      },
      {
       "ecosystem": "crates",
@@ -535,17 +971,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "serde_bytes"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "sha2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "smallvec"
      },
      {
       "ecosystem": "crates",
@@ -610,17 +1036,246 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "url-escape"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "urlencoding"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "webpki-roots"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "graphql-client-rust",
+      "name": "graphql_client"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "mockall",
+      "name": "mockall"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "assert_cmd"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "figment"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "ldap3"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "nix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "pretty_assertions"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "serial_test"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "uuid"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 526,
+    "technologies": {
+     "actixweb": {
+      "package/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "graphql-client-rust": {
+      "package/declared": 1
+     },
+     "juniper": {
+      "package/declared": 1
+     },
+     "mockall": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "rustls": {
+      "package/declared": 1
+     },
+     "sea-orm": {
+      "package/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-access-control",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-trait"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 327,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-app",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "graphql-client-rust",
+      "name": "graphql_client"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "yew",
+      "name": "yew"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "gloo-console"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "gloo-file"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "gloo-net"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "indexmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "jwt"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "percent-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url-escape"
      },
      {
       "ecosystem": "crates",
@@ -650,11 +1305,6 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "webpki-roots"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "yew-router"
      },
      {
@@ -666,12 +1316,460 @@
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "yew_form_derive"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 385,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bootstrap": {
+      "package/declared": 1
+     },
+     "bootstrapicons": {
+      "package/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "googlefonts": {
+      "source/declared": 1
+     },
+     "graphql-client-rust": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsdelivr": {
+      "source/declared": 4
+     },
+     "rust": {
+      "extension/declared": 5,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "yew": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-auth",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sea-orm",
+      "name": "sea-orm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "curve25519-dalek"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "digest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "generic-array"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "getrandom"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opaque-ke"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rust-argon2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sha2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 292,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "sea-orm": {
+      "package/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-domain",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "juniper",
+      "name": "juniper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sea-orm",
+      "name": "sea-orm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bincode"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "itertools"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
      },
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "id": "graphql-client-rust",
-      "name": "graphql_client"
+      "name": "pretty_assertions"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 318,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "juniper": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "sea-orm": {
+      "package/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-domain-handlers",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-trait"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ldap3_proto"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "pretty_assertions"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 329,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-domain-model",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sea-orm",
+      "name": "sea-orm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bincode"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "orion"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "pretty_assertions"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 321,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "sea-orm": {
+      "package/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-frontend-options",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 7,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-graphql-server",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "juniper",
+      "name": "juniper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "urlencoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
      },
      {
       "ecosystem": "crates",
@@ -682,8 +1780,94 @@
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "id": "reqwest",
-      "name": "reqwest"
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "pretty_assertions"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 341,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "juniper": {
+      "package/declared": 1
+     },
+     "mockall": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-ldap",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "itertools"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ldap3_proto"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "mockall",
+      "name": "mockall"
      },
      {
       "ecosystem": "crates",
@@ -694,17 +1878,297 @@
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "name": "assert_cmd"
+      "name": "pretty_assertions"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 339,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "mockall": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-migration-tool",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "graphql-client-rust",
+      "name": "graphql_client"
      },
      {
       "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "figment"
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
      },
      {
       "ecosystem": "crates",
-      "group": "dev-dependencies",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
       "name": "ldap3"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "requestty"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "smallvec"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 379,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "graphql-client-rust": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-opaque-handler",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-trait"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "mockall",
+      "name": "mockall"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 329,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "mockall": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-set-password",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 341,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-sql-backend-handler",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sea-orm",
+      "name": "sea-orm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-trait"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bincode"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "itertools"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ldap3_proto"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "orion"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "secstr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "mockall",
+      "name": "mockall"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tokio",
+      "name": "tokio"
      },
      {
       "ecosystem": "crates",
@@ -714,27 +2178,125 @@
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "name": "nix"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
       "name": "pretty_assertions"
      },
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "name": "serial_test"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
       "name": "tracing-subscriber"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 349,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "mockall": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "sea-orm": {
+      "package/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-test-utils",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "mockall",
+      "name": "mockall"
      },
      {
       "ecosystem": "crates",
-      "group": "dev-dependencies",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-trait"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ldap3_proto"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
       "name": "uuid"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 337,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "mockall": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lldap-validation",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "ldap-utils",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "sqlite3",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "wget",
+      "optional": true
      },
      {
       "ecosystem": "crates",
@@ -917,6 +2479,21 @@
      },
      {
       "ecosystem": "github-actions",
+      "id": "mariadb",
+      "name": "mariadb"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "mysql",
+      "name": "mysql"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "postgresql",
+      "name": "postgres"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "Swatinem/rust-cache"
      },
      {
@@ -934,6 +2511,10 @@
      {
       "ecosystem": "github-actions",
       "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "buildx"
      },
      {
       "ecosystem": "github-actions",
@@ -961,6 +2542,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "lldap/rust-dev"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "ncipollo/release-action"
      },
      {
@@ -969,32 +2554,32 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "registry"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "taiki-e/install-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "actixweb": {
-      "package/declared": 1
-     },
      "bash": {
-      "extension/declared": 3
-     },
-     "bootstrap": {
-      "package/declared": 1
-     },
-     "bootstrapicons": {
-      "package/declared": 1
+      "extension/declared": 2
      },
      "cargo": {
-      "file/declared": 17
+      "file/declared": 1
      },
      "cargo-nextest": {
       "file/declared": 1
-     },
-     "clap": {
-      "package/declared": 2
      },
      "codecov": {
       "file/declared": 1,
@@ -1002,9 +2587,6 @@
      },
      "crates-io": {
       "file/declared": 1
-     },
-     "css": {
-      "extension/declared": 1
      },
      "dependabot": {
       "file/declared": 1
@@ -1019,29 +2601,11 @@
      "github.actions": {
       "file/declared": 2
      },
-     "googlefonts": {
-      "source/declared": 1
-     },
-     "graphql-client-rust": {
-      "package/declared": 3
-     },
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsdelivr": {
-      "source/declared": 4
-     },
-     "juniper": {
-      "package/declared": 3
-     },
      "make": {
       "file/declared": 1
      },
      "mariadb": {
       "package/declared": 1
-     },
-     "mockall": {
-      "package/declared": 6
      },
      "mysql": {
       "package/declared": 1
@@ -1052,42 +2616,17 @@
      "postgresql": {
       "package/declared": 1
      },
-     "reqwest": {
-      "package/declared": 3
-     },
      "rust": {
-      "extension/declared": 26,
-      "file/declared": 17,
+      "file/declared": 1,
       "package/declared": 2
-     },
-     "rustls": {
-      "package/declared": 1
-     },
-     "sea-orm": {
-      "package/declared": 5
-     },
-     "serde": {
-      "package/declared": 11
-     },
-     "serde-json": {
-      "package/declared": 6
-     },
-     "tokio": {
-      "package/declared": 4
-     },
-     "tracing": {
-      "package/declared": 6
-     },
-     "yew": {
-      "package/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 27,
-   "scope": 23
+   "omission": 5,
+   "scope": 62
   },
   "technologies": [
    "actixweb",
@@ -1128,7 +2667,63 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "48d1961c0da492b10a78b0bfef878472e7b6acfafd6848498f153999816247e9",
+    "declared_in": "migration-tool/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "migration-tool",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "5d303bf7af7809ec672c888f03ceee96a7d6b2addfb9d40f2da4f96b1d46ff62",
+    "declared_in": "example_configs/lldap.service",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "cargo",
+    "root": "server",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "66e271f80c92a2d97d2de9f73f8f93683c325b99d35ccf5295236ffa09d10981",
+    "declared_in": "set-password/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "set-password",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c813452d9a6432b71511c7c9105576d43be6ac1258ece037e9265985125390dd",
+    "declared_in": "server/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "server",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

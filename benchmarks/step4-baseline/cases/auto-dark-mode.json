@@ -8,24 +8,19 @@
   "ai_records_verified_stub": true,
   "case": "auto-dark-mode",
   "commit": "a199a26bdb9c4a2ad0c957248ccd3761909cf5e9",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "65a6993f044e90408c88c5191f826509108e1869a476f5edb4fe208f3e9985d6",
-   "premap": "bdc988a1a1b4831eda8445733f31ee3ea1a92a79e45d89335a0497c2287dd489",
-   "stack": "f2a9c201b103ba6deb86ce4850e744ba00d9cc385aba253599174d4d21b92c51",
-   "technologies": "8ec5a238a2a6c69108599923689066f4764b847cad6ffba50d7887c2fac2af8e"
+   "modules": "51efa40b79aa21cde79bda32b8973c63e55f0e8fc8a443e7b8d1f8e0e108f7bc",
+   "premap": "0b00d453837a24760a582dc232f1f82f9abe55adddbc51f68c0597b3f91bccd0",
+   "stack": "fd97f00f1f36d652d5cf401e4675fcc0341ff6c2dcf81b0e3843216520db76b4",
+   "technologies": "a1c2cdd98a193e45ce97cfe338b4da72b78f8ccbb3588c21e6e1e9cafbc5e6c8"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 9
-   },
+   "modules": {},
    "premap": {
-    "code_outside_units": 8,
-    "model_not_run": 3,
-    "model_unit_missing": 9,
-    "no_analyzer": 1
+    "no_analyzer": 1,
+    "not_executed": 2
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -36,10 +31,47 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -47,24 +79,24 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.0,
-    "state": "not_needed"
-   },
-   "buildkit@v0.35.1": {
     "seconds": 0.003,
     "state": "not_needed"
    },
+   "buildkit@v0.35.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
    "cargo@1.99.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 46.272,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -75,7 +107,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.011,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -91,8 +123,8 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 33.84,
+    "state": "ran"
    },
    "gitmodules@daodan/premap/v2": {
     "seconds": 0.0,
@@ -111,7 +143,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -123,7 +155,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.004,
+    "seconds": 0.003,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -131,7 +163,7 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -139,15 +171,15 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "ran"
    },
    "python-build@daodan/premap/v20": {
@@ -155,8 +187,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 113.293,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -175,7 +207,7 @@
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -184,38 +216,241 @@
    }
   },
   "repo": "https://github.com/AutoDarkMode/Windows-Auto-Night-Mode",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.6,
-   "snapshot": 5.8
+   "find_modules": 194.0,
+   "snapshot": 8.2
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 0,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
    "frameworks": [
-    "winforms",
     "winui"
    ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "autodarkmodeapp",
+   "kind": "dotnet-project",
    "languages": [
-    "csharp",
-    "html",
-    "rust"
+    "csharp"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 201,
+   "manifest": "AutoDarkModeApp/AutoDarkModeApp.csproj",
+   "provenance": "build",
+   "root": "AutoDarkModeApp",
+   "source_files": 81,
    "surfaces": [
     "windows"
    ],
+   "unit": "AutoDarkModeApp",
+   "used_by": [],
+   "uses": [
+    "AutoDarkModeComms",
+    "AutoDarkModeLib"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "autodarkmodecomms",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "AutoDarkModeComms/AutoDarkModeComms.csproj",
+   "provenance": "build",
+   "root": "AutoDarkModeComms",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "AutoDarkModeComms",
+   "used_by": [
+    "AutoDarkModeApp",
+    "AutoDarkModeShell",
+    "AutoDarkModeUpdater"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "autodarkmodelib",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "AutoDarkModeLib/AutoDarkModeLib.csproj",
+   "provenance": "build",
+   "root": "AutoDarkModeLib",
+   "source_files": 19,
+   "surfaces": [],
+   "unit": "AutoDarkModeLib",
+   "used_by": [
+    "AutoDarkModeApp",
+    "AutoDarkModeSvc"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "autodarkmodeshell",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "AutoDarkModeShell/AutoDarkModeShell.csproj",
+   "provenance": "build",
+   "root": "AutoDarkModeShell",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "AutoDarkModeShell",
+   "used_by": [],
+   "uses": [
+    "AutoDarkModeComms"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "winforms"
+   ],
+   "has_tool_start": true,
+   "id": "autodarkmodesvc",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "AutoDarkModeSvc/AutoDarkModeSvc.csproj",
+   "provenance": "build",
+   "root": "AutoDarkModeSvc",
+   "source_files": 80,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "AutoDarkModeSvc",
+   "used_by": [],
+   "uses": [
+    "AutoDarkModeLib"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "autodarkmodeupdater",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "AutoDarkModeUpdater/AutoDarkModeUpdater.csproj",
+   "provenance": "build",
+   "root": "AutoDarkModeUpdater",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "AutoDarkModeUpdater",
+   "used_by": [],
+   "uses": [
+    "AutoDarkModeComms"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "adm-downloader-rs",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "rust"
+   ],
+   "manifest": "adm-downloader-rs/Cargo.toml",
+   "provenance": "build",
+   "root": "adm-downloader-rs",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "adm-downloader-rs",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "adm-updater-rs",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "rust"
+   ],
+   "manifest": "adm-updater-rs/Cargo.toml",
+   "provenance": "build",
+   "root": "adm-updater-rs",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "adm-updater-rs",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "dotnet-workspace",
+   "languages": [],
+   "manifest": "WindowsAutoDarkMode.slnx",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
    "unit": "project",
    "used_by": [],
    "uses": []
@@ -225,7 +460,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "adm-downloader-rs",
     "libraries": [
      {
       "ecosystem": "crates",
@@ -251,17 +486,59 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
+      "name": "hex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sha2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 194,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "adm-updater-rs",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "static_vcruntime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "winres"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
       "name": "chrono"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "fern"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "hex"
      },
      {
       "ecosystem": "crates",
@@ -287,11 +564,6 @@
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "rand"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "sha2"
      },
      {
       "ecosystem": "crates",
@@ -327,11 +599,26 @@
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "winreg"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 103,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
      },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/stale"
+     "crates-io": {
+      "file/declared": 1
      },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "autodarkmodeapp",
+    "libraries": [
      {
       "ecosystem": "nuget",
       "name": "CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator"
@@ -366,15 +653,11 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "Microsoft.Toolkit.Uwp.Notifications"
+      "name": "Microsoft.NETCore.App"
      },
      {
       "ecosystem": "nuget",
-      "name": "Microsoft.VisualStudio.VsixColorCompiler"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Win32.Registry"
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
      },
      {
       "ecosystem": "nuget",
@@ -383,10 +666,6 @@
      {
       "ecosystem": "nuget",
       "name": "Microsoft.Xaml.Behaviors.WinUI.Managed"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "NLog"
      },
      {
       "ecosystem": "nuget",
@@ -402,7 +681,154 @@
      },
      {
       "ecosystem": "nuget",
+      "name": "System.Drawing.Common"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Text.Json"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 10
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winui": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "autodarkmodecomms",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "autodarkmodelib",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "YamlDotNet"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 5
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "autodarkmodeshell",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
       "name": "Sharprompt"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "autodarkmodesvc",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Toolkit.Uwp.Notifications"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.VisualStudio.VsixColorCompiler"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WindowsForms"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NLog"
      },
      {
       "ecosystem": "nuget",
@@ -422,55 +848,85 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "System.Text.Json"
-     },
-     {
-      "ecosystem": "nuget",
       "name": "TaskScheduler"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "YamlDotNet"
      }
     ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "cargo": {
-      "file/declared": 2
-     },
-     "crates-io": {
-      "file/declared": 2
-     },
-     "crowdin": {
-      "file/declared": 1
-     },
      "csharp": {
-      "extension/declared": 36
+      "extension/declared": 18
      },
      "dotnet": {
-      "file/declared": 6
-     },
-     "github.actions": {
       "file/declared": 1
      },
      "msbuild": {
-      "file/declared": 6
+      "file/declared": 1
      },
      "nuget": {
-      "file/declared": 6
-     },
-     "reqwest": {
-      "package/declared": 1
-     },
-     "rust": {
-      "extension/declared": 2,
-      "file/declared": 2
+      "file/declared": 1
      },
      "winforms": {
       "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "autodarkmodeupdater",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
      },
-     "winui": {
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Win32.Registry"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NLog"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "crowdin": {
+      "file/declared": 1
+     },
+     "github.actions": {
       "file/declared": 1
      }
     }
@@ -478,7 +934,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 5,
+   "omission": 0,
    "scope": 1
   },
   "technologies": [
@@ -498,9 +954,79 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "20a9443046cff106152d02442422b6d746d99074a97c3ce1986f676332486cbb",
+    "declared_in": "AutoDarkModeShell/AutoDarkModeShell.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "AutoDarkModeShell",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "24489e0680bb376c49174c998abd2a6a8b288062c12216265a7581d24eae0ddf",
+    "declared_in": "AutoDarkModeUpdater/AutoDarkModeUpdater.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "AutoDarkModeUpdater",
+    "service": null,
+    "surface": "windows"
+   },
+   {
+    "argv_sha256": "7ba01f87e1b4fed037c780f7aa8dab816e1a945d1ea229ae32f3cc983014d48b",
+    "declared_in": "AutoDarkModeApp/AutoDarkModeApp.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "AutoDarkModeApp",
+    "service": null,
+    "surface": "windows"
+   },
+   {
+    "argv_sha256": "838c1a1d7bd40e1bb170d523cf41d5ae738bcffbc7b2b42676dd96d4de69a5b3",
+    "declared_in": "adm-downloader-rs/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "adm-downloader-rs",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b9c1937ddbf4ca8c243a128f66cd8bd6674c22669291b3af2f7d90b763aa199d",
+    "declared_in": "AutoDarkModeSvc/AutoDarkModeSvc.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "AutoDarkModeSvc",
+    "service": null,
+    "surface": "windows"
+   },
+   {
+    "argv_sha256": "bb7a2878d065835d15b198bb4a4b949d779545c8ce3460ac9b4d58f38a068d0f",
+    "declared_in": "adm-updater-rs/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "adm-updater-rs",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {
-   ".": [
+   "AutoDarkModeApp": [
+    "windows"
+   ],
+   "AutoDarkModeSvc": [
     "windows"
    ]
   }

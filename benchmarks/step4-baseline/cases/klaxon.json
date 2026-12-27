@@ -8,26 +8,27 @@
   "ai_records_verified_stub": true,
   "case": "klaxon",
   "commit": "1173bdc568a6d339b45cf24a6a9c5c2f6847f42d",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "1766d6bffa33425d15d053421eb68af9440d543001abff4fc2ab8143db5506f4",
-   "premap": "f8a0bf1fecc5457ad89fef8017e8dc4b3820acdf7c00e41bcf8c2144e5e2ee63",
-   "stack": "67e595d3199c483e28c7e4e77cee44290fb3c7f24a8d80373f2acee27fd04e2c",
-   "technologies": "e0c0dafedcf7c1b7081a516022bf129c7cf1d7db02b1d9c667c921f7156e7820"
+   "modules": "b55228512e6200d30221919c3228f46bf6b17259b4669992c3cbc2dfd6135d89",
+   "premap": "05582aabb72c855f065c039088a5cd9c74d15ba981d78ddba0f7161cc97ecd1a",
+   "stack": "1e2a282ff73ce490729787ab6e9fc49f9dfb7cdbfcd3231ca8f7500cb4b4b4a3",
+   "technologies": "09f881624ec06d96fda6ded759b47ba8e2f6253d45b6392c1f2fd706c9bace40"
   },
   "gaps": {
    "modules": {
     "manifest_partial": 1,
-    "model_not_run": 2,
-    "model_unit_missing": 5,
+    "model_partial": 4,
+    "model_unit_missing": 1,
     "toolchain_undeclared": 1
    },
    "premap": {
-    "code_outside_units": 3,
+    "ci_not_read": 1,
+    "code_outside_units": 1,
     "manifest_partial": 1,
-    "model_not_run": 2,
-    "model_unit_missing": 5,
+    "model_partial": 4,
+    "model_unit_missing": 1,
     "no_analyzer": 2,
     "toolchain_undeclared": 1
    },
@@ -38,10 +39,41 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "jcenter.bintray.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -49,19 +81,19 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -69,11 +101,11 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.007,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -81,31 +113,31 @@
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.021,
+    "seconds": 0.027,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "gradle@9.9.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "gradle@7.3.3": {
+    "seconds": 103.49,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.004,
+    "seconds": 0.287,
     "state": "ran"
    },
    "lerna@daodan/premap/v2": {
@@ -117,11 +149,11 @@
     "state": "not_needed"
    },
    "maven@3.10.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -137,7 +169,7 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -145,7 +177,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -157,12 +189,12 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 83.009,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -177,7 +209,7 @@
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
@@ -190,34 +222,82 @@
    }
   },
   "repo": "https://github.com/cbeust/klaxon.git",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 2.6
+   "find_modules": 187.2,
+   "snapshot": 5.1
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 1,
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "gradle"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "klaxon",
+   "kind": "gradle-project",
    "languages": [
     "java",
     "javascript",
     "kotlin"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 106,
+   "manifest": "klaxon/build.gradle.kts",
+   "provenance": "build",
+   "root": "klaxon",
+   "source_files": 97,
    "surfaces": [],
-   "unit": "project",
+   "unit": "klaxon",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "klaxon-jackson",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "klaxon-jackson/build.gradle.kts",
+   "provenance": "build",
+   "root": "klaxon-jackson",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "klaxon-jackson",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "klaxon-root",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "build.gradle.kts",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "klaxon-root",
    "used_by": [],
    "uses": []
   }
@@ -226,20 +306,48 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "klaxon",
     "libraries": [
      {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
      },
      {
-      "ecosystem": "github-actions",
-      "name": "actions/setup-java"
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm"
      },
      {
-      "ecosystem": "github-actions",
-      "name": "gradle/wrapper-validation-action"
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin"
      },
+     {
+      "ecosystem": "maven",
+      "name": "org.testng:testng"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 6
+     },
+     "testng": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "klaxon-jackson",
+    "libraries": [
      {
       "ecosystem": "maven",
       "id": "jackson",
@@ -261,6 +369,64 @@
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
+     "gradle": {
+      "file/declared": 1
+     },
+     "jackson": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "klaxon-root",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "gradle/wrapper-validation-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jfrog.buildinfo:build-info-extractor-gradle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testng:testng"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
      "bash": {
       "extension/declared": 1
      },
@@ -268,22 +434,13 @@
       "file/declared": 2
      },
      "gradle": {
-      "file/declared": 4
-     },
-     "jackson": {
-      "package/declared": 1
-     },
-     "java": {
-      "extension/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 1
+      "file/declared": 2
      },
      "kotlin": {
-      "extension/declared": 13
+      "extension/declared": 5
      },
      "testng": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "travisci": {
       "file/declared": 1

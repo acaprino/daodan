@@ -8,28 +8,52 @@
   "ai_records_verified_stub": true,
   "case": "next-subscriptions",
   "commit": "bdd0813206e47e6b218d42f15a7976c8a0d3c3eb",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "604be1fa35865d3697addf43033bd4f7d68e80731547874a374af85a4ef4dd16",
-   "premap": "c50056e409987ab6b4ed5fdae2c12a857e30ea2e214c0624dfd33c5fc6c8f242",
-   "stack": "b58cd526722e3ed2705e434defad3fd4afb668fd98d0bde3134724ef342a8c66",
-   "technologies": "19ba973c3ecb0b3afc482dadff4d55550e0c351c0bf6569567ca4ed5622d19b7"
+   "modules": "381dd242cb6ef59158ee2729d0fb349d57a4fe76d727ad8f2063d31c60fd09f0",
+   "premap": "b27f20f89fd405840bbf472357334cf95b581b03cff9ca798bad6c9f557adc07",
+   "stack": "75f70d9ac1ff4860db575bec08ec8fa6929b72ade275062c42728d832bea3038",
+   "technologies": "e55dba7417d7f1a18a796d0d145824a0dc725ab2b24dcce9dc491af9064a16d1"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 1
+    "manifest_unreadable": 4,
+    "model_failed": 1
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 4,
-    "model_unit_missing": 1
+    "manifest_unreadable": 4,
+    "model_failed": 1
    },
    "stack": {},
    "technologies": {}
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -40,11 +64,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -52,7 +76,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -60,11 +84,11 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -80,7 +104,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -92,7 +116,7 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
@@ -100,7 +124,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -120,12 +144,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.034,
+    "seconds": 0.032,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 33.625,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -135,12 +159,12 @@
     "seconds": 0.001,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 27.707,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -156,7 +180,7 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -164,8 +188,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 77.427,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -180,11 +204,11 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 74.751,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
@@ -197,18 +221,20 @@
    }
   },
   "repo": "https://github.com/vercel/nextjs-subscription-payments",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 1.2
+   "find_modules": 213.9,
+   "snapshot": 1.7
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 19,
+   "command_nodes_count": 20,
    "declared_starts_count": 2,
-   "ecosystems": [],
+   "ecosystems": [
+    "npm"
+   ],
    "entries_or_images_count": 2,
    "frameworks": [
     "nextjs",
@@ -216,15 +242,15 @@
    ],
    "has_tool_start": true,
    "id": "project",
-   "kind": "source-tree",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
     "sql",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
    "source_files": 65,
    "surfaces": [],

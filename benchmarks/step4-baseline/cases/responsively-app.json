@@ -8,23 +8,24 @@
   "ai_records_verified_stub": true,
   "case": "responsively-app",
   "commit": "048d018de294791dab42e628269844dfb6471a0a",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "ff475d0f6a707eae5b8dfccc626f54f548071735c5047e4fac06ceaddd0a96b3",
-   "premap": "90f82bb766c5daa765d5172062189602e0b95bedf034fbbb8ef329edc0de0f3f",
-   "stack": "90b1856a665a69902e130d49df5a478e9d78338501ad43d3bbb52539e1292968",
-   "technologies": "1b56c07c2a3b2fd07e4999b90192a80504a648b2b0c2b7456dc52855a47a0ba8"
+   "modules": "b0c9db6a6ea24d15c6536c812fcafbb9cea0a29d59d18ffa7111a84edd110416",
+   "premap": "e0f099cf3c86e9134643903adedb0d88fbc00bd8572373785afa9d8917f84c5d",
+   "stack": "cf1b87ec4526280ffdc6da551b59803a228812e527e735253b108b05937e926a",
+   "technologies": "da83e7173b9d010d76c7b730ae2dab191159181a12699db0dacecde0deecc8ed"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 4
+    "dependency_check_unavailable": 2,
+    "model_failed": 2,
+    "model_partial": 1
    },
    "premap": {
-    "code_outside_units": 4,
-    "model_not_run": 4,
-    "model_unit_missing": 4,
+    "dependency_check_unavailable": 2,
+    "model_failed": 2,
+    "model_partial": 1,
     "not_executed": 2
    },
    "stack": {
@@ -34,10 +35,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -45,11 +71,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -57,7 +83,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.006,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -69,7 +95,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.016,
+    "seconds": 0.024,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -85,7 +111,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -125,24 +151,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.036,
+    "seconds": 0.051,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
-   },
-   "npm-start@daodan/premap/v9": {
-    "seconds": 0.0,
+    "seconds": 70.672,
     "state": "ran"
    },
-   "npm-tests@daodan/premap/v10": {
+   "npm-start@daodan/premap/v9": {
     "seconds": 0.001,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "npm@11.17.0+yarn": {
+    "seconds": 27.726,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.001,
@@ -153,15 +179,15 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -169,8 +195,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 85.548,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -185,8 +211,8 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 251.909,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.001,
@@ -202,40 +228,91 @@
    }
   },
   "repo": "https://github.com/responsively-org/responsively-app",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.8,
-   "snapshot": 7.2
+   "find_modules": 436.6,
+   "snapshot": 8.4
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 26,
+   "command_nodes_count": 1,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 3,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "responsively-mcp",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "responsively-mcp/package.json",
+   "provenance": "build",
+   "root": "responsively-mcp",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "@responsively/mcp",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 26,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
    "frameworks": [
     "electron",
     "react"
    ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "responsively-app",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 299,
+   "manifest": "desktop-app/package.json",
+   "provenance": "build",
+   "root": "desktop-app",
+   "source_files": 292,
    "surfaces": [
     "webview"
    ],
-   "unit": "project",
+   "unit": "Responsively-App",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "responsively-helper",
+   "kind": "npm-package",
+   "languages": [
+    "html",
+    "javascript"
+   ],
+   "manifest": "browser-extension/package.json",
+   "provenance": "build",
+   "root": "browser-extension",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "Responsively-Helper",
    "used_by": [],
    "uses": []
   }
@@ -244,34 +321,8 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "responsively-app",
     "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "id": "github.codeql",
-      "name": "github/codeql-action/analyze"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "nodejs",
-      "name": "actions/setup-node"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/upload-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "github/codeql-action/autobuild"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "github/codeql-action/init"
-     },
      {
       "ecosystem": "npm",
       "group": "dependencies",
@@ -342,11 +393,6 @@
       "ecosystem": "npm",
       "group": "dependencies",
       "name": "classnames"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "custom-protocol-check"
      },
      {
       "ecosystem": "npm",
@@ -427,17 +473,6 @@
       "ecosystem": "npm",
       "group": "dependencies",
       "name": "uuid"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "webextension-polyfill"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "babel",
-      "name": "@babel/core"
      },
      {
       "ecosystem": "npm",
@@ -532,16 +567,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "@babel/preset-env"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@babel/preset-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "@electron/notarize"
      },
      {
@@ -608,16 +633,6 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "@types/webpack-bundle-analyzer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "babel-loader"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "copy-webpack-plugin"
      },
      {
       "ecosystem": "npm",
@@ -797,11 +812,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "web-ext"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "webpack-bundle-analyzer"
      },
      {
@@ -821,22 +831,13 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 110,
+    "resolved_libraries": 98,
     "technologies": {
-     "asdf": {
-      "file/declared": 1
-     },
-     "babel": {
-      "package/declared": 1
-     },
      "concurrently": {
       "package/declared": 1
      },
      "css": {
       "extension/declared": 3
-     },
-     "dependabot": {
-      "file/declared": 1
      },
      "electron": {
       "package/declared": 1
@@ -845,17 +846,11 @@
       "file/declared": 1,
       "package/declared": 1
      },
-     "github.actions": {
-      "file/declared": 5
-     },
-     "github.codeql": {
-      "package/declared": 1
-     },
      "headlessui": {
       "package/declared": 1
      },
      "javascript": {
-      "extension/declared": 7
+      "extension/declared": 2
      },
      "jsdom": {
       "package/declared": 1
@@ -866,15 +861,11 @@
      "mcp": {
       "package/declared": 1
      },
-     "node-test": {
-      "source/declared": 1
-     },
      "nodejs": {
-      "file/declared": 4,
-      "package/declared": 4
+      "file/declared": 2
      },
      "npm": {
-      "file/declared": 3
+      "file/declared": 2
      },
      "playwright": {
       "file/declared": 1,
@@ -887,10 +878,10 @@
       "package/declared": 1
      },
      "react": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "react-dom": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "redux": {
       "package/declared": 1
@@ -914,7 +905,7 @@
       "package/declared": 1
      },
      "webpack": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "yarn": {
       "file/declared": 2
@@ -923,12 +914,123 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "responsively-helper",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "custom-protocol-check"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "webextension-polyfill"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "webpack",
+      "name": "webpack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "copy-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "web-ext"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-cli"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 12,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "webpack": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "responsively-mcp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 3
+     },
+     "node-test": {
+      "source/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 3,
-   "scope": 23
+   "omission": 1,
+   "scope": 24
   },
   "technologies": [
    "asdf",
@@ -1013,7 +1115,7 @@
    }
   ],
   "surfaces_by_root": {
-   ".": [
+   "desktop-app": [
     "webview"
    ]
   }

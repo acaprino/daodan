@@ -8,23 +8,21 @@
   "ai_records_verified_stub": true,
   "case": "bandwhich",
   "commit": "1899870cea8bb377948f05cfea64733ec6ea2cd6",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "c76469d0eb823121d28cd98f767179b32436ac8724836d1fcd8234cbf7f4a566",
-   "premap": "15cdfa274d3463172e8bd3547717e3b1ae5b94d9e2cf5ae13b46fe1cc0405d75",
-   "stack": "d79fe154b7b44e41caac6e7a8e21ed4fa25ed0754023cfc80b7cf7fb404d6a8a",
-   "technologies": "d7ab315c48d2ad6529fe2a6427fde74c1e75e6e7bcf761999f54f5309cf8df65"
+   "modules": "899fd21f174de630c43e2d7dcaa1ddbd5afaed25d222a246a0620f87da0b07ea",
+   "premap": "3980e3a5f878215c860e781de9ca5e62a86b1309fd88f792c9b7b7b764d65687",
+   "stack": "2f59dca8ef1662dd5a3c1cbdc550ea5566913660b2f4df1c5a2d94a3dbe9553d",
+   "technologies": "f78604544c1ffe9da504a8d238bccfed33bc1905e8bffb7db62d6c1951b0a66c"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 1
+    "model_partial": 6
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 2,
-    "model_unit_missing": 1
+    "model_partial": 6,
+    "not_executed": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -33,7 +31,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -60,8 +83,8 @@
     "state": "not_needed"
    },
    "cargo@1.99.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 42.253,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -72,7 +95,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -136,7 +159,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -152,8 +175,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 100.484,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -181,36 +204,38 @@
    }
   },
   "repo": "https://github.com/imsnif/bandwhich",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 1.7
+   "find_modules": 143.2,
+   "snapshot": 2.8
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 0,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 10,
    "frameworks": [
     "rstest"
    ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "bandwhich",
+   "kind": "cargo-crate",
    "languages": [
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "Cargo.toml",
+   "provenance": "build",
    "root": ".",
    "source_files": 35,
    "surfaces": [
     "tui"
    ],
-   "unit": "project",
+   "unit": "bandwhich",
    "used_by": [],
    "uses": []
   }
@@ -219,8 +244,13 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "bandwhich",
     "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "ripgrep",
+      "optional": true
+     },
      {
       "ecosystem": "crates",
       "group": "build-dependencies",
@@ -447,11 +477,19 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "taiki-e/cache-cargo-install-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 424,
     "technologies": {
      "cargo": {
       "file/declared": 1
@@ -489,7 +527,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 3,
+   "omission": 5,
    "scope": 5
   },
   "technologies": [
@@ -507,7 +545,19 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "5b692b2a11674baa203cfcd227ce29404bf02812d3eac0c96098fe5a69956a31",
+    "declared_in": "src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {
    ".": [
     "tui"

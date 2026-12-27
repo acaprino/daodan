@@ -8,23 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "indicatif",
   "commit": "e42a8031e837efa55642c410b20be83738d9f304",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "d1ee9e342403b88c7dcf056bb9aa720b5b85332e7604c6b860561cd8cc6c284f",
-   "premap": "a787b731de5c937ecb6ffc9fe3d4832005e16a523746e53a8edefe03733bd443",
-   "stack": "574cacaaa1f0a5c2156340c9ce860ce37e0219eb03ad1644a4534c4ccfe19afc",
-   "technologies": "98a5357844a487c631c13740ead15a46fdff7adbaa55f274185c956e56959b03"
+   "modules": "c61b6f2958a32e2c55b024fa1e8a8cd9e6c54a7803eb2c7ed16d666a9662f27e",
+   "premap": "dc0a39c67b2d27c4159584a05385e623bdaf4b24ea2ecae03b08b2cb3eb41ba5",
+   "stack": "2d70ccea0c7cd7fc9bccb6749853cd710e628cd17029b589fd415aa1c78c5678",
+   "technologies": "d8f019a7ce663a69cd3078f67d1ae8f6e9418b79ee5f9f944cec04485f55b30a"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 1
+    "model_partial": 2
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 2,
-    "model_unit_missing": 1
+    "model_partial": 2
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -33,7 +30,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -56,12 +78,12 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "cargo@1.99.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 31.854,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -72,7 +94,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -120,7 +142,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -136,7 +158,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -152,8 +174,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 76.594,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -181,10 +203,10 @@
    }
   },
   "repo": "https://github.com/console-rs/indicatif",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
+   "find_modules": 108.7,
    "snapshot": 1.9
   }
  },
@@ -192,21 +214,23 @@
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 3,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "indicatif",
+   "kind": "cargo-crate",
    "languages": [
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "Cargo.toml",
+   "provenance": "build",
    "root": ".",
    "source_files": 32,
    "surfaces": [],
-   "unit": "project",
+   "unit": "indicatif",
    "used_by": [],
    "uses": []
   }
@@ -215,7 +239,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "indicatif",
     "libraries": [
      {
       "ecosystem": "crates",
@@ -314,11 +338,19 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "taiki-e/install-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 60,
     "technologies": {
      "cargo": {
       "file/declared": 1

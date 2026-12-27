@@ -63,24 +63,22 @@
   "ai_records_verified_stub": true,
   "case": "kotaemon",
   "commit": "9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "276f699386d43ce90493ccf76c28640847e02ddd3785a0136e0857c67f65cbed",
-   "premap": "37022c99e0c10db44b23a1917180f51e24863bb4c6919770e87145b061008702",
-   "stack": "799b3dc6992f7f3e8db76cfc954d67a462f174f12ee384de1905a553ffa25557",
-   "technologies": "3a6400387e75d38227214de4e5e2a61ef73d50c51861be0923f51e6d74478b92"
+   "modules": "31991dc7731e67d561365875241effc769b21c6ce9ae4bdf1aab265f64b09934",
+   "premap": "a410587ab19d43123c2986540b1fb5092edc172e406f896b77517cc5a16d95ce",
+   "stack": "62e5ef2874833d62e77f70a6e40e00dbf550810b735ae4e7160a05af97914348",
+   "technologies": "953759b2f23453deff2068d83b9b43b8dc883c4a6df90245a4e77e2ca9f86a8b"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 3,
+    "model_partial": 9,
     "not_executed": 1
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 4,
-    "model_unit_missing": 3,
+    "code_outside_units": 1,
+    "model_partial": 9,
     "no_analyzer": 4,
     "not_executed": 1
    },
@@ -91,7 +89,44 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -102,7 +137,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -114,8 +149,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 111.825,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -126,7 +161,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.017,
+    "seconds": 0.014,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -138,11 +173,11 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.016,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -174,7 +209,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.02,
+    "seconds": 0.04,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -194,7 +229,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -202,11 +237,11 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.141,
+    "seconds": 0.264,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
@@ -214,11 +249,11 @@
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.007,
-    "state": "not_run"
+    "seconds": 53.968,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.006,
+    "seconds": 0.009,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -242,12 +277,12 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 7.242,
+    "state": "ran"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 12.601,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
     "seconds": 0.001,
@@ -259,40 +294,100 @@
    }
   },
   "repo": "https://github.com/Cinnamon/kotaemon",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.0,
-   "snapshot": 7.8
+   "find_modules": 186.3,
+   "snapshot": 6.0
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 14,
-   "declared_starts_count": 0,
-   "ecosystems": [],
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
    "entries_or_images_count": 1,
    "frameworks": [
     "fastapi",
     "gradio",
     "sphinx"
    ],
+   "has_tool_start": true,
+   "id": "kotaemon",
+   "kind": "python-project",
+   "languages": [
+    "html",
+    "python"
+   ],
+   "manifest": "libs/kotaemon/pyproject.toml",
+   "provenance": "build",
+   "root": "libs/kotaemon",
+   "source_files": 165,
+   "surfaces": [],
+   "unit": "kotaemon",
+   "used_by": [
+    "kotaemon-app"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 9,
+   "frameworks": [
+    "gradio",
+    "sphinx"
+   ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "kotaemon-app",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 18,
+   "surfaces": [],
+   "unit": "kotaemon-app",
+   "used_by": [],
+   "uses": [
+    "kotaemon",
+    "ktem"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "gradio"
+   ],
+   "has_tool_start": false,
+   "id": "ktem",
+   "kind": "python-project",
    "languages": [
     "css",
-    "html",
     "javascript",
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 282,
+   "manifest": "libs/ktem/pyproject.toml",
+   "provenance": "build",
+   "root": "libs/ktem",
+   "source_files": 99,
    "surfaces": [],
-   "unit": "project",
-   "used_by": [],
+   "unit": "ktem",
+   "used_by": [
+    "kotaemon-app"
+   ],
    "uses": []
   },
   {
@@ -344,82 +439,8 @@
     }
    },
    {
-    "id": "project",
+    "id": "kotaemon",
     "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "id": "docker",
-      "name": "docker/login-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "python",
-      "name": "actions/setup-python"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/cache/restore"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/cache/save"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "amannn/action-semantic-pull-request"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "anothrNick/github-tag-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "astral-sh/setup-uv"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "buildingcash/json-to-markdown-table-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "docker/build-push-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "docker/metadata-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "docker/setup-buildx-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "docker/setup-qemu-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "jlumbroso/free-disk-space"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "marocchino/sticky-pull-request-comment"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "pre-commit/action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "softprops/action-gh-release"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "wagoid/commitlint-github-action"
-     },
      {
       "ecosystem": "pypi",
       "group": "build-system.requires",
@@ -435,49 +456,6 @@
       "ecosystem": "pypi",
       "group": "build-system.requires",
       "name": "wheel"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "dependency-groups.dev",
-      "id": "pre-commit",
-      "name": "pre-commit"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "dependency-groups.dev",
-      "id": "pytest",
-      "name": "pytest"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "dependency-groups.dev",
-      "id": "sphinx",
-      "name": "sphinx"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "dependency-groups.dev",
-      "name": "black"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "dependency-groups.dev",
-      "name": "coverage"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "dependency-groups.dev",
-      "name": "flake8"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "dependency-groups.dev",
-      "name": "ipython"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "dependency-groups.dev",
-      "name": "pytest-mock"
      },
      {
       "ecosystem": "pypi",
@@ -548,12 +526,6 @@
      {
       "ecosystem": "pypi",
       "group": "project.dependencies",
-      "id": "mcp",
-      "name": "mcp"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
       "id": "mistralai",
       "name": "langchain-mistralai"
      },
@@ -596,18 +568,6 @@
      {
       "ecosystem": "pypi",
       "group": "project.dependencies",
-      "id": "sqlalchemy",
-      "name": "SQLAlchemy"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
-      "id": "sqlmodel",
-      "name": "sqlmodel"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
       "name": "PyMuPDF"
      },
      {
@@ -628,22 +588,7 @@
      {
       "ecosystem": "pypi",
       "group": "project.dependencies",
-      "name": "gradiologin"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
       "name": "html2text"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
-      "name": "kotaemon"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
-      "name": "ktem"
      },
      {
       "ecosystem": "pypi",
@@ -673,11 +618,6 @@
      {
       "ecosystem": "pypi",
       "group": "project.dependencies",
-      "name": "markdown"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
       "name": "matplotlib-inline"
      },
      {
@@ -689,16 +629,6 @@
       "ecosystem": "pypi",
       "group": "project.dependencies",
       "name": "opentelemetry-exporter-otlp-proto-grpc"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
-      "name": "platformdirs"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
-      "name": "pluggy"
      },
      {
       "ecosystem": "pypi",
@@ -728,11 +658,6 @@
      {
       "ecosystem": "pypi",
       "group": "project.dependencies",
-      "name": "python-multipart"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
       "name": "tavily-python"
      },
      {
@@ -748,17 +673,7 @@
      {
       "ecosystem": "pypi",
       "group": "project.dependencies",
-      "name": "tiktoken"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
       "name": "trogon"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
-      "name": "tzlocal"
      },
      {
       "ecosystem": "pypi",
@@ -932,20 +847,10 @@
       "ecosystem": "pypi",
       "id": "llamaindex",
       "name": "llama-index"
-     },
-     {
-      "ecosystem": "pypi",
-      "name": "platformdirs"
-     },
-     {
-      "ecosystem": "pypi",
-      "name": "tzlocal"
      }
     ],
     "mentioned": [
-     "github",
-     "jina-reader",
-     "paddle"
+     "jina-reader"
     ],
     "resolved_libraries": 0,
     "technologies": {
@@ -958,24 +863,13 @@
      "azure.documentintelligence": {
       "package/declared": 1
      },
-     "bash": {
-      "extension/declared": 2
-     },
      "chromadb": {
       "package/declared": 1
      },
      "click": {
-      "package/declared": 2
-     },
-     "cohereai": {
-      "env/mentioned": 1,
       "package/declared": 1
      },
-     "css": {
-      "extension/declared": 1
-     },
-     "docker": {
-      "file/declared": 1,
+     "cohereai": {
       "package/declared": 1
      },
      "elasticsearch": {
@@ -984,24 +878,12 @@
      "fastapi": {
       "package/declared": 1
      },
-     "ffmpeg": {
-      "source/declared": 1
-     },
-     "flyio": {
-      "file/declared": 1
-     },
      "geminiai": {
       "package/declared": 1
      },
-     "github.actions": {
-      "file/declared": 5
-     },
      "gradio": {
-      "package/declared": 2,
-      "source/declared": 38
-     },
-     "javascript": {
-      "extension/declared": 1
+      "package/declared": 1,
+      "source/declared": 11
      },
      "langchain": {
       "package/declared": 1
@@ -1013,7 +895,7 @@
       "package/declared": 1
      },
      "mcp": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "mistralai": {
       "package/declared": 1
@@ -1022,8 +904,6 @@
       "package/declared": 2
      },
      "openai": {
-      "env/mentioned": 1,
-      "host/mentioned": 5,
       "package/declared": 2
      },
      "pandas": {
@@ -1033,47 +913,368 @@
       "package/declared": 1
      },
      "pre-commit": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "pydantic": {
+      "package/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 32
+     },
+     "setuptools": {
+      "package/declared": 1
+     },
+     "sphinx": {
+      "package/declared": 1
+     },
+     "wikipedia": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "kotaemon-app",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/save"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "amannn/action-semantic-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "anothrNick/github-tag-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "buildingcash/json-to-markdown-table-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jlumbroso/free-disk-space"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "marocchino/sticky-pull-request-comment"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pre-commit/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "wagoid/commitlint-github-action"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "setuptools",
+      "name": "setuptools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "setuptools-git-versioning"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "wheel"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "pre-commit",
+      "name": "pre-commit"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "sphinx",
+      "name": "sphinx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "black"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "coverage"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "flake8"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "ipython"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "pytest-mock"
+     }
+    ],
+    "mentioned": [
+     "paddle"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "docker": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "ffmpeg": {
+      "source/declared": 1
+     },
+     "flyio": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 5
+     },
+     "gradio": {
+      "source/declared": 1
+     },
+     "pre-commit": {
       "package/declared": 1
      },
      "pypi": {
       "file/declared": 1
      },
      "pytest": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "python": {
-      "extension/declared": 54,
-      "file/declared": 1,
+      "extension/declared": 3,
       "package/declared": 3
      },
      "setuptools": {
-      "package/declared": 3
+      "package/declared": 1
      },
      "sphinx": {
-      "package/declared": 2
+      "package/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ktem",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "setuptools",
+      "name": "setuptools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "setuptools-git-versioning"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "wheel"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "gradio",
+      "name": "gradio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "mcp",
+      "name": "mcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "sqlalchemy",
+      "name": "SQLAlchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "sqlmodel",
+      "name": "sqlmodel"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "gradiologin"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "markdown"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "platformdirs"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pluggy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "python-decouple"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "python-multipart"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "tiktoken"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "tzlocal"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "platformdirs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tzlocal"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 3,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "gradio": {
+      "package/declared": 1,
+      "source/declared": 26
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "mcp": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 19,
+      "file/declared": 1
+     },
+     "setuptools": {
+      "package/declared": 1
      },
      "sqlalchemy": {
       "package/declared": 1
      },
      "sqlmodel": {
       "package/declared": 1
-     },
-     "uv": {
-      "file/declared": 1
-     },
-     "wikipedia": {
-      "package/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 12,
-   "scope": 30
+   "conflict": 14,
+   "omission": 5,
+   "scope": 25
   },
   "technologies": [
    "anthropic",

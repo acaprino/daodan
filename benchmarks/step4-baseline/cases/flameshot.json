@@ -8,24 +8,25 @@
   "ai_records_verified_stub": true,
   "case": "flameshot",
   "commit": "6a50b3a4e6f5fc53d1db57993f150608e2daf36c",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "ab0eed07825433cf11b3a3a05a45e54e0c165619c40e6979c7020c8987270e81",
-   "premap": "c2c3cf5659d982c2fde93583d8ad16dd44d44881084c748a70177f99d82019ea",
-   "stack": "dea07437db170661bcf2233a960d5fa48ba86bd4c7fc0568ff4b91933bf59414",
-   "technologies": "80758d3804ce7f733b62932c919fa74e494e11b04a3aa7d52b4be57a00b04244"
+   "modules": "6f67c1cb05943251b79a17482886dba8faaaf1556752e75ec7a0c97146b8db6c",
+   "premap": "b09f442b7bf3dc1cefdaf2245481d924da7da5714b1a6014cfb6ce272982f892",
+   "stack": "2f6ceebe05037f19d04c1f327d76bf49214718e0c335b507d8def9e78b8a6737",
+   "technologies": "58c2835f83dcccc62f95328d751cc0d3b9148f092e2c4e498502b57d97e600ed"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 10
+    "dependency_unresolved": 2,
+    "model_partial": 14,
+    "ownership_ambiguous": 1
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 3,
-    "model_unit_missing": 10,
-    "no_analyzer": 5
+    "ci_not_read": 1,
+    "model_partial": 14,
+    "no_analyzer": 5,
+    "no_tests": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -34,7 +35,38 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "gitlab.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -45,11 +77,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -68,12 +100,12 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "cmake@4.4.5": {
-    "seconds": 0.016,
-    "state": "not_run"
+   "cmake@4.5.2": {
+    "seconds": 169.99,
+    "state": "ran"
    },
    "compose@5.6.1": {
-    "seconds": 0.015,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -85,7 +117,7 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.025,
+    "seconds": 0.014,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -97,7 +129,7 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "gradle@9.9.1": {
@@ -105,7 +137,7 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
@@ -117,8 +149,8 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 4.171,
+    "state": "ran"
    },
    "maven@3.10.0": {
     "seconds": 0.001,
@@ -133,7 +165,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.008,
+    "seconds": 0.004,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -189,12 +221,12 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.008,
+    "seconds": 0.225,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 87.869,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
     "seconds": 0.008,
@@ -242,33 +274,105 @@
    }
   },
   "repo": "https://github.com/flameshot-org/flameshot",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.2,
-   "snapshot": 9.4
+   "find_modules": 262.7,
+   "snapshot": 6.3
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 8,
+   "command_nodes_count": 9,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 16,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "flameshot",
+   "kind": "cmake-project",
+   "languages": [],
+   "manifest": "CMakeLists.txt",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "flameshot@.",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "flameshot@src",
+   "kind": "cmake-target",
    "languages": [
     "cpp"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
+   "manifest": "src/CMakeLists.txt",
+   "provenance": "build",
+   "root": "src",
    "source_files": 225,
    "surfaces": [],
-   "unit": "project",
+   "unit": "flameshot@src",
    "used_by": [],
+   "uses": [
+    "project_options",
+    "project_warnings"
+   ]
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project-options",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "CMakeLists.txt",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "project_options",
+   "used_by": [
+    "flameshot"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project-warnings",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "CMakeLists.txt",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "project_warnings",
+   "used_by": [
+    "flameshot"
+   ],
    "uses": []
   }
  ],
@@ -276,7 +380,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "flameshot",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -305,6 +409,14 @@
      {
       "ecosystem": "github-actions",
       "name": "snapcore/action-build"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
      }
     ],
     "mentioned": [],
@@ -314,10 +426,135 @@
       "extension/declared": 2
      },
      "cmake": {
-      "file/declared": 10
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 6
+     },
+     "nix": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flameshot@src",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cmake": {
+      "file/declared": 9
      },
      "cplusplus": {
       "extension/declared": 34
+     }
+    }
+   },
+   {
+    "id": "project-options",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "DoozyX/clang-format-lint-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jurplel/install-qt-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "lukka/run-vcpkg"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "snapcore/action-build"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 6
+     },
+     "nix": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project-warnings",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "DoozyX/clang-format-lint-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jurplel/install-qt-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "lukka/run-vcpkg"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "snapcore/action-build"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "cmake": {
+      "file/declared": 1
      },
      "github.actions": {
       "file/declared": 6
@@ -330,7 +567,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 3,
+   "omission": 12,
    "scope": 0
   },
   "technologies": [
@@ -343,7 +580,19 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "f41185093b7c63190d0a09eff5378cf35e2215efaf6a34310f6ce301ff2c566a",
+    "declared_in": "src/CMakeLists.txt",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/src/flameshot",
+    "root": "src",
+    "service": null,
+    "surface": "desktop"
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

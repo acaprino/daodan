@@ -15,36 +15,70 @@
   "ai_records_verified_stub": true,
   "case": "pyfa",
   "commit": "dd627f7988f7469086be9d2c3f8c841a1e6f61b3",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "549831be029e58063b467292e961e0d6fdaf55d1e79f262b0c003ff4a633bdb3",
-   "premap": "400010f6c037e6c845edde5aca355d9be07df5c9f19eac903dae6a11b2961cac",
-   "stack": "08b9b23ca4bf3a7e0d96437dcdbb6958651e3da715c821fba2f77c7b5af2e6be",
-   "technologies": "48c47f9cf7e976020d5ce25186741dfa3ef403916ced504ca93e4a3bce3b8cc9"
+   "modules": "f982623a19d2bf93315f004b8807cbc131d974aaade480ece90b225564d6e552",
+   "premap": "c63cc15be56f0de7106f7be4878ac0c41a0d96b96d1ebb5f5db4dfb3ad63bb07",
+   "stack": "b2a1c8f013d2d5c9b643ab6518fbea18e139dce7971c22004bb66aacff5dea23",
+   "technologies": "7581cda8bbb9f9263a7a74b56448e74557886631474137a9abd1c246ef9b2634"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 1
+    "model_partial": 1
    },
    "premap": {
-    "code_outside_units": 1,
-    "file_too_large": 4,
-    "model_not_run": 2,
-    "model_unit_missing": 1,
+    "file_too_large": 5,
+    "model_partial": 1,
     "no_analyzer": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1,
-    "host_values_unreadable": 7
+    "host_values_unreadable": 6
    },
    "technologies": {
     "evidence_outside_snapshot": 1,
-    "host_values_unreadable": 7
+    "host_values_unreadable": 6
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.002,
@@ -55,19 +89,19 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.002,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.01,
+    "seconds": 0.018,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -75,11 +109,11 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.033,
+    "seconds": 0.051,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -95,7 +129,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -103,7 +137,7 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
@@ -111,23 +145,23 @@
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.001,
-    "state": "not_needed"
-   },
-   "make@4.3": {
-    "seconds": 0.003,
-    "state": "not_needed"
-   },
-   "meson@1.12.1": {
     "seconds": 0.002,
     "state": "not_needed"
    },
+   "make@4.3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.008,
+    "seconds": 0.012,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -135,11 +169,11 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -147,31 +181,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.007,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.004,
-    "state": "not_needed"
-   },
-   "project-files@daodan/premap/v8": {
-    "seconds": 0.003,
-    "state": "not_needed"
-   },
-   "python-build@daodan/premap/v20": {
-    "seconds": 0.029,
-    "state": "ran"
-   },
-   "python-tests@daodan/premap/v9": {
     "seconds": 0.007,
     "state": "not_needed"
    },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.275,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
    "renovate@44.239.1": {
-    "seconds": 0.012,
-    "state": "not_run"
+    "seconds": 94.185,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.008,
+    "seconds": 0.023,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -183,15 +217,15 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -199,11 +233,11 @@
     "state": "not_needed"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 20.249,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -212,36 +246,38 @@
    }
   },
   "repo": "https://github.com/pyfa-org/Pyfa",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.4,
-   "snapshot": 29.1
+   "find_modules": 116.3,
+   "snapshot": 38.5
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 7,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 2,
    "frameworks": [
     "wxpython"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "pyfa",
+   "kind": "python-project",
    "languages": [
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "pyproject.toml",
+   "provenance": "build",
    "root": ".",
    "source_files": 708,
    "surfaces": [
     "desktop"
    ],
-   "unit": "project",
+   "unit": "pyfa",
    "used_by": [],
    "uses": []
   }
@@ -252,8 +288,88 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "pyfa",
     "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "libcurl4",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libegl1",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libfuse2",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgl1",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgstreamer-plugins-base1.0-0",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgstreamer1.0-0",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgtk-3-0",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libjpeg-turbo8",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libnotify4",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libpcre2-32-0",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libsdl2-2.0-0",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libsm6",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libtiff5",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libwebkit2gtk-4.0-37",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxtst6",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxxf86vm1",
+      "optional": true
+     },
      {
       "ecosystem": "github-actions",
       "id": "python",
@@ -274,6 +390,22 @@
      {
       "ecosystem": "github-actions",
       "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
      },
      {
       "ecosystem": "pypi",
@@ -372,6 +504,10 @@
       "ecosystem": "pypi",
       "group": "project.dependencies",
       "name": "roman"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cryptography"
      }
     ],
     "mentioned": [
@@ -424,9 +560,9 @@
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
+   "conflict": 1,
    "omission": 0,
-   "scope": 8
+   "scope": 7
   },
   "technologies": [
    "codecov",

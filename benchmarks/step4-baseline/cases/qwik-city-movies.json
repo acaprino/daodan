@@ -8,28 +8,52 @@
   "ai_records_verified_stub": true,
   "case": "qwik-city-movies",
   "commit": "c7f122ff9f1aba07f33c8d00ab36201123bd74b9",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "d3ca51aff61dc209da1e4a5c46154b9c709d13420b0c4c1e6e4d0de6a046089a",
-   "premap": "d108250083d074858c732110a45902c422e25b4cb2cc408227741867ddc78f60",
-   "stack": "e0d3cf8e370e3109f83d875a87f1e244b4166bcf154c59df6695eccb825464c4",
-   "technologies": "637c49adfaf5194e2a0c251024b994b949de8790586599dfcd454eb5ab28b663"
+   "modules": "f3a1afcceb53b8a2249c80737c0f0263137ac0e6980039c433148f03e00253db",
+   "premap": "2ff6de8349567768ce596ece0faee4909c66cfa6e18fd352ee4d01e92a78de9a",
+   "stack": "8d9daaebf360830c1702e8be6f5596b6f725564902622721f9a7adb136b44b4e",
+   "technologies": "e04df48c09aa2c24300ee91199f82096f37b4aef17b2a4fb760fbbd3baae606f"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 1
+    "model_failed": 1,
+    "model_partial": 1
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 4,
-    "model_unit_missing": 1
+    "model_failed": 1,
+    "model_partial": 1
    },
    "stack": {},
    "technologies": {}
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -40,11 +64,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -52,7 +76,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -64,7 +88,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -120,12 +144,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.042,
+    "seconds": 0.043,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 29.27,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -135,9 +159,9 @@
     "seconds": 0.001,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 23.821,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -152,7 +176,7 @@
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -164,8 +188,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 76.997,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -180,8 +204,8 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 67.081,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
@@ -197,34 +221,36 @@
    }
   },
   "repo": "https://github.com/wmalarski/qwik-city-movies",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 1.2
+   "find_modules": 197.6,
+   "snapshot": 3.2
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 15,
+   "command_nodes_count": 16,
    "declared_starts_count": 2,
-   "ecosystems": [],
+   "ecosystems": [
+    "npm"
+   ],
    "entries_or_images_count": 2,
    "frameworks": [],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "qwik-city-movies",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
    "source_files": 48,
    "surfaces": [],
-   "unit": "project",
+   "unit": "qwik-city-movies",
    "used_by": [],
    "uses": []
   }
@@ -233,7 +259,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "qwik-city-movies",
     "libraries": [
      {
       "ecosystem": "npm",

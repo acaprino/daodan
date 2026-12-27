@@ -8,24 +8,24 @@
   "ai_records_verified_stub": true,
   "case": "tilt-example-microservices",
   "commit": "2223f74df7c7c2a62fe0f0dcdfd24e1d93d47894",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "70e0312570f854c5cb1193ce603e63515ad9ad0e8334a6c213eb6ecd7492ec8c",
-   "premap": "47d0477d8f5ba144f818490a3f4c5a7cbf90dc5ef662883c7168fae8acd85d27",
-   "stack": "e6abcc335d40e0709c340933507c47790d6b2e99854b3d22c044dc036281bf2a",
-   "technologies": "6808302196dc14509c7c49755c870f0e439983b4c76ace70eb0a22e9aebb09e4"
+   "modules": "acf8477e99bb9582e0232e78af7d599d34fc2ee1f1f77c5efc83259c06078944",
+   "premap": "8c87a0707ed1deb92f108e76200e58424b7bc2f5428e4a68b5f0900a661eceda",
+   "stack": "a87ef8d892b58f20dea6ad60fcce3a1177536a98cdbac4b6ade5b2387a6c95cb",
+   "technologies": "c0da964e262da3e31d42c58dec7eb77cdbf04d38545b11294f0b5c4d7854c414"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 6,
-    "model_unit_missing": 1
+    "model_failed": 1
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 6,
-    "model_unit_missing": 1,
-    "no_analyzer": 2
+    "ci_not_read": 1,
+    "image_build_unstated": 2,
+    "model_failed": 1,
+    "no_analyzer": 2,
+    "toolchain_unavailable": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -34,7 +34,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -57,8 +82,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 136.324,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -69,8 +94,8 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 4.37,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.0,
@@ -117,7 +142,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -129,8 +154,8 @@
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 48.741,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -140,9 +165,9 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@yarn": {
+    "seconds": 16.67,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -177,11 +202,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 83.339,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.005,
+    "seconds": 0.042,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -205,8 +230,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 7.998,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -222,11 +247,11 @@
    }
   },
   "repo": "https://github.com/tilt-dev/tilt-avatars",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 0.9
+   "find_modules": 297.8,
+   "snapshot": 0.8
   }
  },
  "runnable_baseline": [
@@ -256,27 +281,148 @@
    "uses": []
   },
   {
-   "command_nodes_count": 8,
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 6,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cluster",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose-dev.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "cluster",
+   "used_by": [
+    "cluster-down",
+    "ctlptl",
+    "tilt-up"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cluster-down",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose-dev.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "cluster-down",
+   "used_by": [],
+   "uses": [
+    "cluster"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ctlptl",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose-dev.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ctlptl",
+   "used_by": [],
+   "uses": [
+    "cluster"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "tilt",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose-dev.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tilt",
+   "used_by": [],
+   "uses": [
+    "tilt-up"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "tilt-up",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose-dev.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tilt-up",
+   "used_by": [
+    "tilt"
+   ],
+   "uses": [
+    "cluster"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
    "frameworks": [
     "react"
    ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "web",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
     "javascript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
+   "manifest": "web/package.json",
+   "provenance": "build",
+   "root": "web",
    "source_files": 7,
    "surfaces": [],
-   "unit": "project",
+   "unit": "web",
    "used_by": [],
    "uses": []
   }
@@ -302,7 +448,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 7,
     "technologies": {
      "flask": {
       "package/declared": 1
@@ -313,7 +459,77 @@
     }
    },
    {
-    "id": "project",
+    "id": "cluster",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cluster-down",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ctlptl",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tilt",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tilt-up",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "web",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -350,12 +566,6 @@
      "css": {
       "extension/declared": 1
      },
-     "docker": {
-      "file/declared": 3
-     },
-     "docker-compose": {
-      "file/declared": 1
-     },
      "javascript": {
       "extension/declared": 1
      },
@@ -363,14 +573,7 @@
       "extension/declared": 1
      },
      "nodejs": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "pip": {
-      "source/declared": 1
-     },
-     "python": {
-      "package/declared": 1
+      "file/declared": 1
      },
      "react": {
       "package/declared": 1
@@ -391,7 +594,7 @@
   "open_questions_by_issue": {
    "conflict": 0,
    "omission": 0,
-   "scope": 7
+   "scope": 4
   },
   "technologies": [
    "css",

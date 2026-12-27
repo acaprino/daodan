@@ -8,24 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "flame",
   "commit": "3e03c25138df4321143c4fbd1a99468ff375ebb2",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "f12e26b6fd9d900c5589fe46a76cc890750fa526bcd29968bb4acb28a4ddebff",
-   "premap": "68a2392e8a9c663e3551d25a99feb926032860cf7bdf44b721fe6047c2dc48bc",
-   "stack": "a4aad0ea6b707720f07d8b41e7853ee1f90a34786cdc9a9b12d1cf9b8b377b86",
-   "technologies": "df2326b6f147c85bef9a41f742cfb1e6ad8ba33511ebc98275f2b22ae0fbe9a7"
+   "modules": "fdaf83bddcd0c7ba43c7723f7c5c9c420871d509f2969a03fa76144c53522163",
+   "premap": "01f0a7fe7670e5c4045dda17d4b33b358bc3b8844d29889c4c09f75269b25d7c",
+   "stack": "7509c75e4d375f3bc8683ac127fa5f2977509c58994e231f239c2bf3fdf07c53",
+   "technologies": "41f996349f54129fbb23705342e170814f9d30af4766d07a969d0baa4d5d5a82"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 5,
-    "model_unit_missing": 2
+    "dependency_check_unavailable": 4
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 5,
-    "model_unit_missing": 2,
-    "not_executed": 2
+    "dependency_check_unavailable": 4,
+    "host_denied": 1,
+    "not_executed": 2,
+    "toolchain_unavailable": 3
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -34,7 +33,38 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "clients3.google.com",
+    "port": "80",
+    "tool": "profiles"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -45,7 +75,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -105,7 +135,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -117,7 +147,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.004,
+    "seconds": 0.003,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -125,24 +155,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.036,
+    "seconds": 0.032,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 36.018,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
     "seconds": 0.001,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 22.825,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.001,
@@ -153,15 +183,15 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 10.146,
+    "state": "ran"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -169,8 +199,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.011,
-    "state": "not_run"
+    "seconds": 58.238,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -185,11 +215,11 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 85.311,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.001,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
@@ -202,38 +232,64 @@
    }
   },
   "repo": "https://github.com/pawelmalak/flame",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.8,
-   "snapshot": 2.7
+   "find_modules": 213.1,
+   "snapshot": 2.2
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 17,
-   "declared_starts_count": 2,
-   "ecosystems": [],
-   "entries_or_images_count": 3,
+   "command_nodes_count": 5,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
    "frameworks": [
-    "express",
     "react"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "client",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 259,
+   "manifest": "client/package.json",
+   "provenance": "build",
+   "root": "client",
+   "source_files": 164,
    "surfaces": [],
-   "unit": "project",
+   "unit": "client",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 14,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "express"
+   ],
+   "has_tool_start": true,
+   "id": "flame",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 95,
+   "surfaces": [],
+   "unit": "flame",
    "used_by": [],
    "uses": []
   }
@@ -242,7 +298,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "client",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -253,32 +309,8 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "id": "concurrently",
-      "name": "concurrently"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "id": "create-react-app",
       "name": "react-scripts"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "dotenv",
-      "name": "dotenv"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "express",
-      "name": "express"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "kubernetes",
-      "name": "@kubernetes/client-node"
      },
      {
       "ecosystem": "npm",
@@ -303,18 +335,6 @@
       "group": "dependencies",
       "id": "redux",
       "name": "redux"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "sequelize",
-      "name": "sequelize"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "sqlite",
-      "name": "sqlite3"
      },
      {
       "ecosystem": "npm",
@@ -349,11 +369,6 @@
       "ecosystem": "npm",
       "group": "dependencies",
       "name": "@mdi/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/express"
      },
      {
       "ecosystem": "npm",
@@ -393,11 +408,6 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "docker-secret"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "external-svg-loader"
      },
      {
@@ -408,22 +418,7 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "jsonwebtoken"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "jwt-decode"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "multer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "node-schedule"
      },
      {
       "ecosystem": "npm",
@@ -453,37 +448,19 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "umzug"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "web-vitals"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "ws"
      },
      {
       "ecosystem": "npm",
       "group": "devDependencies",
       "id": "prettier",
       "name": "prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "nodemon"
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 44,
+    "resolved_libraries": 29,
     "technologies": {
      "axios": {
-      "package/declared": 2
-     },
-     "concurrently": {
       "package/declared": 1
      },
      "create-react-app": {
@@ -492,27 +469,17 @@
      "css": {
       "extension/declared": 37
      },
-     "dotenv": {
-      "package/declared": 1
-     },
-     "express": {
-      "package/declared": 1
-     },
      "javascript": {
-      "extension/declared": 19
+      "extension/declared": 1
      },
      "jsx": {
       "extension/declared": 48
      },
-     "kubernetes": {
-      "file/declared": 2,
-      "package/declared": 1
-     },
      "nodejs": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "npm": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "prettier": {
       "package/declared": 1
@@ -529,12 +496,6 @@
      "redux": {
       "package/declared": 1
      },
-     "sequelize": {
-      "package/declared": 1
-     },
-     "sqlite": {
-      "package/declared": 1
-     },
      "testinglibrary": {
       "package/declared": 3
      },
@@ -544,12 +505,134 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "flame",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "concurrently",
+      "name": "concurrently"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "express",
+      "name": "express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "kubernetes",
+      "name": "@kubernetes/client-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sequelize",
+      "name": "sequelize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sqlite",
+      "name": "sqlite3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "docker-secret"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jsonwebtoken"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "multer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "node-schedule"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "umzug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "nodemon"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 15,
+    "technologies": {
+     "axios": {
+      "package/declared": 1
+     },
+     "concurrently": {
+      "package/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "express": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 18
+     },
+     "kubernetes": {
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "sequelize": {
+      "package/declared": 1
+     },
+     "sqlite": {
+      "package/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
    "omission": 0,
-   "scope": 15
+   "scope": 16
   },
   "technologies": [
    "axios",

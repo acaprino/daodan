@@ -39,23 +39,22 @@
   "ai_records_verified_stub": true,
   "case": "gui-for-singbox",
   "commit": "4e457a9f8ec26f51be896fb3067c59e668a684e7",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "582750b154bdc20d139886b849b3057a94fb9dc45b4bb0103b2534afca6e74c2",
-   "premap": "62f19bc028dddf35297d3b4f6473f29c9e0ce2f9cbf35b4079d3c4ebbff07c2e",
-   "stack": "aa540f9421e11f341e90be49fac073693fe3fe2b301242fdce57a32f2b937166",
-   "technologies": "5bf50aa8d98e74f4c75dfe39caa476f0923831b076f12d5fb831476b10719c37"
+   "modules": "4ac409801af6dac830a60162b5ee6bc49d883e2d2a75739cbe4c7f394031ca7b",
+   "premap": "a732c4afe6b7068c498ac0dad63274be58e233174b8764d6c021899fc2fe3051",
+   "stack": "483cbe05b8ecb807d9f48e8a777c5ba6304ceacf2912a6d9424af132c86dca31",
+   "technologies": "c29cdfe94e788dbf0d8ac0ad5741592939ee1a9da3a838b8e62d03fe4340e297"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 5,
-    "model_unit_missing": 3
+    "model_failed": 1,
+    "model_partial": 4
    },
    "premap": {
-    "code_outside_units": 4,
-    "model_not_run": 5,
-    "model_unit_missing": 3
+    "model_failed": 1,
+    "model_partial": 4
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -66,10 +65,35 @@
     "host_values_unreadable": 2
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -77,19 +101,19 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -97,11 +121,11 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.01,
+    "seconds": 0.02,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -117,7 +141,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -125,8 +149,8 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 15.038,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
@@ -137,11 +161,11 @@
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -153,7 +177,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -161,27 +185,27 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.021,
+    "seconds": 0.083,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 28.3,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
     "seconds": 0.001,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 27.25,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -189,11 +213,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -205,8 +229,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 81.655,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -221,15 +245,15 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 56.011,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.001,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -238,42 +262,67 @@
    }
   },
   "repo": "https://github.com/GUI-for-Cores/GUI.for.SingBox",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.1,
-   "snapshot": 5.3
+   "find_modules": 209.1,
+   "snapshot": 10.3
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 8,
-   "declared_starts_count": 0,
-   "ecosystems": [],
+   "command_nodes_count": 10,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
    "entries_or_images_count": 1,
    "frameworks": [
-    "vue",
-    "wails"
+    "vue"
    ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "frontend",
+   "kind": "npm-package",
    "languages": [
     "css",
-    "go",
     "html",
     "javascript",
     "typescript",
     "vue"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "frontend/package.json",
+   "provenance": "build",
+   "root": "frontend",
+   "source_files": 195,
+   "surfaces": [],
+   "unit": "frontend",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 5,
+   "frameworks": [
+    "wails"
+   ],
+   "has_tool_start": true,
+   "id": "guiforcores",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "go.mod",
+   "provenance": "build",
    "root": ".",
-   "source_files": 208,
+   "source_files": 13,
    "surfaces": [
     "webview"
    ],
-   "unit": "project",
+   "unit": "guiforcores",
    "used_by": [],
    "uses": []
   }
@@ -284,75 +333,8 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "frontend",
     "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "id": "nodejs",
-      "name": "actions/setup-node"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "pnpm",
-      "name": "pnpm/action-setup"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/download-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/setup-go"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/upload-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "softprops/action-gh-release"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "svenstaro/upload-release-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "vedantmgoyal9/winget-releaser"
-     },
-     {
-      "ecosystem": "go",
-      "id": "wails",
-      "name": "github.com/wailsapp/wails/v2"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/energye/systray"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/oschwald/geoip2-golang"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/pkg/browser"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/shirou/gopsutil/v3"
-     },
-     {
-      "ecosystem": "go",
-      "name": "golang.org/x/sys"
-     },
-     {
-      "ecosystem": "go",
-      "name": "gopkg.in/yaml.v3"
-     },
      {
       "ecosystem": "npm",
       "group": "dependencies",
@@ -593,13 +575,6 @@
       "file/declared": 1,
       "package/declared": 1
      },
-     "github.actions": {
-      "file/declared": 3
-     },
-     "golang": {
-      "extension/declared": 1,
-      "file/declared": 2
-     },
      "javascript": {
       "extension/declared": 3
      },
@@ -610,8 +585,7 @@
       "package/declared": 1
      },
      "nodejs": {
-      "file/declared": 2,
-      "package/declared": 2
+      "file/declared": 2
      },
      "npm-run-all": {
       "package/declared": 1
@@ -624,8 +598,7 @@
       "package/declared": 1
      },
      "pnpm": {
-      "file/declared": 1,
-      "package/declared": 2
+      "file/declared": 1
      },
      "prettier": {
       "package/declared": 1
@@ -647,6 +620,277 @@
      },
      "vuejs": {
       "extension/declared": 53
+     }
+    }
+   },
+   {
+    "id": "guiforcores",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "libgtk-3-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libwebkit2gtk-4.1-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "pnpm",
+      "name": "pnpm/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "svenstaro/upload-release-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal9/winget-releaser"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "go",
+      "id": "wails",
+      "name": "github.com/wailsapp/wails/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "git.sr.ht/~jackmordaunt/go-toast/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/GUI-for-Cores/systray"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/bep/debounce"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/energye/systray"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gabriel-vasile/mimetype"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-ole/go-ole"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/godbus/dbus/v5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/uuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/websocket"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jchv/go-winloader"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/kr/pretty"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/labstack/echo/v4"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/labstack/gommon"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leaanthony/go-ansi-parser"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leaanthony/gosod"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leaanthony/slicer"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leaanthony/u"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lufia/plan9stats"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-colorable"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-isatty"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/oschwald/geoip2-golang"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/oschwald/maxminddb-golang"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pkg/browser"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pkg/errors"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/power-devops/perfstat"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rivo/uniseg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rogpeppe/go-internal"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/samber/lo"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/shirou/gopsutil/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/shoenig/go-m1cpu"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tklauser/go-sysconf"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tklauser/numcpus"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tkrajina/go-reflector"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/valyala/bytebufferpool"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/valyala/fasttemplate"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/wailsapp/go-webview2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/yusufpapurcu/wmi"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/crypto"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/net"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/check.v1"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "github.actions": {
+      "file/declared": 3
+     },
+     "golang": {
+      "extension/declared": 1,
+      "file/declared": 2
+     },
+     "nodejs": {
+      "package/declared": 2
+     },
+     "pnpm": {
+      "package/declared": 2
      },
      "wails": {
       "file/declared": 1,
@@ -657,7 +901,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 4,
    "scope": 16
   },
   "technologies": [
@@ -686,6 +930,17 @@
  "ui_baseline": {
   "nodes": [],
   "starts": [
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "go.mod#guiforcores",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
    {
     "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
     "declared_in": "frontend/package.json#scripts.dev",

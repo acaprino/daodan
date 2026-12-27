@@ -8,23 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "harlequin",
   "commit": "96c2b011247b1a9a011b21c3cb7afe9e358353e5",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "db51f387e99d44e63f464ada1cb3b59d41ddcf7a0eaae92412b0252df8710a2c",
-   "premap": "97595fa213e876e5dd1a97d2d93afa503be3bd0fbf9e0b206a57920be82d1b17",
-   "stack": "62901c69c6a36b16145b6a7430e2de7463d8f2b5d6675bf4914bf4e726ba3995",
-   "technologies": "edb3470c2eb05d849fc7a37d782cf5954d65fe63b7d8e722a69cff1580332b47"
+   "modules": "eead5cf468acd6d5f008b8a7b2f96d418ef8153549f1a9ba4016dfd8cfa096ec",
+   "premap": "116d43ccc15dc8ef5dee2fbef1225333fa98c326236659c7877fb5fc706948c5",
+   "stack": "da04c3723c5a5a398c328927d916ffc0660938b81f262476632a89947283b5ff",
+   "technologies": "6c3856cae04dce7c7bb67a03fdfecacf160602960bda641dfc727ce9e2145fb1"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 1
+    "model_partial": 8
    },
    "premap": {
-    "code_outside_units": 8,
-    "model_not_run": 3,
-    "model_unit_missing": 1,
+    "model_partial": 8,
     "no_analyzer": 1
    },
    "stack": {
@@ -34,7 +31,44 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -45,11 +79,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -57,7 +91,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.004,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -69,7 +103,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.011,
+    "seconds": 0.029,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -85,7 +119,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -101,12 +135,12 @@
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 4.529,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.001,
@@ -117,7 +151,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.006,
+    "seconds": 0.256,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -129,7 +163,7 @@
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -137,31 +171,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.127,
+    "seconds": 0.215,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.011,
+    "seconds": 0.016,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 99.519,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.003,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -177,7 +211,7 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
@@ -189,11 +223,11 @@
     "state": "not_needed"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 14.339,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.0,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -202,11 +236,11 @@
    }
   },
   "repo": "https://github.com/tconbeer/harlequin",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.8,
-   "snapshot": 12.6
+   "find_modules": 119.8,
+   "snapshot": 15.1
   }
  },
  "runnable_baseline": [
@@ -232,6 +266,34 @@
    "uses": []
   },
   {
+   "command_nodes_count": 22,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 15,
+   "frameworks": [
+    "textual"
+   ],
+   "has_tool_start": true,
+   "id": "harlequin",
+   "kind": "python-project",
+   "languages": [
+    "python",
+    "sql"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 192,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "harlequin",
+   "used_by": [],
+   "uses": []
+  },
+  {
    "command_nodes_count": 1,
    "declared_starts_count": 1,
    "ecosystems": [
@@ -251,32 +313,6 @@
    "unit": "hsql",
    "used_by": [],
    "uses": []
-  },
-  {
-   "command_nodes_count": 22,
-   "declared_starts_count": 2,
-   "ecosystems": [],
-   "entries_or_images_count": 1,
-   "frameworks": [
-    "textual"
-   ],
-   "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
-   "languages": [
-    "python",
-    "sql"
-   ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 192,
-   "surfaces": [
-    "tui"
-   ],
-   "unit": "project",
-   "used_by": [],
-   "uses": []
   }
  ],
  "stack_baseline": {
@@ -290,33 +326,7 @@
     "technologies": {}
    },
    {
-    "id": "hsql",
-    "libraries": [
-     {
-      "ecosystem": "pypi",
-      "group": "build-system.requires",
-      "id": "hatchling",
-      "name": "hatchling"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
-      "name": "harlequin"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "hatch": {
-      "file/declared": 1
-     },
-     "hatchling": {
-      "package/declared": 1
-     }
-    }
-   },
-   {
-    "id": "project",
+    "id": "harlequin",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -337,7 +347,15 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
      },
      {
       "ecosystem": "github-actions",
@@ -354,6 +372,10 @@
      {
       "ecosystem": "github-actions",
       "name": "thomaseizinger/keep-a-changelog-new-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "pypi",
@@ -613,6 +635,526 @@
       "ecosystem": "pypi",
       "id": "boto3",
       "name": "boto3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "adbc-driver-manager"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "aiohappyeyeballs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "aiohttp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "aiohttp-jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "aiosignal"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "anyio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "ast-serialize"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "async-timeout"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "attrs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "backports-asyncio-runner"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "botocore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "botocore-stubs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cassandra-driver"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cfgv"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "chdb"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "chdb-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "databricks-sql-connector"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "deprecated"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "distlib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "et-xmlfile"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "exceptiongroup"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "execnet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "filelock"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "frozenlist"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "future"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "geomet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-api-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-auth"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-cloud-bigquery"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-cloud-bigquery-storage"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-cloud-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-crc32c"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-resumable-media"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "googleapis-common-protos"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "grimp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "grpcio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "grpcio-status"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "h11"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "h2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "harlequin-mysql"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "harlequin-postgres"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "hpack"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpcore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httplib2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "hyperframe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "identify"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "iniconfig"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jmespath"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jsonschema-specifications"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "librt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "linkify-it-py"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "lz4"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markdown-it-py"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mdit-py-plugins"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mdurl"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "msgpack"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "multidict"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mypy-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mysql-connector-python"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "nebula3-python"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "nodeenv"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "oauthlib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "openpyxl"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-api"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pandas"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pathspec"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pluggy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "prompt-toolkit"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "propcache"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "proto-plus"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "protobuf"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "psycopg"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "psycopg-binary"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "psycopg-pool"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyarrow"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyasn1"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyasn1-modules"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pybreaker"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pycparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyjwt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyodbc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyparsing"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-dateutil"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-discovery"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pytz"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "referencing"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "rich"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "rpds-py"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "s3transfer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "six"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "syrupy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "textual-serve"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "thrift"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tqdm"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-bash"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-css"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-go"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-html"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-java"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-javascript"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-json"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-markdown"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-python"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-regex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-rust"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-toml"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-xml"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tree-sitter-yaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "trino"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "types-s3transfer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tzdata"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tzlocal"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "virtualenv"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wrapt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "yarl"
      }
     ],
     "mentioned": [],
@@ -678,12 +1220,38 @@
       "file/declared": 1
      }
     }
+   },
+   {
+    "id": "hsql",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "hatchling",
+      "name": "hatchling"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "harlequin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "hatch": {
+      "file/declared": 1
+     },
+     "hatchling": {
+      "package/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 4,
-   "scope": 14
+   "conflict": 4,
+   "omission": 7,
+   "scope": 10
   },
   "technologies": [
    "boto3",

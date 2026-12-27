@@ -8,24 +8,26 @@
   "ai_records_verified_stub": true,
   "case": "flutter-wonderous",
   "commit": "30ccc36a276223ebbb85dbb290d6ff2facf001ed",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "fb3d91af8728483480c68eb84c3008b36ecf14f364116277c832d2a1e5e5ad51",
-   "premap": "e340f8b51f315e001219eb9f1dc69d6f183a14e41f43593231a259a1d949edbf",
-   "stack": "a0de627bd22fb561c25bd7d92a627975da79a0cb9b64127b9bbccb8ed7e35504",
-   "technologies": "81aa9b7d44b44cd650c7a15765b885b3590cf1381ebd8df05ed320aaebfe0aa0"
+   "modules": "726c39625210fdb52d82842e4984aa5446a7d38039b4618bf6d0f414cd50130b",
+   "premap": "f99d1127a72740c2de0aae790a1878b622608dd30d4911a4ed8450e40e0868ef",
+   "stack": "c8ecd40bd33359fd89b458140528197a3da2d91d604c5fd413086b365e137bdb",
+   "technologies": "4ddc1e40af46dfcc650971d136c6dd40ca80bcd68da8d9544560a518590f71bf"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 6,
+    "model_failed": 3,
+    "model_partial": 2,
+    "model_unit_missing": 1,
     "toolchain_undeclared": 1
    },
    "premap": {
     "code_outside_units": 6,
-    "model_not_run": 3,
-    "model_unit_missing": 6,
+    "model_failed": 3,
+    "model_partial": 2,
+    "model_unit_missing": 1,
     "no_analyzer": 4,
     "toolchain_undeclared": 1
    },
@@ -36,7 +38,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -47,11 +74,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -67,11 +94,11 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 83.74,
+    "state": "ran"
    },
    "compose@5.6.1": {
-    "seconds": 0.012,
+    "seconds": 0.02,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -87,7 +114,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -95,15 +122,15 @@
     "state": "not_needed"
    },
    "gradle@9.9.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 55.135,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.002,
+    "seconds": 0.254,
     "state": "ran"
    },
    "lerna@daodan/premap/v2": {
@@ -111,7 +138,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "maven@3.10.0": {
@@ -119,15 +146,15 @@
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.006,
+    "seconds": 0.292,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -143,7 +170,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -151,7 +178,7 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -159,15 +186,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.006,
-    "state": "not_run"
+    "seconds": 82.606,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.004,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -179,7 +206,7 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "tox@4.67.21": {
@@ -208,11 +235,11 @@
    }
   },
   "repo": "https://github.com/gskinnerTeam/flutter-wonderous-app",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.1,
-   "snapshot": 2.7
+   "find_modules": 222.8,
+   "snapshot": 4.5
   }
  },
  "runnable_baseline": [
@@ -222,7 +249,7 @@
    "ecosystems": [
     "pub"
    ],
-   "entries_or_images_count": 0,
+   "entries_or_images_count": 4,
    "frameworks": [
     "android",
     "flutter",
@@ -273,6 +300,14 @@
      {
       "ecosystem": "github-actions",
       "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "flutter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "github-actions",
@@ -525,7 +560,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 3,
+   "omission": 4,
    "scope": 5
   },
   "technologies": [

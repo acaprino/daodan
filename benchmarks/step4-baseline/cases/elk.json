@@ -8,26 +8,24 @@
   "ai_records_verified_stub": true,
   "case": "elk",
   "commit": "6b956a6d4a89a676059d83a0b0e59d7165d5f266",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "4cf0d08b94606fb8ff01fdacdf3ab985e79f9d2b0eb3df3f657ea0361ee75346",
-   "premap": "93dbdc68c316c0bbb257f486d393524cd5b2d298d630bc84de79268b878162b4",
-   "stack": "2553667d59122d886616b2fc4e83b1ed080fa7d5cc95b064e81c9f8e4b7eb6db",
-   "technologies": "49e0d2b42a3dcc30cf3cab267ea7e98d7c2983681e4ffab69e4a4db9d902139b"
+   "modules": "8671a17307506f57a494a57ec9cbcf1bd84283aead7d1ee11dc099c113778a3b",
+   "premap": "26b7cfe175876c9e6ad8ac39292827696f5cf2d6a4a066f9fa38ff26c0a7375b",
+   "stack": "2b0dd133f5f32618a28792b8e9935a1045659104c3b2c5353591ad8c95a6e649",
+   "technologies": "393414601ea9ef6c8f2e3be96794e5f8838f86ad21e5c60d72f59868ee19b6e4"
   },
   "gaps": {
    "modules": {
-    "member_missing": 1,
-    "model_not_run": 6,
-    "model_unit_missing": 2
+    "model_failed": 2
    },
    "premap": {
-    "code_outside_units": 3,
-    "model_not_run": 6,
-    "model_unit_missing": 2,
+    "generation_failed": 2,
+    "model_failed": 2,
     "no_analyzer": 1,
-    "not_executed": 1
+    "not_executed": 1,
+    "toolchain_unavailable": 3
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -36,10 +34,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -47,32 +70,32 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 170.366,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.026,
-    "state": "not_run"
+    "seconds": 7.556,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.001,
@@ -87,7 +110,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -107,19 +130,19 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.008,
+    "seconds": 0.219,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -127,24 +150,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.262,
+    "seconds": 0.354,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 155.511,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
     "seconds": 0.001,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 25.895,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.001,
@@ -155,15 +178,15 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -171,8 +194,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.007,
-    "state": "not_run"
+    "seconds": 70.491,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -183,15 +206,15 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 138.524,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
@@ -204,49 +227,29 @@
    }
   },
   "repo": "https://github.com/elk-zone/elk",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.1,
-   "snapshot": 6.6
+   "find_modules": 569.5,
+   "snapshot": 6.1
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 4,
-   "declared_starts_count": 1,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 1,
-   "frameworks": [],
-   "has_tool_start": true,
-   "id": "docs",
-   "kind": "workspace-member",
-   "languages": [],
-   "manifest": null,
-   "provenance": "build",
-   "root": "docs",
-   "source_files": 9,
-   "surfaces": [],
-   "unit": "docs",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 25,
+   "command_nodes_count": 26,
    "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
-   "entries_or_images_count": 3,
+   "entries_or_images_count": 16,
    "frameworks": [
     "nuxtjs",
     "vue"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "pnpm-workspace",
+   "id": "elk-zone-elk",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
@@ -258,7 +261,50 @@
    "root": ".",
    "source_files": 396,
    "surfaces": [],
-   "unit": "project",
+   "unit": "@elk-zone/elk",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "elk",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "elk",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "elk-docs",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "docs/package.json",
+   "provenance": "build",
+   "root": "docs",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "elk-docs",
    "used_by": [],
    "uses": []
   }
@@ -267,14 +313,28 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "docs",
+    "id": "elk",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "elk-docs",
     "libraries": [],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {}
    },
    {
-    "id": "project",
+    "id": "elk-zone-elk",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -313,6 +373,14 @@
      {
       "ecosystem": "github-actions",
       "name": "docker/setup-docker-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -956,6 +1024,26 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "vue-tsc"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "nuxt-component-meta"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "serialize-javascript"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "unstorage"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "vue"
      }
     ],
     "mentioned": [],
@@ -1048,7 +1136,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 4,
    "scope": 16
   },
   "technologies": [
@@ -1113,6 +1201,28 @@
     "program": "pnpm",
     "root": ".",
     "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/docker.yml#jobs.build.steps.4",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.elk",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "elk",
     "surface": null
    }
   ],

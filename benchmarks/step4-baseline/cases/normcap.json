@@ -8,23 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "normcap",
   "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "4dfe71d78fffaed30217d470692a19bc066e8c74522648a6a82a8234f2e833e7",
-   "premap": "7c631d90f181ce9447e1a802fe39c45e0af0d03e521223dd4a25257cb9a5827a",
-   "stack": "7fcfcf0f5b695a3ab857a2ac9ca3c02905d6119c1082a380ab9847e244420854",
-   "technologies": "91a5136d4892f9f903a2e8d2c6a0cf5cb9840d46a91c78a8af9647eba836df0f"
+   "modules": "6d73abd4bd606db7a0cfdef92aeef6127b0c2335edce649141dee13366bbd8a3",
+   "premap": "e88d24111e969f023f8cda263882f5abdcf2fa1e5ae50d99deb80b6642aa7fe4",
+   "stack": "de6a5dc803c0d1c270659b274c33c7a1c6d704b1c5ca1e74a02213652ea29bcf",
+   "technologies": "b4a1fd6880449a1941aa1a66522b848b6554e3bea1e11ed3f2205191ebb02391"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 1
+    "model_partial": 1
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 2,
-    "model_unit_missing": 1,
+    "model_partial": 1,
     "no_analyzer": 1
    },
    "stack": {
@@ -34,7 +31,44 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -45,11 +79,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -57,7 +91,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -65,19 +99,19 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.009,
+    "seconds": 0.018,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
@@ -97,7 +131,7 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
@@ -117,7 +151,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -129,7 +163,7 @@
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -137,11 +171,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -149,19 +183,19 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.035,
+    "seconds": 0.048,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.008,
+    "seconds": 0.012,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 84.637,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.003,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -177,7 +211,7 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
@@ -189,11 +223,11 @@
     "state": "not_needed"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 17.452,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -202,37 +236,39 @@
    }
   },
   "repo": "https://github.com/dynobo/normcap",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.7,
-   "snapshot": 3.4
+   "find_modules": 102.7,
+   "snapshot": 4.8
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 27,
    "declared_starts_count": 1,
-   "ecosystems": [],
-   "entries_or_images_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 5,
    "frameworks": [
     "pyside",
     "zensical"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "normcap",
+   "kind": "python-project",
    "languages": [
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "pyproject.toml",
+   "provenance": "build",
    "root": ".",
    "source_files": 160,
    "surfaces": [
     "desktop"
    ],
-   "unit": "project",
+   "unit": "normcap",
    "used_by": [],
    "uses": []
   }
@@ -241,8 +277,98 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "normcap",
     "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "ca-certificates"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "flatpak",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "flatpak-builder",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libegl1"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libegl1-mesa-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxcb-cursor0"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxcb-icccm4"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxcb-image0"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxcb-keysyms1"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxcb-randr0"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxcb-render-util0"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxcb-shape0"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxcb-xfixes0"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxcb-xinerama0"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxkbcommon-x11-0"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "python3-pil"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "tesseract-ocr"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "tesseract-ocr-chi-sim"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "tesseract-ocr-eng"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "tesseract-ocr-jpn"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "xclip"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "xvfb"
+     },
      {
       "ecosystem": "github-actions",
       "id": "coveralls",
@@ -273,6 +399,22 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/autobuild"
      },
      {
@@ -285,7 +427,15 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "saadmk11/github-actions-version-updater"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "pypi",
@@ -521,7 +671,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 3,
    "scope": 11
   },
   "technologies": [

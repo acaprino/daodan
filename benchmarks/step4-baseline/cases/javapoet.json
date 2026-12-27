@@ -8,24 +8,17 @@
   "ai_records_verified_stub": true,
   "case": "javapoet",
   "commit": "b9017a9503b76e11b4ad4c1a9f050e2d29112cb0",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "5976f4786a8ccf6ea5d25c808feed53f3ea2229120f49b6b9937a2586a27478a",
-   "premap": "df8c7b749b870c807a920ff0f6986415b22ecff74f2309d9b8f46110b85187bd",
-   "stack": "c9722f8859ddaa4baaa3673d4aee3dd8d3743124d08206b1a2465d7261489053",
-   "technologies": "878ae2bc001338b9d62907266d841b447e86c9c51c789cd1c5aa306fcb9c9041"
+   "modules": "1ac7e1062e63aa7952aa4f1b8666f4f59d9c7ac410c09bc27374409086e3d836",
+   "premap": "a617d25406e5c8a3bca2c48110f34d47f49ee570088be19f9a0c652431af1a39",
+   "stack": "2875b0d8d156d9d4369fcc04985337003b1f0bbf09e7e023dd6f871a9d9d9b82",
+   "technologies": "7c3e4efe9091f9aaa7ac50bb5095e4442e738b7c6fdf05b7074d7a5e8df764de"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 1
-   },
-   "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 2,
-    "model_unit_missing": 1
-   },
+   "modules": {},
+   "premap": {},
    "stack": {
     "evidence_outside_snapshot": 1
    },
@@ -33,7 +26,38 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "archive.apache.org",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "maven"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -44,7 +68,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -56,7 +80,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -68,7 +92,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -100,7 +124,7 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
    "lerna@daodan/premap/v2": {
@@ -108,12 +132,12 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "maven@3.10.0": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 23.329,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.0,
@@ -156,8 +180,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 87.49,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -185,32 +209,34 @@
    }
   },
   "repo": "https://github.com/square/javapoet.git",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 3.2
+   "find_modules": 111.1,
+   "snapshot": 4.5
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 2,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "javapoet",
+   "kind": "maven-module",
    "languages": [
     "java"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "pom.xml",
+   "provenance": "build",
    "root": ".",
    "source_files": 39,
    "surfaces": [],
-   "unit": "project",
+   "unit": "javapoet",
    "used_by": [],
    "uses": []
   }
@@ -219,7 +245,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "javapoet",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -228,6 +254,14 @@
      {
       "ecosystem": "github-actions",
       "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "maven",
@@ -281,7 +315,8 @@
      },
      {
       "ecosystem": "maven",
-      "name": "org.sonatype.oss:oss-parent"
+      "name": "org.sonatype.oss:oss-parent",
+      "role": "parent"
      }
     ],
     "mentioned": [],

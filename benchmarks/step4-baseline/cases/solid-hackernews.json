@@ -8,29 +8,51 @@
   "ai_records_verified_stub": true,
   "case": "solid-hackernews",
   "commit": "68add8ebaf1398baa9a072c7c62e6ac3ad02e665",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "332e25add5aa962c4383c0f0e90d5aaf57c80c7c1cb554c9032b4d17b21712c8",
-   "premap": "0ad4984025e85ac17a8d5d11001ab2d5b9f44b22cd0429c0eb86bc7613ed2302",
-   "stack": "fab3d02744bd79b96d69102282f0f1f18c0cf5e48b5380ca1be2568c2ca48c80",
-   "technologies": "67067a0c7d63e24b94a49fcd7abd04acd96e364cb158acead92276bd8eaf3374"
+   "modules": "d9166d320444d6bf1f8ae7cd01889b179bfb2e251a1a8ed629b0bcb179a0f18e",
+   "premap": "b2a8954820b8ca33c4eb065f827d69a273c10e4542c06630912eafff8cd263d6",
+   "stack": "04895398e769933875f957c3800022ee175e9dc5f0df1fe65d3f62677c6751b0",
+   "technologies": "fd23e45e8780460b576491252b5247a69ba574bcc64cef9816803a9abacc9a76"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 1
+    "model_failed": 1
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 3,
-    "model_unit_missing": 1,
+    "model_failed": 1,
     "test_script_placeholder": 1
    },
    "stack": {},
    "technologies": {}
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -53,7 +75,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -65,7 +87,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -113,7 +135,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -121,24 +143,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.033,
+    "seconds": 0.017,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 44.881,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 20.441,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -149,7 +171,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -165,8 +187,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 57.771,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -194,36 +216,38 @@
    }
   },
   "repo": "https://github.com/solidjs/solid-hackernews",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 1.0
+   "find_modules": 123.3,
+   "snapshot": 0.7
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 4,
    "declared_starts_count": 1,
-   "ecosystems": [],
+   "ecosystems": [
+    "npm"
+   ],
    "entries_or_images_count": 1,
    "frameworks": [
     "solidjs"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "solid-hackernews",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
     "javascript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
    "source_files": 18,
    "surfaces": [],
-   "unit": "project",
+   "unit": "solid-hackernews",
    "used_by": [],
    "uses": []
   }
@@ -232,7 +256,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "solid-hackernews",
     "libraries": [
      {
       "ecosystem": "npm",

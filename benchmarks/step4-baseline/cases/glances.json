@@ -15,23 +15,28 @@
   "ai_records_verified_stub": true,
   "case": "glances",
   "commit": "9c8548e8f14c91d928784b2c1897e11c6ff47cf5",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "2385a0ea1ca2077bc6dfa4ab343ee9e265ebe260dcd0c95a58e9d0bc8b4d0f29",
-   "premap": "d588a9b31edace0cac244312a03445751955e877b21c6cb39af385079e68e42e",
-   "stack": "5a14793ac4d8dfe8011b8322669fd43fae39aab37a7b86ce14c5e8707df06ac7",
-   "technologies": "ad9f13b0e5bf364178f62451d5b843f3bc35c4d892cd73b5069e95aee05f029a"
+   "modules": "906618b3c765f88c714548cceb01f2ab0f8628b18456c31162a0349d594054c2",
+   "premap": "1a12325968bdfd7eb10c057ad7ac96bd7e67854cd6bc75bd731042993b0d2dc5",
+   "stack": "bef88d31e136f23a9fe70d174c81dd2fcac6558221ff272d42cd7595a0d43aa9",
+   "technologies": "e20a789c158d89129dbafb4abf241b867a5b3de61f53ba9d76ce3c7d4120b9ae"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 8,
-    "model_unit_missing": 2
+    "command_origin_missing": 1,
+    "dependency_check_unavailable": 1,
+    "model_partial": 4,
+    "modules_sharing_a_unit": 1
    },
    "premap": {
-    "code_outside_units": 4,
-    "model_not_run": 8,
-    "model_unit_missing": 2,
+    "code_outside_units": 1,
+    "command_origin_missing": 1,
+    "dependency_check_unavailable": 1,
+    "image_build_unstated": 2,
+    "link_outside": 16,
+    "model_partial": 4,
     "no_analyzer": 4
    },
    "stack": {
@@ -41,7 +46,44 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.002,
@@ -52,20 +94,20 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.009,
-    "state": "not_run"
+    "seconds": 140.824,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -76,23 +118,23 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.036,
-    "state": "not_run"
+    "seconds": 5.717,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -104,27 +146,27 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.001,
-    "state": "not_needed"
-   },
-   "lerna@daodan/premap/v2": {
-    "seconds": 0.001,
-    "state": "not_needed"
-   },
-   "make@4.3": {
-    "seconds": 0.003,
-    "state": "not_run"
-   },
-   "meson@1.12.1": {
     "seconds": 0.002,
     "state": "not_needed"
    },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 4.258,
+    "state": "ran"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.018,
+    "seconds": 0.012,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -132,12 +174,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.01,
+    "seconds": 0.017,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 47.688,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -147,16 +189,16 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 19.044,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.002,
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -164,31 +206,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.007,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.129,
+    "seconds": 0.324,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.221,
+    "seconds": 0.305,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.01,
-    "state": "not_run"
+    "seconds": 70.583,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.243,
+    "seconds": 0.324,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -196,7 +238,7 @@
     "state": "not_needed"
    },
    "stack-analyser@1.27.6-daodan.32": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "ran"
    },
    "task@3.55.0": {
@@ -212,15 +254,15 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.206,
-    "state": "not_run"
+    "seconds": 10.765,
+    "state": "ran"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 13.675,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -229,47 +271,151 @@
    }
   },
   "repo": "https://github.com/nicolargo/glances",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.9,
-   "snapshot": 22.8
+   "find_modules": 315.1,
+   "snapshot": 25.5
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 141,
+   "command_nodes_count": 145,
    "declared_starts_count": 1,
-   "ecosystems": [],
-   "entries_or_images_count": 7,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 16,
    "frameworks": [
     "aiohttp",
     "fastapi",
     "pywebview",
     "sphinx",
     "starlette",
-    "textual",
-    "vue"
+    "textual"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "glances",
+   "kind": "python-project",
    "languages": [
     "css",
     "html",
     "javascript",
-    "python",
-    "vue"
+    "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "pyproject.toml",
+   "provenance": "build",
    "root": ".",
-   "source_files": 523,
+   "source_files": 448,
    "surfaces": [
     "webview",
     "tui"
    ],
-   "unit": "project",
+   "unit": "glances@.@python",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "glances@docker-compose",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [
+    "webview",
+    "tui"
+   ],
+   "unit": "glances@.@docker-compose",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "ollama",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "tests-data/tools/ollama-for-llm-plugin/docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [
+    "webview",
+    "tui"
+   ],
+   "unit": "ollama",
+   "used_by": [
+    "ollama-init"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "ollama-init",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "tests-data/tools/ollama-for-llm-plugin/docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [
+    "webview",
+    "tui"
+   ],
+   "unit": "ollama-init",
+   "used_by": [],
+   "uses": [
+    "ollama"
+   ]
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "static",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "vue"
+   ],
+   "manifest": "glances/outputs/static/package.json",
+   "provenance": "build",
+   "root": "glances/outputs/static",
+   "source_files": 75,
+   "surfaces": [],
+   "unit": "static",
    "used_by": [],
    "uses": []
   }
@@ -278,7 +424,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "glances",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -318,7 +464,15 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "aquasecurity/trivy"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "aquasecurity/trivy-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "buildx"
      },
      {
       "ecosystem": "github-actions",
@@ -342,6 +496,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/autobuild"
      },
      {
@@ -354,100 +512,31 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "github-actions",
       "name": "vmactions/freebsd-vm"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "vue",
-      "name": "vue"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "eslint",
-      "name": "eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "vue-sfc-compiler",
-      "name": "@vue/compiler-sfc"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "webpack",
-      "name": "webpack"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@eslint/js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "copy-webpack-plugin"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "css-loader"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-config-prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-vue"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "globals"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "html-webpack-plugin"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "style-loader"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "terser-webpack-plugin"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "typescript-eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "vue-loader"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "webpack-cli"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "webpack-dev-server"
+      "ecosystem": "github-actions",
+      "name": "windows"
      },
      {
       "ecosystem": "pypi",
@@ -1633,7 +1722,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 17,
+    "resolved_libraries": 280,
     "technologies": {
      "aiohttp": {
       "package/declared": 1
@@ -1654,7 +1743,7 @@
       "package/declared": 2
      },
      "css": {
-      "extension/declared": 2
+      "extension/declared": 1
      },
      "dependabot": {
       "file/declared": 1
@@ -1668,10 +1757,6 @@
      },
      "elasticsearch": {
       "package/declared": 2
-     },
-     "eslint": {
-      "file/declared": 1,
-      "package/declared": 1
      },
      "fastapi": {
       "package/declared": 3
@@ -1692,7 +1777,7 @@
       "package/declared": 2
      },
      "javascript": {
-      "extension/declared": 5
+      "extension/declared": 2
      },
      "jinja": {
       "package/declared": 5
@@ -1719,11 +1804,7 @@
       "source/declared": 20
      },
      "nodejs": {
-      "file/declared": 1,
       "package/declared": 1
-     },
-     "npm": {
-      "file/declared": 1
      },
      "numpy": {
       "package/declared": 2
@@ -1802,6 +1883,188 @@
      },
      "uvicorn": {
       "package/declared": 3
+     }
+    }
+   },
+   {
+    "id": "glances@docker-compose",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "glances@tests-data/issues/issue3434",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ollama",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ollama-init",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "static",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vue-sfc-compiler",
+      "name": "@vue/compiler-sfc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "webpack",
+      "name": "webpack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "copy-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "css-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "html-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "style-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "terser-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-dev-server"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "ajv"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "minimatch"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "serialize-javascript"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 20,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
      },
      "vue": {
       "package/declared": 1
@@ -1819,9 +2082,9 @@
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 72,
-   "scope": 46
+   "conflict": 1,
+   "omission": 75,
+   "scope": 45
   },
   "technologies": [
    "aiohttp",

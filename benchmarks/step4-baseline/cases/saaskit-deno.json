@@ -15,23 +15,21 @@
   "ai_records_verified_stub": true,
   "case": "saaskit-deno",
   "commit": "bc8043e85a1e8ba8d097ce21af3b7b49e7dfc5ad",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "aed33d2918ddbea425038d6763e57bfe34c2cf25ff32563cb83b87b0a2178043",
-   "premap": "6a085b48fedeb13c4da970655634f8fa0da5bfe294a989515f49e69bba78e073",
-   "stack": "0cb54734330af62ebd970e7c8293fec4afb915c3fc9bcf7c6708755c54a8c7bf",
-   "technologies": "b89981b5134b074db31cf875e68f28d40d65269be2262e3e3a255b0bb22b3e27"
+   "modules": "952165206fe0d54d500fca2313c26398e31d06093b72ea473ca12f2d566317dc",
+   "premap": "ddc4cd4971a1d9fffd5bc9e417eb78609138fb283fdcd9ccc65c7398082becd1",
+   "stack": "326b9dcebaf95048cc226e580b844b13571d72705d2f9d0bc73ce35a6dab8962",
+   "technologies": "4d69aca4da6b584de6f1497245004007e4e1235ad3b912134cfc135b7b3de006"
   },
   "gaps": {
    "modules": {
-    "deno_specifier_unread": 1,
-    "model_not_run": 3
+    "deno_specifier_unread": 1
    },
    "premap": {
     "code_outside_units": 1,
     "deno_specifier_unread": 1,
-    "model_not_run": 3,
     "no_analyzer": 1
    },
    "stack": {
@@ -52,7 +50,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -64,8 +62,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 193.443,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -76,8 +74,8 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.006,
-    "state": "not_run"
+    "seconds": 7.166,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.0,
@@ -112,7 +110,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -124,7 +122,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.002,
+    "seconds": 0.02,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -140,7 +138,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -148,7 +146,7 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -156,8 +154,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 117.369,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -172,7 +170,7 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
@@ -189,23 +187,23 @@
    }
   },
   "repo": "https://github.com/denoland/saaskit",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 1.7
+   "find_modules": 318.5,
+   "snapshot": 3.5
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 1,
+   "command_nodes_count": 2,
    "declared_starts_count": 0,
    "ecosystems": [
     "deno"
    ],
-   "entries_or_images_count": 1,
+   "entries_or_images_count": 7,
    "frameworks": [],
-   "has_tool_start": false,
+   "has_tool_start": true,
    "id": "project",
    "kind": "deno-package",
    "languages": [
@@ -218,6 +216,27 @@
    "source_files": 68,
    "surfaces": [],
    "unit": "project",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "web",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "web",
    "used_by": [],
    "uses": []
   }
@@ -252,6 +271,82 @@
      {
       "ecosystem": "github-actions",
       "name": "crate-ci/typos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "./"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@preact-icons/tb"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@preact/signals"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@std/assert"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@std/datetime"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@std/front-matter"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@std/fs"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@std/http"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@std/path"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@std/testing"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@std/ulid"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "deno.land/x/deno_kv_oauth"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "deno.land/x/fresh"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "deno.land/x/fresh_charts"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "preact"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "preact-render-to-string"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "stripe"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "tailwindcss"
      }
     ],
     "mentioned": [
@@ -295,6 +390,20 @@
       "extension/declared": 17
      }
     }
+   },
+   {
+    "id": "web",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
@@ -318,7 +427,19 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yml#services.web",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "web",
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

@@ -15,20 +15,22 @@
   "ai_records_verified_stub": true,
   "case": "tqdm",
   "commit": "9cf5a12b1f955468a17f0ba3c59092b23e4258ac",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "7e675bdc97f4151ad08a37e41bdf0edb432e181fd61253d33cd6fb1870f2c8a2",
-   "premap": "b013a83c06171bc23362346d33f57c0c69bb0fae66dc1205bf1c6bca6565855c",
-   "stack": "c9b49b5ef75c10b429fa66fc376c908b7a544d3d34e5ca67001d3de8ecafe603",
-   "technologies": "7c177b61f75f7a724f9f51069ed09d1d49246a9d64f99860c9f27faea3c6caf1"
+   "modules": "647db1af75e7b746b3213baaef6993a8e78cb8ea9b22b902bbf98f6a76820ef3",
+   "premap": "843f7e6c1d8f22207fe6a3428ba168e55a1a6c00869e3c53b285c6e34de34030",
+   "stack": "f479c53b52b002f5083c4e54df5cc6cfaf74d391c02cd128a6f46a80b439d381",
+   "technologies": "e4616873e0ccb07989649ef1daf01a4262f3f3e3515b6d772e0501b282dcf171"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3
+    "model_failed": 1,
+    "model_partial": 5
    },
    "premap": {
-    "model_not_run": 3,
+    "model_failed": 1,
+    "model_partial": 5,
     "no_analyzer": 2
    },
    "stack": {
@@ -38,7 +40,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tox"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -61,7 +88,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -73,7 +100,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.005,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -109,8 +136,8 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 3.231,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.0,
@@ -121,7 +148,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.006,
+    "seconds": 0.005,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -141,7 +168,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -157,15 +184,15 @@
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.013,
+    "seconds": 0.009,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 57.492,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -181,8 +208,8 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 11.32,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
@@ -206,11 +233,11 @@
    }
   },
   "repo": "https://github.com/tqdm/tqdm",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 2.3
+   "find_modules": 72.3,
+   "snapshot": 2.2
   }
  },
  "runnable_baseline": [
@@ -220,7 +247,7 @@
    "ecosystems": [
     "python"
    ],
-   "entries_or_images_count": 1,
+   "entries_or_images_count": 12,
    "frameworks": [
     "tkinter"
    ],
@@ -281,11 +308,19 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "snapcore/action-build"
      },
      {
       "ecosystem": "github-actions",
       "name": "snapcore/action-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "pypi",
@@ -392,7 +427,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 3,
    "scope": 6
   },
   "technologies": [

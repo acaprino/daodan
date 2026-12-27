@@ -8,24 +8,25 @@
   "ai_records_verified_stub": true,
   "case": "asynqmon",
   "commit": "d1b889456de3c98c22de24642b6f836a29da3140",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "f6c794d08e18055865445187106a3bb60e78b702fe14e5a32fefbab317528929",
-   "premap": "b9c4fc01f10998b9c4423f45a237ad0759746d6a20d91c9b2d86e9432c8d3c90",
-   "stack": "066f1a1e87d0ea359d5c2b671345b080558d670041828f43f29050bbc8de1107",
-   "technologies": "d86d58425e465e74bc8278b5f7684740deb03752b61305d0bd7d2ac24c1e8522"
+   "modules": "1f724f3364dcddb257cb6e71c92499107b38738c65f22d1750f272f6c13fbf10",
+   "premap": "f8f8a9027b7acf55a128c9a40aa7ff9168d3bb03e53cce7518ebcb76c65f072c",
+   "stack": "d688d573fe7044892e60b7e28e4281d5f3c3bcdd133d21464a7ca39318e6efa7",
+   "technologies": "131db41faea9e03a2587fbab0d6f3f1a26c7fee54cbdfe7f87e4406faea5cac6"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 7,
-    "model_unit_missing": 2
+    "model_failed": 2,
+    "model_partial": 3
    },
    "premap": {
-    "code_outside_units": 3,
-    "model_not_run": 7,
-    "model_unit_missing": 2,
-    "no_analyzer": 2
+    "generation_failed": 2,
+    "model_failed": 2,
+    "model_partial": 3,
+    "no_analyzer": 2,
+    "toolchain_unavailable": 6
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -34,7 +35,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -45,7 +71,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -57,8 +83,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 149.425,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -93,8 +119,8 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 22.232,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
@@ -109,8 +135,8 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 3.545,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.0,
@@ -121,7 +147,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -129,27 +155,27 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.002,
+    "seconds": 0.193,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 31.734,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.205,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@yarn": {
+    "seconds": 16.24,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -157,7 +183,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -173,8 +199,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 87.16,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -189,8 +215,8 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 32.63,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
@@ -206,37 +232,61 @@
    }
   },
   "repo": "https://github.com/hibiken/asynqmon",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 3.5,
-   "snapshot": 43.4
+   "find_modules": 344.3,
+   "snapshot": 52.5
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 7,
-   "declared_starts_count": 0,
-   "ecosystems": [],
+   "command_nodes_count": 4,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 9,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "github-com-hibiken-asynqmon",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "go.mod",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 14,
+   "surfaces": [],
+   "unit": "github.com/hibiken/asynqmon",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
    "entries_or_images_count": 1,
    "frameworks": [
     "react"
    ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "ui",
+   "kind": "npm-package",
    "languages": [
-    "go",
     "html",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 95,
+   "manifest": "ui/package.json",
+   "provenance": "build",
+   "root": "ui",
+   "source_files": 81,
    "surfaces": [],
-   "unit": "project",
+   "unit": "ui",
    "used_by": [],
    "uses": []
   }
@@ -245,7 +295,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "github-com-hibiken-asynqmon",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -292,6 +342,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/autobuild"
      },
      {
@@ -299,9 +353,25 @@
       "name": "github/codeql-action/init"
      },
      {
+      "ecosystem": "github-actions",
+      "name": "go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
       "ecosystem": "go",
       "id": "redis",
       "name": "github.com/redis/go-redis/v9"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/golang/protobuf"
      },
      {
       "ecosystem": "go",
@@ -327,6 +397,57 @@
       "ecosystem": "go",
       "name": "github.com/rs/cors"
      },
+     {
+      "ecosystem": "go",
+      "name": "github.com/spf13/cast"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/time"
+     },
+     {
+      "ecosystem": "go",
+      "name": "google.golang.org/protobuf"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 3
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "golang": {
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui",
+    "libraries": [
      {
       "ecosystem": "npm",
       "group": "dependencies",
@@ -507,23 +628,6 @@
      "create-react-app": {
       "package/declared": 1
      },
-     "dependabot": {
-      "file/declared": 1
-     },
-     "docker": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "github.actions": {
-      "file/declared": 3
-     },
-     "github.codeql": {
-      "package/declared": 1
-     },
-     "golang": {
-      "file/declared": 2,
-      "package/declared": 1
-     },
      "googlefonts": {
       "source/declared": 2
      },
@@ -533,15 +637,11 @@
      "jsx": {
       "extension/declared": 4
      },
-     "make": {
-      "file/declared": 1
-     },
      "materialui": {
       "package/declared": 1
      },
      "nodejs": {
-      "file/declared": 1,
-      "package/declared": 1
+      "file/declared": 1
      },
      "react": {
       "package/declared": 1
@@ -550,9 +650,6 @@
       "package/declared": 1
      },
      "reactrouterdom": {
-      "package/declared": 1
-     },
-     "redis": {
       "package/declared": 1
      },
      "testinglibrary": {
@@ -571,7 +668,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 2,
    "scope": 14
   },
   "technologies": [
@@ -601,6 +698,17 @@
   "nodes": [],
   "starts": [
    {
+    "argv_sha256": "4a4ca5b77a57444196074f9e182d3a534c09145c38dde786b8b47302dc72a411",
+    "declared_in": "go.mod#github.com/hibiken/asynqmon/cmd/asynqmon",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
     "argv_sha256": "f65ae32f42121a9b2278142c7aa1b11f9cca34e59b912bb79cff192ab0c3effb",
     "declared_in": "ui/package.json#scripts.start",
     "image": false,
@@ -608,6 +716,17 @@
     "mode": "start",
     "program": "yarn",
     "root": "ui",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/docker-image-publish.yml#jobs.push_to_registry.steps.4",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
     "service": null,
     "surface": null
    }

@@ -8,21 +8,21 @@
   "ai_records_verified_stub": true,
   "case": "htop",
   "commit": "b9dc8aae875cfe2f6f21131bd86c56b8b4c8ef6d",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "15b8beb1a5c7d4f01f4a4412e401948540896d34c87f0539ae9fb8910184ab2a",
-   "premap": "0533da162da37d4c9275b5df2c722f272d0946d76c04ce69b52bcb70ec25544c",
-   "stack": "9ab5d9e9b418fed9639ed2e339df95e7435bc1100b917c71a93a399ba338b186",
-   "technologies": "3c4e4845108982f1e9fdd3810f70414f6fe12e284015cb8f545bcc10e1bdf6c6"
+   "modules": "dd3b18423c1473effc8d2cfd6bb1331f238dc2c072cc582c1ee02ec6e3ac4bcb",
+   "premap": "07250d5e38d6cc12e59f25144f8607aa753dead2c62679765c8159e6d0f16d48",
+   "stack": "cbf94eef62450a94f299df3f8bac6e48ec868e0792a3f5ba0546901f24aec716",
+   "technologies": "88cd8280cfd38335d354453f38b22b24a55cba3a8ca0e72a1240fcf72c662410"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2
+    "model_partial": 3
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 2,
+    "ci_not_read": 1,
+    "model_partial": 3,
     "no_analyzer": 5
    },
    "stack": {
@@ -35,7 +35,7 @@
   "network_answers": [],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -43,8 +43,8 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 14.27,
+    "state": "ran"
    },
    "autotools@daodan/premap/v3": {
     "seconds": 0.001,
@@ -55,7 +55,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "cargo@1.99.1": {
@@ -67,11 +67,11 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.011,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -83,7 +83,7 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.005,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -95,7 +95,7 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "gradle@9.9.1": {
@@ -131,7 +131,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.007,
+    "seconds": 0.003,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -171,11 +171,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -191,11 +191,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 84.002,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.007,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -240,33 +240,35 @@
    }
   },
   "repo": "https://github.com/htop-dev/htop",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.1,
-   "snapshot": 33.3
+   "find_modules": 98.6,
+   "snapshot": 28.5
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 4,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "command_nodes_count": 8,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "autotools"
+   ],
+   "entries_or_images_count": 8,
    "frameworks": [],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "htop",
+   "kind": "autotools-project",
    "languages": [
     "c",
     "cpp"
    ],
    "manifest": null,
-   "provenance": "virtual",
+   "provenance": "build",
    "root": ".",
    "source_files": 283,
    "surfaces": [],
-   "unit": "project",
+   "unit": "htop",
    "used_by": [],
    "uses": []
   }
@@ -275,8 +277,83 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "htop",
     "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "clang-22",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "clang-tools-22",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libcap-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libclang-rt-22-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgpm-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libhwloc-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libiberty-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libncursesw5-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libnl-3-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libnl-genl-3-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libpcp3-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libsensors-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libtinfo-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libunwind-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "llvm-22",
+      "optional": true
+     },
      {
       "ecosystem": "github-actions",
       "id": "github.codeql",
@@ -292,7 +369,15 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "github-actions",
@@ -341,7 +426,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 8,
    "scope": 1
   },
   "technologies": [
@@ -355,7 +440,19 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "7f600b7ccace9f24175dfc1c857bb7b84fa84d29bdbd4c8429efdb61e66c66f3",
+    "declared_in": "configure.ac#htop",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "/daodan/state/build/autotools-root/htop",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

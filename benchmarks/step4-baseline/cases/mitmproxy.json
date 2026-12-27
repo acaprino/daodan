@@ -33,23 +33,26 @@
   "ai_records_verified_stub": true,
   "case": "mitmproxy",
   "commit": "046618526875cad96d23043bef78b3ffd422b033",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "5f7cedf45e7d013b7e77bcd28bd2c9a3c749b1679a8bb92b23842bc6b6b469fa",
-   "premap": "5af50f8ac99bc2f919ea48cb4add0b727b2eb99cd4482d9300f708af710ac88d",
-   "stack": "a3e6b22f0c7f662ca29f722dd2222ba8666d9ed13534dc55d6fbbd17d5dad886",
-   "technologies": "fcde50c4f71f243522beba02385d3992f8cea1e07f1253e1befaff10a3682ddb"
+   "modules": "32b2b8af6840dc6c2faccfe4bddfa1501d760a0b63b7b75c97624593ebde32e7",
+   "premap": "e2f3194a4e6f942f267deaf5840110d31df871e2e57769678d7591d76f96ce30",
+   "stack": "35faad1f02ffb67529d8526323a891173d10b21434ce59d3abab3d3d5424f33c",
+   "technologies": "e39d97c70b03e92fa32fe64e6034b21f815c1c5ab28f71240c04a123b9d7a07d"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 7,
-    "model_unit_missing": 2
+    "dependency_check_unavailable": 2,
+    "model_failed": 1,
+    "model_partial": 8
    },
    "premap": {
-    "code_outside_units": 7,
-    "model_not_run": 7,
-    "model_unit_missing": 2,
+    "code_outside_units": 1,
+    "dependency_check_unavailable": 2,
+    "image_build_unstated": 1,
+    "model_failed": 1,
+    "model_partial": 8,
     "no_analyzer": 4,
     "not_executed": 1
    },
@@ -60,10 +63,47 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -71,11 +111,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.007,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -83,15 +123,15 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.022,
-    "state": "not_run"
+    "seconds": 158.138,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "compose@5.6.1": {
@@ -103,15 +143,15 @@
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.004,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.012,
+    "seconds": 0.231,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.007,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -123,27 +163,27 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.004,
-    "state": "not_needed"
-   },
-   "lerna@daodan/premap/v2": {
     "seconds": 0.003,
     "state": "not_needed"
    },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
    "make@4.3": {
-    "seconds": 0.007,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.018,
+    "seconds": 0.014,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -151,27 +191,27 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.028,
+    "seconds": 0.263,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 28.803,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.235,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 21.843,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "poetry@2.5.0": {
@@ -183,35 +223,35 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.016,
+    "seconds": 0.014,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.01,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.007,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.056,
+    "seconds": 0.266,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.018,
+    "seconds": 0.014,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.022,
-    "state": "not_run"
+    "seconds": 100.893,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.017,
+    "seconds": 0.023,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "stack-analyser@1.27.6-daodan.32": {
@@ -219,19 +259,19 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 12.082,
+    "state": "ran"
    },
    "tsc@6.0.3": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 72.146,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -239,8 +279,8 @@
     "state": "not_needed"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 15.424,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
     "seconds": 0.003,
@@ -252,27 +292,56 @@
    }
   },
   "repo": "https://github.com/mitmproxy/mitmproxy",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.6,
-   "snapshot": 48.6
+   "find_modules": 412.8,
+   "snapshot": 60.3
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 41,
+   "command_nodes_count": 31,
    "declared_starts_count": 3,
-   "ecosystems": [],
-   "entries_or_images_count": 2,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 12,
    "frameworks": [
     "flask",
-    "react",
     "tornado"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "mitmproxy",
+   "kind": "python-project",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "python"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 652,
+   "surfaces": [],
+   "unit": "mitmproxy@.",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 11,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "mitmproxy@web",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
@@ -280,12 +349,12 @@
     "python",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 895,
+   "manifest": "web/package.json",
+   "provenance": "build",
+   "root": "web",
+   "source_files": 243,
    "surfaces": [],
-   "unit": "project",
+   "unit": "mitmproxy@web",
    "used_by": [],
    "uses": []
   }
@@ -296,8 +365,28 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "mitmproxy",
     "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "binutils",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "build-essential",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "ca-certificates",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "git",
+      "optional": true
+     },
      {
       "ecosystem": "github-actions",
       "id": "codecov",
@@ -343,6 +432,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "buildx"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "docker/build-push-action"
      },
      {
@@ -360,6 +453,10 @@
      {
       "ecosystem": "github-actions",
       "name": "mhils/add-pr-ref-in-changelog"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mhils/workflows"
      },
      {
       "ecosystem": "github-actions",
@@ -386,244 +483,16 @@
       "name": "mhils/workflows/uv-sync"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "codemirror",
-      "name": "@codemirror/lang-css"
+      "ecosystem": "github-actions",
+      "name": "node"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "codemirror",
-      "name": "@codemirror/lang-html"
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "codemirror",
-      "name": "@codemirror/lang-javascript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "codemirror",
-      "name": "@codemirror/lang-yaml"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "codemirror",
-      "name": "@codemirror/theme-one-dark"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "codemirror",
-      "name": "codemirror"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "lodash",
-      "name": "lodash"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "lucideicons",
-      "name": "lucide-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@floating-ui/react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@popperjs/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@reduxjs/toolkit"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@uiw/react-codemirror"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "classnames"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "qrcode"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-redux"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "eslint",
-      "name": "eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "jest",
-      "name": "jest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "less",
-      "name": "less"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "prettier",
-      "name": "prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "testinglibrary",
-      "name": "@testing-library/dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "testinglibrary",
-      "name": "@testing-library/jest-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "testinglibrary",
-      "name": "@testing-library/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "testinglibrary",
-      "name": "@testing-library/user-event"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "vite",
-      "name": "vite"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@eslint/js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/jest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/lodash"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/qrcode"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/redux-mock-store"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@vitejs/plugin-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "babel-plugin-react-compiler"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "esbuild-jest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "globals"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "jest-environment-jsdom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "jest-fetch-mock"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "redux-mock-store"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "through2"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "typescript-eslint"
+      "ecosystem": "github-actions",
+      "name": "windows"
      },
      {
       "ecosystem": "pypi",
@@ -874,12 +743,24 @@
       "ecosystem": "pypi",
       "group": "project.dependencies",
       "name": "wsproto"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "backports.zstd"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pydivert"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
      }
     ],
     "mentioned": [
      "github"
     ],
-    "resolved_libraries": 44,
+    "resolved_libraries": 0,
     "technologies": {
      "aws": {
       "package/declared": 1
@@ -894,9 +775,6 @@
       "file/declared": 1,
       "package/declared": 1
      },
-     "codemirror": {
-      "package/declared": 6
-     },
      "css": {
       "extension/declared": 3
      },
@@ -907,10 +785,6 @@
       "file/declared": 1,
       "package/declared": 1
      },
-     "eslint": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
      "flask": {
       "package/declared": 1
      },
@@ -918,7 +792,300 @@
       "file/declared": 3
      },
      "javascript": {
-      "extension/declared": 3
+      "extension/declared": 1
+     },
+     "mypy": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 3
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 59,
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "ruff": {
+      "package/declared": 1
+     },
+     "setuptools": {
+      "package/declared": 1
+     },
+     "tornado": {
+      "package/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mitmproxy@web",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-css"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-javascript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/theme-one-dark"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lodash",
+      "name": "lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@floating-ui/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@popperjs/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@reduxjs/toolkit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@uiw/react-codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "classnames"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "qrcode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-redux"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "less",
+      "name": "less"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/qrcode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/redux-mock-store"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-react-compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "esbuild-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-environment-jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-fetch-mock"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "redux-mock-store"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "through2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 44,
+    "technologies": {
+     "codemirror": {
+      "package/declared": 6
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
      },
      "jest": {
       "file/declared": 1,
@@ -936,12 +1103,8 @@
      "lucideicons": {
       "package/declared": 1
      },
-     "mypy": {
-      "package/declared": 1
-     },
      "nodejs": {
-      "file/declared": 1,
-      "package/declared": 3
+      "file/declared": 1
      },
      "npm": {
       "file/declared": 1
@@ -949,18 +1112,8 @@
      "prettier": {
       "package/declared": 1
      },
-     "pypi": {
-      "file/declared": 1
-     },
-     "pytest": {
-      "package/declared": 1
-     },
-     "pytest-cov": {
-      "package/declared": 1
-     },
      "python": {
-      "extension/declared": 60,
-      "package/declared": 1
+      "extension/declared": 1
      },
      "react": {
       "package/declared": 1
@@ -968,28 +1121,13 @@
      "react-dom": {
       "package/declared": 1
      },
-     "requests": {
-      "package/declared": 1
-     },
-     "ruff": {
-      "package/declared": 1
-     },
-     "setuptools": {
-      "package/declared": 1
-     },
      "testinglibrary": {
       "package/declared": 4
-     },
-     "tornado": {
-      "package/declared": 1
      },
      "typescript": {
       "extension/declared": 38,
       "file/declared": 1,
       "package/declared": 1
-     },
-     "uv": {
-      "file/declared": 1
      },
      "vite": {
       "file/declared": 1,
@@ -999,9 +1137,9 @@
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 3,
-   "scope": 26
+   "conflict": 2,
+   "omission": 6,
+   "scope": 24
   },
   "technologies": [
    "aws",
@@ -1085,6 +1223,17 @@
     "mode": "run",
     "program": "mitmdump",
     "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/main.yml#jobs.test-docker.steps.2",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "release/docker",
     "service": null,
     "surface": null
    }

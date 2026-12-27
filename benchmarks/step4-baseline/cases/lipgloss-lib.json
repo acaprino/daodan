@@ -8,23 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "lipgloss-lib",
   "commit": "22b09d7f356617c2ed6f9fa8a4bdd697c04effef",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "a20ecf05da8134392a91e07bc15b7504a4f61c35b66224e86ccee463923e6936",
-   "premap": "03bf6d0b01150007f117ae22ebc25392951cb5938433a62430be92dc5761093d",
-   "stack": "93be13e3c757cdff7260c740d2143078bac78e9fbd1e469f76471426ceae0ebe",
-   "technologies": "830df038b83c9bb21f6ef272634fcc24cd66e749010b111f555cec368fc9cc26"
+   "modules": "7f2c568830dddc5fa93fd123f83361d5e2b05e3dd009a8e5f5b6e65c553c70dd",
+   "premap": "a6907ea81bb1badb8a5bf2fea4f0cc56e31068fb991415f0c5e430f1cd9e6972",
+   "stack": "eec60fa02e54707f1e8ef2e458c33ec5fd6c9f1fc24deabda07536ce2d6c8b2b",
+   "technologies": "ec7c87d9874f79e78822ce9cd29ff6727f144cdcf028443cf6587675cbf4185f"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 2
+    "model_partial": 2
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 3,
-    "model_unit_missing": 2,
+    "model_partial": 2,
     "no_analyzer": 1
    },
    "stack": {
@@ -34,7 +31,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "task"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "task"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "task"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "task"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -45,11 +67,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -57,7 +79,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -69,7 +91,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -85,7 +107,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -93,8 +115,8 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 11.858,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
@@ -109,7 +131,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -137,7 +159,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -153,8 +175,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 61.606,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -165,8 +187,8 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 9.024,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
@@ -182,41 +204,68 @@
    }
   },
   "repo": "https://github.com/charmbracelet/lipgloss",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 3.3
+   "find_modules": 82.8,
+   "snapshot": 3.0
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 4,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 11,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "charm-land-lipgloss-v2",
+   "kind": "go-module",
    "languages": [
     "go"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "go.mod",
+   "provenance": "build",
    "root": ".",
-   "source_files": 88,
+   "source_files": 56,
    "surfaces": [],
-   "unit": "project",
-   "used_by": [],
+   "unit": "charm.land/lipgloss/v2",
+   "used_by": [
+    "examples"
+   ],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 32,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "examples",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "examples/go.mod",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 32,
+   "surfaces": [],
+   "unit": "examples",
+   "used_by": [],
+   "uses": [
+    "charm.land/lipgloss/v2"
+   ]
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "charm-land-lipgloss-v2",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -225,6 +274,10 @@
      {
       "ecosystem": "github-actions",
       "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "charmbracelet/meta"
      },
      {
       "ecosystem": "github-actions",
@@ -245,6 +298,10 @@
      {
       "ecosystem": "github-actions",
       "name": "charmbracelet/meta/.github/workflows/lint.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "go"
      },
      {
       "ecosystem": "go",
@@ -272,7 +329,19 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/termios"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/windows"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/clipperhouse/displaywidth"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/clipperhouse/uax29/v2"
      },
      {
       "ecosystem": "go",
@@ -280,7 +349,27 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/mattn/go-runewidth"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/muesli/cancelreader"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/rivo/uniseg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/xo/terminfo"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/exp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sync"
      },
      {
       "ecosystem": "go",
@@ -307,11 +396,18 @@
       "file/declared": 1
      }
     }
+   },
+   {
+    "id": "examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 0,
+   "omission": 1,
    "scope": 0
   },
   "technologies": [
@@ -324,7 +420,360 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "03053a84fd75ab4d3eb48adcd08710d5af127e83c392429b0d82b19ae4378f10",
+    "declared_in": "examples/go.mod#examples/layout",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "0d679d32cb314e6aad4e00b5f5e41f1a4cb10fecfb7530d9a31cb8befa4da6f6",
+    "declared_in": "examples/go.mod#examples/tree/rounded",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "18f7afdaa75d3d6bf1044849f319104decbc3ef51e78bb035f28a2581ddec448",
+    "declared_in": "examples/go.mod#examples/color/bubbletea",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1a38e36a9feed212d92ec31ac8ef8ca3b3a01c68bbadd5356718f747ccad57d1",
+    "declared_in": "examples/go.mod#examples/tree/toggle",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1fc2623e0d75784fa186e835524f9c19b3998b6043ec7c2450d14e09801b64fc",
+    "declared_in": "examples/go.mod#examples/compat/standalone",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "2480c5e59d87853b7f215a203b67a60c05d172230ba3f8843966306d65f7b500",
+    "declared_in": "examples/go.mod#examples/canvas",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "335e8f0cfc1b2681f142222defe6e080a7ad5cb220676d9041270ce0a9ae1c47",
+    "declared_in": "examples/go.mod#examples/table/chess",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "3b51441e92d3ff04a3d724c7c0ab97d1516ec32ccc2ba8a9c07805cdba6fec34",
+    "declared_in": "examples/go.mod#examples/list/simple",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "3e33f47d27a4810d6bf4e915a9c519641fadabca98e125dd66c8d591451af86c",
+    "declared_in": "examples/go.mod#examples/tree/files",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "43e8b3b06f43a6190819cd99f6cc617802456414ba5b2ab65d54b3f8f67eae9e",
+    "declared_in": "examples/go.mod#examples/compat/bubbletea",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "44010d4f0186f99d9e91ded301b16fa4870e6d39e9930dc4587d1c4ff01d8aa8",
+    "declared_in": "examples/go.mod#examples/list/grocery",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "4593e15999e575fc7b523ad614a322d54cb4577fdbfe2cd002266bb9ffd1b390",
+    "declared_in": "examples/go.mod#examples/list/glow",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "45e11ca2002102245096bec7d035ecdeb3bfbc0c9ef721feeb27e7b36936f213",
+    "declared_in": "examples/go.mod#examples/table/mindy",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "49f0891843161e87cd52b3439408fc8ea1c3af802bb471a274c7cd8ee3bf3e80",
+    "declared_in": "examples/go.mod#examples/brightness",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "67e4b93c7c83a12671e9c8ee57d53492d1fdcefd90e4c88d8f8507645767683b",
+    "declared_in": "examples/go.mod#examples/ssh",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "777d7cd2c2439b4a2399adf87079515e1bd0835baf330b47cb874d10d5e8402d",
+    "declared_in": "examples/go.mod#examples/tree/background",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "7bc20fc738256830b09a2ccd5e87e6bbdf27131eb8771bec93f6a32a6b5d2eb8",
+    "declared_in": "examples/go.mod#examples/table/languages",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8baa0db7ccd1235ad992e6dc3c574b9edd4482205c5d642139634b2acc3668a5",
+    "declared_in": "examples/go.mod#examples/blending/linear-1d/bubbletea",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "9af531bb1b854b98a7d20e02e657d9d103da323cb4aa91f1608cb147e3a7d73e",
+    "declared_in": "examples/go.mod#examples/list/sublist",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "a0f8bced2f4a3d36c3e92a756595bb0027111eda286f9d203a5472bb6c8d2f45",
+    "declared_in": "examples/go.mod#examples/blending/linear-1d/standalone",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "a9c5de574548da0137b79594ae7fd836a7b2ef4789b8da6798af14ff8a864599",
+    "declared_in": "examples/go.mod#examples/blending/linear-2d/standalone",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b863c9649a05c00da0687f741741599bb6f115dd02971ab1cd89109da26ecd04",
+    "declared_in": "examples/go.mod#examples/blending/linear-2d/bubbletea",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "bdd397047c1564a4e5b86f3baca33436891c90f941f5600390ae142976eb95e5",
+    "declared_in": "examples/go.mod#examples/tree/makeup",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c45d7cc51941b6a6bc9e27c32dc90799f6a8bde1a9ca202f6f885b476684f6c8",
+    "declared_in": "examples/go.mod#examples/tree/simple",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d31386e6c9847b05de802832d00d9813fc8386311ba1fbe100a083450dab83af",
+    "declared_in": "examples/go.mod#examples/list/duckduckgoose",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "da4f61ecc9af60398ae6a3de87872ef29cd013df29291dac8b61342c3781be33",
+    "declared_in": "examples/go.mod#examples/color/standalone",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e0fc3785eb3f5f8645a36ae633ae9a99edb97a1ead46e761278d39cb678b2c0a",
+    "declared_in": "examples/go.mod#examples/table/ansi",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e5bdc33c90b138be3a7b7f9ad47e6e098e3d21a66a3bfe08d0e369e380cf9029",
+    "declared_in": "examples/go.mod#examples/table/pokemon",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e9a9d64cfff18ee8bfa676b2377a2dec11a25dd574ec98c62d5d195e4f4e76d0",
+    "declared_in": "examples/go.mod#examples/list/roman",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f080c6d26435e9c389b41dc10cf14b45a523740b189aa6d46f92d8188f88a44b",
+    "declared_in": "examples/go.mod#examples/tree/styles",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f7ec59706912cbf9e30b5fe1bb8219079c1db9161ebb6c365dd409757109d9c0",
+    "declared_in": "examples/go.mod#examples/blending/border-blend-rotation/bubbletea",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f9050d516a31f520daecfb1aad37c357f627c5038fdf0cc7b62ff65c8025cdee",
+    "declared_in": "examples/go.mod#examples/tree/selection",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

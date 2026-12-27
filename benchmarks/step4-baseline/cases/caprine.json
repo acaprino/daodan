@@ -8,25 +8,27 @@
   "ai_records_verified_stub": true,
   "case": "caprine",
   "commit": "c3cbcf94e0c2f964fc9a709a8192625e57ce5206",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "5784eea40c5794801ed7f6d86e221314f994da9bf2eddc1720caa6bd53d6f7dd",
-   "premap": "8e8483ceb1cef87415ca5a5fdea0434dd07d48a3b7f632c0e9ea33456c6baa6e",
-   "stack": "898836bfa86c82fb9dede76aab1cad4ccb7cc0565dbd23eb7afa92f97978e442",
-   "technologies": "d50b4dbac3ed839d87c759c9ce0da8f36c77628f5cb3357c2781b2e73eff5fe0"
+   "modules": "89f73bcc9443790e0d099b3e7640b523b0762f8cce190db807dd5cfc7c3104e6",
+   "premap": "5baafd38b681d6d462f1e9c47017217afb93d94875a41fc7eada51a5b93c7a99",
+   "stack": "1775e8bcea91ae0f44c7cc5012e30ee220e2fa8faf404d0b640d34c60875a83e",
+   "technologies": "223ca7bd4f27e6b39b16a79f03b887b30168356f97f869c6592df51a145478ac"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 1
+    "dependency_check_unavailable": 2,
+    "model_failed": 1,
+    "model_partial": 2
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 4,
-    "model_unit_missing": 1,
+    "dependency_check_unavailable": 2,
+    "model_failed": 1,
+    "model_partial": 2,
     "no_analyzer": 1,
-    "not_executed": 1
+    "not_executed": 1,
+    "restore_failed": 4
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -35,7 +37,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -46,11 +73,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -66,11 +93,11 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -82,7 +109,7 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.007,
+    "seconds": 0.246,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -110,7 +137,7 @@
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -126,24 +153,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.034,
+    "seconds": 0.338,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 37.452,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.264,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 20.854,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -154,7 +181,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -170,8 +197,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 103.398,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -186,8 +213,8 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 41.295,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
@@ -203,37 +230,39 @@
    }
   },
   "repo": "https://github.com/sindresorhus/caprine",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.9,
-   "snapshot": 2.0
+   "find_modules": 205.7,
+   "snapshot": 7.3
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 13,
    "declared_starts_count": 2,
-   "ecosystems": [],
-   "entries_or_images_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 5,
    "frameworks": [
     "electron"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "caprine",
+   "kind": "npm-package",
    "languages": [
     "css",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
    "source_files": 29,
    "surfaces": [
     "webview"
    ],
-   "unit": "project",
+   "unit": "caprine",
    "used_by": [],
    "uses": []
   }
@@ -242,7 +271,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "caprine",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -263,7 +292,15 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "samuelmeuli/action-snapcraft"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -477,7 +514,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 2,
    "scope": 7
   },
   "technologies": [

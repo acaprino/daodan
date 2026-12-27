@@ -8,23 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "fastify-demo",
   "commit": "895908e4e706b896aa3991f3f6507617edddb1dd",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "2efce82ed59d352cb19c5b95eade45a693e22cc72345df567b32e5e950bcae3d",
-   "premap": "e422cdef92b1ef1daff254a1fb957d11c787fcfe3cf3bcf5c92f4e8fa810e349",
-   "stack": "0a32a5352cca119b6b1a898c78e043a405025d9f1eef04395ef06962e89a1873",
-   "technologies": "02a8716b1bb494c9d223b6abe43d4ad71839fa6b33b47676109ed71a718a9e57"
+   "modules": "ab9b33be668452e355d5e5f187150a7a9b246521c9af4163d3ab0bbc45ae2e68",
+   "premap": "78745a0465c45ed0dc9e7c81610149248bdfc1436edc57ee6b49d365e7d1bf19",
+   "stack": "d295a0097faeff845ed317d3d2c94b87efd455529f6a3086366bafce566b19f3",
+   "technologies": "cddd70fd1f73174f23460e797ec3e4b8c7591223a0703ece927d2f758589eb48"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 6,
-    "model_unit_missing": 1
+    "model_partial": 1
    },
    "premap": {
-    "code_outside_units": 4,
-    "model_not_run": 6,
-    "model_unit_missing": 1
+    "model_partial": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -35,10 +32,35 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -46,11 +68,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -58,8 +80,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 197.965,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -70,8 +92,8 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 9.312,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.0,
@@ -86,7 +108,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -106,7 +128,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -118,7 +140,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.002,
+    "seconds": 0.019,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -126,24 +148,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.002,
+    "seconds": 0.23,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 30.354,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
     "seconds": 0.001,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 25.23,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -154,15 +176,15 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -170,8 +192,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 84.345,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -186,8 +208,8 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 90.258,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
@@ -203,36 +225,59 @@
    }
   },
   "repo": "https://github.com/fastify/demo",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 2.8
+   "find_modules": 438.0,
+   "snapshot": 2.2
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 13,
+   "command_nodes_count": 0,
    "declared_starts_count": 2,
-   "ecosystems": [],
-   "entries_or_images_count": 3,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "db",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "db",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 14,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 7,
    "frameworks": [
     "fastify"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "fastify-demo",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "sql",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
    "source_files": 57,
    "surfaces": [],
-   "unit": "project",
+   "unit": "fastify-demo",
    "used_by": [],
    "uses": []
   }
@@ -241,8 +286,30 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "db",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "fastify-demo",
     "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "mysql",
+      "name": "mysql"
+     },
      {
       "ecosystem": "github-actions",
       "id": "nodejs",
@@ -254,7 +321,19 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "fastify/workflows"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "fastify/workflows/.github/workflows/lock-threads.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -477,7 +556,7 @@
   "open_questions_by_issue": {
    "conflict": 0,
    "omission": 0,
-   "scope": 7
+   "scope": 8
   },
   "technologies": [
    "dependabot",

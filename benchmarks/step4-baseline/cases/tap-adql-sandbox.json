@@ -8,21 +8,19 @@
   "ai_records_verified_stub": true,
   "case": "tap-adql-sandbox",
   "commit": "f5e16ddc4a1908ae5d303fac7a822fab1e73315a",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "2f96d94e190995a43257726a3af42146e129c9bcdac8b15c6f93132c383ea554",
-   "premap": "3e8de3ce620f35c56fe1fc1f65a34d32504e670ea10a055694c373a516ce2a58",
-   "stack": "2673eeb163a99c12f1d4647d82cc8cfe02631c175f189c70b8f88f778fcdd35d",
-   "technologies": "bdbc50eb56f9c306bbe31b1053b60a426095bb7cb9f3d74a46dea49b6d2a2057"
+   "modules": "20e5ba34b428c55606742c56142920d7cb90eff03411b42f2becb0891e9df0fb",
+   "premap": "ef6f353383ae69e711bf11dcdb792fada726481e8446735e9a07d894a2dec865",
+   "stack": "bd1c67e04a9a69a70e9a9106fb75b58440880bac8de4fafbcd292d27c4970cb1",
+   "technologies": "b5f77452982078a984f7ebfc131022011a20702b325e662cebe8872413b4741a"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 1,
     "not_executed": 2
    },
    "premap": {
-    "model_not_run": 1,
     "not_executed": 1
    },
    "stack": {
@@ -67,7 +65,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -115,7 +113,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.003,
+    "seconds": 0.292,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -135,7 +133,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -151,15 +149,15 @@
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.001,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 86.173,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -200,11 +198,11 @@
    }
   },
   "repo": "https://github.com/retifrav/tap-adql-sandbox",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 1.0
+   "find_modules": 86.7,
+   "snapshot": 1.1
   }
  },
  "runnable_baseline": [
@@ -305,9 +303,9 @@
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
+   "conflict": 1,
    "omission": 0,
-   "scope": 4
+   "scope": 3
   },
   "technologies": [
    "dearpygui",

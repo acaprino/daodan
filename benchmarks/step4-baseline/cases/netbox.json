@@ -21,24 +21,21 @@
   "ai_records_verified_stub": true,
   "case": "netbox",
   "commit": "836c1e43a0e812984d54bc6ccf59e869e4aaed6b",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "906f090221760c76eaaa57d4e9c07e9f7be480d6541d1f56953e9033991056ce",
-   "premap": "d1c1ea0fa2663514760bfcc6e7520a0cde432d4d79415c31a3eaf20b08846fe5",
-   "stack": "8aaad752513e1876ab5348ccb45937091a221673511e1874397e4188430170c8",
-   "technologies": "318c52701f185eaa2fae8d95593da147fc770a84414059530c08d1e6ef08cfcd"
+   "modules": "6ce956f431dfba508603bd04feee9f69e177f485fd0d59b442f2daf0cbff6bbf",
+   "premap": "3f34b68607f2103cd6ee86d29120d0839b036e0dbb1b81a696cd1359b0445113",
+   "stack": "d095f211da33e88e0e2fda76b4fbd96e24cb950ef5d7649c7fb4c051fe04817f",
+   "technologies": "e78a23b1e49cd172e35ff8863972dc9e19aac4548b3b34661970d35e7e8ea5bc"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 5,
-    "model_unit_missing": 2,
+    "model_partial": 9,
     "not_executed": 1
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 5,
-    "model_unit_missing": 2,
+    "model_partial": 9,
     "no_analyzer": 2,
     "not_executed": 1
    },
@@ -51,10 +48,35 @@
     "host_values_unreadable": 3
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.007,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -62,31 +84,31 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.007,
+    "seconds": 0.017,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.016,
+    "seconds": 0.022,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.006,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.043,
-    "state": "not_needed"
+    "seconds": 182.718,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.001,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.007,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.136,
+    "seconds": 0.175,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -98,11 +120,11 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.012,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.013,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -110,7 +132,7 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
@@ -118,23 +140,23 @@
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.006,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.013,
+    "seconds": 0.014,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.007,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.042,
+    "seconds": 0.044,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -146,8 +168,8 @@
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 42.444,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.001,
@@ -157,16 +179,16 @@
     "seconds": 0.001,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@yarn": {
+    "seconds": 29.402,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.007,
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.007,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -174,11 +196,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.03,
+    "seconds": 0.039,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.02,
+    "seconds": 0.025,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -186,19 +208,19 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.009,
+    "seconds": 0.013,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.048,
+    "seconds": 0.051,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.044,
-    "state": "not_run"
+    "seconds": 89.844,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.056,
+    "seconds": 0.095,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -210,27 +232,27 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.008,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.007,
-    "state": "not_run"
+    "seconds": 137.266,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.007,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.023,
-    "state": "not_run"
+    "seconds": 15.019,
+    "state": "ran"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
@@ -243,26 +265,25 @@
    }
   },
   "repo": "https://github.com/netbox-community/netbox",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 11.6,
-   "snapshot": 51.8
+   "find_modules": 502.9,
+   "snapshot": 76.3
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 29,
+   "command_nodes_count": 17,
    "declared_starts_count": 1,
    "ecosystems": [
     "python"
    ],
-   "entries_or_images_count": 1,
+   "entries_or_images_count": 25,
    "frameworks": [
     "django",
     "django-rest-framework",
     "mkdocs",
-    "react",
     "strawberry-graphql",
     "zensical"
    ],
@@ -270,18 +291,63 @@
    "id": "netbox",
    "kind": "python-package",
    "languages": [
-    "css",
     "html",
-    "javascript",
-    "python",
-    "typescript"
+    "python"
    ],
    "manifest": "pyproject.toml",
    "provenance": "build",
    "root": ".",
-   "source_files": 1785,
+   "source_files": 1707,
    "surfaces": [],
-   "unit": "netbox",
+   "unit": "netbox@.",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "netbox@netbox/project-static",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "netbox/project-static/package.json",
+   "provenance": "build",
+   "root": "netbox/project-static",
+   "source_files": 78,
+   "surfaces": [],
+   "unit": "netbox@netbox/project-static",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "netbox-graphiql",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "netbox/project-static/netbox-graphiql/package.json",
+   "provenance": "build",
+   "root": "netbox/project-static/netbox-graphiql",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "netbox-graphiql",
    "used_by": [],
    "uses": []
   }
@@ -296,6 +362,16 @@
     "id": "netbox",
     "libraries": [
      {
+      "ecosystem": "apt",
+      "name": "gettext",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libpq-dev",
+      "optional": true
+     },
+     {
       "ecosystem": "github-actions",
       "id": "github.codeql",
       "name": "github/codeql-action/analyze"
@@ -307,12 +383,26 @@
      },
      {
       "ecosystem": "github-actions",
+      "id": "postgresql",
+      "name": "postgres"
+     },
+     {
+      "ecosystem": "github-actions",
       "id": "python",
       "name": "actions/setup-python"
      },
      {
       "ecosystem": "github-actions",
+      "id": "redis",
+      "name": "redis"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "EndBug/add-and-commit"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
      },
      {
       "ecosystem": "github-actions",
@@ -360,7 +450,15 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mitchellh/vouch"
      },
      {
       "ecosystem": "github-actions",
@@ -372,203 +470,23 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "pypa/gh-action-pypi-publish"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "bootstrap",
-      "name": "bootstrap"
+      "ecosystem": "github-actions",
+      "name": "python"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "graphiql",
-      "name": "graphiql"
+      "ecosystem": "github-actions",
+      "name": "ruff"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "htmx",
-      "name": "htmx.org"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "sass",
-      "name": "sass"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tabler",
-      "name": "@tabler/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@graphiql/plugin-explorer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@mdi/font"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@popperjs/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "clipboard"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "flatpickr"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "graphql"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "gridstack"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "js-cookie"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "query-string"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "tom-select"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "typeface-inter"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "typeface-roboto-mono"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "esbuild",
-      "name": "esbuild"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "eslint",
-      "name": "eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "prettier",
-      "name": "prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@eslint/compat"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@eslint/eslintrc"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@eslint/js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/bootstrap"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/cookie"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@typescript-eslint/eslint-plugin"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@typescript-eslint/parser"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "esbuild-sass-plugin"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-config-prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-import-resolver-typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-import"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "globals"
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "pypi",
@@ -921,13 +839,10 @@
      "netbox-census",
      "netbox-copilot"
     ],
-    "resolved_libraries": 0,
+    "resolved_libraries": 190,
     "technologies": {
      "bash": {
       "extension/declared": 2
-     },
-     "bootstrap": {
-      "package/declared": 1
      },
      "boto3": {
       "package/declared": 1
@@ -938,20 +853,10 @@
      "django-rest-framework": {
       "package/declared": 2
      },
-     "esbuild": {
-      "package/declared": 1
-     },
-     "eslint": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
      "github.actions": {
       "file/declared": 13
      },
      "github.codeql": {
-      "package/declared": 1
-     },
-     "graphiql": {
       "package/declared": 1
      },
      "gunicorn": {
@@ -963,12 +868,6 @@
      "hatchling": {
       "package/declared": 1
      },
-     "htmx": {
-      "package/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 2
-     },
      "jinja": {
       "package/declared": 2
      },
@@ -979,7 +878,6 @@
       "package/declared": 2
      },
      "nodejs": {
-      "file/declared": 2,
       "package/declared": 1
      },
      "openapi": {
@@ -1000,9 +898,6 @@
      "pre-commit": {
       "package/declared": 1
      },
-     "prettier": {
-      "package/declared": 1
-     },
      "prometheus": {
       "package/declared": 2
      },
@@ -1013,12 +908,6 @@
      },
      "pyyaml": {
       "package/declared": 2
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
      },
      "redis": {
       "package/declared": 6
@@ -1032,17 +921,271 @@
      "ruff": {
       "package/declared": 1
      },
-     "sass": {
-      "package/declared": 1
-     },
-     "scss": {
-      "extension/declared": 5
-     },
      "sentry": {
       "package/declared": 1
      },
      "strawberry-graphql": {
       "package/declared": 4
+     },
+     "uv": {
+      "package/declared": 1
+     },
+     "zensical": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "netbox-graphiql",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "graphiql",
+      "name": "graphiql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@graphiql/plugin-explorer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "js-cookie"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "graphiql": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "netbox@netbox/project-static",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "bootstrap",
+      "name": "bootstrap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "htmx",
+      "name": "htmx.org"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tabler",
+      "name": "@tabler/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mdi/font"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@popperjs/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clipboard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "flatpickr"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "gridstack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "query-string"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tom-select"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "typeface-inter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "typeface-roboto-mono"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/compat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/bootstrap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "esbuild-sass-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-import-resolver-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bootstrap": {
+      "package/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "htmx": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 5
      },
      "tabler": {
       "package/declared": 1
@@ -1052,22 +1195,16 @@
       "file/declared": 1,
       "package/declared": 1
      },
-     "uv": {
-      "package/declared": 1
-     },
      "yarn": {
       "file/declared": 1
-     },
-     "zensical": {
-      "package/declared": 2
      }
     }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 34,
-   "scope": 37
+   "conflict": 1,
+   "omission": 37,
+   "scope": 36
   },
   "technologies": [
    "bash",

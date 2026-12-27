@@ -33,23 +33,22 @@
   "ai_records_verified_stub": true,
   "case": "flow-launcher",
   "commit": "282500d336abd0b349175ecc52d09f38110bc0f0",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "a97c5079111adc181107ae34b8cfbf9ce2b169143c9d22961bfd4ef1590076ba",
-   "premap": "786528c23dc2f3e3ab2d4c2a84d88de75e13c5e0f29f3a39c1f397c96ef56703",
-   "stack": "f27a4e2a6eb58d9206c8af303eb889cfbd2e776b0460db6964f37798946bcf61",
-   "technologies": "3da920ea9b678c8db9aa0cd1e8e07c5c09cd87eea6ef5591a1aea5637cdd5bb5"
+   "modules": "694ebd68d31220139ddc74d80fca7df0bd2464bd3b410341cfb50d3880fab734",
+   "premap": "a2060495ac6afe39106c7696ce1e46f4483cd4a72e7afad90ca890c200645e4a",
+   "stack": "6f2c7910d0b7720f7cef9bc6fe567cbe7befc5799eccd392964c162cf5e5cc44",
+   "technologies": "34bdffc9cf9a82c05646c5936ff38db3ad770a9f5b7affa737ea6dd64eeb1ee7"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 18
+    "model_partial": 3
    },
    "premap": {
+    "ci_not_read": 2,
     "code_outside_units": 3,
-    "model_not_run": 2,
-    "model_unit_missing": 18,
+    "model_partial": 3,
     "no_analyzer": 1
    },
    "stack": {
@@ -61,7 +60,44 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -72,7 +108,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -96,7 +132,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.019,
+    "seconds": 0.02,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -112,8 +148,8 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 38.103,
+    "state": "ran"
    },
    "gitmodules@daodan/premap/v2": {
     "seconds": 0.0,
@@ -144,7 +180,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.005,
+    "seconds": 0.004,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -160,15 +196,15 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.006,
+    "seconds": 0.01,
     "state": "ran"
    },
    "python-build@daodan/premap/v20": {
@@ -180,11 +216,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.01,
-    "state": "not_run"
+    "seconds": 56.035,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.006,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -225,37 +261,582 @@
    }
   },
   "repo": "https://github.com/Flow-Launcher/Flow.Launcher",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.7,
-   "snapshot": 14.1
+   "find_modules": 95.0,
+   "snapshot": 8.2
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 1,
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "wpf"
+   ],
+   "has_tool_start": true,
+   "id": "flow-launcher",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp",
+    "python"
+   ],
+   "manifest": "Flow.Launcher/Flow.Launcher.csproj",
+   "provenance": "build",
+   "root": "Flow.Launcher",
+   "source_files": 103,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher",
+   "used_by": [
+    "Flow.Launcher.Test"
+   ],
+   "uses": [
+    "Flow.Launcher.Core",
+    "Flow.Launcher.Infrastructure",
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "dotnet"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [
     "winforms",
     "wpf"
    ],
    "has_tool_start": false,
+   "id": "flow-launcher-core",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Flow.Launcher.Core/Flow.Launcher.Core.csproj",
+   "provenance": "build",
+   "root": "Flow.Launcher.Core",
+   "source_files": 46,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Core",
+   "used_by": [
+    "Flow.Launcher",
+    "Flow.Launcher.Test"
+   ],
+   "uses": [
+    "Flow.Launcher.Infrastructure",
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-infrastructure",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Flow.Launcher.Infrastructure/Flow.Launcher.Infrastructure.csproj",
+   "provenance": "build",
+   "root": "Flow.Launcher.Infrastructure",
+   "source_files": 41,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Infrastructure",
+   "used_by": [
+    "Flow.Launcher",
+    "Flow.Launcher.Core",
+    "Flow.Launcher.Test"
+   ],
+   "uses": [
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-plugin",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Flow.Launcher.Plugin/Flow.Launcher.Plugin.csproj",
+   "provenance": "build",
+   "root": "Flow.Launcher.Plugin",
+   "source_files": 38,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Plugin",
+   "used_by": [
+    "Flow.Launcher",
+    "Flow.Launcher.Core",
+    "Flow.Launcher.Infrastructure",
+    "Flow.Launcher.Plugin.BrowserBookmark",
+    "Flow.Launcher.Plugin.Calculator",
+    "Flow.Launcher.Plugin.Explorer",
+    "Flow.Launcher.Plugin.PluginIndicator",
+    "Flow.Launcher.Plugin.PluginsManager",
+    "Flow.Launcher.Plugin.ProcessKiller",
+    "Flow.Launcher.Plugin.Program",
+    "Flow.Launcher.Plugin.Shell",
+    "Flow.Launcher.Plugin.Sys",
+    "Flow.Launcher.Plugin.Url",
+    "Flow.Launcher.Plugin.WebSearch",
+    "Flow.Launcher.Plugin.WindowsSettings",
+    "Flow.Launcher.Test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms",
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-plugin-browserbookmark",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Plugins/Flow.Launcher.Plugin.BrowserBookmark/Flow.Launcher.Plugin.BrowserBookmark.csproj",
+   "provenance": "build",
+   "root": "Plugins/Flow.Launcher.Plugin.BrowserBookmark",
+   "source_files": 15,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Plugin.BrowserBookmark",
+   "used_by": [],
+   "uses": [
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-plugin-calculator",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Plugins/Flow.Launcher.Plugin.Calculator/Flow.Launcher.Plugin.Calculator.csproj",
+   "provenance": "build",
+   "root": "Plugins/Flow.Launcher.Plugin.Calculator",
+   "source_files": 11,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Plugin.Calculator",
+   "used_by": [
+    "Flow.Launcher.Test"
+   ],
+   "uses": [
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms",
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-plugin-explorer",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Plugins/Flow.Launcher.Plugin.Explorer/Flow.Launcher.Plugin.Explorer.csproj",
+   "provenance": "build",
+   "root": "Plugins/Flow.Launcher.Plugin.Explorer",
+   "source_files": 47,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Plugin.Explorer",
+   "used_by": [
+    "Flow.Launcher.Test"
+   ],
+   "uses": [
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "flow-launcher-plugin-pluginindicator",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Plugins/Flow.Launcher.Plugin.PluginIndicator/Flow.Launcher.Plugin.PluginIndicator.csproj",
+   "provenance": "build",
+   "root": "Plugins/Flow.Launcher.Plugin.PluginIndicator",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "Flow.Launcher.Plugin.PluginIndicator",
+   "used_by": [],
+   "uses": [
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms",
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-plugin-pluginsmanager",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Plugins/Flow.Launcher.Plugin.PluginsManager/Flow.Launcher.Plugin.PluginsManager.csproj",
+   "provenance": "build",
+   "root": "Plugins/Flow.Launcher.Plugin.PluginsManager",
+   "source_files": 7,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Plugin.PluginsManager",
+   "used_by": [
+    "Flow.Launcher.Test"
+   ],
+   "uses": [
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-plugin-processkiller",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Plugins/Flow.Launcher.Plugin.ProcessKiller/Flow.Launcher.Plugin.ProcessKiller.csproj",
+   "provenance": "build",
+   "root": "Plugins/Flow.Launcher.Plugin.ProcessKiller",
+   "source_files": 6,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Plugin.ProcessKiller",
+   "used_by": [],
+   "uses": [
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms",
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-plugin-program",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Plugins/Flow.Launcher.Plugin.Program/Flow.Launcher.Plugin.Program.csproj",
+   "provenance": "build",
+   "root": "Plugins/Flow.Launcher.Plugin.Program",
+   "source_files": 16,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Plugin.Program",
+   "used_by": [
+    "Flow.Launcher.Test"
+   ],
+   "uses": [
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms",
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-plugin-shell",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Plugins/Flow.Launcher.Plugin.Shell/Flow.Launcher.Plugin.Shell.csproj",
+   "provenance": "build",
+   "root": "Plugins/Flow.Launcher.Plugin.Shell",
+   "source_files": 6,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Plugin.Shell",
+   "used_by": [
+    "Flow.Launcher.Test"
+   ],
+   "uses": [
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms",
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-plugin-sys",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Plugins/Flow.Launcher.Plugin.Sys/Flow.Launcher.Plugin.Sys.csproj",
+   "provenance": "build",
+   "root": "Plugins/Flow.Launcher.Plugin.Sys",
+   "source_files": 7,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Plugin.Sys",
+   "used_by": [],
+   "uses": [
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-plugin-url",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Plugins/Flow.Launcher.Plugin.Url/Flow.Launcher.Plugin.Url.csproj",
+   "provenance": "build",
+   "root": "Plugins/Flow.Launcher.Plugin.Url",
+   "source_files": 5,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Plugin.Url",
+   "used_by": [
+    "Flow.Launcher.Test"
+   ],
+   "uses": [
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-plugin-websearch",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Plugins/Flow.Launcher.Plugin.WebSearch/Flow.Launcher.Plugin.WebSearch.csproj",
+   "provenance": "build",
+   "root": "Plugins/Flow.Launcher.Plugin.WebSearch",
+   "source_files": 12,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Plugin.WebSearch",
+   "used_by": [
+    "Flow.Launcher.Test"
+   ],
+   "uses": [
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-plugin-windowssettings",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Plugins/Flow.Launcher.Plugin.WindowsSettings/Flow.Launcher.Plugin.WindowsSettings.csproj",
+   "provenance": "build",
+   "root": "Plugins/Flow.Launcher.Plugin.WindowsSettings",
+   "source_files": 9,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Plugin.WindowsSettings",
+   "used_by": [],
+   "uses": [
+    "Flow.Launcher.Plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms"
+   ],
+   "has_tool_start": false,
+   "id": "flow-launcher-test",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Flow.Launcher.Test/Flow.Launcher.Test.csproj",
+   "provenance": "build",
+   "root": "Flow.Launcher.Test",
+   "source_files": 27,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Flow.Launcher.Test",
+   "used_by": [],
+   "uses": [
+    "Flow.Launcher",
+    "Flow.Launcher.Core",
+    "Flow.Launcher.Infrastructure",
+    "Flow.Launcher.Plugin",
+    "Flow.Launcher.Plugin.Calculator",
+    "Flow.Launcher.Plugin.Explorer",
+    "Flow.Launcher.Plugin.PluginsManager",
+    "Flow.Launcher.Plugin.Program",
+    "Flow.Launcher.Plugin.Shell",
+    "Flow.Launcher.Plugin.Url",
+    "Flow.Launcher.Plugin.WebSearch"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 15,
+   "frameworks": [],
+   "has_tool_start": false,
    "id": "project",
-   "kind": "source-tree",
+   "kind": "dotnet-workspace",
    "languages": [
     "csharp",
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "Flow.Launcher.sln",
+   "provenance": "build",
    "root": ".",
-   "source_files": 399,
-   "surfaces": [
-    "windows"
-   ],
+   "source_files": 2,
+   "surfaces": [],
    "unit": "project",
    "used_by": [],
    "uses": []
@@ -266,6 +847,967 @@
    "github"
   ],
   "modules": [
+   {
+    "id": "flow-launcher",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "AvalonEdit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "ChefKeys"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Flow.Launcher.Localization"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Fody"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MdXaml"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MdXaml.AnimatedGif"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MdXaml.Html"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MdXaml.Plugins"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MdXaml.Svg"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.DependencyInjection"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Hosting"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Toolkit.Uwp.Notifications"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WPF"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "PropertyChanged.Fody"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SemanticVersioning"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "TaskScheduler"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "VirtualizingWrapPanel"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "iNKORE.UI.WPF.Modern"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 11
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-core",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Droplex"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "FSharp.Core"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Flow.Launcher.Localization"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Meziantou.Framework.Win32.Jobs"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.IO.RecyclableMemoryStream"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SemanticVersioning"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "StreamJsonRpc"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "squirrel.windows"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 9
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-infrastructure",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Ben.Demystifier"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "BitFaster.Caching"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Flow.Launcher.Localization"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Fody"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "InputSimulator"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MemoryPack"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.VisualStudio.Threading"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.CsWin32"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WPF"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NHotkey.Wpf"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NLog"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NLog.OutputDebugString"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "PropertyChanged.Fody"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SharpVectors.Wpf"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Drawing.Common"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "ToolGood.Words.Pinyin"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "ini-parser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 11
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-plugin",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Fody"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "JetBrains.Annotations"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.SourceLink.GitHub"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.CsWin32"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WPF"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "PropertyChanged.Fody"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 5
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-plugin-browserbookmark",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Flow.Launcher.Localization"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Data.Sqlite"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Svg.Skia"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 5
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-plugin-calculator",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Flow.Launcher.Localization"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Mages"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WPF"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-plugin-explorer",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Droplex"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Flow.Launcher.Localization"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Data.OleDb"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Linq.Async"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "tlbimp-Microsoft.Search.Interop"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 12
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-plugin-pluginindicator",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Flow.Launcher.Localization"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-plugin-pluginsmanager",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SemanticVersioning"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SharpZipLib"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-plugin-processkiller",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Flow.Launcher.Localization"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.CsWin32"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WPF"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-plugin-program",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "MemoryPack"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Caching.Memory"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.CsWin32"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NLog"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "ini-parser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 7
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-plugin-shell",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Flow.Launcher.Localization"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "InputSimulator"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 5
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-plugin-sys",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Flow.Launcher.Localization"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.CsWin32"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-plugin-url",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Flow.Launcher.Localization"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WPF"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 2
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-plugin-websearch",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WPF"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "iNKORE.UI.WPF.Modern"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 2
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-plugin-windowssettings",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WindowsForms"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "flow-launcher-test",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "nunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WindowsForms"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Moq"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 2
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     }
+    }
+   },
    {
     "id": "project",
     "libraries": [
@@ -296,7 +1838,15 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "notiz-dev/github-action-json-property"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
      },
      {
       "ecosystem": "github-actions",
@@ -312,6 +1862,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "vedantmgoyal2009/winget-releaser"
      },
      {
@@ -319,213 +1873,8 @@
       "name": "vers-one/dotnet-project-version-updater"
      },
      {
-      "ecosystem": "nuget",
-      "id": "nunit",
-      "name": "nunit"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "AvalonEdit"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Ben.Demystifier"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "BitFaster.Caching"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "ChefKeys"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "CommunityToolkit.Mvvm"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Droplex"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "FSharp.Core"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Flow.Launcher.Localization"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Fody"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "InputSimulator"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "JetBrains.Annotations"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Mages"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "MdXaml"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "MdXaml.AnimatedGif"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "MdXaml.Html"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "MdXaml.Plugins"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "MdXaml.Svg"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "MemoryPack"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Meziantou.Framework.Win32.Jobs"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Data.Sqlite"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.Caching.Memory"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.DependencyInjection"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.Hosting"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.IO.RecyclableMemoryStream"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.NET.Test.Sdk"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.SourceLink.GitHub"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Toolkit.Uwp.Notifications"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.VisualStudio.Threading"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Windows.CsWin32"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Moq"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "NHotkey.Wpf"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "NLog"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "NLog.OutputDebugString"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "NUnit3TestAdapter"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "PropertyChanged.Fody"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "SemanticVersioning"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "SharpVectors.Wpf"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "SharpZipLib"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "SkiaSharp"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "StreamJsonRpc"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Svg.Skia"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "System.Data.OleDb"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "System.Drawing.Common"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "System.Linq.Async"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "TaskScheduler"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "ToolGood.Words.Pinyin"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "VirtualizingWrapPanel"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "iNKORE.UI.WPF.Modern"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "ini-parser"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "squirrel.windows"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "tlbimp-Microsoft.Search.Interop"
+      "ecosystem": "github-actions",
+      "name": "windows"
      }
     ],
     "mentioned": [
@@ -540,42 +1889,24 @@
       "file/declared": 1
      },
      "csharp": {
-      "extension/declared": 88
+      "extension/declared": 1
      },
      "dependabot": {
       "file/declared": 1
      },
-     "dotnet": {
-      "file/declared": 17
-     },
      "github.actions": {
       "file/declared": 9
      },
-     "msbuild": {
-      "file/declared": 17
-     },
-     "nuget": {
-      "file/declared": 17
-     },
-     "nunit": {
-      "package/declared": 1
-     },
      "python": {
-      "extension/declared": 2,
+      "extension/declared": 1,
       "package/declared": 1
-     },
-     "winforms": {
-      "file/declared": 9
-     },
-     "wpf": {
-      "file/declared": 14
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 14,
+   "omission": 5,
    "scope": 2
   },
   "technologies": [
@@ -595,9 +1926,66 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "01e9442ce0b2bb350385cb9aa61371cd48af8053c6f9a6976fc00d497c739f57",
+    "declared_in": "Flow.Launcher/Flow.Launcher.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "Flow.Launcher",
+    "service": null,
+    "surface": "windows"
+   }
+  ],
   "surfaces_by_root": {
-   ".": [
+   "Flow.Launcher": [
+    "windows"
+   ],
+   "Flow.Launcher.Core": [
+    "windows"
+   ],
+   "Flow.Launcher.Infrastructure": [
+    "windows"
+   ],
+   "Flow.Launcher.Plugin": [
+    "windows"
+   ],
+   "Flow.Launcher.Test": [
+    "windows"
+   ],
+   "Plugins/Flow.Launcher.Plugin.BrowserBookmark": [
+    "windows"
+   ],
+   "Plugins/Flow.Launcher.Plugin.Calculator": [
+    "windows"
+   ],
+   "Plugins/Flow.Launcher.Plugin.Explorer": [
+    "windows"
+   ],
+   "Plugins/Flow.Launcher.Plugin.PluginsManager": [
+    "windows"
+   ],
+   "Plugins/Flow.Launcher.Plugin.ProcessKiller": [
+    "windows"
+   ],
+   "Plugins/Flow.Launcher.Plugin.Program": [
+    "windows"
+   ],
+   "Plugins/Flow.Launcher.Plugin.Shell": [
+    "windows"
+   ],
+   "Plugins/Flow.Launcher.Plugin.Sys": [
+    "windows"
+   ],
+   "Plugins/Flow.Launcher.Plugin.Url": [
+    "windows"
+   ],
+   "Plugins/Flow.Launcher.Plugin.WebSearch": [
+    "windows"
+   ],
+   "Plugins/Flow.Launcher.Plugin.WindowsSettings": [
     "windows"
    ]
   }

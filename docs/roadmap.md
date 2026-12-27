@@ -39,7 +39,7 @@ chiude lo scrivono gli strumenti: la [misura del 27 dicembre](../benchmarks/run-
 non ha trovato un caso per riesaminarle dopo. Del [piano](plans/ia-revisione-cumulativa.md) sono già in codice
 il turno comune Mukade, il contratto UI per omissione, la protezione sulle esclusioni incoerenti di `runnable`,
 le chiavi di riuso su `ui.json` e `flow-rules.json` (con regole del modello disattivate a IA spenta) e la
-[linea di zero `fast` sui 254 casi](../benchmarks/step4-baseline/README.md). Il resto è proposto. La
+[linea di zero nel container su 252 dei 254 casi](../benchmarks/step4-baseline/README.md). Il resto è proposto. La
 [misura della sintesi al passo 8](../benchmarks/map-synthesis/README.md#result) promuove le schede, boccia la mappa del sistema
 e non trova archi dovuti alle regole dei collegamenti. Il confronto con
 [due passate](specs/proposed/ia-due-passate.md) misurerà anche gli avvii che si potrebbero recuperare

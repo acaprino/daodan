@@ -21,28 +21,24 @@
   "ai_records_verified_stub": true,
   "case": "peopleinspace",
   "commit": "2db46a039837989b3a9337a56bab832318c05fa4",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "b76758fc557b293e7c5231e2ca871595a1ef60dc7d889c96c84ecdfa10ee20f0",
-   "premap": "84d8a7e79a5bb940c53acb2c6b6089d9d7dd9a5959b46429eba7e4fd501632fd",
-   "stack": "1ab8c6ebc57b04ac66c868bb8fb1c59275b9a2b030761323a69188213da9f022",
-   "technologies": "c9cfdf054e68c3dc9b53d89def1c7bafafb9edd9d432289c044046e2277ea34e"
+   "modules": "4b664c5aef062033018177e045b653e9192577a2fc90657d9278c9d8423d6c8e",
+   "premap": "58e665a2f19887fb929253d9f3450b85fe5a45c4fe7f91c74f4bd28345088f1c",
+   "stack": "b955dc1660705261fa5921983dc739c0545064474143165e9107b5d1014a528c",
+   "technologies": "e38e3ff278feee5decba102e4c8213aa9515c8413d6190d1d8ac54e2538c5bfa"
   },
   "gaps": {
    "modules": {
     "manifest_partial": 3,
-    "model_not_run": 4,
-    "model_unit_missing": 13,
-    "toolchain_undeclared": 1
+    "model_failed": 1
    },
    "premap": {
-    "code_outside_units": 4,
+    "code_outside_units": 2,
     "manifest_partial": 3,
-    "model_not_run": 4,
-    "model_unit_missing": 13,
-    "no_analyzer": 4,
-    "toolchain_undeclared": 1
+    "model_failed": 1,
+    "no_analyzer": 4
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -51,7 +47,50 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "androidx.dev",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -62,11 +101,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -74,7 +113,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -86,11 +125,11 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.013,
-    "state": "not_run"
+    "seconds": 4.88,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
@@ -102,23 +141,23 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 30.072,
+    "state": "ran"
    },
    "gitmodules@daodan/premap/v2": {
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "gradle@9.9.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+   "gradle@9.6.1": {
+    "seconds": 135.007,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.019,
+    "seconds": 0.064,
     "state": "ran"
    },
    "lerna@daodan/premap/v2": {
@@ -130,7 +169,7 @@
     "state": "not_needed"
    },
    "maven@3.10.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -142,7 +181,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -150,7 +189,7 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "npm-installed@daodan/premap/v4": {
@@ -178,15 +217,15 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "ran"
    },
    "python-build@daodan/premap/v20": {
@@ -194,8 +233,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 97.925,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -223,49 +262,346 @@
    }
   },
   "repo": "https://github.com/joreilly/PeopleInSpace",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 2.5
+   "find_modules": 268.4,
+   "snapshot": 3.3
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 14,
+   "frameworks": [
+    "mapkit",
+    "swiftui",
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "peopleinspace",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": "build.gradle.kts",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "PeopleInSpace",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "winui"
+   ],
+   "has_tool_start": true,
+   "id": "peopleinspace-windows-winuiapp",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "windows/WinUiApp/PeopleInSpace.Windows.WinUiApp.csproj",
+   "provenance": "build",
+   "root": "windows/WinUiApp",
+   "source_files": 5,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "PeopleInSpace.Windows.WinUiApp",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [
     "android",
-    "compose-for-wear-os",
-    "compose-multiplatform",
-    "jetpack-compose",
-    "kotlin-multiplatform",
-    "ktor",
-    "mapkit",
-    "swiftui",
-    "uikit",
-    "winui"
+    "jetpack-compose"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "app",
+   "kind": "gradle-project",
    "languages": [
-    "csharp",
+    "kotlin"
+   ],
+   "manifest": "app/build.gradle.kts",
+   "provenance": "build",
+   "root": "app",
+   "source_files": 28,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "app",
+   "used_by": [],
+   "uses": [
+    "common"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "kotlin-multiplatform",
+    "ktor"
+   ],
+   "has_tool_start": false,
+   "id": "backend",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "backend/build.gradle.kts",
+   "provenance": "build",
+   "root": "backend",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "backend",
+   "used_by": [],
+   "uses": [
+    "common"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "compose-multiplatform",
+    "kotlin-multiplatform",
+    "ktor"
+   ],
+   "has_tool_start": false,
+   "id": "common",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "common/build.gradle.kts",
+   "provenance": "build",
+   "root": "common",
+   "source_files": 30,
+   "surfaces": [],
+   "unit": "common",
+   "used_by": [
+    "app",
+    "backend",
+    "compose-desktop",
+    "compose-web",
+    "ios-export",
+    "mcp-server",
+    "wearApp"
+   ],
+   "uses": [
+    "db"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "compose-multiplatform"
+   ],
+   "has_tool_start": true,
+   "id": "compose-desktop",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "compose-desktop/build.gradle.kts",
+   "provenance": "build",
+   "root": "compose-desktop",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "compose-desktop",
+   "used_by": [],
+   "uses": [
+    "common"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "compose-multiplatform",
+    "kotlin-multiplatform"
+   ],
+   "has_tool_start": false,
+   "id": "compose-web",
+   "kind": "gradle-project",
+   "languages": [
     "html",
     "javascript",
     "kotlin"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 100,
-   "surfaces": [
-    "android",
-    "windows"
+   "manifest": "compose-web/build.gradle.kts",
+   "provenance": "build",
+   "root": "compose-web",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "compose-web",
+   "used_by": [],
+   "uses": [
+    "common"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
    ],
-   "unit": "project",
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "kotlin-multiplatform"
+   ],
+   "has_tool_start": false,
+   "id": "db",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "db/build.gradle.kts",
+   "provenance": "build",
+   "root": "db",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "db",
+   "used_by": [
+    "common"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "kotlin-multiplatform"
+   ],
+   "has_tool_start": false,
+   "id": "ios-export",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": "ios-export/build.gradle.kts",
+   "provenance": "build",
+   "root": "ios-export",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "ios-export",
+   "used_by": [],
+   "uses": [
+    "common"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "ktor"
+   ],
+   "has_tool_start": true,
+   "id": "mcp-server",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "mcp-server/build.gradle.kts",
+   "provenance": "build",
+   "root": "mcp-server",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "mcp-server",
+   "used_by": [],
+   "uses": [
+    "common"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android",
+    "compose-for-wear-os",
+    "jetpack-compose"
+   ],
+   "has_tool_start": false,
+   "id": "wearapp",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "wearApp/build.gradle.kts",
+   "provenance": "build",
+   "root": "wearApp",
+   "source_files": 16,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "wearApp",
+   "used_by": [],
+   "uses": [
+    "common"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "windows",
+   "kind": "dotnet-workspace",
+   "languages": [],
+   "manifest": "windows/PeopleInSpace.Windows.sln",
+   "provenance": "build",
+   "root": "windows",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "windows",
    "used_by": [],
    "uses": []
   }
@@ -277,54 +613,8 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "app",
     "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "id": "github.pages",
-      "name": "JamesIves/github-pages-deploy-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "gradle",
-      "name": "gradle/actions/setup-gradle"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/cache/restore"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/cache/save"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/setup-dotnet"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/setup-java"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/upload-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "mikepenz/action-junit-report"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "msys2/setup-msys2"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "reactivecircus/android-emulator-runner"
-     },
      {
       "ecosystem": "maven",
       "id": "android",
@@ -342,41 +632,6 @@
      },
      {
       "ecosystem": "maven",
-      "id": "compose-for-wear-os",
-      "name": "androidx.wear.compose:compose-foundation"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "compose-for-wear-os",
-      "name": "androidx.wear.compose:compose-material"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "compose-for-wear-os",
-      "name": "androidx.wear.compose:compose-material3"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "compose-for-wear-os",
-      "name": "androidx.wear.compose:compose-navigation"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "compose-multiplatform",
-      "name": "org.jetbrains.compose:org.jetbrains.compose.gradle.plugin"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "horologist",
-      "name": "com.google.android.horologist:horologist-compose-layout"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "horologist",
-      "name": "com.google.android.horologist:horologist-tiles"
-     },
-     {
-      "ecosystem": "maven",
       "id": "jetpack-compose",
       "name": "androidx.compose.material3:material3-adaptive-navigation-suite"
      },
@@ -384,11 +639,6 @@
       "ecosystem": "maven",
       "id": "jetpack-compose",
       "name": "androidx.compose.ui:ui-tooling"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "jetpack-compose",
-      "name": "androidx.compose.ui:ui-tooling-preview"
      },
      {
       "ecosystem": "maven",
@@ -403,172 +653,12 @@
      {
       "ecosystem": "maven",
       "id": "koin",
-      "name": "io.insert-koin:koin-annotations"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "koin",
       "name": "io.insert-koin:koin-core"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "koin",
-      "name": "io.insert-koin:koin-core-viewmodel"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "koin",
-      "name": "io.insert-koin:koin-test"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "kotlin-multiplatform",
-      "name": "org.jetbrains.kotlin.multiplatform:org.jetbrains.kotlin.multiplatform.gradle.plugin"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "kotlin-test",
-      "name": "org.jetbrains.kotlin:kotlin-test"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "kotlinx-serialization",
-      "name": "org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "kotlinx-serialization",
-      "name": "org.jetbrains.kotlinx:kotlinx-serialization-core"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-client-android"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-client-content-negotiation"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-client-core"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-client-darwin"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-client-java"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-client-json"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-client-logging"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-client-mock"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-client-serialization"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-client-winhttp"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-serialization-kotlinx-json"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-server-cio"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-server-content-negotiation"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-server-core"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-server-cors"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-server-netty"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-server-routing-openapi"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-server-sse"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "ktor",
-      "name": "io.ktor:ktor-server-swagger"
      },
      {
       "ecosystem": "maven",
       "id": "robolectric",
       "name": "org.robolectric:robolectric"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "sqldelight",
-      "name": "app.cash.sqldelight:android-driver"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "sqldelight",
-      "name": "app.cash.sqldelight:app.cash.sqldelight.gradle.plugin"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "sqldelight",
-      "name": "app.cash.sqldelight:native-driver"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "sqldelight",
-      "name": "app.cash.sqldelight:runtime"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "sqldelight",
-      "name": "app.cash.sqldelight:sqlite-driver"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "sqldelight",
-      "name": "app.cash.sqldelight:web-worker-driver"
      },
      {
       "ecosystem": "maven",
@@ -656,7 +746,8 @@
      },
      {
       "ecosystem": "maven",
-      "name": "androidx.compose:compose-bom"
+      "name": "androidx.compose:compose-bom",
+      "role": "bom"
      },
      {
       "ecosystem": "maven",
@@ -688,10 +779,6 @@
      },
      {
       "ecosystem": "maven",
-      "name": "androidx.metrics:metrics-performance"
-     },
-     {
-      "ecosystem": "maven",
       "name": "androidx.navigation:navigation-compose"
      },
      {
@@ -704,59 +791,11 @@
      },
      {
       "ecosystem": "maven",
-      "name": "androidx.tracing:tracing"
-     },
-     {
-      "ecosystem": "maven",
       "name": "androidx.wear.compose.remote:remote-material3"
      },
      {
       "ecosystem": "maven",
-      "name": "androidx.wear.compose:compose-ui-tooling"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "androidx.wear.protolayout:protolayout-material3"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "androidx.wear.tiles:tiles"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "androidx.wear.tiles:tiles-tooling"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "androidx.wear.tiles:tiles-tooling-preview"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "app.cash.sqldelight"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "app.cash.sqldelight:coroutines-extensions"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "ch.qos.logback:logback-classic"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "co.touchlab:kermit"
-     },
-     {
-      "ecosystem": "maven",
       "name": "com.android.application"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "com.android.kotlin.multiplatform.library"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "com.android.kotlin.multiplatform.library:com.android.kotlin.multiplatform.library.gradle.plugin"
      },
      {
       "ecosystem": "maven",
@@ -768,6 +807,122 @@
      },
      {
       "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.osmdroid:osmdroid-android"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "coil": {
+      "package/declared": 2
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "jetpack-compose": {
+      "package/declared": 2
+     },
+     "koin": {
+      "package/declared": 3
+     },
+     "kotlin": {
+      "extension/declared": 12
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "backend",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "kotlin-multiplatform",
+      "name": "org.jetbrains.kotlin.multiplatform:org.jetbrains.kotlin.multiplatform.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlin-test",
+      "name": "org.jetbrains.kotlin:kotlin-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlinx-serialization",
+      "name": "org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlinx-serialization",
+      "name": "org.jetbrains.kotlinx:kotlinx-serialization-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-content-negotiation"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-java"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-mock"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-serialization-kotlinx-json"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-content-negotiation"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-cors"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-netty"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-routing-openapi"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-swagger"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "ch.qos.logback:logback-classic"
+     },
+     {
+      "ecosystem": "maven",
       "name": "com.gradleup.shadow"
      },
      {
@@ -776,11 +931,175 @@
      },
      {
       "ecosystem": "maven",
-      "name": "com.squareup.okhttp3:logging-interceptor"
+      "name": "org.jetbrains.kotlin.multiplatform"
      },
      {
       "ecosystem": "maven",
-      "name": "com.squareup.okhttp3:okhttp"
+      "name": "org.jetbrains.kotlin.plugin.serialization"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-test"
+     }
+    ],
+    "mentioned": [
+     "space-devs"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gradle": {
+      "file/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 3
+     },
+     "kotlin-multiplatform": {
+      "package/declared": 1
+     },
+     "kotlin-test": {
+      "package/declared": 1
+     },
+     "kotlinx-serialization": {
+      "package/declared": 2
+     },
+     "ktor": {
+      "package/declared": 10
+     }
+    }
+   },
+   {
+    "id": "common",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "compose-multiplatform",
+      "name": "org.jetbrains.compose:org.jetbrains.compose.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "koin",
+      "name": "io.insert-koin:koin-annotations"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "koin",
+      "name": "io.insert-koin:koin-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "koin",
+      "name": "io.insert-koin:koin-core-viewmodel"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "koin",
+      "name": "io.insert-koin:koin-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlin-multiplatform",
+      "name": "org.jetbrains.kotlin.multiplatform:org.jetbrains.kotlin.multiplatform.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlin-test",
+      "name": "org.jetbrains.kotlin:kotlin-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlinx-serialization",
+      "name": "org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlinx-serialization",
+      "name": "org.jetbrains.kotlinx:kotlinx-serialization-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-android"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-content-negotiation"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-darwin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-java"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-json"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-logging"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-serialization"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-winhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-serialization-kotlinx-json"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "sqldelight",
+      "name": "app.cash.sqldelight:android-driver"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "sqldelight",
+      "name": "app.cash.sqldelight:native-driver"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "sqldelight",
+      "name": "app.cash.sqldelight:sqlite-driver"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "sqldelight",
+      "name": "app.cash.sqldelight:web-worker-driver"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "co.touchlab:kermit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.kotlin.multiplatform.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.kotlin.multiplatform.library:com.android.kotlin.multiplatform.library.gradle.plugin"
      },
      {
       "ecosystem": "maven",
@@ -800,10 +1119,6 @@
      },
      {
       "ecosystem": "maven",
-      "name": "io.modelcontextprotocol:kotlin-sdk"
-     },
-     {
-      "ecosystem": "maven",
       "name": "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose"
      },
      {
@@ -813,14 +1128,6 @@
      {
       "ecosystem": "maven",
       "name": "org.jetbrains.compose"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.jetbrains.kotlin.jvm"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin"
      },
      {
       "ecosystem": "maven",
@@ -861,44 +1168,466 @@
      {
       "ecosystem": "maven",
       "name": "tech.utsmankece:osm-android-compose"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Windows.SDK.BuildTools"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.WindowsAppSDK"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "PeopleInSpace.Kotlin"
      }
     ],
     "mentioned": [
-     "space-devs",
      "where-the-iss-at"
     ],
     "resolved_libraries": 0,
     "technologies": {
-     "android": {
-      "package/declared": 2
-     },
-     "coil": {
-      "package/declared": 8
-     },
-     "compose-for-wear-os": {
-      "package/declared": 4
-     },
      "compose-multiplatform": {
-      "package/declared": 3
+      "package/declared": 1
      },
-     "csharp": {
-      "extension/declared": 1
-     },
-     "dotnet": {
+     "gradle": {
       "file/declared": 1
      },
+     "koin": {
+      "package/declared": 4
+     },
+     "kotlin": {
+      "extension/declared": 23
+     },
+     "kotlin-multiplatform": {
+      "package/declared": 1
+     },
+     "kotlin-test": {
+      "package/declared": 1
+     },
+     "kotlinx-serialization": {
+      "package/declared": 2
+     },
+     "ktor": {
+      "package/declared": 10
+     },
+     "sqldelight": {
+      "package/declared": 4
+     }
+    }
+   },
+   {
+    "id": "compose-desktop",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "coil",
+      "name": "io.coil-kt.coil3:coil-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "coil",
+      "name": "io.coil-kt.coil3:coil-network-ktor3"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "compose-multiplatform",
+      "name": "org.jetbrains.compose:org.jetbrains.compose.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "coil": {
+      "package/declared": 2
+     },
+     "compose-multiplatform": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "compose-web",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "coil",
+      "name": "io.coil-kt.coil3:coil-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "coil",
+      "name": "io.coil-kt.coil3:coil-network-ktor3"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "compose-multiplatform",
+      "name": "org.jetbrains.compose:org.jetbrains.compose.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlin-multiplatform",
+      "name": "org.jetbrains.kotlin.multiplatform:org.jetbrains.kotlin.multiplatform.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.multiplatform"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "coil": {
+      "package/declared": 2
+     },
+     "compose-multiplatform": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "kotlin": {
+      "extension/declared": 2
+     },
+     "kotlin-multiplatform": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "db",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "kotlin-multiplatform",
+      "name": "org.jetbrains.kotlin.multiplatform:org.jetbrains.kotlin.multiplatform.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "sqldelight",
+      "name": "app.cash.sqldelight:android-driver"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "sqldelight",
+      "name": "app.cash.sqldelight:app.cash.sqldelight.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "sqldelight",
+      "name": "app.cash.sqldelight:native-driver"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "sqldelight",
+      "name": "app.cash.sqldelight:runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "sqldelight",
+      "name": "app.cash.sqldelight:sqlite-driver"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "sqldelight",
+      "name": "app.cash.sqldelight:web-worker-driver"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "app.cash.sqldelight"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "app.cash.sqldelight:coroutines-extensions"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.kotlin.multiplatform.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.kotlin.multiplatform.library:com.android.kotlin.multiplatform.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.multiplatform"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gradle": {
+      "file/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 2
+     },
+     "kotlin-multiplatform": {
+      "package/declared": 1
+     },
+     "sqldelight": {
+      "package/declared": 6
+     }
+    }
+   },
+   {
+    "id": "ios-export",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "kotlin-multiplatform",
+      "name": "org.jetbrains.kotlin.multiplatform:org.jetbrains.kotlin.multiplatform.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.multiplatform"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gradle": {
+      "file/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 1
+     },
+     "kotlin-multiplatform": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mcp-server",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "koin",
+      "name": "io.insert-koin:koin-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlinx-serialization",
+      "name": "org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-java"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-cio"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-sse"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.gradleup.shadow"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.gradleup.shadow:com.gradleup.shadow.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.modelcontextprotocol:kotlin-sdk"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.serialization"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gradle": {
+      "file/declared": 1
+     },
+     "koin": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 2
+     },
+     "kotlinx-serialization": {
+      "package/declared": 1
+     },
+     "ktor": {
+      "package/declared": 3
+     }
+    }
+   },
+   {
+    "id": "peopleinspace",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "JamesIves/github-pages-deploy-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "gradle",
+      "name": "gradle/actions/setup-gradle"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/save"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-dotnet"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "gradle"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "gradle/actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mikepenz/action-junit-report"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "msys2/setup-msys2"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "reactivecircus/android-emulator-runner"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "app.cash.sqldelight"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.application"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.kotlin.multiplatform.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.ben-manes.versions"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.devtools.ksp:symbol-processing-gradle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.gradleup.shadow"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.github.xxfast.kotlin.native.nuget"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.multiplatform"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.serialization"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
      "github.actions": {
       "file/declared": 7
      },
@@ -906,56 +1635,20 @@
       "package/declared": 1
      },
      "gradle": {
-      "file/declared": 10,
+      "file/declared": 1,
       "package/declared": 7
-     },
-     "horologist": {
-      "package/declared": 2
      },
      "ios": {
       "file/declared": 1
      },
-     "javascript": {
-      "extension/declared": 2
-     },
-     "jetpack-compose": {
-      "package/declared": 4
-     },
-     "koin": {
-      "package/declared": 11
-     },
      "kotlin": {
-      "extension/declared": 57
-     },
-     "kotlin-multiplatform": {
-      "package/declared": 5
-     },
-     "kotlin-test": {
-      "package/declared": 2
-     },
-     "kotlinx-serialization": {
-      "package/declared": 5
-     },
-     "ktor": {
-      "package/declared": 23
+      "extension/declared": 1
      },
      "mapkit": {
       "source/declared": 2
      },
-     "msbuild": {
-      "file/declared": 1
-     },
-     "nuget": {
-      "file/declared": 1
-     },
      "renovate": {
       "file/declared": 1
-     },
-     "robolectric": {
-      "package/declared": 2
-     },
-     "sqldelight": {
-      "package/declared": 10
      },
      "swift": {
       "extension/declared": 1
@@ -966,9 +1659,6 @@
      "uikit": {
       "source/declared": 1
      },
-     "winui": {
-      "file/declared": 1
-     },
      "xcode": {
       "file/declared": 1
      },
@@ -976,12 +1666,259 @@
       "file/declared": 1
      }
     }
+   },
+   {
+    "id": "peopleinspace-windows-winuiapp",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.BuildTools"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsAppSDK"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "PeopleInSpace.Kotlin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winui": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "wearapp",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.application:com.android.application.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "coil",
+      "name": "io.coil-kt.coil3:coil-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "coil",
+      "name": "io.coil-kt.coil3:coil-network-ktor3"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "compose-for-wear-os",
+      "name": "androidx.wear.compose:compose-foundation"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "compose-for-wear-os",
+      "name": "androidx.wear.compose:compose-material"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "compose-for-wear-os",
+      "name": "androidx.wear.compose:compose-material3"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "compose-for-wear-os",
+      "name": "androidx.wear.compose:compose-navigation"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "horologist",
+      "name": "com.google.android.horologist:horologist-compose-layout"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "horologist",
+      "name": "com.google.android.horologist:horologist-tiles"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jetpack-compose",
+      "name": "androidx.compose.ui:ui-tooling"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jetpack-compose",
+      "name": "androidx.compose.ui:ui-tooling-preview"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "koin",
+      "name": "io.insert-koin:koin-android"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "koin",
+      "name": "io.insert-koin:koin-androidx-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "koin",
+      "name": "io.insert-koin:koin-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.activity:activity-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.ui:ui-test"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.ui:ui-test-junit4"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.ui:ui-test-manifest"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose:compose-bom",
+      "role": "bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core-splashscreen"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.metrics:metrics-performance"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.tracing:tracing"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.wear.compose:compose-ui-tooling"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.wear.protolayout:protolayout-material3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.wear.tiles:tiles"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.wear.tiles:tiles-tooling"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.wear.tiles:tiles-tooling-preview"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.application"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:logging-interceptor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.osmdroid:osmdroid-android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "tech.utsmankece:osm-android-compose"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "coil": {
+      "package/declared": 2
+     },
+     "compose-for-wear-os": {
+      "package/declared": 4
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "horologist": {
+      "package/declared": 2
+     },
+     "jetpack-compose": {
+      "package/declared": 2
+     },
+     "koin": {
+      "package/declared": 3
+     },
+     "kotlin": {
+      "extension/declared": 9
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "windows",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 29,
-   "scope": 18
+   "omission": 6,
+   "scope": 39
   },
   "technologies": [
    "android",
@@ -1019,10 +1956,49 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "3be73378e6eeaef3713f60ce08438a04ac173614fdeb049b2f2b26c2fa222e7f",
+    "declared_in": "mcp-server/build.gradle.kts#plugins.application",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "gradle",
+    "root": "mcp-server",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "3c34bd2be385626ab6470f7ac67592dd6c6bf57890d0d866c8ff4ccc983569f0",
+    "declared_in": "compose-desktop/build.gradle.kts#plugins.application",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "gradle",
+    "root": "compose-desktop",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "774cef8cf9eeee988c9353748dd82caa1ebbd3e409b65d2b954a765b5fd8816a",
+    "declared_in": "windows/WinUiApp/PeopleInSpace.Windows.WinUiApp.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "windows/WinUiApp",
+    "service": null,
+    "surface": "windows"
+   }
+  ],
   "surfaces_by_root": {
-   ".": [
-    "android",
+   "app": [
+    "android"
+   ],
+   "wearApp": [
+    "android"
+   ],
+   "windows/WinUiApp": [
     "windows"
    ]
   }

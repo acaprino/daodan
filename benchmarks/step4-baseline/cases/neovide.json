@@ -8,24 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "neovide",
   "commit": "89ef6d59254cd546e7f12ddf7ef75fe74575d095",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "7376b958c3a9bdc954a2a449ab63ea420b1c511a4993100eeeeba11f7aa8a26d",
-   "premap": "a56b4f25f6b9e993ca068af7959ee173da839292f867bbccda0730432c2230db",
-   "stack": "3d6658797d10fffb5d1218c150abe61a91f180f24b51df2c97985e63393c50dc",
-   "technologies": "f5cbcf37b2efb2fbacd37106b2025b992a39feb8a5848edfce3a0e5468bed907"
+   "modules": "9d1c46b2fac63c094c5e691012c2b5b6e3ca80937045964b5565c45e4f6c6d4b",
+   "premap": "237b4c50ab395d70f9c12ac1c5ceaef70eadff371e63f5ea667eb8b3a62df725",
+   "stack": "18e6d2a26550feed81588f71e4687f676c345f5500a5d882289b184322ab0987",
+   "technologies": "456eea52867f4469da95e50c1baada189cd5ad97d25036793e81a15966f9d9e5"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 2
+    "model_partial": 11
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 3,
-    "model_unit_missing": 2,
-    "no_analyzer": 2
+    "code_outside_units": 1,
+    "model_partial": 11,
+    "no_analyzer": 2,
+    "not_executed": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -36,7 +35,32 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -59,12 +83,12 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 109.071,
+    "state": "ran"
    },
    "cargo@1.99.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 34.557,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -115,7 +139,7 @@
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -139,7 +163,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -155,8 +179,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 53.259,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -184,36 +208,65 @@
    }
   },
   "repo": "https://github.com/neovide/neovide",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 6.6
+   "find_modules": 197.2,
+   "snapshot": 5.3
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 0,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 16,
    "frameworks": [],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "neovide",
+   "kind": "cargo-crate",
    "languages": [
     "css",
     "html",
     "javascript",
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "Cargo.toml",
+   "provenance": "build",
    "root": ".",
-   "source_files": 136,
+   "source_files": 135,
    "surfaces": [],
-   "unit": "project",
+   "unit": "neovide",
    "used_by": [],
+   "uses": [
+    "neovide-derive"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "neovide-derive",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "neovide-derive/Cargo.toml",
+   "provenance": "build",
+   "root": "neovide-derive",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "neovide-derive",
+   "used_by": [
+    "neovide"
+   ],
    "uses": []
   }
  ],
@@ -221,8 +274,84 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "neovide",
     "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "appstream"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "ca-certificates"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "cmake"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "curl"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "freeglut3-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "g++-multilib"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "gcc-multilib"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "git"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "gnupg"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libasound2-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libbz2-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libexpat1-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libfontconfig1-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libfreetype6-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libfuse2"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libssl-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxcb-composite0-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxi-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "pkg-config"
+     },
      {
       "ecosystem": "crates",
       "group": "build-dependencies",
@@ -266,11 +395,6 @@
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "backtrace"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "convert_case"
      },
      {
       "ecosystem": "crates",
@@ -415,11 +539,6 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "quote"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "rand"
      },
      {
@@ -466,11 +585,6 @@
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "swash"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "syn"
      },
      {
       "ecosystem": "crates",
@@ -604,14 +718,22 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "seanmiddleditch/gha-setup-ninja"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 430,
     "technologies": {
      "cargo": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "cargo-nextest": {
       "file/declared": 1
@@ -638,8 +760,8 @@
       "extension/declared": 1
      },
      "rust": {
-      "extension/declared": 26,
-      "file/declared": 2
+      "extension/declared": 25,
+      "file/declared": 1
      },
      "serde": {
       "package/declared": 1
@@ -651,11 +773,42 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "neovide-derive",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "convert_case"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "quote"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "syn"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 6,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 10,
+   "omission": 12,
    "scope": 5
   },
   "technologies": [
@@ -676,7 +829,30 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "c31df16e1d2ef6b939472a1da6e7224d116e69753ba53ab474d9ff39a81e5025",
+    "declared_in": "src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": ".",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "ubuntu-builder/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "ubuntu-builder",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

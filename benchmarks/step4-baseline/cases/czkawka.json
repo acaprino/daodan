@@ -8,26 +8,25 @@
   "ai_records_verified_stub": true,
   "case": "czkawka",
   "commit": "9945e3521593e5c17247062942906aa0cc04b60e",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "8a353095c571036c81f77b514f9c513566614de9c79747cb7cdab6d6066b113e",
-   "premap": "70ac947574f8df1be5c8b366d35f9ac23730f9b01a1408f5572d44e431be0ad8",
-   "stack": "cd2387710e3e125b6228ef10bd2f8e3d79db9f0cf172da111528d40c520bc2d5",
-   "technologies": "9224bbe1aa083cf3641aad6daffd9cac5066803286def0f7157180974e64aa5d"
+   "modules": "0065040ebf57f9aab68ce5e14944bafb3f6a169ff841c282a768ec5f9d429e6e",
+   "premap": "d9cc7e906b9eb86d5512b1d77bb27cdc2f990d94003bb11ae035c84394bbf43c",
+   "stack": "511c70a74cac3ad7217a6cbbcabdb8524683a86e39168e03efc097cda3beae01",
+   "technologies": "26054120f8d4ed14520b2b6dd6157cdd85f77b82f74e7287c385ca405802e56b"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 5,
-    "model_unit_missing": 15,
-    "toolchain_undeclared": 1
+    "model_failed": 1,
+    "model_partial": 17
    },
    "premap": {
-    "code_outside_units": 12,
-    "model_not_run": 5,
-    "model_unit_missing": 15,
+    "code_outside_units": 1,
+    "model_failed": 1,
+    "model_partial": 17,
     "no_analyzer": 5,
-    "toolchain_undeclared": 1
+    "not_executed": 4
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -36,7 +35,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.002,
@@ -47,11 +71,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.005,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -59,35 +83,35 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.012,
-    "state": "not_run"
+    "seconds": 181.332,
+    "state": "ran"
    },
    "cargo@1.99.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 63.732,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.006,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.04,
+    "seconds": 0.043,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.015,
+    "seconds": 0.018,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -98,16 +122,16 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "gradle@9.9.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+   "gradle@9.9.4": {
+    "seconds": 90.999,
+    "state": "ran"
    },
    "just@1.59.0": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 12.493,
+    "state": "ran"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.013,
+    "seconds": 0.021,
     "state": "ran"
    },
    "lerna@daodan/premap/v2": {
@@ -131,7 +155,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.006,
+    "seconds": 0.009,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -151,31 +175,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.006,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.009,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.002,
-    "state": "not_needed"
-   },
-   "python-build@daodan/premap/v20": {
-    "seconds": 0.001,
-    "state": "not_needed"
-   },
-   "python-tests@daodan/premap/v9": {
     "seconds": 0.004,
     "state": "not_needed"
    },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
    "renovate@44.239.1": {
-    "seconds": 0.012,
-    "state": "not_run"
+    "seconds": 80.433,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.007,
+    "seconds": 0.027,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -187,7 +211,7 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "tox@4.67.21": {
@@ -195,7 +219,7 @@
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -207,7 +231,7 @@
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -216,40 +240,262 @@
    }
   },
   "repo": "https://github.com/qarmin/czkawka",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 2.1,
-   "snapshot": 15.4
+   "find_modules": 430.0,
+   "snapshot": 21.3
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 75,
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "gradle"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [
-    "android",
-    "gtk"
+    "android"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "app",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": "cedinia/android/app/build.gradle.kts",
+   "provenance": "build",
+   "root": "cedinia/android/app",
+   "source_files": 1,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "cedinia",
+   "kind": "cargo-crate",
    "languages": [
     "html",
     "java",
-    "kotlin",
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 431,
-   "surfaces": [
-    "desktop",
-    "android"
+   "manifest": "cedinia/Cargo.toml",
+   "provenance": "build",
+   "root": "cedinia",
+   "source_files": 59,
+   "surfaces": [],
+   "unit": "cedinia@cedinia",
+   "used_by": [],
+   "uses": [
+    "czkawka_core"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
    ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cedinia@cedinia/android",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": "cedinia/android/build.gradle.kts",
+   "provenance": "build",
+   "root": "cedinia/android",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "cedinia@cedinia/android",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "ci-tester",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "ci_tester/Cargo.toml",
+   "provenance": "build",
+   "root": "ci_tester",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "ci_tester",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "czkawka-cli",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "czkawka_cli/Cargo.toml",
+   "provenance": "build",
+   "root": "czkawka_cli",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "czkawka_cli",
+   "used_by": [],
+   "uses": [
+    "czkawka_core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "czkawka-core",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "rust"
+   ],
+   "manifest": "czkawka_core/Cargo.toml",
+   "provenance": "build",
+   "root": "czkawka_core",
+   "source_files": 144,
+   "surfaces": [],
+   "unit": "czkawka_core",
+   "used_by": [
+    "cedinia",
+    "czkawka_cli",
+    "czkawka_gui",
+    "krokiet",
+    "test_image_perf",
+    "test_read_perf"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "gtk"
+   ],
+   "has_tool_start": true,
+   "id": "czkawka-gui",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "rust"
+   ],
+   "manifest": "czkawka_gui/Cargo.toml",
+   "provenance": "build",
+   "root": "czkawka_gui",
+   "source_files": 88,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "czkawka_gui",
+   "used_by": [],
+   "uses": [
+    "czkawka_core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "e2e",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "e2e/Cargo.toml",
+   "provenance": "build",
+   "root": "e2e",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "e2e",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "krokiet",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "rust"
+   ],
+   "manifest": "krokiet/Cargo.toml",
+   "provenance": "build",
+   "root": "krokiet",
+   "source_files": 115,
+   "surfaces": [],
+   "unit": "krokiet",
+   "used_by": [],
+   "uses": [
+    "czkawka_core"
+   ]
+  },
+  {
+   "command_nodes_count": 74,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 15,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "cargo-workspace",
+   "languages": [],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
    "unit": "project",
    "used_by": [],
    "uses": []
@@ -260,30 +506,130 @@
    "ecosystems": [
     "python"
    ],
-   "entries_or_images_count": 0,
+   "entries_or_images_count": 2,
    "frameworks": [],
-   "has_tool_start": false,
+   "has_tool_start": true,
    "id": "test",
    "kind": "python-package",
    "languages": [
-    "python",
-    "rust"
+    "python"
    ],
    "manifest": "misc/pyproject.toml",
    "provenance": "build",
    "root": "misc",
-   "source_files": 21,
+   "source_files": 15,
    "surfaces": [],
    "unit": "test",
    "used_by": [],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-compilation-speed-size",
+   "kind": "cargo-crate",
+   "languages": [
+    "python",
+    "rust"
+   ],
+   "manifest": "misc/test_compilation_speed_size/Cargo.toml",
+   "provenance": "build",
+   "root": "misc/test_compilation_speed_size",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "test_compilation_speed_size",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-image-perf",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "misc/test_image_perf/Cargo.toml",
+   "provenance": "build",
+   "root": "misc/test_image_perf",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test_image_perf",
+   "used_by": [],
+   "uses": [
+    "czkawka_core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-read-perf",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "misc/test_read_perf/Cargo.toml",
+   "provenance": "build",
+   "root": "misc/test_read_perf",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test_read_perf",
+   "used_by": [],
+   "uses": [
+    "czkawka_core"
+   ]
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "app",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.application:com.android.application.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.application"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cedinia",
     "libraries": [
      {
       "ecosystem": "crates",
@@ -293,18 +639,198 @@
      {
       "ecosystem": "crates",
       "group": "build-dependencies",
-      "name": "glibc_musl_version"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "build-dependencies",
-      "name": "rustc_version"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "build-dependencies",
       "name": "slint-build"
      },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "android-activity"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "android_logger"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crossbeam-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "filetime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "humansize"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed-fl"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "jni-high"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "notify-rust"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rfd"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rust-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "slint"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "trash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "xxhash-rust"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 855,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     },
+     "rust": {
+      "extension/declared": 5,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cedinia@cedinia/android",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "com.android.application"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ci-tester",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "filetime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "handsome_logger"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rayon"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "state"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zip"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "czkawka-cli",
+    "libraries": [
      {
       "ecosystem": "crates",
       "group": "dependencies",
@@ -314,8 +840,61 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "id": "gtk",
-      "name": "gtk4"
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crossbeam-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ctrlc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "humansize"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "indicatif"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 512,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "czkawka-core",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "glibc_musl_version"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "rustc_version"
      },
      {
       "ecosystem": "crates",
@@ -334,21 +913,6 @@
       "group": "dependencies",
       "id": "tempfile-rust",
       "name": "tempfile"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "android-activity"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "android_logger"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "arboard"
      },
      {
       "ecosystem": "crates",
@@ -383,27 +947,12 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "chrono"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "clap_complete"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "crc32fast"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "crossbeam-channel"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "ctrlc"
      },
      {
       "ecosystem": "crates",
@@ -448,27 +997,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "fontique"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "fs_extra"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "fun_time"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "gdk4"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "glib"
      },
      {
       "ecosystem": "crates",
@@ -484,11 +1013,6 @@
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "handsome_logger"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "home"
      },
      {
       "ecosystem": "crates",
@@ -533,22 +1057,12 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "indicatif"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "infer"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "itertools"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "jni-high"
      },
      {
       "ecosystem": "crates",
@@ -593,21 +1107,6 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "notify-rust"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "num_enum"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "objc2-foundation"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "once_cell"
      },
      {
@@ -643,26 +1142,6 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "regex"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "resvg"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "rfd"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "rodio"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "rust-embed"
      },
      {
@@ -684,16 +1163,6 @@
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "similario_core"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "slint"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "state"
      },
      {
       "ecosystem": "crates",
@@ -733,16 +1202,6 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "winapi"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "x11rb"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "xxhash-rust"
      },
      {
@@ -764,6 +1223,418 @@
       "ecosystem": "crates",
       "group": "dev-dependencies",
       "name": "rand"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 521,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 25,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "czkawka-gui",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "libcairo2-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgdk-pixbuf-2.0-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libglib2.0-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgraphene-1.0-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgtk-4-dev"
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libpango1.0-dev"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "gtk",
+      "name": "gtk4"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crossbeam-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "directories-next"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fs_extra"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fun_time"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "gdk4"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "glib"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "humansize"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed-fl"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "itertools"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "open"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rayon"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "resvg"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rust-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "winapi"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 528,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "gtk": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "e2e",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "x11rb"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "krokiet",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "slint-build"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arboard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crossbeam-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fontique"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fs_extra"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "home"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "humansize"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed-fl"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "notify-rust"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "num_enum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-foundation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "open"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rayon"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rfd"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rodio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rust-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "slint"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 852,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 10,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "ffmpeg",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "gcc-multilib",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "imagemagick",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libasound2-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgl1-mesa-dri",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgtk-4-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libxkbcommon-x11-0",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "mesa-vulkan-drivers",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "musl-tools",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "p7zip-full",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "xvfb",
+      "optional": true
      },
      {
       "ecosystem": "github-actions",
@@ -783,32 +1654,26 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "softprops/action-gh-release"
      },
      {
-      "ecosystem": "maven",
-      "id": "android",
-      "name": "com.android.application:com.android.application.gradle.plugin"
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
-      "ecosystem": "maven",
-      "name": "com.android.application"
+      "ecosystem": "github-actions",
+      "name": "windows"
      }
     ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "android": {
-      "package/declared": 1
-     },
-     "bash": {
-      "extension/declared": 1
-     },
      "cargo": {
-      "file/declared": 8
-     },
-     "clap": {
-      "package/declared": 1
+      "file/declared": 1
      },
      "crates-io": {
       "file/declared": 1
@@ -816,33 +1681,11 @@
      "github.actions": {
       "file/declared": 5
      },
-     "gradle": {
-      "file/declared": 2
-     },
-     "gtk": {
-      "package/declared": 1
-     },
-     "java": {
-      "extension/declared": 1
-     },
      "just": {
       "file/declared": 1
      },
-     "kotlin": {
-      "extension/declared": 2
-     },
      "rust": {
-      "extension/declared": 48,
-      "file/declared": 8
-     },
-     "serde": {
-      "package/declared": 4
-     },
-     "serde-json": {
-      "package/declared": 4
-     },
-     "tempfile-rust": {
-      "package/declared": 1
+      "file/declared": 1
      }
     }
    },
@@ -852,64 +1695,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "id": "serde",
-      "name": "serde"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "serde-json",
-      "name": "serde_json"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "editpe"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "handsome_logger"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "humansize"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "image_hasher"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "log"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "os_info"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "plotters"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "rayon"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "strum"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "walkdir"
      },
      {
       "ecosystem": "pypi",
@@ -957,7 +1743,7 @@
       "extension/declared": 3
      },
      "cargo": {
-      "file/declared": 4
+      "file/declared": 1
      },
      "docker": {
       "file/declared": 1
@@ -972,14 +1758,64 @@
       "package/declared": 1
      },
      "python": {
-      "extension/declared": 3
+      "extension/declared": 2
      },
      "ruff": {
       "package/declared": 1
      },
      "rust": {
-      "extension/declared": 3,
-      "file/declared": 4
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-compilation-speed-size",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "humansize"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "plotters"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "walkdir"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
      },
      "serde": {
       "package/declared": 1
@@ -988,12 +1824,104 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "test-image-perf",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "handsome_logger"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "humansize"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "image_hasher"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "os_info"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rayon"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "walkdir"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-read-perf",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "humansize"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rayon"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "walkdir"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 33,
-   "scope": 11
+   "omission": 5,
+   "scope": 17
   },
   "technologies": [
    "android",
@@ -1021,11 +1949,124 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "5929f235a7071981c67d35ec43d921b6a0322e4b8f0e7162c7110f61b64ea40f",
+    "declared_in": "krokiet/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "krokiet",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "5fa9e3247563a4af0d8141f043058fbaa41326bb01b42a40cfaf2690b8984411",
+    "declared_in": "e2e/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "e2e",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "86540d21589dd54c03309a7a52bcd637bf46ee54f3a3d9f5f638162d99b97051",
+    "declared_in": "czkawka_cli/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "czkawka_cli",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "87c5e5ba95ec6258ee840413b21c62e93fb0601a61944e9e3bf5328772ed9508",
+    "declared_in": "czkawka_gui/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "czkawka_gui",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "9fcb953aeffd0e63527c7883790eb193923eb279dbc7e639446df27750871160",
+    "declared_in": "ci_tester/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "ci_tester",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "bc42ec0e7ce3513c35019ea053817196971456a9becd646464b13eabb3154db9",
+    "declared_in": "misc/test_read_perf/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "misc/test_read_perf",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d445bea9eba6d6b76e55a66e38430e6ac3a4a7e0615aa9190efbdb78ef98ed62",
+    "declared_in": "misc/test_compilation_speed_size/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "misc/test_compilation_speed_size",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "de36d83dd39f4c514a76c57ddd7d821e15d0ec215dd34e68c849fe24eed83890",
+    "declared_in": "misc/test_image_perf/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "misc/test_image_perf",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "fc5ade3e8acb1399817a1dfb74a3238fa0929710ea50371d5eda318a1cea4833",
+    "declared_in": "cedinia/src/bin/cedinia.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "cedinia",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "misc/docker/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "misc/docker",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {
-   ".": [
-    "desktop",
+   "cedinia/android/app": [
     "android"
+   ],
+   "czkawka_gui": [
+    "desktop"
    ]
   }
  }

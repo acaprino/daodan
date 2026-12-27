@@ -15,23 +15,21 @@
   "ai_records_verified_stub": true,
   "case": "qbitwebui",
   "commit": "a45d1d4ba7e2e4098e3197dd2fb843c9913842ef",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "401382f02e26d4b16a6d1cc1028bd30d22e611f6ffcd6acd371179e8f2597741",
-   "premap": "6703376c8a3a355b845ac54548af994f201d8681b08b049212c19a9e1f4cd9d6",
-   "stack": "990fb768274da83de1a05b19b1c4c5f0895ddc1bfcbee145e01a9af2a1ba6060",
-   "technologies": "b79f962743798bc96394ba3cb511fc0674882d9dffa21a2e606e9bfa3adaf161"
+   "modules": "0ff4007f9ccda875fd110384ccc0ea342e57fefac391d139dc0b66b4535e6800",
+   "premap": "65e2c749ed06b5747393aab3c0fd30d3e35ff51de0df84ba39a88dc03b730a4e",
+   "stack": "a01448bb499fe51f7ce94871fd42e2568b33ade0206b3a611c3a9d24d9d6120f",
+   "technologies": "11f8fdf55e907bd910fc6a5f8fb9d7e709b95e75b2d6d7484e1fd6c080a8a677"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 6,
-    "model_unit_missing": 2
+    "model_failed": 1
    },
    "premap": {
-    "code_outside_units": 3,
-    "model_not_run": 6,
-    "model_unit_missing": 2,
+    "lifecycle_scripts_not_run": 2,
+    "model_failed": 1,
     "no_analyzer": 1,
     "not_executed": 1
    },
@@ -44,7 +42,32 @@
     "host_values_unreadable": 2
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -55,11 +78,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -67,8 +90,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 174.547,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -79,7 +102,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.011,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -95,7 +118,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -103,8 +126,8 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 17.072,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
@@ -139,12 +162,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.035,
+    "seconds": 0.028,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 33.977,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -154,9 +177,9 @@
     "seconds": 0.001,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@bun": {
+    "seconds": 24.7,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.001,
@@ -167,7 +190,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -183,8 +206,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 89.318,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -199,8 +222,8 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 35.711,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.001,
@@ -216,40 +239,64 @@
    }
   },
   "repo": "https://github.com/mkbula/qbitwebui",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.6,
-   "snapshot": 6.0
+   "find_modules": 375.8,
+   "snapshot": 7.5
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 16,
-   "declared_starts_count": 2,
-   "ecosystems": [],
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
    "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "github-com-mac-torreon-qbitwebui-net-agent",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "net-agent/go.mod",
+   "provenance": "build",
+   "root": "net-agent",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "github.com/mac-torreon/qbitwebui/net-agent",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 19,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 10,
    "frameworks": [
     "honojs",
     "react",
     "vitepress"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "qbitwebui",
+   "kind": "npm-package",
    "languages": [
     "css",
-    "go",
     "html",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
-   "source_files": 159,
+   "source_files": 158,
    "surfaces": [],
-   "unit": "project",
+   "unit": "qbitwebui",
    "used_by": [],
    "uses": []
   }
@@ -260,7 +307,22 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "github-com-mac-torreon-qbitwebui-net-agent",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "golang": {
+      "file/declared": 2,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "qbitwebui",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -315,6 +377,18 @@
      {
       "ecosystem": "github-actions",
       "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -540,7 +614,7 @@
       "extension/declared": 1
      },
      "docker": {
-      "file/declared": 2,
+      "file/declared": 1,
       "package/declared": 1
      },
      "eslint": {
@@ -552,10 +626,6 @@
      },
      "github.pages": {
       "package/declared": 3
-     },
-     "golang": {
-      "file/declared": 2,
-      "package/declared": 1
      },
      "honojs": {
       "package/declared": 1
@@ -615,7 +685,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 2,
    "scope": 20
   },
   "technologies": [
@@ -666,6 +736,39 @@
     "line": 16,
     "mode": "start",
     "program": "bun",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "net-agent/go.mod#github.com/mac-torreon/qbitwebui/net-agent",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "net-agent",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/docker.yml#jobs.agent.steps.5",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "net-agent",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/docker.yml#jobs.build.steps.5",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
     "root": ".",
     "service": null,
     "surface": null

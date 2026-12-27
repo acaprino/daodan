@@ -8,23 +8,21 @@
   "ai_records_verified_stub": true,
   "case": "convertx",
   "commit": "6c4e3eca96b831efae1932bcd77bc9914e514bd4",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "8273c65bebc574bea46a9221365ee285443e4866af2f44a729dd6a7df4baae44",
-   "premap": "4a0f07759e54373c62b21bcfa5ab816014949108584a1bc782f13db83b57adf6",
-   "stack": "20d8a009a87be7b5aa9272ed765a647796054131f909cfaa8b894fa7badb8265",
-   "technologies": "c6ce91d441d7ac3d19a9f3a8eecf19dc2f9d5a9444b2201169cf478cdefcb593"
+   "modules": "dedc8fed6a406a8dd72688d46079c1707ce7f37f9eb007be191b0d3418f51e2a",
+   "premap": "ab00de852b6e67be5f5a3fc9e3e9e41f23456b922499375db724f75c7fe73387",
+   "stack": "d945a3b7af82a709f0e16c59c2ddb0c5fcb6754c90f5e47c14ee49dd759b83fc",
+   "technologies": "93f8d3f7239d4f0692d0591a2dd9c29c294dfcb565b7d9ed6cb283bd4e319b78"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 7,
-    "model_unit_missing": 1
+    "model_partial": 4
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 7,
-    "model_unit_missing": 1,
+    "lifecycle_scripts_not_run": 2,
+    "model_partial": 4,
     "no_analyzer": 2
    },
    "stack": {
@@ -36,10 +34,35 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -47,7 +70,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -59,31 +82,31 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 131.286,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.006,
-    "state": "not_run"
+    "seconds": 4.339,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.012,
     "state": "ran"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -103,23 +126,23 @@
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 6.55,
+    "state": "ran"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -127,27 +150,27 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.01,
+    "seconds": 0.2,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 24.181,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@bun": {
+    "seconds": 20.83,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -155,7 +178,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -163,7 +186,7 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -171,8 +194,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 67.951,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -187,11 +210,11 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 29.244,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
@@ -204,36 +227,59 @@
    }
   },
   "repo": "https://github.com/C4illin/ConvertX",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 2.9
+   "find_modules": 284.9,
+   "snapshot": 2.7
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 30,
+   "command_nodes_count": 0,
    "declared_starts_count": 1,
-   "ecosystems": [],
-   "entries_or_images_count": 2,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "convertx",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "convertx",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 33,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 18,
    "frameworks": [
     "elysiajs"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "convertx-frontend",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
    "source_files": 118,
    "surfaces": [],
-   "unit": "project",
+   "unit": "convertx-frontend",
    "used_by": [],
    "uses": []
   }
@@ -242,7 +288,21 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "convertx",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "convertx-frontend",
     "libraries": [
      {
       "ecosystem": "devcontainer-feature",
@@ -284,6 +344,14 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "buildx"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bun"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "c4illin/autolabel"
      },
      {
@@ -301,6 +369,10 @@
      {
       "ecosystem": "github-actions",
       "name": "peter-evans/dockerhub-description"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -501,7 +573,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 3,
    "scope": 9
   },
   "technologies": [
@@ -539,6 +611,17 @@
     "program": "bun",
     "root": ".",
     "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "compose.yaml#services.convertx",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "convertx",
     "surface": null
    }
   ],

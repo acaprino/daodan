@@ -33,23 +33,27 @@
   "ai_records_verified_stub": true,
   "case": "documenso",
   "commit": "209d454491eb30f1b91e01ae6a48316a81716257",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "53664f99de5ae45bd93265c6fd3f1d8fa17941a72f11e56e11c57f386159a71f",
-   "premap": "ba5b970316377e195a68429e90bd5c9eb5b489f55897b49d2fd8ce4c33d22ff4",
-   "stack": "f9061323572e5ba6903565560cb370ef5ad4b72139b1a92865f2650acec6ad27",
-   "technologies": "e21c13c33ad7ce14afbb0bf5ada67b2db38405a8bf4019ea28a102a50732b40c"
+   "modules": "b459d8bfe7aa3368c1c3e19e8479d1e572160e222a25bd5f9e6c78564cac1e56",
+   "premap": "3adc1cb1d8400debf2286c7f873934448c053d111feebf97fcf9312e689e3aa0",
+   "stack": "89483c67c124857978e60a57d9156218a5ea98e5c529726b7a1a300ede409a13",
+   "technologies": "a04661dd46239b705c4e3cf1b46881288bda00fab53ad2acdb4e97fefe98ccfe"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 7,
-    "model_unit_missing": 17
+    "dependency_check_unavailable": 3,
+    "manifest_unreadable": 7,
+    "model_failed": 2,
+    "model_partial": 2,
+    "modules_sharing_a_unit": 2
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 7,
-    "model_unit_missing": 17,
+    "dependency_check_unavailable": 3,
+    "manifest_unreadable": 7,
+    "model_failed": 2,
+    "model_partial": 2,
     "no_analyzer": 2,
     "not_executed": 2
    },
@@ -60,50 +64,93 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "binaries.prisma.sh",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "cli.inngest.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "storage.googleapis.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.006,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "ant@1.10.18": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.008,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.017,
+    "seconds": 0.018,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.007,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.041,
-    "state": "not_run"
+    "seconds": 136.353,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.007,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.174,
-    "state": "not_run"
+    "seconds": 7.387,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.011,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.017,
+    "seconds": 0.015,
     "state": "ran"
    },
    "documented-setup@daodan/premap/v1": {
@@ -111,7 +158,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.013,
+    "seconds": 0.014,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -119,11 +166,11 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.007,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
@@ -131,15 +178,15 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.012,
+    "seconds": 0.02,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.008,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
@@ -151,52 +198,52 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.06,
+    "seconds": 0.194,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 80.667,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.007,
+    "seconds": 0.004,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.003,
-    "state": "not_run"
+   "npm@11.19.1": {
+    "seconds": 27.539,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.009,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.027,
+    "seconds": 0.031,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.018,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.015,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.008,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.052,
-    "state": "not_run"
+    "seconds": 62.703,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.001,
@@ -207,19 +254,19 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.006,
-    "state": "not_run"
+    "seconds": 195.56,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.008,
-    "state": "not_run"
+    "seconds": 76.156,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.005,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -228,40 +275,626 @@
    }
   },
   "repo": "https://github.com/documenso/documenso",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 2.7,
-   "snapshot": 59.4
+   "find_modules": 588.5,
+   "snapshot": 36.5
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 64,
-   "declared_starts_count": 2,
-   "ecosystems": [],
-   "entries_or_images_count": 18,
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "documenso-api",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/api/package.json",
+   "provenance": "build",
+   "root": "packages/api",
+   "source_files": 16,
+   "surfaces": [],
+   "unit": "@documenso/api",
+   "used_by": [
+    "@documenso/remix"
+   ],
+   "uses": [
+    "@documenso/lib",
+    "@documenso/prisma"
+   ]
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "documenso-app-tests",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/app-tests/package.json",
+   "provenance": "build",
+   "root": "packages/app-tests",
+   "source_files": 209,
+   "surfaces": [],
+   "unit": "@documenso/app-tests",
+   "used_by": [],
+   "uses": [
+    "@documenso/lib",
+    "@documenso/prisma"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "documenso-assets",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "packages/assets/package.json",
+   "provenance": "build",
+   "root": "packages/assets",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "@documenso/assets",
+   "used_by": [
+    "@documenso/lib",
+    "@documenso/remix"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "honojs"
+   ],
+   "has_tool_start": false,
+   "id": "documenso-auth",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/auth/package.json",
+   "provenance": "build",
+   "root": "packages/auth",
+   "source_files": 39,
+   "surfaces": [],
+   "unit": "@documenso/auth",
+   "used_by": [
+    "@documenso/remix"
+   ],
+   "uses": [
+    "@documenso/lib",
+    "@documenso/prisma"
+   ]
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 4,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
    "frameworks": [
     "fumadocs",
-    "honojs",
     "nextjs",
     "react"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "documenso-docs",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
+    "typescript"
+   ],
+   "manifest": "apps/docs/package.json",
+   "provenance": "build",
+   "root": "apps/docs",
+   "source_files": 25,
+   "surfaces": [],
+   "unit": "@documenso/docs",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "honojs",
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "documenso-ee",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/ee/package.json",
+   "provenance": "build",
+   "root": "packages/ee",
+   "source_files": 60,
+   "surfaces": [],
+   "unit": "@documenso/ee",
+   "used_by": [
+    "@documenso/remix"
+   ],
+   "uses": [
+    "@documenso/lib",
+    "@documenso/prisma"
+   ]
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "documenso-email",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/email/package.json",
+   "provenance": "build",
+   "root": "packages/email",
+   "source_files": 82,
+   "surfaces": [],
+   "unit": "@documenso/email",
+   "used_by": [
+    "@documenso/lib"
+   ],
+   "uses": [
+    "@documenso/tailwind-config",
+    "@documenso/tsconfig"
+   ]
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "documenso-lib",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/lib/package.json",
+   "provenance": "build",
+   "root": "packages/lib",
+   "source_files": 656,
+   "surfaces": [],
+   "unit": "@documenso/lib",
+   "used_by": [
+    "@documenso/api",
+    "@documenso/app-tests",
+    "@documenso/auth",
+    "@documenso/ee",
+    "@documenso/remix",
+    "@documenso/trpc",
+    "@documenso/ui"
+   ],
+   "uses": [
+    "@documenso/assets",
+    "@documenso/email",
+    "@documenso/prisma",
+    "@documenso/signing"
+   ]
+  },
+  {
+   "command_nodes_count": 11,
+   "declared_starts_count": 4,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "nextjs"
+   ],
+   "has_tool_start": true,
+   "id": "documenso-openpage-api",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "apps/openpage-api/package.json",
+   "provenance": "build",
+   "root": "apps/openpage-api",
+   "source_files": 26,
+   "surfaces": [],
+   "unit": "@documenso/openpage-api",
+   "used_by": [],
+   "uses": [
+    "@documenso/prisma"
+   ]
+  },
+  {
+   "command_nodes_count": 16,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "documenso-prisma",
+   "kind": "npm-package",
+   "languages": [
     "sql",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 2527,
+   "manifest": "packages/prisma/package.json",
+   "provenance": "build",
+   "root": "packages/prisma",
+   "source_files": 193,
    "surfaces": [],
-   "unit": "project",
+   "unit": "@documenso/prisma",
+   "used_by": [
+    "@documenso/api",
+    "@documenso/app-tests",
+    "@documenso/auth",
+    "@documenso/ee",
+    "@documenso/lib",
+    "@documenso/openpage-api",
+    "@documenso/remix",
+    "@documenso/root",
+    "@documenso/trpc"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 4,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "honojs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "documenso-remix",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "apps/remix/package.json",
+   "provenance": "build",
+   "root": "apps/remix",
+   "source_files": 608,
+   "surfaces": [],
+   "unit": "@documenso/remix",
+   "used_by": [],
+   "uses": [
+    "@documenso/api",
+    "@documenso/assets",
+    "@documenso/auth",
+    "@documenso/ee",
+    "@documenso/lib",
+    "@documenso/prisma",
+    "@documenso/tailwind-config",
+    "@documenso/trpc",
+    "@documenso/ui"
+   ]
+  },
+  {
+   "command_nodes_count": 54,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 43,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "documenso-root",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "@documenso/root",
+   "used_by": [],
+   "uses": [
+    "@documenso/prisma"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "documenso-signing",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/signing/package.json",
+   "provenance": "build",
+   "root": "packages/signing",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "@documenso/signing",
+   "used_by": [
+    "@documenso/lib"
+   ],
+   "uses": [
+    "@documenso/tsconfig"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "documenso-tailwind-config",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "packages/tailwind-config/package.json",
+   "provenance": "build",
+   "root": "packages/tailwind-config",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "@documenso/tailwind-config",
+   "used_by": [
+    "@documenso/email",
+    "@documenso/remix",
+    "@documenso/ui"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "documenso-trpc",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/trpc/package.json",
+   "provenance": "build",
+   "root": "packages/trpc",
+   "source_files": 466,
+   "surfaces": [],
+   "unit": "@documenso/trpc",
+   "used_by": [
+    "@documenso/remix"
+   ],
+   "uses": [
+    "@documenso/lib",
+    "@documenso/prisma"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "documenso-tsconfig",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "packages/tsconfig/package.json",
+   "provenance": "build",
+   "root": "packages/tsconfig",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "@documenso/tsconfig",
+   "used_by": [
+    "@documenso/email",
+    "@documenso/signing",
+    "@documenso/ui"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "documenso-ui",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/ui/package.json",
+   "provenance": "build",
+   "root": "packages/ui",
+   "source_files": 133,
+   "surfaces": [],
+   "unit": "@documenso/ui",
+   "used_by": [
+    "@documenso/remix"
+   ],
+   "uses": [
+    "@documenso/lib",
+    "@documenso/tailwind-config",
+    "@documenso/tsconfig"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "database",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker/development/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "database@.@docker-compose",
+   "used_by": [
+    "documenso"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "documenso",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker/testing/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "documenso",
+   "used_by": [],
+   "uses": [
+    "database",
+    "inbucket"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "gotenberg",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker/development/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "gotenberg",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "inbucket",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker/development/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "inbucket@.@docker-compose",
+   "used_by": [
+    "documenso"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "redis",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker/development/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "redis",
    "used_by": [],
    "uses": []
   }
@@ -273,7 +906,1530 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "database",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "database@docker/testing",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-api",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "ts-rest",
+      "name": "@ts-rest/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "ts-rest",
+      "name": "@ts-rest/open-api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "ts-rest",
+      "name": "@ts-rest/serverless"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "luxon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "superjson"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ts-pattern"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "ts-rest": {
+      "package/declared": 3
+     },
+     "typescript": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-app-tests",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "start-server-and-test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@napi-rs/canvas"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/pngjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "pixelmatch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "pngjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 36,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-assets",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-auth",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "honojs",
+      "name": "hono"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hono/standard-validator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@oslojs/crypto"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@oslojs/encoding"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@simplewebauthn/server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "arctic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "luxon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nanoid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ts-pattern"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "honojs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 8,
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-docs",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fumadocs",
+      "name": "fumadocs-mdx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fumadocs",
+      "name": "fumadocs-ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "plausible",
+      "name": "next-plausible"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fumadocs-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mermaid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-themes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwind-merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/mdx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 4,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "fumadocs": {
+      "package/declared": 2
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 9
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "plausible": {
+      "package/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 13,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-ee",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "@aws-sdk/client-sesv2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "honojs",
+      "name": "hono"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "arctic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "luxon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ts-pattern"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 1
+     },
+     "aws.ses": {
+      "package/declared": 1
+     },
+     "honojs": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 10,
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-email",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactemail",
+      "name": "react-email"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "resend",
+      "name": "resend"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@documenso/nodemailer-resend"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-email/render"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nodemailer"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "jsx": {
+      "extension/declared": 8
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "reactemail": {
+      "package/declared": 1
+     },
+     "resend": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 2
+     },
+     "typescript": {
+      "extension/declared": 9,
+      "file/declared": 2
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-lib",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "@aws-sdk/client-s3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "@aws-sdk/client-sesv2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "@aws-sdk/cloudfront-signer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "@aws-sdk/s3-request-presigner"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "azure",
+      "name": "@azure/storage-blob"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "bullmq",
+      "name": "bullmq"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "gcp",
+      "name": "@ai-sdk/google-vertex"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "inngest",
+      "name": "inngest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "kysely",
+      "name": "kysely"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "pino",
+      "name": "pino"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "plain",
+      "name": "@team-plain/typescript-sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "playwright",
+      "name": "playwright"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "posthog",
+      "name": "posthog-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "posthog",
+      "name": "posthog-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "redis",
+      "name": "ioredis"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "stripe",
+      "name": "stripe"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@bull-board/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@bull-board/hono"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@bull-board/ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@documenso/skia-canvas"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lingui/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lingui/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@napi-rs/canvas"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@noble/ciphers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@noble/hashes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@node-rs/bcrypt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@pdf-lib/fontkit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@scure/base"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@simplewebauthn/server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@sindresorhus/slugify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vvo/tzdb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ai"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "colord"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "csv-parse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jose"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "konva"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "luxon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mailchecker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nanoid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "oslo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "p-map"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pino-pretty"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "postcss-selector-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remeda"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sharp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ts-pattern"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@playwright/browser-chromium"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/luxon"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 1,
+    "technologies": {
+     "aws": {
+      "package/declared": 4
+     },
+     "aws.cloudfront": {
+      "package/declared": 1
+     },
+     "aws.s3": {
+      "package/declared": 1
+     },
+     "aws.ses": {
+      "package/declared": 1
+     },
+     "azure": {
+      "package/declared": 1
+     },
+     "azure.blobstorage": {
+      "package/declared": 1
+     },
+     "bullmq": {
+      "package/declared": 1
+     },
+     "gcp": {
+      "package/declared": 1
+     },
+     "gcp.vertex": {
+      "package/declared": 1
+     },
+     "inngest": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 2
+     },
+     "kysely": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pino": {
+      "package/declared": 1
+     },
+     "plain": {
+      "package/declared": 1
+     },
+     "playwright": {
+      "package/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "posthog": {
+      "package/declared": 2
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "stripe": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 73,
+      "file/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-openpage-api",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "luxon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 21,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-prisma",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "kysely",
+      "name": "kysely"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "prisma",
+      "name": "prisma"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@prisma/client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nanoid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "prisma-extension-kysely"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ts-pattern"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prisma-json-types-generator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prisma-kysely"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "zod-prisma-types"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "kysely": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "prisma": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 4,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-remix",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "honojs",
+      "name": "hono"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "posthog",
+      "name": "posthog-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "posthog",
+      "name": "posthog-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-hook-form",
+      "name": "react-hook-form"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reacticons",
+      "name": "react-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactrouterdom",
+      "name": "react-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackquery",
+      "name": "@tanstack/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@cantoo/pdf-lib"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@faker-js/faker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hono/node-server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hono/standard-validator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hono/trpc-server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hookform/resolvers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lingui/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lingui/detect-locale"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lingui/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@oslojs/crypto"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@oslojs/encoding"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-router/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-router/serve"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@simplewebauthn/browser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@simplewebauthn/server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "colord"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "content-disposition"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "framer-motion"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "hono-react-router-adapter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "input-otp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "isbot"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "konva"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "luxon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nanoid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nuqs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "papaparse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-call"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-dropzone"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-hotkeys-hook"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-rnd"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "recharts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remeda"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remix-themes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "satori"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ts-pattern"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ua-parser-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uqr"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rollup",
+      "name": "rollup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@lingui/babel-plugin-lingui-macro"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@lingui/vite-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@react-router/dev"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@react-router/remix-routes-option-adapter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-babel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-commonjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-json"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-node-resolve"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/content-disposition"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/luxon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/papaparse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/ua-parser-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "remix-flat-routes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-babel-macros"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-tsconfig-paths"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 2
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "honojs": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "jsx": {
+      "extension/declared": 47
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "posthog": {
+      "package/declared": 2
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "react-hook-form": {
+      "package/declared": 1
+     },
+     "reacticons": {
+      "package/declared": 1
+     },
+     "reactrouterdom": {
+      "package/declared": 1
+     },
+     "rollup": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "tanstackquery": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 61,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-root",
     "libraries": [
      {
       "ecosystem": "devcontainer-feature",
@@ -315,6 +2471,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "actions/stale"
      },
      {
@@ -339,6 +2499,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/init"
      },
      {
@@ -346,40 +2510,12 @@
       "name": "marocchino/sticky-pull-request-comment"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "aws",
-      "name": "@aws-sdk/client-s3"
+      "ecosystem": "github-actions",
+      "name": "node"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "aws",
-      "name": "@aws-sdk/client-sesv2"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "aws",
-      "name": "@aws-sdk/cloudfront-signer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "aws",
-      "name": "@aws-sdk/s3-request-presigner"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "azure",
-      "name": "@azure/storage-blob"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "bullmq",
-      "name": "bullmq"
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -390,110 +2526,14 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "id": "fumadocs",
-      "name": "fumadocs-mdx"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "fumadocs",
-      "name": "fumadocs-ui"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "id": "gcp",
       "name": "@ai-sdk/google-vertex"
      },
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "id": "gcp",
-      "name": "@google-cloud/kms"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "gcp",
-      "name": "@google-cloud/secret-manager"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "honojs",
-      "name": "hono"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "inngest",
-      "name": "inngest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "kysely",
-      "name": "kysely"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "lucideicons",
-      "name": "lucide-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "nextjs",
-      "name": "next"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "pino",
-      "name": "pino"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "plain",
-      "name": "@team-plain/typescript-sdk"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "plausible",
-      "name": "next-plausible"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "playwright",
-      "name": "playwright"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "postcss",
-      "name": "postcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "posthog",
-      "name": "posthog-js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "id": "posthog",
       "name": "posthog-node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "prisma",
-      "name": "prisma"
      },
      {
       "ecosystem": "npm",
@@ -666,96 +2706,6 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "id": "react-hook-form",
-      "name": "react-hook-form"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "reactemail",
-      "name": "react-email"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "reacticons",
-      "name": "react-icons"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "reactrouterdom",
-      "name": "react-router"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "redis",
-      "name": "ioredis"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "resend",
-      "name": "resend"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "stripe",
-      "name": "stripe"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tailwind",
-      "name": "tailwindcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tanstackquery",
-      "name": "@tanstack/react-query"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "trpc",
-      "name": "@trpc/client"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "trpc",
-      "name": "@trpc/react-query"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "trpc",
-      "name": "@trpc/server"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "ts-rest",
-      "name": "@ts-rest/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "ts-rest",
-      "name": "@ts-rest/open-api"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "ts-rest",
-      "name": "@ts-rest/serverless"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "id": "typescript",
       "name": "typescript"
      },
@@ -764,121 +2714,6 @@
       "group": "dependencies",
       "id": "zod",
       "name": "zod"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@bull-board/api"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@bull-board/hono"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@bull-board/ui"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@cantoo/pdf-lib"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@documenso/api"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@documenso/assets"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@documenso/auth"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@documenso/ee"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@documenso/email"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@documenso/lib"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@documenso/nodemailer-resend"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@documenso/prisma"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@documenso/signing"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@documenso/skia-canvas"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@documenso/tailwind-config"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@documenso/trpc"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@documenso/ui"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@faker-js/faker"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@hello-pangea/dnd"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@hono/node-server"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@hono/standard-validator"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@hono/trpc-server"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@hookform/resolvers"
      },
      {
       "ecosystem": "npm",
@@ -898,112 +2733,7 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "@lingui/detect-locale"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@lingui/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@napi-rs/canvas"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@noble/ciphers"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@noble/hashes"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@node-rs/bcrypt"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@oslojs/crypto"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@oslojs/encoding"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@pdf-lib/fontkit"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@prisma/client"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "@prisma/extension-read-replicas"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@react-email/render"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@react-router/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@react-router/serve"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@scure/base"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@simplewebauthn/browser"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@simplewebauthn/server"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@sindresorhus/slugify"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@tailwindcss/container-queries"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@tailwindcss/typography"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@tanstack/react-table"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@vvo/tzdb"
      },
      {
       "ecosystem": "npm",
@@ -1013,52 +2743,7 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "arctic"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "autoprefixer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "class-variance-authority"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "clsx"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "cmdk"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "colord"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "content-disposition"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "cron-parser"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "csv-parse"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "date-fns"
      },
      {
       "ecosystem": "npm",
@@ -1068,87 +2753,7 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "framer-motion"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "fumadocs-core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "hono-react-router-adapter"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "input-otp"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "isbot"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "jose"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "konva"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "luxon"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "mailchecker"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "mermaid"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "nanoid"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "next-themes"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "nodemailer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "nuqs"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "oslo"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "p-map"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "papaparse"
      },
      {
       "ecosystem": "npm",
@@ -1158,138 +2763,7 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "pdfjs-dist"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "perfect-freehand"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "pino-pretty"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "postcss-selector-parser"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "prisma-extension-kysely"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-call"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-colorful"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-day-picker"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-dropzone"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-hotkeys-hook"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-rnd"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "recharts"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "remeda"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "remix-themes"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "satori"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "sharp"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "start-server-and-test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "superjson"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "tailwind-merge"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "tailwindcss-animate"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "trpc-to-openapi"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "ts-pattern"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "ua-parser-js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "uqr"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "zod-form-data"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "zod-openapi"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "babel",
-      "name": "@babel/core"
      },
      {
       "ecosystem": "npm",
@@ -1355,43 +2829,13 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "id": "playwright",
-      "name": "@playwright/test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "playwright",
       "name": "playwright"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "postcss",
-      "name": "postcss"
      },
      {
       "ecosystem": "npm",
       "group": "devDependencies",
       "id": "prisma",
       "name": "prisma"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "rollup",
-      "name": "rollup"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "tailwind",
-      "name": "tailwindcss"
      },
      {
       "ecosystem": "npm",
@@ -1438,40 +2882,8 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "id": "vite",
       "name": "vite"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "vitest",
-      "name": "vitest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@babel/preset-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@babel/preset-typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@documenso/lib"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@documenso/prisma"
      },
      {
       "ecosystem": "npm",
@@ -1481,112 +2893,12 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "@documenso/tailwind-config"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@documenso/tsconfig"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@lingui/babel-plugin-lingui-macro"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "@lingui/cli"
      },
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "@lingui/vite-plugin"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@napi-rs/canvas"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@playwright/browser-chromium"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "@prisma/client"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@react-router/dev"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@react-router/remix-routes-option-adapter"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@rollup/plugin-babel"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@rollup/plugin-commonjs"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@rollup/plugin-json"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@rollup/plugin-node-resolve"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@rollup/plugin-typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@tailwindcss/postcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/content-disposition"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/luxon"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/mdx"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/papaparse"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/pngjs"
      },
      {
       "ecosystem": "npm",
@@ -1597,16 +2909,6 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "@types/react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/ua-parser-js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "cross-env"
      },
      {
       "ecosystem": "npm",
@@ -1641,16 +2943,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "pixelmatch"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "pngjs"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "prisma-extension-kysely"
      },
      {
@@ -1662,11 +2954,6 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "prisma-kysely"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "remix-flat-routes"
      },
      {
       "ecosystem": "npm",
@@ -1686,22 +2973,7 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "tsx"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "vite-plugin-babel-macros"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "vite-plugin-static-copy"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "vite-tsconfig-paths"
      },
      {
       "ecosystem": "npm",
@@ -1712,43 +2984,46 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "zod-prisma-types"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "adm-zip"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "brace-expansion@1"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "deepmerge-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "fflate@0.7"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "postcss-selector-parser"
      }
     ],
     "mentioned": [
-     "github",
      "mailchannels"
     ],
     "resolved_libraries": 88,
     "technologies": {
-     "aws": {
-      "package/declared": 5
-     },
-     "aws.cloudfront": {
-      "package/declared": 1
-     },
-     "aws.s3": {
-      "package/declared": 1
-     },
-     "aws.ses": {
-      "package/declared": 2
-     },
-     "azure": {
-      "package/declared": 1
-     },
-     "azure.blobstorage": {
-      "package/declared": 1
-     },
-     "babel": {
-      "package/declared": 1
-     },
      "bash": {
       "extension/declared": 2
      },
      "biomejs": {
       "file/declared": 1,
-      "package/declared": 1
-     },
-     "bullmq": {
       "package/declared": 1
      },
      "cloudflare": {
@@ -1764,9 +3039,6 @@
      },
      "crowdin": {
       "file/declared": 1
-     },
-     "css": {
-      "extension/declared": 5
      },
      "datadog": {
       "package/declared": 1
@@ -1788,33 +3060,21 @@
       "package/declared": 1
      },
      "esbuild": {
-      "package/declared": 2
-     },
-     "fumadocs": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "gcp": {
       "env/mentioned": 1,
-      "package/declared": 4
-     },
-     "gcp.kms": {
-      "package/declared": 1
-     },
-     "gcp.secretmanager": {
       "package/declared": 1
      },
      "gcp.vertex": {
       "env/mentioned": 1,
-      "package/declared": 2
+      "package/declared": 1
      },
      "github.actions": {
       "file/declared": 14
      },
      "github.codeql": {
       "package/declared": 1
-     },
-     "honojs": {
-      "package/declared": 3
      },
      "husky": {
       "package/declared": 1
@@ -1823,60 +3083,36 @@
       "package/declared": 2
      },
      "inngest": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "javascript": {
-      "extension/declared": 9
-     },
-     "jsx": {
-      "extension/declared": 83
-     },
-     "kysely": {
-      "package/declared": 2
+      "extension/declared": 2
      },
      "lint-staged": {
       "package/declared": 1
      },
-     "lucideicons": {
-      "package/declared": 3
-     },
-     "nextjs": {
-      "file/declared": 2,
-      "package/declared": 2
-     },
      "nodejs": {
-      "file/declared": 17,
+      "file/declared": 1,
       "package/declared": 1
      },
      "npm": {
       "file/declared": 1
      },
      "pino": {
-      "package/declared": 2
-     },
-     "plain": {
-      "package/declared": 1
-     },
-     "plausible": {
       "package/declared": 1
      },
      "playwright": {
-      "file/declared": 1,
-      "package/declared": 3
-     },
-     "postcss": {
-      "package/declared": 3
+      "package/declared": 1
      },
      "postgresql": {
       "package/declared": 3
      },
      "posthog": {
       "env/mentioned": 1,
-      "package/declared": 5
+      "package/declared": 1
      },
      "prisma": {
-      "file/declared": 1,
-      "package/declared": 2
+      "package/declared": 1
      },
      "radixui": {
       "package/declared": 26
@@ -1885,78 +3121,534 @@
       "file/declared": 1
      },
      "react": {
-      "package/declared": 6
+      "package/declared": 1
      },
      "react-dom": {
-      "package/declared": 4
-     },
-     "react-hook-form": {
-      "package/declared": 2
-     },
-     "reactemail": {
-      "package/declared": 1
-     },
-     "reacticons": {
-      "package/declared": 1
-     },
-     "reactrouterdom": {
       "package/declared": 1
      },
      "redis": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "render": {
       "file/declared": 1
      },
-     "resend": {
-      "package/declared": 1
-     },
-     "rollup": {
-      "package/declared": 1
-     },
-     "stripe": {
-      "package/declared": 1
-     },
-     "tailwind": {
-      "file/declared": 4,
+     "trpc": {
       "package/declared": 3
      },
-     "tanstackquery": {
-      "package/declared": 2
-     },
-     "trpc": {
-      "package/declared": 6
-     },
      "ts-rest": {
-      "package/declared": 7
+      "package/declared": 3
      },
      "turborepo": {
       "file/declared": 1,
       "package/declared": 1
      },
      "typescript": {
-      "extension/declared": 280,
-      "file/declared": 16,
-      "package/declared": 6
+      "extension/declared": 1,
+      "package/declared": 1
      },
      "vite": {
-      "file/declared": 2,
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-signing",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "gcp",
+      "name": "@google-cloud/kms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "gcp",
+      "name": "@google-cloud/secret-manager"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ts-pattern"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gcp": {
       "package/declared": 2
      },
-     "vitest": {
+     "gcp.kms": {
+      "package/declared": 1
+     },
+     "gcp.secretmanager": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-tailwind-config",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/container-queries"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/typography"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwindcss-animate"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-trpc",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackquery",
+      "name": "@tanstack/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "trpc",
+      "name": "@trpc/client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "trpc",
+      "name": "@trpc/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "trpc",
+      "name": "@trpc/server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "ts-rest",
+      "name": "@ts-rest/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@simplewebauthn/server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "luxon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "superjson"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "trpc-to-openapi"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ts-pattern"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "zod-form-data"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "zod-openapi"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "tanstackquery": {
+      "package/declared": 1
+     },
+     "trpc": {
+      "package/declared": 3
+     },
+     "ts-rest": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 24,
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-tsconfig",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "documenso-ui",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-hook-form",
+      "name": "react-hook-form"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hello-pangea/dnd"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hookform/resolvers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lingui/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@scure/base"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-table"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "class-variance-authority"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cmdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "colord"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "date-fns"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "framer-motion"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "luxon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pdfjs-dist"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "perfect-freehand"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-colorful"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-day-picker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-rnd"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remeda"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwind-merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwindcss-animate"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ts-pattern"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/luxon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "react",
+      "name": "react"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 15
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "react-hook-form": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 15,
       "file/declared": 1,
       "package/declared": 1
      },
      "zod": {
-      "package/declared": 8
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gotenberg",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "inbucket",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "inbucket": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "inbucket@docker/testing",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "inbucket": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "redis",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 47,
-   "scope": 59
+   "conflict": 6,
+   "omission": 4,
+   "scope": 108
   },
   "technologies": [
    "aws",
@@ -2080,6 +3772,50 @@
     "surface": null
    },
    {
+    "argv_sha256": "61a3ef21c05a1f4485c8bd41aafb6015611492eacba66264e14300ea4af604ec",
+    "declared_in": "turbo.json#tasks.@documenso/remix#start",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "npx",
+    "root": "apps/remix",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8f8986e5104176625687c7c71ff9f2680f742bd8b6aad2029af751e624c3ffaa",
+    "declared_in": "turbo.json#tasks.@documenso/remix#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "apps/remix",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "9fdab0a0dd538890928fb04952ee677f951c2d592ae8ed215d92b02d1454875a",
+    "declared_in": "turbo.json#tasks.@documenso/openpage-api#start",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "npx",
+    "root": "apps/openpage-api",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "adf13a83bb3014805555818c0e88cffd66c75c8768300d144c528733908a9d23",
+    "declared_in": "turbo.json#tasks.@documenso/docs#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "apps/docs",
+    "service": null,
+    "surface": null
+   },
+   {
     "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
     "declared_in": "apps/docs/package.json#scripts.dev",
     "image": false,
@@ -2132,6 +3868,72 @@
     "program": "npm",
     "root": "packages/email",
     "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e122ddc7c3f066d7ce92f6d8eff2aa6facfa13d53e5248ff5a26da1429b18dc4",
+    "declared_in": "turbo.json#tasks.@documenso/email#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "packages/email",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e6576be7e2e29fb0d8bada9a265f53c4cb056769a306597ea887aa98f463f1e1",
+    "declared_in": "turbo.json#tasks.@documenso/openpage-api#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "apps/openpage-api",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "fd3a2a0de73dd00c80d284bd81472a8b2ba72af0e1cc80fa8a4d668697d5947d",
+    "declared_in": "turbo.json#tasks.@documenso/docs#start",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "npx",
+    "root": "apps/docs",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/ci.yml#jobs.build_docker.steps.2",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker/development/compose.yml#services.gotenberg",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "docker/development",
+    "service": "gotenberg",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker/testing/compose.yml#services.documenso",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "documenso",
     "surface": null
    }
   ],

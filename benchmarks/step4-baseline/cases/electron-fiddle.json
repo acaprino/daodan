@@ -87,27 +87,27 @@
   "ai_records_verified_stub": true,
   "case": "electron-fiddle",
   "commit": "3d6d12b2ee55b8e61a108d731adf25cde013d54f",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "f788e3cbd04610abdb237b3594c63b6fb6aa232a2bf51be4528e781e3764b1cf",
-   "premap": "80e0ba52be5937a78aa68ba16ae45d281e8f4ffff057c69323cb94aa5dac882d",
-   "stack": "61e26dd92c62c31ce94ae31d7b3d7e9b637d4b9ed3197e2c54c69a229a5a088e",
-   "technologies": "c78e721240981d59288e87b81a8660d3896e3f8b558f698650ba896114ebac8f"
+   "modules": "955890c86bd47e57c0162943c4ff7ac4a867d78a43bd244e89aa3a725061ae64",
+   "premap": "5eda0ea87c7134d150952eb906268ab66fafe71fd7bb3f6f7558808cfefe8bfd",
+   "stack": "fd049592cbb2ee9a418284ae68aae62f6adc4938fac42067958d8228ef4805ab",
+   "technologies": "80ae17457bb80743cd100ac4053a766cac7b7e410671dc9cec8652ee9d96779e"
   },
   "gaps": {
    "modules": {
     "build_command_missing": 1,
     "dependency_unresolved": 1,
-    "model_not_run": 5,
-    "model_unit_missing": 4
+    "model_failed": 1,
+    "model_partial": 3
    },
    "premap": {
     "build_command_missing": 1,
-    "code_outside_units": 3,
+    "code_outside_units": 1,
     "dependency_unresolved": 1,
-    "model_not_run": 5,
-    "model_unit_missing": 4,
+    "model_failed": 1,
+    "model_partial": 3,
     "no_analyzer": 1,
     "not_executed": 1
    },
@@ -120,10 +120,35 @@
     "host_values_unreadable": 3
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -131,19 +156,19 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.002,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.014,
+    "seconds": 0.034,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -151,27 +176,27 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.046,
+    "seconds": 0.105,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.009,
+    "seconds": 0.276,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.006,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -179,23 +204,23 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.006,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -203,7 +228,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.014,
+    "seconds": 0.018,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -211,31 +236,31 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.01,
+    "seconds": 0.271,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 40.168,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.002,
+    "seconds": 0.274,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.001,
-    "state": "not_run"
+   "npm@yarn": {
+    "seconds": 26.911,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -243,31 +268,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.009,
+    "seconds": 0.019,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.012,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.007,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.005,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.011,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.014,
-    "state": "not_run"
+    "seconds": 109.414,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.017,
+    "seconds": 0.058,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -283,27 +308,27 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.003,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 112.584,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 9.383,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -312,26 +337,53 @@
    }
   },
   "repo": "https://github.com/electron/fiddle",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.4,
-   "snapshot": 22.3
+   "find_modules": 301.5,
+   "snapshot": 31.1
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 24,
-   "declared_starts_count": 1,
-   "ecosystems": [],
-   "entries_or_images_count": 2,
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "electron-fiddle-core",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/core/package.json",
+   "provenance": "build",
+   "root": "packages/core",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "@electron/fiddle-core",
+   "used_by": [
+    "electron-fiddle"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 20,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
    "frameworks": [
     "electron",
     "react"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "electron-fiddle",
+   "kind": "npm-package",
    "languages": [
     "c",
     "css",
@@ -339,14 +391,40 @@
     "javascript",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 823,
+   "manifest": "packages/app/package.json",
+   "provenance": "build",
+   "root": "packages/app",
+   "source_files": 803,
    "surfaces": [
     "webview"
    ],
-   "unit": "project",
+   "unit": "electron-fiddle",
+   "used_by": [],
+   "uses": [
+    "@electron/fiddle-core"
+   ]
+  },
+  {
+   "command_nodes_count": 20,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 12,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "electron-fiddle-monorepo",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "electron-fiddle-monorepo",
    "used_by": [],
    "uses": []
   }
@@ -357,67 +435,8 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "electron-fiddle",
     "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "id": "azure",
-      "name": "azure/login"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "nodejs",
-      "name": "actions/setup-node"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "sentry",
-      "name": "getsentry/action-release"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/attest-build-provenance"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/cache"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/download-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/github-script"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/upload-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "amannn/action-semantic-pull-request"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "dsanders11/project-actions/add-item"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "electron/github-app-auth-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "electron/secret-service-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "peter-evans/create-pull-request"
-     },
      {
       "ecosystem": "npm",
       "group": "dependencies",
@@ -473,16 +492,6 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "@electron/get"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "debug"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "react-aria-components"
      },
      {
@@ -514,24 +523,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "id": "eslint",
-      "name": "eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "jsdom",
-      "name": "jsdom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "prettier",
-      "name": "prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "id": "testinglibrary",
       "name": "@testing-library/dom"
      },
@@ -544,20 +535,8 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "id": "vite",
       "name": "vite"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "vitest",
-      "name": "vitest"
      },
      {
       "ecosystem": "npm",
@@ -617,27 +596,12 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "@eslint/js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "@marshallofsound/ipc"
      },
      {
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "@reforged/maker-appimage"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/debug"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/node"
      },
      {
       "ecosystem": "npm",
@@ -660,14 +624,298 @@
       "name": "@vitejs/plugin-react"
      },
      {
+      "ecosystem": "pypi",
+      "name": "designated"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "c": {
+      "extension/declared": 1
+     },
+     "css": {
+      "extension/declared": 15
+     },
+     "electron": {
+      "package/declared": 1
+     },
+     "i18next": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 33
+     },
+     "jsx": {
+      "extension/declared": 18
+     },
+     "monacoeditor": {
+      "package/declared": 1
+     },
+     "node-test": {
+      "source/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 2
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "python": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "sentry": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 2
+     },
+     "typescript": {
+      "extension/declared": 74,
+      "file/declared": 2
+     },
+     "vite": {
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "electron-fiddle-core",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@electron-internal/extract-zip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@electron/get"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "debug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "@vitest/coverage-v8"
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/debug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/semver"
      },
      {
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "env-paths"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "electron-fiddle-monorepo",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "rpm",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "squashfs-tools",
+      "optional": true
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "azure",
+      "name": "azure/login"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "sentry",
+      "name": "getsentry/action-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest-build-provenance"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "amannn/action-semantic-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dsanders11/project-actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dsanders11/project-actions/add-item"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "electron/github-app-auth-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "electron/secret-service-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/coverage-v8"
      },
      {
       "ecosystem": "npm",
@@ -688,6 +936,22 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "typescript-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@electron-forge/maker-base"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@electron-forge/shared-types"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "dompurify"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "electron-windows-msix"
      }
     ],
     "mentioned": [
@@ -698,20 +962,8 @@
      "azure": {
       "package/declared": 1
      },
-     "bash": {
-      "extension/declared": 2
-     },
-     "c": {
-      "extension/declared": 1
-     },
-     "css": {
-      "extension/declared": 15
-     },
      "dependabot": {
       "file/declared": 1
-     },
-     "electron": {
-      "package/declared": 1
      },
      "eslint": {
       "file/declared": 1,
@@ -720,71 +972,46 @@
      "github.actions": {
       "file/declared": 6
      },
-     "i18next": {
-      "package/declared": 1
-     },
      "javascript": {
-      "extension/declared": 35
+      "extension/declared": 2
      },
      "jsdom": {
       "package/declared": 1
      },
-     "jsx": {
-      "extension/declared": 18
-     },
-     "monacoeditor": {
-      "package/declared": 1
-     },
-     "node-test": {
-      "source/declared": 1
-     },
      "nodejs": {
-      "file/declared": 4,
+      "file/declared": 1,
       "package/declared": 3
      },
      "nvm": {
       "file/declared": 1
      },
      "prettier": {
-      "package/declared": 2
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
       "package/declared": 1
      },
      "sentry": {
-      "package/declared": 2
-     },
-     "testinglibrary": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "typescript": {
-      "extension/declared": 76,
-      "file/declared": 4,
-      "package/declared": 2
+      "file/declared": 1,
+      "package/declared": 1
      },
      "vite": {
-      "package/declared": 3
+      "package/declared": 1
      },
      "vitest": {
-      "file/declared": 3,
-      "package/declared": 2
+      "file/declared": 1,
+      "package/declared": 1
      },
      "yarn": {
       "file/declared": 1
-     },
-     "zod": {
-      "package/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 6,
-   "scope": 17
+   "omission": 4,
+   "scope": 23
   },
   "technologies": [
    "azure",
@@ -854,7 +1081,7 @@
    }
   ],
   "surfaces_by_root": {
-   ".": [
+   "packages/app": [
     "webview"
    ]
   }

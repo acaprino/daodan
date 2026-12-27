@@ -8,23 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "tinyxml2",
   "commit": "9148bdf719e997d1f474be6bcc7943881046dba1",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "b25f3095ba7a703550b9b1db89c1e6b3c5d2a66afc6240428ac49e1604154860",
-   "premap": "518cbb21431e5b26f6db987ee82e333bbb55c177f9badef40cd01e8e893bc8cb",
-   "stack": "5797475c6cfce0d145aeec47017b0dca249c765f23e8cdcc7e7a3d699b44c548",
-   "technologies": "6c010e99a1bf1bfced151ee461c8d7001ef3e8c25e70bc4fad54f08dde11fd7f"
+   "modules": "0c8720dde3165da2dbc96c7d241c60553d1b3a228cc64c146f91078954320a79",
+   "premap": "6712efbfcd68ca69687121aa3c3af35b7b26a2c3de40985d29b92832562c71a1",
+   "stack": "81a183053825141337f0edbdc2be1ff2ffdd85403b22bc11f2801ce4103757ce",
+   "technologies": "712301ca408636410a27a30370e30c42a2f9a41dfbef6979f270c9b10dfdb4cf"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 2
+    "model_partial": 7,
+    "modules_sharing_a_unit": 1,
+    "ownership_ambiguous": 2
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 4,
-    "model_unit_missing": 2,
+    "code_outside_units": 1,
+    "model_partial": 7,
     "no_analyzer": 3
    },
    "stack": {
@@ -34,10 +34,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -53,23 +78,23 @@
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.007,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "cmake@4.4.5": {
-    "seconds": 0.001,
-    "state": "not_run"
+   "cmake@4.5.2": {
+    "seconds": 66.73,
+    "state": "ran"
    },
    "compose@5.6.1": {
-    "seconds": 0.008,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -101,23 +126,23 @@
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 3.73,
+    "state": "ran"
    },
    "meson@1.12.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 11.272,
+    "state": "ran"
    },
    "mise@2026.11.8": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -149,15 +174,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.005,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 60.451,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -173,11 +198,11 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -189,7 +214,7 @@
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -198,33 +223,211 @@
    }
   },
   "repo": "https://github.com/leethomason/tinyxml2.git",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 5.2
+   "find_modules": 142.5,
+   "snapshot": 5.3
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 14,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "command_nodes_count": 15,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 4,
    "frameworks": [],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "libtinyxml2-a",
+   "kind": "make-target",
    "languages": [
     "cpp",
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "Makefile",
+   "provenance": "build",
    "root": ".",
    "source_files": 194,
    "surfaces": [],
-   "unit": "project",
+   "unit": "libtinyxml2.a",
+   "used_by": [
+    "xmltest"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "tinyxml2",
+   "kind": "cmake-project",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "CMakeLists.txt",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 194,
+   "surfaces": [],
+   "unit": "tinyxml2@.@cmake",
+   "used_by": [
+    "xmltest",
+    "xmltest"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "meson"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "tinyxml2@.+",
+   "kind": "meson-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "meson.build",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 194,
+   "surfaces": [],
+   "unit": "tinyxml2@.@meson",
+   "used_by": [
+    "xmltest",
+    "xmltest"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "tinyxml2-test",
+   "kind": "cmake-project",
+   "languages": [],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tinyxml2-test",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "xmltest",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "CMakeLists.txt",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 194,
+   "surfaces": [],
+   "unit": "xmltest@.@cmake",
+   "used_by": [],
+   "uses": [
+    "tinyxml2"
+   ]
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "xmltest@.",
+   "kind": "make-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 194,
+   "surfaces": [],
+   "unit": "xmltest@.@make",
+   "used_by": [],
+   "uses": [
+    "libtinyxml2.a"
+   ]
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "meson"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "xmltest@.+",
+   "kind": "meson-target",
+   "languages": [
+    "cpp",
+    "python"
+   ],
+   "manifest": "meson.build",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 194,
+   "surfaces": [],
+   "unit": "xmltest@.@meson",
+   "used_by": [],
+   "uses": [
+    "tinyxml2"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "xmltest@test",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "xmltest@test",
    "used_by": [],
    "uses": []
   }
@@ -233,11 +436,15 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "libtinyxml2-a",
     "libraries": [
      {
       "ecosystem": "github-actions",
       "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "cmake"
      },
      {
       "ecosystem": "github-actions",
@@ -256,7 +463,7 @@
     "resolved_libraries": 0,
     "technologies": {
      "cmake": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "cplusplus": {
       "extension/declared": 2
@@ -272,6 +479,310 @@
      },
      "python": {
       "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tinyxml2",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "cmake"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ilammy/msvc-dev-cmd"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jwlawson/actions-setup-cmake"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "seanmiddleditch/gha-setup-ninja"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "meson": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tinyxml2-test",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cmake": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tinyxml2@.",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "cmake"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ilammy/msvc-dev-cmd"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jwlawson/actions-setup-cmake"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "seanmiddleditch/gha-setup-ninja"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "meson": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tinyxml2@.+",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "cmake"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ilammy/msvc-dev-cmd"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jwlawson/actions-setup-cmake"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "seanmiddleditch/gha-setup-ninja"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "meson": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "xmltest",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "cmake"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ilammy/msvc-dev-cmd"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jwlawson/actions-setup-cmake"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "seanmiddleditch/gha-setup-ninja"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "meson": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "xmltest@.",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "cmake"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ilammy/msvc-dev-cmd"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jwlawson/actions-setup-cmake"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "seanmiddleditch/gha-setup-ninja"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "meson": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "xmltest@.+",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "cmake"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ilammy/msvc-dev-cmd"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jwlawson/actions-setup-cmake"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "seanmiddleditch/gha-setup-ninja"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "meson": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "xmltest@test",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cmake": {
+      "file/declared": 1
      }
     }
    }
@@ -292,7 +803,30 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "d954675d8aa1f0947d81bc1f74613fa3e2c461a06bed07880121577a13594030",
+    "declared_in": "test/CMakeLists.txt",
+    "image": false,
+    "line": 8,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/xmltest",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "fb949226fa503baab0d7929ea66f84d61d58c2f64b85d891365c304f829a7885",
+    "declared_in": "CMakeLists.txt",
+    "image": false,
+    "line": 46,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/xmltest",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

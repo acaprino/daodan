@@ -8,28 +8,54 @@
   "ai_records_verified_stub": true,
   "case": "clojure-test-runner",
   "commit": "3f288f1f16d167723ad87cc35b1dfee3c1681e10",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "d565b3139092f8e5def6a2c0d50d468b67f1d2714082099991b479d0397f2fb8",
-   "premap": "c778776793b3b15bfb6dfb8d22d57a29f69c3ce9a3247782fc42ad90eab978d7",
-   "stack": "28a7b56e8ae8bc0c1c5f69f9949da2558b9ca9a3c65e0e7c62272eb9cf573de2",
-   "technologies": "819277bbe30901cd0498308fe7e7f7255166e896a45e7c0de51fa0cbee1aca00"
+   "modules": "b57a2e61ea3077e5aaf68712bfc2c42e61251453a0702e7ebd14b6881fcb29cf",
+   "premap": "a8089cd675c2a41c5a69886b4b7987af83d4515fdc253574a21de4a73fa1eb61",
+   "stack": "64209ea25a949995d37a965e23ef41a2c71e49a7d0bd0fcdb786a90c8b8e050e",
+   "technologies": "8a6cc0a65af88f5ff157f88b63a42653c23f5308be51e4626d42a52ba5da0f24"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 1
-   },
+   "modules": {},
    "premap": {
-    "model_not_run": 2,
-    "model_unit_missing": 1,
     "no_analyzer": 1
    },
    "stack": {},
    "technologies": {}
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "clojure"
+   },
+   {
+    "answer": "once",
+    "host": "download.clojure.org",
+    "port": "443",
+    "tool": "clojure"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "clojure"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "clojure"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "clojure"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -60,8 +86,8 @@
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 18.839,
+    "state": "ran"
    },
    "cmake@4.4.5": {
     "seconds": 0.0,
@@ -188,8 +214,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 62.8,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
     "seconds": 0.0,
@@ -237,17 +263,47 @@
    }
   },
   "repo": "https://github.com/cognitect-labs/test-runner",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 0.9
+   "find_modules": 81.8,
+   "snapshot": 0.7
   }
  },
- "runnable_baseline": [],
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "clojure"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "clojure-project",
+   "languages": [],
+   "manifest": "deps.edn",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
  "stack_baseline": {
   "mentioned": [],
-  "modules": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   }
+  ],
   "open_questions_by_issue": {
    "conflict": 0,
    "omission": 0,

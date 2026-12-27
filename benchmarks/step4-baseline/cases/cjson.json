@@ -8,25 +8,25 @@
   "ai_records_verified_stub": true,
   "case": "cjson",
   "commit": "6d9f2443ab071f86e5d9b43025a40929ec41c46c",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "1dbd63c96f2a151812ed09a5f0850ae8c2a6a1bc6976c12c546e1c93101f7c5e",
-   "premap": "df504d574f78bfbb4c0b330e4f10f322cee3cd141301e4e8ba1db1196e6bd03b",
-   "stack": "9137e871fec0da1dec42eb16017247fb67b1d89e4da00e53e60e963b07533d77",
-   "technologies": "2da246e0134f5fa38120a5765f3eddc9515bfa54cc5f1b0c5517a82831c31f39"
+   "modules": "e911398683d2f9426ed86b334be3da2e2ab2d99207707def2666f89233e363ca",
+   "premap": "63bedb8269017ca165a32cd0b360a15f0d37b5beaff72c81f3bad4580b572ce3",
+   "stack": "838389839e85ef7aa60325725211ac1749b884eda7020e3b8263245abb30b11d",
+   "technologies": "1acca08f9b2971c9359a46fcfe493a4917c8414d24940eaa0aa7471db422b6d3"
   },
   "gaps": {
    "modules": {
     "manifest_unreadable": 1,
-    "model_not_run": 4,
-    "model_unit_missing": 4
+    "model_partial": 3,
+    "ownership_ambiguous": 3
    },
    "premap": {
-    "code_outside_units": 2,
+    "ci_not_read": 3,
+    "code_outside_units": 1,
     "manifest_unreadable": 1,
-    "model_not_run": 4,
-    "model_unit_missing": 4,
+    "model_partial": 3,
     "no_analyzer": 4
    },
    "stack": {
@@ -38,7 +38,32 @@
     "host_values_unreadable": 4
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -53,27 +78,27 @@
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "cmake@4.4.5": {
-    "seconds": 0.003,
-    "state": "not_run"
+   "cmake@4.5.2": {
+    "seconds": 18.638,
+    "state": "ran"
    },
    "compose@5.6.1": {
-    "seconds": 0.008,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -81,11 +106,11 @@
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.019,
+    "seconds": 0.023,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -101,19 +126,19 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 3.499,
+    "state": "ran"
    },
    "meson@1.12.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -121,7 +146,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.004,
+    "seconds": 0.002,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -144,12 +169,12 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 20.772,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -157,7 +182,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -173,15 +198,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.014,
+    "seconds": 0.217,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 66.142,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -201,7 +226,7 @@
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -213,7 +238,7 @@
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -222,34 +247,863 @@
    }
   },
   "repo": "https://github.com/DaveGamble/cJSON",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.6,
-   "snapshot": 3.8
+   "find_modules": 109.9,
+   "snapshot": 4.6
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 28,
+   "command_nodes_count": 7,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "make"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "build-testunityrunner-c",
+   "kind": "make-target",
+   "languages": [
+    "c"
+   ],
+   "manifest": "tests/unity/test/Makefile",
+   "provenance": "build",
+   "root": "tests/unity/test",
+   "source_files": 29,
+   "surfaces": [],
+   "unit": "build/testunityRunner.c",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 62,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 4,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "cjson",
+   "kind": "cmake-project",
+   "languages": [
+    "c"
+   ],
+   "manifest": "CMakeLists.txt",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "cJSON",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 62,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "cjson-test",
+   "kind": "cmake-target",
+   "languages": [
+    "c"
+   ],
+   "manifest": "CMakeLists.txt",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "cJSON_test@.@cmake",
+   "used_by": [],
+   "uses": [
+    "cjson"
+   ]
+  },
+  {
+   "command_nodes_count": 62,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "cjson-test@.",
+   "kind": "make-target",
+   "languages": [
+    "c"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "cJSON_test@.@make",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 62,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "cjson@.",
+   "kind": "cmake-target",
+   "languages": [
+    "c"
+   ],
+   "manifest": "CMakeLists.txt",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "cjson",
+   "used_by": [
+    "cJSON_test",
+    "cjson_add",
+    "compare_tests",
+    "fuzz_main",
+    "minify_tests",
+    "misc_tests",
+    "parse_array",
+    "parse_examples",
+    "parse_hex4",
+    "parse_number",
+    "parse_object",
+    "parse_string",
+    "parse_value",
+    "parse_with_opts",
+    "print_array",
+    "print_number",
+    "print_object",
+    "print_string",
+    "print_value",
+    "readme_examples"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "cjson-add",
+   "kind": "cmake-target",
    "languages": [
     "c",
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 101,
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
    "surfaces": [],
-   "unit": "project",
+   "unit": "cjson_add",
    "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "compare-tests",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "compare_tests",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "fuzz-main",
+   "kind": "cmake-target",
+   "languages": [
+    "c"
+   ],
+   "manifest": "fuzzing/CMakeLists.txt",
+   "provenance": "build",
+   "root": "fuzzing",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "fuzz_main",
+   "used_by": [],
+   "uses": [
+    "cjson"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "json-patch-test-suite",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "tests/json-patch-tests/package.json",
+   "provenance": "build",
+   "root": "tests/json-patch-tests",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "json-patch-test-suite",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 62,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "libcjson-a",
+   "kind": "make-target",
+   "languages": [
+    "c"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "libcjson.a",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 62,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "libcjson-so-1-7-19",
+   "kind": "make-target",
+   "languages": [
+    "c"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "libcjson.so.1.7.19",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 62,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "libcjson-utils-a",
+   "kind": "make-target",
+   "languages": [
+    "c"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "libcjson_utils.a",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 62,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "libcjson-utils-so-1-7-19",
+   "kind": "make-target",
+   "languages": [
+    "c"
+   ],
+   "manifest": "Makefile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "libcjson_utils.so.1.7.19",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "minify-tests",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "minify_tests",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "misc-tests",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "misc_tests",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "parse-array",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "parse_array",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "parse-examples",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "parse_examples",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "parse-hex4",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "parse_hex4",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "parse-number",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "parse_number",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "parse-object",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "parse_object",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "parse-string",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "parse_string",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "parse-value",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "parse_value",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "parse-with-opts",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "parse_with_opts",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "print-array",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "print_array",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "print-number",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "print_number",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "print-object",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "print_object",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "print-string",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "print_string",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "print-value",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "print_value",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "readme-examples",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "readme_examples",
+   "used_by": [],
+   "uses": [
+    "cjson",
+    "unity"
+   ]
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-test-runners-testproductioncode2-runner-c",
+   "kind": "make-target",
+   "languages": [
+    "c"
+   ],
+   "manifest": "tests/unity/examples/example_1/makefile",
+   "provenance": "build",
+   "root": "tests/unity/examples/example_1",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "test/test_runners/TestProductionCode2_Runner.c",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-test-runners-testproductioncode-runner-c",
+   "kind": "make-target",
+   "languages": [
+    "c"
+   ],
+   "manifest": "tests/unity/examples/example_1/makefile",
+   "provenance": "build",
+   "root": "tests/unity/examples/example_1",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "test/test_runners/TestProductionCode_Runner.c",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 18,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "unity",
+   "kind": "cmake-target",
+   "languages": [
+    "c",
+    "python"
+   ],
+   "manifest": "tests/CMakeLists.txt",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "unity",
+   "used_by": [
+    "cjson_add",
+    "compare_tests",
+    "minify_tests",
+    "misc_tests",
+    "parse_array",
+    "parse_examples",
+    "parse_hex4",
+    "parse_number",
+    "parse_object",
+    "parse_string",
+    "parse_value",
+    "parse_with_opts",
+    "print_array",
+    "print_number",
+    "print_object",
+    "print_string",
+    "print_value",
+    "readme_examples"
+   ],
    "uses": []
   }
  ],
@@ -257,7 +1111,27 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "build-testunityrunner-c",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 3
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "rubocop": {
+      "file/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     }
+    }
+   },
+   {
+    "id": "cjson",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -269,13 +1143,256 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "google/oss-fuzz"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "google/oss-fuzz/infra/cifuzz/actions/build_fuzzers"
      },
      {
       "ecosystem": "github-actions",
       "name": "google/oss-fuzz/infra/cifuzz/actions/run_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cjson-add",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cjson-test",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/build_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/run_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cjson-test@.",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/build_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/run_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cjson@.",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/build_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/run_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "compare-tests",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "fuzz-main",
+    "libraries": [],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
@@ -283,38 +1400,706 @@
       "extension/declared": 1
      },
      "c": {
-      "extension/declared": 20
+      "extension/declared": 1
      },
      "cmake": {
-      "file/declared": 3
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "json-patch-test-suite",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "libcjson-a",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/build_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/run_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
      },
      "github.actions": {
       "file/declared": 2
      },
      "make": {
-      "file/declared": 5
-     },
-     "nodejs": {
       "file/declared": 1
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "libcjson-so-1-7-19",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/build_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/run_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "libcjson-utils-a",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/build_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/run_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "libcjson-utils-so-1-7-19",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/build_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google/oss-fuzz/infra/cifuzz/actions/run_fuzzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "minify-tests",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
      },
      "python": {
       "extension/declared": 1
      },
-     "rubocop": {
-      "file/declared": 1
-     },
      "ruby": {
-      "extension/declared": 6
+      "extension/declared": 3
      },
      "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "misc-tests",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
       "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "parse-array",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "parse-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "parse-hex4",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "parse-number",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "parse-object",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "parse-string",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "parse-value",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "parse-with-opts",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "print-array",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "print-number",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "print-object",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "print-string",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "print-value",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "readme-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-test-runners-testproductioncode-runner-c",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 3
+     },
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-test-runners-testproductioncode2-runner-c",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 3
+     },
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "unity",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 12
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "ruby": {
+      "extension/declared": 3
+     },
+     "travisci": {
+      "file/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 0,
+   "omission": 8,
    "scope": 0
   },
   "technologies": [
@@ -332,7 +2117,228 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "00319cedf2f71bf15e8d41c2ee955b040fc212f03d7a5d7c7a66b029755d3e5c",
+    "declared_in": "tests/CMakeLists.txt#parse_examples",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/parse_examples",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1c91a1f8e50100f73147a6b9303ad48c7b6e1ae0a9793298298af995d38af11e",
+    "declared_in": "tests/CMakeLists.txt#cjson_add",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/cjson_add",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "223739443d422d550b6467a48b16ab4b6a4bf7523c4507845c2540771ebf8dcb",
+    "declared_in": "tests/CMakeLists.txt#parse_string",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/parse_string",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "2b415918add7dc9207b7cbabfd3d8ea00cf6578198a593b4bb411c083ba3975c",
+    "declared_in": "tests/CMakeLists.txt#print_value",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/print_value",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "3d7adfb2afe1a131db025210cbc7612bab92d7e757a1316d39070273cb8995be",
+    "declared_in": "tests/CMakeLists.txt#misc_tests",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/misc_tests",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "42d25e02212d48cb0779c3fb4a4844e4eaf5031489a4c959b9e247b2f2a56487",
+    "declared_in": "tests/CMakeLists.txt#parse_with_opts",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/parse_with_opts",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "4ad0a2f721b7d479485742032a05a9349baab93e51b0461be0660ca6c31a7c4e",
+    "declared_in": "tests/CMakeLists.txt#parse_object",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/parse_object",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "773aa7d35bfe84cb8f69f026b839e24fa7e89fa9ffacf82f1d1a5b438195a002",
+    "declared_in": "tests/CMakeLists.txt#parse_number",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/parse_number",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "7988276720430245538ba70948fe50b73c39776fe927110cc068962dbe532e8b",
+    "declared_in": "tests/CMakeLists.txt#parse_hex4",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/parse_hex4",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "80bd0d17b3ce692e4e9a9e66bdbeffc8ded19480f2b6cee9a4f912fcc129c709",
+    "declared_in": "tests/CMakeLists.txt#readme_examples",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/readme_examples",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "88d9de2e700d638e87eef23fde3f818ba595bc016112ae727ddab55d0c7c100c",
+    "declared_in": "tests/CMakeLists.txt#compare_tests",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/compare_tests",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8e0d041efe3f135044cb399380238714f8a415793bed8d1cce449c63384f9c1b",
+    "declared_in": "tests/CMakeLists.txt#minify_tests",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/minify_tests",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "9269056a3c4b82172d782cedfd9052490771fa4308b82c155027e056fc52cc54",
+    "declared_in": "tests/CMakeLists.txt#parse_value",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/parse_value",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b46143a7e0f7c03bb89e37bfaa518f5a7452f8111a45ec6601246d0d733ad840",
+    "declared_in": "tests/CMakeLists.txt#parse_array",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/parse_array",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c1e3d979b4bb9d173fb5d7bfa91ec166858002968c84427c17b0e1d88455ec71",
+    "declared_in": "tests/CMakeLists.txt#print_string",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/print_string",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d142b412d0e947541a0e96b82389c0f5524006c43944966f4c68e5771b874279",
+    "declared_in": "CMakeLists.txt",
+    "image": false,
+    "line": 245,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/cJSON_test",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d188bae0b9741090b02967c245ccade97e106c4f574cb2f17b03c3c5f562359b",
+    "declared_in": "tests/CMakeLists.txt#print_number",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/print_number",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d436ba889898c9fda4f9c1e7ee555e3d3435689ce1efa8c1984ee128a11914c3",
+    "declared_in": "tests/CMakeLists.txt#print_object",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/print_object",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d453d45fd1b9ad8dfe4299e11e62d6112e90c3369d7adbe5a64cd281a501de35",
+    "declared_in": "fuzzing/CMakeLists.txt",
+    "image": false,
+    "line": 31,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/fuzzing/fuzz_main",
+    "root": "fuzzing",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "da9bc593284f9f72a8927a984c6f8c839e99fb589c89e0622c52ceb6a3acb63e",
+    "declared_in": "tests/CMakeLists.txt#print_array",
+    "image": false,
+    "line": 75,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/tests/print_array",
+    "root": "tests",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

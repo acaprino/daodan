@@ -8,23 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "leptos-start-axum",
   "commit": "6de10e4e89c80fea5121a95ed163a2b7da1b51dd",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "6909de7daa82aab4d3992fe9fc8967d237623cf5c2b51d7a3482c0ab88c717da",
-   "premap": "1bef0a722b9c4d12d960dc623b29645bf6f75233d5306c4f8f35fb5c7cb721bf",
-   "stack": "b9bf12b45abab40f6b5436d877dfaccc7d06b874a0fc3e8a522245e9eca6a5a9",
-   "technologies": "d352e5441f4664dd431b1351e4e2c335c0b97a69625b2629d6f689f7fada6d28"
+   "modules": "ed30d8e34f49100e22c8854a5faaf406270625e72cda578affcbee3ed075dcfd",
+   "premap": "6b9e6e5a65625fe334a5b95afff921603504af91c90bc51e76bf59ad0ce9a43f",
+   "stack": "9e78b7ad00e6532902bb2be3484dbd4cea6de7d622f5ccf31cc50c534934d44e",
+   "technologies": "f82327b66ca95b3d53a8b1e3de62fe45d92e5b8e174c46a120c3606dbf3557b7"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 2
+    "dependency_check_unavailable": 2,
+    "model_unit_missing": 1
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 4,
-    "model_unit_missing": 2,
+    "code_outside_units": 1,
+    "dependency_check_unavailable": 2,
+    "model_unit_missing": 1,
     "not_executed": 1
    },
    "stack": {
@@ -34,7 +34,32 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -69,7 +94,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -125,12 +150,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 19.695,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -140,9 +165,9 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 20.166,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -169,8 +194,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 84.833,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -185,8 +210,8 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 42.1,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
@@ -202,14 +227,37 @@
    }
   },
   "repo": "https://github.com/leptos-rs/start-axum",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.3,
-   "snapshot": 0.9
+   "find_modules": 167.0,
+   "snapshot": 1.5
   }
  },
  "runnable_baseline": [
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "end2end",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "end2end/package.json",
+   "provenance": "build",
+   "root": "end2end",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "end2end",
+   "used_by": [],
+   "uses": []
+  },
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
@@ -221,13 +269,12 @@
    "kind": "source-tree",
    "languages": [
     "css",
-    "rust",
-    "typescript"
+    "rust"
    ],
    "manifest": null,
    "provenance": "virtual",
    "root": ".",
-   "source_files": 6,
+   "source_files": 4,
    "surfaces": [],
    "unit": "project",
    "used_by": [],
@@ -238,7 +285,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "end2end",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -271,17 +318,25 @@
       "file/declared": 1,
       "package/declared": 1
      },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
      "rust": {
       "extension/declared": 1,
       "file/declared": 1
      },
      "scss": {
       "extension/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 1,
-      "file/declared": 1,
-      "package/declared": 1
      }
     }
    }

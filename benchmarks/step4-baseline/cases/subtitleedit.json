@@ -81,23 +81,21 @@
   "ai_records_verified_stub": true,
   "case": "subtitleedit",
   "commit": "65e74c985991acec4bbb6813c72f39dc7807b7ca",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "80a4bf1fdfce80605dc98bcf8ee617e810e89329269d604f6581b9f2efd005ae",
-   "premap": "f12274d86a0bbc8833c8f2fcbf68dd69fbaa20c1dc671a48be7d269b2acad67f",
-   "stack": "90b2c086cb2b811dbed75e91bc07320f54cd9f6106297c3fe4786bb1218d7302",
-   "technologies": "47911a044355cd15366b709f76a333dd22bdf6d3f66fe5e885356ba070646d78"
+   "modules": "9b2024402428641d7072ef0aa84a7d826c15b4229135c960f6764a36857ad8bf",
+   "premap": "3ce43deb87d1e488bc926de0e24f111afba0d3f5b7e1ee0923d75d68564b0cce",
+   "stack": "97cfc45a434be8835d343f47339ad0679d564813217ab0935da6fd7e0f1a1c67",
+   "technologies": "e06bbc9997a452137231df7c5dc19b8070384606666e7bbd20366eb474be94f3"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 10
+    "model_partial": 16
    },
    "premap": {
     "code_outside_units": 3,
-    "model_not_run": 2,
-    "model_unit_missing": 10,
+    "model_partial": 16,
     "no_analyzer": 4
    },
    "stack": {
@@ -109,7 +107,44 @@
     "host_values_unreadable": 12
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.011,
@@ -120,19 +155,19 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.008,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.022,
+    "seconds": 0.023,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.012,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.075,
+    "seconds": 0.07,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -140,28 +175,28 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.013,
-    "state": "not_needed"
-   },
-   "compose@5.6.1": {
-    "seconds": 0.26,
-    "state": "not_needed"
-   },
-   "composer-scripts@daodan/premap/v2": {
     "seconds": 0.012,
     "state": "not_needed"
    },
+   "compose@5.6.1": {
+    "seconds": 0.226,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.013,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.036,
+    "seconds": 0.025,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.025,
-    "state": "not_run"
+    "seconds": 35.992,
+    "state": "ran"
    },
    "gitmodules@daodan/premap/v2": {
     "seconds": 0.0,
@@ -172,7 +207,7 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.013,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
@@ -180,11 +215,11 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.023,
+    "seconds": 0.021,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.014,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -192,11 +227,11 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.055,
+    "seconds": 0.049,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
@@ -208,31 +243,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.051,
+    "seconds": 0.041,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.035,
+    "seconds": 0.031,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.027,
+    "seconds": 0.023,
     "state": "ran"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.015,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.037,
+    "seconds": 0.03,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.087,
-    "state": "not_run"
+    "seconds": 55.808,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.053,
+    "seconds": 0.069,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -248,11 +283,11 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.011,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.013,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -264,7 +299,7 @@
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.013,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -273,39 +308,283 @@
    }
   },
   "repo": "https://github.com/SubtitleEdit/subtitleedit",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 3.8,
-   "snapshot": 169.7
+   "find_modules": 94.3,
+   "snapshot": 124.9
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 8,
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "dotnet"
+   ],
    "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "libsetests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/libse/LibSETests.csproj",
+   "provenance": "build",
+   "root": "tests/libse",
+   "source_files": 267,
+   "surfaces": [],
+   "unit": "LibSETests",
+   "used_by": [],
+   "uses": [
+    "libse"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "libuilogictests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/libuilogic/LibUiLogicTests.csproj",
+   "provenance": "build",
+   "root": "tests/libuilogic",
+   "source_files": 155,
+   "surfaces": [],
+   "unit": "LibUiLogicTests",
+   "used_by": [],
+   "uses": [
+    "libuilogic"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "seconvtests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/seconv/SeConvTests.csproj",
+   "provenance": "build",
+   "root": "tests/seconv",
+   "source_files": 73,
+   "surfaces": [],
+   "unit": "SeConvTests",
+   "used_by": [],
+   "uses": [
+    "seconv"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
    "frameworks": [
     "avalonia"
    ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "subtitleedit",
+   "kind": "dotnet-project",
    "languages": [
     "csharp",
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 4528,
+   "manifest": "src/ui/UI.csproj",
+   "provenance": "build",
+   "root": "src/ui",
+   "source_files": 1982,
    "surfaces": [
     "desktop"
    ],
+   "unit": "SubtitleEdit",
+   "used_by": [
+    "UITests",
+    "UiBenchmarks"
+   ],
+   "uses": [
+    "libse",
+    "libuilogic"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "uitests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/UI/UITests.csproj",
+   "provenance": "build",
+   "root": "tests/UI",
+   "source_files": 945,
+   "surfaces": [],
+   "unit": "UITests",
+   "used_by": [],
+   "uses": [
+    "SubtitleEdit"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "uibenchmarks",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/benchmarks/UiBenchmarks.csproj",
+   "provenance": "build",
+   "root": "tests/benchmarks",
+   "source_files": 67,
+   "surfaces": [],
+   "unit": "UiBenchmarks",
+   "used_by": [],
+   "uses": [
+    "SubtitleEdit",
+    "libse"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "libse",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/libse/LibSE.csproj",
+   "provenance": "build",
+   "root": "src/libse",
+   "source_files": 775,
+   "surfaces": [],
+   "unit": "libse",
+   "used_by": [
+    "LibSETests",
+    "SubtitleEdit",
+    "UiBenchmarks",
+    "libuilogic",
+    "seconv"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "libuilogic",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/libuilogic/LibUiLogic.csproj",
+   "provenance": "build",
+   "root": "src/libuilogic",
+   "source_files": 203,
+   "surfaces": [],
+   "unit": "libuilogic",
+   "used_by": [
+    "LibUiLogicTests",
+    "SubtitleEdit",
+    "seconv"
+   ],
+   "uses": [
+    "libse"
+   ]
+  },
+  {
+   "command_nodes_count": 7,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 11,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "dotnet-workspace",
+   "languages": [
+    "csharp",
+    "python"
+   ],
+   "manifest": "SubtitleEdit.sln",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 11,
+   "surfaces": [],
    "unit": "project",
    "used_by": [],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "seconv",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/seconv/SeConv.csproj",
+   "provenance": "build",
+   "root": "src/seconv",
+   "source_files": 50,
+   "surfaces": [],
+   "unit": "seconv",
+   "used_by": [
+    "SeConvTests"
+   ],
+   "uses": [
+    "libse",
+    "libuilogic"
+   ]
   }
  ],
  "stack_baseline": {
@@ -315,6 +594,189 @@
    "openai"
   ],
   "modules": [
+   {
+    "id": "libse",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NETStandard.Library"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "UTF.Unknown"
+     }
+    ],
+    "mentioned": [
+     "openai"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 26
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "libsetests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit.v3"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp.NativeAssets.Linux"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.collector"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "xunit.runner.visualstudio"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 15
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "libuilogic",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp.HarfBuzz"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "WeCantSpell.Hunspell"
+     }
+    ],
+    "mentioned": [
+     "geminiai",
+     "openai"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 21
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "libuilogictests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit.v3"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "HarfBuzzSharp.NativeAssets.Linux"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp.NativeAssets.Linux"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.collector"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "xunit.runner.visualstudio"
+     }
+    ],
+    "mentioned": [
+     "openai"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 15
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   },
    {
     "id": "project",
     "libraries": [
@@ -367,12 +829,146 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "flatpak/flatpak-github-actions"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "flatpak/flatpak-github-actions/flatpak-builder"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ghcr.io/flathub-infra/flatpak-github-actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
      },
      {
       "ecosystem": "github-actions",
       "name": "softprops/action-gh-release"
      },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 3
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "github.pages": {
+      "package/declared": 3
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "seconv",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "HarfBuzzSharp.NativeAssets.Linux"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SkiaSharp.NativeAssets.Linux"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Spectre.Console"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Spectre.Console.Cli"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "seconvtests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit.v3"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.collector"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "xunit.runner.visualstudio"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "subtitleedit",
+    "libraries": [
      {
       "ecosystem": "nuget",
       "id": "avalonia",
@@ -385,20 +981,7 @@
      },
      {
       "ecosystem": "nuget",
-      "id": "xunit",
-      "name": "xunit.v3"
-     },
-     {
-      "ecosystem": "nuget",
       "name": "Avalonia.Fonts.Inter"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Avalonia.Headless"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Avalonia.Headless.XUnit"
      },
      {
       "ecosystem": "nuget",
@@ -411,10 +994,6 @@
      {
       "ecosystem": "nuget",
       "name": "AvaloniaUI.DiagnosticsSupport"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "BenchmarkDotNet"
      },
      {
       "ecosystem": "nuget",
@@ -446,7 +1025,7 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "Microsoft.NET.Test.Sdk"
+      "name": "Microsoft.NETCore.App"
      },
      {
       "ecosystem": "nuget",
@@ -466,23 +1045,11 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "SkiaSharp"
-     },
-     {
-      "ecosystem": "nuget",
       "name": "SkiaSharp.HarfBuzz"
      },
      {
       "ecosystem": "nuget",
       "name": "SkiaSharp.NativeAssets.Linux"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Spectre.Console"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Spectre.Console.Cli"
      },
      {
       "ecosystem": "nuget",
@@ -495,14 +1062,86 @@
      {
       "ecosystem": "nuget",
       "name": "Tmds.DBus.Protocol"
+     }
+    ],
+    "mentioned": [
+     "github",
+     "openai"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "avalonia": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 292
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "uibenchmarks",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Avalonia.Headless"
      },
      {
       "ecosystem": "nuget",
-      "name": "UTF.Unknown"
+      "name": "BenchmarkDotNet"
      },
      {
       "ecosystem": "nuget",
-      "name": "WeCantSpell.Hunspell"
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "uitests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit.v3"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Avalonia.Headless.XUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
      },
      {
       "ecosystem": "nuget",
@@ -513,50 +1152,31 @@
       "name": "xunit.runner.visualstudio"
      }
     ],
-    "mentioned": [
-     "geminiai",
-     "github",
-     "openai"
-    ],
+    "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "avalonia": {
-      "package/declared": 2
-     },
-     "bash": {
-      "extension/declared": 3
-     },
      "csharp": {
-      "extension/declared": 472
+      "extension/declared": 94
      },
      "dotnet": {
-      "file/declared": 9
-     },
-     "github.actions": {
-      "file/declared": 7
-     },
-     "github.pages": {
-      "package/declared": 3
+      "file/declared": 1
      },
      "msbuild": {
-      "file/declared": 9
+      "file/declared": 1
      },
      "nuget": {
-      "file/declared": 9
-     },
-     "python": {
-      "extension/declared": 2
+      "file/declared": 1
      },
      "xunit": {
-      "package/declared": 4
+      "package/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 13,
-   "scope": 3
+   "omission": 12,
+   "scope": 6
   },
   "technologies": [
    "avalonia",
@@ -573,9 +1193,43 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "0370737e6993b239a088430c80a0681265aa902c91782323bf25dff7c17c89e9",
+    "declared_in": "tests/benchmarks/UiBenchmarks.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "tests/benchmarks",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "60b99fc414d5f13a542f186ea49fe71c8a6e132624613a193709e099fa3257fe",
+    "declared_in": "src/ui/UI.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/ui",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "9a73cab80b2ffd4d9de836854a21fd73ac8b038d32e3c92b74ceea5596bbc087",
+    "declared_in": "src/seconv/SeConv.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/seconv",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {
-   ".": [
+   "src/ui": [
     "desktop"
    ]
   }

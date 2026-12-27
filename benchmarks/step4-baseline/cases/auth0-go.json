@@ -8,24 +8,24 @@
   "ai_records_verified_stub": true,
   "case": "auth0-go",
   "commit": "c497850bb91f05f452572aac022945ba9d5ab857",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "7d6955fee8cf671f808b6ff977b7b461bea190af205c554681a940ec8249b9ca",
-   "premap": "e939d8fea76e270c8630c56b27c4b4b58b74025d15ffcfd7037c86641a754ec2",
-   "stack": "b263bccffdee476385017addb1ac4f4b83ef2f5de335a92642dadff390ef6f48",
-   "technologies": "6218c67d576d74958311fce965f850845ecf03fd435d63b3e557febe3f400a63"
+   "modules": "466a268d6b41be906dd150f486e984090bab9c786a9a7f1d92b810efbca9edfc",
+   "premap": "c3ac7b34c6e1405e7d5571568a482b68d464ca5326f9fb4cd1e9ec64364ae90c",
+   "stack": "b4347187b789e9b137f6146b7f65c600426423d7ecca2302e3f2f2dda50c58c4",
+   "technologies": "d1c2b3a22c34c536de1560ca6dc458403b3cfbd97afe8786ffbb8ac6f420e059"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 5,
-    "model_unit_missing": 3
+    "model_partial": 3
    },
    "premap": {
-    "code_outside_units": 4,
-    "model_not_run": 5,
-    "model_unit_missing": 3,
-    "no_analyzer": 3
+    "code_outside_units": 1,
+    "image_build_unstated": 2,
+    "model_partial": 3,
+    "no_analyzer": 3,
+    "toolchain_unavailable": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -34,7 +34,38 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "storage.googleapis.com",
+    "port": "443",
+    "tool": "go"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -45,7 +76,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -57,8 +88,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 206.198,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -69,7 +100,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -81,7 +112,7 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.256,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -93,8 +124,8 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 28.438,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
@@ -129,24 +160,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.001,
+    "seconds": 0.23,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 39.844,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.249,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 22.578,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -173,8 +204,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 99.015,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -202,37 +233,86 @@
    }
   },
   "repo": "https://github.com/auth0-samples/auth0-golang-web-app",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 1.2
+   "find_modules": 397.3,
+   "snapshot": 3.0
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 2,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "command_nodes_count": 1,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
    "frameworks": [
     "gin"
    ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "01-login",
+   "kind": "go-module",
    "languages": [
     "css",
     "go",
     "html",
     "javascript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 21,
+   "manifest": "01-Login/go.mod",
+   "provenance": "build",
+   "root": "01-Login",
+   "source_files": 14,
    "surfaces": [],
-   "unit": "project",
+   "unit": "01-Login",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "auth0-golang-web-app-tests",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "tests/package.json",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "auth0-golang-web-app-tests",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "myapp",
+   "kind": "go-module",
+   "languages": [
+    "go",
+    "html"
+   ],
+   "manifest": "01-Login-Quickstart/go.mod",
+   "provenance": "build",
+   "root": "01-Login-Quickstart",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "myapp",
    "used_by": [],
    "uses": []
   }
@@ -241,22 +321,8 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "01-login",
     "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "id": "nodejs",
-      "name": "actions/setup-node"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "go",
-      "id": "auth0",
-      "name": "github.com/auth0/go-auth0/v2"
-     },
      {
       "ecosystem": "go",
       "id": "gin",
@@ -264,11 +330,59 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/bytedance/sonic"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/chenzhuoyu/base64x"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/coreos/go-oidc/v3"
      },
      {
       "ecosystem": "go",
+      "name": "github.com/gabriel-vasile/mimetype"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/gin-contrib/sessions"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gin-contrib/sse"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-jose/go-jose/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-playground/locales"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-playground/universal-translator"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-playground/validator/v10"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/goccy/go-json"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/golang/protobuf"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/context"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/securecookie"
      },
      {
       "ecosystem": "go",
@@ -280,8 +394,108 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/json-iterator/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/klauspost/cpuid/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leodido/go-urn"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-isatty"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/modern-go/concurrent"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/modern-go/reflect2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pelletier/go-toml/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/twitchyliquid64/golang-asm"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/ugorji/go/codec"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/arch"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/crypto"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/net"
+     },
+     {
+      "ecosystem": "go",
       "name": "golang.org/x/oauth2"
      },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "google.golang.org/appengine"
+     },
+     {
+      "ecosystem": "go",
+      "name": "google.golang.org/protobuf"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "gin": {
+      "package/declared": 1
+     },
+     "golang": {
+      "extension/declared": 8,
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jquery": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "auth0-golang-web-app-tests",
+    "libraries": [
      {
       "ecosystem": "npm",
       "group": "devDependencies",
@@ -292,45 +506,114 @@
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "auth0": {
-      "env/mentioned": 2,
-      "package/declared": 1
-     },
-     "bash": {
-      "extension/declared": 2
-     },
-     "css": {
+     "javascript": {
       "extension/declared": 1
      },
-     "dependabot": {
-      "file/declared": 1
-     },
-     "docker": {
-      "file/declared": 2
-     },
-     "gin": {
-      "package/declared": 1
-     },
-     "github.actions": {
-      "file/declared": 2
-     },
-     "golang": {
-      "extension/declared": 8,
-      "file/declared": 4,
-      "package/declared": 2
-     },
-     "javascript": {
-      "extension/declared": 2
-     },
-     "jquery": {
-      "package/declared": 2
-     },
      "nodejs": {
-      "file/declared": 1,
-      "package/declared": 1
+      "file/declared": 1
      },
      "playwright": {
       "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "myapp",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "id": "auth0",
+      "name": "github.com/auth0/go-auth0/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/PuerkitoBio/rehttp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/decred/dcrd/dcrec/secp256k1/v4"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/goccy/go-json"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/uuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/securecookie"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/sessions"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/joho/godotenv"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/blackmagic"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/httpcc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/httprc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/iter"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/jwx/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/option"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/segmentio/asm"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.devnw.com/structs"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/crypto"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/oauth2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "auth0": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "golang": {
+      "file/declared": 2,
       "package/declared": 1
      }
     }
@@ -338,7 +621,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 2,
+   "omission": 0,
    "scope": 6
   },
   "technologies": [
@@ -358,7 +641,30 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "01-Login-Quickstart/go.mod#myapp",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "01-Login-Quickstart",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "01-Login/go.mod#01-Login",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "01-Login",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

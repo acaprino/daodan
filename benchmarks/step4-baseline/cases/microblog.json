@@ -8,20 +8,17 @@
   "ai_records_verified_stub": true,
   "case": "microblog",
   "commit": "a975ef64864354867c88e0ed3a17ba7d17dca752",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "59c5a9567d28d6cef90533e4715ea0d589a54944a1da2c75361caddf1426025f",
-   "premap": "b39532a6087ec7da774b8a9fa8d6496e1a39498312ada25af62c27deedfd882d",
-   "stack": "9696c33ca34c47047ca8cb5d5d871b597ccb381ef08b60c1be078837977d3a30",
-   "technologies": "37585f9d3a0415fff23f8c4ba2803e586b23eab5ae7a92a9887264175843e1b9"
+   "modules": "688878611216de2b30a8f2d31d5e69c6ee4c9c3ff48e8b8d3e2fefbccbf3adb5",
+   "premap": "4f2a8217671fd338fe2088e5fea675835a36a34d5c9830575ee4c81955a30f90",
+   "stack": "319498d03775dfa04be6a5179203595cb4cd3343e3ac435c48d126f297d37771",
+   "technologies": "e1f27d0680db15512e137ef79b9be324d4806ceee431d3cfb01c7e8864cfb820"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 3
-   },
+   "modules": {},
    "premap": {
-    "model_not_run": 3,
     "no_analyzer": 4
    },
    "stack": {},
@@ -38,7 +35,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -50,8 +47,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 182.193,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -62,7 +59,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -78,7 +75,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -126,7 +123,7 @@
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.025,
     "state": "ran"
    },
    "profiles-files@daodan/premap/v3": {
@@ -134,7 +131,7 @@
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -146,15 +143,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.009,
+    "seconds": 0.018,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 90.084,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.009,
+    "seconds": 0.044,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -178,8 +175,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.008,
-    "state": "not_run"
+    "seconds": 11.0,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -195,11 +192,11 @@
    }
   },
   "repo": "https://github.com/miguelgrinberg/microblog",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 1.5
+   "find_modules": 283.9,
+   "snapshot": 1.6
   }
  },
  "runnable_baseline": [
@@ -209,7 +206,7 @@
    "ecosystems": [
     "python"
    ],
-   "entries_or_images_count": 1,
+   "entries_or_images_count": 3,
    "frameworks": [
     "flask"
    ],
@@ -467,7 +464,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 56,
     "technologies": {
      "alembic": {
       "package/declared": 1
@@ -568,6 +565,17 @@
     "line": 1,
     "mode": "start",
     "program": "sh",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
     "root": ".",
     "service": null,
     "surface": null

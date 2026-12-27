@@ -8,20 +8,17 @@
   "ai_records_verified_stub": true,
   "case": "monitorcontrol",
   "commit": "7cfe64500d19cbbcbf82121a91c826f658a403bd",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "fa0ec2bd21db1ae7c4d68b0b50ad4611c1119a810616b69cc0d8cfcde24fb404",
-   "premap": "914c14866648d8aa492a3eece8622e5cf75e9133d28d175e011541de42000374",
-   "stack": "fe771e5c53bf9b93cd5a3770c6ff3e436fbe6469bc99580b104777af429e18dd",
-   "technologies": "bb57d41bd0eedef5c01212cc1fa1c43d22225f081f3708831e2d73af472afc6f"
+   "modules": "e797b185b783b3f7b3c0588c0a8a8cb930b31a0b7c88f1e2b1145fc8b7a87fbd",
+   "premap": "ce22fd72e5c578704e4bfe746a345cbe65cef9e061365f3c92fac795472829ca",
+   "stack": "67dd119c73c0740fc7f08efd123568349c915df2497556665ce3350693097ffc",
+   "technologies": "f5b0ea206867fa3e36fa594e0add5e6db344c2a9519ed4482869e3291e3633a6"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 1
-   },
+   "modules": {},
    "premap": {
-    "model_not_run": 1,
     "no_analyzer": 1
    },
    "stack": {
@@ -42,7 +39,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -54,7 +51,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "cargo@1.99.1": {
@@ -70,7 +67,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -94,7 +91,7 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "gradle@9.9.1": {
@@ -170,11 +167,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -186,15 +183,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 79.104,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -239,11 +236,11 @@
    }
   },
   "repo": "https://github.com/MonitorControl/MonitorControl",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 1.0
+   "find_modules": 79.4,
+   "snapshot": 1.5
   }
  },
  "runnable_baseline": [],
