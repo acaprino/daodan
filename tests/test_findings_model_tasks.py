@@ -305,12 +305,12 @@ class Cut:
     """An engine whose Mukade gives `text` and says it is cut, read by Daodan's own reader of the reply."""
     NAME = "cut"
 
-    def __init__(self, text):
-        self.text, self.calls = text, 0
+    def __init__(self, text, **reply):
+        self.text, self.reply, self.calls = text, reply, 0
 
     def run(self, task, say=lambda kind, **data: None, cancelled=lambda: False):
         self.calls += 1
-        return engines._ask_outcome("done", 0, {**CUT_REPLY, "text": self.text}, "", 1, say)
+        return engines._ask_outcome("done", 0, {**CUT_REPLY, **self.reply, "text": self.text}, "", 1, say)
 
 
 OK = {"type": "object", "additionalProperties": False, "required": ["ok"], "properties": {"ok": {"type": "boolean"}}}
@@ -349,11 +349,12 @@ def test_one_cut_call_of_a_task_leaves_its_record_to_be_asked_again(tmp_path, mo
     assert delegated_tasks.state(task, record, "sources", {}) == "stale"
 
 
-def test_a_cut_answer_with_a_valid_prefix_is_no_answer_of_the_consolidation(monkeypatch):
+def test_a_cut_answer_with_a_valid_prefix_is_no_answer_of_the_consolidation(tmp_path, monkeypatch):
     from daodan.core import graph_consolidation, llm_orchestrator
     monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda prompt, name=None: prompt)
     engine, gaps = Cut('{"ok":true} {"ok":'), []
-    assert graph_consolidation._ask_json(engine, "s", OK, "p", gaps=gaps, schema_name="entry_shapes") is None
+    assert graph_consolidation._ask_json(engine, "s", OK, "p", gaps=gaps, schema_name="entry_shapes",
+                                        manifest=tmp_path / "manifest.sqlite") is None
     assert engine.calls == 1 and gaps == [
         {"kind": "box_engine_failed", "detail": f"entry_shapes: {delegated_tasks.CUT}"}]
 
@@ -402,6 +403,111 @@ def test_a_cut_answer_to_a_question_of_the_map_is_refused_with_its_cause():
     review.prompt = lambda **_given: review.refused
     outcome = Cut('{"disposition":"excluded","reason":"it starts nothing"}').run({})
     assert review.advance(outcome) == delegated_tasks.CUT and recorded == []
+
+
+# ------------------------------------------------------------------- one turn for every caller (`delegated_tasks.turn`)
+
+def callers(tmp_path, monkeypatch, mask):
+    """The three callers of a structured call, each `call(engine, cancelled) -> the kinds and causes of its gaps`."""
+    from daodan import ui
+    from daodan.core import graph_consolidation, llm_orchestrator, ui_context
+    monkeypatch.setattr(delegated_tasks, "_masked", mask)
+    monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda text, name=None: mask(text))
+    log = tmp_path / delegated_tasks.CALLS
+    task = delegated_tasks.Task("one", 1, OK, lambda given, ask, project: ask("s", OK, "p"),
+                                lambda given, answer, project: (answer, []))
+
+    def delegated(engine, cancelled):
+        return delegated_tasks.run(task, {}, engine, log=log, cancelled=cancelled)["gaps"]
+
+    def consolidation(engine, cancelled):
+        gaps = []
+        graph_consolidation._ask_json(engine, "s", OK, "p", manifest=tmp_path / "manifest.sqlite", gaps=gaps,
+                                      cancelled=cancelled)
+        return gaps
+
+    def interfaces(engine, cancelled):
+        _, gaps = ui_context._EngineUIModel(engine, log=log, cancelled=cancelled)(ui.normalize_stack(["vite"]))
+        return [gap.to_dict() for gap in gaps]
+    return log, (delegated, consolidation, interfaces)
+
+
+def replies(monkeypatch, *given):
+    """Mukade as a stand-in that gives `given`, one a process: Daodan's own engine reads them and tries again."""
+    left = list(given)
+    monkeypatch.setattr(engines, "mukade_executable", lambda _: "mukade")
+    monkeypatch.setattr(engines.secrets, "randbelow", lambda _: -2)  # no wait between two attempts
+    monkeypatch.setattr(engines, "_run_tool_json", lambda *_args, **_kwargs: left.pop(0))
+    return engines.MukadeRemote(endpoint="offline"), left
+
+
+def reply(**payload):
+    return "done", int(not payload.get("ok")), {"schema": "mukade.ask/1", **payload}, ""
+
+
+BUSY = reply(ok=False, error={"kind": "failed", "message": engines.HTTP_ANSWER + "503"})
+
+
+@pytest.mark.parametrize("caller", range(3), ids=["delegated", "consolidation", "ui"])
+def test_every_caller_sends_nothing_when_the_check_fails_or_the_run_is_stopped(tmp_path, monkeypatch, caller):
+    def unavailable(_text):
+        raise ValueError("the secret check is unavailable")
+    engine, left = replies(monkeypatch, BUSY)
+    log, made = callers(tmp_path, monkeypatch, unavailable)
+    assert "the secret check is unavailable" in made[caller](engine, lambda: False)[0]["detail"]
+    log, made = callers(tmp_path, monkeypatch, lambda text: text)
+    made[caller](engine, lambda: True)
+    assert len(left) == 1 and not log.exists()
+
+
+@pytest.mark.parametrize("caller", range(3), ids=["delegated", "consolidation", "ui"])
+def test_a_run_stopped_while_a_caller_waits_to_try_again_asks_no_more(tmp_path, monkeypatch, caller):
+    engine, left = replies(monkeypatch, BUSY, reply(ok=True, text="{}"))
+    log, made = callers(tmp_path, monkeypatch, lambda text: text)
+    gaps = made[caller](engine, lambda: len(left) == 1)  # stopped once the first process has answered
+    assert len(left) == 1 and delegated_tasks.STOPPED in gaps[0]["detail"]
+    assert [json.loads(line)["ended"] for line in log.read_text("utf-8").splitlines()] == ["http_503"]
+
+
+@pytest.mark.parametrize("caller", range(3), ids=["delegated", "consolidation", "ui"])
+def test_every_attempt_of_a_caller_leaves_its_measures_and_no_text(tmp_path, monkeypatch, caller):
+    """A first attempt the provider refused, a second cut. Correct: two lines, the tokens the reply gives, none where it
+    gives none (never zero), a wrong meter left out, and no word of the prompt or of the answer."""
+    usage = {"input_tokens": 9, "output_tokens": 4, "cost_usd": 0.5, "reasoning_tokens": "many"}
+    engine, left = replies(monkeypatch, BUSY, reply(ok=True, text='{"ok":true} {"o', truncated=True, usage=usage))
+    log, made = callers(tmp_path, monkeypatch, lambda text: text)
+    assert delegated_tasks.CUT in made[caller](engine, lambda: False)[0]["detail"] and not left
+    first, second = (json.loads(line) for line in log.read_text("utf-8").splitlines())
+    assert set(first) == {"at", "task", "attempt", "ms", "ended"} and (first["attempt"], first["ended"]) == (1, "http_503")
+    assert {k: v for k, v in second.items() if k not in ("at", "task", "ms")} == {
+        "attempt": 2, "ended": "truncated", "input_tokens": 9, "output_tokens": 4, "cost_usd": 0.5}
+
+
+def test_a_measure_that_cannot_be_kept_costs_no_answer(tmp_path, monkeypatch):
+    engine, _ = replies(monkeypatch, reply(ok=True, text='{"ok":true}'))
+    made = delegated_tasks.turn(engine, "one", "s", OK, "p", mask=lambda text: text, log=tmp_path)  # a folder
+    assert (made["ended"], made["answer"]) == ("done", {"ok": True})
+
+
+def test_a_password_a_rule_reads_by_the_file_s_name_reaches_no_command_task(tmp_path):
+    """`POSTGRES_PASSWORD` in a Compose file is read as a secret only under the file's path. Correct: neither the
+    commands task, nor a unit's CI, documents, cited lines or requested lines hold it, with every line in its place."""
+    from daodan.core import secret_mask
+    from secret_formats import ALNUM, Draw
+    value = Draw("c").chars(ALNUM, 24)
+    text = f"services:\n  db:\n    environment:\n      POSTGRES_PASSWORD: {value}\n    image: postgres\n"
+    assert value not in secret_mask.masked(text, "compose.yaml")["text"]
+    assert value in delegated_tasks._masked(f"=== compose.yaml ===\n{box._numbered(text)}")  # the prompt's check alone
+    rel, read = "compose.yaml", {"compose.yaml": text}.get
+    sent = []
+    box._read_unit({rel: len(text)}, "", lambda system, schema, prompt: sent.append(prompt), read)
+    sent += [module_commands._ci({"ci_jobs": [{"declared_in": f"{rel}#jobs.a"}]}, [], read, {})["text"],
+             module_commands._around(["."], {}, {".": [(rel, text)]}, {}, read, 9000)["text"],
+             *module_commands._evidence({"evidence": [{"path": rel, "line": 4}]}, read),
+             module_commands._requested({"text": "", "readable": {rel: True}},
+                                        [{"path": rel, "from": 4, "to": 4}], read)[0]]
+    assert len(sent) == 5 and all("POSTGRES_PASSWORD: ***" in one and value not in one for one in sent), sent
+    assert "5|     image: postgres" in sent[0]
 
 
 # ------------------------------------------------------------------- what the commands task's answer becomes

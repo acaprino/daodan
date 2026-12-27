@@ -548,7 +548,7 @@ def _around(folders: list[str], documents: dict, environment: dict, sizes: dict,
     for rel, body in files:
         document = body is True
         first = document and (posixpath.dirname(rel) or ".") == folders[0]
-        body = text(rel) if document else body
+        body = commands._safe(rel, text(rel) if document else body)
         if document and body is None:
             continue
         block = f"=== {rel} ===\n{commands._numbered(body)}" if body is not None else f"ENV: {rel} {UNREAD}\n"
@@ -584,7 +584,7 @@ def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
     room -= len("CI:\n +99999\n")  # the list's header, and the count of its lines past the room
     bounded = room >= 0  # else not even the count fits: the CI gives nothing, and every name is left
     for rel in sorted({*judged, *filter(renovate.ci_file, files)}):
-        body = text(rel)
+        body = commands._safe(rel, text(rel))
         block = None if body is None else f"=== {rel} ===\n{commands._numbered(body)}"
         if block is not None and len(block) <= room:
             room -= len(block)
@@ -755,7 +755,7 @@ def _evidence(one: dict, text) -> list[str]:
     lines = []
     for cited in (one.get("evidence") or ())[:2]:
         if isinstance(cited, dict) and isinstance(cited.get("line"), int):
-            body = commands._lines(text(cited.get("path")) or "")
+            body = commands._lines(commands._safe(cited.get("path"), text(cited.get("path"))) or "")
             if 0 < cited["line"] <= len(body):
                 said = body[cited["line"] - 1].strip()[:module_graph.LINE_CHARS]
                 lines.append(f"{cited['path']}:{cited['line']}| {said}")
@@ -1039,7 +1039,7 @@ def _requested(unit: dict, requests: list[dict], text) -> tuple[str, list[str]]:
     room, blocks, notes, given = CALL_CHARS - len(unit["text"]) - commands.FOUND_CHARS, [], [], {}
     for one in requests:
         path, whole = one["path"], unit["readable"].get(one["path"])
-        body = None if whole is None else text(path)
+        body = None if whole is None else commands._safe(path, text(path))
         if body is None:
             notes.append(f"{path!r} is no file this module's text offers to read")
             continue

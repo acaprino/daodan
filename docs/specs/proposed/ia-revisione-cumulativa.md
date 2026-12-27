@@ -175,7 +175,7 @@ Il 9 determina le vulnerabilità dai fatti grezzi e dal catalogo locale. Alla pr
 
 ### 5.1 Un turno condiviso
 
-La proposta mantiene `ask(system, schema, text)` per testo semplice. Quando il contenuto dipende dal percorso, il chiamante fornisce all’esecutore segmenti ordinati con percorso locale, contenuto completo e intervallo richiesto, prima di concatenare o tagliare. Un percorso necessario mancante blocca l’invio. Il percorso assoluto rimane locale.
+Il turno condiviso è costruito: `delegated_tasks.turn` ([decisione](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md)). `ask(system, schema, text)` resta per testo semplice. Chi legge un file per una domanda lo maschera intero con il suo percorso, prima di numerarlo, tagliarlo o citarlo. Il percorso assoluto rimane locale.
 
 1. Il compito seleziona prove e identificativi, prepara istruzioni di sistema fidate e uno schema di risposta chiuso. I dati del progetto, compresi nomi, commenti e log, restano dati non fidati.
 2. L’esecutore maschera ogni fonte con il relativo percorso, applica i ritagli e i limiti, assembla il messaggio e verifica di nuovo l’intero pacchetto. Ripete i controlli a ogni turno. Nella richiesta entrano solo dati pertinenti e consentiti.
@@ -185,13 +185,13 @@ La proposta mantiene `ask(system, schema, text)` per testo semplice. Quando il c
 
 **Esempio.** Mukade restituisce un testo che comincia con `{"ok":true}` e indica `truncated=true`. Daodan scarta l’intero turno anche se il primo oggetto è leggibile. Nessun elemento di quel turno diventa un risultato o alimenta la cache.
 
-Lo scarto è già attivo: `_ask_outcome` segnala `truncated` e `delegated_tasks.run`, `graph_consolidation._ask_json` e `ui_context._EngineUIModel` rifiutano il turno prima di leggere il JSON, come `daodan ui detect` e le domande della mappa (`flow_questions`). La proposta lo porta nel turno condiviso. Conserva le segnalazioni specifiche già emesse e uniforma la causa del turno. Anche l’adattatore UI riceve `cancelled` e `retry_on_transient`.
+`delegated_tasks.run`, `graph_consolidation._ask_json` e `ui_context._EngineUIModel` usano lo stesso turno, con le stesse cause, lo stesso ritentativo transitorio e lo stesso annullamento. Una risposta integra arrivata prima dell’annullamento si conserva. `daodan ui detect` e le domande della mappa (`flow_questions`) rifiutano da sole una risposta troncata.
 
 ### 5.2 Domande successive e misure
 
 **Esempio.** Il modello chiede la prova `r5` offerta nella domanda. Daodan la trova nell’indice e la aggiunge al turno successivo. Una seconda richiesta identica senza nuove prove chiude il dialogo con la lacuna residua.
 
-Il [protocollo del compito](../../architecture/services/ai-task-protocol.md) e la [proposta di chiamata comune](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md) distinguono trasporto e decisione. Il compito sceglie se ammettere una proposta, un’astensione o una richiesta di contesto. Daodan verifica che il riferimento sia offerto, valido e non già esaurito. Il modello non apre file, non seleziona versioni e non ottiene nuovi permessi. Il compito termina con risposta conclusiva, nessuna nuova prova, annullamento o esaurimento di un limite. Definire prima della chiamata turni, dimensioni, durata e costi consentiti. Se un limite obbligatorio non è applicabile, segnalare il blocco.
+Il [protocollo del compito](../../architecture/services/ai-task-protocol.md) e la [decisione sulla chiamata comune](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md) distinguono trasporto e decisione. Il compito sceglie se ammettere una proposta, un’astensione o una richiesta di contesto. Daodan verifica che il riferimento sia offerto, valido e non già esaurito. Il modello non apre file, non seleziona versioni e non ottiene nuovi permessi. Il compito termina con risposta conclusiva, nessuna nuova prova, annullamento o esaurimento di un limite. Definire prima della chiamata turni, dimensioni, durata e costi consentiti. Se un limite obbligatorio non è applicabile, segnalare il blocco.
 
 Un tentativo transitorio ripete la stessa richiesta entro il budget. Un nuovo turno contiene prove o un errore di validazione utile previsto dal compito. Nessuna ripetizione automatica per troncamento o per ottenere una decisione diversa.
 
@@ -199,7 +199,7 @@ Un tentativo transitorio ripete la stessa richiesta entro il budget. Un nuovo tu
 | --- | --- |
 | Identità | Analisi, passo, compito, contratto, modalità, domanda, turno, tentativo e impronte delle prove. |
 | Causa | Distinguere disabilitato, non disponibile, input trattenuto, annullato, scaduto, errore motore, troncato, invalido, astensione ed esito valido. |
-| Misure | Propagare da `_ask_outcome` token di ingresso e uscita, importo, valuta o unità e durata del fornitore se presenti. Misurare separatamente il tempo trascorso con orologio monotono. Il timeout configurato è un limite. |
+| Misure | Già in `model-calls.jsonl`, una riga per processo: token, `cost_usd` se presenti e tempo trascorso con orologio monotono. La durata del fornitore non c’è. Il timeout configurato è un limite. |
 | Rendiconto | Contare tutti i tentativi anche falliti. Distinguere dati ignoti da zero e totali parziali da totali completi. Un riuso non addebita di nuovo l’inferenza originaria. |
 
 ## 6. Il pannello ordini di Cedar
@@ -303,7 +303,7 @@ Nel [campione storico di Stack Review](../../../benchmarks/stack-review/README.m
 
 ### 7.2 Ordine di adozione
 
-1. Rendere comune il turno Mukade. Provare gli stessi errori nei tre adattatori, a partire dalla risposta troncata.
+1. Turno Mukade comune: fatto, con gli stessi errori provati nei tre adattatori ([test](../../../tests/test_findings_model_tasks.py)).
 2. Applicare le protezioni del §3 prima di Kiri. Verificare i percorsi a IA spenta, parziali e con risultati già validi.
 3. Pesare a parte ogni regola che scrive un fatto chiuso dall’esecuzione, con i due casi del §1.2 come controlli.
 4. Provare Cedar dal piano all’osservazione e alla scheda con risposte registrate. Misurare la sintesi dell’8 anche su progetti senza UI, con più UI e con attribuzioni ambigue.

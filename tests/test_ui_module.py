@@ -1039,7 +1039,7 @@ def test_a_named_setting_reaches_the_ui_model_masked_under_its_own_path(tmp_path
         DECODES = True
         tasks: list[dict] = []
 
-        def run(self, task):
+        def run(self, task, *_):
             self.tasks.append(task)
             return {"state": "done", "text": json.dumps({"targets": [], "gaps": []})}
 

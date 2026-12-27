@@ -86,12 +86,14 @@ def _ask_json(
     schema: dict,
     prompt: str,
     *,
+    manifest: Path,
     gaps: list[dict],
     schema_name: str = "answer",
     cancelled=lambda: False,
 ) -> dict | None:
-    """The checked answer of one call, or None with its cause in `gaps`, the list its consolidation reports. After a
-    call that found the provider down (`unreachable`), no further call that shares `gaps` is sent."""
+    """The checked answer of one call (`delegated_tasks.turn`), or None with its cause in `gaps`, the list its
+    consolidation reports. After a call that found the provider down (`unreachable`), no further call that shares
+    `gaps` is sent."""
     if engine is None or cancelled() or any(gap.get("unreachable") for gap in gaps):
         return None
 
@@ -100,45 +102,20 @@ def _ask_json(
         if gap not in gaps:  # one cause said once
             gaps.append(gap)
 
-    try:
-        masked = llm_orchestrator.mask_prompt(prompt)
-    except ValueError as error:
-        missed("box_prompt_withheld", str(error))
-        return None
-    with tempfile.TemporaryDirectory(prefix="daodan-consolidate-") as folder:
-        outcome = engine.run(
-            {
-                "system": delegated_tasks.instruction(system, schema, engine),
-                "prompt": masked,
-                "schema": schema,
-                "schema_name": schema_name,
-                "cwd": folder,
-                "retry_on_transient": True,
-            },
-            cancelled=cancelled,
-        )
-    if outcome.get("state") != "done":
-        cause = outcome.get("cause") or f"the engine was {outcome.get('state')}"
-        if outcome.get("unreachable"):
-            missed("box_engine_failed", f"{cause}, twice: no further call was sent", unreachable=True,
-                   remedy="check the configured profile, then analyze again")
-        else:
-            missed("box_engine_failed", cause)
-        return None
-    if outcome.get("truncated"):
-        missed("box_engine_failed", delegated_tasks.CUT)
-        return None
-    try:
-        parsed = delegated_tasks.answer_of(outcome.get("text") or "")
-    except (ValueError, RecursionError):
-        parsed = None
-    if not isinstance(parsed, dict):
-        missed("box_answer_malformed", "the answer holds no JSON object")
-        return None
-    valid, dropped = delegated_tasks.well_formed(parsed, schema)
-    for gap in dropped:
-        missed(gap["kind"], gap["detail"])
-    return valid
+    made = delegated_tasks.turn(engine, schema_name, system, schema, prompt, mask=llm_orchestrator.mask_prompt,
+                                log=Path(manifest).with_name(delegated_tasks.CALLS), cancelled=cancelled)
+    ended, cause = made["ended"], made["cause"]
+    if ended == "done":
+        valid, dropped = delegated_tasks.well_formed(made["answer"], schema)
+        for gap in dropped:
+            missed(gap["kind"], gap["detail"])
+        return valid
+    if ended == "unreachable":
+        missed("box_engine_failed", f"{cause}, twice: no further call was sent", unreachable=True,
+               remedy="check the configured profile, then analyze again")
+    else:
+        missed({"withheld": "box_prompt_withheld", "malformed": "box_answer_malformed"}.get(ended, "box_engine_failed"), cause)
+    return None
 
 
 def _read_flow_rules(manifest: Path) -> tuple[Path, dict, list[dict], bool]:
@@ -216,7 +193,7 @@ def classify_entry_shapes(
     )
     gaps: list[dict] = []
     answer = _ask_json(
-        resolved_engine, SHAPE_SYSTEM, schema, prompt, gaps=gaps, schema_name="entry_shapes", cancelled=cancelled
+        resolved_engine, SHAPE_SYSTEM, schema, prompt, gaps=gaps, manifest=manifest, schema_name="entry_shapes", cancelled=cancelled
     )
 
     def unusable(cause: str) -> dict:
@@ -349,7 +326,7 @@ def consolidate_links(
     base_prompt = f"{compact_prompt}\n\nSystem brief:\n{brief_text}"
     answer = _ask_json(
         resolved_engine, LINKS_SYSTEM, schema, base_prompt,
-        gaps=gaps, schema_name="flow_rules", cancelled=cancelled,
+        gaps=gaps, manifest=manifest, schema_name="flow_rules", cancelled=cancelled,
     )
     if answer is None:
         return {"state": "failed", "rules": len(saved_rules), **({"gaps": gaps} if gaps else {})}
@@ -363,6 +340,7 @@ def consolidate_links(
                 schema,
                 f"{compact_prompt}\n\nRequested files:\n{excerpts}\nReturn the final rules with `read` empty.",
                 gaps=gaps,
+                manifest=manifest,
                 schema_name="flow_rules",
                 cancelled=cancelled,
             )
@@ -404,7 +382,7 @@ def consolidate_links(
         )
         revised = _ask_json(
             resolved_engine, LINKS_SYSTEM, schema, retry_prompt,
-            gaps=gaps, schema_name="flow_rules", cancelled=cancelled,
+            gaps=gaps, manifest=manifest, schema_name="flow_rules", cancelled=cancelled,
         )
         if revised is None:
             saved_rules = candidate
@@ -504,7 +482,7 @@ def consolidate_system_map(
         )
         ans = _ask_json(
             resolved_engine, FLOW_REVIEW_SYSTEM, decision_schema, prompt,
-            gaps=gaps, schema_name="flow_review", cancelled=cancelled,
+            gaps=gaps, manifest=manifest, schema_name="flow_review", cancelled=cancelled,
         )
         if ans is None:
             set_aside.append(card_id)
@@ -539,6 +517,7 @@ def consolidate_system_map(
                 f"{prompt}\n\nPrevious decision refused: {result.get('reason') or 'invalid decision'}\n"
                 "Return a corrected decision.",
                 gaps=gaps,
+                manifest=manifest,
                 schema_name="flow_review",
                 cancelled=cancelled,
             )
@@ -669,7 +648,7 @@ def consolidate_system_map(
             map_prompt = f"{map_header}\n\nFormat guide:\n{ref_text}"
             proposal = _ask_json(
                 resolved_engine, MAP_SYSTEM, map_schema, map_prompt,
-                gaps=gaps, schema_name="system_map", cancelled=cancelled,
+                gaps=gaps, manifest=manifest, schema_name="system_map", cancelled=cancelled,
             )
             answered = answered or proposal is not None
             if proposal and proposal.get("nodes"):
@@ -687,6 +666,7 @@ def consolidate_system_map(
                             f"{map_header}\n\nPrevious map proposal refused: {err}\n"
                             "Return a corrected complete map proposal keeping valid nodes and flows.",
                             gaps=gaps,
+                            manifest=manifest,
                             schema_name="system_map",
                             cancelled=cancelled,
                         )
@@ -822,7 +802,7 @@ def consolidate_cards(
             )
             fc_ans = _ask_json(
                 resolved_engine, FLOW_CARD_SYSTEM, fc_schema, fc_prompt,
-                gaps=gaps, schema_name="flow_cards", cancelled=cancelled,
+                gaps=gaps, manifest=manifest, schema_name="flow_cards", cancelled=cancelled,
             )
             answered = fc_ans is not None
             if fc_ans and fc_ans.get("cards"):
@@ -943,6 +923,7 @@ def consolidate_cards(
                     mc_schema,
                     f"Write Meta-Code cards for these symbols:\n{json.dumps(prompt_items, ensure_ascii=False)}",
                     gaps=gaps,
+                    manifest=manifest,
                     schema_name="meta_cards",
                     cancelled=cancelled,
                 )

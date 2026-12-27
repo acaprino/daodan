@@ -34,7 +34,7 @@ La proposta introduce una modalità esplicita per l’analisi completa. Il compo
 | [Scelta umana dei comandi](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md) | Un comando proposto rimane `proposto`. L’esecuzione richiede la selezione della persona e avviene soltanto in Kiri. |
 | [Contratto della pipeline](../pipeline-contract.md) | Il registro conserva nove passi, produttori in ordine e riferimenti validi per una sola sessione. Il coordinatore delle due passate è esterno a `daodan/analysis/v1`. |
 
-Le regole qui sotto sono requisiti per la nuova modalità. Il [protocollo attuale](../../architecture/services/ai-task-protocol.md) e la [proposta di condivisione di una chiamata](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md) descrivono il punto di partenza.
+Le regole qui sotto sono requisiti per la nuova modalità. Il [protocollo attuale](../../architecture/services/ai-task-protocol.md) e la [decisione sulla chiamata condivisa](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md) descrivono il punto di partenza.
 
 ## 2. Esecuzione, isolamento e avanzamento
 

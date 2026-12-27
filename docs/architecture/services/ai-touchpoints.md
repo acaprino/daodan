@@ -69,7 +69,8 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
 ### Engine adapters
 
 `daodan/core/engines.py` gives one call: `engine.run(task, say, cancelled)` returns `{state, text, session, cause}`,
-`state` one of `done`, `failed`, `cancelled`. `task` holds `prompt` and optionally `system`, `tools`, `mcp`, `cwd`,
+`state` one of `done`, `failed`, `cancelled`, with `truncated`, `timeout` or `unreachable` where they apply and
+`attempts`: for each Mukade process its elapsed `ms`, the usage its reply gives and why it was tried again. `task` holds `prompt` and optionally `system`, `tools`, `mcp`, `cwd`,
 `schema`, `schema_name`. `engines.configured` builds the engine of a setting and refuses a setting that names none.
 
 - **Role boundary.** A *harness* is a local coding-agent command line (`MUKADE_HARNESSES`: `claude_code`, `codex`,
@@ -93,7 +94,8 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
   `http(s)` host, local ones included (`network_guard.validate_url`): model endpoints are outside the container's
   egress proxy. A task with no MCP server is retried once after a timeout when it sets `retry_on_timeout` or
   `retry_on_transient`, and with the second also after a transport error or HTTP 408, 409, 429 or 5xx
-  (`_remote_retry_cause`); a second failure of that kind marks the outcome `unreachable`.
+  (`_remote_retry_cause`); a second failure of that kind marks the outcome `unreachable`. Every structured call sets
+  `retry_on_transient` (`delegated_tasks.turn`).
 - **Harness** (`MukadeHarness`, `DECODES = False`). It runs `mukade ask <harness> - --json --timeout --cwd <folder>`,
   with `--ephemeral` for `claude_code`, `codex`, `opencode` and `pi`, and optional `--model`, `--provider`, `--effort`,
   `--root` and the harness's executable flag (`MUKADE_EXE_FLAGS`). `--cwd` is the task's `cwd`, else a temporary
