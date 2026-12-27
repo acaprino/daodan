@@ -1,0 +1,444 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "hexapod-simulator",
+  "commit": "35d83a83880e633ce13489d14ab1b19048332f51",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "b8589cf60a0fabb5b33e3689328bfd0c216cb2ea006beabfc86fc638abbc5549",
+   "premap": "2139b56a283951f76ac655666ad789e43332a45fa636504d5741ed832ea6edc0",
+   "stack": "fc8e60bee3be5de961b1627e8433bdef9e0db5b70df2acfe7085e8973d6e54b4",
+   "technologies": "6c3335b03ab61f0a424cb474926422ed22dbbebe0e6359126079640699945188"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 2
+   },
+   "premap": {
+    "model_not_run": 2
+   },
+   "stack": {},
+   "technologies": {}
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.007,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.005,
+    "state": "not_run"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/mithi/hexapod-robot-simulator",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.4,
+   "snapshot": 3.2
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "dash",
+    "flask"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "python-project",
+   "languages": [
+    "css",
+    "python"
+   ],
+   "manifest": "requirements.txt",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 54,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "dash",
+      "name": "dash"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "flask",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "gunicorn",
+      "name": "gunicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "plotly",
+      "name": "plotly"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "astroid"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "brotli"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dash-core-components"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dash-daq"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dash-html-components"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dash-renderer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dash-table"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flake8"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flask-compress"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "future"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "isort"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "itsdangerous"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "lazy-object-proxy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mccabe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pycodestyle"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyflakes"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pylint"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "retrying"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "six"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "toml"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "werkzeug"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wrapt"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "codeclimate": {
+      "file/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dash": {
+      "package/declared": 1,
+      "source/declared": 10
+     },
+     "flask": {
+      "package/declared": 1
+     },
+     "gunicorn": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "numpy": {
+      "package/declared": 1
+     },
+     "plotly": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 11,
+      "file/declared": 1
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 7
+  },
+  "technologies": [
+   "click",
+   "codeclimate",
+   "css",
+   "dash",
+   "flask",
+   "gunicorn",
+   "jinja",
+   "numpy",
+   "plotly",
+   "python",
+   "travisci"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "a27538f437ed92f627e91f44b533789ce12e8b22e8289401f22c7c9a0d4608de",
+    "declared_in": "Procfile:1",
+    "image": false,
+    "line": 1,
+    "mode": "start",
+    "program": "gunicorn",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

@@ -1,0 +1,500 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "qwik-city-movies",
+  "commit": "c7f122ff9f1aba07f33c8d00ab36201123bd74b9",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "d3ca51aff61dc209da1e4a5c46154b9c709d13420b0c4c1e6e4d0de6a046089a",
+   "premap": "d108250083d074858c732110a45902c422e25b4cb2cc408227741867ddc78f60",
+   "stack": "e0d3cf8e370e3109f83d875a87f1e244b4166bcf154c59df6695eccb825464c4",
+   "technologies": "637c49adfaf5194e2a0c251024b994b949de8790586599dfcd454eb5ab28b663"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 4,
+    "model_unit_missing": 1
+   },
+   "premap": {
+    "code_outside_units": 2,
+    "model_not_run": 4,
+    "model_unit_missing": 1
+   },
+   "stack": {},
+   "technologies": {}
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.042,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/wmalarski/qwik-city-movies",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.5,
+   "snapshot": 1.2
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 2,
+   "ecosystems": [],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 48,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "cloudflare",
+      "name": "wrangler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@builder.io/qwik"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@builder.io/qwik-city"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node-fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-import-resolver-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-import-resolver-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-jsx-a11y"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-promise"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-qwik"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-sort-keys-fix"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "node-fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-prune"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "undici"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-tsconfig-paths"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cloudflare": {
+      "package/declared": 1
+     },
+     "cloudflare.workers": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 27
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 31,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 2,
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 8
+  },
+  "technologies": [
+   "cloudflare",
+   "cloudflare.workers",
+   "css",
+   "eslint",
+   "javascript",
+   "jsx",
+   "nodejs",
+   "pnpm",
+   "postcss",
+   "prettier",
+   "tailwind",
+   "typescript",
+   "vite"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "package.json#scripts.start",
+    "image": false,
+    "line": 23,
+    "mode": "start",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "package.json#scripts.dev",
+    "image": false,
+    "line": 16,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

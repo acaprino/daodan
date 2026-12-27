@@ -148,9 +148,9 @@ La chiave di riuso di una risposta comprende prove e copertura pertinenti, istru
 
 Il passo 7 conserva la politica di esecuzione, `run_commands=none`, le scelte della persona, le regole su host e autenticazione. Ogni nuovo comando del modello o rettifica richiede [selezione umana](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md). Nessun esito provoca un secondo giro di Kiri. Non si può osservare durante la stessa corsa ciò che solo una nuova esecuzione renderebbe raggiungibile.
 
-**Esempio.** Un verdetto `kind: cli` e `runnable: false` può oggi produrre `box_module_inconsistent` in `runnable.check`, mentre `runnable.units` esclude il modulo comunque. La proposta conserva il candidato e il motivo del conflitto. I test per il modulo restano una decisione distinta.
+**Esempio.** Il modello dice che il modulo `tools` è `kind: cli` e `runnable: false`. Una riga di comando si avvia, quindi le due cose si contraddicono. `runnable.check` segnala `box_module_inconsistent` con il motivo e `runnable.units` tiene il modulo nel piano. I test per il modulo restano una decisione distinta.
 
-Questa protezione richiede una modifica a `runnable.units` e ai suoi consumatori. Un’esclusione richiede una classificazione coerente e completa. Una risposta UI vuota o parziale non toglie un avvio omesso: [vale già](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) per `dynamic.app.plan`. Una menzione di host non prova una connessione né autorizza il traffico. Nessuna risposta può cambiare una versione scelta dagli strumenti.
+Questa protezione è nel codice: per `runnable.units` un’esclusione richiede una classificazione coerente e completa. Anche un `false` senza classificazione lascia il modulo nel piano, con la stessa segnalazione. I consumatori in `module_commands` leggono solo quel risultato. Una risposta UI vuota o parziale non toglie un avvio omesso: [vale già](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) per `dynamic.app.plan`. Una menzione di host non prova una connessione né autorizza il traffico. Nessuna risposta può cambiare una versione scelta dagli strumenti.
 
 ## 4. Grafo, sintesi e sicurezza
 

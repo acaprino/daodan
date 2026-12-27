@@ -1,0 +1,1999 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 13,
+    "path": "tests/fixtures/github-tags.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 14,
+    "path": "tests/fixtures/github-tags.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 17,
+    "path": "tests/fixtures/github-tags.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 22,
+    "path": "app/Services/ApplicationInformationService.php",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 22,
+    "path": "tests/fixtures/github-tags.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 23,
+    "path": "tests/fixtures/github-tags.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 26,
+    "path": "tests/fixtures/github-tags.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 4,
+    "path": "tests/fixtures/github-tags.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 5,
+    "path": "tests/fixtures/github-tags.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 8,
+    "path": "tests/fixtures/github-tags.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.ipinfo.io",
+    "line": 176,
+    "path": "config/koel.php",
+    "tech": "ipinfo"
+   },
+   {
+    "host": "api.ipinfo.io",
+    "line": 72,
+    "path": "tests/Integration/Services/Integrations/TicketmasterServiceTest.php",
+    "tech": "ipinfo"
+   },
+   {
+    "host": "api.lemonsqueezy.com",
+    "line": 16,
+    "path": "app/Http/Integrations/LemonSqueezy/LemonSqueezyConnector.php",
+    "tech": "lemonsqueezy"
+   },
+   {
+    "host": "api.listenbrainz.org",
+    "line": 158,
+    "path": "config/koel.php",
+    "tech": "listenbrainz"
+   },
+   {
+    "host": "app.ticketmaster.com",
+    "line": 171,
+    "path": "config/koel.php",
+    "tech": "ticketmaster"
+   },
+   {
+    "host": "ws.audioscrobbler.com",
+    "line": 155,
+    "path": "config/koel.php",
+    "tech": "lastfm"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "koel",
+  "commit": "9ec40db3ca9b01a0822d11ad24591b70cc6aca63",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "5cd41f73a3460ccac0302fd6d3f619bb62d5bf90bc781f9c47827707ac8ff34e",
+   "premap": "5f0dfa8fac4d9447d2db61f100543e87f51b6fb50cdc348a6eb7633cb55f37f6",
+   "stack": "c2c9205b0bdabb26609590eb25d8ed5d5952f265779d8048475cbd356834b362",
+   "technologies": "be271ee3998427a08302a7a56474b4de0a80f26ee6a66ec5d9a5c85c99155802"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 4,
+    "model_unit_missing": 1,
+    "ownership_ambiguous": 1
+   },
+   "premap": {
+    "code_outside_units": 3,
+    "model_not_run": 4,
+    "model_unit_missing": 1,
+    "no_analyzer": 1,
+    "not_executed": 1,
+    "ownership_ambiguous": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.047,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.146,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.018,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.038,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.321,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.03,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.021,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.043,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.007,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/koel/koel",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 2.4,
+   "snapshot": 17.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 18,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "composer"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "laravel",
+    "vitepress",
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "koel-koel",
+   "kind": "composer-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript",
+    "vue"
+   ],
+   "manifest": "composer.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 1034,
+   "surfaces": [],
+   "unit": "koel/koel",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 18,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "laravel",
+    "vitepress",
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "pnpm-workspace",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript",
+    "vue"
+   ],
+   "manifest": "pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 1034,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github",
+   "ipinfo",
+   "lastfm",
+   "lemonsqueezy",
+   "listenbrainz",
+   "musicbrainz",
+   "mysql",
+   "ticketmaster",
+   "youtube"
+  ],
+  "modules": [
+   {
+    "id": "koel-koel",
+    "libraries": [
+     {
+      "ecosystem": "composer",
+      "id": "algolia",
+      "name": "algolia/algoliasearch-client-php"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "aws",
+      "name": "league/flysystem-aws-s3-v3"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "dropbox",
+      "name": "spatie/flysystem-dropbox"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "laravel",
+      "name": "laravel/framework"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "laravel-nightwatch",
+      "name": "laravel/nightwatch"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "meilisearch",
+      "name": "meilisearch/meilisearch-php"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "phpunit",
+      "name": "phpunit/phpunit"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "redis",
+      "name": "predis/predis"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "sentry",
+      "name": "sentry/sentry-laravel"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "spotify",
+      "name": "jwilsson/spotify-web-api-php"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "brianium/paratest"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "carthage-software/mago"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "enshrined/svg-sanitize"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "ezyang/htmlpurifier"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "fakerphp/faker"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "fileeye/mimemap"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "guzzlehttp/guzzle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "http-interop/http-factory-guzzle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "intervention/image"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "james-heinrich/getid3"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "jaybizzle/crawler-detect"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "larastan/larastan"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/ai"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/boost"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/helpers"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/passkeys"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/prompts"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/reverb"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/sanctum"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/scout"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/socialite"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/tinker"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/ui"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "league/flysystem-sftp-v3"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "league/flysystem-webdav"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "mlocati/ip-lib"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "mockery/mockery"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "nunomaduro/collision"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "opcodesio/log-viewer"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "owen-it/laravel-auditing"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phanan/poddle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phlak/semver"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "php-mock/php-mock-mockery"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "pusher/pusher-php-server"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "roave/security-advisories"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "robthree/twofactorauth"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "saloonphp/laravel-plugin"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "saloonphp/saloon"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "spatie/laravel-permission"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "spatie/laravel-ray"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "teamtnt/laravel-scout-tntsearch-driver"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "tiben/crontab-manager"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "webmozart/assert"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "php",
+      "name": "ramsey/composer-install"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "php",
+      "name": "shivammathur/setup-php"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "pnpm",
+      "name": "pnpm/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "chartjs",
+      "name": "chart.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "dompurify",
+      "name": "dompurify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/fontawesome-svg-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/free-brands-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/free-solid-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/vue-fontawesome"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-vue-next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "marked",
+      "name": "marked"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/pm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/starter-kit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/vue-3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fortawesome/free-regular-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@koel-project/projectm-wasm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@laravel/echo-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@zip.js/zip.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "events"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fuse.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "idb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ismobilejs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ky"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nouislider"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nprogress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "qrcode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "style-observer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "three"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tiny-typed-emitter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-advanced-cropper"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-chartjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "youtube-player"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "commitlint",
+      "name": "@commitlint/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "commitlint",
+      "name": "@commitlint/config-conventional"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "pusher",
+      "name": "pusher-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "@tailwindcss/vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite-plus",
+      "name": "vite-plus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitepress",
+      "name": "vitepress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@faker-js/faker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@floating-ui/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/nprogress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/pusher-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/three"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/youtube-player"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@voidzero-dev/vite-plus-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vueuse/components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vueuse/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vueuse/integrations"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "factoria"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "fake-indexeddb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-serializer-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "laravel-echo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "laravel-vite-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-mixins"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-nested"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rollup-plugin-visualizer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vitepress-plugin-llms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-tsc"
+     }
+    ],
+    "mentioned": [
+     "github",
+     "ipinfo",
+     "lastfm",
+     "lemonsqueezy",
+     "listenbrainz",
+     "musicbrainz",
+     "mysql",
+     "ticketmaster",
+     "youtube"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "algolia": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "aws": {
+      "package/declared": 1
+     },
+     "aws.s3": {
+      "package/declared": 1
+     },
+     "chartjs": {
+      "package/declared": 1
+     },
+     "commitlint": {
+      "package/declared": 2
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dompurify": {
+      "package/declared": 1
+     },
+     "dropbox": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "fontawesome": {
+      "package/declared": 4
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "laravel": {
+      "package/declared": 1
+     },
+     "laravel-nightwatch": {
+      "package/declared": 1
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "mariadb": {
+      "package/declared": 1
+     },
+     "marked": {
+      "package/declared": 1
+     },
+     "meilisearch": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "php": {
+      "extension/declared": 293,
+      "file/declared": 1,
+      "package/declared": 12
+     },
+     "phpcomposer": {
+      "file/declared": 1
+     },
+     "phpunit": {
+      "package/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "pusher": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "sentry": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "spotify": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "testinglibrary": {
+      "package/declared": 2
+     },
+     "tiptap": {
+      "package/declared": 3
+     },
+     "typescript": {
+      "extension/declared": 72,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite-plus": {
+      "package/declared": 1
+     },
+     "vitepress": {
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 54
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "composer",
+      "id": "algolia",
+      "name": "algolia/algoliasearch-client-php"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "aws",
+      "name": "league/flysystem-aws-s3-v3"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "dropbox",
+      "name": "spatie/flysystem-dropbox"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "laravel",
+      "name": "laravel/framework"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "laravel-nightwatch",
+      "name": "laravel/nightwatch"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "meilisearch",
+      "name": "meilisearch/meilisearch-php"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "phpunit",
+      "name": "phpunit/phpunit"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "redis",
+      "name": "predis/predis"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "sentry",
+      "name": "sentry/sentry-laravel"
+     },
+     {
+      "ecosystem": "composer",
+      "id": "spotify",
+      "name": "jwilsson/spotify-web-api-php"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "brianium/paratest"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "carthage-software/mago"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "enshrined/svg-sanitize"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "ezyang/htmlpurifier"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "fakerphp/faker"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "fileeye/mimemap"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "guzzlehttp/guzzle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "http-interop/http-factory-guzzle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "intervention/image"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "james-heinrich/getid3"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "jaybizzle/crawler-detect"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "larastan/larastan"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/ai"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/boost"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/helpers"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/passkeys"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/prompts"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/reverb"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/sanctum"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/scout"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/socialite"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/tinker"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "laravel/ui"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "league/flysystem-sftp-v3"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "league/flysystem-webdav"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "mlocati/ip-lib"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "mockery/mockery"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "nunomaduro/collision"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "opcodesio/log-viewer"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "owen-it/laravel-auditing"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phanan/poddle"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "phlak/semver"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "php-mock/php-mock-mockery"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "pusher/pusher-php-server"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "roave/security-advisories"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "robthree/twofactorauth"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "saloonphp/laravel-plugin"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "saloonphp/saloon"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "spatie/laravel-permission"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "spatie/laravel-ray"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "teamtnt/laravel-scout-tntsearch-driver"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "tiben/crontab-manager"
+     },
+     {
+      "ecosystem": "composer",
+      "name": "webmozart/assert"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "php",
+      "name": "ramsey/composer-install"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "php",
+      "name": "shivammathur/setup-php"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "pnpm",
+      "name": "pnpm/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "chartjs",
+      "name": "chart.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "dompurify",
+      "name": "dompurify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/fontawesome-svg-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/free-brands-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/free-solid-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/vue-fontawesome"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-vue-next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "marked",
+      "name": "marked"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/pm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/starter-kit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/vue-3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fortawesome/free-regular-svg-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@koel-project/projectm-wasm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@laravel/echo-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@zip.js/zip.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "events"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fuse.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "idb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ismobilejs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ky"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nouislider"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nprogress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "qrcode"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "style-observer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "three"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tiny-typed-emitter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-advanced-cropper"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-chartjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "youtube-player"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "commitlint",
+      "name": "@commitlint/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "commitlint",
+      "name": "@commitlint/config-conventional"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "pusher",
+      "name": "pusher-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "@tailwindcss/vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite-plus",
+      "name": "vite-plus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitepress",
+      "name": "vitepress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@faker-js/faker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@floating-ui/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash-es"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/nprogress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/pusher-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/three"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/youtube-player"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@voidzero-dev/vite-plus-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vueuse/components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vueuse/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vueuse/integrations"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "factoria"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "fake-indexeddb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-serializer-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "laravel-echo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "laravel-vite-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-mixins"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "postcss-nested"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rollup-plugin-visualizer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vitepress-plugin-llms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-tsc"
+     }
+    ],
+    "mentioned": [
+     "github",
+     "ipinfo",
+     "lastfm",
+     "lemonsqueezy",
+     "listenbrainz",
+     "musicbrainz",
+     "mysql",
+     "ticketmaster",
+     "youtube"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "algolia": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "aws": {
+      "package/declared": 1
+     },
+     "aws.s3": {
+      "package/declared": 1
+     },
+     "chartjs": {
+      "package/declared": 1
+     },
+     "commitlint": {
+      "package/declared": 2
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dompurify": {
+      "package/declared": 1
+     },
+     "dropbox": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "fontawesome": {
+      "package/declared": 4
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "laravel": {
+      "package/declared": 1
+     },
+     "laravel-nightwatch": {
+      "package/declared": 1
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "mariadb": {
+      "package/declared": 1
+     },
+     "marked": {
+      "package/declared": 1
+     },
+     "meilisearch": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "php": {
+      "extension/declared": 293,
+      "file/declared": 1,
+      "package/declared": 12
+     },
+     "phpcomposer": {
+      "file/declared": 1
+     },
+     "phpunit": {
+      "package/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "pusher": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "sentry": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "spotify": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "testinglibrary": {
+      "package/declared": 2
+     },
+     "tiptap": {
+      "package/declared": 3
+     },
+     "typescript": {
+      "extension/declared": 72,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite-plus": {
+      "package/declared": 1
+     },
+     "vitepress": {
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 54
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 68,
+   "omission": 4,
+   "scope": 0
+  },
+  "technologies": [
+   "algolia",
+   "aws",
+   "aws.s3",
+   "chartjs",
+   "commitlint",
+   "css",
+   "dompurify",
+   "dropbox",
+   "fontawesome",
+   "github.actions",
+   "javascript",
+   "jsdom",
+   "laravel",
+   "laravel-nightwatch",
+   "lucideicons",
+   "mariadb",
+   "marked",
+   "meilisearch",
+   "nodejs",
+   "php",
+   "phpcomposer",
+   "phpunit",
+   "pnpm",
+   "postcss",
+   "postgresql",
+   "pusher",
+   "redis",
+   "sentry",
+   "spotify",
+   "tailwind",
+   "testinglibrary",
+   "tiptap",
+   "typescript",
+   "vite",
+   "vite-plus",
+   "vitepress",
+   "vitest",
+   "vue",
+   "vuejs"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "package.json#scripts.dev",
+    "image": false,
+    "line": 25,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ff39714cb2ab918d9baf103cea36c8ac97a5e916ffc43c518b458a440344b426",
+    "declared_in": "composer.json#scripts.dev",
+    "image": false,
+    "line": 128,
+    "mode": "dev",
+    "program": "composer",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

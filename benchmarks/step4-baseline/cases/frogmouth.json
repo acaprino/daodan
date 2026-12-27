@@ -1,0 +1,354 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "frogmouth",
+  "commit": "15c3e85a6e84b2e4a6845723acf12beb54c81eb2",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "70596a0a6ae3937b9a6f368ac6e3966c0efbc4295bfcdc4d319da592df16937b",
+   "premap": "26d1dab384cf63b49e9197d59f114053d8e6c79fc7dd0a7da64c2ba3e6e51a51",
+   "stack": "192e72c6019a63c53b3d54bce86281aab2c3a84d1ad2c0cfc6312d51d01a76c4",
+   "technologies": "96c1275174c8c0dab63d7a8ba7269ba152f7aa1b2912c485bf9ce2716997953e"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 3
+   },
+   "premap": {
+    "model_not_run": 3,
+    "no_analyzer": 1
+   },
+   "stack": {},
+   "technologies": {}
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.016,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/Textualize/frogmouth",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.5,
+   "snapshot": 1.2
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 28,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "textual"
+   ],
+   "has_tool_start": true,
+   "id": "frogmouth",
+   "kind": "python-package",
+   "languages": [
+    "python"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 32,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "frogmouth",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "frogmouth",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "poetry-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "id": "textual",
+      "name": "textual"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.dependencies",
+      "name": "xdg"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.group.dev.dependencies",
+      "id": "mypy",
+      "name": "mypy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.group.dev.dependencies",
+      "id": "pre-commit",
+      "name": "pre-commit"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.group.dev.dependencies",
+      "name": "pylint"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "tool.poetry.group.dev.dependencies",
+      "name": "textual-dev"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "httpx": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "mypy": {
+      "package/declared": 1
+     },
+     "poetry": {
+      "file/declared": 1
+     },
+     "pre-commit": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 8
+     },
+     "textual": {
+      "package/declared": 1,
+      "source/declared": 64
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 4
+  },
+  "technologies": [
+   "httpx",
+   "make",
+   "mypy",
+   "poetry",
+   "pre-commit",
+   "python",
+   "textual"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "b057d5ae03b06e6d55c10f519d4eaf24f31116c9542ba0fb6e35738945804cca",
+    "declared_in": "pyproject.toml#tool.poetry.scripts.frogmouth",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "frogmouth",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "tui"
+   ]
+  }
+ }
+}

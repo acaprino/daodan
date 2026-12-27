@@ -1,0 +1,736 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "openfga",
+  "commit": "a6d23adba6a686d94d337958816559acb191f4c1",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "3d302ee624ba7eb683bf745ac680b129629db9091cf77679e13d8f8b47052734",
+   "premap": "666e5514508865a92d08a198ce7c6e38dea692926170556599166576e95cc8f7",
+   "stack": "ffe4c2708d6a2808bba143c6fb946328d7f888fc0348ea2dca258cf34a43d4e0",
+   "technologies": "a81a019313e3456d19405bf1bf15cb29077323a260ae1886afda5ed8b04cfcda"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 5,
+    "model_unit_missing": 1
+   },
+   "premap": {
+    "code_outside_units": 44,
+    "model_not_run": 5,
+    "model_unit_missing": 1,
+    "no_analyzer": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.009,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.037,
+    "state": "not_run"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.043,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.007,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.009,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/openfga/openfga",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.0,
+   "snapshot": 32.4
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 22,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 9,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "go",
+    "html",
+    "sql"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 510,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "codecov",
+      "name": "codecov/codecov-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "golangcilint",
+      "name": "golangci/golangci-lint-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "snyk",
+      "name": "snyk/actions/docker"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/save"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/create-github-app-token"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "anchore/sbom-action/download-syft"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "auth0/auth0-ai-pr-analyzer-gh-action/.github/workflows/claude-code-review.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "benchmark-action/github-action-benchmark"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dangoslen/changelog-enforcer"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dorny/paths-filter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "gaurav-nelson/github-action-markdown-link-check"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/upload-sarif"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "golang/govulncheck-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "goreleaser/goreleaser-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "kenchan0130/actions-system-info"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "openfga/.github/.github/workflows/undraft-release.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ossf/scorecard-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/dockerhub-description"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sigstore/cosign-installer"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "slsa-framework/slsa-github-generator/actions/generator/generic/create-base64-subjects-from-file"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "slsa-framework/slsa-verifier/actions/installer"
+     },
+     {
+      "ecosystem": "go",
+      "id": "cobra",
+      "name": "github.com/spf13/cobra"
+     },
+     {
+      "ecosystem": "go",
+      "id": "grpc",
+      "name": "google.golang.org/grpc"
+     },
+     {
+      "ecosystem": "go",
+      "id": "grpc-gateway",
+      "name": "github.com/grpc-ecosystem/grpc-gateway/v2"
+     },
+     {
+      "ecosystem": "go",
+      "id": "mysql",
+      "name": "github.com/go-sql-driver/mysql"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/sdk"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/trace"
+     },
+     {
+      "ecosystem": "go",
+      "id": "postgresql",
+      "name": "github.com/jackc/pgx/v5"
+     },
+     {
+      "ecosystem": "go",
+      "id": "protobuf",
+      "name": "google.golang.org/protobuf"
+     },
+     {
+      "ecosystem": "go",
+      "id": "sqlite",
+      "name": "modernc.org/sqlite"
+     },
+     {
+      "ecosystem": "go",
+      "id": "testify",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "id": "viper",
+      "name": "github.com/spf13/viper"
+     },
+     {
+      "ecosystem": "go",
+      "name": "cel.dev/cel-go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/IBM/pgxpoolprometheus"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/Masterminds/squirrel"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/MicahParks/keyfunc/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/Yiling-J/theine-go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cenkalti/backoff/v4"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cespare/xxhash/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/containerd/errdefs"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/emirpasic/gods"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-logr/logr"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/golang-jwt/jwt/v5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/go-cmp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/uuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/grpc-ecosystem/go-grpc-middleware"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/grpc-ecosystem/go-grpc-middleware/providers/prometheus"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/grpc-ecosystem/go-grpc-middleware/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/hashicorp/go-retryablehttp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jackc/pgpassfile"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/moby/moby/api"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/moby/moby/client"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/natefinch/wrap"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/oklog/ulid/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/openfga/api/proto"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/openfga/language/pkg/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pressly/goose/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/prometheus/client_golang"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rs/cors"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sourcegraph/conc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/spf13/pflag"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tidwall/gjson"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/proto/otlp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.uber.org/goleak"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.uber.org/mock"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.uber.org/zap"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sync"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gonum.org/v1/gonum"
+     },
+     {
+      "ecosystem": "go",
+      "name": "sigs.k8s.io/controller-runtime"
+     },
+     {
+      "ecosystem": "go",
+      "name": "sigs.k8s.io/yaml"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cobra": {
+      "package/declared": 1
+     },
+     "codecov": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 3,
+      "package/declared": 2
+     },
+     "docker-compose": {
+      "file/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 11
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "golang": {
+      "extension/declared": 93,
+      "file/declared": 2
+     },
+     "golangcilint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "grafana": {
+      "package/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "grpc-gateway": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 5
+     },
+     "postgresql": {
+      "package/declared": 2
+     },
+     "prometheus": {
+      "package/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "snyk": {
+      "package/declared": 1
+     },
+     "sqlite": {
+      "package/declared": 1
+     },
+     "testify": {
+      "package/declared": 1
+     },
+     "viper": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 9,
+   "scope": 18
+  },
+  "technologies": [
+   "bash",
+   "cobra",
+   "codecov",
+   "dependabot",
+   "docker",
+   "docker-compose",
+   "github.actions",
+   "github.codeql",
+   "golang",
+   "golangcilint",
+   "grafana",
+   "grpc",
+   "grpc-gateway",
+   "make",
+   "mysql",
+   "nodejs",
+   "opentelemetry",
+   "postgresql",
+   "prometheus",
+   "protobuf",
+   "snyk",
+   "sqlite",
+   "testify",
+   "viper"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

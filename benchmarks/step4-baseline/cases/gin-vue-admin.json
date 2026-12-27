@@ -1,0 +1,1092 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 16,
+    "path": "web/src/api/github.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 24,
+    "path": "web/src/view/dashboard/components/table.vue",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 8,
+    "path": "web/src/api/github.js",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "gin-vue-admin",
+  "commit": "0592a692884bc0ed78f5172ab2f597abb5aa7cb6",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "53991c6d060c1d655630ee2c9e88ccf2862773c065638db62568a1d2f56ba476",
+   "premap": "b3bf9f3c950fd17f4aa15ea345c3272de80d87b2b5efcd0312785311b6f38a3f",
+   "stack": "fb62d94b31eac3bbfa2f931c8e130d54924b274763a4702206606beb8d45c148",
+   "technologies": "079bb2c5d17cfaeb4d43478d7212944b88f7e2da2ed4f287196aedc213aa8962"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 7,
+    "model_unit_missing": 2
+   },
+   "premap": {
+    "code_outside_units": 3,
+    "model_not_run": 7,
+    "model_unit_missing": 2,
+    "no_analyzer": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.011,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.042,
+    "state": "not_run"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.005,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.013,
+    "state": "ran"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.011,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/flipped-aurora/gin-vue-admin",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.1,
+   "snapshot": 14.0
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 22,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 5,
+   "frameworks": [
+    "gin",
+    "vue"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "css",
+    "go",
+    "html",
+    "javascript",
+    "vue"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 618,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ad-m/github-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "google-github-actions/release-please-action"
+     },
+     {
+      "ecosystem": "go",
+      "id": "aliyun-oss",
+      "name": "github.com/aliyun/aliyun-oss-go-sdk"
+     },
+     {
+      "ecosystem": "go",
+      "id": "aws",
+      "name": "github.com/aws/aws-sdk-go-v2"
+     },
+     {
+      "ecosystem": "go",
+      "id": "aws",
+      "name": "github.com/aws/aws-sdk-go-v2/config"
+     },
+     {
+      "ecosystem": "go",
+      "id": "aws",
+      "name": "github.com/aws/aws-sdk-go-v2/credentials"
+     },
+     {
+      "ecosystem": "go",
+      "id": "aws",
+      "name": "github.com/aws/aws-sdk-go-v2/feature/s3/manager"
+     },
+     {
+      "ecosystem": "go",
+      "id": "aws",
+      "name": "github.com/aws/aws-sdk-go-v2/service/s3"
+     },
+     {
+      "ecosystem": "go",
+      "id": "casbin",
+      "name": "github.com/casbin/casbin/v3"
+     },
+     {
+      "ecosystem": "go",
+      "id": "gin",
+      "name": "github.com/gin-gonic/gin"
+     },
+     {
+      "ecosystem": "go",
+      "id": "gorm",
+      "name": "gorm.io/gorm"
+     },
+     {
+      "ecosystem": "go",
+      "id": "huawei-obs",
+      "name": "github.com/huaweicloud/huaweicloud-sdk-go-obs"
+     },
+     {
+      "ecosystem": "go",
+      "id": "microsoft-sql-server",
+      "name": "gorm.io/driver/sqlserver"
+     },
+     {
+      "ecosystem": "go",
+      "id": "minio",
+      "name": "github.com/minio/minio-go/v7"
+     },
+     {
+      "ecosystem": "go",
+      "id": "mongodb",
+      "name": "go.mongodb.org/mongo-driver"
+     },
+     {
+      "ecosystem": "go",
+      "id": "mysql",
+      "name": "github.com/go-sql-driver/mysql"
+     },
+     {
+      "ecosystem": "go",
+      "id": "mysql",
+      "name": "gorm.io/driver/mysql"
+     },
+     {
+      "ecosystem": "go",
+      "id": "oracledatabase",
+      "name": "github.com/dzwvip/gorm-oracle"
+     },
+     {
+      "ecosystem": "go",
+      "id": "postgresql",
+      "name": "gorm.io/driver/postgres"
+     },
+     {
+      "ecosystem": "go",
+      "id": "qmgo",
+      "name": "github.com/qiniu/qmgo"
+     },
+     {
+      "ecosystem": "go",
+      "id": "redis",
+      "name": "github.com/redis/go-redis/v9"
+     },
+     {
+      "ecosystem": "go",
+      "id": "sqlite",
+      "name": "github.com/glebarez/sqlite"
+     },
+     {
+      "ecosystem": "go",
+      "id": "tencent-cos",
+      "name": "github.com/tencentyun/cos-go-sdk-v5"
+     },
+     {
+      "ecosystem": "go",
+      "id": "testify",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "id": "viper",
+      "name": "github.com/spf13/viper"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/casbin/gorm-adapter/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/fsnotify/fsnotify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gin-contrib/sse"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/goccy/go-json"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/golang-jwt/jwt/v5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/uuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gookit/color"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jordan-wright/email"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mark3labs/mcp-go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mholt/archives"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mojocn/base64Captcha"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/otiai10/copy"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pkg/errors"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/qiniu/go-sdk/v7"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/robfig/cron/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/shirou/gopsutil/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/songzhibin97/gkit"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/swaggo/files"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/swaggo/gin-swagger"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/swaggo/swag"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/unrolled/secure"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/xuri/excelize/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.uber.org/automaxprocs"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.uber.org/zap"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/crypto"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sync"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gorm.io/datatypes"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gorm.io/gen"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "element-plus",
+      "name": "element-plus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "marked",
+      "name": "marked"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "pinia",
+      "name": "pinia"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue-router",
+      "name": "vue-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@element-plus/icons-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@form-create/designer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@form-create/element-ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@iconify/vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@unocss/transformer-directives"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vue-office/docx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vue-office/excel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vue-office/pdf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vueuse/integrations"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@wangeditor/editor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@wangeditor/editor-for-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ace-builds"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "chokidar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "echarts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "gva-vite-svg"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "highlight.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "install"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "marked-highlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mitt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "npm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nprogress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "path"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "qs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "screenfull"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sortablejs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "spark-md5"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "universal-cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vform3-builds"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-cropper"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-echarts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-qr"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue3-ace-editor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue3-sfc-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vuedraggable"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "unocss",
+      "name": "@unocss/vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vue-sfc-compiler",
+      "name": "@vue/compiler-sfc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/eslint-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@unocss/extractor-svelte"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@unocss/preset-wind3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/cli-plugin-babel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/cli-plugin-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/cli-plugin-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/cli-plugin-vuex"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/cli-service"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "chalk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-check-multiple-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-banner"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-importer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-vue-devtools"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aliyun-oss": {
+      "package/declared": 1
+     },
+     "aws": {
+      "package/declared": 5
+     },
+     "aws.s3": {
+      "package/declared": 2
+     },
+     "axios": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "casbin": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 4,
+      "package/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "element-plus": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "gin": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "golang": {
+      "extension/declared": 66,
+      "file/declared": 4,
+      "package/declared": 1
+     },
+     "gorm": {
+      "package/declared": 1
+     },
+     "huawei-obs": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 20
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "marked": {
+      "package/declared": 1
+     },
+     "microsoft-sql-server": {
+      "package/declared": 1
+     },
+     "minio": {
+      "package/declared": 1
+     },
+     "mongodb": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "package/declared": 3
+     },
+     "nginx": {
+      "package/declared": 1
+     },
+     "node-test": {
+      "source/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "oracledatabase": {
+      "package/declared": 1
+     },
+     "pinia": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "qmgo": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 2
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 2
+     },
+     "sqlite": {
+      "package/declared": 1
+     },
+     "tencent-cos": {
+      "package/declared": 1
+     },
+     "testify": {
+      "package/declared": 1
+     },
+     "unocss": {
+      "package/declared": 1
+     },
+     "viper": {
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vue-router": {
+      "package/declared": 1
+     },
+     "vue-sfc-compiler": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 78
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 36
+  },
+  "technologies": [
+   "aliyun-oss",
+   "aws",
+   "aws.s3",
+   "axios",
+   "bash",
+   "casbin",
+   "css",
+   "docker",
+   "docker-compose",
+   "dotenv",
+   "element-plus",
+   "eslint",
+   "gin",
+   "github.actions",
+   "golang",
+   "gorm",
+   "huawei-obs",
+   "javascript",
+   "make",
+   "marked",
+   "microsoft-sql-server",
+   "minio",
+   "mongodb",
+   "mysql",
+   "nginx",
+   "node-test",
+   "nodejs",
+   "oracledatabase",
+   "pinia",
+   "postgresql",
+   "qmgo",
+   "redis",
+   "sass",
+   "scss",
+   "sqlite",
+   "tencent-cos",
+   "testify",
+   "unocss",
+   "viper",
+   "vite",
+   "vue",
+   "vue-router",
+   "vue-sfc-compiler",
+   "vuejs"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "web/package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "web",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

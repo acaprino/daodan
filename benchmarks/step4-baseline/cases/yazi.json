@@ -1,0 +1,1174 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "yazi",
+  "commit": "80a63dd5dda6cf69170129dc92aff8f5b2b6401a",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "15179161e3f00cf35c903795871389455e2a456e69c7d310036b5d76d64d0573",
+   "premap": "7a13726baa55133d118eca58e0c3ae26cb5b9a4819abcb0dcf95cd2190caa342",
+   "stack": "79d617ff2ec37c6d03bcaa180be355938e1ca6975a4fd66cab53cf082d975816",
+   "technologies": "0fd1af98bf298c92e89fa2ec4dc3d9c900c44697b034e453eb61ed1ef5889524"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 2,
+    "model_unit_missing": 33
+   },
+   "premap": {
+    "code_outside_units": 32,
+    "model_not_run": 2,
+    "model_unit_missing": 33,
+    "no_analyzer": 6
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.021,
+    "state": "not_needed"
+   },
+   "cargo@1.99.1": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.067,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.015,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.018,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.024,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/sxyazi/yazi",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.2,
+   "snapshot": 15.4
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "rust"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 1433,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "cfg_aliases"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "vergen-gitcl"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "hyper-rust",
+      "name": "hyper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "rustls",
+      "name": "rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ansi-to-tui"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arc-swap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-priority-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clipboard-win"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "compact_str"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "data-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "deadpool"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dirs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dispatch2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ds_parser"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dyn-clone"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "either"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fdlimit"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "foldhash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "form_urlencoded"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "globset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http-body-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hyper-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "indexmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inventory"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lru"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "moxcms"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "notify"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-core-foundation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-disk-arbitration"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-foundation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ordered-float"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "palette"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "paste"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "percent-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pin-project"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "proc-macro2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "quantette"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "quote"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ratatui-widgets"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex-syntax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "russh"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "scopeguard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_with"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "signal-hook"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "signal-hook-tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "syn"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "syntect"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tikv-jemallocator"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "toml"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-appender"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "trash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "twox-hash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "typed-path"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uds_windows"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-normalization"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-segmentation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-width"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uzers"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "yazi-prebuilt"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "ansi-to-tui"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "arc-swap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "compact_str"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "data-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "dirs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "dispatch2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "dyn-clone"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "either"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "foldhash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "form_urlencoded"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "globset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "indexmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "inventory"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "lru"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "objc2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "objc2-core-foundation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "objc2-disk-arbitration"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "objc2-foundation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "ordered-float"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "paste"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "percent-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "pin-project"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "ratatui-widgets"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "regex-syntax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "russh"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "rustix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "scopeguard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "serde_with"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "syntect"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tokio-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "toml"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tracing-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "twox-hash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "typed-path"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "unicode-normalization"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "unicode-width"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "uzers"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "JohnnyMorganz/stylua-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "cachix/cachix-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "cachix/install-nix-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "canonical/setup-lxd"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dessant/lock-threads"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "lee-dohm/no-response"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mozilla-actions/sccache-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/repository-dispatch"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal9/winget-releaser"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vmactions/freebsd-vm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "yazi-rs/.github/.github/workflows/moderate.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "yazi-rs/.github/.github/workflows/validate-issue.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "yazi-rs/.github/.github/workflows/validate-pr.yml"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cargo": {
+      "file/declared": 33
+     },
+     "clap": {
+      "package/declared": 5
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 10
+     },
+     "hyper-rust": {
+      "package/declared": 1
+     },
+     "nix": {
+      "file/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 12
+     },
+     "reqwest": {
+      "package/declared": 2
+     },
+     "rust": {
+      "extension/declared": 215,
+      "file/declared": 33
+     },
+     "rustls": {
+      "package/declared": 1
+     },
+     "serde": {
+      "package/declared": 14
+     },
+     "serde-json": {
+      "package/declared": 3
+     },
+     "tokio": {
+      "package/declared": 25
+     },
+     "tracing": {
+      "package/declared": 1
+     },
+     "windows-rs": {
+      "package/declared": 8
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 61,
+   "scope": 10
+  },
+  "technologies": [
+   "bash",
+   "cargo",
+   "clap",
+   "crates-io",
+   "dependabot",
+   "github.actions",
+   "hyper-rust",
+   "nix",
+   "ratatui",
+   "reqwest",
+   "rust",
+   "rustls",
+   "serde",
+   "serde-json",
+   "tokio",
+   "tracing",
+   "windows-rs"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {
+   ".": [
+    "tui"
+   ]
+  }
+ }
+}
