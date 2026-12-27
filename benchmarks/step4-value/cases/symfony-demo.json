@@ -1,0 +1,154 @@
+{
+ "commit": "f42980c690b4bf335fa41bbafdb075bb67b719c2",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": true,
+   "libraries": 55,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bootstrap",
+    "css",
+    "devcontainers",
+    "doctrinephp",
+    "github.actions",
+    "javascript",
+    "jsdelivr",
+    "php",
+    "phpcomposer",
+    "phpstan",
+    "phpunit",
+    "scss",
+    "sqlite",
+    "stimulus",
+    "symfony",
+    "twigphp"
+   ],
+   "tool": "composer",
+   "unit": "symfony/symfony-demo"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "symfony/symfony-demo": [
+    [
+     "bootstrap",
+     "scope"
+    ],
+    [
+     "doctrinephp",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "jsdelivr",
+     "scope"
+    ],
+    [
+     "php",
+     "scope"
+    ],
+    [
+     "phpstan",
+     "scope"
+    ],
+    [
+     "phpunit",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "stimulus",
+     "scope"
+    ],
+    [
+     "symfony",
+     "scope"
+    ],
+    [
+     "twigphp",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "symfony/symfony-demo": [
+    [
+     "bootstrap",
+     "scope"
+    ],
+    [
+     "doctrinephp",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "jsdelivr",
+     "scope"
+    ],
+    [
+     "php",
+     "scope"
+    ],
+    [
+     "phpstan",
+     "scope"
+    ],
+    [
+     "phpunit",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "stimulus",
+     "scope"
+    ],
+    [
+     "symfony",
+     "scope"
+    ],
+    [
+     "twigphp",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bootstrap",
+  "css",
+  "devcontainers",
+  "doctrinephp",
+  "github.actions",
+  "javascript",
+  "jsdelivr",
+  "php",
+  "phpcomposer",
+  "phpstan",
+  "phpunit",
+  "scss",
+  "sqlite",
+  "stimulus",
+  "symfony",
+  "twigphp"
+ ]
+}

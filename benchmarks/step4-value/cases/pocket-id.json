@@ -1,0 +1,513 @@
+{
+ "commit": "6f00a50bc603812d68d9e44ceed7ccd17fae9028",
+ "mentioned": [
+  "github",
+  "maxmind"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 8,
+   "root": "packages/email-templates",
+   "signal": true,
+   "technologies": [
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "reactemail",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "email-templates"
+  },
+  {
+   "described": false,
+   "libraries": 34,
+   "root": "frontend",
+   "signal": true,
+   "technologies": [
+    "axios",
+    "css",
+    "nodejs",
+    "opentelemetry",
+    "rollup",
+    "sveltejs",
+    "sveltekit",
+    "tailwind",
+    "typescript",
+    "vite",
+    "vite-plus",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "frontend"
+  },
+  {
+   "described": false,
+   "libraries": 96,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "aws",
+    "aws.s3",
+    "bash",
+    "cobra",
+    "crowdin",
+    "dependabot",
+    "depotdev",
+    "devcontainers",
+    "docker",
+    "docker-compose",
+    "gin",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "gorm",
+    "helm",
+    "make",
+    "nodejs",
+    "opentelemetry",
+    "pnpm",
+    "postgresql",
+    "testify",
+    "typescript",
+    "vite",
+    "vite-plus"
+   ],
+   "tool": "pnpm",
+   "unit": "pocket-id"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "packages/tests",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "docker",
+    "docker-compose",
+    "dotenv",
+    "nodejs",
+    "playwright",
+    "postgresql",
+    "python",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "tests"
+  },
+  {
+   "described": false,
+   "libraries": 20,
+   "root": "packages/ui",
+   "signal": false,
+   "technologies": [
+    "css",
+    "javascript",
+    "nodejs",
+    "sveltejs",
+    "tailwind",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "ui"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "email-templates": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactemail",
+     "scope"
+    ]
+   ],
+   "frontend": [
+    [
+     "axios",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "sveltejs",
+     "scope"
+    ],
+    [
+     "sveltekit",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vite-plus",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "pocket-id": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "depotdev",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "gin",
+     "scope"
+    ],
+    [
+     "github-actions:actions/attest",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/create-github-app-token",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:crowdin/github-action",
+     "omission"
+    ],
+    [
+     "github-actions:goreleaser/goreleaser-action",
+     "omission"
+    ],
+    [
+     "github-actions:voidzero-dev/setup-vp",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "gorm",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vite-plus",
+     "scope"
+    ]
+   ],
+   "tests": [
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ]
+   ],
+   "ui": [
+    [
+     "sveltejs",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "email-templates": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactemail",
+     "scope"
+    ]
+   ],
+   "frontend": [
+    [
+     "axios",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "sveltejs",
+     "scope"
+    ],
+    [
+     "sveltekit",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vite-plus",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "pocket-id": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "depotdev",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "gin",
+     "scope"
+    ],
+    [
+     "github-actions:actions/attest",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/create-github-app-token",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:crowdin/github-action",
+     "omission"
+    ],
+    [
+     "github-actions:goreleaser/goreleaser-action",
+     "omission"
+    ],
+    [
+     "github-actions:voidzero-dev/setup-vp",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "gorm",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vite-plus",
+     "scope"
+    ]
+   ],
+   "tests": [
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ]
+   ],
+   "ui": [
+    [
+     "sveltejs",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "aws",
+  "aws.s3",
+  "axios",
+  "bash",
+  "cobra",
+  "crowdin",
+  "css",
+  "dependabot",
+  "depotdev",
+  "devcontainers",
+  "docker",
+  "docker-compose",
+  "dotenv",
+  "gin",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "gorm",
+  "helm",
+  "javascript",
+  "jsx",
+  "make",
+  "nodejs",
+  "opentelemetry",
+  "playwright",
+  "pnpm",
+  "postgresql",
+  "python",
+  "react",
+  "react-dom",
+  "reactemail",
+  "rollup",
+  "sveltejs",
+  "sveltekit",
+  "tailwind",
+  "testify",
+  "typescript",
+  "vite",
+  "vite-plus",
+  "zod"
+ ]
+}

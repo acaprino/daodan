@@ -1,0 +1,88 @@
+{
+ "commit": "1a082671540dba077bb5792f691c9a4ed3c14524",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 35,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "avalonia",
+    "bash",
+    "csharp",
+    "dependabot",
+    "devcontainers",
+    "dotnet",
+    "github.actions",
+    "msbuild",
+    "nuget"
+   ],
+   "tool": null,
+   "unit": "youtube-downloader"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "youtube-downloader": [
+    [
+     "avalonia",
+     "scope"
+    ],
+    [
+     "nuget:CSharpier.MsBuild",
+     "omission"
+    ],
+    [
+     "nuget:Gress",
+     "omission"
+    ],
+    [
+     "nuget:PowerKit",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "youtube-downloader": [
+    [
+     "avalonia",
+     "scope"
+    ],
+    [
+     "nuget:CSharpier.MsBuild",
+     "omission"
+    ],
+    [
+     "nuget:Gress",
+     "omission"
+    ],
+    [
+     "nuget:PowerKit",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "avalonia",
+  "bash",
+  "csharp",
+  "dependabot",
+  "devcontainers",
+  "dotnet",
+  "github.actions",
+  "msbuild",
+  "nuget"
+ ]
+}

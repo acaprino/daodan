@@ -1,0 +1,131 @@
+{
+ "commit": "2223f74df7c7c2a62fe0f0dcdfd24e1d93d47894",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 3,
+   "root": "api",
+   "signal": false,
+   "technologies": [
+    "flask",
+    "python"
+   ],
+   "tool": "python",
+   "unit": "api"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "css",
+    "docker",
+    "docker-compose",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "pip",
+    "python",
+    "react",
+    "react-dom",
+    "vite",
+    "yarn"
+   ],
+   "tool": null,
+   "unit": "tilt-example-microservices"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "api": [
+    [
+     "flask",
+     "scope"
+    ]
+   ],
+   "tilt-example-microservices": [
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "api": [
+    [
+     "flask",
+     "scope"
+    ]
+   ],
+   "tilt-example-microservices": [
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "css",
+  "docker",
+  "docker-compose",
+  "flask",
+  "javascript",
+  "jsx",
+  "nodejs",
+  "pip",
+  "python",
+  "react",
+  "react-dom",
+  "vite",
+  "yarn"
+ ]
+}

@@ -1,0 +1,1432 @@
+{
+ "commit": "7a6311da0c617e7d2759b59036442c6ef26ced3d",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 21,
+   "root": "packages/cm6-graphql",
+   "signal": false,
+   "technologies": [
+    "codemirror",
+    "javascript",
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "cm6-graphql"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "packages/codemirror-graphql",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "codemirror",
+    "javascript",
+    "nodejs",
+    "turborepo",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "codemirror-graphql"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "functions",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "functions"
+  },
+  {
+   "described": false,
+   "libraries": 61,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "babel",
+    "bash",
+    "codecov",
+    "concurrently",
+    "cypressci",
+    "dependabot",
+    "github.actions",
+    "javascript",
+    "jsdom",
+    "jsx",
+    "netlify",
+    "node-test",
+    "nodejs",
+    "oxlint",
+    "pnpm",
+    "turborepo",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "graphiql@."
+  },
+  {
+   "described": false,
+   "libraries": 32,
+   "root": "packages/graphiql",
+   "signal": false,
+   "technologies": [
+    "babel",
+    "css",
+    "jsx",
+    "monacoeditor",
+    "nodejs",
+    "react",
+    "react-dom",
+    "testinglibrary",
+    "typescript",
+    "vite",
+    "vitest",
+    "zustand"
+   ],
+   "tool": "pnpm",
+   "unit": "graphiql@packages/graphiql"
+  },
+  {
+   "described": false,
+   "libraries": 24,
+   "root": "packages/graphiql-e2e",
+   "signal": true,
+   "technologies": [
+    "babel",
+    "concurrently",
+    "cypressci",
+    "graphiql",
+    "javascript",
+    "nodejs",
+    "react",
+    "react-dom",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "graphiql-e2e"
+  },
+  {
+   "described": false,
+   "libraries": 16,
+   "root": "packages/graphiql-plugin-code-exporter",
+   "signal": true,
+   "technologies": [
+    "css",
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "graphiql-plugin-code-exporter"
+  },
+  {
+   "described": false,
+   "libraries": 22,
+   "root": "packages/graphiql-plugin-collections",
+   "signal": true,
+   "technologies": [
+    "css",
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "testinglibrary",
+    "typescript",
+    "vite",
+    "vitest",
+    "zod",
+    "zustand"
+   ],
+   "tool": "pnpm",
+   "unit": "graphiql-plugin-collections"
+  },
+  {
+   "described": false,
+   "libraries": 31,
+   "root": "packages/graphiql-plugin-doc-explorer",
+   "signal": true,
+   "technologies": [
+    "babel",
+    "css",
+    "headlessui",
+    "jsx",
+    "monacoeditor",
+    "nodejs",
+    "react",
+    "react-dom",
+    "storybook",
+    "testinglibrary",
+    "typescript",
+    "vite",
+    "vitest",
+    "zustand"
+   ],
+   "tool": "pnpm",
+   "unit": "graphiql-plugin-doc-explorer"
+  },
+  {
+   "described": false,
+   "libraries": 26,
+   "root": "packages/graphiql-plugin-history",
+   "signal": true,
+   "technologies": [
+    "babel",
+    "css",
+    "jsx",
+    "monacoeditor",
+    "nodejs",
+    "react",
+    "react-dom",
+    "testinglibrary",
+    "turborepo",
+    "typescript",
+    "vite",
+    "vitest",
+    "zustand"
+   ],
+   "tool": "pnpm",
+   "unit": "graphiql-plugin-history"
+  },
+  {
+   "described": false,
+   "libraries": 27,
+   "root": "packages/graphiql-plugin-query-builder",
+   "signal": true,
+   "technologies": [
+    "babel",
+    "css",
+    "jsx",
+    "nodejs",
+    "react",
+    "react-dom",
+    "storybook",
+    "testinglibrary",
+    "typescript",
+    "vite",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "graphiql-plugin-query-builder"
+  },
+  {
+   "described": false,
+   "libraries": 46,
+   "root": "packages/graphiql-react",
+   "signal": true,
+   "technologies": [
+    "babel",
+    "css",
+    "jsx",
+    "monacoeditor",
+    "nodejs",
+    "playwright",
+    "prettier",
+    "radixui",
+    "react",
+    "react-dom",
+    "storybook",
+    "testinglibrary",
+    "turborepo",
+    "typescript",
+    "vite",
+    "vitest",
+    "zustand"
+   ],
+   "tool": "pnpm",
+   "unit": "graphiql-react"
+  },
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "packages/graphiql-toolkit",
+   "signal": true,
+   "technologies": [
+    "nodejs",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "graphiql-toolkit"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/graphiql-vite",
+   "signal": true,
+   "technologies": [],
+   "tool": "pnpm",
+   "unit": "graphiql-vite"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/graphiql-vite-react-router",
+   "signal": true,
+   "technologies": [],
+   "tool": "pnpm",
+   "unit": "graphiql-vite-react-router"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/graphiql-webpack",
+   "signal": true,
+   "technologies": [],
+   "tool": "pnpm",
+   "unit": "graphiql-webpack"
+  },
+  {
+   "described": false,
+   "libraries": 14,
+   "root": "packages/graphql-language-service",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "jsonschema",
+    "lodash",
+    "nodejs",
+    "tsnode",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "graphql-language-service"
+  },
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "packages/graphql-language-service-cli",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "nodejs",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "graphql-language-service-cli"
+  },
+  {
+   "described": false,
+   "libraries": 30,
+   "root": "packages/graphql-language-service-server",
+   "signal": false,
+   "technologies": [
+    "astro-compiler",
+    "dotenv",
+    "nodejs",
+    "sveltejs",
+    "typescript",
+    "vitest",
+    "vue"
+   ],
+   "tool": "pnpm",
+   "unit": "graphql-language-service-server"
+  },
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "packages/monaco-graphql",
+   "signal": false,
+   "technologies": [
+    "monacoeditor",
+    "nodejs",
+    "prettier",
+    "typescript",
+    "vite",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "monaco-graphql"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/monaco-graphql-nextjs",
+   "signal": true,
+   "technologies": [],
+   "tool": "pnpm",
+   "unit": "monaco-graphql-nextjs"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/monaco-graphql-react-vite",
+   "signal": true,
+   "technologies": [],
+   "tool": "pnpm",
+   "unit": "monaco-graphql-react-vite"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "examples/monaco-graphql-webpack",
+   "signal": true,
+   "technologies": [],
+   "tool": "pnpm",
+   "unit": "monaco-graphql-webpack"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "packages/graphiql-e2e/test",
+   "signal": false,
+   "technologies": [
+    "express",
+    "javascript",
+    "nodejs"
+   ],
+   "tool": "pnpm",
+   "unit": "test"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "packages/vscode-graphql",
+   "signal": false,
+   "technologies": [
+    "esbuild",
+    "javascript",
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "vscode-graphql"
+  },
+  {
+   "described": false,
+   "libraries": 23,
+   "root": "packages/vscode-graphql-execution",
+   "signal": false,
+   "technologies": [
+    "dotenv",
+    "esbuild",
+    "javascript",
+    "nodejs",
+    "sveltejs",
+    "typescript",
+    "urql"
+   ],
+   "tool": "pnpm",
+   "unit": "vscode-graphql-execution"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "packages/vscode-graphql-syntax",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "nodejs",
+    "php",
+    "python",
+    "typescript",
+    "vitest",
+    "vuejs"
+   ],
+   "tool": "pnpm",
+   "unit": "vscode-graphql-syntax"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "cm6-graphql": [
+    [
+     "codemirror",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "codemirror-graphql": [
+    [
+     "codemirror",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "graphiql-e2e": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "concurrently",
+     "scope"
+    ],
+    [
+     "cypressci",
+     "scope"
+    ],
+    [
+     "graphiql",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "graphiql-plugin-code-exporter": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "graphiql-plugin-collections": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "graphiql-plugin-doc-explorer": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "headlessui",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "graphiql-plugin-history": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "graphiql-plugin-query-builder": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "graphiql-react": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "graphiql-toolkit": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "graphiql@.": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "concurrently",
+     "scope"
+    ],
+    [
+     "cypressci",
+     "scope"
+    ],
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "graphiql@packages/graphiql": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "graphql-language-service": [
+    [
+     "jsonschema",
+     "scope"
+    ],
+    [
+     "lodash",
+     "scope"
+    ],
+    [
+     "tsnode",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "graphql-language-service-cli": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "graphql-language-service-server": [
+    [
+     "astro-compiler",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "sveltejs",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vue",
+     "scope"
+    ]
+   ],
+   "monaco-graphql": [
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "test": [
+    [
+     "express",
+     "scope"
+    ]
+   ],
+   "vscode-graphql": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "vscode-graphql-execution": [
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "sveltejs",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "urql",
+     "scope"
+    ]
+   ],
+   "vscode-graphql-syntax": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "cm6-graphql": [
+    [
+     "codemirror",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "codemirror-graphql": [
+    [
+     "codemirror",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "graphiql-e2e": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "concurrently",
+     "scope"
+    ],
+    [
+     "cypressci",
+     "scope"
+    ],
+    [
+     "graphiql",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "graphiql-plugin-code-exporter": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "graphiql-plugin-collections": [
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "graphiql-plugin-doc-explorer": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "headlessui",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "graphiql-plugin-history": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "graphiql-plugin-query-builder": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "graphiql-react": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "graphiql-toolkit": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "graphiql@.": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "concurrently",
+     "scope"
+    ],
+    [
+     "cypressci",
+     "scope"
+    ],
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "graphiql@packages/graphiql": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "graphql-language-service": [
+    [
+     "jsonschema",
+     "scope"
+    ],
+    [
+     "lodash",
+     "scope"
+    ],
+    [
+     "tsnode",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "graphql-language-service-cli": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "graphql-language-service-server": [
+    [
+     "astro-compiler",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "sveltejs",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vue",
+     "scope"
+    ]
+   ],
+   "monaco-graphql": [
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "test": [
+    [
+     "express",
+     "scope"
+    ]
+   ],
+   "vscode-graphql": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "vscode-graphql-execution": [
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "sveltejs",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "urql",
+     "scope"
+    ]
+   ],
+   "vscode-graphql-syntax": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "astro-compiler",
+  "babel",
+  "bash",
+  "codecov",
+  "codemirror",
+  "concurrently",
+  "css",
+  "cypressci",
+  "dependabot",
+  "dotenv",
+  "esbuild",
+  "express",
+  "github.actions",
+  "graphiql",
+  "headlessui",
+  "javascript",
+  "jsdom",
+  "jsonschema",
+  "jsx",
+  "lodash",
+  "monacoeditor",
+  "netlify",
+  "node-test",
+  "nodejs",
+  "oxlint",
+  "php",
+  "playwright",
+  "pnpm",
+  "prettier",
+  "python",
+  "radixui",
+  "react",
+  "react-dom",
+  "storybook",
+  "sveltejs",
+  "testinglibrary",
+  "tsnode",
+  "turborepo",
+  "typescript",
+  "urql",
+  "vite",
+  "vitest",
+  "vue",
+  "vuejs",
+  "zod",
+  "zustand"
+ ]
+}

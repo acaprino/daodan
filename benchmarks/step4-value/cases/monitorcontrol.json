@@ -1,0 +1,20 @@
+{
+ "commit": "7cfe64500d19cbbcbf82121a91c826f658a403bd",
+ "mentioned": [],
+ "modules": [],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {},
+  "sent": {}
+ },
+ "surfaces": {},
+ "technologies": [
+  "objectivec",
+  "swift",
+  "xcode"
+ ]
+}

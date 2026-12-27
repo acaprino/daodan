@@ -1,0 +1,76 @@
+{
+ "commit": "6632edb5e9d5a9f938a2805b4766b8f06cbfbd7b",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 13,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "dependabot",
+    "github.actions",
+    "java",
+    "junit",
+    "sbt"
+   ],
+   "tool": null,
+   "unit": "scala-java8-compat"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "scala-java8-compat": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-java",
+     "omission"
+    ],
+    [
+     "github-actions:sbt/setup-sbt",
+     "omission"
+    ],
+    [
+     "junit",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "scala-java8-compat": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-java",
+     "omission"
+    ],
+    [
+     "github-actions:sbt/setup-sbt",
+     "omission"
+    ],
+    [
+     "junit",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "dependabot",
+  "github.actions",
+  "java",
+  "junit",
+  "sbt"
+ ]
+}

@@ -1,0 +1,200 @@
+{
+ "commit": "890285b95dcf980215ab9e9942d64ed2b47c48c3",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 33,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "boto3",
+    "css",
+    "django",
+    "docker",
+    "docker-compose",
+    "elasticsearch",
+    "eslint",
+    "gcp",
+    "gcp.gcs",
+    "github.actions",
+    "javascript",
+    "make",
+    "nodejs",
+    "npm",
+    "nvm",
+    "postgresql",
+    "prettier",
+    "python",
+    "redis",
+    "ruff",
+    "stylelint",
+    "wagtail"
+   ],
+   "tool": "python",
+   "unit": "bakerydemo"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "bakerydemo": [
+    [
+     "boto3",
+     "scope"
+    ],
+    [
+     "django",
+     "scope"
+    ],
+    [
+     "elasticsearch",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.gcs",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ],
+    [
+     "wagtail",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "bakerydemo": [
+    [
+     "boto3",
+     "scope"
+    ],
+    [
+     "django",
+     "scope"
+    ],
+    [
+     "elasticsearch",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.gcs",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ],
+    [
+     "wagtail",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "boto3",
+  "css",
+  "django",
+  "docker",
+  "docker-compose",
+  "elasticsearch",
+  "eslint",
+  "gcp",
+  "gcp.gcs",
+  "github.actions",
+  "javascript",
+  "make",
+  "nodejs",
+  "npm",
+  "nvm",
+  "postgresql",
+  "prettier",
+  "python",
+  "redis",
+  "ruff",
+  "stylelint",
+  "wagtail"
+ ]
+}

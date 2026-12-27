@@ -1,0 +1,253 @@
+{
+ "commit": "4008485e638a9554c7b913fb61af462d69cc718b",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 142,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "avalonia",
+    "bash",
+    "csharp",
+    "css",
+    "dependabot",
+    "docker",
+    "dotnet",
+    "eslint",
+    "github.actions",
+    "github.codeql",
+    "gulp",
+    "javascript",
+    "jsdelivr",
+    "mono-cecil",
+    "msbuild",
+    "nodejs",
+    "nuget",
+    "nunit",
+    "ruby",
+    "winforms",
+    "wpf"
+   ],
+   "tool": null,
+   "unit": "ilspy"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "ilspy": [
+    [
+     "avalonia",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "gulp",
+     "scope"
+    ],
+    [
+     "jsdelivr",
+     "scope"
+    ],
+    [
+     "mono-cecil",
+     "scope"
+    ],
+    [
+     "nuget:Avalonia.AvaloniaEdit",
+     "omission"
+    ],
+    [
+     "nuget:Avalonia.Headless.NUnit",
+     "omission"
+    ],
+    [
+     "nuget:AwesomeAssertions",
+     "omission"
+    ],
+    [
+     "nuget:CommunityToolkit.Mvvm",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.CodeAnalysis.CSharp",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Sbom.Targets",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.SourceLink.GitHub",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Testing.Extensions.TrxReport",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Testing.Extensions.VSTestBridge",
+     "omission"
+    ],
+    [
+     "nuget:NSubstitute",
+     "omission"
+    ],
+    [
+     "nuget:NUnit3TestAdapter",
+     "omission"
+    ],
+    [
+     "nuget:NuGet.Protocol",
+     "omission"
+    ],
+    [
+     "nuget:System.Collections.Immutable",
+     "omission"
+    ],
+    [
+     "nuget:System.Composition.AttributedModel",
+     "omission"
+    ],
+    [
+     "nuget:System.Memory",
+     "omission"
+    ],
+    [
+     "nuget:System.Reflection.Metadata",
+     "omission"
+    ],
+    [
+     "nuget:System.Resources.Extensions",
+     "omission"
+    ],
+    [
+     "nuget:System.Runtime.CompilerServices.Unsafe",
+     "omission"
+    ],
+    [
+     "nuget:TunnelVisionLabs.ReferenceAssemblyAnnotator",
+     "omission"
+    ],
+    [
+     "nuget:coverlet.MTP",
+     "omission"
+    ],
+    [
+     "nunit",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "ilspy": [
+    [
+     "avalonia",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "gulp",
+     "scope"
+    ],
+    [
+     "jsdelivr",
+     "scope"
+    ],
+    [
+     "mono-cecil",
+     "scope"
+    ],
+    [
+     "nuget:Microsoft.CodeAnalysis.CSharp",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Sbom.Targets",
+     "omission"
+    ],
+    [
+     "nuget:System.Memory",
+     "omission"
+    ],
+    [
+     "nunit",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop",
+   "windows"
+  ]
+ },
+ "technologies": [
+  "avalonia",
+  "bash",
+  "csharp",
+  "css",
+  "dependabot",
+  "docker",
+  "dotnet",
+  "eslint",
+  "github.actions",
+  "github.codeql",
+  "gulp",
+  "javascript",
+  "jsdelivr",
+  "mono-cecil",
+  "msbuild",
+  "nodejs",
+  "nuget",
+  "nunit",
+  "ruby",
+  "winforms",
+  "wpf"
+ ]
+}

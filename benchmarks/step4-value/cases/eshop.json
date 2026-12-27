@@ -1,0 +1,248 @@
+{
+ "commit": "913acea66708a59595351174cee9b29f37179d29",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 128,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "aspnetcore",
+    "azure",
+    "azure.containerapps",
+    "azure.openai",
+    "blazor",
+    "csharp",
+    "css",
+    "dependabot",
+    "dotenv",
+    "dotnet",
+    "dotnet-aspire",
+    "dotnet-maui",
+    "duende-identityserver",
+    "entity-framework-core",
+    "github.actions",
+    "grpc",
+    "javascript",
+    "msbuild",
+    "mstest",
+    "nodejs",
+    "npm",
+    "nuget",
+    "ollama",
+    "opentelemetry",
+    "playwright",
+    "postgresql",
+    "rabbitmq",
+    "redis",
+    "typescript",
+    "xunit",
+    "yarp"
+   ],
+   "tool": null,
+   "unit": "eshop"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "eshop": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "azure",
+     "scope"
+    ],
+    [
+     "azure.containerapps",
+     "scope"
+    ],
+    [
+     "azure.openai",
+     "scope"
+    ],
+    [
+     "blazor",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "dotnet-maui",
+     "scope"
+    ],
+    [
+     "duende-identityserver",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "grpc",
+     "scope"
+    ],
+    [
+     "mstest",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "nuget:Asp.Versioning.Http",
+     "omission"
+    ],
+    [
+     "nuget:Asp.Versioning.Http.Client",
+     "omission"
+    ],
+    [
+     "nuget:Google.Protobuf",
+     "omission"
+    ],
+    [
+     "nuget:Grpc.Tools",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Extensions.Logging.Debug",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Maui.Controls.Compatibility",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Maui.Controls.Maps",
+     "omission"
+    ],
+    [
+     "nuget:NSubstitute",
+     "omission"
+    ],
+    [
+     "nuget:NSubstitute.Analyzers.CSharp",
+     "omission"
+    ],
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "rabbitmq",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "xunit",
+     "scope"
+    ],
+    [
+     "yarp",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "eshop": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "android"
+  ]
+ },
+ "technologies": [
+  "aspnetcore",
+  "azure",
+  "azure.containerapps",
+  "azure.openai",
+  "blazor",
+  "csharp",
+  "css",
+  "dependabot",
+  "dotenv",
+  "dotnet",
+  "dotnet-aspire",
+  "dotnet-maui",
+  "duende-identityserver",
+  "entity-framework-core",
+  "github.actions",
+  "grpc",
+  "javascript",
+  "msbuild",
+  "mstest",
+  "nodejs",
+  "npm",
+  "nuget",
+  "ollama",
+  "opentelemetry",
+  "playwright",
+  "postgresql",
+  "rabbitmq",
+  "redis",
+  "typescript",
+  "xunit",
+  "yarp"
+ ]
+}

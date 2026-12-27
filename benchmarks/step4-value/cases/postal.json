@@ -1,0 +1,128 @@
+{
+ "commit": "7cd8bf8f2def2bca6cb857b41cb5ec39cd855dfc",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 59,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "bundler",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "javascript",
+    "mariadb",
+    "mysql",
+    "prometheus",
+    "rails",
+    "rspec",
+    "rubocop",
+    "ruby",
+    "scss",
+    "sentry"
+   ],
+   "tool": "bundler",
+   "unit": "postal"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "postal": [
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "mariadb",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "rails",
+     "scope"
+    ],
+    [
+     "rspec",
+     "scope"
+    ],
+    [
+     "ruby",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "postal": [
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "mariadb",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "rails",
+     "scope"
+    ],
+    [
+     "rspec",
+     "scope"
+    ],
+    [
+     "ruby",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "bundler",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "javascript",
+  "mariadb",
+  "mysql",
+  "prometheus",
+  "rails",
+  "rspec",
+  "rubocop",
+  "ruby",
+  "scss",
+  "sentry"
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "commit": "f5e16ddc4a1908ae5d303fac7a822fab1e73315a",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 7,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "dearpygui",
+    "pandas",
+    "python",
+    "requests",
+    "setuptools"
+   ],
+   "tool": "python",
+   "unit": "tap-adql-sandbox"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "tap-adql-sandbox": [
+    [
+     "dearpygui",
+     "scope"
+    ],
+    [
+     "pandas",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "tap-adql-sandbox": [
+    [
+     "dearpygui",
+     "scope"
+    ],
+    [
+     "pandas",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "dearpygui",
+  "pandas",
+  "python",
+  "requests",
+  "setuptools"
+ ]
+}

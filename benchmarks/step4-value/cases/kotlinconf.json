@@ -1,0 +1,363 @@
+{
+ "commit": "146e891c150cd1062c6f6c78847ea0aa17fb379d",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "app/iosApp/KotlinMultiplatformLinkedPackage",
+   "signal": false,
+   "technologies": [
+    "c",
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "KotlinMultiplatformLinkedPackage"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "app/iosApp/KotlinMultiplatformLinkedPackage/subpackages/io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2",
+   "signal": false,
+   "technologies": [
+    "c",
+    "firebase",
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2"
+  },
+  {
+   "described": false,
+   "libraries": 200,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "android",
+    "bash",
+    "coil",
+    "compose-multiplatform",
+    "devcontainers",
+    "exposed",
+    "firebase",
+    "firebase.messaging",
+    "github.actions",
+    "github.pages",
+    "gradle",
+    "h2",
+    "ios",
+    "javascript",
+    "junit",
+    "junit-jupiter",
+    "koin",
+    "kotlin",
+    "kotlin-multiplatform",
+    "kotlin-test",
+    "kotlinx-serialization",
+    "ktor",
+    "metro-kotlin",
+    "postgresql",
+    "swift",
+    "swiftui",
+    "xcode",
+    "yarn"
+   ],
+   "tool": null,
+   "unit": "kotlinconf"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "KotlinMultiplatformLinkedPackage": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2": [
+    [
+     "firebase",
+     "scope"
+    ],
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "kotlinconf": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "coil",
+     "scope"
+    ],
+    [
+     "compose-multiplatform",
+     "scope"
+    ],
+    [
+     "exposed",
+     "scope"
+    ],
+    [
+     "firebase",
+     "scope"
+    ],
+    [
+     "firebase.messaging",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-java",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "h2",
+     "scope"
+    ],
+    [
+     "junit",
+     "scope"
+    ],
+    [
+     "koin",
+     "scope"
+    ],
+    [
+     "kotlin-multiplatform",
+     "scope"
+    ],
+    [
+     "kotlin-test",
+     "scope"
+    ],
+    [
+     "kotlinx-serialization",
+     "scope"
+    ],
+    [
+     "ktor",
+     "scope"
+    ],
+    [
+     "maven:com.android.application",
+     "omission"
+    ],
+    [
+     "maven:com.android.kotlin.multiplatform.library",
+     "omission"
+    ],
+    [
+     "maven:com.android.kotlin.multiplatform.library:com.android.kotlin.multiplatform.library.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:com.google.gms.google-services",
+     "omission"
+    ],
+    [
+     "maven:com.mikepenz.aboutlibraries.plugin",
+     "omission"
+    ],
+    [
+     "maven:dev.zacsweers.metro",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.androidx.navigation3:navigation3-ui",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.compose",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.compose.animation:animation",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.compose.components:components-resources",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.compose.foundation:foundation",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.compose.runtime:runtime",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.compose.ui:ui-tooling",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.compose.ui:ui-tooling-preview",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.jvm",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.multiplatform",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.compose",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.power-assert",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.power-assert:org.jetbrains.kotlin.plugin.power-assert.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.serialization",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlinx:kotlinx-coroutines-core",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlinx:kotlinx-datetime",
+     "omission"
+    ],
+    [
+     "metro-kotlin",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "KotlinMultiplatformLinkedPackage": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2": [
+    [
+     "firebase",
+     "scope"
+    ],
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "kotlinconf": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "compose-multiplatform",
+     "scope"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "junit",
+     "scope"
+    ],
+    [
+     "kotlin-multiplatform",
+     "scope"
+    ],
+    [
+     "kotlinx-serialization",
+     "scope"
+    ],
+    [
+     "ktor",
+     "scope"
+    ],
+    [
+     "metro-kotlin",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "android"
+  ]
+ },
+ "technologies": [
+  "android",
+  "bash",
+  "c",
+  "coil",
+  "compose-multiplatform",
+  "devcontainers",
+  "exposed",
+  "firebase",
+  "firebase.messaging",
+  "github.actions",
+  "github.pages",
+  "gradle",
+  "h2",
+  "ios",
+  "javascript",
+  "junit",
+  "junit-jupiter",
+  "koin",
+  "kotlin",
+  "kotlin-multiplatform",
+  "kotlin-test",
+  "kotlinx-serialization",
+  "ktor",
+  "metro-kotlin",
+  "postgresql",
+  "swift",
+  "swiftpm",
+  "swiftui",
+  "xcode",
+  "yarn"
+ ]
+}

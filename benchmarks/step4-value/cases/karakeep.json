@@ -1,0 +1,2054 @@
+{
+ "commit": "c95ec8a7264289e7fd021a286f4ffb109bf689fd",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 16,
+   "root": "packages/api",
+   "signal": false,
+   "technologies": [
+    "drizzleorm",
+    "honojs",
+    "nodejs",
+    "oxlint",
+    "prometheus",
+    "trpc",
+    "typescript",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "api"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": "packages/benchmarks",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "meilisearch",
+    "nginx",
+    "nodejs",
+    "oxlint",
+    "trpc",
+    "typescript",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "benchmarks"
+  },
+  {
+   "described": false,
+   "libraries": 33,
+   "root": "apps/browser-extension",
+   "signal": true,
+   "technologies": [
+    "css",
+    "javascript",
+    "jsx",
+    "lucideicons",
+    "nodejs",
+    "oxlint",
+    "postcss",
+    "radixui",
+    "react",
+    "react-dom",
+    "reactrouterdom",
+    "shadcn",
+    "tailwind",
+    "tanstackquery",
+    "trpc",
+    "typescript",
+    "vite",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "browser-extension"
+  },
+  {
+   "described": false,
+   "libraries": 13,
+   "root": "apps/cli",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "oxlint",
+    "trpc",
+    "typescript",
+    "vite",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "cli"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "tools/compare-models",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "typescript",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "compare-models"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "packages/db",
+   "signal": false,
+   "technologies": [
+    "dotenv",
+    "drizzleorm",
+    "nodejs",
+    "opentelemetry",
+    "oxlint",
+    "rolldown",
+    "sqlite",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "db"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "docs",
+   "signal": true,
+   "technologies": [],
+   "tool": "pnpm",
+   "unit": "docs"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "packages/e2e_tests",
+   "signal": true,
+   "technologies": [
+    "aws",
+    "aws.s3",
+    "docker",
+    "docker-compose",
+    "meilisearch",
+    "nginx",
+    "nodejs",
+    "oxlint",
+    "playwright",
+    "trpc",
+    "typescript",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "e2e_tests"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tooling/github",
+   "signal": false,
+   "technologies": [
+    "nodejs"
+   ],
+   "tool": "pnpm",
+   "unit": "github"
+  },
+  {
+   "described": false,
+   "libraries": 31,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "docker",
+    "docker-compose",
+    "expodev",
+    "ffmpeg",
+    "github.actions",
+    "husky",
+    "javascript",
+    "kubernetes",
+    "make",
+    "meilisearch",
+    "nodejs",
+    "nvm",
+    "oxlint",
+    "pnpm",
+    "rust",
+    "turborepo"
+   ],
+   "tool": "pnpm",
+   "unit": "karakeep"
+  },
+  {
+   "described": false,
+   "libraries": 24,
+   "root": "apps/landing",
+   "signal": true,
+   "technologies": [
+    "astro",
+    "javascript",
+    "jsx",
+    "lucideicons",
+    "nodejs",
+    "oxlint",
+    "postcss",
+    "radixui",
+    "react",
+    "react-dom",
+    "shadcn",
+    "tailwind",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "landing"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "apps/mcp",
+   "signal": false,
+   "technologies": [
+    "mcp",
+    "nodejs",
+    "oxlint",
+    "typescript",
+    "vite",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "mcp"
+  },
+  {
+   "described": false,
+   "libraries": 80,
+   "root": "apps/mobile",
+   "signal": true,
+   "technologies": [
+    "babel",
+    "css",
+    "expo-router",
+    "expojs",
+    "i18next",
+    "javascript",
+    "jsonschema",
+    "jsx",
+    "lucideicons",
+    "nodejs",
+    "oxlint",
+    "react",
+    "react-dom",
+    "react-native",
+    "sentry",
+    "tailwind",
+    "tanstackquery",
+    "typescript",
+    "vitest",
+    "zod",
+    "zustand"
+   ],
+   "tool": "pnpm",
+   "unit": "mobile"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "packages/open-api",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "openapi",
+    "oxlint",
+    "typescript",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "open-api"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "tooling/oxlint",
+   "signal": false,
+   "technologies": [
+    "nodejs"
+   ],
+   "tool": "pnpm",
+   "unit": "oxlint"
+  },
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "packages/plugins",
+   "signal": true,
+   "technologies": [
+    "aws",
+    "aws.s3",
+    "docker",
+    "docker-compose",
+    "meilisearch",
+    "nodejs",
+    "oxlint",
+    "redis",
+    "typescript",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "plugins"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "packages/sdk",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "oxlint",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "sdk"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "tools/seed-snapshot",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "meilisearch",
+    "nodejs",
+    "oxlint",
+    "trpc",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "seed-snapshot"
+  },
+  {
+   "described": false,
+   "libraries": 15,
+   "root": "packages/shared",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "ollama",
+    "openai",
+    "oxlint",
+    "typescript",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "shared"
+  },
+  {
+   "described": false,
+   "libraries": 15,
+   "root": "packages/shared-react",
+   "signal": false,
+   "technologies": [
+    "jsx",
+    "lucideicons",
+    "nodejs",
+    "oxlint",
+    "radixui",
+    "react",
+    "react-dom",
+    "react-native",
+    "tanstackquery",
+    "trpc",
+    "typescript",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "shared-react"
+  },
+  {
+   "described": false,
+   "libraries": 18,
+   "root": "packages/shared-server",
+   "signal": false,
+   "technologies": [
+    "drizzleorm",
+    "nodejs",
+    "opentelemetry",
+    "oxlint",
+    "trpc",
+    "typescript",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "shared-server"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "tooling/tailwind",
+   "signal": false,
+   "technologies": [
+    "css",
+    "nodejs",
+    "oxlint",
+    "postcss",
+    "tailwind",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "tailwind"
+  },
+  {
+   "described": false,
+   "libraries": 17,
+   "root": "packages/trpc",
+   "signal": false,
+   "technologies": [
+    "drizzleorm",
+    "nodejs",
+    "opentelemetry",
+    "oxlint",
+    "prometheus",
+    "stripe",
+    "trpc",
+    "typescript",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "trpc"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "tooling/typescript",
+   "signal": false,
+   "technologies": [
+    "nodejs"
+   ],
+   "tool": "pnpm",
+   "unit": "typescript"
+  },
+  {
+   "described": false,
+   "libraries": 90,
+   "root": "apps/web",
+   "signal": true,
+   "technologies": [
+    "betterauth",
+    "cloudflare",
+    "cloudflare.turnstile",
+    "drizzleorm",
+    "honojs",
+    "i18next",
+    "javascript",
+    "jsdom",
+    "jsx",
+    "lexicaleditor",
+    "lucideicons",
+    "nextjs",
+    "nodejs",
+    "oxlint",
+    "postcss",
+    "radixui",
+    "react",
+    "react-dom",
+    "react-hook-form",
+    "shadcn",
+    "sqlite",
+    "tailwind",
+    "tanstackquery",
+    "testinglibrary",
+    "trpc",
+    "typescript",
+    "vitest",
+    "zod",
+    "zustand"
+   ],
+   "tool": "pnpm",
+   "unit": "web"
+  },
+  {
+   "described": false,
+   "libraries": 60,
+   "root": "apps/workers",
+   "signal": true,
+   "technologies": [
+    "dompurify",
+    "dotenv",
+    "drizzleorm",
+    "honojs",
+    "jsdom",
+    "nodejs",
+    "oxlint",
+    "prometheus",
+    "sqlite",
+    "trpc",
+    "typescript",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "workers"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 2
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "api": [
+    [
+     "drizzleorm",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "benchmarks": [
+    [
+     "meilisearch",
+     "scope"
+    ],
+    [
+     "nginx",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "browser-extension": [
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "cli": [
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "compare-models": [
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "db": [
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "drizzleorm",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ],
+    [
+     "rolldown",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "e2e_tests": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "meilisearch",
+     "scope"
+    ],
+    [
+     "nginx",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "karakeep": [
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "docker:ghcr.io/karakeep-app/karakeep-chrome",
+     "omission"
+    ],
+    [
+     "expodev",
+     "scope"
+    ],
+    [
+     "ffmpeg",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-buildx-action",
+     "omission"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "meilisearch",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "rust",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ]
+   ],
+   "landing": [
+    [
+     "astro",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "mcp": [
+    [
+     "mcp",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "mobile": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "expo-router",
+     "scope"
+    ],
+    [
+     "expojs",
+     "scope"
+    ],
+    [
+     "i18next",
+     "scope"
+    ],
+    [
+     "jsonschema",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-native",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "open-api": [
+    [
+     "openapi",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "plugins": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "meilisearch",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "sdk": [
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "seed-snapshot": [
+    [
+     "meilisearch",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "shared": [
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "openai",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "shared-react": [
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-native",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "shared-server": [
+    [
+     "drizzleorm",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "tailwind": [
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "trpc": [
+    [
+     "drizzleorm",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "stripe",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "web": [
+    [
+     "betterauth",
+     "scope"
+    ],
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.turnstile",
+     "scope"
+    ],
+    [
+     "drizzleorm",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "i18next",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "lexicaleditor",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "workers": [
+    [
+     "dompurify",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "drizzleorm",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "api": [
+    [
+     "drizzleorm",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "benchmarks": [
+    [
+     "meilisearch",
+     "scope"
+    ],
+    [
+     "nginx",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "browser-extension": [
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "cli": [
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "compare-models": [
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "db": [
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "drizzleorm",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ],
+    [
+     "rolldown",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "e2e_tests": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "meilisearch",
+     "scope"
+    ],
+    [
+     "nginx",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "karakeep": [
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "docker:ghcr.io/karakeep-app/karakeep-chrome",
+     "omission"
+    ],
+    [
+     "expodev",
+     "scope"
+    ],
+    [
+     "ffmpeg",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-buildx-action",
+     "omission"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "meilisearch",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "rust",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ]
+   ],
+   "landing": [
+    [
+     "astro",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "mcp": [
+    [
+     "mcp",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "mobile": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "expo-router",
+     "scope"
+    ],
+    [
+     "expojs",
+     "scope"
+    ],
+    [
+     "i18next",
+     "scope"
+    ],
+    [
+     "jsonschema",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-native",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "open-api": [
+    [
+     "openapi",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "plugins": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "meilisearch",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "sdk": [
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "seed-snapshot": [
+    [
+     "meilisearch",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "shared": [
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "openai",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "shared-react": [
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-native",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "shared-server": [
+    [
+     "drizzleorm",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "tailwind": [
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "trpc": [
+    [
+     "drizzleorm",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "stripe",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "web": [
+    [
+     "betterauth",
+     "scope"
+    ],
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.turnstile",
+     "scope"
+    ],
+    [
+     "drizzleorm",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "i18next",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "lexicaleditor",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ],
+   "workers": [
+    [
+     "dompurify",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "drizzleorm",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  "apps/mobile": [
+   "android"
+  ],
+  "packages/shared-react": [
+   "android"
+  ]
+ },
+ "technologies": [
+  "astro",
+  "aws",
+  "aws.s3",
+  "babel",
+  "bash",
+  "betterauth",
+  "cloudflare",
+  "cloudflare.turnstile",
+  "css",
+  "docker",
+  "docker-compose",
+  "dompurify",
+  "dotenv",
+  "drizzleorm",
+  "expo-router",
+  "expodev",
+  "expojs",
+  "ffmpeg",
+  "github.actions",
+  "honojs",
+  "husky",
+  "i18next",
+  "javascript",
+  "jsdom",
+  "jsonschema",
+  "jsx",
+  "kubernetes",
+  "lexicaleditor",
+  "lucideicons",
+  "make",
+  "mcp",
+  "meilisearch",
+  "nextjs",
+  "nginx",
+  "nodejs",
+  "nvm",
+  "ollama",
+  "openai",
+  "openapi",
+  "opentelemetry",
+  "oxlint",
+  "playwright",
+  "pnpm",
+  "postcss",
+  "prometheus",
+  "radixui",
+  "react",
+  "react-dom",
+  "react-hook-form",
+  "react-native",
+  "reactrouterdom",
+  "redis",
+  "rolldown",
+  "rust",
+  "sentry",
+  "shadcn",
+  "sqlite",
+  "stripe",
+  "tailwind",
+  "tanstackquery",
+  "testinglibrary",
+  "trpc",
+  "turborepo",
+  "typescript",
+  "vite",
+  "vitest",
+  "zod",
+  "zustand"
+ ]
+}

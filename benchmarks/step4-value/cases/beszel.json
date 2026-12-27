@@ -1,0 +1,252 @@
+{
+ "commit": "4c8b62b42ead4f6440a16eaca4c0d97d13ebf0a2",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 99,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "biomejs",
+    "bunsh",
+    "cobra",
+    "csharp",
+    "css",
+    "d3js",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "dotnet",
+    "github.actions",
+    "golang",
+    "helm",
+    "jsx",
+    "lucideicons",
+    "make",
+    "msbuild",
+    "nodejs",
+    "npm",
+    "nuget",
+    "pocketbase",
+    "radixui",
+    "react",
+    "react-dom",
+    "shadcn",
+    "tailwind",
+    "testify",
+    "typescript",
+    "valibot",
+    "vite"
+   ],
+   "tool": null,
+   "unit": "beszel"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "beszel": [
+    [
+     "biomejs",
+     "scope"
+    ],
+    [
+     "bunsh",
+     "scope"
+    ],
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "d3js",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "docker:henrygd/beszel",
+     "omission"
+    ],
+    [
+     "docker:henrygd/beszel-agent",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "helm",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "pocketbase",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "valibot",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "beszel": [
+    [
+     "biomejs",
+     "scope"
+    ],
+    [
+     "bunsh",
+     "scope"
+    ],
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "d3js",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "helm",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "pocketbase",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "valibot",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "biomejs",
+  "bunsh",
+  "cobra",
+  "csharp",
+  "css",
+  "d3js",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "dotnet",
+  "github.actions",
+  "golang",
+  "helm",
+  "jsx",
+  "lucideicons",
+  "make",
+  "msbuild",
+  "nodejs",
+  "npm",
+  "nuget",
+  "pocketbase",
+  "radixui",
+  "react",
+  "react-dom",
+  "shadcn",
+  "tailwind",
+  "testify",
+  "typescript",
+  "valibot",
+  "vite"
+ ]
+}

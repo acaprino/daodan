@@ -1,0 +1,242 @@
+{
+ "commit": "5a4f5fb920e668424b4ffffa321d36f269c2e019",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 85,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "android",
+    "github.actions",
+    "github.pages",
+    "gradle",
+    "jetpack-compose",
+    "junit",
+    "koin",
+    "kotlin",
+    "kotlinx-serialization",
+    "nodejs"
+   ],
+   "tool": null,
+   "unit": "seal-android"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 4
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "seal-android": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-java",
+     "omission"
+    ],
+    [
+     "github-actions:android-actions/setup-android",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "gradle",
+     "scope"
+    ],
+    [
+     "jetpack-compose",
+     "scope"
+    ],
+    [
+     "junit",
+     "scope"
+    ],
+    [
+     "koin",
+     "scope"
+    ],
+    [
+     "kotlinx-serialization",
+     "scope"
+    ],
+    [
+     "maven:androidx.compose.foundation:foundation",
+     "omission"
+    ],
+    [
+     "maven:androidx.compose.material3:material3",
+     "omission"
+    ],
+    [
+     "maven:androidx.compose.ui:ui",
+     "omission"
+    ],
+    [
+     "maven:androidx.compose:compose-bom-alpha",
+     "omission"
+    ],
+    [
+     "maven:androidx.core:core-ktx",
+     "omission"
+    ],
+    [
+     "maven:androidx.room",
+     "omission"
+    ],
+    [
+     "maven:com.android.application",
+     "omission"
+    ],
+    [
+     "maven:com.android.library",
+     "omission"
+    ],
+    [
+     "maven:com.google.devtools.ksp",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.android",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.compose",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.serialization",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "seal-android": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-java",
+     "omission"
+    ],
+    [
+     "github-actions:android-actions/setup-android",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "gradle",
+     "scope"
+    ],
+    [
+     "jetpack-compose",
+     "scope"
+    ],
+    [
+     "junit",
+     "scope"
+    ],
+    [
+     "koin",
+     "scope"
+    ],
+    [
+     "kotlinx-serialization",
+     "scope"
+    ],
+    [
+     "maven:androidx.core:core-ktx",
+     "omission"
+    ],
+    [
+     "maven:androidx.room",
+     "omission"
+    ],
+    [
+     "maven:com.android.application",
+     "omission"
+    ],
+    [
+     "maven:com.google.devtools.ksp",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.android",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.compose",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.serialization",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "android"
+  ]
+ },
+ "technologies": [
+  "android",
+  "github.actions",
+  "github.pages",
+  "gradle",
+  "jetpack-compose",
+  "junit",
+  "koin",
+  "kotlin",
+  "kotlinx-serialization",
+  "nodejs"
+ ]
+}

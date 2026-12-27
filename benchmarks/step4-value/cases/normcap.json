@@ -1,0 +1,160 @@
+{
+ "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 45,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "coveralls",
+    "github.actions",
+    "github.codeql",
+    "github.pages",
+    "hatch",
+    "hatchling",
+    "poethepoet",
+    "pypi",
+    "pyside",
+    "pytest",
+    "pytest-cov",
+    "python",
+    "ruff",
+    "uv",
+    "zensical"
+   ],
+   "tool": null,
+   "unit": "normcap"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "normcap": [
+    [
+     "coveralls",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "poethepoet",
+     "scope"
+    ],
+    [
+     "pyside",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "zensical",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "normcap": [
+    [
+     "coveralls",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "poethepoet",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "zensical",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "coveralls",
+  "github.actions",
+  "github.codeql",
+  "github.pages",
+  "hatch",
+  "hatchling",
+  "poethepoet",
+  "pypi",
+  "pyside",
+  "pytest",
+  "pytest-cov",
+  "python",
+  "ruff",
+  "uv",
+  "zensical"
+ ]
+}

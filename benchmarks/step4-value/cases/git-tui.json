@@ -1,0 +1,36 @@
+{
+ "commit": "43e954de171444168ab1b896200491506487ff4f",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 5,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "cmake",
+    "cplusplus",
+    "github.actions"
+   ],
+   "tool": null,
+   "unit": "git-tui"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {},
+  "sent": {}
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "cmake",
+  "cplusplus",
+  "github.actions"
+ ]
+}

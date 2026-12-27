@@ -1,0 +1,3324 @@
+{
+ "commit": "ee8e1c01492eeeb6bd773d35a51a01ed53e613dc",
+ "mentioned": [
+  "cloudflare.turnstile",
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "clients/adapters/adapter-utils",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "oxlint",
+    "polarsh",
+    "typescript",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "adapter-utils"
+  },
+  {
+   "described": false,
+   "libraries": 62,
+   "root": "clients/apps/app",
+   "signal": true,
+   "technologies": [
+    "babel",
+    "expo-router",
+    "expojs",
+    "javascript",
+    "jest",
+    "jsx",
+    "nodejs",
+    "oxlint",
+    "react",
+    "react-dom",
+    "react-hook-form",
+    "react-native",
+    "react-navigation",
+    "sentry",
+    "swift",
+    "swiftui",
+    "tanstackquery",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "app"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/application_access",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "application_access"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/athena_spans",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.athena",
+    "aws.glue",
+    "aws.s3",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "athena_spans"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/aws_redis",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.cloudwatch",
+    "aws.elasticache",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "aws_redis"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/aws_task_worker",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.cloudwatch",
+    "aws.lambda",
+    "aws.sqs",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "aws_task_worker"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/backend_environment",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "backend_environment"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "server/polar/backoffice",
+   "signal": false,
+   "technologies": [
+    "css",
+    "daisyui",
+    "esbuild",
+    "htmx",
+    "hyperscript",
+    "javascript",
+    "nodejs",
+    "pnpm",
+    "python",
+    "tailwind"
+   ],
+   "tool": "pnpm",
+   "unit": "backoffice"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/backups",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.s3",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "backups"
+  },
+  {
+   "described": false,
+   "libraries": 24,
+   "root": "clients/adapters/better-auth",
+   "signal": true,
+   "technologies": [
+    "betterauth",
+    "css",
+    "javascript",
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "oxlint",
+    "polarsh",
+    "react",
+    "react-dom",
+    "sqlite",
+    "tailwind",
+    "typescript",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "better-auth"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "clients/scripts/box-codemod",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "box-codemod"
+  },
+  {
+   "described": false,
+   "libraries": 25,
+   "root": "clients/packages/checkout",
+   "signal": false,
+   "technologies": [
+    "jsdom",
+    "jsx",
+    "nodejs",
+    "oxlint",
+    "radixui",
+    "react",
+    "react-hook-form",
+    "testinglibrary",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "checkout"
+  },
+  {
+   "described": false,
+   "libraries": 22,
+   "root": "clients/packages/cli",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "effectjs",
+    "javascript",
+    "nodejs",
+    "oxlint",
+    "polarsh",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "cli"
+  },
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "clients/packages/client",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "openapi",
+    "oxlint",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "client"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "clients",
+   "signal": true,
+   "technologies": [
+    "esbuild",
+    "javascript",
+    "nodejs",
+    "oxlint",
+    "pnpm",
+    "turborepo",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "clients"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/cloudflare_ips",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "cloudflare_ips"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/cloudfront_distribution",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.cloudfront",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "cloudfront_distribution"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/compliance_auditor",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "compliance_auditor"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "clients/packages/currency",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "oxlint",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "currency"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "clients/apps/demo-app",
+   "signal": true,
+   "technologies": [
+    "css",
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "react",
+    "react-dom",
+    "typescript",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "demo-app"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "docs",
+   "signal": true,
+   "technologies": [],
+   "tool": "pnpm",
+   "unit": "docs"
+  },
+  {
+   "described": false,
+   "libraries": 18,
+   "root": "sdk/e2e",
+   "signal": false,
+   "technologies": [
+    "httpx",
+    "just",
+    "nodejs",
+    "oxlint",
+    "pnpm",
+    "pypi",
+    "pytest",
+    "python",
+    "redis",
+    "ruff",
+    "starlette",
+    "typescript",
+    "uv",
+    "uvicorn"
+   ],
+   "tool": "pnpm",
+   "unit": "e2e"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/ec2_tailscale",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "ec2_tailscale"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/ecr_repository",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.ecr",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "ecr_repository"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/ecs_cluster",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.ecs",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "ecs_cluster"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/ecs_service",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.cloudwatch",
+    "aws.ecs",
+    "aws.secretsmanager",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "ecs_service"
+  },
+  {
+   "described": false,
+   "libraries": 15,
+   "root": "server/emails",
+   "signal": true,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nodejs",
+    "openapi",
+    "oxlint",
+    "pnpm",
+    "react",
+    "react-dom",
+    "reactemail",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "emails"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/github_oidc",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "github_oidc"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/global",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "global"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/grafana_cloudwatch_role",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "grafana_cloudwatch_role"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/guardduty_scan_events",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.cloudwatch",
+    "aws.sqs",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "guardduty_scan_events"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/guardduty_scan_forwarding",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.cloudwatch",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "guardduty_scan_forwarding"
+  },
+  {
+   "described": false,
+   "libraries": 3,
+   "root": "handbook",
+   "signal": true,
+   "technologies": [
+    "jsx",
+    "mintlify",
+    "nodejs",
+    "pnpm",
+    "react",
+    "react-dom"
+   ],
+   "tool": "pnpm",
+   "unit": "handbook"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/hash_secret",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.secretsmanager",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "hash_secret"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "clients/packages/i18n",
+   "signal": false,
+   "technologies": [
+    "anthropic",
+    "dotenv",
+    "nodejs",
+    "oxlint",
+    "react",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "i18n"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/identity",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.secretsmanager",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "identity"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/inspector",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.cloudwatch",
+    "aws.dynamodb",
+    "aws.lambda",
+    "python",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "inspector"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/jwks_signing_key",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.kms",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "jwks_signing_key"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/lambda_edge_resizer",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.lambda",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "lambda_edge_resizer"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/malware_protection",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "malware_protection"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "clients/apps/mcp",
+   "signal": true,
+   "technologies": [
+    "cloudflare",
+    "effectjs",
+    "mcp",
+    "nodejs",
+    "typescript",
+    "vite",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "mcp"
+  },
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "clients/adapters/nextjs",
+   "signal": false,
+   "technologies": [
+    "nextjs",
+    "nodejs",
+    "oxlint",
+    "polarsh",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "nextjs"
+  },
+  {
+   "described": false,
+   "libraries": 14,
+   "root": "clients/adapters/nuxt",
+   "signal": true,
+   "technologies": [
+    "nodejs",
+    "nuxtjs",
+    "oxlint",
+    "polarsh",
+    "typescript",
+    "vitest",
+    "vuejs",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "nuxt"
+  },
+  {
+   "described": false,
+   "libraries": 18,
+   "root": "clients/apps/orbit",
+   "signal": true,
+   "technologies": [
+    "css",
+    "javascript",
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "oxlint",
+    "react",
+    "react-dom",
+    "tailwind",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "orbit@clients/apps/orbit"
+  },
+  {
+   "described": false,
+   "libraries": 25,
+   "root": "clients/packages/orbit",
+   "signal": false,
+   "technologies": [
+    "jsx",
+    "lucideicons",
+    "materialui",
+    "muiicons",
+    "nodejs",
+    "oxlint",
+    "radixui",
+    "react",
+    "react-dom",
+    "shadcn",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "orbit@clients/packages/orbit"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/organization",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.cloudwatch",
+    "aws.s3",
+    "aws.sns",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "organization"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "clients/packages/oxlint-config",
+   "signal": false,
+   "technologies": [
+    "nodejs"
+   ],
+   "tool": "pnpm",
+   "unit": "oxlint-config"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/permission_boundary",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "permission_boundary"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/planetscale_metrics",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.secretsmanager",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "planetscale_metrics"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/planetscale_migration",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "planetscale_migration"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/planetscale_postgres",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "planetscale_postgres"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/planetscale_private_link",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "planetscale_private_link"
+  },
+  {
+   "described": false,
+   "libraries": 149,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "aws",
+    "aws.ecr",
+    "bash",
+    "bunsh",
+    "caddy",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "effectjs",
+    "expodev",
+    "github.actions",
+    "grafana",
+    "javascript",
+    "just",
+    "nix",
+    "node-test",
+    "nodejs",
+    "nvm",
+    "pnpm",
+    "polarsh",
+    "postgresql",
+    "prometheus",
+    "python",
+    "redis",
+    "render",
+    "sentry",
+    "slack",
+    "terraform",
+    "typescript"
+   ],
+   "tool": null,
+   "unit": "polar@."
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "clients/packages/polar",
+   "signal": false,
+   "technologies": [
+    "effectjs",
+    "nodejs",
+    "oxlint",
+    "polarsh",
+    "typescript",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "polar@clients/packages/polar"
+  },
+  {
+   "described": true,
+   "libraries": 15,
+   "root": "sdk/generator/python/template",
+   "signal": false,
+   "technologies": [
+    "hatch",
+    "hatchling",
+    "httpx",
+    "just",
+    "pytest",
+    "python",
+    "redis",
+    "ruff"
+   ],
+   "tool": "python",
+   "unit": "polar-sdk"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/production",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.secretsmanager",
+    "cloudflare",
+    "cloudflare.workers",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "production"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/redis_private_link",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.cloudwatch",
+    "aws.lambda",
+    "python",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "redis_private_link"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/render_secrets_kms",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.kms",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "render_secrets_kms"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/render_service",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "render_service"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/s3_buckets",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.s3",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "s3_buckets"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/sandbox",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.secretsmanager",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "sandbox"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/security",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.cloudwatch",
+    "aws.sns",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "security"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/static_egress_ip",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "static_egress_ip"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/tailscale_router",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "tailscale_router"
+  },
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "clients/adapters/tanstack-start",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "oxlint",
+    "polarsh",
+    "tanstackstart",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "tanstack-start"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "sdk/generator/typescript/template",
+   "signal": false,
+   "technologies": [
+    "just",
+    "nodejs",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "template"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/terraform_cloud_run_role",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "terraform_cloud_run_role"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/test",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.secretsmanager",
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "test"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "sdk/typescript",
+   "signal": false,
+   "technologies": [],
+   "tool": "pnpm",
+   "unit": "typescript"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "clients/packages/typescript-config",
+   "signal": false,
+   "technologies": [
+    "nodejs"
+   ],
+   "tool": "pnpm",
+   "unit": "typescript-config"
+  },
+  {
+   "described": false,
+   "libraries": 28,
+   "root": "clients/packages/ui",
+   "signal": false,
+   "technologies": [
+    "jsx",
+    "nodejs",
+    "oxlint",
+    "radixui",
+    "react",
+    "react-dom",
+    "react-hook-form",
+    "shadcn",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "ui"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/vercel",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "vercel"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/vercel_services",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "vercel_services"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "terraform/modules/vpc",
+   "signal": false,
+   "technologies": [
+    "terraform"
+   ],
+   "tool": "terraform",
+   "unit": "vpc"
+  },
+  {
+   "described": false,
+   "libraries": 89,
+   "root": "clients/apps/web",
+   "signal": true,
+   "technologies": [
+    "anthropic",
+    "cloudflare",
+    "css",
+    "javascript",
+    "jsdom",
+    "jsx",
+    "mcp",
+    "nextjs",
+    "nodejs",
+    "openai",
+    "oxlint",
+    "playwright",
+    "postcss",
+    "posthog",
+    "radixui",
+    "react",
+    "react-dom",
+    "react-hook-form",
+    "sentry",
+    "tailwind",
+    "tanstackquery",
+    "testinglibrary",
+    "typescript",
+    "vercel",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "web"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 6
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "adapter-utils": [
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "app": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "expo-router",
+     "scope"
+    ],
+    [
+     "expojs",
+     "scope"
+    ],
+    [
+     "jest",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "react-native",
+     "scope"
+    ],
+    [
+     "react-navigation",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "athena_spans": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.athena",
+     "scope"
+    ],
+    [
+     "aws.glue",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ]
+   ],
+   "aws_redis": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.elasticache",
+     "scope"
+    ]
+   ],
+   "aws_task_worker": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.lambda",
+     "scope"
+    ],
+    [
+     "aws.sqs",
+     "scope"
+    ]
+   ],
+   "backoffice": [
+    [
+     "daisyui",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "htmx",
+     "scope"
+    ],
+    [
+     "hyperscript",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ],
+   "backups": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ]
+   ],
+   "better-auth": [
+    [
+     "betterauth",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "npm:@types/node",
+     "omission"
+    ],
+    [
+     "npm:typescript",
+     "omission"
+    ],
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "box-codemod": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "checkout": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "cli": [
+    [
+     "effectjs",
+     "scope"
+    ],
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "client": [
+    [
+     "openapi",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "clients": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "cloudfront_distribution": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudfront",
+     "scope"
+    ]
+   ],
+   "currency": [
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "demo-app": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "e2e": [
+    [
+     "httpx",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "starlette",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "uvicorn",
+     "scope"
+    ]
+   ],
+   "ecr_repository": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.ecr",
+     "scope"
+    ]
+   ],
+   "ecs_cluster": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.ecs",
+     "scope"
+    ]
+   ],
+   "ecs_service": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.ecs",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ]
+   ],
+   "emails": [
+    [
+     "openapi",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactemail",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "guardduty_scan_events": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.sqs",
+     "scope"
+    ]
+   ],
+   "guardduty_scan_forwarding": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ]
+   ],
+   "handbook": [
+    [
+     "mintlify",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "hash_secret": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ]
+   ],
+   "i18n": [
+    [
+     "anthropic",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "identity": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ]
+   ],
+   "inspector": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.dynamodb",
+     "scope"
+    ],
+    [
+     "aws.lambda",
+     "scope"
+    ]
+   ],
+   "jwks_signing_key": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.kms",
+     "scope"
+    ]
+   ],
+   "lambda_edge_resizer": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.lambda",
+     "scope"
+    ]
+   ],
+   "mcp": [
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "effectjs",
+     "scope"
+    ],
+    [
+     "mcp",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "nextjs": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "nuxt": [
+    [
+     "nuxtjs",
+     "scope"
+    ],
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "orbit@clients/apps/orbit": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "orbit@clients/packages/orbit": [
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "materialui",
+     "scope"
+    ],
+    [
+     "muiicons",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "organization": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "aws.sns",
+     "scope"
+    ]
+   ],
+   "planetscale_metrics": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ]
+   ],
+   "polar-sdk": [
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "httpx",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ]
+   ],
+   "polar@.": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.ecr",
+     "scope"
+    ],
+    [
+     "bunsh",
+     "scope"
+    ],
+    [
+     "caddy",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "docker:bitnamilegacy/minio",
+     "omission"
+    ],
+    [
+     "docker:bitnamilegacy/minio-client",
+     "omission"
+    ],
+    [
+     "docker:tinybirdco/tinybird-local",
+     "omission"
+    ],
+    [
+     "effectjs",
+     "scope"
+    ],
+    [
+     "expodev",
+     "scope"
+    ],
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/create-github-app-token",
+     "omission"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:actions/github-script",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:astral-sh/setup-uv",
+     "omission"
+    ],
+    [
+     "github-actions:docker/metadata-action",
+     "omission"
+    ],
+    [
+     "github-actions:dorny/paths-filter",
+     "omission"
+    ],
+    [
+     "github-actions:peter-evans/create-or-update-comment",
+     "omission"
+    ],
+    [
+     "github-actions:peter-evans/find-comment",
+     "omission"
+    ],
+    [
+     "github-actions:useblacksmith/build-push-action",
+     "omission"
+    ],
+    [
+     "github-actions:useblacksmith/setup-docker-builder",
+     "omission"
+    ],
+    [
+     "grafana",
+     "scope"
+    ],
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "slack",
+     "scope"
+    ],
+    [
+     "terraform",
+     "scope"
+    ]
+   ],
+   "polar@clients/packages/polar": [
+    [
+     "effectjs",
+     "scope"
+    ],
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "production": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ],
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.workers",
+     "scope"
+    ]
+   ],
+   "redis_private_link": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.lambda",
+     "scope"
+    ]
+   ],
+   "render_secrets_kms": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.kms",
+     "scope"
+    ]
+   ],
+   "s3_buckets": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ]
+   ],
+   "sandbox": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ]
+   ],
+   "security": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.sns",
+     "scope"
+    ]
+   ],
+   "tanstack-start": [
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "tanstackstart",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "test": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ]
+   ],
+   "ui": [
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "web": [
+    [
+     "anthropic",
+     "scope"
+    ],
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "mcp",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "openai",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "posthog",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "adapter-utils": [
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "app": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "expo-router",
+     "scope"
+    ],
+    [
+     "expojs",
+     "scope"
+    ],
+    [
+     "jest",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "react-native",
+     "scope"
+    ],
+    [
+     "react-navigation",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "athena_spans": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.athena",
+     "scope"
+    ],
+    [
+     "aws.glue",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ]
+   ],
+   "aws_redis": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.elasticache",
+     "scope"
+    ]
+   ],
+   "aws_task_worker": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.lambda",
+     "scope"
+    ],
+    [
+     "aws.sqs",
+     "scope"
+    ]
+   ],
+   "backoffice": [
+    [
+     "daisyui",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "htmx",
+     "scope"
+    ],
+    [
+     "hyperscript",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ],
+   "backups": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ]
+   ],
+   "better-auth": [
+    [
+     "betterauth",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "npm:@types/node",
+     "omission"
+    ],
+    [
+     "npm:typescript",
+     "omission"
+    ],
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "box-codemod": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "checkout": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "cli": [
+    [
+     "effectjs",
+     "scope"
+    ],
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "client": [
+    [
+     "openapi",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "clients": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "cloudfront_distribution": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudfront",
+     "scope"
+    ]
+   ],
+   "currency": [
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "demo-app": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "e2e": [
+    [
+     "httpx",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "starlette",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "uvicorn",
+     "scope"
+    ]
+   ],
+   "ecr_repository": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.ecr",
+     "scope"
+    ]
+   ],
+   "ecs_cluster": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.ecs",
+     "scope"
+    ]
+   ],
+   "ecs_service": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.ecs",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ]
+   ],
+   "emails": [
+    [
+     "openapi",
+     "scope"
+    ],
+    [
+     "oxlint",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactemail",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "guardduty_scan_events": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.sqs",
+     "scope"
+    ]
+   ],
+   "guardduty_scan_forwarding": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ]
+   ],
+   "handbook": [
+    [
+     "mintlify",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ]
+   ],
+   "hash_secret": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ]
+   ],
+   "i18n": [
+    [
+     "anthropic",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "identity": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ]
+   ],
+   "inspector": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.dynamodb",
+     "scope"
+    ],
+    [
+     "aws.lambda",
+     "scope"
+    ]
+   ],
+   "jwks_signing_key": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.kms",
+     "scope"
+    ]
+   ],
+   "lambda_edge_resizer": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.lambda",
+     "scope"
+    ]
+   ],
+   "mcp": [
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "effectjs",
+     "scope"
+    ],
+    [
+     "mcp",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "nextjs": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "nuxt": [
+    [
+     "nuxtjs",
+     "scope"
+    ],
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "orbit@clients/apps/orbit": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "orbit@clients/packages/orbit": [
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "materialui",
+     "scope"
+    ],
+    [
+     "muiicons",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "organization": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "aws.sns",
+     "scope"
+    ]
+   ],
+   "planetscale_metrics": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ]
+   ],
+   "polar-sdk": [
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "httpx",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ]
+   ],
+   "polar@.": [
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "slack",
+     "scope"
+    ]
+   ],
+   "polar@clients/packages/polar": [
+    [
+     "effectjs",
+     "scope"
+    ],
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "production": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ],
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.workers",
+     "scope"
+    ]
+   ],
+   "redis_private_link": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.lambda",
+     "scope"
+    ]
+   ],
+   "render_secrets_kms": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.kms",
+     "scope"
+    ]
+   ],
+   "s3_buckets": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ]
+   ],
+   "sandbox": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ]
+   ],
+   "security": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudwatch",
+     "scope"
+    ],
+    [
+     "aws.sns",
+     "scope"
+    ]
+   ],
+   "tanstack-start": [
+    [
+     "polarsh",
+     "scope"
+    ],
+    [
+     "tanstackstart",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "test": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.secretsmanager",
+     "scope"
+    ]
+   ],
+   "ui": [
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "web": [
+    [
+     "anthropic",
+     "scope"
+    ],
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "mcp",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "openai",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "posthog",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "sentry",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  "clients/apps/app": [
+   "android"
+  ]
+ },
+ "technologies": [
+  "alembic",
+  "anthropic",
+  "aws",
+  "aws.athena",
+  "aws.cloudfront",
+  "aws.cloudwatch",
+  "aws.dynamodb",
+  "aws.ecr",
+  "aws.ecs",
+  "aws.elasticache",
+  "aws.glue",
+  "aws.kms",
+  "aws.lambda",
+  "aws.s3",
+  "aws.secretsmanager",
+  "aws.sns",
+  "aws.sqs",
+  "babel",
+  "bash",
+  "betterauth",
+  "boto3",
+  "bunsh",
+  "caddy",
+  "clickhouse",
+  "cloudflare",
+  "cloudflare.workers",
+  "css",
+  "daisyui",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "dotenv",
+  "effectjs",
+  "esbuild",
+  "expo-router",
+  "expodev",
+  "expojs",
+  "fastapi",
+  "firecrawl",
+  "github.actions",
+  "grafana",
+  "hatch",
+  "hatchling",
+  "htmx",
+  "httpx",
+  "hyperscript",
+  "javascript",
+  "jest",
+  "jinja",
+  "jsdom",
+  "jsx",
+  "just",
+  "locust",
+  "lucideicons",
+  "materialui",
+  "mcp",
+  "mintlify",
+  "muiicons",
+  "mypy",
+  "nextjs",
+  "nix",
+  "node-test",
+  "nodejs",
+  "nuxtjs",
+  "nvm",
+  "openai",
+  "openapi",
+  "oxlint",
+  "pillow",
+  "playwright",
+  "pnpm",
+  "polarsh",
+  "postcss",
+  "postgresql",
+  "posthog",
+  "prometheus",
+  "pydantic",
+  "pypi",
+  "pytest",
+  "pytest-cov",
+  "python",
+  "radixui",
+  "react",
+  "react-dom",
+  "react-hook-form",
+  "react-native",
+  "react-navigation",
+  "reactemail",
+  "redis",
+  "render",
+  "ruff",
+  "sentry",
+  "shadcn",
+  "slack",
+  "sqlalchemy",
+  "sqlite",
+  "starlette",
+  "stripe",
+  "swift",
+  "swiftui",
+  "tailwind",
+  "tanstackquery",
+  "tanstackstart",
+  "taskipy",
+  "terraform",
+  "testinglibrary",
+  "turborepo",
+  "typer",
+  "typescript",
+  "uv",
+  "uvicorn",
+  "vercel",
+  "vite",
+  "vitest",
+  "vuejs",
+  "zod"
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "commit": "dd627f7988f7469086be9d2c3f8c841a1e6f61b3",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 25,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "codecov",
+    "crowdin",
+    "github.actions",
+    "matplotlib",
+    "numpy",
+    "pypi",
+    "python",
+    "pyyaml",
+    "requests",
+    "ruff",
+    "sqlalchemy",
+    "uv",
+    "wxpython"
+   ],
+   "tool": null,
+   "unit": "pyfa"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "pyfa": [
+    [
+     "matplotlib",
+     "scope"
+    ],
+    [
+     "numpy",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "pyyaml",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "sqlalchemy",
+     "scope"
+    ],
+    [
+     "wxpython",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "pyfa": [
+    [
+     "matplotlib",
+     "scope"
+    ],
+    [
+     "numpy",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "pyyaml",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "ruff",
+     "scope"
+    ],
+    [
+     "sqlalchemy",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "codecov",
+  "crowdin",
+  "github.actions",
+  "matplotlib",
+  "numpy",
+  "pypi",
+  "python",
+  "pyyaml",
+  "requests",
+  "ruff",
+  "sqlalchemy",
+  "uv",
+  "wxpython"
+ ]
+}

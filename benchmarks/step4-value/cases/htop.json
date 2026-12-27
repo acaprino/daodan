@@ -1,0 +1,62 @@
+{
+ "commit": "b9dc8aae875cfe2f6f21131bd86c56b8b4c8ef6d",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 12,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "c",
+    "dependabot",
+    "github.actions",
+    "github.codeql",
+    "travisci"
+   ],
+   "tool": null,
+   "unit": "htop"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "htop": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "htop": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "c",
+  "dependabot",
+  "github.actions",
+  "github.codeql",
+  "travisci"
+ ]
+}

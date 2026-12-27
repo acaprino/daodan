@@ -1,0 +1,198 @@
+{
+ "commit": "59e64c57384bdef070a90323f5b2678a54790e6f",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 52,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "make",
+    "nix",
+    "nodejs",
+    "pip",
+    "pnpm",
+    "python",
+    "renovate",
+    "testify",
+    "urfave-cli"
+   ],
+   "tool": null,
+   "unit": "superfile"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "testsuite",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "testsuite"
+  },
+  {
+   "described": false,
+   "libraries": 13,
+   "root": "website",
+   "signal": true,
+   "technologies": [
+    "astro",
+    "bash",
+    "css",
+    "javascript",
+    "nodejs",
+    "pnpm",
+    "prettier",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "website"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 2
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "superfile": [
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "urfave-cli",
+     "scope"
+    ]
+   ],
+   "website": [
+    [
+     "astro",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "superfile": [
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "urfave-cli",
+     "scope"
+    ]
+   ],
+   "website": [
+    [
+     "astro",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "astro",
+  "bash",
+  "css",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "javascript",
+  "make",
+  "nix",
+  "nodejs",
+  "pip",
+  "pnpm",
+  "prettier",
+  "python",
+  "renovate",
+  "testify",
+  "typescript",
+  "urfave-cli"
+ ]
+}

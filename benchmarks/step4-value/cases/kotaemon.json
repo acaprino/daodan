@@ -1,0 +1,343 @@
+{
+ "commit": "9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9",
+ "mentioned": [
+  "github",
+  "jina-reader",
+  "paddle"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 130,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "anthropic",
+    "azure",
+    "azure.documentintelligence",
+    "bash",
+    "chromadb",
+    "click",
+    "cohereai",
+    "css",
+    "docker",
+    "elasticsearch",
+    "fastapi",
+    "ffmpeg",
+    "flyio",
+    "geminiai",
+    "github.actions",
+    "gradio",
+    "javascript",
+    "langchain",
+    "llamaindex",
+    "matplotlib",
+    "mcp",
+    "mistralai",
+    "ollama",
+    "openai",
+    "pandas",
+    "plotly",
+    "pre-commit",
+    "pydantic",
+    "pypi",
+    "pytest",
+    "python",
+    "setuptools",
+    "sphinx",
+    "sqlalchemy",
+    "sqlmodel",
+    "uv",
+    "wikipedia"
+   ],
+   "tool": null,
+   "unit": "kotaemon"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "templates/project-default/{{cookiecutter.project_name}}",
+   "signal": false,
+   "technologies": [
+    "python"
+   ],
+   "tool": "python",
+   "unit": "{{ cookiecutter.project_name }}"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 1,
+   "jina-reader": 3,
+   "openai": 5
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "kotaemon": [
+    [
+     "anthropic",
+     "scope"
+    ],
+    [
+     "azure",
+     "scope"
+    ],
+    [
+     "azure.documentintelligence",
+     "scope"
+    ],
+    [
+     "chromadb",
+     "scope"
+    ],
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "cohereai",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "elasticsearch",
+     "scope"
+    ],
+    [
+     "fastapi",
+     "scope"
+    ],
+    [
+     "ffmpeg",
+     "scope"
+    ],
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "gradio",
+     "scope"
+    ],
+    [
+     "langchain",
+     "scope"
+    ],
+    [
+     "llamaindex",
+     "scope"
+    ],
+    [
+     "matplotlib",
+     "scope"
+    ],
+    [
+     "mcp",
+     "scope"
+    ],
+    [
+     "mistralai",
+     "scope"
+    ],
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "openai",
+     "scope"
+    ],
+    [
+     "pandas",
+     "scope"
+    ],
+    [
+     "plotly",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "scope"
+    ],
+    [
+     "pydantic",
+     "scope"
+    ],
+    [
+     "pypi:black",
+     "omission"
+    ],
+    [
+     "pypi:coverage",
+     "omission"
+    ],
+    [
+     "pypi:flake8",
+     "omission"
+    ],
+    [
+     "pypi:ipython",
+     "omission"
+    ],
+    [
+     "pypi:kotaemon",
+     "omission"
+    ],
+    [
+     "pypi:platformdirs",
+     "omission"
+    ],
+    [
+     "pypi:pytest-mock",
+     "omission"
+    ],
+    [
+     "pypi:python-decouple",
+     "omission"
+    ],
+    [
+     "pypi:setuptools-git-versioning",
+     "omission"
+    ],
+    [
+     "pypi:tzlocal",
+     "omission"
+    ],
+    [
+     "pypi:wheel",
+     "omission"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "sphinx",
+     "scope"
+    ],
+    [
+     "sqlalchemy",
+     "scope"
+    ],
+    [
+     "sqlmodel",
+     "scope"
+    ],
+    [
+     "wikipedia",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "kotaemon": [
+    [
+     "azure",
+     "scope"
+    ],
+    [
+     "azure.documentintelligence",
+     "scope"
+    ],
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "cohereai",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "fastapi",
+     "scope"
+    ],
+    [
+     "ffmpeg",
+     "scope"
+    ],
+    [
+     "gradio",
+     "scope"
+    ],
+    [
+     "langchain",
+     "scope"
+    ],
+    [
+     "llamaindex",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "anthropic",
+  "azure",
+  "azure.documentintelligence",
+  "bash",
+  "chromadb",
+  "click",
+  "cohereai",
+  "css",
+  "docker",
+  "elasticsearch",
+  "fastapi",
+  "ffmpeg",
+  "flyio",
+  "geminiai",
+  "github.actions",
+  "gradio",
+  "javascript",
+  "langchain",
+  "llamaindex",
+  "matplotlib",
+  "mcp",
+  "mistralai",
+  "ollama",
+  "openai",
+  "pandas",
+  "plotly",
+  "pre-commit",
+  "pydantic",
+  "pypi",
+  "pytest",
+  "python",
+  "setuptools",
+  "sphinx",
+  "sqlalchemy",
+  "sqlmodel",
+  "uv",
+  "wikipedia"
+ ]
+}

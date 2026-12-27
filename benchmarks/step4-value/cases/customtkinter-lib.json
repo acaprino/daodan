@@ -1,0 +1,76 @@
+{
+ "commit": "33a77cb1dbe40a7d869d7d13567090e21e8846af",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 9,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "python",
+    "setuptools",
+    "tkinter"
+   ],
+   "tool": "python",
+   "unit": "customtkinter"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "customtkinter": [
+    [
+     "pypi:darkdetect",
+     "omission"
+    ],
+    [
+     "pypi:packaging",
+     "omission"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "tkinter",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "customtkinter": [
+    [
+     "pypi:darkdetect",
+     "omission"
+    ],
+    [
+     "pypi:packaging",
+     "omission"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "tkinter",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "python",
+  "setuptools",
+  "tkinter"
+ ]
+}

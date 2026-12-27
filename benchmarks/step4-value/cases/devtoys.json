@@ -1,0 +1,229 @@
+{
+ "commit": "2dbbc8aa594978d11165a0e8112243c96a277dbc",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 99,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "aspnetcore",
+    "bash",
+    "blazor",
+    "crowdin",
+    "csharp",
+    "css",
+    "dotnet",
+    "eslint",
+    "github.actions",
+    "gtk",
+    "gulp",
+    "javascript",
+    "monacoeditor",
+    "msbuild",
+    "nodejs",
+    "nuget",
+    "sass",
+    "scss",
+    "tsnode",
+    "typescript",
+    "winforms",
+    "wpf",
+    "xunit"
+   ],
+   "tool": null,
+   "unit": "devtoys"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "devtoys": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "blazor",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "gtk",
+     "scope"
+    ],
+    [
+     "gulp",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "nuget:CommunityToolkit.Common",
+     "omission"
+    ],
+    [
+     "nuget:CommunityToolkit.Diagnostics",
+     "omission"
+    ],
+    [
+     "nuget:CommunityToolkit.Mvvm",
+     "omission"
+    ],
+    [
+     "nuget:FuzzySharp",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Extensions.Logging.Abstractions",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Extensions.Logging.Debug",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.TypeScript.MSBuild",
+     "omission"
+    ],
+    [
+     "nuget:System.ComponentModel.Composition",
+     "omission"
+    ],
+    [
+     "nuget:System.Text.Json",
+     "omission"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "tsnode",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "xunit",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "devtoys": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "blazor",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "gtk",
+     "scope"
+    ],
+    [
+     "gulp",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "nuget:CommunityToolkit.Common",
+     "omission"
+    ],
+    [
+     "nuget:CommunityToolkit.Diagnostics",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Extensions.Logging.Abstractions",
+     "omission"
+    ],
+    [
+     "nuget:System.ComponentModel.Composition",
+     "omission"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "tsnode",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "xunit",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop",
+   "windows"
+  ]
+ },
+ "technologies": [
+  "aspnetcore",
+  "bash",
+  "blazor",
+  "crowdin",
+  "csharp",
+  "css",
+  "dotnet",
+  "eslint",
+  "github.actions",
+  "gtk",
+  "gulp",
+  "javascript",
+  "monacoeditor",
+  "msbuild",
+  "nodejs",
+  "nuget",
+  "sass",
+  "scss",
+  "tsnode",
+  "typescript",
+  "winforms",
+  "wpf",
+  "xunit"
+ ]
+}

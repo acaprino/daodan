@@ -1,0 +1,228 @@
+{
+ "commit": "ee66e1526b84c026615df032c705842b7d2a521f",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 82,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "android",
+    "github.actions",
+    "gradle",
+    "jetpack-compose",
+    "junit",
+    "kotlin",
+    "renovate"
+   ],
+   "tool": null,
+   "unit": "android-architecture"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "android-architecture": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "gradle",
+     "scope"
+    ],
+    [
+     "jetpack-compose",
+     "scope"
+    ],
+    [
+     "junit",
+     "scope"
+    ],
+    [
+     "maven:androidx.room:room-compiler",
+     "omission"
+    ],
+    [
+     "maven:androidx.room:room-ktx",
+     "omission"
+    ],
+    [
+     "maven:androidx.room:room-runtime",
+     "omission"
+    ],
+    [
+     "maven:androidx.test.ext:junit-ktx",
+     "omission"
+    ],
+    [
+     "maven:androidx.test:core-ktx",
+     "omission"
+    ],
+    [
+     "maven:androidx.test:rules",
+     "omission"
+    ],
+    [
+     "maven:com.android.application",
+     "omission"
+    ],
+    [
+     "maven:com.android.library",
+     "omission"
+    ],
+    [
+     "maven:com.google.dagger.hilt.android",
+     "omission"
+    ],
+    [
+     "maven:com.google.dagger.hilt.android:com.google.dagger.hilt.android.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:com.google.dagger:hilt-android",
+     "omission"
+    ],
+    [
+     "maven:com.google.dagger:hilt-android-compiler",
+     "omission"
+    ],
+    [
+     "maven:com.google.dagger:hilt-android-testing",
+     "omission"
+    ],
+    [
+     "maven:com.google.devtools.ksp",
+     "omission"
+    ],
+    [
+     "maven:com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.android",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.compose",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlinx:kotlinx-coroutines-android",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlinx:kotlinx-coroutines-test",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "android-architecture": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "gradle",
+     "scope"
+    ],
+    [
+     "jetpack-compose",
+     "scope"
+    ],
+    [
+     "junit",
+     "scope"
+    ],
+    [
+     "maven:androidx.room:room-compiler",
+     "omission"
+    ],
+    [
+     "maven:androidx.room:room-ktx",
+     "omission"
+    ],
+    [
+     "maven:androidx.room:room-runtime",
+     "omission"
+    ],
+    [
+     "maven:com.android.application",
+     "omission"
+    ],
+    [
+     "maven:com.google.dagger.hilt.android",
+     "omission"
+    ],
+    [
+     "maven:com.google.dagger.hilt.android:com.google.dagger.hilt.android.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:com.google.dagger:hilt-android",
+     "omission"
+    ],
+    [
+     "maven:com.google.dagger:hilt-android-compiler",
+     "omission"
+    ],
+    [
+     "maven:com.google.devtools.ksp",
+     "omission"
+    ],
+    [
+     "maven:com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.android",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.compose",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlinx:kotlinx-coroutines-android",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "android"
+  ]
+ },
+ "technologies": [
+  "android",
+  "github.actions",
+  "gradle",
+  "jetpack-compose",
+  "junit",
+  "kotlin",
+  "renovate"
+ ]
+}

@@ -1,0 +1,164 @@
+{
+ "commit": "5268924116f87139dc83459893457d8f02ad1149",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 49,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "actixweb",
+    "bash",
+    "cargo",
+    "clap",
+    "crates-io",
+    "css",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "javascript",
+    "reqwest",
+    "rust",
+    "rustls",
+    "serde",
+    "serde-json",
+    "sqlite",
+    "tempfile-rust"
+   ],
+   "tool": null,
+   "unit": "microbin"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "microbin": [
+    [
+     "actixweb",
+     "scope"
+    ],
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions-rs/toolchain",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "rust",
+     "scope"
+    ],
+    [
+     "rustls",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "tempfile-rust",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "microbin": [
+    [
+     "actixweb",
+     "scope"
+    ],
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions-rs/toolchain",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "rust",
+     "scope"
+    ],
+    [
+     "rustls",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "tempfile-rust",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "actixweb",
+  "bash",
+  "cargo",
+  "clap",
+  "crates-io",
+  "css",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "javascript",
+  "reqwest",
+  "rust",
+  "rustls",
+  "serde",
+  "serde-json",
+  "sqlite",
+  "tempfile-rust"
+ ]
+}

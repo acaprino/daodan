@@ -1,0 +1,184 @@
+{
+ "commit": "975b0f4221e2488638ae614a2ab9b383f33474fc",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 57,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "cargo",
+    "clap",
+    "coveralls",
+    "crates-io",
+    "crossterm",
+    "dependabot",
+    "docker",
+    "github.actions",
+    "kubernetes",
+    "make",
+    "python",
+    "ratatui",
+    "rust",
+    "serde",
+    "serde-json",
+    "tokio"
+   ],
+   "tool": null,
+   "unit": "kdash"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "kdash": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "coveralls",
+     "scope"
+    ],
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "github-actions:taiki-e/install-action",
+     "omission"
+    ],
+    [
+     "github-actions:taiki-e/setup-cross-toolchain-action",
+     "omission"
+    ],
+    [
+     "kubernetes",
+     "scope"
+    ],
+    [
+     "ratatui",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "kdash": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "coveralls",
+     "scope"
+    ],
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "github-actions:taiki-e/install-action",
+     "omission"
+    ],
+    [
+     "github-actions:taiki-e/setup-cross-toolchain-action",
+     "omission"
+    ],
+    [
+     "kubernetes",
+     "scope"
+    ],
+    [
+     "ratatui",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "tui"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "cargo",
+  "clap",
+  "coveralls",
+  "crates-io",
+  "crossterm",
+  "dependabot",
+  "docker",
+  "github.actions",
+  "kubernetes",
+  "make",
+  "python",
+  "ratatui",
+  "rust",
+  "serde",
+  "serde-json",
+  "tokio"
+ ]
+}

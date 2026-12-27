@@ -1,0 +1,110 @@
+{
+ "commit": "286d0d84d3373668634fcc30a3cec60740a8f4dc",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 14,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "dependabot",
+    "docker",
+    "fiber",
+    "golang",
+    "make",
+    "mysql",
+    "postgresql",
+    "redis",
+    "sqlx-go",
+    "testify"
+   ],
+   "tool": null,
+   "unit": "fiber-go-template"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "fiber-go-template": [
+    [
+     "fiber",
+     "scope"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "sqlx-go",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "fiber-go-template": [
+    [
+     "fiber",
+     "scope"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "sqlx-go",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "dependabot",
+  "docker",
+  "fiber",
+  "golang",
+  "make",
+  "mysql",
+  "postgresql",
+  "redis",
+  "sqlx-go",
+  "testify"
+ ]
+}

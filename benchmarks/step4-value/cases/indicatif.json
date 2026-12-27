@@ -1,0 +1,64 @@
+{
+ "commit": "e42a8031e837efa55642c410b20be83738d9f304",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 21,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "clap",
+    "crates-io",
+    "dependabot",
+    "github.actions",
+    "rust",
+    "tokio"
+   ],
+   "tool": null,
+   "unit": "indicatif"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "indicatif": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "indicatif": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "cargo",
+  "clap",
+  "crates-io",
+  "dependabot",
+  "github.actions",
+  "rust",
+  "tokio"
+ ]
+}

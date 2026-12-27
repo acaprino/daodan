@@ -1,0 +1,126 @@
+{
+ "commit": "4bc2dafac5405c6c4f06d1daba275e836e656097",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 31,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "astro",
+    "css",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "eslint",
+    "github.actions",
+    "javascript",
+    "nginx",
+    "nodejs",
+    "pnpm",
+    "prettier",
+    "tailwind",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "astro-paper"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "astro-paper": [
+    [
+     "astro",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "nginx",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "astro-paper": [
+    [
+     "astro",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "nginx",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "astro",
+  "css",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "eslint",
+  "github.actions",
+  "javascript",
+  "nginx",
+  "nodejs",
+  "pnpm",
+  "prettier",
+  "tailwind",
+  "typescript"
+ ]
+}

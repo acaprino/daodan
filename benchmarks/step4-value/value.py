@@ -5,6 +5,8 @@
     python benchmarks/step4-value/value.py ask <that folder> benchmarks/step4-value/results/<date>.jsonl
     python benchmarks/step4-value/value.py score benchmarks/step4-value/results/<date>.jsonl
     python benchmarks/step4-value/value.py ceiling
+    python benchmarks/step4-value/value.py scopes
+    python benchmarks/step4-value/value.py crossing [folder of a record with an index]
     pytest --noconftest benchmarks/step4-value/value.py
 
 `capture` fetches a project at its pin and runs steps 1 to 4 on it with no model and no container, so nothing of the project
@@ -331,9 +333,82 @@ def ceiling() -> dict:
             "projects_sent": sorted(projects["stack_sent"]), "projects_hinted": sorted(projects["hosts_hinted"])}
 
 
+def _review():
+    """The scorer, the frozen inputs and the labels of `stack-review`."""
+    import importlib.util
+    folder = REPO / "benchmarks" / "stack-review"
+    sys.path.insert(0, str(folder))
+    spec = importlib.util.spec_from_file_location("stack_review_score", folder / "score.py")
+    review = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(review)
+    from corpus import frozen
+    return review, frozen, {one["case"]: one for one in read(folder / "cases.json")["cases"]}, folder
+
+
+def crossing(record: Path | None = None) -> dict:
+    """Base A of `stack-review` plus the declared packages the index sees used in the module, with no model. A record
+    folder writes what the index says of NormCap in `crossing.json` first (packages and files, no text)."""
+    from daodan.core import ecosystems
+    if record:
+        engine = read(record / "engine-report.json")["assembly"]
+        used = defaultdict(set)
+        for one in read(record / "security.json")["components"]:
+            if one["category"] == "package":
+                key = f"{ecosystems.canonical(one['ecosystem'])}:{ecosystems.key(one['ecosystem'], one['name'])}"
+                used[key] |= {e["path"] for e in one["evidence"] if e["kind"] == "referenced"}
+        write(HERE / "crossing.json", {"normcap": {"index": engine["state"], "gaps": [g["kind"] for g in engine["gaps"]],
+                                                   "packages": {k: sorted(v) for k, v in used.items() if v}}})
+    review, frozen, labels, _ = _review()
+    seen, out = read(HERE / "crossing.json"), {}
+    for name in labels:
+        case, wanted = frozen(name), labels[name]["labels"]
+        base = review.baseline(case, wanted)
+        errors = [row for row in base["rows"] if row["error"]]
+        own = [row for row in errors if review._component(wanted[row["label"]], review._aliases(case))]
+        out[name] = {"errors": len(errors), "with_no_registry_id": len(own), "index": "missing"}
+        if name not in seen:
+            continue
+        said = []
+        for module, one in case["modules"].items():
+            for ident, ecosystem, package in one["libraries"]:
+                key = f"{ecosystems.canonical(ecosystem)}:{ecosystems.key(ecosystem, package)}"
+                if any(root == "." or path.startswith(f"{root}/") for path in seen[name]["packages"].get(key, ())
+                       for root in one["paths"]):
+                    said.append({"module": module, "candidate": ident or f"{ecosystem}:{package}",
+                                 "decision": "suggest", "scope": "unknown"})
+        got = review.run_score(case, wanted, base, {"output": {"proposals": said}})
+        out[name] |= {"index": seen[name]["index"], "used_packages": len(said), "corrected": got["corrected"],
+                      "corrected_no_registry_id": got["components_corrected"], "false_on_controls": got["false_addition"]}
+    return out
+
+
+def scopes() -> dict:
+    """The scope `stack_review` gave in its 18 runs against the labels, beside always giving the commonest one."""
+    review, corpus_frozen, labels, folder = _review()
+    held = {name: corpus_frozen(name) for name in labels}
+    out = {}
+    for arm in ("B", "C"):
+        expected, right = Counter(), 0
+        for run in review.read_runs(sorted((folder / "results").glob("*.log"))):
+            if run["arm"] != arm:
+                continue
+            case, wanted = held[run["case"]], labels[run["case"]]["labels"]
+            rows, names = defaultdict(list), review._aliases(case)
+            for row in review.baseline(case, wanted)["rows"]:
+                rows[row["module"]].append(row)
+            for one in (run.get("output") or {}).get("proposals") or ():
+                row = review._row(rows[one["module"]], wanted, case["modules"][one["module"]], one["candidate"], names)
+                scope = wanted[row["label"]].get("scope") if row else None
+                if scope and one["scope"] != "unknown":
+                    expected[scope] += 1
+                    right += one["scope"] == scope
+        out[arm] = {"scoped": sum(expected.values()), "right": right, "expected": dict(expected)}
+    return out
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("sample", "capture", "ask", "score", "ceiling"))
+    parser.add_argument("command", choices=("sample", "capture", "ask", "score", "ceiling", "scopes", "crossing"))
     parser.add_argument("paths", nargs="*")
     parser.add_argument("--jobs", type=int, default=3)
     args = parser.parse_args(argv)
@@ -346,8 +421,10 @@ def main(argv: list[str]) -> int:
     elif args.command == "score":
         import ui_type
         print(json.dumps(score(ui_type.rows(Path(args.paths[0]))), indent=1))
+    elif args.command == "crossing":
+        print(json.dumps(crossing(Path(args.paths[0]) if args.paths else None), indent=1))
     else:
-        print(json.dumps(ceiling(), indent=1))
+        print(json.dumps(ceiling() if args.command == "ceiling" else scopes(), indent=1))
     return 0
 
 

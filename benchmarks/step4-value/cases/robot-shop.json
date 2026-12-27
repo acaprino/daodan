@@ -1,0 +1,432 @@
+{
+ "commit": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "ratings/html",
+   "signal": false,
+   "technologies": [
+    "instana",
+    "php",
+    "phpcomposer",
+    "symfony"
+   ],
+   "tool": "composer",
+   "unit": "html"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "load-gen",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "docker",
+    "locust",
+    "pip",
+    "python"
+   ],
+   "tool": "python",
+   "unit": "load-gen"
+  },
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "payment",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "flask",
+    "instana",
+    "pip",
+    "python",
+    "rabbitmq",
+    "requests"
+   ],
+   "tool": "python",
+   "unit": "payment"
+  },
+  {
+   "described": false,
+   "libraries": 35,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "angularjs",
+    "bash",
+    "css",
+    "docker",
+    "docker-compose",
+    "express",
+    "fluentd",
+    "github.actions",
+    "golang",
+    "helm",
+    "hibernate",
+    "instana",
+    "istio",
+    "java",
+    "javascript",
+    "junit-jupiter",
+    "maven",
+    "mockito",
+    "mongodb",
+    "mysql",
+    "nginx",
+    "nodejs",
+    "php",
+    "pino",
+    "prometheus",
+    "rabbitmq",
+    "redis",
+    "spring-boot",
+    "spring-data-jpa",
+    "spring-mvc"
+   ],
+   "tool": null,
+   "unit": "robot-shop"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "html": [
+    [
+     "instana",
+     "scope"
+    ],
+    [
+     "symfony",
+     "scope"
+    ]
+   ],
+   "load-gen": [
+    [
+     "locust",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ]
+   ],
+   "payment": [
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "instana",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "rabbitmq",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "robot-shop": [
+    [
+     "angularjs",
+     "scope"
+    ],
+    [
+     "express",
+     "scope"
+    ],
+    [
+     "fluentd",
+     "scope"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "hibernate",
+     "scope"
+    ],
+    [
+     "instana",
+     "scope"
+    ],
+    [
+     "istio",
+     "scope"
+    ],
+    [
+     "junit-jupiter",
+     "scope"
+    ],
+    [
+     "mockito",
+     "scope"
+    ],
+    [
+     "mongodb",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "nginx",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "npm:body-parser",
+     "omission"
+    ],
+    [
+     "npm:express-pino-logger",
+     "omission"
+    ],
+    [
+     "npm:pino-pretty",
+     "omission"
+    ],
+    [
+     "php",
+     "scope"
+    ],
+    [
+     "pino",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "rabbitmq",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "spring-boot",
+     "scope"
+    ],
+    [
+     "spring-data-jpa",
+     "scope"
+    ],
+    [
+     "spring-mvc",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "html": [
+    [
+     "instana",
+     "scope"
+    ],
+    [
+     "symfony",
+     "scope"
+    ]
+   ],
+   "load-gen": [
+    [
+     "locust",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ]
+   ],
+   "payment": [
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "instana",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "rabbitmq",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ]
+   ],
+   "robot-shop": [
+    [
+     "angularjs",
+     "scope"
+    ],
+    [
+     "express",
+     "scope"
+    ],
+    [
+     "fluentd",
+     "scope"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "hibernate",
+     "scope"
+    ],
+    [
+     "instana",
+     "scope"
+    ],
+    [
+     "istio",
+     "scope"
+    ],
+    [
+     "junit-jupiter",
+     "scope"
+    ],
+    [
+     "mockito",
+     "scope"
+    ],
+    [
+     "mongodb",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "nginx",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "npm:body-parser",
+     "omission"
+    ],
+    [
+     "php",
+     "scope"
+    ],
+    [
+     "pino",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "rabbitmq",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "spring-boot",
+     "scope"
+    ],
+    [
+     "spring-data-jpa",
+     "scope"
+    ],
+    [
+     "spring-mvc",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "angularjs",
+  "bash",
+  "css",
+  "docker",
+  "docker-compose",
+  "express",
+  "flask",
+  "fluentd",
+  "github.actions",
+  "golang",
+  "helm",
+  "hibernate",
+  "instana",
+  "istio",
+  "java",
+  "javascript",
+  "junit-jupiter",
+  "locust",
+  "maven",
+  "mockito",
+  "mongodb",
+  "mysql",
+  "nginx",
+  "nodejs",
+  "php",
+  "phpcomposer",
+  "pino",
+  "pip",
+  "prometheus",
+  "python",
+  "rabbitmq",
+  "redis",
+  "requests",
+  "spring-boot",
+  "spring-data-jpa",
+  "spring-mvc",
+  "symfony"
+ ]
+}

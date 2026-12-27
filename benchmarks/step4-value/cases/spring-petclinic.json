@@ -1,0 +1,208 @@
+{
+ "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 89,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bootstrap",
+    "css",
+    "devcontainers",
+    "docker",
+    "docker-compose",
+    "fontawesome",
+    "github.actions",
+    "gradle",
+    "h2",
+    "hibernate",
+    "java",
+    "junit-jupiter",
+    "maven",
+    "maven-central",
+    "mockito",
+    "mysql",
+    "postgresql",
+    "scss",
+    "spring-boot",
+    "spring-data-jpa",
+    "spring-mvc",
+    "testcontainers",
+    "thymeleaf"
+   ],
+   "tool": null,
+   "unit": "spring-petclinic"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "spring-petclinic": [
+    [
+     "bootstrap",
+     "scope"
+    ],
+    [
+     "fontawesome",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-java",
+     "omission"
+    ],
+    [
+     "gradle",
+     "scope"
+    ],
+    [
+     "h2",
+     "scope"
+    ],
+    [
+     "hibernate",
+     "scope"
+    ],
+    [
+     "junit-jupiter",
+     "scope"
+    ],
+    [
+     "maven:com.github.ben-manes.caffeine:caffeine",
+     "omission"
+    ],
+    [
+     "maven:com.puppycrawl.tools:checkstyle",
+     "omission"
+    ],
+    [
+     "maven:jakarta.xml.bind:jakarta.xml.bind-api",
+     "omission"
+    ],
+    [
+     "maven:javax.cache:cache-api",
+     "omission"
+    ],
+    [
+     "maven:org.testcontainers:testcontainers-mysql",
+     "omission"
+    ],
+    [
+     "maven:org.webjars:webjars-locator-lite",
+     "omission"
+    ],
+    [
+     "mockito",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "spring-boot",
+     "scope"
+    ],
+    [
+     "spring-data-jpa",
+     "scope"
+    ],
+    [
+     "spring-mvc",
+     "scope"
+    ],
+    [
+     "testcontainers",
+     "scope"
+    ],
+    [
+     "thymeleaf",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "spring-petclinic": [
+    [
+     "bootstrap",
+     "scope"
+    ],
+    [
+     "fontawesome",
+     "scope"
+    ],
+    [
+     "gradle",
+     "scope"
+    ],
+    [
+     "h2",
+     "scope"
+    ],
+    [
+     "hibernate",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "spring-boot",
+     "scope"
+    ],
+    [
+     "spring-data-jpa",
+     "scope"
+    ],
+    [
+     "spring-mvc",
+     "scope"
+    ],
+    [
+     "thymeleaf",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bootstrap",
+  "css",
+  "devcontainers",
+  "docker",
+  "docker-compose",
+  "fontawesome",
+  "github.actions",
+  "gradle",
+  "h2",
+  "hibernate",
+  "java",
+  "junit-jupiter",
+  "maven",
+  "maven-central",
+  "mockito",
+  "mysql",
+  "postgresql",
+  "scss",
+  "spring-boot",
+  "spring-data-jpa",
+  "spring-mvc",
+  "testcontainers",
+  "thymeleaf"
+ ]
+}

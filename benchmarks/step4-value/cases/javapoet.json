@@ -1,0 +1,62 @@
+{
+ "commit": "b9017a9503b76e11b4ad4c1a9f050e2d29112cb0",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 15,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "github.actions",
+    "java",
+    "junit",
+    "maven",
+    "mockito",
+    "renovate"
+   ],
+   "tool": null,
+   "unit": "javapoet"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "javapoet": [
+    [
+     "junit",
+     "scope"
+    ],
+    [
+     "mockito",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "javapoet": [
+    [
+     "junit",
+     "scope"
+    ],
+    [
+     "mockito",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "github.actions",
+  "java",
+  "junit",
+  "maven",
+  "mockito",
+  "renovate"
+ ]
+}

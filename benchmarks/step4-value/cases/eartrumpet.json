@@ -1,0 +1,82 @@
+{
+ "commit": "e6d957f75bdba105cf580d379d5f5e2591af652d",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 16,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "crowdin",
+    "csharp",
+    "dotnet",
+    "github.actions",
+    "github.pages",
+    "json-net",
+    "msbuild",
+    "nuget",
+    "winforms",
+    "wpf"
+   ],
+   "tool": null,
+   "unit": "eartrumpet"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "eartrumpet": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "json-net",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "eartrumpet": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "json-net",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "windows"
+  ]
+ },
+ "technologies": [
+  "crowdin",
+  "csharp",
+  "dotnet",
+  "github.actions",
+  "github.pages",
+  "json-net",
+  "msbuild",
+  "nuget",
+  "winforms",
+  "wpf"
+ ]
+}

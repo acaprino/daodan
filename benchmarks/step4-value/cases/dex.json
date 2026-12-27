@@ -1,0 +1,224 @@
+{
+ "commit": "5bd1b03ab2efb3ec20607df2b0541d7344ec86fe",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 68,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "cobra",
+    "css",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "etcd",
+    "gcp",
+    "gcp.gce",
+    "github.actions",
+    "goent",
+    "golang",
+    "golangcilint",
+    "grpc",
+    "make",
+    "mysql",
+    "postgresql",
+    "prometheus",
+    "protobuf",
+    "sqlite",
+    "testify"
+   ],
+   "tool": null,
+   "unit": "dex"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "dex": [
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "docker:osixia/openldap",
+     "omission"
+    ],
+    [
+     "etcd",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.gce",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:github/codeql-action/upload-sarif",
+     "omission"
+    ],
+    [
+     "goent",
+     "scope"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "grpc",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "protobuf",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "dex": [
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "docker:osixia/openldap",
+     "omission"
+    ],
+    [
+     "etcd",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.gce",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:github/codeql-action/upload-sarif",
+     "omission"
+    ],
+    [
+     "goent",
+     "scope"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "grpc",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "prometheus",
+     "scope"
+    ],
+    [
+     "protobuf",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "cobra",
+  "css",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "etcd",
+  "gcp",
+  "gcp.gce",
+  "github.actions",
+  "goent",
+  "golang",
+  "golangcilint",
+  "grpc",
+  "make",
+  "mysql",
+  "postgresql",
+  "prometheus",
+  "protobuf",
+  "sqlite",
+  "testify"
+ ]
+}

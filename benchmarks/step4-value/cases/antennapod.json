@@ -1,0 +1,262 @@
+{
+ "commit": "08d5fba29907fdbe2f39e27afaa5b7b5873604a9",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 389,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "android",
+    "bash",
+    "compose-for-wear-os",
+    "css",
+    "github.actions",
+    "gradle",
+    "java",
+    "junit",
+    "kotlin",
+    "mockito",
+    "python",
+    "robolectric"
+   ],
+   "tool": null,
+   "unit": "antennapod"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 2
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "antennapod": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "compose-for-wear-os",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/github-script",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-java",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "junit",
+     "scope"
+    ],
+    [
+     "maven:androidx.annotation:annotation",
+     "omission"
+    ],
+    [
+     "maven:androidx.appcompat:appcompat",
+     "omission"
+    ],
+    [
+     "maven:androidx.core:core",
+     "omission"
+    ],
+    [
+     "maven:androidx.documentfile:documentfile",
+     "omission"
+    ],
+    [
+     "maven:androidx.fragment:fragment",
+     "omission"
+    ],
+    [
+     "maven:androidx.media3:media3-common",
+     "omission"
+    ],
+    [
+     "maven:androidx.media3:media3-exoplayer",
+     "omission"
+    ],
+    [
+     "maven:androidx.media3:media3-session",
+     "omission"
+    ],
+    [
+     "maven:androidx.media3:media3-ui",
+     "omission"
+    ],
+    [
+     "maven:androidx.media:media",
+     "omission"
+    ],
+    [
+     "maven:androidx.palette:palette",
+     "omission"
+    ],
+    [
+     "maven:androidx.preference:preference",
+     "omission"
+    ],
+    [
+     "maven:androidx.recyclerview:recyclerview",
+     "omission"
+    ],
+    [
+     "maven:androidx.test:core",
+     "omission"
+    ],
+    [
+     "maven:androidx.viewpager2:viewpager2",
+     "omission"
+    ],
+    [
+     "maven:androidx.work:work-runtime",
+     "omission"
+    ],
+    [
+     "maven:com.android.application",
+     "omission"
+    ],
+    [
+     "maven:com.android.library",
+     "omission"
+    ],
+    [
+     "maven:com.bytehamster:lib.preferencesearch",
+     "omission"
+    ],
+    [
+     "maven:com.github.bumptech.glide:glide",
+     "omission"
+    ],
+    [
+     "maven:com.google.android.gms:play-services-wearable",
+     "omission"
+    ],
+    [
+     "maven:com.google.android.material:material",
+     "omission"
+    ],
+    [
+     "maven:com.google.guava:guava",
+     "omission"
+    ],
+    [
+     "maven:com.squareup.okhttp3:okhttp",
+     "omission"
+    ],
+    [
+     "maven:com.squareup.okhttp3:okhttp-urlconnection",
+     "omission"
+    ],
+    [
+     "maven:commons-io:commons-io",
+     "omission"
+    ],
+    [
+     "maven:io.reactivex.rxjava3:rxandroid",
+     "omission"
+    ],
+    [
+     "maven:io.reactivex.rxjava3:rxjava",
+     "omission"
+    ],
+    [
+     "maven:org.apache.commons:commons-lang3",
+     "omission"
+    ],
+    [
+     "maven:org.awaitility:awaitility",
+     "omission"
+    ],
+    [
+     "maven:org.greenrobot:eventbus",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.plugin.compose",
+     "omission"
+    ],
+    [
+     "maven:org.jlleitschuh.gradle.ktlint",
+     "omission"
+    ],
+    [
+     "maven:org.jsoup:jsoup",
+     "omission"
+    ],
+    [
+     "mockito",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "robolectric",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "antennapod": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "compose-for-wear-os",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "mockito",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "android"
+  ]
+ },
+ "technologies": [
+  "android",
+  "bash",
+  "compose-for-wear-os",
+  "css",
+  "github.actions",
+  "gradle",
+  "java",
+  "junit",
+  "kotlin",
+  "mockito",
+  "python",
+  "robolectric"
+ ]
+}
