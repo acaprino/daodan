@@ -100,7 +100,7 @@ from functools import cache
 from itertools import groupby
 from pathlib import Path
 
-from daodan.core import confinement, script_discovery
+from daodan.core import confinement, script_discovery, test_runners
 from daodan.core.analysis_services import ControlObserver, Observer, check_apps, check_stages, checked_plan, observer_registry
 
 STEP = "run_and_observe"
@@ -293,8 +293,12 @@ def source(entry: dict) -> str:
 
 def slot(entry: dict) -> tuple[str, str | None]:
     """The place a run or a `tests` entry fills: its folder, `.` the project's root (the pre-map names it `.` or the
-    empty path), and its runner, or the build tool that runs the tests."""
-    return posixpath.normpath(entry.get("root") or "."), entry.get("runner") or entry.get("tool")
+    empty path), and its runner, or the build tool that runs the tests. A suite of cargo-nextest fills `cargo test`'s,
+    which runs it (`dynamic.rust`)."""
+    runner = entry.get("runner") or entry.get("tool")
+    if runner == test_runners.NEXTEST_RUNNER or test_runners.starts_nextest(entry.get("argv") or ()):
+        runner = test_runners.RUST_RUNNER
+    return posixpath.normpath(entry.get("root") or "."), runner
 
 
 def declared(record: dict, runner: str, root: str) -> dict | None:
@@ -314,7 +318,7 @@ def arbitrary(record: dict) -> list[dict]:
              for name in (*getattr(module, "RUNNERS", ()), *getattr(module, "NOT_OBSERVED", ()),
                           getattr(module, "RUNNER", None))}
     return [test for test in record.get("tests") or () if isinstance(test.get("argv"), list)
-            and test.get("runner") and test["runner"] not in known]
+            and test.get("runner") and slot(test)[1] not in known]
 
 
 def scripted(record: dict, roots) -> list[dict]:
@@ -642,7 +646,8 @@ def base(record: dict, found: dict[str, list[dict]]) -> dict:
                 plan.append(item("ci_step", one["root"], declared_in=step["declared_in"], has=step.get("run")))
         fact = next((fact for fact in facts if one["declared_in"] and fact.get("declared_in") == one["declared_in"]
                      and slot(fact) == slot(one)), None)
-        plan.append(item("test", one["root"], argv=one["argv"] if fact is None else fact["argv"], runner=one["runner"],
+        plan.append(item("test", one["root"], argv=one["argv"] if fact is None else fact["argv"],
+                         runner=(fact or one).get("runner") or one["runner"],
                          declared_in=one["declared_in"],
                          why=None if one["declared_in"] else f"the {one['runner']} convention"))
     own = {**record, "starts": declared(record.get("starts")), "builds": declared(record.get("builds"))}

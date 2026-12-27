@@ -76,6 +76,8 @@ def _declarations(tests, selected):
         argv = tuple(test.get("argv") or ())
         if argv and argv not in allowed and test.get("runner") in ("pytest", "unittest", test_runners.DJANGO_RUNNER):
             argv = tuple(python.invocation(test)["argv"])
+        if argv and argv not in allowed and test_runners.starts_nextest(argv):
+            argv = tuple(test_runners.as_cargo_test(argv)[0] or argv)
         if argv and argv not in allowed:
             continue
         key = site, argv
@@ -129,7 +131,11 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
         path = test.get("declared_in") or ""
         if test.get("image"):
             continue  # Dockerfile test stages have their own runner before native apps
-        argv = test.get("argv")
+        argv, runner = test.get("argv"), test.get("runner")
+        if argv and test_runners.starts_nextest(argv):
+            argv, runner = test_runners.as_cargo_test(argv)[0], test_runners.RUST_RUNNER
+            if argv is None:
+                continue  # no command of `cargo test` runs it, and the container has no nextest
         if argv and test.get("runner") == test_runners.DJANGO_RUNNER:
             inv = python.invocation(test)
             if not inv.get("script"):
@@ -145,7 +151,7 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
             javascript._browser_args({"root": root, "declared_in": path, "argv": test.get("argv")}, read_project)
             if test.get("runner") == "playwright" else []
         )
-        row = {"root": root, "path": path, "runner": test.get("runner"), "argv": argv,
+        row = {"root": root, "path": path, "runner": runner, "argv": argv,
                **({"deps": test["deps"]} if test.get("deps") else {}),
                **({"script": script} if script and not test.get("argv") else {}),
                **({"browser_args": browser_args} if browser_args else {})}

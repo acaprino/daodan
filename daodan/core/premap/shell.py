@@ -268,6 +268,25 @@ def direct_commands(script: str, *, prefix: bool = False) -> tuple:
     return _direct_commands_cached(script, prefix, id(loaded[0]))
 
 
+def before_expression(script: str) -> str:
+    """The statements of `script` before the one that holds its first GitHub expression, whose text can change how the
+    shell reads what follows (`direct_commands`): all of them where it holds none, none where the shell cannot read them
+    whole."""
+    at = script.find("${{")
+    if at < 0:
+        return script
+    loaded = _treesitter.get_parser("bash")
+    root = loaded and loaded[0].parse(masked(script).encode("utf-8")).root_node
+    if not root or root.has_error:
+        return ""
+    certain, end = len(script[:at].encode("utf-8")), 0
+    for node in root.named_children:
+        if node.end_byte > certain:
+            break
+        end = node.end_byte
+    return script.encode("utf-8")[:end].decode("utf-8")
+
+
 def chdir(words, cwd):
     if (cwd is None or len(words) != 2 or words[1].startswith(("/", "~", "-"))
             or any(c in words[1] for c in "$`*?[")):

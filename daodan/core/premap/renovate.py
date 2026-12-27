@@ -56,8 +56,9 @@ the dynamic step declares (`dynamic.observers()`: their `RUNNERS` and `RUNNER`; 
 scripts, which `npm_tests` reads) and that runs no `tests` entry already stated is a `tests` entry of its own,
 `{root, runner, argv, declared_in, source: "ci"}`: the step's folder, the runner, the command's words, the step
 (`<workflow>#jobs.<id>.steps.<n>`, `<pipeline>#<job>.<key>.<n>`); one per folder and runner (and per package,
-manifest or exclusion target for `cargo test`), the first. Its steps
-before it and its variables are `ci_steps` like those of any entry.
+manifest or exclusion target for `cargo test`, and per profile and choice of tests too for `cargo nextest run`), the
+first. Its steps before it and its variables are `ci_steps` like those of any entry. Of a step that holds a GitHub
+expression, only the statements before that one are read (`shell.before_expression`).
 
 GitHub's @actions/expressions evaluates Linux guards on Ubuntu setup steps in Kiri. The Bash grammar gives the
 literal APT arguments. Keep their source in `packages` and their order and test association in `ci_steps`.
@@ -94,7 +95,7 @@ from daodan.core.premap.module_graph import declared_image
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
     "npm-registry-aliases-v3",
-    "ci-prerequisites-v14",
+    "ci-prerequisites-v15",
     "workflow-triggers-v4",
     "yarn-origins-v5",
     "cargo-renamed-crates-v1",
@@ -646,6 +647,8 @@ def _runner(command: list[str], runners) -> str | None:
     if not command or _composed(command):
         return None
     words = npm_tests._program(command)
+    if test_runners.starts_nextest(words):
+        return test_runners.NEXTEST_RUNNER if test_runners.nextest_run(words) else None
     python, _ = python_tests.runner(words)
     if python:
         return python
@@ -813,7 +816,8 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
     the shell scripts of the checkout it runs (`compose.followed`), from a folder inside the entry's or holding it;
     not inside a Compose service's container (`_composed_tests`)."""
     # A runner named as a package (pip install pytest) is not itself a test invocation.
-    if cwd is None or "${{" in script:
+    script = shell.before_expression(script)
+    if cwd is None or not script:
         return []
     commands = _commands_with_poe(script, cwd, read)
     invocations = [(cmd_cwd, sets, _runner(command, _runners()), command) for cmd_cwd, sets, command in commands]
@@ -865,9 +869,7 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
                     continue
                 if entry["runner"] != runner:
                     continue
-                if runner == test_runners.RUST_RUNNER and (
-                        test_runners.cargo_target(entry.get("argv") or (), root)
-                        != test_runners.cargo_target(command, cmd_cwd)):
+                if _cargo_suite(runner, entry.get("argv") or (), root) != _cargo_suite(runner, command, cmd_cwd):
                     continue
                 targets = pytest_targets(command, cmd_cwd) if runner == "pytest" else []
                 if not targets or any(_inside(path, root) for path in targets):
@@ -895,17 +897,24 @@ def _runners() -> tuple[str, ...]:
                         key=lambda name: (-len(name.split()), name)))
 
 
+def _cargo_suite(runner: str | None, argv, cwd: str) -> tuple | None:
+    """What tells one suite of Cargo from another of the same folder; None for any other runner."""
+    suite = {test_runners.RUST_RUNNER: test_runners.cargo_target,
+             test_runners.NEXTEST_RUNNER: test_runners.nextest_suite}.get(runner)
+    return suite(argv, cwd) if suite else None
+
+
 def _test_slot(cwd: str, runner: str | None, argv=()) -> tuple:
     norm = posixpath.normpath(cwd or ".")
-    target = test_runners.cargo_target(argv, norm) if runner == test_runners.RUST_RUNNER else None
-    return norm, runner, target
+    return norm, runner, _cargo_suite(runner, argv, norm)
 
 
 def _declared_all(here: str, script: str, cwd: str, tests: list[dict], read, runners: list[str]) -> list[dict]:
     """The `tests` entries a CI step's shell `script` run from `cwd` declares (including via Poe task chains or
     multiple distinct Cargo targets in one step), empty where it runs an entry of `tests` (`_tests_of`), starts no
     runner of `runners` or only slots `tests` already holds."""
-    if cwd is None or "${{" in script:
+    script = shell.before_expression(script)
+    if cwd is None or not script:
         return []
     held = {_test_slot(entry.get("root") or ".", entry.get("runner"), entry.get("argv") or ()) for entry in tests}
     candidates: list[tuple[str, str, list[str]]] = []
@@ -921,7 +930,7 @@ def _declared_all(here: str, script: str, cwd: str, tests: list[dict], read, run
                 if slot not in held and not _tests_of(shlex.join(sub_cmd), sub_cwd, tests, read):
                     held.add(slot)
                     candidates.append((sub_cwd, sub_runner, sub_cmd))
-    if not candidates or (not any(r == test_runners.RUST_RUNNER for _, r, _ in candidates)
+    if not candidates or (not any(r in (test_runners.RUST_RUNNER, test_runners.NEXTEST_RUNNER) for _, r, _ in candidates)
                           and _tests_of(script, cwd, tests, read)):
         return []
     return [
@@ -1049,11 +1058,19 @@ def _ci_builds(rel: str, doc) -> list[dict]:
     return found
 
 
+def _nextest_setup(script: str) -> bool:
+    """Whether a shell text only installs or asks cargo-nextest, whose suites `cargo test` runs
+    (`test_runners.nextest_setup`): the container needs none of it."""
+    commands = [words for words in compose.simple_commands(script) if words != [":"]]
+    return bool(commands) and all(map(test_runners.nextest_setup, commands))
+
+
 def _step_fact(path: str, step: dict, cwd: str, env: dict, shell: str | None) -> dict | None:
     """A step before a job's tests as the `ci_steps` facet states it: `{declared_in, name, cwd, run, env, shell}`
     as GitHub's runner runs it, or `{declared_in, name, cause}` for one Daodan does not run; None for one that is
-    not a step of Daodan's: the checkout (its copy), a toolchain's setup action (a toolchain the pre-map reads) and
-    Docker Compose's `up`, `down` and the like (its services are the `compose` facet's)."""
+    not a step of Daodan's: the checkout (its copy), a toolchain's setup action (a toolchain the pre-map reads),
+    Docker Compose's `up`, `down` and the like (its services are the `compose` facet's) and cargo-nextest's own
+    installation (`_nextest_setup`)."""
     base = {"declared_in": path, **({"name": str(step["name"])} if step.get("name") else {})}
     uses, script = step.get("uses"), step.get("run")
     if isinstance(uses, str):
@@ -1062,6 +1079,8 @@ def _step_fact(path: str, step: dict, cwd: str, env: dict, shell: str | None) ->
             return None
         return {**base, "cause": f"it uses {uses}: Daodan runs no action but the checkout and a toolchain's setup"}
     if not isinstance(script, str):
+        return None
+    if _nextest_setup(script):
         return None
     commands = compose.simple_commands(script)
     composed = [command for command in commands if compose.is_command(command)]
@@ -1651,7 +1670,7 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
                 claimed.add(entry["declared_in"])
                 taken[entry["declared_in"]] = number
                 name = {"tests": entry["declared_in"], "name": str(job_id)}
-                prior = [row for i, row in enumerate(lines[:number]) if not tested[i]]
+                prior = [row for i, row in enumerate(lines[:number]) if not tested[i] and not _nextest_setup(row[1])]
                 setup, late = _gitlab_setup(prior, name, variables, target) if prior else {}, []
                 if setup and "cause" not in setup:
                     # A GitLab setup runs in a single shell. APT left in its body followed a different command.
@@ -1962,9 +1981,9 @@ def _sourcehut_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> tu
                     else:
                         facts.append(_install_step(pkg_step, apt_pkgs, ":", target))
                 for prev in range(index):
-                    if tested[prev]:
-                        continue
                     p_place, p_name, _p_orig, p_cwd, p_body = resolved_tasks[prev]
+                    if tested[prev] or _nextest_setup(p_body):
+                        continue
                     base = {"declared_in": p_place, "name": p_name, "tests": entry["declared_in"]}
                     if p_cwd is None:
                         facts.append({**base, "cause": "its working directory is computed"})
