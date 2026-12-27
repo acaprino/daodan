@@ -27,8 +27,8 @@ and [planned work on dependency security](../plans/prodotto-minimo/piano.md#09-s
 
 ## Implemented experiments
 
-[AI stack review](proposed/stack-review.md) can flag missing or conflicting technology assignments in step 4.
-With no engine it records a stub. Its [benchmark](../../benchmarks/stack-review/README.md#result)
+[AI stack review](proposed/stack-review.md) can flag missing or conflicting technology assignments. It runs only on
+request, with `daodan delegate stack_review`. Its [benchmark](../../benchmarks/stack-review/README.md#result)
 did not establish an improvement under the stated decision rule.
 
 ## Proposed

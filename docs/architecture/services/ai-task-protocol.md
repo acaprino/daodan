@@ -16,13 +16,13 @@ the proposed role while step 9 still sees exactly the packages the tools found.
 | What the person wants to know | Where the answer belongs |
 |---|---|
 | Which files were included and what did the parser read? | Steps 1 and 2. Report the perimeter, exclusions and read failures. A model cannot recover a file it never received. |
-| What declares this technology? Which module uses it, and for what? | Step 3 records the source. Step 4 can review the assignment with module, build and test evidence in `stack_review`. |
+| What declares this technology? Which module uses it, and for what? | Step 3 records the source. On request, a review checks the assignment with module, build and test evidence in `stack_review`. |
 | Where does this call land? Is this an entry point? | Step 5 retains compiler evidence and unresolved targets. Step 7 can observe a call. Step 6 can ask about an ambiguous entry shape. |
 | How can I start the module? Which functions did my action reach? | Step 7 can ask for a plan. The person selects proposals and Kiri records what happened. Model-guided gestures remain [experimental](../../roadmap.md#esplorazione-dinamica). |
 | How do these calls form a flow? | Step 8 can ask for rules and explanations, then verify their references. |
 | Is an installed version affected by an advisory? | Step 9 uses recorded dependency facts and the local advisory catalog. |
 
-[Steps 1, 2, 3, 5 and 9 make no model calls](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
+[Steps 1, 2, 3, 5 and 9 make no model calls](../../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
 Keep a missing declaration with its reader. Keep an ambiguous interpretation with the step that has the context.
 Daodan alone resolves tool versions, including during corrections.
 

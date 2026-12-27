@@ -388,60 +388,6 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
             relation("uses", by_id[unit["id"]], f"technology:{ident}", counts={"uses": 1},
                      evidence=[{"path": site["path"], "line": site.get("line")}])
 
-    # Consolidate verified Step 4 `stack_review` proposals (`origin: "model"`, `status: "inferred"`):
-    # - `support` and `challenge` record per-module technology scope/review metadata;
-    # - `suggest` on a cataloged framework, tool or service adds an inferred node and `uses` edge with cited sites.
-    from daodan.core.delegated_tasks import stack_review as stack_review_task
-    stack_rev = stack_review_task.recorded(manifest)
-    if stack_rev and stack_rev.get("state") == "ran":
-        review_by = {
-            "origin": "model",
-            "producer": stack_review_task.NAME,
-            **({"version": str(stack_rev["version"])} if type(stack_rev.get("version")) in (int, str) else {}),
-            **({"model": stack_rev["model"]} if isinstance(stack_rev.get("model"), str) and stack_rev["model"] else {}),
-        }
-        reg_by_id = {entry["id"]: entry for entry in service_registry.load()["entries"]}
-        has_tech_group = bool(built)
-        for prop in (stack_rev.get("output") or {}).get("proposals") or ():
-            if not isinstance(prop, dict):
-                continue
-            mod_id, cand, decision = prop.get("module"), prop.get("candidate"), prop.get("decision")
-            if mod_id not in by_id or not isinstance(cand, str):
-                continue
-            mod_ent = entities[by_id[mod_id]]
-            cited_ev = [{"path": s["path"], "line": s.get("line")}
-                        for s in prop.get("cited") or () if isinstance(s, dict) and s.get("path")][:20]
-            if decision in ("support", "challenge"):
-                revs = mod_ent.setdefault("technology_reviews", {})
-                revs[cand] = {"decision": decision, "scope": prop.get("scope") or "unknown", "provenance": "model"}
-                fp = mod_ent.setdefault("field_provenance", {})
-                fp.setdefault("technology_reviews", dict(review_by))
-            elif decision == "suggest" and not prop.get("component") and cand in reg_by_id:
-                reg_item = reg_by_id[cand]
-                cat = reg_item.get("category")
-                if cat == "service":
-                    sref = f"external:{cand}"
-                    if sref not in entities:
-                        entity(sref, "external", reg_item["name"], location="external", node_type=reg_item.get("type"),
-                               site=reg_item.get("site"), mark=cand if cand in marked else None,
-                               provenance="model", version_producer=review_by, status="inferred",
-                               generators=["model"], evidence=cited_ev)
-                    relation("uses", by_id[mod_id], sref, "inferred", generators=["model"],
-                             counts={"uses": max(1, len(cited_ev))}, evidence=cited_ev)
-                elif cat in TECHNOLOGY_CATEGORIES:
-                    tref = f"technology:{cand}"
-                    if tref not in entities:
-                        entity(tref, "technology", reg_item["name"], location="external", node_type=reg_item.get("type"),
-                               provenance="model", status="inferred", version_producer=review_by,
-                               generators=["model"], mark=cand if cand in marked else None, evidence=cited_ev)
-                        memberships.append({"member": tref, "group": TECHNOLOGIES, "view": "logical"})
-                        if not has_tech_group:
-                            entity(TECHNOLOGIES, "group", "Tecnologie", location="internal",
-                                   description="Framework, librerie e strumenti dello stack")
-                            has_tech_group = True
-                    relation("uses", by_id[mod_id], tref, "inferred", generators=["model"],
-                             counts={"uses": max(1, len(cited_ev))}, evidence=cited_ev)
-
     # Memberships: a file belongs to every logical module that holds it; build and virtual units are physical groups.
     for module in graph.get("modules", []):
         ref = by_id[module["id"]]
@@ -519,7 +465,7 @@ def _index_languages(manifest, snapshot_stamp):
 def inputs_stamp(run_dir: Path) -> tuple:
     """The live graph depends on the same evidence and reader versions as its persisted links."""
     from daodan.core import flows
-    from daodan.core.delegated_tasks import runnable as runnable_task, stack_review as stack_review_task
+    from daodan.core.delegated_tasks import runnable as runnable_task
     from daodan.core.store_graph import source_stamp
     from daodan.core import technologies
     from daodan.core import ui_context
@@ -534,8 +480,7 @@ def inputs_stamp(run_dir: Path) -> tuple:
     read = [run_dir / "state.json", manifest.with_suffix(".json"), technologies.path(manifest),
             ui_context.path(manifest), manifest.with_name("flow-rules.json"),
             manifest.with_name("system-map.json"), manifest.with_name("flow-cards.json"),
-            runnable_task.path(manifest), stack_review_task.path(manifest),
-            card_store.default_cards_path(manifest)]
+            runnable_task.path(manifest), card_store.default_cards_path(manifest)]
     for path in read:
         for item in (path, path.with_name(path.name + "-wal")):  # a SQLite store writes its log first
             try:

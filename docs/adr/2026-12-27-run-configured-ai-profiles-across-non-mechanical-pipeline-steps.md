@@ -1,7 +1,7 @@
 # Run configured AI profiles across non-mechanical pipeline steps
 
 - **Status:** Accepted
-- **Date:** 2026-12-23
+- **Date:** 2026-12-27
 
 ## Context
 
@@ -10,11 +10,15 @@ AI counterpart can classify module roles and ambiguous syntax entry shapes, insp
 task files, deduce cross-layer link rules, synthesize the whole-system map and write grounded documentation cards.
 
 Previously, only one global engine setting was stored in `settings.sqlite`, `runnable` waited for the dynamic
-observation, `stack_review` capped module calls at four per snapshot, `module_commands` omitted unparsed operational
+observation, `module_commands` omitted unparsed operational
 scripts and editor/container configs from its readable file index, and link rules, the system map and documentation
 cards ran only through App post-pass hooks or manual MCP commands—leaving CLI, MCP and headless runs without in-pipeline
 consolidation. At the same time, mechanical steps (`list_files`, `read_code`, `recognize_stack`, `link_calls` and
 `check_dependencies`) and human execution approval must remain strictly deterministic and free of model guesses.
+
+Step 4 used to ask four questions in every pass. Measured against the references, two gave nothing a person or a later
+step could use: `hosts` had no reader in the map, the App or a later step, and none of the questions of `stack_review`
+was about one of the 638 technologies the tools leave out.
 
 ## Decision
 
@@ -30,13 +34,18 @@ consolidation. At the same time, mechanical steps (`list_files`, `read_code`, `r
 - **Static mechanical steps make zero model calls.** Steps 1 (`list_files`), 2 (`read_code`), 3 (`recognize_stack`),
   5 (`link_calls`) and 9 (`check_dependencies`) invoke no language model. Step 9 reads only raw `technologies.json` and
   indexer/runtime dependency facts, never model overlays.
-- **Step 4 (`find_modules`) classifies and consolidates without mutating raw declarations**
-  (`FindModules.TASKS = ("hosts", "stack_review", "runnable")`, `stack_review.CALLS = 64`,
-  `technologies.runtime_stack`, `mcp_service.MapService.modules`, `app_view.premap`, `visual.build_envelope`).
-  `FindModules.run` executes `hosts`, `stack_review` and `runnable` (`runnable-box.json`, reused by Step 7 without a
-  second call) alongside `ui_context.ensure`. Read-time views overlay module category, kind, surfaces, `runnable`, AI
-  description, technology scopes, challenged declarations, suggested cataloged technologies (`status: "inferred"`,
-  `provenance: "model"`) and UI targets while leaving `technologies.json` untouched on disk.
+- **Step 4 (`find_modules`) classifies the modules and finds the interfaces, and asks nothing else**
+  (`FindModules.TASKS = ("runnable",)`, `technologies.runtime_stack`, `mcp_service.MapService.modules`, `app_view.premap`,
+  `visual.build_envelope`). `FindModules.run` executes `runnable` (`runnable-box.json`, reused by Step 7 without a second
+  call) and `ui_context.ensure`. Read-time views overlay module category, kind, surfaces, `runnable`, AI description and UI
+  targets, with `provenance: "model"`, while leaving `technologies.json` untouched on disk.
+- **`hosts` and `stack_review` run only on request** (`daodan delegate hosts`, `daodan delegate stack_review`). No step asks
+  them, whatever the settings, and no view reads `hosts-box.json` or `stack-review-box.json`: a record that an earlier
+  version left has no effect. Asking `stack_review` again in a pass is a new decision of the owner, after the crossing of
+  declared packages with the index is measured on projects with a complete index.
+
+  **Example.** The shop was analysed with an earlier version, which suggested Redis for its API. After the update the map
+  shows only the technologies its files declare, and the next analysis asks the model for the modules and the interfaces.
 - **Step 7 (`run_and_observe`) indexes every non-source operational file for bounded reading**
   (`daodan/core/delegated_tasks/module_commands.py`, `_operational_files`). `FILES:` lists unparsed
   scripts (`.bat`, `.cmd`, `.ps1`, extensionless launchers), editor launch/task configs (`.vscode/tasks.json`,
@@ -56,9 +65,11 @@ consolidation. At the same time, mechanical steps (`list_files`, `read_code`, `r
 
 ## Alternatives considered
 
-- **Overwrite `technologies.json` with `stack_review` suggestions:** rejected because Step 9 dependency security must
-  never evaluate unverified model guesses as declared packages, and `stack_review` receipts bind to raw
-  `technologies.json`.
+- **Keep `hosts` and `stack_review` in every pass:** rejected on the measure. Up to 64 calls a project corrected nothing.
+- **Delete the two tasks:** the benchmarks replay their questions, and the crossing with the index may give `stack_review`
+  evidence worth a judgement.
+- **Overwrite `technologies.json` with a model's suggestions:** rejected because Step 9 dependency security must never
+  evaluate unverified model guesses as declared packages.
 - **Keep link rules, system map and cards only in `App._follow` or external MCP plugins:** rejected because CLI and MCP
   pipeline runs would assemble incomplete route unions and miss `system-map.json`, `flow-cards.json` and `cards.sqlite`,
   and harnesses running with `--no-tools` could not participate.
@@ -67,6 +78,9 @@ consolidation. At the same time, mechanical steps (`list_files`, `read_code`, `r
 
 ## Consequences
 
+- With a model the modules keep their kind and the map its interfaces. The review marks and the suggested technologies are
+  gone from the map, the App and `codebase_map_stack`.
+- The kind that `runnable` gives stays as it is until it is redesigned: 75 to 79% right, under the 80% of the rule.
 - App, CLI and MCP runs share the same multi-profile engine catalog and produce consolidated module metadata, joined
   route links, `system-map.json`, `flow-cards.json` and `cards.sqlite` in one full pass whenever a profile is selected.
 - `App._follow` reuses fresh `flow-rules.json`, `system-map.json` and cards written by Step 8 without duplicate model
@@ -82,6 +96,7 @@ consolidation. At the same time, mechanical steps (`list_files`, `read_code`, `r
 
 ## Evidence
 
+- [What the four model calls of step 4 are worth](../../benchmarks/step4-value/README.md): measured with no container
 - [AI touchpoints](../architecture/services/ai-touchpoints.md)
 - [04 · `find_modules`](../architecture/steps/04-find-modules.md),
   [06 · `find_entry_points`](../architecture/steps/06-find-entry-points.md),

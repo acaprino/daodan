@@ -44,7 +44,7 @@ le chiavi di riuso su `ui.json` e `flow-rules.json` (con regole del modello disa
 soltanto con una seconda esecuzione.
 
 **Quando conviene chiedere all’IA?** I passi 1, 2, 3, 5 e 9 restano
-[deterministici](adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
+[deterministici](adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
 Per gli altri, il [protocollo di scambio tramite Mukade](architecture/services/ai-task-protocol.md)
 descrive chi prepara la domanda, quali prove può chiedere il modello e chi controlla la risposta.
 Prima di aggiungere una chiamata, verifichiamo se le prove inviate permettono di correggere un errore noto.
@@ -58,8 +58,8 @@ Per dimostrare uno sblocco serve osservare il passaggio alla schermata successiv
 | --- | --- | --- |
 | 1 · Elenco dei file | Nessuna chiamata. Gli strumenti delimitano i file da acquisire. | Se un file manca, si verifica il perimetro di acquisizione. |
 | 2 · Lettura del codice | Nessuna chiamata. Daodan conserva testo e riferimenti al sorgente. | Le parti illeggibili restano lacune esplicite. |
-| 3 · Riconoscimento dello stack | Nessuna chiamata. Gli strumenti riconoscono tecnologie e dichiarazioni. | La revisione IA avviene al passo 4. |
-| 4 · Moduli e interfacce | Classifica i moduli, valuta quali si possono avviare, esamina i riferimenti a servizi, rivede lo stack e cerca interfacce. | [Misure e prove mancanti per le quattro funzioni IA](#come-misurare-il-passo-4). |
+| 3 · Riconoscimento dello stack | Nessuna chiamata. Gli strumenti riconoscono tecnologie e dichiarazioni. | La revisione IA si fa solo su richiesta. |
+| 4 · Moduli e interfacce | Classifica i moduli, valuta quali si possono avviare e cerca interfacce. L’esame dei riferimenti a servizi e la revisione dello stack si fanno solo su richiesta. | [Misure e prove mancanti per le quattro funzioni IA](#come-misurare-il-passo-4). |
 | 5 · Collegamento delle chiamate | Nessuna chiamata al modello. Gli indicizzatori risolvono le destinazioni. | Il passo 7 può osservare una chiamata rimasta incerta. |
 | 6 · Punti di ingresso | Classifica gli ingressi ambigui e propone regole che Daodan controlla. | Manca il conteggio degli ingressi corretti aggiunti e dei falsi positivi rispetto agli strumenti. |
 | 7 · Avvio, test e correzioni | Propone comandi e correzioni dopo un errore in Kiri. La persona sceglie quali eseguire. | [Tre confronti su cinque progetti](../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026) hanno dato zero obiettivi recuperati e zero persi. In 10 visite assistite su 15 è rimasto il piano di base. |
@@ -136,7 +136,7 @@ rispetto al pianificatore locale, senza perdite di copertura o sicurezza. Per le
 | Accessi e credenziali per ogni adattatore | In uso nell'App: la conversazione chiede le variabili che mancano a un avvio e l'utente e la password di un login web, e una cassaforte con password li conserva. Il login è provato su pagine di prova in un browser vero, non ancora su un progetto in Kiri. Proposti, fuori dal piano attivo: prima la via del progetto (sessione dai test Playwright, ambiente della CI) e le lacune degli altri strati, come `secret_not_given` | [Decisione](adr/2026-12-24-ask-in-the-conversation-for-what-a-start-needs.md) · [Specifica](specs/proposed/access-and-credentials.md) |
 | Indirizzi e connessioni: dove il codice si collega a un servizio | Proposto. Prerequisito di Kiri verificato il 15 dicembre: due progetti si autenticano leggendo il file autorizzato. Il prossimo lavoro è la misura I0 | [Decisione](adr/2026-12-13-find-addresses-and-connections-in-daodan-not-in-the-stack-recognizer.md) · [Piano](plans/indirizzi-e-connessioni.md) · [Misure](../benchmarks/service-hosts/README.md) |
 | Indagine dei percorsi incerti con un LLM | L'estrattore `flows.investigate` è nel codice e `codebase_map_trace` lo restituisce con `uncertain=true`. Nessun benchmark ha misurato che cosa ne fa un LLM | [Specifica](specs/proposed/uncertain-paths.md) |
-| Revisione dello stack con l'IA nel passo 4 | Nel codice: senza un motore configurato scrive uno stub. Il benchmark non ha stabilito un miglioramento con la regola dichiarata | [Specifica](specs/proposed/stack-review.md) · [Misura](../benchmarks/stack-review/README.md#result) |
+| Revisione dello stack con l'IA nel passo 4 | Spenta il 27 dicembre 2026: solo su richiesta con `daodan delegate`. Nessuna delle sue domande riguarda le tecnologie che mancano | [Specifica](specs/proposed/stack-review.md) · [Misura](../benchmarks/stack-review/README.md#result) |
 | Review per proprietà | Proposta. Si costruisce solo se le cause del benchmark lo chiedono | [Specifica](specs/proposed/review-by-property.md) · [Misura](../benchmarks/review-recall/README.md) |
 | Avanzamento dei passi lunghi | Nel codice su tre livelli, sempre il più fine che c'è: il passo lavora o è fermo, quanto ha fatto finora, quanto ha fatto sul totale con la percentuale. Il primo viene dalle misure del container e vale per ogni strumento. Gli altri due vengono dallo strumento, per ora da [quelli che hanno un lettore](specs/proposed/avanzamento-degli-strumenti.md). Visti su Windows il 26 dicembre, in un container vero e nell'App durante l'analisi di sei progetti | [Come va un passo lungo](architecture/services/container-and-egress.md#how-a-long-step-goes) · [Specifica](specs/proposed/avanzamento-degli-strumenti.md) |
 | Stream dal vivo dell'esplorazione nell'App | Proposta del 18 dicembre, da approvare. Nessun codice scritto | [Specifica](specs/proposed/stream-live-esplorazione.md) |

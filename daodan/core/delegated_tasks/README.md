@@ -93,17 +93,10 @@ A private `ran` record also becomes stale on any gap outside the task's `settled
 
 ## The `hosts` task
 
-During module discovery, `hosts.ensure` reuses verified sites from the current scan. In a fast scan (`fast_scan=True`,
-used by hooks, MCP `initial_map` and snapshot refresh), shared engine settings (`DAODAN_TASK`, `DAODAN_PROFILE`,
-`DAODAN_ENGINE`) do not trigger Step 4 model calls (`hosts`, `stack_review`, `runnable`, `ui_context`), while preserving
-any fresh `ran` record from an earlier full pass; an explicit task override (`DAODAN_TASK_HOSTS`) still runs. A separate
-`daodan delegate hosts <manifest.sqlite>` call requires a fresh, verified snapshot. It accepts no
+No step asks this task and no view reads its record ([ADR](../../../docs/adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
+`daodan delegate hosts <manifest.sqlite>` asks it on request. It requires a fresh, verified snapshot and accepts no
 raw JSON or project root. With no setting (`DAODAN_TASK_HOSTS` or the shared setting) it writes a
 stub. With no eligible site it makes no call. A failed scanner's historical sites stay out.
-
-**Example.** The shop repository has `DAODAN_TASK` set for command planning and a Git hook refreshes the initial map
-with `fast_scan=True`. Daodan updates the reader facts without calling the host review or module models, and runs them
-only when the full analysis pass starts.
 
 Secretlint checks numbered JSON rows before Mukade sees them. Each row gives the catalogue pair,
 relative file, line and basis (`literal`, `domain`, `variable`). Source, expressions and URLs stay
@@ -112,18 +105,17 @@ batch, with a context of `test`, `example`, `candidate` or `unclear`. All proven
 locally. A literal remains `mentioned`. A dynamic suggestion is `inferred` or omitted on abstention.
 
 Only `hosts-box.json` holds the review. Its receipt, attribution digest, task version and engine
-setting govern reuse. A failed or partial review is retried on the next pass. Provider errors
-and events cannot supply free text. Read `host_review.output.proposals` on the global stack.
+setting govern reuse. A failed or partial review is retried on the next request. Provider errors
+and events cannot supply free text.
 No proposal selects a tool, configures a service, creates an edge or establishes use.
 
 ## The `stack_review` task
 
-A review of Step 4's technologies per physical module ([spec](../../../docs/specs/proposed/stack-review.md)), on by
-default: `find_modules` asks it after the host review, with the three guidance texts, and `daodan delegate
-stack_review <manifest.sqlite>` asks it on request. It needs a fresh pre-map and the `technologies.json` derived from
+A review of Step 4's technologies per physical module ([spec](../../../docs/specs/proposed/stack-review.md)). No step asks
+it and no view reads its record. `daodan delegate stack_review <manifest.sqlite>` asks it on request, with the three
+guidance texts. It needs a fresh pre-map and the `technologies.json` derived from
 exactly it, and it accepts no raw JSON or project root. With no setting (`DAODAN_TASK_STACK_REVIEW` or the shared
-setting) it writes a stub and calls nothing; with no question it makes no call. A failure is the gap
-`box_stack_review_failed` and never fails module discovery.
+setting) it writes a stub and calls nothing; with no question it makes no call.
 
 - **Questions**, ranked: `conflict` (the site an assignment rests on is another module's assignment too, or two readers
   disagree on the declaration), `omission` (a candidate with sites in two files, one a declaration or a configuration,

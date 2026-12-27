@@ -2,7 +2,9 @@
 
 ## Status
 
-Measured on 27 December 2026 with no container. The owner decides on the [outcome](#result).
+Measured on 27 December 2026 with no container. The owner accepted the [outcome](#result) the same day: `daodan.ui` and the
+selection of `runnable` stay, the kind of `runnable` is to be redesigned, `hosts` and `stack_review` are
+[off in the analysis](../../docs/adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
 
 ## Question
 
