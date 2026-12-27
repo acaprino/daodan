@@ -117,16 +117,16 @@ def capture(case: str, output: Path, folder: Path) -> dict:
     incomplete = not report.get("available") or any(row["state"] != "fresh" for row in expected.values())
     state = coverage(edges, set(expected), missing or incomplete)
     data = prepare(manifest, case)
-    reach = data["reach"]
-    data = {field: data[field] for field in ("case", "commit", "A", "B", "C", "modules")}
+    reach, code = data["reach"], data["code"]
+    data = {field: data[field] for field in ("case", "commit", "A", "B", "C", "D", "modules")}
     data.update(index=state, network=network)
     stats = {"case": case, "index": state, "decisions": len(network),
              "languages": {lang: row["state"] for lang, row in expected.items()},
              "unserved": len(edges.get("no_analyzer", {})),
              "references": Counter(f"{row['source']}/{row['language']}" for row in references),
              "questions": {arm: sum(len(call["questions"]) for call in data[arm]["calls"])
-                           for arm in ("A", "B", "C")},
-             "reach": reach}
+                           for arm in ("A", "B", "C", "D")},
+             "reach": reach, "code": code}
     checked = {"data": data, "stats": stats}
     if secret_mask.tool_result(checked) != checked:
         raise ValueError("unsafe replay withheld")
