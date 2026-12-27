@@ -339,6 +339,27 @@ def test_the_job_that_writes_the_command_out_prepares_the_suite_before_one_with_
     assert step["declared_in"].endswith("#jobs.full.steps.1")
 
 
+@pytest.mark.parametrize("folder", ["${{ matrix.package }}", "/opt/x"])
+def test_a_command_written_out_in_a_folder_daodan_cannot_tell_leaves_the_suite_to_the_matrix_job(tools, tmp_path, folder):
+    jobs = {"full": job_of("make fixtures", "pytest --shard=${{ matrix.v }}", v=[1, 2]),
+            "packages": {**job_of("make seed", "pytest", package=["a", "b"]),
+                         "defaults": {"run": {"working-directory": folder}}}}
+    stated = {"root": ".", "runner": "pytest", "argv": ["pytest"], "declared_in": "pyproject.toml#pytest"}
+    project = write(tmp_path / "shop", {".github/workflows/ci.yml": json.dumps({"on": "push", "jobs": jobs})})
+    facts, _ = read(tools, project, tests=[stated])
+    assert "make fixtures" in [step.get("run") for step in facts["ci_steps"]]
+
+
+def test_an_install_before_a_matrix_step_and_a_literal_one_of_the_same_job_is_said_once(tools, tmp_path):
+    jobs = {"tests": {**job_of("make", "sudo apt-get install -y libpq-dev", "pytest -n ${{ matrix.n }}",
+                               "pytest tests/b.py", n=[1, 2]), "runs-on": "ubuntu-22.04"}}
+    stated = {"root": ".", "runner": "pytest", "argv": ["pytest"], "declared_in": "pyproject.toml#pytest"}
+    project = write(tmp_path / "shop", {".github/workflows/ci.yml": json.dumps({"on": "push", "jobs": jobs})})
+    facts, gaps = read(tools, project, tests=[stated])
+    causes = [step["cause"] for step in facts["ci_steps"] if "libpq-dev" in step.get("cause", "")]
+    assert len(causes) == 1 and not [gap for gap in gaps if "ubuntu-22.04" in str(gap)]
+
+
 def test_the_project_s_yaml_cannot_write_the_evaluator_s_marks(tools, tmp_path):
     job = {"runs-on": "docker", "daodanUbuntu": True,
            "steps": [{"run": "make ${{ inputs.goal }}", "daodanRuns": ["pytest"], "daodanUbuntu": True}]}
@@ -435,14 +456,16 @@ def test_no_command_of_a_workflow_runs_while_daodan_reads_it(tools, tmp_path):
 
 def test_an_action_s_address_on_github_is_its_short_name_in_the_inventory(tmp_path):
     """Stack Analyzer states `o/r` and Renovate the address: one package. Another host stays in the name."""
-    names = ["https://github.com/shivammathur/setup-php", "https://code.forgejo.org/actions/checkout"]
+    names = ["https://github.com/shivammathur/setup-php", "https://code.forgejo.org/actions/checkout",
+             "https://bot:s3cret@git.example.org/o/r"]
     report = {"repositories": {"local": {"packageFiles": {"github-actions": [{"packageFile": FORGEJO, "deps": [
         {"depName": name, "packageName": "/".join(name.split("/")[3:]), "depType": "action", "currentValue": "v2"}
         for name in names]}]}}}}
     with context(write(tmp_path / "shop", {"README.md": "# Shop\n"})) as ctx:
         commands = renovate.commands(ctx)
         out = renovate.read(ctx, commands, [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}])
-    assert [entry["name"] for entry in out["facts"]["packages"]] == ["shivammathur/setup-php", names[1]]
+    assert [entry["name"] for entry in out["facts"]["packages"]] == [
+        "shivammathur/setup-php", names[1], "https://git.example.org/o/r"]
 
 
 def test_an_action_named_by_its_address_is_the_action_of_its_repository():

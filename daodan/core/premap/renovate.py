@@ -966,7 +966,8 @@ def _literal_suites(docs, tests: list[dict], read) -> set:
                 if isinstance(step, dict) and _applies(step) and isinstance(step.get("run"), str) \
                         and "daodanRuns" not in step:
                     cwd = posixpath.normpath(str(step.get("working-directory") or _directory(job) or _directory(doc) or "."))
-                    found |= {entry["declared_in"] for entry, _ in _row_tests(step, cwd, tests, read)}
+                    if "${{" not in cwd and not cwd.startswith(("/", "..")):  # a folder whose steps Daodan can run
+                        found |= {entry["declared_in"] for entry, _ in _row_tests(step, cwd, tests, read)}
     return found
 
 
@@ -1463,9 +1464,15 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set, literal=froz
                     (*item, {}) for item in inside[index]]:
                 if entry["declared_in"] in claimed or "daodanRuns" in steps[index] and entry["declared_in"] in literal:
                     # The test step's own too. One this job runs for the suite is no offer (`installations`), and what
-                    # is lost of the steps before the suite's first run has its cause there.
+                    # is lost of the steps before the suite's first run has its cause there, also when that run is
+                    # a later step of this job, which writes the command out.
+                    suite = entry["declared_in"]
+                    later = -1 if suite in claimed else next(
+                        (n for n in range(index + 1, len(steps)) if _applies(job) and _applies(steps[n])
+                         and "daodanRuns" not in steps[n] and suite in {e["declared_in"] for e, _ in tested[n]}), -1)
                     for number in range(index + 1):
-                        offer(number, entry["declared_in"], platform, said=number <= taken.get(entry["declared_in"], -1))
+                        offer(number, suite, platform,
+                              said=number <= taken.get(suite, -1) or number < later and not tested[number])
                     continue
                 if not eligible:
                     # Unresolved is not absent: the job's literal installations up to its test step are offered,
@@ -2366,7 +2373,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             for dep in package_file.get("deps") or []:
                 name, current = dep.get("depName") or dep.get("packageName"), dep.get("currentValue")
                 if name and manager == "github-actions":  # its address on GitHub is the same action as its short name
-                    name = name.removeprefix("https://github.com/")
+                    name = (_safe_include(name) if "://" in name else name).removeprefix("https://github.com/")
                 if not name or (manager in WRAPPER_SELF and name in WRAPPER_SELF):
                     continue
                 raw = dep.get("currentRawValue") or current
