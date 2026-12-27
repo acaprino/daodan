@@ -57,8 +57,11 @@ def test_a_project_msbuild_evaluates_as_an_executable_is_a_start_and_a_library_i
     record = build(tmp_path, "property-reference")
     assert [{key: value for key, value in entry.items() if key != "sources"} for entry in record["starts"]] == [
         {"root": "src/App", "mode": "run", "runner": "dotnet", "argv": ["dotnet", "run", "--project", "App.csproj"],
-         "declared_in": "src/App/App.csproj", "program": "App", "port": None, "needs_build": False}]
-    assert record["starts"][0]["sources"] == [LABEL] and "builds" not in record
+         "declared_in": "src/App/App.csproj", "program": "App", "port": None, "needs_build": True}]
+    assert record["starts"][0]["sources"] == [LABEL]
+    # Step 7 waits 90 seconds for a port or a window: the compiler's time comes before it.
+    assert [(b["root"], b["runner"], b["argv"], b["declared_in"]) for b in record["builds"]] == [
+        ("src/App", "dotnet", ["dotnet", "build", "App.csproj"], "src/App/App.csproj")]
 
 
 def test_a_program_with_windows_is_on_the_desktop_or_on_windows_where_its_framework_is_for_windows_alone(tmp_path):
@@ -73,6 +76,10 @@ def test_a_program_with_windows_is_on_the_desktop_or_on_windows_where_its_framew
         ("src/Multi", ["--project", "Multi.csproj", "--framework", "net8.0"], "Multi", "desktop"),
         ("src/Tool", ["--project", "Tool.csproj", "--framework", "net8.0"], "Tool", None),
         ("src/Wpf", ["--project", "Wpf.csproj"], "Wpf", "windows")]
+    # Each that runs here is built for its framework first; one for Windows alone is not.
+    assert [b["argv"][2:] for b in record["builds"]] == [
+        ["Desk.csproj"], ["Multi.csproj", "--framework", "net8.0"], ["Tool.csproj", "--framework", "net8.0"]]
+    assert [s["root"] for s in record["starts"] if not s["needs_build"]] == ["src/Forms", "src/Wpf"]
     assert not any("reaches" in start for start in record["starts"])  # the project file states it
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
 

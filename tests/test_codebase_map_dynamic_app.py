@@ -710,6 +710,13 @@ def test_where_two_tools_build_in_a_folder_a_start_runs_the_build_of_its_own():
     assert app.build_of({"builds": [meson]}, till, "till") is None
 
 
+def test_two_net_projects_of_a_folder_are_built_each_before_its_own_start():
+    """As `premap/dotnet.py` writes them: the project file declares both the start and its build."""
+    till, admin = ({"root": ".", "runner": "dotnet", "declared_in": f"{name}.csproj"} for name in ("Till", "Admin"))
+    builds = [{**one, "argv": ["dotnet", "build", one["declared_in"]]} for one in (till, admin)]
+    assert [app.build_of({"builds": builds}, one, ".") for one in (till, admin)] == builds
+
+
 def test_a_start_that_names_its_build_runs_that_one_whatever_its_grade():
     """A start of a model's plan after a command of its folder names that build (`built_by`,
     `module_commands.merged`) and, picked, runs it, `proposto` as both are: choosing the start chose the pair. Any

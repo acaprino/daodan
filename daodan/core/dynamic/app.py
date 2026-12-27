@@ -186,12 +186,13 @@ def chosen(record: dict) -> dict[str, dict]:
 def build_of(record: dict, start: dict, root: str) -> dict | None:
     """The build a `start` that needs one (`needs_build`) runs first, unless it is a proposal that names its own
     (`built_by`): among `record['builds']` of the folder `root` the first by `dynamic.rank`, never `proposto`, and where
-    two tools build in that folder, that of the start's own."""
+    two tools build in that folder, that of the start's own, and of its file where that file declares both (.NET's)."""
     from daodan.core.commands import GRADES
     from daodan.core.dynamic import rank
     return min((entry for entry in record.get("builds") or ()
                 if entry["root"] == root and entry.get("grade") != GRADES["assistant"]),
-               key=lambda entry: (rank(entry), entry.get("runner") != start.get("runner")), default=None)
+               key=lambda entry: (rank(entry), entry.get("runner") != start.get("runner"),
+                                  entry.get("declared_in") != start.get("declared_in")), default=None)
 
 
 def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
