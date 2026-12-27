@@ -116,7 +116,7 @@ def read_site(site, case):
         pytest.fail(str(error), pytrace=False)
 
 
-def grade(replies, original=None):
+def grade(replies, original=None, *, sites=range(1, len(ORDER) + 1)):
     # well_formed drops malformed rows. Even a dropped duplicate invalidates the other answer for its site.
     raw = replies if original is None else original
     counts = Counter(r["site"] for r in raw if isinstance(r, dict) and type(r.get("site")) is int)
@@ -126,14 +126,15 @@ def grade(replies, original=None):
     answers = {}
     for row in replies:
         site = row["site"]
-        if type(site) is not int or not 1 <= site <= len(ORDER):
+        if type(site) is not int or site not in sites:
             scores["unknown"] += 1
             continue
         i = ORDER[site - 1]
         hosts = row["hosts"]
         if counts[site] == 1 and "" not in hosts and len(hosts) == len(set(hosts)):
             answers[i] = row
-    for i, case in enumerate(CASES, 1):
+    for i in sorted(ORDER[site - 1] for site in sites):
+        case = CASES[i - 1]
         row = answers.get(i)
         hosts = set(row["hosts"]) if row else set()
         target = row["target"] if row else "unclear"
@@ -168,7 +169,7 @@ def asked(data, ask, project):
 
 def check(data, output, project):
     original = delegated_tasks.answer_of(data["received"][0])["judgements"]
-    return grade(output["judgements"], original), []
+    return grade(output["judgements"], original, sites={row["site"] for row in data["rows"]}), []
 
 
 TASK = delegated_tasks.Task("site_judgement", 1, OUTPUT, asked, check, private=True)
@@ -238,6 +239,20 @@ def test_malformed_duplicate_cannot_leave_a_correct_answer(monkeypatch):
     assert [gap["kind"] for gap in result["gaps"]] == ["box_item_malformed"]
 
 
+def test_signature_comparison_keeps_both_callers_and_scores_only_the_selected_site():
+    def source(site, case):
+        return excerpt(site, case, "\n".join(str(i) for i in range(1, 105)))
+
+    pair = signature_pair(source)
+    assert list(pair["arguments"]["lines"]) == ["58", "74", "104"]
+    assert list(pair["signature"]["lines"]) == ["47", "48", "49", "50", "51", "52", "58", "74", "104"]
+    site = pair["arguments"]["site"]
+    assert grade([], sites={site})["unanswered"] == [8]
+    reply = {"site": site, "hosts": ["messaging.twilio.com", "api.twilio.com"], "target": "external"}
+    scores = grade([reply, {**reply, "site": site + 1}], sites={site})
+    assert scores["correct"] == [8] and not scores["unanswered"] and scores["unknown"] == 1
+
+
 def token_rates(profile):
     # Mukade 0.1.6 omits remote cost. Read only the selected model's rates, never log gateway metadata.
     request = urllib.request.Request(profile["base_url"] + "model/info")
@@ -268,18 +283,45 @@ def test_rates_only_for_the_selected_model(monkeypatch):
 
 
 @pytest.fixture(scope="module")
-def sites():
+def live_runner():
     if os.environ.get("DAODAN_LIVE_LLM") != "1":
         pytest.skip("requires explicit live opt-in")
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_OS") != "Windows":
         pytest.fail("the live comparison requires a Windows Actions runner")
     assert len(ORDER) == 20
+
+
+@pytest.fixture(scope="module")
+def sites(live_runner):
     return [read_site(site, CASES[i - 1]) for site, i in enumerate(ORDER, 1)]
 
 
 @pytest.mark.live_llm
 @pytest.mark.parametrize("context", ["nearby", "full", "focused"])
 def test_live_judgement(tmp_path, monkeypatch, sites, context):
+    compare(tmp_path, monkeypatch, [context_row(row, context) for row in sites], context)
+
+
+def signature_pair(read):
+    [(site, case)] = [(site, CASES[i - 1]) for site, i in enumerate(ORDER, 1) if "signature" in CASES[i - 1]]
+    row = read(site, {**case, "proof": case["signature"] + case["proof"]})
+    return {"arguments": context_row({**row, "proof": case["proof"]}, "focused"),
+            "signature": context_row(row, "focused")}
+
+
+@pytest.fixture(scope="module")
+def parameter_rows(live_runner):
+    return signature_pair(read_site)
+
+
+@pytest.mark.live_llm
+@pytest.mark.parametrize("context", ["arguments", "signature"])
+@pytest.mark.parametrize("trial", [1, 2, 3])
+def test_live_parameters(tmp_path, monkeypatch, parameter_rows, context, trial):
+    compare(tmp_path, monkeypatch, [parameter_rows[context]], f"{context}-{trial}")
+
+
+def compare(tmp_path, monkeypatch, rows, context):
     monkeypatch.syspath_prepend(Path(__file__).resolve().parents[2] / "tests")
     import llm_gateway
 
@@ -291,7 +333,6 @@ def test_live_judgement(tmp_path, monkeypatch, sites, context):
     run = engine.run
     monkeypatch.setattr(engine, "run", lambda task, say, cancelled:
                         run({**task, "retry_on_transient": False}, say, cancelled))
-    rows = [context_row(row, context) for row in sites]
     metrics = {"profile": profile, "context": context}
     data = {"rows": rows, "received": guard_batch(monkeypatch, rows, metrics)}
     start = time.perf_counter()
@@ -301,5 +342,6 @@ def test_live_judgement(tmp_path, monkeypatch, sites, context):
     if "input_tokens" in metrics and "cost_usd" not in metrics:
         metrics["usd_per_token"] = token_rates(llm_gateway.profile_config(profile))
     print("JUDGEMENT-METRICS", json.dumps(metrics), flush=True)
-    print("JUDGEMENT-SCORES", json.dumps({"context": context, **(result["output"] or grade([]))}), flush=True)
+    scores = result["output"] or grade([], sites={row["site"] for row in rows})
+    print("JUDGEMENT-SCORES", json.dumps({"context": context, **scores}), flush=True)
     assert metrics["calls"] == 1 and result["state"] == "ran", metrics

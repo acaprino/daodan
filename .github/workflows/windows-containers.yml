@@ -13,7 +13,7 @@ on:
       host_context:
         description: Run the Janura host benchmark instead of the container tests
         type: choice
-        options: ['off', compare, nearby, full, focused]
+        options: ['off', compare, nearby, full, focused, parameters]
         default: 'off'
 
 permissions:
@@ -84,7 +84,7 @@ jobs:
           PYTHONPATH: .
         run: python tests/llm_gateway.py setup
       # Never pass the free-form tests input or upload the live worker's files.
-      - name: Judge the same 20 masked sites
+      - name: Judge the selected masked sites
         env:
           DAODAN_LIVE_LLM: '1'
           JANURA_LLM_API_KEY: ${{ secrets.JANURA_LLM_API_KEY }}
@@ -92,5 +92,6 @@ jobs:
         run: |
           $test = 'benchmarks/service-hosts/judgement.py::test_live_judgement'
           if ($env:CONTEXT -in 'nearby','full','focused') { $test += "[$env:CONTEXT]" }
+          elseif ($env:CONTEXT -eq 'parameters') { $test = 'benchmarks/service-hosts/judgement.py::test_live_parameters' }
           elseif ($env:CONTEXT -ne 'compare') { throw 'Unknown host context' }
           python -B -m pytest -q -s -x --tb=no --disable-warnings -m live_llm $test

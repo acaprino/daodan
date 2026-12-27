@@ -68,9 +68,52 @@ returned an HTTP error before any model request. The status was not recorded. If
 download fails, read the same path and commit through GitHub's Contents API. Failure on
 both stops the experiment. No case is substituted or removed.
 
+#### Janura on 27 December 2026
+
+Use the call, up to three lines on either side and the declarations or arguments that
+supply the missing parts. Ask for **all** supported bare hostnames and the target class,
+allowing an empty list when unresolved. The [exact question](judgement.py) was held fixed.
+Only the selected lines and their proof coordinates changed.
+
+| Context | Exact host sets out of 20 | Correct target classes | Empty host lists | Bytes | Input tokens | Output tokens | Seconds |
+|---|---|---|---|---:|---:|---|---|
+| Nearby | 10, 10, 10 | 20, 12, 12 | 10, 10, 10 | 7,968 | 2,483 | 8,876, 5,370, 5,092 | 81.0, 67.1, 66.1 |
+| Full | 20, 20, 20 | 20, 20, 20 | 0, 0, 0 | 8,695 | 2,711 | 2,802, 3,841, 2,714 | 29.4, 49.7, 33.0 |
+| Focused | 19, 19, 20 | 20, 20, 20 | 1, 1, 0 | 3,500 | 1,362 | 2,324, 2,379, 2,944 | 24.7, 31.0, 34.8 |
+
+Runs in order: [1](https://github.com/acaprino/daodan/actions/runs/52165943447) at `50355a6d0`,
+[2](https://github.com/acaprino/daodan/actions/runs/52166475416) and
+[3](https://github.com/acaprino/daodan/actions/runs/52166583656) at `1cd87aff9` (same executable
+and data). Each passed ten offline checks and three live batches. Input sizes were constant.
+No billed cost was reported. Runs 2 and 3 overlapped, so elapsed times are descriptive.
+
+- Full gained the ten distant cases in every run and lost none. All five nearby definitions
+  and five literal controls were correct throughout. No variant added a false host or
+  returned a partial set. Every exact set also had the correct class.
+- Focused saved 1,349 input tokens per batch (49.8%) but lost case 8 twice and gained nothing
+  over full. It fails the preservation rule. All destinations are external. Neither the old
+  six-field context classifier nor a separate configuration file was tested here.
+
+#### Does the parameter list help when a caller supplies the subdomain?
+
+**Example.** A client builds a URL from a subdomain and a path. Two callers pass different
+subdomains as the second argument. The function signature shows which argument supplies the host.
+
+Follow-up specified before its runs. Isolate case 8 at its original revision and site number.
+Compare the masked URL expression and both calls (58, 74, 104) with the same three lines
+plus the [signature](https://github.com/InspectorHub/OpenInspection/blob/92262ec3f35f53c12ecda5da4280a82bc4f36074/server/lib/messaging/twilio.ts#L47-L52).
+Use three pairs of single-site requests on Janura, with the original prompt, mask and rubric.
+Only count a gain if adding the signature gets both hosts and the external class three times,
+the argument-only control misses at least once, and neither variant adds false hosts.
+This tests a selected failure in isolation. It cannot certify a shorter 20-site batch.
+
+```sh
+gh workflow run windows-containers.yml --ref develop -f host_context=parameters
+```
+
 ### Judging the labelled sites with their proof, 14 December 2026
 
-**Accuracy is unknown.** [Rule A](candidates.md) offered 20 of 20 labelled lines, including 14 and 15.
+**That attempt yielded no accuracy measurement.** [Rule A](candidates.md) offered 20 of 20 labelled lines, including 14 and 15.
 The [single live attempt](https://modal.com/apps/alfio-caprino/main/ap-s2POyMJUy71uJDhZ1MxQzb)
 at [ac1d33ab3](https://github.com/acaprino/daodan/commit/ac1d33ab3) failed before any judgement
 was available. The [protocol and decision rule](judgement.md) were committed at
