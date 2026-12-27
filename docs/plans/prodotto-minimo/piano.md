@@ -4956,6 +4956,8 @@ I [due casi di D17.1](../../../benchmarks/review-recall/README.md) hanno chiavi 
 **27 dicembre 2026 · giro 124.** Sei attività chiuse su dieci. Sono in corso D20.4, D21.2 e D22.2.
 D22.3 aspetta il confronto di navigazione su app reali. Con un profilo configurato restano attive la mappa,
 la revisione dello stack e la pianificazione dei comandi. La navigazione guidata rimane sperimentale.
+La [roadmap per passo](../../roadmap.md#ia-nei-nove-passi) separa ciò che il modello sa già fare dagli obiettivi
+che ha effettivamente sbloccato. Per l’esplorazione dinamica D22.2 può procedere senza aspettare D20.4.
 Per le nuove misure servono le [verifiche su GitHub Actions](../../backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 **Revisione del 24 dicembre.** Con un profilo IA scelto per l’analisi il modello lavora in ogni passo non meccanico ([ADR del 23 dicembre](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)). Senza profilo nessun modello viene chiamato. Il piano dei comandi non ha recuperato né perso obiettivi in tre coppie ([D19.3](../../../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026)). La sua promozione era legata al cancello F5 del [piano dell’avvio](../avvio-guidato-dal-modello.md), ancora aperto. Nessuna variante della revisione dello stack avanza ([18 dicembre](../../../benchmarks/stack-review/README.md#result)). La mappa ha trovato 11 nodi su 47 su Bank of Anthos. Lo 0 su 55 di Linkding viene da un difetto di Daodan poi corretto ([D20.3](../../../benchmarks/blind-discovery/README.md#two-references-on-one-day)). `runnable` ha una misura che passa con Sonnet, 68 unità su 72 ([box-context](../../../benchmarks/box-context/README.md)). Host, rilevazione dell’interfaccia, classificazione degli ingressi e schede non hanno né una misura né un’attività.
@@ -5877,6 +5879,10 @@ Fonti, rischi e punti non verificati sono nella [nota di ricerca](../../research
 
 W9 finisce gli esploratori delle interfacce e chiude l'intake degli strumenti esterni: ogni toolkit, ogni piattaforma e ogni progetto valutato ha un esito misurato.
 
+**Guida IA nel passo 7.** [W7](#w7--funzioni-con-il-modello) confronta la guida con il pianificatore locale (D22.2)
+e decide quali piattaforme ammettere (D22.3). W9 integra solo quanto approvato (D22.4). La guida resta spenta
+all’avvio. Le prove e i limiti sono nella [roadmap dell’esplorazione dinamica](../../roadmap.md#esplorazione-dinamica).
+
 **Cancello di uscita.** Ogni toolkit e ogni piattaforma ha controlli letti oppure una lacuna con la causa. Ogni progetto dell'intake ha un esito misurato: adottato, in riserva o scartato con il motivo.
 
 Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux con Tk, Qt 6 e GTK. Restano fuori Kivy, Dear PyGui e PyQt5 (finestra aperta senza controlli), la guida con il modello nell'analisi ordinaria e le piattaforme native.
@@ -5888,7 +5894,7 @@ Nel prodotto minimo gli esploratori coprono web, Electron, Tauri e desktop Linux
 1. **Le famiglie di finestre non lette sono viste quasi tutte su un solo progetto.** Dear PyGui ha un caso, con 0 controlli. Kivy ha un caso, katrain, che non parte più. PyQt5 non ha un caso di partenza nel corpus. Le finestre Rust con winit sono due, Alacritty e Neovide, con 0 elementi letti. Per la regola contro l’overfitting un lettore entra solo per una famiglia vista su due progetti.
 2. **Il driver desktop preme solo le app Python.** Le altre finestre sono lette, non premute. Di Tauri legge la prima finestra. Il limite è di 40 pressioni per app.
 3. **La stessa app cambia da una corsa all’altra.** CTk Theme Builder ha dato 6 pressioni e poi 2 sullo stesso commit: una misura di W9 vale su tre corse, non su una.
-4. **Restano fuori dalla wave** la guida con il modello nell’analisi ordinaria, le piattaforme native oltre la prova minima e lo stream dal vivo dell’esplorazione (`docs/specs/proposed/stream-live-esplorazione.md`), che è una proposta senza attività.
+4. **Restano fuori dalla wave** l’attivazione automatica della guida con il modello, le piattaforme native oltre la prova minima e lo stream dal vivo dell’esplorazione (`docs/specs/proposed/stream-live-esplorazione.md`), che è una proposta senza attività.
 
 **Cancello che propongo.** Ogni famiglia di finestre vista su almeno due progetti, nel corpus desktop o nel pilota, ha controlli letti e almeno una pressione con chiamate, oppure la lacuna `window_not_explored` con la causa e lo strumento ufficiale valutato. Le famiglie viste su un solo progetto restano lacune contate, senza lettore. Le misure da M1 a M5 hanno ciascuna regola, progetti, numeri ed esito. La piattaforma nativa scelta in D27.1 ha la prova minima, oppure il rinvio con la causa misurata. Ogni progetto dell’intake ha un esito misurato: adottato, in riserva o scartato con il motivo.
 

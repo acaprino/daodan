@@ -12,9 +12,9 @@ Il [collaudo della 0.0.7](../benchmarks/minimum-product/w0.md) chiude W0 per il 
 I cancelli di W0, W1, W2, W3 ([D07.9](../benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile)), W4 e W5 sono tutti **passati** (W2–W4 al giro 121 `b01b7dc80`, W5 al giro 123 dopo la verifica dello zip `v0.1.0`): `5/5` progetti del pilota completati senza timeout (`3/15` suite passate e `1/6` avvio verificato `ready`, `lldap` `170/5` Callgrind (dal 26 dicembre i 5 falliti, tutti timeout dovuti a Callgrind, [passano nel rilancio a velocità normale](../benchmarks/recording-time/README.md#result); il totale registrato resta `170/5`), `paperless-ngx` `3.996` pytest su Python `3.14.6`), `45/45` mappe dei moduli (`319/329` unità, `588/786` legami), `9/10` chiamate dirette, `8/20` osservate, `13/20` unione W4 con `0/20` false certezze, e `2/2` flussi web guidati con controlli negativi.
 La [revisione del 24 dicembre](plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026) descrive la strada che resta, le sette [decisioni](plans/prodotto-minimo/piano.md#2-decisioni-tue) DR-D24–DR-D30 (tutte decise il 24 dicembre) e la corsa unica di candidatura [D28.6](plans/prodotto-minimo/piano.md#59a--d286--misurare-la-candidata-al-rilascio).
 
-**[W7 · Funzionalità con IA](plans/prodotto-minimo/piano.md#w7--funzioni-con-il-modello), 27 dicembre.**
-Sei attività chiuse su dieci. Sono in corso il confronto delle mappe, la verifica dello stack e la navigazione
-assistita. Per decidere se usare la guida IA nell’analisi ordinaria serve la prova sulle app reali.
+**[IA nei nove passi](#ia-nei-nove-passi) · [Esplorazione dinamica](#esplorazione-dinamica).**
+In W7 sono chiuse sei attività su dieci. L’IA può già proporre come avviare un’app.
+Per farle scegliere cosa fare dentro l’app servono D22.2 e D22.3 in W7 e D22.4 in W9.
 
 Per gli altri filoni lo stato si legge nella tabella qui sotto: ogni riga rimanda alla specifica, al piano e
 alla decisione del filone, che non ripetono lo stato. Ciò che è differito o ritirato sta nel
@@ -23,6 +23,48 @@ alla decisione del filone, che non ripetono lo stato. Ciò che è differito o ri
 Codice, build, test e interfacce del progetto analizzato girano esclusivamente nel
 [container di Daodan](overview/safety-model.md#in-the-container). Le superfici che Daodan non esegue ancora
 (Android, Windows nativo) sono descritte nel [backlog](backlog.md#4-superfici-differite-ex-ondata-11).
+
+## IA nei nove passi
+
+Stato su `develop` al 27 dicembre 2026. La tabella riguarda un’analisi completa con un profilo configurato.
+Senza motore configurato Daodan prosegue con gli strumenti. Il [catalogo tecnico](architecture/services/ai-touchpoints.md#inventory)
+descrive ogni chiamata, i dati forniti e i controlli sulla risposta.
+
+**Esempio.** Nel negozio Cedar l’IA riconosce il pannello ordini al passo 4 e propone il comando per avviarlo al 7.
+Se il pannello si apre solo dopo la scelta di un negozio, l’esploratore può ancora fermarsi lì.
+Per dimostrare uno sblocco serve osservare il passaggio alla schermata successiva e il codice che ha eseguito.
+
+| Passo | Cosa fa oggi l’IA | Risultato verificato o prova che manca |
+| --- | --- | --- |
+| 1 · Elenco dei file | Nessuna chiamata. Gli strumenti delimitano i file da acquisire. | Se un file manca, si verifica il perimetro di acquisizione. |
+| 2 · Lettura del codice | Nessuna chiamata. Daodan conserva testo e riferimenti al sorgente. | Le parti illeggibili restano lacune esplicite. |
+| 3 · Riconoscimento dello stack | Nessuna chiamata. Gli strumenti riconoscono tecnologie e dichiarazioni. | La revisione IA avviene al passo 4. |
+| 4 · Moduli e interfacce | Classifica moduli avviabili, valuta riferimenti a servizi, rivede lo stack e cerca interfacce. | Sonnet ha conservato [68 unità pertinenti su 72](../benchmarks/box-context/runnable-taxonomy.md#result). Sui [dati storici dello stack](../benchmarks/stack-review/README.md#which-errors-reach-the-model) solo 1 errore su 132 è arrivato al modello e nessuno è stato corretto. D21.2 richiede nuovi dati. Manca una misura separata per servizi e interfacce. |
+| 5 · Collegamento delle chiamate | Nessuna chiamata al modello. Gli indicizzatori risolvono le destinazioni. | Il passo 7 può osservare una chiamata rimasta incerta. |
+| 6 · Punti di ingresso | Classifica gli ingressi ambigui e propone regole che Daodan controlla. | Manca il conteggio degli ingressi corretti aggiunti e dei falsi positivi rispetto agli strumenti. |
+| 7 · Avvio, test e correzioni | Propone comandi e correzioni dopo un errore in Kiri. La persona sceglie quali eseguire. | [Tre confronti su cinque progetti](../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026) hanno dato zero obiettivi recuperati e zero persi. In 10 visite assistite su 15 è rimasto il piano di base. |
+| 7 · Esplorazione dell’app | Nell’analisi ordinaria i gesti seguono uno script. Il modello può scegliere il prossimo gesto solo in prove dedicate. | [D22.2](plans/prodotto-minimo/piano.md#73--d222--confrontare-navigazione-scritta-e-assistita-su-app-reali) deve mostrare quali funzioni in più si raggiungono sulle app reali. |
+| 8 · Grafo, mappa e schede | Propone collegamenti, ricostruisce flussi e scrive schede con riferimenti al codice. | [D20.4](../benchmarks/blind-discovery/README.md#decision-rule) misura i collegamenti e le mappe. Il confronto dei riferimenti con sé stessi valida il conteggio. Le quattro mappe IA e la misura della qualità delle schede restano da fare. |
+| 9 · Dipendenze | Nessuna chiamata al modello. Si usano le dipendenze documentate e gli avvisi del catalogo. | Le ipotesi dell’IA sullo stack restano separate dai pacchetti verificati. |
+
+## Esplorazione dinamica
+
+**La priorità proposta è D22.2 in W7.** Può procedere indipendentemente da D20.4, che riguarda il passo 8.
+
+| Wave | Stato | Cosa permette di concludere |
+| --- | --- | --- |
+| W3 · Esecuzione e W4 · Dal gesto all’effetto | Chiuse per il prodotto minimo | Nel [pilota del 24 dicembre](../benchmarks/minimum-product/pilot.md#complete-21-target-table) sono riusciti 3 obiettivi di test su 15 e 1 avvio verificato su 6. Due percorsi web guidati hanno collegato il gesto all’effetto. Resta da dimostrare che l’IA scopra un percorso nuovo. |
+| [W7 · Valutazione della guida](plans/prodotto-minimo/piano.md#w7--funzioni-con-il-modello) | D22.1 chiusa, D22.2 in corso, D22.3 da decidere | Confrontare script, pianificatore locale e pianificatore con IA. Registrare dove si blocca il pianificatore, se interpella il modello, quale gesto riesce e quali funzioni si guadagnano o si perdono, con tempi e costi. Decidere per piattaforma. |
+| [W9 · Esploratori UI](plans/prodotto-minimo/piano.md#w9--esploratori-ui-completi-e-intake-degli-strumenti) | 0 attività chiuse su 9 | Completare i lettori e portare nel passo 7 la sola guida approvata da D22.3, disattivata per impostazione iniziale (D22.4). |
+
+Il [confronto su tre app](../benchmarks/ui-vision/generalization.md) del 18 dicembre ha registrato **zero interventi
+del modello**. Su Healthchecks e CTk Theme Builder i due pianificatori hanno premuto gli stessi controlli.
+Su TAP ADQL Sandbox mancava un lettore utilizzabile. In una [prova visiva separata](../benchmarks/ui-vision/window-sequence.md)
+su quest’ultima app due clic del modello hanno raggiunto una nuova funzione Python. Manca il confronto alla pari.
+
+La [regola di D22.2](../benchmarks/ui-vision/generalization.md) richiede codice aggiuntivo verificato su almeno due app
+rispetto al pianificatore locale, senza perdite di copertura o sicurezza. Per le nuove prove vanno prima verificati
+[Kiri su Ubuntu e l’accesso a Janura da GitHub Actions](backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 ## Stato generale dei filoni
 
