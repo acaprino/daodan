@@ -1,5 +1,11 @@
 {
   "jobs": {
+    "pages": {
+      "runner": "ubuntu-latest",
+      "prepare": ["cd viewer && npm ci"],
+      "checks": ["cd viewer && npm run build", "tar czf \"$GITHUB_WORKSPACE/pages.tgz\" daodan/assets docs/pipeline"],
+      "artifact": {"name": "pages", "path": "pages.tgz"}
+    },
     "linux": {
       "runner": "ubuntu-latest",
       "cache": ["~/.cache/daodan/grammars"],
