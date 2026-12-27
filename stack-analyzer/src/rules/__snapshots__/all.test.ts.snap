@@ -330,6 +330,7 @@ exports[`all > should match everything 1`] = `
   "dependabot",
   "depotdev",
   "detox",
+  "devcontainers",
   "diagrams-net",
   "dieselrs",
   "digitalocean",
