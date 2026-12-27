@@ -57,6 +57,36 @@ Run only on the owner's request. For an interrupted comparison select only the m
 gh workflow run windows-containers.yml --ref develop -f host_context=compare
 ```
 
+### Hosts in configuration, 27 December 2026
+
+Would a reader of configuration files find service hosts the code does not hold? Counted before building one, on the
+40 projects of the [step4-value sample](../step4-value/README.md), each at its pin, read as data.
+
+```sh
+python benchmarks/service-hosts/config_hosts.py /elsewhere/work
+```
+
+[`config_hosts.py`](config_hosts.py) reads JSON, YAML, TOML, INI, Java properties and committed dotenv examples with
+the parser of each format. A host counts when a value is an absolute address with an external host and the host name
+is in no source file. Manifests, CI, tests, docs and examples are left out. The script prints counts, never a value.
+
+| | Count |
+| --- | --- |
+| External hosts in configuration, in 24 projects | 69 |
+| Of them, in no source file, in 16 projects | 34 |
+| Of the 34, read one by one: an address the program opens or connects to | 5, in 2 projects |
+| Projects whose configuration names a database or a queue by the scheme of an address | 4 |
+
+The other 29 are addresses of tools: JSON schemas, build wrappers, templates, API documentation and release notes. A
+count by parser alone overstates by seven times, so a reader must also know which key the code reads.
+
+**Example.** The shop's `application.properties` holds `pay.url=https://api.pay.example/v1` and its `tsconfig.json` a
+schema address. Both are hosts in configuration. Only the first is one the shop calls, and only because the code reads
+the key `pay.url`.
+
+Limits: the hand reading is one person's, on open-source projects, which keep few private service addresses in the
+repository. A product's own repository may hold more.
+
 ### Judging the labelled sites with their proof, 14 December 2026
 
 **Accuracy is unknown.** [Rule A](candidates.md) offered 20 of 20 labelled lines, including 14 and 15.
