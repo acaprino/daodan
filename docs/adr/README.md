@@ -166,7 +166,6 @@ reasons live here.
 | 2026-12-22 | [Bind web responses to browser requests within one press](2026-12-22-bind-web-responses-to-browser-requests-within-one-press.md) | Accepted |
 | 2026-12-22 | [Resolve desktop wheel libraries from Ubuntu dependencies](2026-12-22-resolve-desktop-wheel-libraries-from-ubuntu-dependencies.md) | Accepted |
 | 2026-12-22 | [Offer local setup scripts by citation and content](2026-12-22-offer-local-setup-scripts-by-citation-and-content.md) | Accepted |
-| 2026-12-22 | [Request a private display from Cargo and event loop evidence](2026-12-22-request-a-private-display-from-cargo-and-event-loop-evidence.md) | Accepted |
 | 2026-12-23 | [Resolve project toolchains in Kiri and use the latest stable release by default](2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md) | Accepted |
 | 2026-12-23 | [Use the project's CMake requirement or the latest stable release](2026-12-23-use-the-projects-cmake-requirement-or-the-latest-stable-release.md) | Accepted |
 | 2026-12-23 | [Verify Gradle and Maven wrapper distributions and resolve unwrapped builds](2026-12-23-verify-gradle-and-maven-wrappers-and-resolve-unwrapped-builds.md) | Accepted |

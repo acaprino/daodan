@@ -16,8 +16,8 @@ things happen. A program in another language follows the same path up to its con
 ([limits](#limits-and-gaps)).
 
 ```text
-4 find_modules        the starts a build tool or a      premap/{dotnet,go,gradle,maven}.py,
-                      desktop entry gives a window      premap/desktop_entries.py
+4 find_modules        the starts a build tool or a      premap/{cargo,cmake,meson,dotnet,go,gradle,
+                      desktop entry gives a window      maven,desktop_entries}.py
 5 link_calls          the graph of what a start runs    scip-python
 6 find_entry_points   possible interface handlers       entry_points/desktop.py, entries._passed
 7 run_and_observe     which other start opens one       launchers.surfaces, on that graph
@@ -41,21 +41,23 @@ pressed control. Sharing its recording interval does not establish which functio
    of `setup.cfg` or of `setup()`) is put there when what starting it runs reaches a desktop toolkit. The walk is on
    the graph `link_calls` built with scip-python (`script_discovery/launchers.py`, `surfaces` and `reaches`): what
    importing its module runs, then what its function calls. No model takes part in the walk. In the other languages
-   the build tool answers ([.NET](../../reference/build-tools/dotnet.md#programs-with-a-window),
+   the build tool answers ([Rust](../../reference/build-tools/cargo.md#programs-with-a-window),
+   [C and C++](../../reference/build-tools/cmake.md#programs-with-a-window), [.NET](../../reference/build-tools/dotnet.md#programs-with-a-window),
    [Go](../../reference/build-tools/go.md#programs-with-a-window),
    [Gradle](../../reference/build-tools/gradle.md#programs-with-a-window),
    [Maven](../../reference/build-tools/maven.md#programs-with-a-window)). In every language a desktop entry of the
    project (`*.desktop`, `*.desktop.in`) that runs the start's program alone, outside a terminal, says that it opens a
    window ([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)).
 
-   **Example.** The shop's till is a C++ program that CMake builds. Its `shop-till.desktop` has `Exec=shop-till %U`, so
+   **Example.** The shop's till is a program that Autotools builds. Its `shop-till.desktop` has `Exec=shop-till %U`, so
    Daodan waits for its window. For the shop's `stock-top`, whose entry has `Terminal=true`, nothing changes.
 2. **What the start needs.** The display specialist (`preparation/display.py`) gives it a screen and a session bus
    of its own (`PRIVATE_SCREEN`: `dbus-run-session` around `xvfb-run`) and the packages of the probe and the
    readers (`WINDOW`). The Python specialist adds the extra that installs the toolkit, the APT packages of the CI
    jobs that install the project, and for PyGObject the packages of its source build and the typelibs the code asks
-   (`preparation/python.py`, `SOURCE_BUILDS`, `typelibs`). For .NET, Go, Gradle and Maven the display specialist adds
-   the packages their toolkits name (`DESKTOP`). A Go program with a window is compiled before its start.
+   (`preparation/python.py`, `SOURCE_BUILDS`, `typelibs`). For Rust, .NET, Go, Gradle and Maven the display specialist
+   adds the packages their toolkits name (`DESKTOP`). A C or C++ program needs its toolkit's development packages to
+   build, and they bring the rest. A Go program with a window is compiled before its start.
 3. **The start.** The driver (`dynamic/app.cjs`) runs the declared command unchanged. The app is ready when a
    window is viewable on its screen (`window_probe.py`, python-xlib): any window, a splash screen too.
 4. **The calls of the start.** A Python start runs under the call recorder (`python_record.py`, `sys.monitoring`,
@@ -158,6 +160,7 @@ If the readers found no actions in the first place, the report shows their count
 | The reading contains no control with an action | `window_not_explored` with the reader and element count. For an empty AT-SPI reading, include the Tk failure if known. An empty reading cannot identify a toolkit. |
 | The original window disappears, changes or has company | `window_not_explored` reports successful presses, eligible controls and the number skipped for that reason. Those controls carry `window_unavailable`, `window_changed` or `multiple_windows` and `not_delivered`. |
 | The start is not a Python app under the recorder | `window_not_explored`: the controls are read and counted, none is pressed |
+| A C or C++ project requires a toolkit that Daodan's image lacks | `model_failed` at [step 4](../../reference/build-tools/cmake.md#programs-with-a-window): the project has no start |
 | A press ends the app (a «Quit», a «Close») | `window_not_explored`, naming the control: the ones after it are not pressed |
 | More than 40 presses, or 240 s of them | `explore_cap` |
 | The recorder does not answer a mark | `call_tree_not_recorded`, with how many presses |

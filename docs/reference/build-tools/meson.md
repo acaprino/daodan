@@ -32,6 +32,12 @@ partial information. Machine file diagnostics remain visible in either case.
 Wraps are never downloaded:
 [Configure Meson projects without downloading wraps](../../adr/2026-12-11-configure-meson-without-downloading-wraps.md).
 
+## Programs with a window
+
+An executable starts on the `desktop` surface when the linker's parameters in Meson's introspection hold a library that
+makes windows. The libraries, the limits and an example are [CMake's](cmake.md#programs-with-a-window). A setup that fails
+gives no parameters, so its programs stay as they were.
+
 ## Commands Daodan runs
 
 Step 4 (`SETUP`, the plain introspection, `CROSS`):

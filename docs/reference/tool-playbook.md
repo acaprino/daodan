@@ -641,7 +641,10 @@ only in the environment.
 | [vcpkg](build-tools/vcpkg.md#commands-daodan-runs) (5/5) | `vcpkg.json` | a host JSON reader (`premap/vcpkg.py`); the CMake preparation runs `vcpkg install` for the `x64-linux` triplet, `vcpkg list` and `x-package-info` | Restores **only beside `CMakeLists.txt`** (`VCPKG_MANIFEST_INSTALL=OFF`). `vcpkg-glibc` SHA-256 verified from GitHub release (`native_tools.py`); registry baseline is not the program version. Needs GitHub host approval |
 | [Bazel](build-tools/bazel.md#commands-daodan-runs) (5/5 C/C++) | top `MODULE.bazel`, `WORKSPACE(.bazel)` | `bazel query` of the library, binary and test rules as streamed JSON, going on past errors; `bazel mod graph` as JSON (min 3 GB, `USER=daodan`, one output root for preparation and execution) | `package_graphs` schema & `@@//` confinement fixed (W2 C3). Step 5 uses `aquery` for C/C++ compdb; non-C/C++ targets stop at step 4. BCR/GitHub hosts require approval |
 
-**Problems met.** Malformed `CMakePresets.json` previously aborted CMake; multi-executable CMake/Meson/Autotools files
+**Problems met.** A target that links a library by its plain name (`target_link_libraries(till m)`) has a
+`linkLibraries` entry with `fragment` and no `id` in the file API since CMake 4.2 (codemodel 2.9). Daodan read `id` alone,
+and the whole CMake model of such a project was lost (corrected 27 December 2026). A recording made only of projects that
+link targets does not show it. Malformed `CMakePresets.json` previously aborted CMake; multi-executable CMake/Meson/Autotools files
 dropped every binary after the first (W2 C4); `scip-clang` pinned to 1 CPU (W2 A15); parallel compilers killed together
 by the kernel surface as `tests_killed`.
 

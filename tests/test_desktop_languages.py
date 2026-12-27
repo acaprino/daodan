@@ -24,6 +24,8 @@ WINDOWS = {  # the title of each program with a window, by the file that declare
     "go": ({"till/go.mod#example.com/till": "Till", "counter/go.mod#example.com/counter": "Counter"},
            {"api/go.mod#example.com/api"}),
     "dotnet": ({"Till/Till.csproj": "Till"}, {"Api/Api.csproj"}),
+    # egui, which names winit nowhere in the program: only Cargo's resolved graph does
+    "cargo": ({"src/bin/till.rs": "Till"}, {"src/bin/stock-sync.rs"}),
     "gradle": ({"till/build.gradle.kts#plugins.org.jetbrains.compose": "Till",
                 "counter/build.gradle.kts#plugins.application": "Counter"}, {"api/build.gradle.kts#plugins.application"}),
     "maven": ({"till/pom.xml#build.plugins.javafx-maven-plugin": "Till"}, {"api/pom.xml#build.plugins.exec-maven-plugin"}),

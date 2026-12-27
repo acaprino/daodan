@@ -38,6 +38,23 @@ in `childIndexes` at every depth under their configure root. The C and C++ index
 whole tree once. Projects and targets can share a name. The model includes interface
 libraries and excludes `UTILITY` and imported targets. The fast scan waits for the model for all these facts.
 
+## Programs with a window
+
+An executable starts on the `desktop` surface when its link line, in the file API, holds a library that makes windows:
+Qt's Widgets or Quick, GTK 3 or 4, wxWidgets' core, SDL 2 or 3, GLFW
+([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)).
+The surface is inferred: a `ui.json` of the project can state another. A toolkit that only a shared library of the
+project links is not on the line, so that program stays as it was. [Meson](meson.md#programs-with-a-window) follows the
+same rule.
+
+Step 4 configures on Daodan's own image, without the system packages the project's CI installs. A project that requires
+Qt or GTK stops there with `model_failed`, which names the missing package, and has no start. One that finds its toolkit
+through [vcpkg](vcpkg.md) or [Conan](conan.md) goes on.
+
+**Example.** The shop's `CMakeLists.txt` builds `shop-till`, which links the project's static library `desk`, and
+`stock-sync`. `desk` uses GTK 4, so `-lgtk-4` is on `shop-till`'s link line and Daodan waits for its window. `stock-sync`
+links GIO alone, and Daodan waits for its port.
+
 ## Commands Daodan runs
 
 Step 4, per top folder, preset or profile (`SCRIPT`; `$i` is the restore's `init.cmake`, read when it exists), the
