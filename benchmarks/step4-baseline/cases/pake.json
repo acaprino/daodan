@@ -8,24 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "pake",
   "commit": "ba67529c1b3e8fa2de0ebde7b65fb107c8a9b8fd",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "4cf34bd2f35fbb2ff7b07b4cd17677b0d02b3819ee51e359c7a10b743c7a47eb",
-   "premap": "691aca6cadf674ac51c223b13f2e1b677ad25fcd485eb7e8d17451ffe2bfdb87",
-   "stack": "6bcdf50d94c38643b0bf99d513c521a00c111202a446e0121509a2739dac4e74",
-   "technologies": "4816cfcec741978724f88ba58674b01e21085a0e087acb37eeebc5026d3f35e9"
+   "modules": "ff5b1ceb225e448a2b6544bb4caca302ca24b1259e55dae285c283cec3fb15f8",
+   "premap": "ef3117f50975b9c464010f88a20819007341766336caafd5ba39459485f85247",
+   "stack": "99759378ddccf4882e1a85c611f9d801c0abf4429106c39553dbe051724e64af",
+   "technologies": "dd836df02e42ad505590a0a6191ca45ca3223b5d5ca33ff25c8ba59a7f8f7c03"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 6,
-    "model_unit_missing": 2
+    "model_partial": 3
    },
    "premap": {
-    "code_outside_units": 3,
-    "model_not_run": 6,
-    "model_unit_missing": 2,
-    "no_analyzer": 2
+    "model_partial": 3,
+    "no_analyzer": 2,
+    "not_executed": 1,
+    "toolchain_unavailable": 4
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -34,10 +33,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -45,24 +69,24 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 134.391,
+    "state": "ran"
    },
    "cargo@1.99.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 40.965,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -73,7 +97,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.011,
+    "seconds": 0.017,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -89,7 +113,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -105,15 +129,15 @@
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.0,
-    "state": "not_needed"
-   },
-   "make@4.3": {
     "seconds": 0.001,
     "state": "not_needed"
    },
+   "make@4.3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
    "meson@1.12.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -129,12 +153,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.022,
+    "seconds": 0.06,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 24.798,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -144,12 +168,12 @@
     "seconds": 0.001,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 20.916,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -157,11 +181,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -177,11 +201,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 76.591,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -197,15 +221,15 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 49.556,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -226,40 +250,68 @@
    }
   },
   "repo": "https://github.com/tw93/Pake",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.0,
-   "snapshot": 7.1
+   "find_modules": 347.8,
+   "snapshot": 8.1
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 17,
-   "declared_starts_count": 3,
-   "ecosystems": [],
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
    "entries_or_images_count": 2,
    "frameworks": [
     "gtk",
     "tauri"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "pake",
+   "kind": "cargo-crate",
    "languages": [
-    "javascript",
-    "rust",
-    "typescript"
+    "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 180,
+   "manifest": "src-tauri/Cargo.toml",
+   "provenance": "build",
+   "root": "src-tauri",
+   "source_files": 46,
    "surfaces": [
     "webview",
     "desktop"
    ],
-   "unit": "project",
+   "unit": "pake",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 18,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 17,
+   "frameworks": [
+    "tauri"
+   ],
+   "has_tool_start": true,
+   "id": "pake-cli",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 134,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "pake-cli",
    "used_by": [],
    "uses": []
   }
@@ -268,7 +320,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "pake",
     "libraries": [
      {
       "ecosystem": "crates",
@@ -438,7 +490,51 @@
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "zbus"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 564,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
      },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "gtk": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "rust": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tauri": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "webview2-com": {
+      "package/declared": 1
+     },
+     "windows-rs": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "pake-cli",
+    "libraries": [
      {
       "ecosystem": "github-actions",
       "id": "docker",
@@ -456,6 +552,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "actions/checkout"
      },
      {
@@ -464,7 +564,15 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "awalsh128/cache-apt-pkgs-action"
      },
      {
       "ecosystem": "github-actions",
@@ -480,7 +588,23 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "ncipollo/release-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm/action-setup"
      },
      {
       "ecosystem": "github-actions",
@@ -488,7 +612,15 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "stefanzweifel/git-auto-commit-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "swatinem/rust-cache"
      },
      {
       "ecosystem": "github-actions",
@@ -497,6 +629,14 @@
      {
       "ecosystem": "github-actions",
       "name": "tw93/contributors-list"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
      },
      {
       "ecosystem": "npm",
@@ -659,17 +799,23 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "tslib"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@img/sharp-libvips-darwin-arm64"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "onlyBuiltDependencies"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "tmp"
      }
     ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "cargo": {
-      "file/declared": 1
-     },
-     "crates-io": {
-      "file/declared": 1
-     },
      "docker": {
       "file/declared": 1,
       "package/declared": 1
@@ -677,11 +823,8 @@
      "github.actions": {
       "file/declared": 6
      },
-     "gtk": {
-      "package/declared": 1
-     },
      "javascript": {
-      "extension/declared": 10
+      "extension/declared": 9
      },
      "node-test": {
       "source/declared": 5
@@ -704,25 +847,13 @@
       "package/declared": 1
      },
      "rust": {
-      "extension/declared": 4,
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "serde": {
-      "package/declared": 1
-     },
-     "serde-json": {
       "package/declared": 1
      },
      "swift": {
       "extension/declared": 1
      },
      "tauri": {
-      "file/declared": 1,
-      "package/declared": 4
-     },
-     "tokio": {
-      "package/declared": 1
+      "package/declared": 2
      },
      "typescript": {
       "extension/declared": 6,
@@ -735,20 +866,14 @@
      "vitest": {
       "file/declared": 1,
       "package/declared": 1
-     },
-     "webview2-com": {
-      "package/declared": 1
-     },
-     "windows-rs": {
-      "package/declared": 2
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 6,
-   "scope": 17
+   "omission": 9,
+   "scope": 18
   },
   "technologies": [
    "cargo",
@@ -791,6 +916,17 @@
     "surface": null
    },
    {
+    "argv_sha256": "b5f71f1607885f525ce79ed126bd25b98416e60b711da9227b8438cb4a005b22",
+    "declared_in": "src-tauri/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "src-tauri",
+    "service": null,
+    "surface": null
+   },
+   {
     "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
     "declared_in": "package.json#scripts.dev",
     "image": false,
@@ -811,10 +947,24 @@
     "root": ".",
     "service": null,
     "surface": "webview"
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/quality-and-test.yml#jobs.docker-validation.steps.2",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
    }
   ],
   "surfaces_by_root": {
    ".": [
+    "webview"
+   ],
+   "src-tauri": [
     "webview",
     "desktop"
    ]

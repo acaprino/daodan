@@ -8,23 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "scala-java8-compat",
   "commit": "6632edb5e9d5a9f938a2805b4766b8f06cbfbd7b",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "ac71503f36201e0e3c0d745fb3cc0647d312c7f43059758b64acbcf1082e04e9",
-   "premap": "80d4377db7b42bf9e2d3dc57cb68ae7c3ddd4de2bbe560b829d302c2ef85e396",
-   "stack": "0a2e138b60ba21abafbce9857895ed78adc9c199015ce55c4b98076841953cd8",
-   "technologies": "2b6dcb4bc9798fa8b352c235851a0aeeda3a45447f66192c0ecf8ae68a9330ac"
+   "modules": "b9a48b9cfffb3711d5b6e75f5a626c1b8213eb23bac4d0c04b4b8a7c45c761dd",
+   "premap": "a02cd4437c529e76e43680cebd53884a43b3a0eaf99ed2f58ec0661ea905239b",
+   "stack": "a8d26d14dd116f48bccbeb1300d91189f4400e0c4a7d2250096b9a6809a701a6",
+   "technologies": "e0c42e3f1af270609276cacb41fc6d5e7f3ea6356ed6b0a77a1ca257beee8c09"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 2
+    "model_partial": 2,
+    "model_unit_missing": 1
    },
    "premap": {
     "code_outside_units": 5,
-    "model_not_run": 2,
-    "model_unit_missing": 2,
+    "model_partial": 2,
+    "model_unit_missing": 1,
     "no_analyzer": 1
    },
    "stack": {
@@ -34,7 +34,38 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "sbt"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "sbt"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "sbt"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "sbt"
+   },
+   {
+    "answer": "once",
+    "host": "scala.jfrog.io",
+    "port": "443",
+    "tool": "sbt"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -57,7 +88,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -69,7 +100,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -141,7 +172,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -157,12 +188,12 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 82.558,
+    "state": "ran"
    },
    "sbt@1.13.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 79.789,
+    "state": "ran"
    },
    "stack-analyser@1.27.6-daodan.32": {
     "seconds": 0.0,
@@ -186,32 +217,34 @@
    }
   },
   "repo": "https://github.com/scala/scala-java8-compat",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 1.3
+   "find_modules": 162.6,
+   "snapshot": 2.1
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 0,
+   "command_nodes_count": 3,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "sbt"
+   ],
+   "entries_or_images_count": 4,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "scala-java8-compat",
+   "kind": "sbt-project",
    "languages": [
     "java"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "build.sbt",
+   "provenance": "build",
    "root": ".",
    "source_files": 13,
    "surfaces": [],
-   "unit": "project",
+   "unit": "scala-java8-compat",
    "used_by": [],
    "uses": []
   }
@@ -220,7 +253,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "scala-java8-compat",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -236,11 +269,19 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "sbt/setup-sbt"
      },
      {
       "ecosystem": "github-actions",
       "name": "scala/cla-checker"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "maven",
@@ -258,6 +299,14 @@
      {
       "ecosystem": "maven",
       "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "sbt/sbt"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "scala"
      }
     ],
     "mentioned": [],
@@ -283,7 +332,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 3,
+   "omission": 6,
    "scope": 1
   },
   "technologies": [

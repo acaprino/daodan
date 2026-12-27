@@ -8,20 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "nicegui-fastapi-template",
   "commit": "2fad9e80bd714dd44acbde2641f32e0ad6eb4612",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "16430324e9b56cd4bd7af7e8073b2ab0ac2ddc8d45cccea63139d6e649dfc4fe",
-   "premap": "0a2ffa882a16e88a50693d9d9e8d1d681c110c810cb9b27299e47d9343de76af",
-   "stack": "d2825d221c49bbc57a01e003a6d7e1a8972668ced86f6a175583648716905cd6",
-   "technologies": "6becf4723360bbf654631efe3184afce1939dee9d0cf7f70a5f957801c736e3a"
+   "modules": "0dc6d6ef0408c2b0058b2ccd3b0010e5def872f1d9b055eff5a252bfd15cf865",
+   "premap": "09cab06df875e231e161d00d9102087a1024b00a6c7b9b74a59b9f98b6e9d272",
+   "stack": "63eeb48cf7cacc46ec865382e85bbe3f207771a76f0d16e1f4e6ae18c8f6c232",
+   "technologies": "21027aa25035a38befdac98949d44b4c9cfd880dc3aa278eefd24b2b9fb1ed34"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4
+    "manifest_unreadable": 4
    },
    "premap": {
-    "model_not_run": 4
+    "manifest_unreadable": 4
    },
    "stack": {},
    "technologies": {}
@@ -37,11 +37,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -49,8 +49,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 171.34,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -61,8 +61,8 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 4.663,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.0,
@@ -145,15 +145,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 77.649,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.006,
+    "seconds": 0.007,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -177,8 +177,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 9.151,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -194,14 +194,35 @@
    }
   },
   "repo": "https://github.com/jaehyeon-kim/nicegui-fastapi-template",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 1.1
+   "find_modules": 263.1,
+   "snapshot": 1.3
   }
  },
  "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "postgres",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "postgres",
+   "used_by": [],
+   "uses": []
+  },
   {
    "command_nodes_count": 1,
    "declared_starts_count": 0,
@@ -233,6 +254,23 @@
  "stack_baseline": {
   "mentioned": [],
   "modules": [
+   {
+    "id": "postgres",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
    {
     "id": "project",
     "libraries": [
@@ -288,7 +326,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 64,
     "technologies": {
      "docker": {
       "file/declared": 1
@@ -323,9 +361,9 @@
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
+   "conflict": 2,
    "omission": 0,
-   "scope": 6
+   "scope": 5
   },
   "technologies": [
    "docker",

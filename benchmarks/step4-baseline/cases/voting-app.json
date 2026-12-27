@@ -8,25 +8,24 @@
   "ai_records_verified_stub": true,
   "case": "voting-app",
   "commit": "63e9150ca17af4ed05880d4245e486481f73fcb4",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "94f1036e6691a4136f0bb9cab6394e99f53f14d6411cd3d86347fcddcb044255",
-   "premap": "6fe7ca05c812ca4f28cc71c60b2772de920fd871842b2183267b370c00caf9a5",
-   "stack": "8db75480a94b9b48acff22125b180ea1d7d6fc24fd857892691feecf64819039",
-   "technologies": "276483b9c8d9b686d4c9046c3d5efd391334094df2f15f0bb1cd4aa69dddf446"
+   "modules": "b77b342cc4e8a30a35fb15028e6342cec8a78f588746f90c7a6d7bf349fbe4e4",
+   "premap": "7e9b70f8e461ef7ffee0acb1ba16b86b227cee1e3becc445e8c56e7b674eb6c4",
+   "stack": "392f0108c694a35c2f26049af94f6e8e66b7f300ff4c11ed289ab553d39161f3",
+   "technologies": "a36b7bb01a598f4d9a7531530ea6e619d89c573d703811abf6f48e79938c327c"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 7,
-    "model_unit_missing": 2
+    "dependency_check_unavailable": 1
    },
    "premap": {
-    "code_outside_units": 3,
-    "model_not_run": 7,
-    "model_unit_missing": 2,
+    "code_outside_units": 1,
+    "dependency_check_unavailable": 1,
     "no_analyzer": 2,
-    "test_script_placeholder": 1
+    "test_script_placeholder": 1,
+    "toolchain_unavailable": 2
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -35,7 +34,44 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -46,7 +82,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -58,8 +94,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 166.834,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -70,8 +106,8 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.006,
-    "state": "not_run"
+    "seconds": 4.647,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.0,
@@ -82,12 +118,12 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 26.806,
+    "state": "ran"
    },
    "gitmodules@daodan/premap/v2": {
     "seconds": 0.0,
@@ -118,7 +154,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -126,12 +162,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 35.1,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -141,9 +177,9 @@
     "seconds": 0.0,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 19.795,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -158,11 +194,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.008,
     "state": "ran"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -174,15 +210,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 79.925,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -206,8 +242,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 7.608,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -223,43 +259,206 @@
    }
   },
   "repo": "https://github.com/dockersamples/example-voting-app",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 4.0
+   "find_modules": 341.0,
+   "snapshot": 4.4
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 12,
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "worker@worker",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "worker/Worker.csproj",
+   "provenance": "build",
+   "root": "worker",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "Worker",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "db",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "db",
+   "used_by": [
+    "result",
+    "worker"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 9,
    "declared_starts_count": 0,
    "ecosystems": [],
-   "entries_or_images_count": 17,
-   "frameworks": [
-    "express"
-   ],
+   "entries_or_images_count": 18,
+   "frameworks": [],
    "has_tool_start": false,
    "id": "project",
    "kind": "source-tree",
    "languages": [
-    "csharp",
-    "css",
-    "html",
-    "javascript",
     "python"
    ],
    "manifest": null,
    "provenance": "virtual",
    "root": ".",
-   "source_files": 9,
+   "source_files": 1,
    "surfaces": [],
    "unit": "project",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 1,
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "redis",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "redis",
+   "used_by": [
+    "vote",
+    "worker"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "result",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "result@.",
+   "used_by": [],
+   "uses": [
+    "db"
+   ]
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 8,
+   "frameworks": [
+    "express"
+   ],
+   "has_tool_start": true,
+   "id": "result@result",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "result/package.json",
+   "provenance": "build",
+   "root": "result",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "result@result",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "seed",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "seed",
+   "used_by": [],
+   "uses": [
+    "vote"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "vote",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "vote@.",
+   "used_by": [
+    "seed"
+   ],
+   "uses": [
+    "redis"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
    "declared_starts_count": 0,
    "ecosystems": [
     "python"
@@ -269,7 +468,7 @@
     "flask"
    ],
    "has_tool_start": false,
-   "id": "vote",
+   "id": "vote@vote",
    "kind": "python-project",
    "languages": [
     "css",
@@ -281,21 +480,133 @@
    "root": "vote",
    "source_files": 3,
    "surfaces": [],
-   "unit": "vote",
-   "used_by": [],
+   "unit": "vote@vote",
+   "used_by": [
+    "seed"
+   ],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "worker",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "worker",
+   "used_by": [],
+   "uses": [
+    "db",
+    "redis"
+   ]
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
    {
+    "id": "db",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
     "id": "project",
     "libraries": [
      {
       "ecosystem": "github-actions",
-      "name": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml"
+      "name": "dockersamples/.github"
      },
+     {
+      "ecosystem": "github-actions",
+      "name": "dockersamples/.github/.github/workflows/reusable-docker-build.yaml"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 2
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 3
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "redis",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "result",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "result@result",
+    "libraries": [
      {
       "ecosystem": "npm",
       "group": "dependencies",
@@ -333,61 +644,28 @@
       "ecosystem": "npm",
       "group": "dependencies",
       "name": "stoppable"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "json-net",
-      "name": "Newtonsoft.Json"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "postgresql",
-      "name": "Npgsql"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "redis",
-      "name": "StackExchange.Redis"
      }
     ],
     "mentioned": [],
     "resolved_libraries": 7,
     "technologies": {
      "bash": {
-      "extension/declared": 3
-     },
-     "csharp": {
       "extension/declared": 1
      },
      "css": {
       "extension/declared": 1
      },
-     "dependabot": {
-      "file/declared": 1
-     },
      "docker": {
-      "file/declared": 7
-     },
-     "docker-compose": {
       "file/declared": 3
      },
-     "dotnet": {
+     "docker-compose": {
       "file/declared": 1
      },
      "express": {
       "package/declared": 1
      },
-     "github.actions": {
-      "file/declared": 3
-     },
      "javascript": {
       "extension/declared": 3
-     },
-     "json-net": {
-      "package/declared": 1
-     },
-     "msbuild": {
-      "file/declared": 1
      },
      "nodejs": {
       "file/declared": 1,
@@ -396,18 +674,11 @@
      "npm": {
       "file/declared": 1
      },
-     "nuget": {
-      "file/declared": 1
-     },
      "postgresql": {
-      "package/declared": 5
-     },
-     "python": {
-      "extension/declared": 1,
-      "package/declared": 1
+      "package/declared": 2
      },
      "redis": {
-      "package/declared": 4
+      "package/declared": 1
      },
      "socketio": {
       "package/declared": 1
@@ -415,7 +686,35 @@
     }
    },
    {
+    "id": "seed",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
     "id": "vote",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "vote@vote",
     "libraries": [
      {
       "ecosystem": "pypi",
@@ -434,7 +733,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 9,
     "technologies": {
      "css": {
       "extension/declared": 1
@@ -459,12 +758,78 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "worker",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "worker@worker",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "json-net",
+      "name": "Newtonsoft.Json"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "postgresql",
+      "name": "Npgsql"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "redis",
+      "name": "StackExchange.Redis"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "json-net": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
-   "scope": 12
+   "omission": 2,
+   "scope": 18
   },
   "technologies": [
    "bash",
@@ -493,7 +858,63 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "ee9f757bc24601409100cea0860ebc861fa41222667b015c23f702e947cc67ee",
+    "declared_in": "worker/Worker.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "worker",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yml#services.result",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "result",
+    "service": "result",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yml#services.vote",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "vote",
+    "service": "vote",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yml#services.worker",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "worker",
+    "service": "worker",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "result/tests/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "result/tests",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

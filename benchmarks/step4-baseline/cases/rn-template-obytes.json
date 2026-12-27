@@ -15,25 +15,24 @@
   "ai_records_verified_stub": true,
   "case": "rn-template-obytes",
   "commit": "fd9b358ed11913d2a49fd9ffa6582fe03ba130e7",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "961a10b20e5999cd183c86055a1708bda91faa002aaffcb1b4ed03ddd35a34ba",
-   "premap": "d1251b731997868dc7a1c7d4cb33b04a49479751678695b64e7b316fb7fcbff2",
-   "stack": "9b5f0d6366f83f7423d0f9a4f0226e6ab5706e1f449b0cefc6abffdf61270c83",
-   "technologies": "84a7f281f7c98d349419b0747628b3d1f8d7be281353b153a8954e47735f9763"
+   "modules": "8ee7535f655a6c939414bda14ef50179ef5c16dbb34bef786357882036d5a37f",
+   "premap": "837bd8f22f8cdcafc94914d8816ff5ff8436a710a30c91b8fe2dfdd017f22dcf",
+   "stack": "9edf5c95a70838d7cc14d0dd9158871db4e0da9f699a750485a06d5c22946775",
+   "technologies": "6f36d607530dc9a5710dda5c240aced846174eaf064e9b0c7198ca00e7d4e645"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 3
+    "model_partial": 5
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 4,
-    "model_unit_missing": 3,
+    "generation_failed": 2,
+    "model_partial": 5,
     "no_analyzer": 1,
-    "not_executed": 1
+    "not_executed": 1,
+    "restore_failed": 2
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -42,10 +41,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -53,19 +77,19 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -77,19 +101,19 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.007,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.008,
+    "seconds": 0.027,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -105,11 +129,11 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "make@4.3": {
@@ -117,7 +141,7 @@
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -125,7 +149,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -133,24 +157,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.127,
+    "seconds": 0.183,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 113.442,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 34.52,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.001,
@@ -161,11 +185,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -173,12 +197,12 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 92.601,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -193,15 +217,15 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 103.62,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.001,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -210,40 +234,86 @@
    }
   },
   "repo": "https://github.com/obytes/react-native-template-obytes",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.6,
-   "snapshot": 1.6
+   "find_modules": 344.9,
+   "snapshot": 2.5
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 41,
+   "command_nodes_count": 1,
    "declared_starts_count": 1,
-   "ecosystems": [],
-   "entries_or_images_count": 4,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "create-obytes-app",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "cli/package.json",
+   "provenance": "build",
+   "root": "cli",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "create-obytes-app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 38,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 22,
    "frameworks": [
     "expojs",
     "react",
     "react-native"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "obytesapp",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
-   "source_files": 114,
+   "source_files": 100,
    "surfaces": [
     "android"
    ],
-   "unit": "project",
+   "unit": "obytesapp",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "ossified-orbit",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "docs/package.json",
+   "provenance": "build",
+   "root": "docs",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "ossified-orbit",
    "used_by": [],
    "uses": []
   }
@@ -254,7 +324,37 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "create-obytes-app",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "consola"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fs-extra"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "obytesapp",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -274,6 +374,14 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "actions/stale"
      },
      {
@@ -286,7 +394,19 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "eas-cli"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "expo/expo-github-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "gradle/gradle-build-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
      },
      {
       "ecosystem": "github-actions",
@@ -302,7 +422,19 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "peter-evans/create-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm/action-setup"
      },
      {
       "ecosystem": "github-actions",
@@ -315,6 +447,10 @@
      {
       "ecosystem": "github-actions",
       "name": "reviewdog/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -414,11 +550,6 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "consola"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "expo-constants"
      },
      {
@@ -465,11 +596,6 @@
       "ecosystem": "npm",
       "group": "dependencies",
       "name": "expo-system-ui"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "fs-extra"
      },
      {
       "ecosystem": "npm",
@@ -773,9 +899,7 @@
       "name": "tsx"
      }
     ],
-    "mentioned": [
-     "github"
-    ],
+    "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
      "axios": {
@@ -816,7 +940,7 @@
       "package/declared": 1
      },
      "javascript": {
-      "extension/declared": 4
+      "extension/declared": 3
      },
      "jest": {
       "file/declared": 1,
@@ -832,10 +956,10 @@
       "file/declared": 3
      },
      "nodejs": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "pnpm": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "react": {
       "package/declared": 1
@@ -867,11 +991,18 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "ossified-orbit",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 6,
+   "omission": 7,
    "scope": 20
   },
   "technologies": [

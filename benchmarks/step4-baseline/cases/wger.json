@@ -21,23 +21,23 @@
   "ai_records_verified_stub": true,
   "case": "wger",
   "commit": "d4cc7d7769e6d77354242510a08cac89e8704c69",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "23aa45573eaadc9096037ed0d58e14e157bfba8f99840d999ef4711f542927d5",
-   "premap": "2fc9e695454f24f10e1334f3a275fd66be589c1fa93d3918c6b9c136c03e3e58",
-   "stack": "40c4c13ff08b89e367ee7f8fc05623bc00e72d7d158e3abf428f8939763a3320",
-   "technologies": "96eebfc197cac52cb280de0663e5649031eb18b0d5b0ede0aae6b72451da4835"
+   "modules": "a7321ad8aff535a40a50ae64aa47897b8a25c75e9c6a6eb22282593321c2f121",
+   "premap": "8f05cb414f9b426862290b377d5d91d66a19de0dca43a8aecda15b3f8e9addee",
+   "stack": "626c83568a6cecc6cea54655e00ff7fb7965f9dad208e4a296b4059c38bf6180",
+   "technologies": "2268446dcdb286f291cab3ef687f93274bf58871abbd8aec090acf5a68e70bf4"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 6,
-    "model_unit_missing": 2
+    "dependency_check_unavailable": 1,
+    "model_partial": 7,
+    "ownership_ambiguous": 1
    },
    "premap": {
-    "code_outside_units": 3,
-    "model_not_run": 6,
-    "model_unit_missing": 2,
+    "dependency_check_unavailable": 1,
+    "model_partial": 7,
     "no_analyzer": 3,
     "not_executed": 1
    },
@@ -50,7 +50,44 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.002,
@@ -61,7 +98,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -73,27 +110,27 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.014,
-    "state": "not_run"
+    "seconds": 119.893,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.054,
-    "state": "not_run"
+    "seconds": 4.379,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.002,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
@@ -101,7 +138,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.005,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -109,11 +146,11 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
@@ -121,7 +158,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.005,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -141,12 +178,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.009,
+    "seconds": 0.007,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 61.221,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -156,12 +193,12 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@10.5.0": {
+    "seconds": 18.884,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "poetry@2.5.0": {
@@ -173,11 +210,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.016,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.006,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -185,7 +222,7 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.045,
+    "seconds": 0.041,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
@@ -193,11 +230,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.014,
-    "state": "not_run"
+    "seconds": 57.747,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.012,
+    "seconds": 0.018,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -217,7 +254,7 @@
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -225,8 +262,8 @@
     "state": "not_needed"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 12.272,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
     "seconds": 0.002,
@@ -238,18 +275,92 @@
    }
   },
   "repo": "https://github.com/wger-project/wger",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.2,
-   "snapshot": 15.5
+   "find_modules": 275.4,
+   "snapshot": 12.0
   }
  },
  "runnable_baseline": [
   {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "mongo-express",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "extras/open-food-facts/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "mongo-express",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "mongodb",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "extras/open-food-facts/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "mongodb",
+   "used_by": [],
+   "uses": []
+  },
+  {
    "command_nodes_count": 12,
    "declared_starts_count": 1,
-   "ecosystems": [],
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 26,
+   "frameworks": [
+    "celery",
+    "django",
+    "django-rest-framework"
+   ],
+   "has_tool_start": true,
+   "id": "wger",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "python"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 854,
+   "surfaces": [],
+   "unit": "wger@.@npm",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 12,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
    "entries_or_images_count": 3,
    "frameworks": [
     "celery",
@@ -257,20 +368,20 @@
     "django-rest-framework"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "wger@.",
+   "kind": "python-project",
    "languages": [
     "css",
     "html",
     "javascript",
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "pyproject.toml",
+   "provenance": "build",
    "root": ".",
    "source_files": 854,
    "surfaces": [],
-   "unit": "project",
+   "unit": "wger@.@python",
    "used_by": [],
    "uses": []
   }
@@ -281,7 +392,41 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "mongo-express",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "mongoexpress": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mongodb",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "mongodb": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "wger",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -325,6 +470,14 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "buildx"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "docker/build-push-action"
      },
      {
@@ -341,6 +494,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/autobuild"
      },
      {
@@ -349,7 +506,509 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "super-linter/super-linter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "bootstrap",
+      "name": "bootstrap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "htmx",
+      "name": "htmx.org"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@popperjs/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "datatables.net-bs5"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@wger-project/react-components"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "hatchling",
+      "name": "hatchling"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "hatchling",
+      "name": "hatchling"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "ruff",
+      "name": "ruff"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "coverage"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "django-debug-toolbar"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "django-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "faker"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "tblib"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docker",
+      "id": "gunicorn",
+      "name": "gunicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "boto3",
+      "name": "boto3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "celery",
+      "name": "celery"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "django",
+      "name": "django"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "django-rest-framework",
+      "name": "djangorestframework"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "google",
+      "name": "django-recaptcha"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "open-food-facts",
+      "name": "openfoodfacts"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "pillow",
+      "name": "pillow"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "postgresql",
+      "name": "psycopg"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "prometheus",
+      "name": "django-prometheus"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "redis",
+      "name": "django-redis"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "crispy-bootstrap5"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "django-activity-stream"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "django-allauth"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "django-axes"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "django-bootstrap-breadcrumbs2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "django-cors-headers"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "django-crispy-forms"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "django-environ"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "django-filter"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "django-formtools"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "django-simple-history"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "django-storages"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "djangorestframework-simplejwt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "drf-spectacular"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "easy-thumbnails"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "flower"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "fontawesomefree"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "gevent"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "icalendar"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "invoke"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "lingua-language-detector"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "markdown-it-py"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "markdownify"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "nh3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "reportlab"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "tqdm"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "tzdata"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 5,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "bootstrap": {
+      "package/declared": 1
+     },
+     "boto3": {
+      "package/declared": 1
+     },
+     "celery": {
+      "package/declared": 1
+     },
+     "coveralls": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 2
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "django": {
+      "package/declared": 1
+     },
+     "django-rest-framework": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 5,
+      "package/declared": 3
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "google": {
+      "package/declared": 1
+     },
+     "google.recaptcha": {
+      "package/declared": 1
+     },
+     "gunicorn": {
+      "package/declared": 1
+     },
+     "hatch": {
+      "file/declared": 1
+     },
+     "hatchling": {
+      "package/declared": 1
+     },
+     "htmx": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "mongodb": {
+      "package/declared": 1
+     },
+     "mongoexpress": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "open-food-facts": {
+      "package/declared": 1
+     },
+     "pillow": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "prometheus": {
+      "package/declared": 1
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 96,
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "ruff": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "stylelint": {
+      "file/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "wger@.",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "coveralls",
+      "name": "coverallsapp/github-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "buildx"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/autobuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "super-linter/super-linter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -756,9 +1415,9 @@
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 5,
-   "scope": 23
+   "conflict": 48,
+   "omission": 14,
+   "scope": 0
   },
   "technologies": [
    "bash",
@@ -811,6 +1470,39 @@
     "mode": "run",
     "program": "wger",
     "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/docker-base.yml#jobs.path-context.steps.5",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/docker-demo.yml#jobs.demo.steps.4",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "extras/docker/development/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "extras/docker/development",
     "service": null,
     "surface": null
    }

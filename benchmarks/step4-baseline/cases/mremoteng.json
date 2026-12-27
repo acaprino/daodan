@@ -8,23 +8,22 @@
   "ai_records_verified_stub": true,
   "case": "mremoteng",
   "commit": "647e51342c41d7c8f609f5fef50ef5238ab1e9ff",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "66c6ee9f10fc7ed26d885f5dda174735105ea91dede29ec4d2568f314af7bd7f",
-   "premap": "0b2aeada495dcfe4cb2fb52c3c794e14cac5a3a1d28b96f6f69f5e0e69eb8052",
-   "stack": "9509f8f28ed16884312904a2b7732260522ca3a0d8795a37b2c781b255a4aee0",
-   "technologies": "e2b7f3bc4813e9d5e9812d57bcc69d8bb23230e6ba2c5df6d9d957aaf565fdaa"
+   "modules": "b69bd212313741e49c9ed99ac489b1f3fde6d46cd9b45d1f6def4c1c04d91187",
+   "premap": "c444a28909b3788e555ea9be8dbf6af7d64d19eea7629964b630ab1eee7b1a93",
+   "stack": "f4a0ea5162fe9f83a8c24b7eb4e8eea84b5b038c816a6005205c847624b09510",
+   "technologies": "b2012615d5808b3f873ed789f0bc1caa927748049e760afe4588a9abf31487ff"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 15
+    "model_partial": 15,
+    "modules_sharing_a_unit": 1,
+    "ownership_ambiguous": 1
    },
    "premap": {
-    "code_outside_units": 29,
-    "model_not_run": 3,
-    "model_unit_missing": 15,
+    "model_partial": 15,
     "no_analyzer": 4
    },
    "stack": {
@@ -36,10 +35,47 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -47,7 +83,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.002,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -55,11 +91,11 @@
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.012,
+    "seconds": 0.019,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -67,19 +103,19 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.039,
+    "seconds": 0.057,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
@@ -87,31 +123,31 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 38.91,
+    "state": "ran"
    },
    "gitmodules@daodan/premap/v2": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.002,
-    "state": "not_needed"
-   },
-   "lerna@daodan/premap/v2": {
-    "seconds": 0.002,
-    "state": "not_needed"
-   },
-   "make@4.3": {
     "seconds": 0.003,
     "state": "not_needed"
    },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
    "meson@1.12.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -119,7 +155,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.009,
+    "seconds": 0.012,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -127,7 +163,7 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -135,31 +171,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.008,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.006,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.007,
+    "seconds": 0.017,
     "state": "ran"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.006,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.014,
-    "state": "not_run"
+    "seconds": 66.115,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.011,
+    "seconds": 0.035,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -175,16 +211,16 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 7.861,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -200,14 +236,183 @@
    }
   },
   "repo": "https://github.com/mRemoteNG/mRemoteNG",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.0,
-   "snapshot": 26.1
+   "find_modules": 113.8,
+   "snapshot": 25.7
   }
  },
  "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "customactions",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "mRemoteNGInstaller/CustomActions/CustomActions.csproj",
+   "provenance": "build",
+   "root": "mRemoteNGInstaller/CustomActions",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "CustomActions",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms"
+   ],
+   "has_tool_start": false,
+   "id": "externalconnectors",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ExternalConnectors/ExternalConnectors.csproj",
+   "provenance": "build",
+   "root": "ExternalConnectors",
+   "source_files": 18,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "ExternalConnectors",
+   "used_by": [
+    "mRemoteNG",
+    "mRp.AWS"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms"
+   ],
+   "has_tool_start": false,
+   "id": "objectlistview",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ObjectListView/ObjectListView.NetCore.csproj",
+   "provenance": "build",
+   "root": "ObjectListView",
+   "source_files": 62,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "ObjectListView",
+   "used_by": [
+    "mRemoteNG"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "winforms",
+    "wpf"
+   ],
+   "has_tool_start": true,
+   "id": "mremoteng",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "mRemoteNG/mRemoteNG.csproj",
+   "provenance": "build",
+   "root": "mRemoteNG",
+   "source_files": 601,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "mRemoteNG",
+   "used_by": [
+    "mRemoteNGSpecs",
+    "mRemoteNGTests"
+   ],
+   "uses": [
+    "ExternalConnectors",
+    "ObjectListView",
+    "mRp.Contracts"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mremoteng-plugins-multiaddress-tests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "mRemoteNG.Plugins.MultiAddress.Tests/mRemoteNG.Plugins.MultiAddress.Tests.csproj",
+   "provenance": "build",
+   "root": "mRemoteNG.Plugins.MultiAddress.Tests",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "mRemoteNG.Plugins.MultiAddress.Tests",
+   "used_by": [],
+   "uses": [
+    "mRp.Contracts",
+    "mRp.MultiAddress"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mremoteng-plugins-portscan-tests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "mRemoteNG.Plugins.PortScan.Tests/mRemoteNG.Plugins.PortScan.Tests.csproj",
+   "provenance": "build",
+   "root": "mRemoteNG.Plugins.PortScan.Tests",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "mRemoteNG.Plugins.PortScan.Tests",
+   "used_by": [],
+   "uses": [
+    "mRp.Contracts",
+    "mRp.PortScan"
+   ]
+  },
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
@@ -235,26 +440,231 @@
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "dotnet"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [
-    "winforms",
-    "wpf"
+    "winforms"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "mremotengspecs",
+   "kind": "dotnet-project",
    "languages": [
     "csharp"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 937,
+   "manifest": "mRemoteNGSpecs/mRemoteNGSpecs.csproj",
+   "provenance": "build",
+   "root": "mRemoteNGSpecs",
+   "source_files": 6,
    "surfaces": [
     "windows"
    ],
-   "unit": "project",
+   "unit": "mRemoteNGSpecs",
+   "used_by": [],
+   "uses": [
+    "mRemoteNG"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mremotengtests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "mRemoteNGTests/mRemoteNGTests.csproj",
+   "provenance": "build",
+   "root": "mRemoteNGTests",
+   "source_files": 208,
+   "surfaces": [],
+   "unit": "mRemoteNGTests",
+   "used_by": [],
+   "uses": [
+    "mRemoteNG"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms"
+   ],
+   "has_tool_start": false,
+   "id": "mrp-aws",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "mRemoteNG.Plugins.AWS/mRemoteNG.Plugins.AWS.csproj",
+   "provenance": "build",
+   "root": "mRemoteNG.Plugins.AWS",
+   "source_files": 1,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "mRp.AWS",
+   "used_by": [],
+   "uses": [
+    "ExternalConnectors",
+    "mRp.Contracts"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms"
+   ],
+   "has_tool_start": false,
+   "id": "mrp-contracts",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "mRemoteNG.PluginContracts/mRemoteNG.PluginContracts.csproj",
+   "provenance": "build",
+   "root": "mRemoteNG.PluginContracts",
+   "source_files": 17,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "mRp.Contracts",
+   "used_by": [
+    "mRemoteNG",
+    "mRemoteNG.Plugins.MultiAddress.Tests",
+    "mRemoteNG.Plugins.PortScan.Tests",
+    "mRp.AWS",
+    "mRp.MultiAddress",
+    "mRp.PortScan",
+    "mRp.SshTransfer"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms"
+   ],
+   "has_tool_start": false,
+   "id": "mrp-multiaddress",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "mRemoteNG.Plugins.MultiAddress/mRemoteNG.Plugins.MultiAddress.csproj",
+   "provenance": "build",
+   "root": "mRemoteNG.Plugins.MultiAddress",
+   "source_files": 1,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "mRp.MultiAddress",
+   "used_by": [
+    "mRemoteNG.Plugins.MultiAddress.Tests"
+   ],
+   "uses": [
+    "mRp.Contracts"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms"
+   ],
+   "has_tool_start": false,
+   "id": "mrp-portscan",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "mRemoteNG.Plugins.PortScan/mRemoteNG.Plugins.PortScan.csproj",
+   "provenance": "build",
+   "root": "mRemoteNG.Plugins.PortScan",
+   "source_files": 8,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "mRp.PortScan",
+   "used_by": [
+    "mRemoteNG.Plugins.PortScan.Tests"
+   ],
+   "uses": [
+    "mRp.Contracts"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms"
+   ],
+   "has_tool_start": false,
+   "id": "mrp-sshtransfer",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "mRemoteNG.Plugins.SshTransfer/mRemoteNG.Plugins.SshTransfer.csproj",
+   "provenance": "build",
+   "root": "mRemoteNG.Plugins.SshTransfer",
+   "source_files": 5,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "mRp.SshTransfer",
+   "used_by": [],
+   "uses": [
+    "mRp.Contracts"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 7,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "dotnet-workspace",
+   "languages": [],
+   "manifest": "mRemoteNG.Plugins.sln",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "project@.@dotnet",
    "used_by": [],
    "uses": []
   }
@@ -263,73 +673,41 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "mremotengdocumentation",
-    "libraries": [],
+    "id": "customactions",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "WixToolset.Dtf.CustomAction"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "WixToolset.Dtf.WindowsInstaller"
+     }
+    ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "css": {
-      "extension/declared": 1
+     "csharp": {
+      "extension/declared": 2
      },
-     "python": {
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
       "file/declared": 1
      }
     }
    },
    {
-    "id": "project",
+    "id": "externalconnectors",
     "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/cache"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/download-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/github-script"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/setup-dotnet"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/upload-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "microsoft/setup-msbuild"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "softprops/action-gh-release"
-     },
      {
       "ecosystem": "nuget",
       "id": "json-net",
       "name": "Newtonsoft.Json"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "mysql",
-      "name": "MySql.Data"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "nunit",
-      "name": "NUnit"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "opentelemetry",
-      "name": "OpenTelemetry.Extensions.Hosting"
      },
      {
       "ecosystem": "nuget",
@@ -341,7 +719,60 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "Azure.Core"
+      "name": "BouncyCastle.Cryptography"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WindowsForms"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "VaultSharp"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 6
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "json-net": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mremoteng",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "json-net",
+      "name": "Newtonsoft.Json"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "mysql",
+      "name": "MySql.Data"
      },
      {
       "ecosystem": "nuget",
@@ -369,10 +800,6 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "Microsoft.ApplicationInsights"
-     },
-     {
-      "ecosystem": "nuget",
       "name": "Microsoft.Bcl.AsyncInterfaces"
      },
      {
@@ -382,6 +809,365 @@
      {
       "ecosystem": "nuget",
       "name": "Microsoft.Data.SqlClient"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Data.Sqlite"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Configuration.UserSecrets"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Web.WebView2"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Xaml.Behaviors.Wpf"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "OpenTelemetry.PersistentStorage.FileSystem"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SQLite"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SQLitePCLRaw.bundle_e_sqlite3"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SQLitePCLRaw.lib.e_sqlite3"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SQLitePCLRaw.provider.e_sqlite3"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SSH.NET"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Data.Odbc"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.IdentityModel.Tokens.Jwt"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Management"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Threading.RateLimiting"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "VncSharpCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "chromiumembeddedframework.runtime.win-arm64"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "chromiumembeddedframework.runtime.win-x64"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "log4net"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "zxcvbn-core"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 87
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "json-net": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mremoteng-plugins-multiaddress-tests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "NUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NSubstitute"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit.Console"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit.ConsoleRunner"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit.Extension.TeamCityEventListener"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit.Runners"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.collector"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mremoteng-plugins-portscan-tests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "NUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit.Console"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit.ConsoleRunner"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit.Extension.TeamCityEventListener"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit.Runners"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "coverlet.collector"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mremotengdocumentation",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "python": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mremotengspecs",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "NUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WindowsForms"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NUnit3TestAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SpecFlow.NUnit"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nunit": {
+      "package/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mremotengtests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "nunit",
+      "name": "NUnit"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Extensions.Hosting"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Azure.Core"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "BouncyCastle.Cryptography"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "ConsoleControl"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.ApplicationInsights"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Bcl.AsyncInterfaces"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Bcl.Cryptography"
      },
      {
       "ecosystem": "nuget",
@@ -405,15 +1191,15 @@
      },
      {
       "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
       "name": "Microsoft.Testing.Platform"
      },
      {
       "ecosystem": "nuget",
-      "name": "Microsoft.Web.WebView2"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Xaml.Behaviors.Wpf"
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
      },
      {
       "ecosystem": "nuget",
@@ -449,10 +1235,6 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "Renci.SshNet.Async"
-     },
-     {
-      "ecosystem": "nuget",
       "name": "SQLite"
      },
      {
@@ -469,19 +1251,7 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "SSH.NET"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "SpecFlow.NUnit"
-     },
-     {
-      "ecosystem": "nuget",
       "name": "System.Configuration.ConfigurationManager"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "System.Data.Odbc"
      },
      {
       "ecosystem": "nuget",
@@ -494,10 +1264,6 @@
      {
       "ecosystem": "nuget",
       "name": "System.IdentityModel.Tokens.Jwt"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "System.Management"
      },
      {
       "ecosystem": "nuget",
@@ -521,78 +1287,370 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "VaultSharp"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "VncSharpCore"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "WixToolset.Dtf.CustomAction"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "WixToolset.Dtf.WindowsInstaller"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "chromiumembeddedframework.runtime.win-arm64"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "chromiumembeddedframework.runtime.win-x64"
-     },
-     {
-      "ecosystem": "nuget",
       "name": "coverlet.collector"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "log4net"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "zxcvbn-core"
      }
     ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
      "csharp": {
-      "extension/declared": 164
+      "extension/declared": 49
      },
      "dotnet": {
-      "file/declared": 13
-     },
-     "github.actions": {
-      "file/declared": 4
-     },
-     "json-net": {
-      "package/declared": 2
+      "file/declared": 1
      },
      "msbuild": {
-      "file/declared": 13
-     },
-     "mysql": {
-      "package/declared": 1
+      "file/declared": 1
      },
      "nuget": {
-      "file/declared": 13
+      "file/declared": 1
      },
      "nunit": {
-      "package/declared": 4
+      "package/declared": 1
      },
      "opentelemetry": {
       "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mrp-aws",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
      },
-     "renovate": {
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WindowsForms"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
       "file/declared": 1
      },
      "winforms": {
-      "file/declared": 9
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mrp-contracts",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
      },
-     "wpf": {
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WindowsForms"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mrp-multiaddress",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WindowsForms"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mrp-portscan",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WindowsForms"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 2
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mrp-sshtransfer",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WindowsForms"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Renci.SshNet.Async"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SSH.NET"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "objectlistview",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.NET.Ref.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WindowsForms"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 9
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-dotnet"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "microsoft/setup-msbuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "github.actions": {
+      "file/declared": 4
+     },
+     "renovate": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project@.",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-dotnet"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "microsoft/setup-msbuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "github.actions": {
+      "file/declared": 4
+     },
+     "renovate": {
       "file/declared": 1
      }
     }
@@ -600,8 +1658,8 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 23,
-   "scope": 4
+   "omission": 4,
+   "scope": 8
   },
   "technologies": [
    "csharp",
@@ -622,9 +1680,45 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "0c4e8f026acb69aacff9f72bb3928725993373e3dfc5ce058d4811d98908e96e",
+    "declared_in": "mRemoteNG/mRemoteNG.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "mRemoteNG",
+    "service": null,
+    "surface": "windows"
+   }
+  ],
   "surfaces_by_root": {
-   ".": [
+   "ExternalConnectors": [
+    "windows"
+   ],
+   "ObjectListView": [
+    "windows"
+   ],
+   "mRemoteNG": [
+    "windows"
+   ],
+   "mRemoteNG.PluginContracts": [
+    "windows"
+   ],
+   "mRemoteNG.Plugins.AWS": [
+    "windows"
+   ],
+   "mRemoteNG.Plugins.MultiAddress": [
+    "windows"
+   ],
+   "mRemoteNG.Plugins.PortScan": [
+    "windows"
+   ],
+   "mRemoteNG.Plugins.SshTransfer": [
+    "windows"
+   ],
+   "mRemoteNGSpecs": [
     "windows"
    ]
   }

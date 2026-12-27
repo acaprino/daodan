@@ -8,25 +8,24 @@
   "ai_records_verified_stub": true,
   "case": "graphiql",
   "commit": "7a6311da0c617e7d2759b59036442c6ef26ced3d",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "a5fd6fa681e7f9c8e82fedd8c4d03bb9b79a7871e188d30f6871029f56b098fb",
-   "premap": "ac753e9b72aa6010aebb7b59056059c4155400d23e674c585547fe669e505513",
-   "stack": "fd7f16ce216383d4d9df1803b351d5bdede9f8343a8f0a58005a13ed041ff259",
-   "technologies": "6d504136cede5101d0fcd69a545301060b9eca8ecfe01b549eba3fe817173c98"
+   "modules": "035849108c86d8d03f639ad191687cadbd304b732ade65170046e5fd40e0c52f",
+   "premap": "6b033396eb62eb4cbf2dca66150c960b9a38b6ba2f7ad64858ca121c7ebaa5d5",
+   "stack": "8faccdcef429177a6109bd0aa2517ddc9b90d537bfd6d8ed4b4b991b9b2975f9",
+   "technologies": "f1eef7446532fe22d5c2cb345d6d09c8e9a166587910614ff499b6a08ec71d84"
   },
   "gaps": {
    "modules": {
-    "member_missing": 26,
-    "model_not_run": 5,
-    "model_unit_missing": 32
+    "model_partial": 20
    },
    "premap": {
-    "code_outside_units": 25,
-    "model_not_run": 5,
-    "model_unit_missing": 32,
-    "no_analyzer": 3
+    "code_outside_units": 1,
+    "model_partial": 20,
+    "no_analyzer": 3,
+    "restore_failed": 9,
+    "tests_run_elsewhere": 14
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -37,7 +36,32 @@
     "host_values_unreadable": 3
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.003,
@@ -48,11 +72,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.004,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.009,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -60,7 +84,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.018,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -68,27 +92,27 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.061,
+    "seconds": 0.048,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.065,
+    "seconds": 0.271,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -96,11 +120,11 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
@@ -108,11 +132,11 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.004,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -128,24 +152,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.404,
+    "seconds": 0.438,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 165.125,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.006,
+    "seconds": 0.008,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.007,
+    "seconds": 0.005,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.006,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 22.719,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.003,
@@ -156,15 +180,15 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.015,
+    "seconds": 0.014,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.008,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -176,11 +200,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.018,
-    "state": "not_run"
+    "seconds": 73.015,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.017,
+    "seconds": 0.023,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -200,12 +224,12 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 111.006,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 46.407,
+    "state": "ran"
    },
    "uv-pip@0.11.28": {
     "seconds": 0.0,
@@ -216,7 +240,7 @@
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -225,142 +249,19 @@
    }
   },
   "repo": "https://github.com/graphql/graphiql",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 2.2,
-   "snapshot": 14.4
+   "find_modules": 420.1,
+   "snapshot": 13.7
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 4,
-   "declared_starts_count": 0,
+   "declared_starts_count": 2,
    "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [],
-   "has_tool_start": false,
-   "id": "cm6-graphql",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/cm6-graphql",
-   "source_files": 13,
-   "surfaces": [],
-   "unit": "cm6-graphql",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 4,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [],
-   "has_tool_start": false,
-   "id": "codemirror-graphql",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/codemirror-graphql",
-   "source_files": 34,
-   "surfaces": [],
-   "unit": "codemirror-graphql",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 0,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [],
-   "has_tool_start": false,
-   "id": "functions",
-   "kind": "workspace-member",
-   "languages": [
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "functions",
-   "source_files": 1,
-   "surfaces": [],
-   "unit": "functions",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 3,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": false,
-   "id": "graphiql",
-   "kind": "workspace-member",
-   "languages": [
-    "css",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/graphiql",
-   "source_files": 19,
-   "surfaces": [],
-   "unit": "graphiql",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 16,
-   "declared_starts_count": 1,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 1,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": true,
-   "id": "graphiql-e2e",
-   "kind": "workspace-member",
-   "languages": [
-    "html",
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/graphiql-e2e",
-   "source_files": 32,
-   "surfaces": [],
-   "unit": "graphiql-e2e",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 4,
-   "declared_starts_count": 1,
-   "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -369,25 +270,30 @@
    ],
    "has_tool_start": true,
    "id": "graphiql-plugin-code-exporter",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/graphiql-plugin-code-exporter/package.json",
    "provenance": "build",
    "root": "packages/graphiql-plugin-code-exporter",
    "source_files": 6,
    "surfaces": [],
-   "unit": "graphiql-plugin-code-exporter",
-   "used_by": [],
-   "uses": []
+   "unit": "@graphiql/plugin-code-exporter",
+   "used_by": [
+    "example-graphiql-webpack"
+   ],
+   "uses": [
+    "@graphiql/react"
+   ]
   },
   {
-   "command_nodes_count": 4,
-   "declared_starts_count": 1,
+   "command_nodes_count": 5,
+   "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -396,24 +302,30 @@
    ],
    "has_tool_start": true,
    "id": "graphiql-plugin-collections",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "css",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/graphiql-plugin-collections/package.json",
    "provenance": "build",
    "root": "packages/graphiql-plugin-collections",
    "source_files": 31,
    "surfaces": [],
-   "unit": "graphiql-plugin-collections",
-   "used_by": [],
-   "uses": []
+   "unit": "@graphiql/plugin-collections",
+   "used_by": [
+    "example-graphiql-vite-react-router",
+    "graphiql"
+   ],
+   "uses": [
+    "@graphiql/react"
+   ]
   },
   {
-   "command_nodes_count": 6,
-   "declared_starts_count": 1,
+   "command_nodes_count": 7,
+   "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -422,24 +334,29 @@
    ],
    "has_tool_start": true,
    "id": "graphiql-plugin-doc-explorer",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "css",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/graphiql-plugin-doc-explorer/package.json",
    "provenance": "build",
    "root": "packages/graphiql-plugin-doc-explorer",
    "source_files": 54,
    "surfaces": [],
-   "unit": "graphiql-plugin-doc-explorer",
-   "used_by": [],
-   "uses": []
+   "unit": "@graphiql/plugin-doc-explorer",
+   "used_by": [
+    "graphiql"
+   ],
+   "uses": [
+    "@graphiql/react"
+   ]
   },
   {
-   "command_nodes_count": 4,
-   "declared_starts_count": 1,
+   "command_nodes_count": 6,
+   "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -448,24 +365,31 @@
    ],
    "has_tool_start": true,
    "id": "graphiql-plugin-history",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "css",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/graphiql-plugin-history/package.json",
    "provenance": "build",
    "root": "packages/graphiql-plugin-history",
    "source_files": 10,
    "surfaces": [],
-   "unit": "graphiql-plugin-history",
-   "used_by": [],
-   "uses": []
+   "unit": "@graphiql/plugin-history",
+   "used_by": [
+    "example-graphiql-vite-react-router",
+    "graphiql"
+   ],
+   "uses": [
+    "@graphiql/react",
+    "@graphiql/toolkit"
+   ]
   },
   {
-   "command_nodes_count": 6,
-   "declared_starts_count": 1,
+   "command_nodes_count": 7,
+   "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -474,24 +398,30 @@
    ],
    "has_tool_start": true,
    "id": "graphiql-plugin-query-builder",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "css",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/graphiql-plugin-query-builder/package.json",
    "provenance": "build",
    "root": "packages/graphiql-plugin-query-builder",
    "source_files": 65,
    "surfaces": [],
-   "unit": "graphiql-plugin-query-builder",
-   "used_by": [],
-   "uses": []
+   "unit": "@graphiql/plugin-query-builder",
+   "used_by": [
+    "example-graphiql-vite-react-router",
+    "graphiql"
+   ],
+   "uses": [
+    "@graphiql/react"
+   ]
   },
   {
-   "command_nodes_count": 6,
-   "declared_starts_count": 1,
+   "command_nodes_count": 9,
+   "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -500,158 +430,505 @@
    ],
    "has_tool_start": true,
    "id": "graphiql-react",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "css",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/graphiql-react/package.json",
    "provenance": "build",
    "root": "packages/graphiql-react",
    "source_files": 153,
    "surfaces": [],
-   "unit": "graphiql-react",
-   "used_by": [],
-   "uses": []
+   "unit": "@graphiql/react",
+   "used_by": [
+    "@graphiql/plugin-code-exporter",
+    "@graphiql/plugin-collections",
+    "@graphiql/plugin-doc-explorer",
+    "@graphiql/plugin-history",
+    "@graphiql/plugin-query-builder",
+    "example-graphiql-vite-react-router",
+    "example-graphiql-webpack",
+    "graphiql",
+    "graphiql-e2e"
+   ],
+   "uses": [
+    "@graphiql/toolkit",
+    "graphql-language-service",
+    "monaco-graphql"
+   ]
   },
   {
-   "command_nodes_count": 4,
-   "declared_starts_count": 1,
+   "command_nodes_count": 5,
+   "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
    "frameworks": [],
    "has_tool_start": true,
    "id": "graphiql-toolkit",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/graphiql-toolkit/package.json",
    "provenance": "build",
    "root": "packages/graphiql-toolkit",
    "source_files": 32,
    "surfaces": [],
-   "unit": "graphiql-toolkit",
+   "unit": "@graphiql/toolkit",
+   "used_by": [
+    "@graphiql/plugin-history",
+    "@graphiql/react",
+    "example-graphiql-vite",
+    "example-graphiql-vite-react-router",
+    "example-graphiql-webpack",
+    "example-monaco-graphql-nextjs",
+    "example-monaco-graphql-react-vite",
+    "graphiql",
+    "graphiql-e2e"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cm6-graphql",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/cm6-graphql/package.json",
+   "provenance": "build",
+   "root": "packages/cm6-graphql",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "cm6-graphql",
+   "used_by": [],
+   "uses": [
+    "graphql-language-service"
+   ]
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "codemirror-graphql",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/codemirror-graphql/package.json",
+   "provenance": "build",
+   "root": "packages/codemirror-graphql",
+   "source_files": 34,
+   "surfaces": [],
+   "unit": "codemirror-graphql",
+   "used_by": [],
+   "uses": [
+    "graphql-language-service"
+   ]
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-cm6-graphql-legacy-parcel",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "examples/cm6-graphql-legacy-parcel/package.json",
+   "provenance": "build",
+   "root": "examples/cm6-graphql-legacy-parcel",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "example-cm6-graphql-legacy-parcel",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 3,
+   "command_nodes_count": 5,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-cm6-graphql-parcel",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "examples/cm6-graphql-parcel/package.json",
+   "provenance": "build",
+   "root": "examples/cm6-graphql-parcel",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "example-cm6-graphql-parcel",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
    "declared_starts_count": 2,
    "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-graphiql-nextjs",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "examples/graphiql-nextjs/package.json",
+   "provenance": "build",
+   "root": "examples/graphiql-nextjs",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "example-graphiql-nextjs",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 2,
    "frameworks": [],
    "has_tool_start": true,
-   "id": "graphiql-vite",
-   "kind": "workspace-member",
+   "id": "example-graphiql-vite",
+   "kind": "npm-package",
    "languages": [],
-   "manifest": null,
+   "manifest": "examples/graphiql-vite/package.json",
    "provenance": "build",
    "root": "examples/graphiql-vite",
    "source_files": 4,
    "surfaces": [],
-   "unit": "graphiql-vite",
+   "unit": "example-graphiql-vite",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@graphiql/toolkit",
+    "graphiql"
+   ]
   },
   {
    "command_nodes_count": 3,
-   "declared_starts_count": 2,
+   "declared_starts_count": 3,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 2,
    "frameworks": [],
    "has_tool_start": true,
-   "id": "graphiql-vite-react-router",
-   "kind": "workspace-member",
+   "id": "example-graphiql-vite-react-router",
+   "kind": "npm-package",
    "languages": [],
-   "manifest": null,
+   "manifest": "examples/graphiql-vite-react-router/package.json",
    "provenance": "build",
    "root": "examples/graphiql-vite-react-router",
    "source_files": 7,
    "surfaces": [],
-   "unit": "graphiql-vite-react-router",
+   "unit": "example-graphiql-vite-react-router",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@graphiql/plugin-collections",
+    "@graphiql/plugin-history",
+    "@graphiql/plugin-query-builder",
+    "@graphiql/react",
+    "@graphiql/toolkit",
+    "graphiql"
+   ]
   },
   {
    "command_nodes_count": 3,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
    "frameworks": [],
    "has_tool_start": true,
-   "id": "graphiql-webpack",
-   "kind": "workspace-member",
+   "id": "example-graphiql-webpack",
+   "kind": "npm-package",
    "languages": [],
-   "manifest": null,
+   "manifest": "examples/graphiql-webpack/package.json",
    "provenance": "build",
    "root": "examples/graphiql-webpack",
    "source_files": 8,
    "surfaces": [],
-   "unit": "graphiql-webpack",
+   "unit": "example-graphiql-webpack",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@graphiql/plugin-code-exporter",
+    "@graphiql/react",
+    "@graphiql/toolkit",
+    "graphiql"
+   ]
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-monaco-graphql-nextjs",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "examples/monaco-graphql-nextjs/package.json",
+   "provenance": "build",
+   "root": "examples/monaco-graphql-nextjs",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "example-monaco-graphql-nextjs",
+   "used_by": [],
+   "uses": [
+    "@graphiql/toolkit",
+    "monaco-graphql"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-monaco-graphql-react-vite",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "examples/monaco-graphql-react-vite/package.json",
+   "provenance": "build",
+   "root": "examples/monaco-graphql-react-vite",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "example-monaco-graphql-react-vite",
+   "used_by": [],
+   "uses": [
+    "@graphiql/toolkit",
+    "graphql-language-service",
+    "monaco-graphql"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-monaco-graphql-webpack",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "examples/monaco-graphql-webpack/package.json",
+   "provenance": "build",
+   "root": "examples/monaco-graphql-webpack",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "example-monaco-graphql-webpack",
+   "used_by": [],
+   "uses": [
+    "graphql-language-service",
+    "monaco-graphql"
+   ]
   },
   {
    "command_nodes_count": 4,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "graphiql",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/graphiql/package.json",
+   "provenance": "build",
+   "root": "packages/graphiql",
+   "source_files": 19,
+   "surfaces": [],
+   "unit": "graphiql",
+   "used_by": [
+    "example-graphiql-vite",
+    "example-graphiql-vite-react-router",
+    "example-graphiql-webpack",
+    "graphiql-e2e"
+   ],
+   "uses": [
+    "@graphiql/plugin-collections",
+    "@graphiql/plugin-doc-explorer",
+    "@graphiql/plugin-history",
+    "@graphiql/plugin-query-builder",
+    "@graphiql/react",
+    "@graphiql/toolkit"
+   ]
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "graphiql-e2e",
+   "kind": "npm-package",
+   "languages": [
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/graphiql-e2e/package.json",
+   "provenance": "build",
+   "root": "packages/graphiql-e2e",
+   "source_files": 32,
+   "surfaces": [],
+   "unit": "graphiql-e2e",
+   "used_by": [],
+   "uses": [
+    "@graphiql/react",
+    "@graphiql/toolkit",
+    "graphiql"
+   ]
+  },
+  {
+   "command_nodes_count": 54,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 7,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "graphiql-monorepo",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 24,
+   "surfaces": [],
+   "unit": "graphiql-monorepo",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
    "id": "graphql-language-service",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/graphql-language-service/package.json",
    "provenance": "build",
    "root": "packages/graphql-language-service",
    "source_files": 45,
    "surfaces": [],
    "unit": "graphql-language-service",
-   "used_by": [],
+   "used_by": [
+    "@graphiql/react",
+    "cm6-graphql",
+    "codemirror-graphql",
+    "example-monaco-graphql-react-vite",
+    "example-monaco-graphql-webpack",
+    "graphql-language-service-cli",
+    "graphql-language-service-server",
+    "monaco-graphql"
+   ],
    "uses": []
   },
   {
-   "command_nodes_count": 3,
+   "command_nodes_count": 5,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
    "id": "graphql-language-service-cli",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/graphql-language-service-cli/package.json",
    "provenance": "build",
    "root": "packages/graphql-language-service-cli",
    "source_files": 6,
    "surfaces": [],
    "unit": "graphql-language-service-cli",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "graphql-language-service",
+    "graphql-language-service-server"
+   ]
   },
   {
-   "command_nodes_count": 3,
+   "command_nodes_count": 5,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
@@ -661,127 +938,77 @@
    ],
    "has_tool_start": false,
    "id": "graphql-language-service-server",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/graphql-language-service-server/package.json",
    "provenance": "build",
    "root": "packages/graphql-language-service-server",
    "source_files": 32,
    "surfaces": [],
    "unit": "graphql-language-service-server",
-   "used_by": [],
-   "uses": []
+   "used_by": [
+    "graphql-language-service-cli",
+    "vscode-graphql"
+   ],
+   "uses": [
+    "graphql-language-service"
+   ]
   },
   {
-   "command_nodes_count": 3,
+   "command_nodes_count": 5,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
    "id": "monaco-graphql",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "html",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/monaco-graphql/package.json",
    "provenance": "build",
    "root": "packages/monaco-graphql",
    "source_files": 23,
    "surfaces": [],
    "unit": "monaco-graphql",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 4,
-   "declared_starts_count": 2,
-   "ecosystems": [
-    "pnpm"
+   "used_by": [
+    "@graphiql/react",
+    "example-monaco-graphql-nextjs",
+    "example-monaco-graphql-react-vite",
+    "example-monaco-graphql-webpack"
    ],
-   "entries_or_images_count": 2,
-   "frameworks": [],
-   "has_tool_start": true,
-   "id": "monaco-graphql-nextjs",
-   "kind": "workspace-member",
-   "languages": [],
-   "manifest": null,
-   "provenance": "build",
-   "root": "examples/monaco-graphql-nextjs",
-   "source_files": 9,
-   "surfaces": [],
-   "unit": "monaco-graphql-nextjs",
-   "used_by": [],
-   "uses": []
+   "uses": [
+    "graphql-language-service"
+   ]
   },
   {
-   "command_nodes_count": 3,
-   "declared_starts_count": 2,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 2,
-   "frameworks": [],
-   "has_tool_start": true,
-   "id": "monaco-graphql-react-vite",
-   "kind": "workspace-member",
-   "languages": [],
-   "manifest": null,
-   "provenance": "build",
-   "root": "examples/monaco-graphql-react-vite",
-   "source_files": 4,
-   "surfaces": [],
-   "unit": "monaco-graphql-react-vite",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 3,
-   "declared_starts_count": 1,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 1,
-   "frameworks": [],
-   "has_tool_start": true,
-   "id": "monaco-graphql-webpack",
-   "kind": "workspace-member",
-   "languages": [],
-   "manifest": null,
-   "provenance": "build",
-   "root": "examples/monaco-graphql-webpack",
-   "source_files": 8,
-   "surfaces": [],
-   "unit": "monaco-graphql-webpack",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 49,
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
-   "entries_or_images_count": 4,
+   "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "pnpm-workspace",
+   "id": "netlify-function",
+   "kind": "npm-package",
    "languages": [
-    "javascript",
     "typescript"
    ],
-   "manifest": "pnpm-workspace.yaml",
+   "manifest": "functions/package.json",
    "provenance": "build",
-   "root": ".",
-   "source_files": 37,
+   "root": "functions",
+   "source_files": 1,
    "surfaces": [],
-   "unit": "project",
+   "unit": "netlify-function",
    "used_by": [],
    "uses": []
   },
@@ -789,6 +1016,7 @@
    "command_nodes_count": 0,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
@@ -796,48 +1024,52 @@
     "express"
    ],
    "has_tool_start": false,
-   "id": "test",
-   "kind": "workspace-member",
+   "id": "test-server",
+   "kind": "npm-package",
    "languages": [
     "javascript"
    ],
-   "manifest": null,
+   "manifest": "packages/graphiql-e2e/test/package.json",
    "provenance": "build",
    "root": "packages/graphiql-e2e/test",
    "source_files": 3,
    "surfaces": [],
-   "unit": "test",
+   "unit": "test-server",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 7,
+   "command_nodes_count": 4,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
    "id": "vscode-graphql",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/vscode-graphql/package.json",
    "provenance": "build",
    "root": "packages/vscode-graphql",
    "source_files": 5,
    "surfaces": [],
    "unit": "vscode-graphql",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "graphql-language-service-server"
+   ]
   },
   {
-   "command_nodes_count": 5,
+   "command_nodes_count": 4,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
@@ -846,12 +1078,12 @@
    ],
    "has_tool_start": false,
    "id": "vscode-graphql-execution",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/vscode-graphql-execution/package.json",
    "provenance": "build",
    "root": "packages/vscode-graphql-execution",
    "source_files": 8,
@@ -861,16 +1093,17 @@
    "uses": []
   },
   {
-   "command_nodes_count": 3,
+   "command_nodes_count": 2,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
    "id": "vscode-graphql-syntax",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "astro",
     "javascript",
@@ -879,7 +1112,7 @@
     "typescript",
     "vue"
    ],
-   "manifest": null,
+   "manifest": "packages/vscode-graphql-syntax/package.json",
    "provenance": "build",
    "root": "packages/vscode-graphql-syntax",
    "source_files": 17,
@@ -895,11 +1128,6 @@
    {
     "id": "cm6-graphql",
     "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "graphql-language-service"
-     },
      {
       "ecosystem": "npm",
       "group": "devDependencies",
@@ -1010,6 +1238,35 @@
       "ecosystem": "npm",
       "group": "peerDependencies",
       "name": "graphql"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "codemirror",
+      "name": "@codemirror/autocomplete"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "codemirror",
+      "name": "@codemirror/language"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "codemirror",
+      "name": "@codemirror/lint"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "codemirror",
+      "name": "@codemirror/state"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "codemirror",
+      "name": "@codemirror/view"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@lezer/highlight"
      }
     ],
     "mentioned": [],
@@ -1038,11 +1295,6 @@
       "ecosystem": "npm",
       "group": "dependencies",
       "name": "@types/codemirror"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "graphql-language-service"
      },
      {
       "ecosystem": "npm",
@@ -1083,6 +1335,16 @@
       "ecosystem": "npm",
       "group": "peerDependencies",
       "name": "graphql"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "codemirror",
+      "name": "@codemirror/language"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "codemirror",
+      "name": "codemirror"
      }
     ],
     "mentioned": [],
@@ -1114,58 +1376,71 @@
     }
    },
    {
-    "id": "functions",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "graphql"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "graphql-helix"
-     }
-    ],
+    "id": "example-cm6-graphql-legacy-parcel",
+    "libraries": [],
     "mentioned": [],
     "resolved_libraries": 0,
-    "technologies": {
-     "nodejs": {
-      "file/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 1
-     }
-    }
+    "technologies": {}
+   },
+   {
+    "id": "example-cm6-graphql-parcel",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-graphiql-nextjs",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-graphiql-vite",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-graphiql-vite-react-router",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-graphiql-webpack",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-monaco-graphql-nextjs",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-monaco-graphql-react-vite",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-monaco-graphql-webpack",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
    },
    {
     "id": "graphiql",
     "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@graphiql/plugin-collections"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@graphiql/plugin-doc-explorer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@graphiql/plugin-history"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@graphiql/plugin-query-builder"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@graphiql/react"
-     },
      {
       "ecosystem": "npm",
       "group": "dependencies",
@@ -1235,11 +1510,6 @@
       "group": "devDependencies",
       "id": "zustand",
       "name": "zustand"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@graphiql/toolkit"
      },
      {
       "ecosystem": "npm",
@@ -1364,12 +1634,6 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "id": "graphiql",
-      "name": "graphiql"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "id": "react",
       "name": "react"
      },
@@ -1378,16 +1642,6 @@
       "group": "dependencies",
       "id": "react-dom",
       "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@graphiql/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@graphiql/toolkit"
      },
      {
       "ecosystem": "npm",
@@ -1530,6 +1784,374 @@
     }
    },
    {
+    "id": "graphiql-monorepo",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "cypressci",
+      "name": "cypress-io/github-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "pnpm",
+      "name": "pnpm/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "changesets/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "concurrently",
+      "name": "concurrently"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "oxlint",
+      "name": "oxlint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "turborepo",
+      "name": "turbo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/plugin-transform-class-properties"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/plugin-transform-class-static-block"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/plugin-transform-nullish-coalescing-operator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/plugin-transform-optional-chaining"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/plugin-transform-private-methods"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/preset-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/preset-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/preset-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/register"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@changesets/changelog-github"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@changesets/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/copy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "babel-plugin-macros"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "babel-plugin-transform-import-meta"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "copy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "execa"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "js-green-licenses"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "msw"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "oxfmt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "oxlint-plugin-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "oxlint-tsgolint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rimraf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "typedoc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "wgutils"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vscode/vsce"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cspell"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ovsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "svgo"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@babel/traverse@7"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "dompurify@3"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "markdown-it"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "postcss@8"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "vscode-languageserver-types"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "codecov": {
+      "file/declared": 1
+     },
+     "concurrently": {
+      "package/declared": 1
+     },
+     "cypressci": {
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 4
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "netlify": {
+      "file/declared": 1
+     },
+     "node-test": {
+      "source/declared": 8
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 4
+     },
+     "oxlint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "turborepo": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 4,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
     "id": "graphiql-plugin-code-exporter",
     "libraries": [
      {
@@ -1560,11 +2182,6 @@
       "group": "devDependencies",
       "id": "vite",
       "name": "vite"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@graphiql/react"
      },
      {
       "ecosystem": "npm",
@@ -1607,11 +2224,6 @@
       "group": "peerDependencies",
       "id": "react-dom",
       "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "@graphiql/react"
      },
      {
       "ecosystem": "npm",
@@ -1708,11 +2320,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "@graphiql/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "@storybook/react-vite"
      },
      {
@@ -1761,11 +2368,6 @@
       "group": "peerDependencies",
       "id": "react-dom",
       "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "@graphiql/react"
      },
      {
       "ecosystem": "npm",
@@ -1897,11 +2499,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "@graphiql/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "@rolldown/plugin-babel"
      },
      {
@@ -1979,11 +2576,6 @@
      {
       "ecosystem": "npm",
       "group": "peerDependencies",
-      "name": "@graphiql/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
       "name": "graphql"
      }
     ],
@@ -2049,11 +2641,6 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "@graphiql/toolkit"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "clsx"
      },
      {
@@ -2108,11 +2695,6 @@
       "group": "devDependencies",
       "id": "vite",
       "name": "vite"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@graphiql/react"
      },
      {
       "ecosystem": "npm",
@@ -2175,11 +2757,6 @@
       "group": "peerDependencies",
       "id": "react-dom",
       "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "@graphiql/react"
      }
     ],
     "mentioned": [],
@@ -2300,11 +2877,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "@graphiql/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "@rolldown/plugin-babel"
      },
      {
@@ -2368,11 +2940,6 @@
       "group": "peerDependencies",
       "id": "react-dom",
       "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "@graphiql/react"
      },
      {
       "ecosystem": "npm",
@@ -2469,11 +3036,6 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "@graphiql/toolkit"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "clsx"
      },
      {
@@ -2489,22 +3051,12 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "graphql-language-service"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "jsonc-parser"
      },
      {
       "ecosystem": "npm",
       "group": "dependencies",
       "name": "markdown-it"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "monaco-graphql"
      },
      {
       "ecosystem": "npm",
@@ -2810,27 +3362,6 @@
     }
    },
    {
-    "id": "graphiql-vite",
-    "libraries": [],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {}
-   },
-   {
-    "id": "graphiql-vite-react-router",
-    "libraries": [],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {}
-   },
-   {
-    "id": "graphiql-webpack",
-    "libraries": [],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {}
-   },
-   {
     "id": "graphql-language-service",
     "libraries": [
      {
@@ -2939,16 +3470,6 @@
    {
     "id": "graphql-language-service-cli",
     "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "graphql-language-service"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "graphql-language-service-server"
-     },
      {
       "ecosystem": "npm",
       "group": "dependencies",
@@ -3075,11 +3596,6 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "graphql-language-service"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "lru-cache"
      },
      {
@@ -3188,11 +3704,6 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "graphql-language-service"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "minimatch"
      },
      {
@@ -3273,348 +3784,32 @@
     }
    },
    {
-    "id": "monaco-graphql-nextjs",
-    "libraries": [],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {}
-   },
-   {
-    "id": "monaco-graphql-react-vite",
-    "libraries": [],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {}
-   },
-   {
-    "id": "monaco-graphql-webpack",
-    "libraries": [],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {}
-   },
-   {
-    "id": "project",
+    "id": "netlify-function",
     "libraries": [
      {
-      "ecosystem": "github-actions",
-      "id": "cypressci",
-      "name": "cypress-io/github-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "nodejs",
-      "name": "actions/setup-node"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "pnpm",
-      "name": "pnpm/action-setup"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/cache"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/download-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/upload-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "changesets/action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "peter-evans/create-pull-request"
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphql"
      },
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "id": "babel",
-      "name": "@babel/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "concurrently",
-      "name": "concurrently"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "oxlint",
-      "name": "oxlint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "turborepo",
-      "name": "turbo"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "vitest",
-      "name": "vitest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@babel/cli"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@babel/plugin-transform-class-properties"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@babel/plugin-transform-class-static-block"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@babel/plugin-transform-nullish-coalescing-operator"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@babel/plugin-transform-optional-chaining"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@babel/plugin-transform-private-methods"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@babel/preset-env"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@babel/preset-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@babel/preset-typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@babel/register"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@changesets/changelog-github"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@changesets/cli"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/codemirror"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/copy"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/ws"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@typescript/typescript6"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "babel-plugin-macros"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "babel-plugin-transform-import-meta"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "copy"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "eslint-plugin-react-hooks"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "execa"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "js-green-licenses"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "msw"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "oxfmt"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "oxlint-plugin-eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "oxlint-tsgolint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "rimraf"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "typedoc"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "wgutils"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "jsdom",
-      "name": "jsdom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@vscode/vsce"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "cspell"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "ovsx"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "svgo"
+      "name": "graphql-helix"
      }
     ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "babel": {
-      "package/declared": 1
-     },
-     "bash": {
-      "extension/declared": 1
-     },
-     "codecov": {
-      "file/declared": 1
-     },
-     "concurrently": {
-      "package/declared": 1
-     },
-     "cypressci": {
-      "package/declared": 1
-     },
-     "dependabot": {
-      "file/declared": 1
-     },
-     "github.actions": {
-      "file/declared": 4
-     },
-     "javascript": {
-      "extension/declared": 4
-     },
-     "jsdom": {
-      "package/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 1
-     },
-     "netlify": {
-      "file/declared": 1
-     },
-     "node-test": {
-      "source/declared": 8
-     },
      "nodejs": {
-      "file/declared": 1,
-      "package/declared": 4
-     },
-     "oxlint": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "pnpm": {
-      "file/declared": 1,
-      "package/declared": 3
-     },
-     "turborepo": {
-      "file/declared": 1,
-      "package/declared": 1
+      "file/declared": 1
      },
      "typescript": {
-      "extension/declared": 1,
-      "file/declared": 4,
-      "package/declared": 1
-     },
-     "vitest": {
-      "package/declared": 1
+      "extension/declared": 1
      }
     }
    },
    {
-    "id": "test",
+    "id": "test-server",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -3669,11 +3864,6 @@
       "ecosystem": "npm",
       "group": "dependencies",
       "name": "graphql"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "graphql-language-service-server"
      },
      {
       "ecosystem": "npm",
@@ -3944,7 +4134,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 3,
+   "omission": 6,
    "scope": 103
   },
   "technologies": [
@@ -3999,6 +4189,50 @@
  "ui_baseline": {
   "nodes": [],
   "starts": [
+   {
+    "argv_sha256": "074867781f4ba72f1c877bd8a28dbe1ac80c39cc4a542d05528c268992e64b04",
+    "declared_in": "turbo.json#tasks.@graphiql/toolkit#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "packages/graphiql-toolkit",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "0ade99989b385f0ee4f1a56ce181a273ed79c74d487c11fc7f72ce0e3abcfa7e",
+    "declared_in": "turbo.json#tasks.example-monaco-graphql-react-vite#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "examples/monaco-graphql-react-vite",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "6c77d26d9d1fe973367284ebf2af88ad6f3e6ee3248e86fb691e4b028936c258",
+    "declared_in": "turbo.json#tasks.@graphiql/plugin-collections#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "packages/graphiql-plugin-collections",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "753dd4e165985bb954dd7695a33e244bbef383f0b6060c5456e3c2e4229c3310",
+    "declared_in": "turbo.json#tasks.@graphiql/react#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "packages/graphiql-react",
+    "service": null,
+    "surface": null
+   },
    {
     "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
     "declared_in": "examples/cm6-graphql-legacy-parcel/package.json#scripts.start",
@@ -4095,6 +4329,50 @@
     "mode": "start",
     "program": "pnpm",
     "root": "examples/monaco-graphql-webpack",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b68f3e51c424137a3fc10c40a249280e371b6130f578a5c63dbe7f14b27de4a1",
+    "declared_in": "turbo.json#tasks.example-graphiql-vite-react-router#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "examples/graphiql-vite-react-router",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ba593d658297b75f71d52ff42d87cad9d6c3e74c358a4d4710f9c7ffbfb26e15",
+    "declared_in": "turbo.json#tasks.graphiql-e2e#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "packages/graphiql-e2e",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c13e2bec3476093df9ddf0376523f3121ae401cc74b3deb34c3dac36a447a5b3",
+    "declared_in": "turbo.json#tasks.@graphiql/plugin-code-exporter#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "packages/graphiql-plugin-code-exporter",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c5aac4a1afe9b8704c76287cfa2915ae4509838cf18cc8f928edf76a7ad66d22",
+    "declared_in": "turbo.json#tasks.@graphiql/plugin-history#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "packages/graphiql-plugin-history",
     "service": null,
     "surface": null
    },
@@ -4238,6 +4516,50 @@
     "mode": "dev",
     "program": "pnpm",
     "root": "packages/graphiql-toolkit",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "df27f4b8e7945ea86c69433e3264b862da78f4a01581c78d3459e73f7a9e0a16",
+    "declared_in": "turbo.json#tasks.@graphiql/plugin-query-builder#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "packages/graphiql-plugin-query-builder",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e635a8897c3badf7c3a76862a016a236a2f76054956fbb0d03e648b874c16d2f",
+    "declared_in": "turbo.json#tasks.example-monaco-graphql-nextjs#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "examples/monaco-graphql-nextjs",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e83f21fabd43a1bd8d767a25afef68cb3c5dc1e30e77683a187c94b1862aee33",
+    "declared_in": "turbo.json#tasks.@graphiql/plugin-doc-explorer#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "packages/graphiql-plugin-doc-explorer",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ee56b5829790a01bcdcae55fd2b9e7acf2de5dc8cebc10e2ad479f95d43c0dfb",
+    "declared_in": "turbo.json#tasks.example-graphiql-vite#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "examples/graphiql-vite",
     "service": null,
     "surface": null
    }

@@ -8,24 +8,19 @@
   "ai_records_verified_stub": true,
   "case": "astro-paper",
   "commit": "4bc2dafac5405c6c4f06d1daba275e836e656097",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "993053d51e81d794fd41feb5add1a20689a88fded38911053ba13b5c00fb9d86",
-   "premap": "851c18760f4969ab453a34d4c2437a5d9edd78bcf1d1563816d1c67074118a71",
-   "stack": "16c1632d6c179dfa4cb672f1396177f52e9b91dfaac70b578c85a26ea087639f",
-   "technologies": "ff1fa40eca82a2309160b52b1e901f5a770a4c3dc37258a202abc057fb2e5349"
+   "modules": "f52e07800d58670a856d9e418e935f62a456c3fa6290b1eaa97a086311ff9b22",
+   "premap": "c870abbf10d4e587bc3d273d84daaab00dc96acb92a7bd98f748370b66bba7ec",
+   "stack": "098a61dec704205667d964d0915be7b6abe70b555e899a24052d1a59a4fc6f96",
+   "technologies": "8d027e535fb8522401109e2e12a63e1100f2a0958e29feb821b24246ea50839c"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 6,
-    "model_unit_missing": 1
-   },
+   "modules": {},
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 6,
-    "model_unit_missing": 1,
-    "no_analyzer": 1
+    "no_analyzer": 1,
+    "toolchain_unavailable": 3
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -34,7 +29,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -45,7 +65,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -57,8 +77,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 123.147,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -69,8 +89,8 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 4.1,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.0,
@@ -85,7 +105,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -105,7 +125,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -117,7 +137,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.002,
+    "seconds": 0.162,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -125,24 +145,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.026,
+    "seconds": 0.175,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 29.142,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.172,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 20.706,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -153,7 +173,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -169,8 +189,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 75.771,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -185,8 +205,8 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 52.638,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
@@ -202,27 +222,49 @@
    }
   },
   "repo": "https://github.com/satnaing/astro-paper",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 1.4
+   "find_modules": 306.7,
+   "snapshot": 2.8
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 9,
+   "command_nodes_count": 0,
    "declared_starts_count": 1,
    "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "app",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
     "pnpm"
    ],
-   "entries_or_images_count": 2,
+   "entries_or_images_count": 6,
    "frameworks": [
     "astro"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "pnpm-workspace",
+   "id": "astro-paper-v6",
+   "kind": "npm-package",
    "languages": [
     "astro",
     "css",
@@ -234,7 +276,7 @@
    "root": ".",
    "source_files": 67,
    "surfaces": [],
-   "unit": "project",
+   "unit": "astro-paper-v6",
    "used_by": [],
    "uses": []
   }
@@ -243,7 +285,21 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "app",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "astro-paper-v6",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -258,6 +314,18 @@
      {
       "ecosystem": "github-actions",
       "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -491,6 +559,17 @@
     "line": 9,
     "mode": "dev",
     "program": "pnpm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
     "root": ".",
     "service": null,
     "surface": null

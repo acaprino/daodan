@@ -8,27 +8,27 @@
   "ai_records_verified_stub": true,
   "case": "ladle",
   "commit": "592a3fc3bb83a2fe945cb0d8ab2c3ef35d19bc3e",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "f1eb3d6dd711e3af143a5e2451948d954efa13c57b78c1bf1601507aa64f3d44",
-   "premap": "02847931b7d8bcaf8247c38095831dc01aec98090ab4d32d6700357c73b14c1d",
-   "stack": "2225152033cffbce874e0ea62156930d92082ea107eeebc071c13426f0e368d3",
-   "technologies": "e88335b390b0bb3ae965f18121f3d6c6193c986582969bee739b1cf85fd21e5e"
+   "modules": "744467a3bcb5ba1b3363d614f998580b68c034a2d8b970d0164648ff7d956d5a",
+   "premap": "d0437512c19cdeec89964712d666848330dc0389e072c7c64c3bc780eb765ce1",
+   "stack": "5c5e80ed8a31e71278b3f2b32971b174a5d56bf41ae128ba86c367104410830a",
+   "technologies": "689d91db250b1f57a5a26b2f3cde3fb89e711a7544b4ac8fc2ddc923313a0f46"
   },
   "gaps": {
    "modules": {
-    "member_missing": 16,
-    "model_not_run": 6,
-    "model_unit_missing": 16
+    "member_missing": 1,
+    "model_failed": 1,
+    "model_partial": 14
    },
    "premap": {
-    "code_outside_units": 18,
     "member_missing": 1,
-    "model_not_run": 6,
-    "model_unit_missing": 16,
+    "model_failed": 1,
+    "model_partial": 14,
     "no_analyzer": 3,
-    "not_executed": 1
+    "not_executed": 1,
+    "tests_run_elsewhere": 13
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -39,7 +39,32 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -50,11 +75,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -62,19 +87,19 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 133.171,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.015,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -82,11 +107,11 @@
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.006,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -110,7 +135,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -122,7 +147,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.111,
+    "seconds": 0.291,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -130,24 +155,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.114,
+    "seconds": 0.189,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
-   },
-   "npm-start@daodan/premap/v9": {
-    "seconds": 0.002,
+    "seconds": 95.123,
     "state": "ran"
    },
-   "npm-tests@daodan/premap/v10": {
+   "npm-start@daodan/premap/v9": {
     "seconds": 0.003,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.002,
-    "state": "not_run"
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "npm@pnpm": {
+    "seconds": 22.717,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.001,
@@ -158,7 +183,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -166,7 +191,7 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -174,8 +199,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 58.301,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -190,12 +215,12 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 89.408,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 36.552,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
     "seconds": 0.001,
@@ -207,201 +232,55 @@
    }
   },
   "repo": "https://github.com/tajo/ladle",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.9,
+   "find_modules": 436.3,
    "snapshot": 3.4
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 7,
+   "command_nodes_count": 2,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
-   "frameworks": [
-    "react"
-   ],
+   "frameworks": [],
    "has_tool_start": false,
-   "id": "addons",
-   "kind": "workspace-member",
-   "languages": [
-    "css",
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "e2e/addons",
-   "source_files": 21,
-   "surfaces": [],
-   "unit": "addons",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 7,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": false,
-   "id": "babel",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "e2e/babel",
-   "source_files": 7,
-   "surfaces": [],
-   "unit": "babel",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 7,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": false,
-   "id": "baseweb",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "e2e/baseweb",
-   "source_files": 4,
-   "surfaces": [],
-   "unit": "baseweb",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 7,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": false,
-   "id": "config",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "e2e/config",
-   "source_files": 8,
-   "surfaces": [],
-   "unit": "config",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 7,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": false,
-   "id": "config-ts",
-   "kind": "workspace-member",
+   "id": "ladle-playwright-config",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "e2e/playwright-config/package.json",
    "provenance": "build",
-   "root": "e2e/config-ts",
-   "source_files": 8,
+   "root": "e2e/playwright-config",
+   "source_files": 1,
    "surfaces": [],
-   "unit": "config-ts",
-   "used_by": [],
+   "unit": "@ladle/playwright-config",
+   "used_by": [
+    "test-addons",
+    "test-babel",
+    "test-baseweb",
+    "test-config",
+    "test-config-ts",
+    "test-css",
+    "test-decorators",
+    "test-msw",
+    "test-playwright",
+    "test-programmatic",
+    "test-provider"
+   ],
    "uses": []
   },
   {
-   "command_nodes_count": 7,
+   "command_nodes_count": 2,
    "declared_starts_count": 0,
    "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": false,
-   "id": "css",
-   "kind": "workspace-member",
-   "languages": [
-    "css",
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "e2e/css",
-   "source_files": 6,
-   "surfaces": [],
-   "unit": "css",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 7,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": false,
-   "id": "decorators",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "e2e/decorators",
-   "source_files": 12,
-   "surfaces": [],
-   "unit": "decorators",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 4,
-   "declared_starts_count": 0,
-   "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
@@ -410,11 +289,11 @@
    ],
    "has_tool_start": false,
    "id": "example",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/example/package.json",
    "provenance": "build",
    "root": "packages/example",
    "source_files": 14,
@@ -424,7 +303,7 @@
    "uses": []
   },
   {
-   "command_nodes_count": 6,
+   "command_nodes_count": 2,
    "declared_starts_count": 0,
    "ecosystems": [
     "pnpm"
@@ -448,81 +327,7 @@
    "root": "packages/ladle",
    "source_files": 119,
    "surfaces": [],
-   "unit": "ladle",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 7,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": false,
-   "id": "msw",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "e2e/msw",
-   "source_files": 7,
-   "surfaces": [],
-   "unit": "msw",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 9,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": false,
-   "id": "playwright",
-   "kind": "workspace-member",
-   "languages": [
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "e2e/playwright",
-   "source_files": 4,
-   "surfaces": [],
-   "unit": "playwright",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 3,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [],
-   "has_tool_start": false,
-   "id": "playwright-config",
-   "kind": "workspace-member",
-   "languages": [
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "e2e/playwright-config",
-   "source_files": 1,
-   "surfaces": [],
-   "unit": "playwright-config",
+   "unit": "ladle@packages/ladle",
    "used_by": [],
    "uses": []
   },
@@ -530,39 +335,14 @@
    "command_nodes_count": 8,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": false,
-   "id": "programmatic",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "e2e/programmatic",
-   "source_files": 8,
-   "surfaces": [],
-   "unit": "programmatic",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 8,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
+   "entries_or_images_count": 3,
    "frameworks": [],
    "has_tool_start": false,
    "id": "project",
-   "kind": "pnpm-workspace",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
@@ -572,14 +352,15 @@
    "root": ".",
    "source_files": 7,
    "surfaces": [],
-   "unit": "project",
+   "unit": "ladle@.",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 7,
+   "command_nodes_count": 2,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
@@ -587,25 +368,318 @@
     "react"
    ],
    "has_tool_start": false,
-   "id": "provider",
-   "kind": "workspace-member",
+   "id": "test-addons",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "e2e/addons/package.json",
+   "provenance": "build",
+   "root": "e2e/addons",
+   "source_files": 21,
+   "surfaces": [],
+   "unit": "test-addons",
+   "used_by": [],
+   "uses": [
+    "@ladle/playwright-config"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "test-babel",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "e2e/babel/package.json",
+   "provenance": "build",
+   "root": "e2e/babel",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "test-babel",
+   "used_by": [],
+   "uses": [
+    "@ladle/playwright-config"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "test-baseweb",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "e2e/baseweb/package.json",
+   "provenance": "build",
+   "root": "e2e/baseweb",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "test-baseweb",
+   "used_by": [],
+   "uses": [
+    "@ladle/playwright-config"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "test-config",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "e2e/config/package.json",
+   "provenance": "build",
+   "root": "e2e/config",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "test-config",
+   "used_by": [],
+   "uses": [
+    "@ladle/playwright-config"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "test-config-ts",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "e2e/config-ts/package.json",
+   "provenance": "build",
+   "root": "e2e/config-ts",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "test-config-ts",
+   "used_by": [],
+   "uses": [
+    "@ladle/playwright-config"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "test-css",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "e2e/css/package.json",
+   "provenance": "build",
+   "root": "e2e/css",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "test-css",
+   "used_by": [],
+   "uses": [
+    "@ladle/playwright-config"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "test-decorators",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "e2e/decorators/package.json",
+   "provenance": "build",
+   "root": "e2e/decorators",
+   "source_files": 12,
+   "surfaces": [],
+   "unit": "test-decorators",
+   "used_by": [],
+   "uses": [
+    "@ladle/playwright-config"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "test-msw",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "e2e/msw/package.json",
+   "provenance": "build",
+   "root": "e2e/msw",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "test-msw",
+   "used_by": [],
+   "uses": [
+    "@ladle/playwright-config"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "test-playwright",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "e2e/playwright/package.json",
+   "provenance": "build",
+   "root": "e2e/playwright",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "test-playwright",
+   "used_by": [],
+   "uses": [
+    "@ladle/playwright-config"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "test-programmatic",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "e2e/programmatic/package.json",
+   "provenance": "build",
+   "root": "e2e/programmatic",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "test-programmatic",
+   "used_by": [],
+   "uses": [
+    "@ladle/playwright-config"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "test-provider",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "e2e/provider/package.json",
    "provenance": "build",
    "root": "e2e/provider",
    "source_files": 8,
    "surfaces": [],
-   "unit": "provider",
+   "unit": "test-provider",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@ladle/playwright-config"
+   ]
   },
   {
-   "command_nodes_count": 9,
+   "command_nodes_count": 2,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -615,12 +689,12 @@
    ],
    "has_tool_start": true,
    "id": "website",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript"
    ],
-   "manifest": null,
+   "manifest": "packages/website/package.json",
    "provenance": "build",
    "root": "packages/website",
    "source_files": 7,
@@ -633,487 +707,6 @@
  "stack_baseline": {
   "mentioned": [],
   "modules": [
-   {
-    "id": "addons",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "playwright",
-      "name": "@playwright/test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "axe-playwright"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "cross-env"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "query-string"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "css": {
-      "extension/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "playwright": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "babel",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "playwright",
-      "name": "@playwright/test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@vitejs/plugin-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "cross-env"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "playwright": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "baseweb",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "playwright",
-      "name": "@playwright/test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "postcss",
-      "name": "postcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tailwind",
-      "name": "tailwindcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "autoprefixer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "baseui"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "cross-env"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "styletron-engine-monolithic"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "styletron-react"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "playwright": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "postcss": {
-      "package/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "tailwind": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "config",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "playwright",
-      "name": "@playwright/test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "cross-env"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "playwright": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3
-     }
-    }
-   },
-   {
-    "id": "config-ts",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "playwright",
-      "name": "@playwright/test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "cross-env"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "jsx": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "playwright": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3,
-      "file/declared": 1
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "css",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "playwright",
-      "name": "@playwright/test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "postcss",
-      "name": "postcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tailwind",
-      "name": "tailwindcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@tailwindcss/postcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "autoprefixer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "cross-env"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "css": {
-      "extension/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "playwright": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "postcss": {
-      "package/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "tailwind": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "decorators",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "playwright",
-      "name": "@playwright/test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "cross-env"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "playwright": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
    {
     "id": "example",
     "libraries": [
@@ -1482,171 +1075,7 @@
     }
    },
    {
-    "id": "msw",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "playwright",
-      "name": "@playwright/test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "postcss",
-      "name": "postcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tailwind",
-      "name": "tailwindcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "autoprefixer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "baseui"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "cross-env"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "styletron-engine-monolithic"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "styletron-react"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "playwright": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "postcss": {
-      "package/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "tailwind": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "playwright",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "playwright",
-      "name": "@playwright/test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/sync-fetch"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "cross-env"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "start-server-and-test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "sync-fetch"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "jsx": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "playwright": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "playwright-config",
+    "id": "ladle-playwright-config",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1666,63 +1095,6 @@
      },
      "typescript": {
       "extension/declared": 1
-     }
-    }
-   },
-   {
-    "id": "programmatic",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "playwright",
-      "name": "@playwright/test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "cross-env"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "javascript": {
-      "extension/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "playwright": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 3
-     },
-     "vite": {
-      "file/declared": 1
      }
     }
    },
@@ -1754,6 +1126,14 @@
      {
       "ecosystem": "github-actions",
       "name": "changesets/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -1858,6 +1238,10 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "typescript-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@mdx-js/react"
      }
     ],
     "mentioned": [],
@@ -1923,7 +1307,709 @@
     }
    },
    {
-    "id": "provider",
+    "id": "test-addons",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "axe-playwright"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "query-string"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-babel",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cross-env"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-baseweb",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "baseui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "styletron-engine-monolithic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "styletron-react"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-config",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cross-env"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3
+     }
+    }
+   },
+   {
+    "id": "test-config-ts",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cross-env"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-css",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cross-env"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-decorators",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cross-env"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-msw",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "baseui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "styletron-engine-monolithic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "styletron-react"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-playwright",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/sync-fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "start-server-and-test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sync-fetch"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-programmatic",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cross-env"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-provider",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2081,7 +2167,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 2,
    "scope": 63
   },
   "technologies": [

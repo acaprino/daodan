@@ -8,25 +8,24 @@
   "ai_records_verified_stub": true,
   "case": "python-semver",
   "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "d6658ec21a2ab7cadc56c440500f93e93448e14f4d27561b9c3fc9d2a243e0a0",
-   "premap": "44524389b9eae1e1db651334fde5bd126910e0a7dbf1f67767ef58c997ea34c8",
-   "stack": "007ccf68f508a47cef79ed92a349e965429493e44800fbb24a755cf2252934ba",
-   "technologies": "0f7ec927b12b2f4ddee83364d2b924e63babd54ca4851819244fbdeedb6683ef"
+   "modules": "ede3925f4a0d47e05c0a93a6b643f20f18cde37d9c2f23dcb88720163b558ada",
+   "premap": "48ed338b483af377b6a2b88c21bc35767771564811bf8f32ba56363d35fc7cb8",
+   "stack": "32ef0403052fd0d731961fd283f487bcc8283d28f9991237f4f4b29c4a72e717",
+   "technologies": "2dc79145b2300a64e5d9262a8ef65e9921b58f9244b1b51600bc1bf0c3c4c53e"
   },
   "gaps": {
    "modules": {
+    "command_origin_missing": 1,
     "manifest_unreadable": 1,
-    "model_not_run": 5,
-    "model_unit_missing": 1
+    "model_partial": 5
    },
    "premap": {
-    "code_outside_units": 2,
+    "command_origin_missing": 1,
     "manifest_unreadable": 1,
-    "model_not_run": 5,
-    "model_unit_missing": 1,
+    "model_partial": 5,
     "no_analyzer": 2
    },
    "stack": {
@@ -36,7 +35,44 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -71,7 +107,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.004,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -107,8 +143,8 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 2.719,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.0,
@@ -139,7 +175,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -151,19 +187,19 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.027,
+    "seconds": 0.019,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.008,
+    "seconds": 0.18,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 49.361,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -179,20 +215,20 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 9.022,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 5.043,
+    "state": "ran"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 10.074,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
     "seconds": 0.0,
@@ -204,34 +240,36 @@
    }
   },
   "repo": "https://github.com/python-semver/python-semver.git",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 1.7
+   "find_modules": 76.6,
+   "snapshot": 1.0
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 12,
+   "command_nodes_count": 17,
    "declared_starts_count": 1,
-   "ecosystems": [],
-   "entries_or_images_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 6,
    "frameworks": [
     "sphinx"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "semver",
+   "kind": "python-project",
    "languages": [
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "pyproject.toml",
+   "provenance": "build",
    "root": ".",
    "source_files": 35,
    "surfaces": [],
-   "unit": "project",
+   "unit": "semver",
    "used_by": [],
    "uses": []
   }
@@ -240,7 +278,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "semver",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -257,11 +295,23 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/autobuild"
      },
      {
       "ecosystem": "github-actions",
       "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "pypi",
@@ -359,7 +409,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 24,
     "technologies": {
      "dependabot": {
       "file/declared": 1
@@ -408,9 +458,9 @@
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 3,
-   "scope": 7
+   "conflict": 1,
+   "omission": 4,
+   "scope": 6
   },
   "technologies": [
    "dependabot",

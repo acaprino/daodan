@@ -57,31 +57,37 @@
   "ai_records_verified_stub": true,
   "case": "mattermost-mobile",
   "commit": "b8b7310b5f88ffb924ae9321a8450127b8b1599d",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "b771943f9d9bab94bb137d254705ecefe70eaeff3f29493035d5142f7d110e36",
-   "premap": "a093b32e267d4b7f54916b8cb4e80f80a59a2f9668fab8f78b646bf78e99d767",
-   "stack": "2284e0162973e89e6754e93e3a1e8d11f746d6c3d7766806e6de16e61c6f8f9c",
-   "technologies": "6f0294402c54e98112f2232b28e893302ede03f1512483641c1c8f569dede287"
+   "modules": "4df86559cbb5ec10d1a91a73def3f7455a4c7c3aa53a7426a481113a28118eec",
+   "premap": "f21730008d0c789774a4f3b57bc2bc42b9462483e680509a1d7679561ef33bb7",
+   "stack": "253f71c1665c2e151ce84ed65f083777dae7b2a74f4240816d7b97c3c8685ce4",
+   "technologies": "226c765505a6d0f68b94e06d2922de3c7c7fdb9ef27e5cb1a4c2345b00e07219"
   },
   "gaps": {
    "modules": {
+    "dependency_check_unavailable": 6,
     "manifest_unreadable": 7,
-    "model_not_run": 5,
-    "model_unit_missing": 11,
+    "model_failed": 1,
+    "model_partial": 37,
+    "model_unit_missing": 1,
+    "ownership_ambiguous": 1,
     "submodule_absent": 1,
-    "toolchain_undeclared": 2
+    "toolchain_undeclared": 1
    },
    "premap": {
-    "code_outside_units": 28,
+    "code_outside_units": 8,
+    "dependency_check_unavailable": 6,
     "manifest_unreadable": 7,
-    "model_not_run": 5,
-    "model_unit_missing": 11,
+    "model_failed": 1,
+    "model_partial": 37,
+    "model_unit_missing": 1,
     "no_analyzer": 5,
     "not_executed": 3,
     "submodule_absent": 1,
-    "toolchain_undeclared": 2
+    "toolchain_unavailable": 1,
+    "toolchain_undeclared": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -92,10 +98,35 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.012,
+    "seconds": 0.022,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -103,115 +134,115 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.023,
+    "seconds": 0.052,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.032,
+    "seconds": 0.056,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.014,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.07,
-    "state": "not_needed"
+    "seconds": 160.368,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.001,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.01,
+    "seconds": 0.014,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.233,
+    "seconds": 0.363,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.009,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.01,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.037,
+    "seconds": 0.042,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.024,
+    "seconds": 0.037,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
     "seconds": 0.001,
     "state": "ran"
    },
-   "gradle@9.9.1": {
-    "seconds": 0.01,
-    "state": "not_run"
+   "gradle@9.0.0": {
+    "seconds": 261.71,
+    "state": "ran"
    },
    "just@1.59.0": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.014,
+    "seconds": 0.536,
     "state": "ran"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.009,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.026,
+    "seconds": 0.027,
     "state": "not_needed"
    },
    "maven@3.10.0": {
-    "seconds": 0.01,
+    "seconds": 0.018,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.01,
+    "seconds": 0.014,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.052,
+    "seconds": 0.395,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.178,
+    "seconds": 0.076,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 61.977,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
     "seconds": 0.003,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.002,
-    "state": "not_run"
+   "npm@11.12.1": {
+    "seconds": 41.181,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.01,
+    "seconds": 0.023,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -219,31 +250,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.052,
+    "seconds": 0.084,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.047,
+    "seconds": 0.051,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.018,
+    "seconds": 0.025,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.011,
+    "seconds": 0.014,
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.028,
+    "seconds": 0.04,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.069,
-    "state": "not_run"
+    "seconds": 104.055,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.054,
+    "seconds": 0.115,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -251,23 +282,23 @@
     "state": "not_needed"
    },
    "stack-analyser@1.27.6-daodan.32": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.012,
+    "seconds": 0.027,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.012,
-    "state": "not_run"
+    "seconds": 262.475,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.012,
+    "seconds": 0.019,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -275,11 +306,11 @@
     "state": "not_needed"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.009,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -288,14 +319,256 @@
    }
   },
   "repo": "https://github.com/mattermost/mattermost-mobile",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 3.3,
-   "snapshot": 92.2
+   "find_modules": 897.4,
+   "snapshot": 113.7
   }
  },
  "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "mattermost-calls-native",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "libraries/@mattermost/calls-native/package.json",
+   "provenance": "build",
+   "root": "libraries/@mattermost/calls-native",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "@mattermost/calls-native",
+   "used_by": [
+    "mattermost-mobile"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mattermost-rnshare",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "libraries/@mattermost/rnshare/package.json",
+   "provenance": "build",
+   "root": "libraries/@mattermost/rnshare",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "@mattermost/rnshare",
+   "used_by": [
+    "mattermost-mobile"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "mattermost-rnutils",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "libraries/@mattermost/rnutils/package.json",
+   "provenance": "build",
+   "root": "libraries/@mattermost/rnutils",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "@mattermost/rnutils",
+   "used_by": [
+    "mattermost-mobile"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "mattermost-secure-pdf-viewer",
+   "kind": "npm-package",
+   "languages": [
+    "c",
+    "typescript"
+   ],
+   "manifest": "libraries/@mattermost/secure-pdf-viewer/package.json",
+   "provenance": "build",
+   "root": "libraries/@mattermost/secure-pdf-viewer",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "@mattermost/secure-pdf-viewer",
+   "used_by": [
+    "mattermost-mobile"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "android",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "libraries/@mattermost/calls-native/android/build.gradle",
+   "provenance": "build",
+   "root": "libraries/@mattermost/calls-native/android",
+   "source_files": 5,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "android@libraries/@mattermost/calls-native/android",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "android@libraries/@mattermost/hardware-keyboard/android",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "libraries/@mattermost/hardware-keyboard/android/build.gradle",
+   "provenance": "build",
+   "root": "libraries/@mattermost/hardware-keyboard/android",
+   "source_files": 4,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "android@libraries/@mattermost/hardware-keyboard/android",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "android@libraries/@mattermost/rnshare/android",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "libraries/@mattermost/rnshare/android/build.gradle",
+   "provenance": "build",
+   "root": "libraries/@mattermost/rnshare/android",
+   "source_files": 10,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "android@libraries/@mattermost/rnshare/android",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "android@libraries/@mattermost/rnutils/android",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "libraries/@mattermost/rnutils/android/build.gradle",
+   "provenance": "build",
+   "root": "libraries/@mattermost/rnutils/android",
+   "source_files": 12,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "android@libraries/@mattermost/rnutils/android",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "android@libraries/@mattermost/secure-pdf-viewer/android",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "libraries/@mattermost/secure-pdf-viewer/android/build.gradle",
+   "provenance": "build",
+   "root": "libraries/@mattermost/secure-pdf-viewer/android",
+   "source_files": 36,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "android@libraries/@mattermost/secure-pdf-viewer/android",
+   "used_by": [],
+   "uses": []
+  },
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
@@ -320,16 +593,153 @@
    "uses": []
   },
   {
-   "command_nodes_count": 96,
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mattermost-hardware-keyboard",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "libraries/@mattermost/hardware-keyboard/package.json",
+   "provenance": "build",
+   "root": "libraries/@mattermost/hardware-keyboard",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "mattermost-hardware-keyboard",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 56,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 33,
+   "frameworks": [
+    "android",
+    "expojs",
+    "react",
+    "react-native",
+    "swiftui",
+    "uikit"
+   ],
+   "has_tool_start": true,
+   "id": "mattermost-mobile",
+   "kind": "npm-package",
+   "languages": [
+    "c",
+    "java",
+    "javascript",
+    "kotlin",
+    "python",
+    "typescript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 3005,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "mattermost-mobile",
+   "used_by": [],
+   "uses": [
+    "@mattermost/calls-native",
+    "@mattermost/rnshare",
+    "@mattermost/rnutils",
+    "@mattermost/secure-pdf-viewer"
+   ]
+  },
+  {
+   "command_nodes_count": 31,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "express"
+   ],
+   "has_tool_start": false,
+   "id": "mattermost-mobile-e2e",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "detox/package.json",
+   "provenance": "build",
+   "root": "detox",
+   "source_files": 375,
+   "surfaces": [],
+   "unit": "mattermost-mobile-e2e",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 18,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mattermost-mobile-maestro",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "detox/maestro/package.json",
+   "provenance": "build",
+   "root": "detox/maestro",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "mattermost-mobile-maestro",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mattermost-mobile-test-runner",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "test-runner/build.gradle.kts",
+   "provenance": "build",
+   "root": "test-runner",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "mattermost-mobile-test-runner",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 56,
    "declared_starts_count": 1,
    "ecosystems": [
     "bundler"
    ],
-   "entries_or_images_count": 1,
+   "entries_or_images_count": 0,
    "frameworks": [
     "android",
     "expojs",
-    "express",
     "react",
     "react-native",
     "swiftui",
@@ -349,7 +759,7 @@
    "manifest": "Gemfile",
    "provenance": "build",
    "root": ".",
-   "source_files": 3473,
+   "source_files": 3005,
    "surfaces": [
     "android"
    ],
@@ -363,6 +773,257 @@
    "github"
   ],
   "modules": [
+   {
+    "id": "android",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.tools.build:gradle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.facebook.react:react-native"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 3
+     }
+    }
+   },
+   {
+    "id": "android@libraries/@mattermost/hardware-keyboard/android",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.tools.build:gradle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.facebook.react:react-native"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 3
+     }
+    }
+   },
+   {
+    "id": "android@libraries/@mattermost/rnshare/android",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.work:work-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.tools.build:gradle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.facebook.react:react-native"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 5
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "android@libraries/@mattermost/rnutils/android",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "robolectric",
+      "name": "org.robolectric:robolectric"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.window:window"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.window:window-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.window:window-rxjava3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.tools.build:gradle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.facebook.react:react-native"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxandroid"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.reactivex.rxjava3:rxjava"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 6
+     },
+     "robolectric": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "android@libraries/@mattermost/secure-pdf-viewer/android",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.security:security-crypto"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.tools.build:gradle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.facebook.react:react-native"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.mattermost:mattermost-android-pdfium"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-stdlib"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 22
+     }
+    }
+   },
    {
     "id": "fastlane",
     "libraries": [
@@ -396,7 +1057,56 @@
     }
    },
    {
-    "id": "project",
+    "id": "mattermost-calls-native",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "objectivec": {
+      "source/declared": 1
+     },
+     "swift": {
+      "extension/declared": 3
+     },
+     "typescript": {
+      "extension/declared": 1
+     },
+     "uikit": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mattermost-hardware-keyboard",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "objectivec": {
+      "source/declared": 1
+     },
+     "swift": {
+      "extension/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mattermost-mobile",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -435,6 +1145,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "actions/upload-artifact"
      },
      {
@@ -443,11 +1157,31 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "aws-actions/configure-aws-credentials"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/autobuild"
      },
      {
       "ecosystem": "github-actions",
       "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mattermost/mattermost-test-automation-toolkit"
      },
      {
       "ecosystem": "github-actions",
@@ -471,7 +1205,27 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "mattermost/mattermost-test-system-io"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "mattermost/mattermost-test-system-io/.github/actions/test-system-io-report-upload"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ruby/setup-ruby"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "thollander/actions-comment-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "maven",
@@ -480,28 +1234,8 @@
      },
      {
       "ecosystem": "maven",
-      "id": "android",
-      "name": "com.android.library:com.android.library.gradle.plugin"
-     },
-     {
-      "ecosystem": "maven",
       "id": "firebase",
       "name": "com.google.firebase:firebase-messaging"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "junit",
-      "name": "junit:junit"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "mockito",
-      "name": "org.mockito:mockito-core"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "robolectric",
-      "name": "org.robolectric:robolectric"
      },
      {
       "ecosystem": "maven",
@@ -513,31 +1247,11 @@
      },
      {
       "ecosystem": "maven",
-      "name": "androidx.security:security-crypto"
-     },
-     {
-      "ecosystem": "maven",
       "name": "androidx.test:core"
      },
      {
       "ecosystem": "maven",
       "name": "androidx.test:runner"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "androidx.window:window"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "androidx.window:window-core"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "androidx.window:window-rxjava3"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "androidx.work:work-runtime"
      },
      {
       "ecosystem": "maven",
@@ -573,19 +1287,15 @@
      },
      {
       "ecosystem": "maven",
-      "name": "com.facebook.react:react-native"
-     },
-     {
-      "ecosystem": "maven",
       "name": "com.facebook.react:react-native-gradle-plugin"
      },
      {
       "ecosystem": "maven",
-      "name": "com.github.mattermost:mattermost-android-pdfium"
+      "name": "com.google.android.material:material"
      },
      {
       "ecosystem": "maven",
-      "name": "com.google.android.material:material"
+      "name": "com.google.firebase:firebase-messaging"
      },
      {
       "ecosystem": "maven",
@@ -594,6 +1304,26 @@
      {
       "ecosystem": "maven",
       "name": "com.google.gms:google-services"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp-brotli"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp-urlconnection"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okio:okio"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.github.react-native-community:jsc-android-intl"
      },
      {
       "ecosystem": "maven",
@@ -609,23 +1339,7 @@
      },
      {
       "ecosystem": "maven",
-      "name": "io.reactivex.rxjava3:rxandroid"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "io.reactivex.rxjava3:rxjava"
-     },
-     {
-      "ecosystem": "maven",
       "name": "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.jetbrains.kotlin.jvm"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin"
      },
      {
       "ecosystem": "maven",
@@ -638,10 +1352,6 @@
      {
       "ecosystem": "maven",
       "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.mockito.kotlin:mockito-kotlin"
      },
      {
       "ecosystem": "npm",
@@ -790,11 +1500,6 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "@mattermost/calls-native"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "@mattermost/commonmark"
      },
      {
@@ -826,21 +1531,6 @@
       "ecosystem": "npm",
       "group": "dependencies",
       "name": "@mattermost/react-native-turbo-log"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@mattermost/rnshare"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@mattermost/rnutils"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@mattermost/secure-pdf-viewer"
      },
      {
       "ecosystem": "npm",
@@ -1160,56 +1850,14 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "id": "aws",
-      "name": "@aws-sdk/client-s3"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "aws",
-      "name": "@aws-sdk/lib-storage"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "axios",
-      "name": "axios"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "detox",
-      "name": "detox"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "dotenv",
-      "name": "dotenv"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "id": "eslint",
       "name": "eslint"
      },
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "id": "express",
-      "name": "express"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "id": "husky",
       "name": "husky"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "jest",
-      "name": "babel-jest"
      },
      {
       "ecosystem": "npm",
@@ -1222,12 +1870,6 @@
       "group": "devDependencies",
       "id": "jest",
       "name": "jest-cli"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "momentjs",
-      "name": "moment-timezone"
      },
      {
       "ecosystem": "npm",
@@ -1249,11 +1891,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "@babel/plugin-proposal-class-properties"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "@babel/plugin-proposal-decorators"
      },
      {
@@ -1265,11 +1902,6 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "@babel/plugin-transform-flow-strip-types"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@babel/plugin-transform-modules-commonjs"
      },
      {
       "ecosystem": "npm",
@@ -1290,11 +1922,6 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "@babel/runtime"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@jest/test-sequencer"
      },
      {
       "ecosystem": "npm",
@@ -1359,7 +1986,1604 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
+      "name": "@types/pako"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/querystringify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-native-dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-syntax-highlighter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/tinycolor2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/tough-cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/url-parse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-formatjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-module-resolver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-header"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-expo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jetifier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "mmjstool"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "nock"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "patch-package"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-test-renderer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "timezones.json"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tough-cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "cocoapods"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rexml"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 151,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "aws": {
+      "package/declared": 4
+     },
+     "bash": {
+      "extension/declared": 3
+     },
+     "bundler": {
+      "file/declared": 1
+     },
+     "c": {
+      "extension/declared": 1
+     },
+     "cocoapods": {
+      "file/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "expo-router": {
+      "package/declared": 1
+     },
+     "expojs": {
+      "package/declared": 1
+     },
+     "firebase": {
+      "package/declared": 1
+     },
+     "firebase.messaging": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 25
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 2
+     },
+     "husky": {
+      "package/declared": 1
+     },
+     "ios": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 3
+     },
+     "javascript": {
+      "extension/declared": 8
+     },
+     "jest": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "jsx": {
+      "extension/declared": 545
+     },
+     "kotlin": {
+      "extension/declared": 4
+     },
+     "livekit": {
+      "package/declared": 2
+     },
+     "momentjs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "objectivec": {
+      "source/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-native": {
+      "package/declared": 1
+     },
+     "react-native-elements": {
+      "package/declared": 1
+     },
+     "react-navigation": {
+      "package/declared": 4
+     },
+     "ruby": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "sentry": {
+      "package/declared": 1
+     },
+     "swift": {
+      "extension/declared": 28
+     },
+     "swiftui": {
+      "source/declared": 37
+     },
+     "testinglibrary": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 708,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "uikit": {
+      "source/declared": 8
+     },
+     "watermelondb": {
+      "package/declared": 1
+     },
+     "xcode": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mattermost-mobile-e2e",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "aws",
+      "name": "@aws-sdk/client-s3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "aws",
+      "name": "@aws-sdk/lib-storage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "detox",
+      "name": "detox"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "express",
+      "name": "express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "babel-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "momentjs",
+      "name": "moment-timezone"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-proposal-class-properties"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-modules-commonjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@jest/test-sequencer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/tough-cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "async"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "axios-cookiejar-support"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-module-resolver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "client-oauth2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "deepmerge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "form-data"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-circus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-junit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-stare"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "junit-report-merger"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "patch-package"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "recursive-readdir"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "sanitize-filename"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "shelljs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tough-cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tslib"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "xml2js"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 39,
+    "technologies": {
+     "aws": {
+      "package/declared": 2
+     },
+     "aws.s3": {
+      "package/declared": 1
+     },
+     "axios": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 3
+     },
+     "detox": {
+      "package/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "express": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "jest": {
+      "package/declared": 3
+     },
+     "momentjs": {
+      "package/declared": 1
+     },
+     "node-test": {
+      "source/declared": 28
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 30,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mattermost-mobile-maestro",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
       "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 4,
+    "technologies": {
+     "axios": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 2
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "maestro": {
+      "file/declared": 12
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mattermost-mobile-test-runner",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito.kotlin:mockito-kotlin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gradle": {
+      "file/declared": 1
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 3
+     },
+     "mockito": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mattermost-rnshare",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mattermost-rnutils",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "objectivec": {
+      "source/declared": 1
+     },
+     "swift": {
+      "extension/declared": 4
+     },
+     "typescript": {
+      "extension/declared": 1
+     },
+     "uikit": {
+      "source/declared": 3
+     }
+    }
+   },
+   {
+    "id": "mattermost-secure-pdf-viewer",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "objectivec": {
+      "source/declared": 1
+     },
+     "swift": {
+      "extension/declared": 5
+     },
+     "typescript": {
+      "extension/declared": 1
+     },
+     "uikit": {
+      "source/declared": 9
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "aws",
+      "name": "aws-actions/configure-aws-credentials"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "ruby",
+      "name": "ruby/setup-ruby"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "anthropics/claude-code-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "aws-actions/configure-aws-credentials"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/autobuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mattermost/mattermost-test-automation-toolkit"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mattermost/mattermost-test-automation-toolkit/.github/workflows/pr-test-analysis-override.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mattermost/mattermost-test-automation-toolkit/.github/workflows/pr-test-analysis.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mattermost/mattermost-test-automation-toolkit/actions/e2e-test-rerun"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mattermost/mattermost-test-automation-toolkit/actions/e2e-test-watch"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mattermost/mattermost-test-automation-toolkit/actions/e2e-test-watch/record"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mattermost/mattermost-test-system-io"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mattermost/mattermost-test-system-io/.github/actions/test-system-io-report-upload"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ruby/setup-ruby"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "thollander/actions-comment-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.application:com.android.application.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "firebase",
+      "name": "com.google.firebase:firebase-messaging"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.constraintlayout:constraintlayout"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test:runner"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.tools.build:gradle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.facebook.fresco:animated-gif"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.facebook.fresco:animated-webp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.facebook.fresco:webpsupport"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.facebook.react.rootproject:com.facebook.react.rootproject.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.facebook.react:com.facebook.react.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.facebook.react:hermes-android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.facebook.react:react-android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.facebook.react:react-native-gradle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.material:material"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.firebase:firebase-messaging"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.gms.google-services:com.google.gms.google-services.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.gms:google-services"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp-brotli"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp-urlconnection"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okio:okio"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.github.react-native-community:jsc-android-intl"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.jsonwebtoken:jjwt-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.jsonwebtoken:jjwt-impl"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.jsonwebtoken:jjwt-orgjson"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-gradle-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin:kotlin-stdlib"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "expo-router",
+      "name": "expo-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "expojs",
+      "name": "expo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "livekit",
+      "name": "@livekit/react-native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "livekit",
+      "name": "livekit-client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "momentjs",
+      "name": "moment-timezone"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-native",
+      "name": "react-native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-native-elements",
+      "name": "@rneui/base"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-navigation",
+      "name": "@react-navigation/bottom-tabs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-navigation",
+      "name": "@react-navigation/native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-navigation",
+      "name": "@react-navigation/native-stack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-navigation",
+      "name": "@react-navigation/stack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sentry",
+      "name": "@sentry/react-native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "watermelondb",
+      "name": "@nozbe/watermelondb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@formatjs/intl-datetimeformat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@formatjs/intl-displaynames"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@formatjs/intl-getcanonicallocales"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@formatjs/intl-listformat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@formatjs/intl-locale"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@formatjs/intl-numberformat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@formatjs/intl-pluralrules"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@formatjs/intl-relativetimeformat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@gorhom/bottom-sheet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@gorhom/portal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@livekit/react-native-webrtc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mattermost/calls"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mattermost/commonmark"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mattermost/compass-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mattermost/hardware-keyboard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mattermost/react-native-emm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mattermost/react-native-network-client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mattermost/react-native-paste-input"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mattermost/react-native-turbo-log"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@msgpack/msgpack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@preeternal/react-native-cookie-manager"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-camera-roll/camera-roll"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-clipboard/clipboard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-community/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-community/cli-platform-android"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-community/cli-platform-ios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-community/datetimepicker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-community/netinfo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-documents/picker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-documents/viewer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-vector-icons/common"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@shopify/flash-list"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "base-64"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "commonmark-react-renderer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "deep-equal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "emoji-regex"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-application"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-crypto"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-device"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-image"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-linear-gradient"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-splash-screen"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-store-review"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-video-thumbnails"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-web-browser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fflate"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fuse.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "grapheme-splitter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "html-entities"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "js-sha256"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mime-db"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "node-html-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "path-to-regexp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "prismjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ratex-react-native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-freeze"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-intl"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-gesture-handler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-haptic-feedback"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-image-picker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-keyboard-controller"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-keychain"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-localize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-nitro-bg-timer-plus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-nitro-modules"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-notifications"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-performance"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-permissions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-reanimated"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-safe-area-context"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-screens"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-share"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-svg"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-url-polyfill"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-video"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-walkthrough-tooltip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-worklets"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-syntax-highlighter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tinycolor2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "url-parse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "husky",
+      "name": "husky"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react-native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/eslint-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-proposal-decorators"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-class-properties"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-flow-strip-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/plugin-transform-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@react-native/babel-preset"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@react-native/eslint-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@react-native/metro-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@react-native/typescript-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@stylistic/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/base-64"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/commonmark"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/commonmark-react-renderer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/deep-equal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/mime-db"
      },
      {
       "ecosystem": "npm",
@@ -1424,32 +3648,12 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "async"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "axios-cookiejar-support"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "babel-plugin-formatjs"
      },
      {
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "babel-plugin-module-resolver"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "client-oauth2"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "deepmerge"
      },
      {
       "ecosystem": "npm",
@@ -1479,37 +3683,12 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "form-data"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "jest-circus"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "jest-expo"
      },
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "jest-junit"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "jest-stare"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "jetifier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "junit-report-merger"
      },
      {
       "ecosystem": "npm",
@@ -1534,21 +3713,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "recursive-readdir"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "sanitize-filename"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "shelljs"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "timezones.json"
      },
      {
@@ -1564,22 +3728,11 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "tslib"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "tsx"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "uuid"
      },
      {
       "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "xml2js"
+      "name": "postcss"
      },
      {
       "ecosystem": "rubygems",
@@ -1590,43 +3743,29 @@
       "name": "rexml"
      }
     ],
-    "mentioned": [
-     "github"
-    ],
-    "resolved_libraries": 193,
+    "mentioned": [],
+    "resolved_libraries": 151,
     "technologies": {
      "android": {
-      "package/declared": 6
-     },
-     "aws": {
-      "package/declared": 6
-     },
-     "aws.s3": {
       "package/declared": 1
      },
-     "axios": {
-      "package/declared": 2
+     "aws": {
+      "package/declared": 4
      },
      "bash": {
-      "extension/declared": 8
+      "extension/declared": 3
      },
      "bundler": {
       "file/declared": 1
      },
      "c": {
-      "extension/declared": 2
+      "extension/declared": 1
      },
      "cocoapods": {
       "file/declared": 1
      },
      "dependabot": {
       "file/declared": 1
-     },
-     "detox": {
-      "package/declared": 1
-     },
-     "dotenv": {
-      "package/declared": 1
      },
      "eslint": {
       "file/declared": 1,
@@ -1636,9 +3775,6 @@
       "package/declared": 1
      },
      "expojs": {
-      "package/declared": 1
-     },
-     "express": {
       "package/declared": 1
      },
      "firebase": {
@@ -1654,7 +3790,7 @@
       "package/declared": 1
      },
      "gradle": {
-      "file/declared": 8
+      "file/declared": 2
      },
      "husky": {
       "package/declared": 1
@@ -1666,47 +3802,35 @@
       "extension/declared": 3
      },
      "javascript": {
-      "extension/declared": 14
+      "extension/declared": 8
      },
      "jest": {
       "file/declared": 1,
-      "package/declared": 5
+      "package/declared": 2
      },
      "jsx": {
-      "extension/declared": 550
-     },
-     "junit": {
-      "package/declared": 3
+      "extension/declared": 545
      },
      "kotlin": {
-      "extension/declared": 46
+      "extension/declared": 4
      },
      "livekit": {
       "package/declared": 2
      },
-     "maestro": {
-      "file/declared": 12
-     },
-     "mockito": {
+     "momentjs": {
       "package/declared": 1
      },
-     "momentjs": {
-      "package/declared": 2
-     },
-     "node-test": {
-      "source/declared": 28
-     },
      "nodejs": {
-      "file/declared": 8
+      "file/declared": 1
      },
      "npm": {
-      "file/declared": 3
+      "file/declared": 1
      },
      "nvm": {
       "file/declared": 1
      },
      "objectivec": {
-      "source/declared": 6
+      "source/declared": 2
      },
      "python": {
       "extension/declared": 1
@@ -1723,9 +3847,6 @@
      "react-navigation": {
       "package/declared": 4
      },
-     "robolectric": {
-      "package/declared": 2
-     },
      "ruby": {
       "file/declared": 1,
       "package/declared": 1
@@ -1734,7 +3855,7 @@
       "package/declared": 1
      },
      "swift": {
-      "extension/declared": 41
+      "extension/declared": 28
      },
      "swiftui": {
       "source/declared": 37
@@ -1743,12 +3864,12 @@
       "package/declared": 1
      },
      "typescript": {
-      "extension/declared": 745,
-      "file/declared": 3,
-      "package/declared": 3
+      "extension/declared": 708,
+      "file/declared": 1,
+      "package/declared": 1
      },
      "uikit": {
-      "source/declared": 21
+      "source/declared": 8
      },
      "watermelondb": {
       "package/declared": 1
@@ -1760,9 +3881,9 @@
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 20,
-   "scope": 34
+   "conflict": 48,
+   "omission": 24,
+   "scope": 31
   },
   "technologies": [
    "android",
@@ -1837,6 +3958,21 @@
   ],
   "surfaces_by_root": {
    ".": [
+    "android"
+   ],
+   "libraries/@mattermost/calls-native/android": [
+    "android"
+   ],
+   "libraries/@mattermost/hardware-keyboard/android": [
+    "android"
+   ],
+   "libraries/@mattermost/rnshare/android": [
+    "android"
+   ],
+   "libraries/@mattermost/rnutils/android": [
+    "android"
+   ],
+   "libraries/@mattermost/secure-pdf-viewer/android": [
     "android"
    ]
   }

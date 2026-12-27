@@ -8,28 +8,34 @@
   "ai_records_verified_stub": true,
   "case": "localsend",
   "commit": "d1e6198f401939a9b76854f406f7dbb27d67a808",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "e9b306f30e0d5ac1b24fa6d05d7595d963d69a32f09308175da5d513d0f798ff",
-   "premap": "e8c1bb887443fb8b5680fdd1a744a06c2b5cd7edaf07267a4e69db1bd4fdd649",
-   "stack": "f695dd0a819e947d4e5aaaf19e4f8967f15fa863b6fc095b2c184593d85864bc",
-   "technologies": "440c16146ce3fc5ae73c4e125bb642926820dae1b1c92cbb016286bea274825b"
+   "modules": "73d3d9ccdff497ca8002b244fe0d304aa8ca997847c0f5bfd6c442f86ef12b0f",
+   "premap": "29d51029bd3ecaf257fca8c51906a248c9df148fff537cc7a92f6f0bf00d572a",
+   "stack": "9b9d1ed48354d7e26a64b0d8091b1df8e82ab0fd7d563b73656160a68feee6b2",
+   "technologies": "c1be1b0a89a394fae32c6f11c88db54acc9086d5e323b4aa94d7171b99ea7ae2"
   },
   "gaps": {
    "modules": {
     "manifest_unreadable": 2,
-    "model_not_run": 5,
-    "model_unit_missing": 15,
+    "model_failed": 4,
+    "model_partial": 22,
+    "model_unit_missing": 1,
+    "ownership_ambiguous": 1,
     "submodule_absent": 1,
     "toolchain_undeclared": 2
    },
    "premap": {
-    "code_outside_units": 15,
+    "code_outside_units": 9,
+    "image_build_unstated": 1,
     "manifest_unreadable": 2,
-    "model_not_run": 5,
-    "model_unit_missing": 15,
+    "model_failed": 4,
+    "model_partial": 22,
+    "model_unit_missing": 1,
     "no_analyzer": 9,
+    "no_tests": 2,
+    "not_executed": 1,
     "submodule_absent": 1,
     "toolchain_undeclared": 2
    },
@@ -40,10 +46,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -51,35 +82,35 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.003,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.01,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.012,
-    "state": "not_run"
+    "seconds": 135.865,
+    "state": "ran"
    },
    "cargo@1.99.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 38.345,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "cmake@4.4.5": {
-    "seconds": 0.005,
-    "state": "not_run"
+   "cmake@4.5.2": {
+    "seconds": 196.618,
+    "state": "ran"
    },
    "compose@5.6.1": {
-    "seconds": 0.038,
+    "seconds": 0.044,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -91,27 +122,27 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.024,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.245,
     "state": "ran"
    },
-   "gradle@9.9.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+   "gradle@8.13": {
+    "seconds": 67.093,
+    "state": "ran"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.005,
+    "seconds": 0.007,
     "state": "ran"
    },
    "lerna@daodan/premap/v2": {
@@ -119,7 +150,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "maven@3.10.0": {
@@ -127,15 +158,15 @@
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.017,
+    "seconds": 0.272,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -151,7 +182,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.019,
+    "seconds": 0.021,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -159,7 +190,7 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.008,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -167,8 +198,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.013,
-    "state": "not_run"
+    "seconds": 83.017,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -183,11 +214,11 @@
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.006,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -196,11 +227,11 @@
    }
   },
   "repo": "https://github.com/localsend/localsend",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 22.1,
-   "snapshot": 13.9
+   "find_modules": 525.0,
+   "snapshot": 9.3
   }
  },
  "runnable_baseline": [
@@ -210,25 +241,20 @@
    "ecosystems": [
     "pub"
    ],
-   "entries_or_images_count": 0,
+   "entries_or_images_count": 32,
    "frameworks": [
-    "axum",
     "flutter"
    ],
    "has_tool_start": false,
    "id": "localsend-workspace",
    "kind": "dart-workspace",
-   "languages": [
-    "html",
-    "rust"
-   ],
+   "languages": [],
    "manifest": "pubspec.yaml",
    "provenance": "build",
    "root": ".",
-   "source_files": 97,
+   "source_files": 0,
    "surfaces": [
-    "android",
-    "tui"
+    "android"
    ],
    "unit": "_localsend_workspace",
    "used_by": [],
@@ -256,6 +282,61 @@
    "unit": "build_tool",
    "used_by": [],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "localsend",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "rust"
+   ],
+   "manifest": "packages/core/Cargo.toml",
+   "provenance": "build",
+   "root": "packages/core",
+   "source_files": 62,
+   "surfaces": [],
+   "unit": "localsend",
+   "used_by": [
+    "localsend-cli",
+    "rust_lib_localsend_app",
+    "server"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "localsend-cli",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "cli/Cargo.toml",
+   "provenance": "build",
+   "root": "cli",
+   "source_files": 24,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "localsend-cli",
+   "used_by": [],
+   "uses": [
+    "localsend"
+   ]
   },
   {
    "command_nodes_count": 0,
@@ -308,13 +389,11 @@
    "has_tool_start": false,
    "id": "localsend-isolates",
    "kind": "dart-package",
-   "languages": [
-    "rust"
-   ],
+   "languages": [],
    "manifest": "packages/localsend_isolates/pubspec.yaml",
    "provenance": "build",
    "root": "packages/localsend_isolates",
-   "source_files": 16,
+   "source_files": 0,
    "surfaces": [
     "android"
    ],
@@ -328,6 +407,31 @@
    ]
   },
   {
+   "command_nodes_count": 7,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "flutter"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "cargo-workspace",
+   "languages": [],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  },
+  {
    "command_nodes_count": 2,
    "declared_starts_count": 0,
    "ecosystems": [
@@ -335,7 +439,6 @@
    ],
    "entries_or_images_count": 0,
    "frameworks": [
-    "android",
     "flutter",
     "flutter-test"
    ],
@@ -352,11 +455,138 @@
    "surfaces": [
     "android"
    ],
-   "unit": "rust_lib_localsend_app",
+   "unit": "rust_lib_localsend_app@packages/localsend_isolates/rust_builder",
    "used_by": [
     "localsend_isolates"
    ],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "rust-lib-localsend-app@packages/localsend_isolates/rust",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "packages/localsend_isolates/rust/Cargo.toml",
+   "provenance": "build",
+   "root": "packages/localsend_isolates/rust",
+   "source_files": 16,
+   "surfaces": [],
+   "unit": "rust_lib_localsend_app@packages/localsend_isolates/rust",
+   "used_by": [
+    "localsend_isolates"
+   ],
+   "uses": [
+    "localsend"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "rust-lib-localsend-app@packages/localsend_isolates/rust_builder/android",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": "packages/localsend_isolates/rust_builder/android/build.gradle",
+   "provenance": "build",
+   "root": "packages/localsend_isolates/rust_builder/android",
+   "source_files": 0,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "rust_lib_localsend_app@packages/localsend_isolates/rust_builder/android",
+   "used_by": [
+    "localsend_isolates"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "rust-lib-localsend-app@packages/localsend_isolates/rust_builder/linux",
+   "kind": "cmake-project",
+   "languages": [],
+   "manifest": "packages/localsend_isolates/rust_builder/linux/CMakeLists.txt",
+   "provenance": "build",
+   "root": "packages/localsend_isolates/rust_builder/linux",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "rust_lib_localsend_app@packages/localsend_isolates/rust_builder/linux",
+   "used_by": [
+    "localsend_isolates"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "rust-lib-localsend-app@packages/localsend_isolates/rust_builder/windows",
+   "kind": "cmake-project",
+   "languages": [],
+   "manifest": "packages/localsend_isolates/rust_builder/windows/CMakeLists.txt",
+   "provenance": "build",
+   "root": "packages/localsend_isolates/rust_builder/windows",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "rust_lib_localsend_app@packages/localsend_isolates/rust_builder/windows",
+   "used_by": [
+    "localsend_isolates"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "axum"
+   ],
+   "has_tool_start": true,
+   "id": "server",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "server/Cargo.toml",
+   "provenance": "build",
+   "root": "server",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "server",
+   "used_by": [],
+   "uses": [
+    "localsend"
+   ]
   },
   {
    "command_nodes_count": 0,
@@ -467,6 +697,240 @@
     }
    },
    {
+    "id": "localsend",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "hyper-rust",
+      "name": "hyper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "rustls",
+      "name": "rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ed25519-dalek"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "flate2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "form_urlencoded"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http-body-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hyper-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "if-addrs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lru"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pem"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "percent-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rcgen"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rsa"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sha2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "socket2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "time"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-tungstenite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tungstenite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-normalization"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "webrtc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "x509-parser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 351,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "hyper-rust": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 13,
+      "file/declared": 1
+     },
+     "rustls": {
+      "package/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
     "id": "localsend-app",
     "libraries": [
      {
@@ -476,7 +940,19 @@
      },
      {
       "ecosystem": "maven",
+      "name": "com.android.application"
+     },
+     {
+      "ecosystem": "maven",
       "name": "dev.flutter.flutter-gradle-plugin:dev.flutter.flutter-gradle-plugin.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.flutter.flutter-plugin-loader"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android"
      },
      {
       "ecosystem": "pub",
@@ -817,25 +1293,48 @@
     }
    },
    {
-    "id": "localsend-isolates",
+    "id": "localsend-cli",
     "libraries": [
      {
       "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "winresource"
+     },
+     {
+      "ecosystem": "crates",
       "group": "dependencies",
-      "id": "flutter-rust-bridge",
-      "name": "flutter_rust_bridge"
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "crossterm",
+      "name": "crossterm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
       "id": "tokio",
       "name": "tokio"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "tracing",
-      "name": "tracing"
      },
      {
       "ecosystem": "crates",
@@ -850,23 +1349,102 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
+      "name": "dirs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "gethostname"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mime_guess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pem"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "qrcode"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ratatui-explorer"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rcgen"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
       "name": "tokio-util"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "tracing-android"
+      "name": "toml"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "tracing-subscriber"
+      "name": "unicode-width"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "uuid"
      },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "walkdir"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 469,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crossterm": {
+      "package/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "localsend-isolates",
+    "libraries": [
      {
       "ecosystem": "pub",
       "id": "dart-mappable",
@@ -944,9 +1522,6 @@
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "cargo": {
-      "file/declared": 1
-     },
      "dart": {
       "extension/declared": 14,
       "file/declared": 1
@@ -958,22 +1533,12 @@
       "package/declared": 1
      },
      "flutter-rust-bridge": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "flutter-test": {
       "package/declared": 1
      },
      "refena": {
-      "package/declared": 1
-     },
-     "rust": {
-      "extension/declared": 3,
-      "file/declared": 1
-     },
-     "tokio": {
-      "package/declared": 1
-     },
-     "tracing": {
       "package/declared": 1
      }
     }
@@ -981,277 +1546,6 @@
    {
     "id": "localsend-workspace",
     "libraries": [
-     {
-      "ecosystem": "crates",
-      "group": "build-dependencies",
-      "name": "winresource"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "axum",
-      "name": "axum"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "clap",
-      "name": "clap"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "crossterm",
-      "name": "crossterm"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "hyper-rust",
-      "name": "hyper"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "ratatui",
-      "name": "ratatui"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "reqwest",
-      "name": "reqwest"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "rustls",
-      "name": "rustls"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "serde",
-      "name": "serde"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "serde-json",
-      "name": "serde_json"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "tokio",
-      "name": "tokio"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "tracing",
-      "name": "tracing"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "anyhow"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "base64"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "bytes"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "dirs"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "ed25519-dalek"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "flate2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "form_urlencoded"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "futures-util"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "gethostname"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "http-body-util"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "hyper-util"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "if-addrs"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "libc"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "lru"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "mime_guess"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "pem"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "percent-encoding"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "qrcode"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "rand"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "ratatui-explorer"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "rcgen"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "rsa"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "sha2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "socket2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "thiserror"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "time"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tokio-cron-scheduler"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tokio-rustls"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tokio-stream"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tokio-tungstenite"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tokio-util"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "toml"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tracing-subscriber"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tungstenite"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "unicode-normalization"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "unicode-width"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "uuid"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "walkdir"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "webrtc"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "x509-parser"
-     },
      {
       "ecosystem": "github-actions",
       "id": "azure",
@@ -1304,7 +1598,19 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "fedora"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "flutter"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "flutter-actions/setup-flutter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
      },
      {
       "ecosystem": "github-actions",
@@ -1312,15 +1618,20 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "vedantmgoyal9/winget-releaser"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
      }
     ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "axum": {
-      "package/declared": 1
-     },
      "azure": {
       "package/declared": 4
      },
@@ -1328,16 +1639,10 @@
       "extension/declared": 1
      },
      "cargo": {
-      "file/declared": 4
-     },
-     "clap": {
-      "package/declared": 1
+      "file/declared": 1
      },
      "crates-io": {
       "file/declared": 1
-     },
-     "crossterm": {
-      "package/declared": 1
      },
      "dart": {
       "extension/declared": 1,
@@ -1346,7 +1651,123 @@
      "dependabot": {
       "file/declared": 1
      },
-     "docker": {
+     "flutter": {
+      "package/declared": 8
+     },
+     "github.actions": {
+      "file/declared": 18
+     },
+     "rust": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "azure",
+      "name": "azure/login"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "flutter",
+      "name": "subosito/flutter-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "AppImageCrafters/build-appimage"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "Mattraks/delete-workflow-runs"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "Swatinem/rust-cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions-rs/toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-release-asset"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "azure/trusted-signing-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "fedora"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "flutter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "flutter-actions/setup-flutter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "release-drafter/release-drafter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal9/winget-releaser"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "azure": {
+      "package/declared": 4
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "dart": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "dependabot": {
       "file/declared": 1
      },
      "flutter": {
@@ -1355,49 +1776,14 @@
      "github.actions": {
       "file/declared": 18
      },
-     "hyper-rust": {
-      "package/declared": 1
-     },
-     "ratatui": {
-      "package/declared": 1
-     },
-     "reqwest": {
-      "package/declared": 1
-     },
      "rust": {
-      "extension/declared": 20,
-      "file/declared": 4,
-      "package/declared": 1
-     },
-     "rustls": {
-      "package/declared": 1
-     },
-     "serde": {
-      "package/declared": 3
-     },
-     "serde-json": {
-      "package/declared": 3
-     },
-     "tokio": {
-      "package/declared": 3
-     },
-     "tracing": {
-      "package/declared": 2
+      "file/declared": 1
      }
     }
    },
    {
     "id": "rust-lib-localsend-app",
     "libraries": [
-     {
-      "ecosystem": "maven",
-      "id": "android",
-      "name": "com.android.library:com.android.library.gradle.plugin"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "com.android.tools.build:gradle"
-     },
      {
       "ecosystem": "pub",
       "id": "flutter-test",
@@ -1423,17 +1809,11 @@
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "android": {
-      "package/declared": 1
-     },
      "bash": {
       "extension/declared": 1
      },
      "c": {
       "extension/declared": 2
-     },
-     "cmake": {
-      "file/declared": 2
      },
      "dart": {
       "file/declared": 1
@@ -1443,9 +1823,220 @@
      },
      "flutter-test": {
       "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rust-lib-localsend-app@packages/localsend_isolates/rust",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "flutter-rust-bridge",
+      "name": "flutter_rust_bridge"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-android"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 375,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "flutter-rust-bridge": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rust-lib-localsend-app@packages/localsend_isolates/rust_builder/android",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.tools.build:gradle"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
      },
      "gradle": {
       "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rust-lib-localsend-app@packages/localsend_isolates/rust_builder/linux",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cmake": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rust-lib-localsend-app@packages/localsend_isolates/rust_builder/windows",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cmake": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "server",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "axum",
+      "name": "axum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-cron-scheduler"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 371,
+    "technologies": {
+     "axum": {
+      "package/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 4,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
      }
     }
    },
@@ -1468,9 +2059,9 @@
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 14,
-   "scope": 35
+   "conflict": 4,
+   "omission": 16,
+   "scope": 41
   },
   "technologies": [
    "android",
@@ -1517,19 +2108,47 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "69bb6726afe6719c5886705813731008595ba9000554b25848c89ed63517c474",
+    "declared_in": "cli/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "cli",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cbc145a00d3d8fc5df81f103a4598807787d1b380e5214536394126a1081ee55",
+    "declared_in": "server/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "server",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {
    ".": [
-    "android",
-    "tui"
+    "android"
    ],
    "app": [
     "android"
+   ],
+   "cli": [
+    "tui"
    ],
    "packages/localsend_isolates": [
     "android"
    ],
    "packages/localsend_isolates/rust_builder": [
+    "android"
+   ],
+   "packages/localsend_isolates/rust_builder/android": [
     "android"
    ]
   }

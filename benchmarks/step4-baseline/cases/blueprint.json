@@ -8,28 +8,28 @@
   "ai_records_verified_stub": true,
   "case": "blueprint",
   "commit": "1cb05f067987edbb730617f2400fa0f1b721a782",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "abf840a6f44f369b82f710672f99215ceea29d67ef965c1b98477174fb023da9",
-   "premap": "04666e5cca5202421e877d2039ca8969441ad25a4122bcd805b4e71719c65b09",
-   "stack": "8ad9aee847e538c45c239b010e7346c6fd6b9f558064d2a9125873bdad9f5c0d",
-   "technologies": "a951e929d31239f6f0aa51ebed84e485d48605f43a91d832149103990688f338"
+   "modules": "dcd2f8aa227a4ec5582b68cc0636a85c8e7812f77a0035f94b34ae7bbc7e467e",
+   "premap": "b445546da3bab598bd15bec53bb51be3b80c04d19f78ce69a30b5b99bce3d345",
+   "stack": "06d56936bf7fb160663b0a4df293a408d27c43cda084d14b68b081c8f8e5cf85",
+   "technologies": "ed9bcd9bfae0eac42edf69d20289a2788c237d17e1afbdb716bc17c9baa3c00c"
   },
   "gaps": {
    "modules": {
-    "member_missing": 21,
-    "model_not_run": 6,
-    "model_unit_missing": 25,
+    "model_failed": 4,
+    "model_partial": 2,
     "no_start_command": 1
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 6,
-    "model_unit_missing": 25,
+    "ci_not_read": 3,
+    "model_failed": 4,
+    "model_partial": 2,
     "no_analyzer": 1,
     "no_start_command": 1,
-    "not_executed": 1
+    "not_executed": 1,
+    "tests_run_elsewhere": 18
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -40,7 +40,32 @@
     "host_values_unreadable": 3
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.005,
@@ -51,19 +76,19 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.003,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.01,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.003,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.018,
+    "seconds": 0.029,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -71,27 +96,27 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.003,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.06,
+    "seconds": 0.098,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.005,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.021,
+    "seconds": 0.286,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.006,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -99,31 +124,31 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
-    "state": "not_needed"
-   },
-   "jvm-files@daodan/premap/v10": {
-    "seconds": 0.003,
-    "state": "not_needed"
-   },
-   "lerna@daodan/premap/v2": {
-    "seconds": 0.003,
-    "state": "not_run"
-   },
-   "make@4.3": {
-    "seconds": 0.005,
-    "state": "not_needed"
-   },
-   "meson@1.12.1": {
-    "seconds": 0.003,
-    "state": "not_needed"
-   },
-   "mise@2026.11.8": {
     "seconds": 0.001,
     "state": "not_needed"
    },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 39.29,
+    "state": "ran"
+   },
+   "make@4.3": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.029,
+    "seconds": 0.311,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -131,52 +156,52 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.117,
+    "seconds": 0.416,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 147.578,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.004,
+    "seconds": 0.007,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.008,
+    "seconds": 0.279,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.003,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 25.83,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 40.429,
+    "state": "ran"
    },
    "procfile@daodan/premap/v3": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.013,
+    "seconds": 0.019,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.008,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.006,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.004,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.018,
-    "state": "not_run"
+    "seconds": 109.428,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -191,15 +216,15 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 81.629,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.003,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -208,43 +233,59 @@
    }
   },
   "repo": "https://github.com/palantir/blueprint",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 2.2,
-   "snapshot": 26.4
+   "find_modules": 449.1,
+   "snapshot": 33.0
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 13,
+   "command_nodes_count": 14,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
    "frameworks": [],
    "has_tool_start": true,
-   "id": "colors",
-   "kind": "workspace-member",
+   "id": "blueprintjs-colors",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/colors/package.json",
    "provenance": "build",
    "root": "packages/colors",
    "source_files": 5,
    "surfaces": [],
-   "unit": "colors",
-   "used_by": [],
-   "uses": []
+   "unit": "@blueprintjs/colors",
+   "used_by": [
+    "@blueprintjs/core",
+    "@blueprintjs/datetime",
+    "@blueprintjs/datetime2",
+    "@blueprintjs/docs-app",
+    "@blueprintjs/docs-theme",
+    "@blueprintjs/labs",
+    "@blueprintjs/landing-app",
+    "@blueprintjs/select",
+    "@blueprintjs/stylelint-plugin",
+    "@blueprintjs/table",
+    "@blueprintjs/table-dev-app"
+   ],
+   "uses": [
+    "@blueprintjs/node-build-scripts"
+   ]
   },
   {
-   "command_nodes_count": 26,
+   "command_nodes_count": 31,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -252,25 +293,44 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "core",
-   "kind": "workspace-member",
+   "id": "blueprintjs-core",
+   "kind": "npm-package",
    "languages": [
     "css",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/core/package.json",
    "provenance": "build",
    "root": "packages/core",
    "source_files": 394,
    "surfaces": [],
-   "unit": "core",
-   "used_by": [],
-   "uses": []
+   "unit": "@blueprintjs/core",
+   "used_by": [
+    "@blueprintjs/datetime",
+    "@blueprintjs/datetime2",
+    "@blueprintjs/demo-app",
+    "@blueprintjs/docs-app",
+    "@blueprintjs/docs-data",
+    "@blueprintjs/docs-theme",
+    "@blueprintjs/labs",
+    "@blueprintjs/landing-app",
+    "@blueprintjs/select",
+    "@blueprintjs/table",
+    "@blueprintjs/table-dev-app"
+   ],
+   "uses": [
+    "@blueprintjs/colors",
+    "@blueprintjs/icons",
+    "@blueprintjs/node-build-scripts",
+    "@blueprintjs/stylelint-plugin",
+    "@blueprintjs/test-commons"
+   ]
   },
   {
-   "command_nodes_count": 20,
+   "command_nodes_count": 23,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -278,25 +338,185 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "datetime",
-   "kind": "workspace-member",
+   "id": "blueprintjs-datetime",
+   "kind": "npm-package",
    "languages": [
     "css",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/datetime/package.json",
    "provenance": "build",
    "root": "packages/datetime",
    "source_files": 85,
    "surfaces": [],
-   "unit": "datetime",
+   "unit": "@blueprintjs/datetime",
+   "used_by": [
+    "@blueprintjs/datetime2",
+    "@blueprintjs/demo-app",
+    "@blueprintjs/docs-app"
+   ],
+   "uses": [
+    "@blueprintjs/colors",
+    "@blueprintjs/core",
+    "@blueprintjs/icons",
+    "@blueprintjs/node-build-scripts",
+    "@blueprintjs/select",
+    "@blueprintjs/stylelint-plugin",
+    "@blueprintjs/test-commons"
+   ]
+  },
+  {
+   "command_nodes_count": 17,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "blueprintjs-datetime2",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/datetime2/package.json",
+   "provenance": "build",
+   "root": "packages/datetime2",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "@blueprintjs/datetime2",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@blueprintjs/colors",
+    "@blueprintjs/core",
+    "@blueprintjs/datetime",
+    "@blueprintjs/icons",
+    "@blueprintjs/node-build-scripts",
+    "@blueprintjs/stylelint-plugin"
+   ]
+  },
+  {
+   "command_nodes_count": 12,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "blueprintjs-demo-app",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/demo-app/package.json",
+   "provenance": "build",
+   "root": "packages/demo-app",
+   "source_files": 38,
+   "surfaces": [],
+   "unit": "@blueprintjs/demo-app",
+   "used_by": [],
+   "uses": [
+    "@blueprintjs/core",
+    "@blueprintjs/datetime",
+    "@blueprintjs/icons",
+    "@blueprintjs/labs",
+    "@blueprintjs/node-build-scripts",
+    "@blueprintjs/select",
+    "@blueprintjs/stylelint-plugin",
+    "@blueprintjs/table",
+    "@blueprintjs/webpack-build-scripts"
+   ]
+  },
+  {
+   "command_nodes_count": 12,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "blueprintjs-docs-app",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/docs-app/package.json",
+   "provenance": "build",
+   "root": "packages/docs-app",
+   "source_files": 255,
+   "surfaces": [],
+   "unit": "@blueprintjs/docs-app",
+   "used_by": [],
+   "uses": [
+    "@blueprintjs/colors",
+    "@blueprintjs/core",
+    "@blueprintjs/datetime",
+    "@blueprintjs/docs-data",
+    "@blueprintjs/docs-theme",
+    "@blueprintjs/icons",
+    "@blueprintjs/labs",
+    "@blueprintjs/node-build-scripts",
+    "@blueprintjs/select",
+    "@blueprintjs/stylelint-plugin",
+    "@blueprintjs/table",
+    "@blueprintjs/test-commons",
+    "@blueprintjs/webpack-build-scripts"
+   ]
+  },
+  {
+   "command_nodes_count": 8,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "blueprintjs-docs-data",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/docs-data/package.json",
+   "provenance": "build",
+   "root": "packages/docs-data",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "@blueprintjs/docs-data",
+   "used_by": [
+    "@blueprintjs/docs-app"
+   ],
+   "uses": [
+    "@blueprintjs/core",
+    "@blueprintjs/docs-theme",
+    "@blueprintjs/test-commons"
+   ]
   },
   {
    "command_nodes_count": 16,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -304,178 +524,91 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "datetime2",
-   "kind": "workspace-member",
+   "id": "blueprintjs-docs-theme",
+   "kind": "npm-package",
    "languages": [
     "css",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/datetime2",
-   "source_files": 7,
-   "surfaces": [],
-   "unit": "datetime2",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 11,
-   "declared_starts_count": 1,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 1,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": true,
-   "id": "demo-app",
-   "kind": "workspace-member",
-   "languages": [
-    "css",
-    "html",
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/demo-app",
-   "source_files": 38,
-   "surfaces": [],
-   "unit": "demo-app",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 11,
-   "declared_starts_count": 1,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 1,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": true,
-   "id": "docs-app",
-   "kind": "workspace-member",
-   "languages": [
-    "css",
-    "html",
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/docs-app",
-   "source_files": 255,
-   "surfaces": [],
-   "unit": "docs-app",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 7,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [],
-   "has_tool_start": false,
-   "id": "docs-data",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/docs-data",
-   "source_files": 11,
-   "surfaces": [],
-   "unit": "docs-data",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 15,
-   "declared_starts_count": 1,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 1,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": true,
-   "id": "docs-theme",
-   "kind": "workspace-member",
-   "languages": [
-    "css",
-    "typescript"
-   ],
-   "manifest": null,
+   "manifest": "packages/docs-theme/package.json",
    "provenance": "build",
    "root": "packages/docs-theme",
    "source_files": 52,
    "surfaces": [],
-   "unit": "docs-theme",
-   "used_by": [],
-   "uses": []
+   "unit": "@blueprintjs/docs-theme",
+   "used_by": [
+    "@blueprintjs/docs-app",
+    "@blueprintjs/docs-data"
+   ],
+   "uses": [
+    "@blueprintjs/colors",
+    "@blueprintjs/core",
+    "@blueprintjs/icons",
+    "@blueprintjs/node-build-scripts",
+    "@blueprintjs/select",
+    "@blueprintjs/stylelint-plugin"
+   ]
   },
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "eslint-config",
-   "kind": "workspace-member",
+   "id": "blueprintjs-eslint-config",
+   "kind": "npm-package",
    "languages": [
     "javascript"
    ],
-   "manifest": null,
+   "manifest": "packages/eslint-config/package.json",
    "provenance": "build",
    "root": "packages/eslint-config",
    "source_files": 4,
    "surfaces": [],
-   "unit": "eslint-config",
+   "unit": "@blueprintjs/eslint-config",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@blueprintjs/eslint-plugin"
+   ]
   },
   {
-   "command_nodes_count": 5,
+   "command_nodes_count": 7,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "eslint-plugin",
-   "kind": "workspace-member",
+   "id": "blueprintjs-eslint-plugin",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/eslint-plugin/package.json",
    "provenance": "build",
    "root": "packages/eslint-plugin",
    "source_files": 33,
    "surfaces": [],
-   "unit": "eslint-plugin",
-   "used_by": [],
-   "uses": []
+   "unit": "@blueprintjs/eslint-plugin",
+   "used_by": [
+    "@blueprintjs/eslint-config"
+   ],
+   "uses": [
+    "@blueprintjs/node-build-scripts"
+   ]
   },
   {
-   "command_nodes_count": 28,
+   "command_nodes_count": 31,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -483,27 +616,43 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "icons",
-   "kind": "workspace-member",
+   "id": "blueprintjs-icons",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/icons/package.json",
    "provenance": "build",
    "root": "packages/icons",
    "source_files": 63,
    "surfaces": [],
-   "unit": "icons",
-   "used_by": [],
-   "uses": []
+   "unit": "@blueprintjs/icons",
+   "used_by": [
+    "@blueprintjs/core",
+    "@blueprintjs/datetime",
+    "@blueprintjs/datetime2",
+    "@blueprintjs/demo-app",
+    "@blueprintjs/docs-app",
+    "@blueprintjs/docs-theme",
+    "@blueprintjs/landing-app",
+    "@blueprintjs/select",
+    "@blueprintjs/table",
+    "@blueprintjs/table-dev-app"
+   ],
+   "uses": [
+    "@blueprintjs/node-build-scripts",
+    "@blueprintjs/stylelint-plugin",
+    "@blueprintjs/test-commons"
+   ]
   },
   {
-   "command_nodes_count": 17,
+   "command_nodes_count": 18,
    "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 2,
@@ -511,25 +660,36 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "labs",
-   "kind": "workspace-member",
+   "id": "blueprintjs-labs",
+   "kind": "npm-package",
    "languages": [
     "css",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/labs/package.json",
    "provenance": "build",
    "root": "packages/labs",
    "source_files": 18,
    "surfaces": [],
-   "unit": "labs",
-   "used_by": [],
-   "uses": []
+   "unit": "@blueprintjs/labs",
+   "used_by": [
+    "@blueprintjs/demo-app",
+    "@blueprintjs/docs-app"
+   ],
+   "uses": [
+    "@blueprintjs/colors",
+    "@blueprintjs/core",
+    "@blueprintjs/node-build-scripts",
+    "@blueprintjs/stylelint-plugin",
+    "@blueprintjs/test-commons",
+    "@blueprintjs/webpack-build-scripts"
+   ]
   },
   {
-   "command_nodes_count": 10,
+   "command_nodes_count": 11,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -537,61 +697,88 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "landing-app",
-   "kind": "workspace-member",
+   "id": "blueprintjs-landing-app",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/landing-app/package.json",
    "provenance": "build",
    "root": "packages/landing-app",
    "source_files": 7,
    "surfaces": [],
-   "unit": "landing-app",
+   "unit": "@blueprintjs/landing-app",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@blueprintjs/colors",
+    "@blueprintjs/core",
+    "@blueprintjs/icons",
+    "@blueprintjs/node-build-scripts",
+    "@blueprintjs/stylelint-plugin",
+    "@blueprintjs/webpack-build-scripts"
+   ]
   },
   {
    "command_nodes_count": 1,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "node-build-scripts",
-   "kind": "workspace-member",
+   "id": "blueprintjs-node-build-scripts",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/node-build-scripts/package.json",
    "provenance": "build",
    "root": "packages/node-build-scripts",
    "source_files": 22,
    "surfaces": [],
-   "unit": "node-build-scripts",
-   "used_by": [],
+   "unit": "@blueprintjs/node-build-scripts",
+   "used_by": [
+    "@blueprintjs/colors",
+    "@blueprintjs/core",
+    "@blueprintjs/datetime",
+    "@blueprintjs/datetime2",
+    "@blueprintjs/demo-app",
+    "@blueprintjs/docs-app",
+    "@blueprintjs/docs-theme",
+    "@blueprintjs/eslint-plugin",
+    "@blueprintjs/icons",
+    "@blueprintjs/labs",
+    "@blueprintjs/landing-app",
+    "@blueprintjs/select",
+    "@blueprintjs/stylelint-plugin",
+    "@blueprintjs/table",
+    "@blueprintjs/table-dev-app",
+    "@blueprintjs/test-commons",
+    "@blueprintjs/webpack-build-scripts"
+   ],
    "uses": []
   },
   {
    "command_nodes_count": 30,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
-   "entries_or_images_count": 1,
+   "entries_or_images_count": 2,
    "frameworks": [
     "react"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "pnpm-workspace",
+   "id": "blueprintjs-root",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
@@ -603,14 +790,15 @@
    "root": ".",
    "source_files": 12,
    "surfaces": [],
-   "unit": "project",
+   "unit": "@blueprintjs/root",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 20,
+   "command_nodes_count": 23,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -618,50 +806,80 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "select",
-   "kind": "workspace-member",
+   "id": "blueprintjs-select",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/select/package.json",
    "provenance": "build",
    "root": "packages/select",
    "source_files": 44,
    "surfaces": [],
-   "unit": "select",
-   "used_by": [],
-   "uses": []
+   "unit": "@blueprintjs/select",
+   "used_by": [
+    "@blueprintjs/datetime",
+    "@blueprintjs/demo-app",
+    "@blueprintjs/docs-app",
+    "@blueprintjs/docs-theme"
+   ],
+   "uses": [
+    "@blueprintjs/colors",
+    "@blueprintjs/core",
+    "@blueprintjs/icons",
+    "@blueprintjs/node-build-scripts",
+    "@blueprintjs/stylelint-plugin",
+    "@blueprintjs/test-commons"
+   ]
   },
   {
-   "command_nodes_count": 5,
+   "command_nodes_count": 7,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "stylelint-plugin",
-   "kind": "workspace-member",
+   "id": "blueprintjs-stylelint-plugin",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/stylelint-plugin/package.json",
    "provenance": "build",
    "root": "packages/stylelint-plugin",
    "source_files": 40,
    "surfaces": [],
-   "unit": "stylelint-plugin",
-   "used_by": [],
-   "uses": []
+   "unit": "@blueprintjs/stylelint-plugin",
+   "used_by": [
+    "@blueprintjs/core",
+    "@blueprintjs/datetime",
+    "@blueprintjs/datetime2",
+    "@blueprintjs/demo-app",
+    "@blueprintjs/docs-app",
+    "@blueprintjs/docs-theme",
+    "@blueprintjs/icons",
+    "@blueprintjs/labs",
+    "@blueprintjs/landing-app",
+    "@blueprintjs/select",
+    "@blueprintjs/table",
+    "@blueprintjs/table-dev-app"
+   ],
+   "uses": [
+    "@blueprintjs/colors",
+    "@blueprintjs/node-build-scripts"
+   ]
   },
   {
-   "command_nodes_count": 20,
+   "command_nodes_count": 23,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -669,25 +887,37 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "table",
-   "kind": "workspace-member",
+   "id": "blueprintjs-table",
+   "kind": "npm-package",
    "languages": [
     "css",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/table/package.json",
    "provenance": "build",
    "root": "packages/table",
    "source_files": 113,
    "surfaces": [],
-   "unit": "table",
-   "used_by": [],
-   "uses": []
+   "unit": "@blueprintjs/table",
+   "used_by": [
+    "@blueprintjs/demo-app",
+    "@blueprintjs/docs-app",
+    "@blueprintjs/table-dev-app"
+   ],
+   "uses": [
+    "@blueprintjs/colors",
+    "@blueprintjs/core",
+    "@blueprintjs/icons",
+    "@blueprintjs/node-build-scripts",
+    "@blueprintjs/stylelint-plugin",
+    "@blueprintjs/test-commons"
+   ]
   },
   {
-   "command_nodes_count": 10,
+   "command_nodes_count": 11,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -695,27 +925,36 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "table-dev-app",
-   "kind": "workspace-member",
+   "id": "blueprintjs-table-dev-app",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/table-dev-app/package.json",
    "provenance": "build",
    "root": "packages/table-dev-app",
    "source_files": 12,
    "surfaces": [],
-   "unit": "table-dev-app",
+   "unit": "@blueprintjs/table-dev-app",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@blueprintjs/colors",
+    "@blueprintjs/core",
+    "@blueprintjs/icons",
+    "@blueprintjs/node-build-scripts",
+    "@blueprintjs/stylelint-plugin",
+    "@blueprintjs/table",
+    "@blueprintjs/webpack-build-scripts"
+   ]
   },
   {
-   "command_nodes_count": 7,
+   "command_nodes_count": 8,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
@@ -723,42 +962,54 @@
     "react"
    ],
    "has_tool_start": false,
-   "id": "test-commons",
-   "kind": "workspace-member",
+   "id": "blueprintjs-test-commons",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/test-commons/package.json",
    "provenance": "build",
    "root": "packages/test-commons",
    "source_files": 12,
    "surfaces": [],
-   "unit": "test-commons",
-   "used_by": [],
-   "uses": []
+   "unit": "@blueprintjs/test-commons",
+   "used_by": [
+    "@blueprintjs/core",
+    "@blueprintjs/datetime",
+    "@blueprintjs/docs-app",
+    "@blueprintjs/docs-data",
+    "@blueprintjs/icons",
+    "@blueprintjs/labs",
+    "@blueprintjs/select",
+    "@blueprintjs/table"
+   ],
+   "uses": [
+    "@blueprintjs/node-build-scripts"
+   ]
   },
   {
-   "command_nodes_count": 3,
+   "command_nodes_count": 4,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "tslint-config",
-   "kind": "workspace-member",
+   "id": "blueprintjs-tslint-config",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/tslint-config/package.json",
    "provenance": "build",
    "root": "packages/tslint-config",
    "source_files": 7,
    "surfaces": [],
-   "unit": "tslint-config",
+   "unit": "@blueprintjs/tslint-config",
    "used_by": [],
    "uses": []
   },
@@ -766,31 +1017,40 @@
    "command_nodes_count": 1,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "webpack-build-scripts",
-   "kind": "workspace-member",
+   "id": "blueprintjs-webpack-build-scripts",
+   "kind": "npm-package",
    "languages": [
     "javascript"
    ],
-   "manifest": null,
+   "manifest": "packages/webpack-build-scripts/package.json",
    "provenance": "build",
    "root": "packages/webpack-build-scripts",
    "source_files": 3,
    "surfaces": [],
-   "unit": "webpack-build-scripts",
-   "used_by": [],
-   "uses": []
+   "unit": "@blueprintjs/webpack-build-scripts",
+   "used_by": [
+    "@blueprintjs/demo-app",
+    "@blueprintjs/docs-app",
+    "@blueprintjs/labs",
+    "@blueprintjs/landing-app",
+    "@blueprintjs/table-dev-app"
+   ],
+   "uses": [
+    "@blueprintjs/node-build-scripts"
+   ]
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
    {
-    "id": "colors",
+    "id": "blueprintjs-colors",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -826,7 +1086,7 @@
     }
    },
    {
-    "id": "core",
+    "id": "blueprintjs-core",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1033,7 +1293,7 @@
     }
    },
    {
-    "id": "datetime",
+    "id": "blueprintjs-datetime",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1202,7 +1462,7 @@
     }
    },
    {
-    "id": "datetime2",
+    "id": "blueprintjs-datetime2",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1286,7 +1546,7 @@
     }
    },
    {
-    "id": "demo-app",
+    "id": "blueprintjs-demo-app",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1382,7 +1642,7 @@
     }
    },
    {
-    "id": "docs-app",
+    "id": "blueprintjs-docs-app",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1544,7 +1804,7 @@
     }
    },
    {
-    "id": "docs-data",
+    "id": "blueprintjs-docs-data",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1600,7 +1860,7 @@
     }
    },
    {
-    "id": "docs-theme",
+    "id": "blueprintjs-docs-theme",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1708,7 +1968,7 @@
     }
    },
    {
-    "id": "eslint-config",
+    "id": "blueprintjs-eslint-config",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1787,7 +2047,7 @@
     }
    },
    {
-    "id": "eslint-plugin",
+    "id": "blueprintjs-eslint-plugin",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1858,7 +2118,7 @@
     }
    },
    {
-    "id": "icons",
+    "id": "blueprintjs-icons",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2003,7 +2263,7 @@
     }
    },
    {
-    "id": "labs",
+    "id": "blueprintjs-labs",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2137,7 +2397,7 @@
     }
    },
    {
-    "id": "landing-app",
+    "id": "blueprintjs-landing-app",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2223,7 +2483,7 @@
     }
    },
    {
-    "id": "node-build-scripts",
+    "id": "blueprintjs-node-build-scripts",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2422,8 +2682,12 @@
     }
    },
    {
-    "id": "project",
+    "id": "blueprintjs-root",
     "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
      {
       "ecosystem": "npm",
       "group": "dependencies",
@@ -2637,6 +2901,62 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "culori"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@testing-library/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@vitest/coverage-v8"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "cheerio"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "classnames"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "enzyme"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "tslib"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "tsx"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "vitest"
      }
     ],
     "mentioned": [],
@@ -2713,7 +3033,7 @@
     }
    },
    {
-    "id": "select",
+    "id": "blueprintjs-select",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2847,7 +3167,7 @@
     }
    },
    {
-    "id": "stylelint-plugin",
+    "id": "blueprintjs-stylelint-plugin",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2933,7 +3253,7 @@
     }
    },
    {
-    "id": "table",
+    "id": "blueprintjs-table",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -3076,7 +3396,7 @@
     }
    },
    {
-    "id": "table-dev-app",
+    "id": "blueprintjs-table-dev-app",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -3161,7 +3481,7 @@
     }
    },
    {
-    "id": "test-commons",
+    "id": "blueprintjs-test-commons",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -3291,7 +3611,7 @@
     }
    },
    {
-    "id": "tslint-config",
+    "id": "blueprintjs-tslint-config",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -3342,7 +3662,7 @@
     }
    },
    {
-    "id": "webpack-build-scripts",
+    "id": "blueprintjs-webpack-build-scripts",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -3514,7 +3834,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 0,
+   "omission": 2,
    "scope": 112
   },
   "technologies": [

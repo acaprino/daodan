@@ -15,21 +15,19 @@
   "ai_records_verified_stub": true,
   "case": "reflex-llm-examples",
   "commit": "0aa66e0026785cf26c5218c30b428df7681a5fe1",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "11265e263ca05605ab3eba87d8e0e97c3d7550ee46105bfa3bf05bd300244ef2",
-   "premap": "10760aa3fc42908ebf58e0d8ecb0eef464afade5bcbafd286bf7e9c3ac5e0963",
-   "stack": "1c031baf9bef19dd2ea25863db57aa31f92b291fb8787192cadf782a41e90fff",
-   "technologies": "612bf8f569ec2b77d8e98e1707ea476f3cd7f9b7ff34ecd4542c547be8c6539f"
+   "modules": "b04d7ed18a6382eea4ebf11fa8274e1e06f1545e90f1d779d185aabf79d1d386",
+   "premap": "bb5888736d39d18bcdf3fa0270ef8f32733e62c5c9e3fa42f2465a490793b152",
+   "stack": "fbc542e71cca2bf4dd83e820d6b8bc93a0155ddf483bb304357078a8927c9030",
+   "technologies": "8ff0605bab96f125f0d8757e0875c918388ef45218b8fc149a8a40883fe3a8c1"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 2
-   },
+   "modules": {},
    "premap": {
-    "code_outside_units": 3,
-    "model_not_run": 2
+    "ci_not_read": 2,
+    "code_outside_units": 3
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -38,7 +36,20 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "api.github.com",
+    "port": "443",
+    "tool": "uv-pip"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv-pip"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -53,7 +64,7 @@
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -61,7 +72,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -73,7 +84,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.003,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -89,7 +100,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -141,15 +152,15 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -157,15 +168,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.014,
+    "seconds": 0.023,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 60.453,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.016,
+    "seconds": 0.031,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -189,8 +200,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.013,
-    "state": "not_run"
+    "seconds": 15.993,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -206,11 +217,11 @@
    }
   },
   "repo": "https://github.com/reflex-dev/reflex-llm-examples",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.8,
-   "snapshot": 1.7
+   "find_modules": 77.2,
+   "snapshot": 1.6
   }
  },
  "runnable_baseline": [
@@ -603,7 +614,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 104,
     "technologies": {
      "geminiai": {
       "package/declared": 1
@@ -659,7 +670,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 103,
     "technologies": {
      "geminiai": {
       "package/declared": 1
@@ -705,7 +716,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 103,
     "technologies": {
      "browseruse": {
       "package/declared": 1
@@ -749,7 +760,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 161,
     "technologies": {
      "ollama": {
       "package/declared": 1
@@ -769,6 +780,14 @@
     "id": "chat-with-pdf-locally",
     "libraries": [
      {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/repository-dispatch"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
       "ecosystem": "pypi",
       "id": "ollama",
       "name": "ollama"
@@ -784,7 +803,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 161,
     "technologies": {
      "javascript": {
       "extension/declared": 1
@@ -807,6 +826,14 @@
     "id": "deepseek-r1-chatui",
     "libraries": [
      {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/repository-dispatch"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
       "ecosystem": "pypi",
       "id": "langchain",
       "name": "langchain"
@@ -823,7 +850,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 75,
     "technologies": {
      "langchain": {
       "package/declared": 1
@@ -871,7 +898,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 144,
     "technologies": {
      "javascript": {
       "extension/declared": 1
@@ -916,7 +943,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 80,
     "technologies": {
      "geminiai": {
       "package/declared": 1
@@ -964,7 +991,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 89,
     "technologies": {
      "geminiai": {
       "package/declared": 1
@@ -1001,7 +1028,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 88,
     "technologies": {
      "python": {
       "extension/declared": 1,
@@ -1036,7 +1063,7 @@
     "mentioned": [
      "jina-reader"
     ],
-    "resolved_libraries": 0,
+    "resolved_libraries": 74,
     "technologies": {
      "aiohttp": {
       "package/declared": 1
@@ -1070,7 +1097,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 66,
     "technologies": {
      "geminiai": {
       "package/declared": 1
@@ -1118,7 +1145,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 204,
     "technologies": {
      "llamaindex": {
       "package/declared": 1

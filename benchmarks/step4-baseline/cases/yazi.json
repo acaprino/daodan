@@ -8,24 +8,22 @@
   "ai_records_verified_stub": true,
   "case": "yazi",
   "commit": "80a63dd5dda6cf69170129dc92aff8f5b2b6401a",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "15179161e3f00cf35c903795871389455e2a456e69c7d310036b5d76d64d0573",
-   "premap": "7a13726baa55133d118eca58e0c3ae26cb5b9a4819abcb0dcf95cd2190caa342",
-   "stack": "79d617ff2ec37c6d03bcaa180be355938e1ca6975a4fd66cab53cf082d975816",
-   "technologies": "0fd1af98bf298c92e89fa2ec4dc3d9c900c44697b034e453eb61ed1ef5889524"
+   "modules": "81619f924865059516ef74044c25b871dd8e13defc9ade4ac8598414a5423ed7",
+   "premap": "8a319684f9a9cf0cb5a4b99ac755c3f951a6a68ffe330bcf1dca88d8b26cf39b",
+   "stack": "a48eccf59b04a946d2e8291abe1cb36fb7ad8fe98f4cd9c2b9084601abce761b",
+   "technologies": "655207d3da6f8a62ad4e062abf90473c57267e0e0c18ac360b3ba94ab94844ba"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 33
+    "model_partial": 5
    },
    "premap": {
-    "code_outside_units": 32,
-    "model_not_run": 2,
-    "model_unit_missing": 33,
-    "no_analyzer": 6
+    "model_partial": 5,
+    "no_analyzer": 6,
+    "not_executed": 5
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -34,10 +32,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -45,51 +68,51 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.004,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.008,
+    "seconds": 0.018,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.021,
+    "seconds": 0.043,
     "state": "not_needed"
    },
    "cargo@1.99.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 55.589,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.004,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.067,
+    "seconds": 0.13,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.012,
+    "seconds": 0.527,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.007,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -101,27 +124,27 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.006,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.015,
+    "seconds": 0.022,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -129,51 +152,51 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.018,
+    "seconds": 0.027,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.009,
+    "seconds": 0.021,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.006,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.024,
-    "state": "not_run"
+    "seconds": 104.236,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "stack-analyser@1.27.6-daodan.32": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -182,36 +205,1305 @@
    }
   },
   "repo": "https://github.com/sxyazi/yazi",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.2,
-   "snapshot": 15.4
+   "find_modules": 162.1,
+   "snapshot": 28.1
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 4,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 19,
    "frameworks": [],
    "has_tool_start": false,
    "id": "project",
-   "kind": "source-tree",
-   "languages": [
-    "rust"
-   ],
-   "manifest": null,
-   "provenance": "virtual",
+   "kind": "cargo-workspace",
+   "languages": [],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
    "root": ".",
-   "source_files": 1433,
-   "surfaces": [
-    "tui"
-   ],
+   "source_files": 0,
+   "surfaces": [],
    "unit": "project",
    "used_by": [],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-actor",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-actor/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-actor",
+   "source_files": 159,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "yazi-actor",
+   "used_by": [
+    "yazi-fm"
+   ],
+   "uses": [
+    "yazi-binding",
+    "yazi-boot",
+    "yazi-config",
+    "yazi-core",
+    "yazi-dds",
+    "yazi-emulator",
+    "yazi-fs",
+    "yazi-macro",
+    "yazi-parser",
+    "yazi-plugin",
+    "yazi-proxy",
+    "yazi-runner",
+    "yazi-scheduler",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-term",
+    "yazi-tty",
+    "yazi-tui",
+    "yazi-vfs",
+    "yazi-watcher",
+    "yazi-widgets"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-adapter",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-adapter/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-adapter",
+   "source_files": 14,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "yazi-adapter",
+   "used_by": [
+    "yazi-cli",
+    "yazi-core",
+    "yazi-fm",
+    "yazi-plugin"
+   ],
+   "uses": [
+    "yazi-config",
+    "yazi-emulator",
+    "yazi-ffi",
+    "yazi-fs",
+    "yazi-macro",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-tty",
+    "yazi-widgets"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-binding",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-binding/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-binding",
+   "source_files": 73,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "yazi-binding",
+   "used_by": [
+    "yazi-actor",
+    "yazi-config",
+    "yazi-core",
+    "yazi-fm",
+    "yazi-fs",
+    "yazi-parser",
+    "yazi-plugin",
+    "yazi-runner",
+    "yazi-scheduler",
+    "yazi-vfs",
+    "yazi-watcher",
+    "yazi-widgets"
+   ],
+   "uses": [
+    "yazi-codegen",
+    "yazi-ffi",
+    "yazi-macro",
+    "yazi-shared",
+    "yazi-shim"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-boot",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-boot/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-boot",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "yazi-boot",
+   "used_by": [
+    "yazi-actor",
+    "yazi-cli",
+    "yazi-dds",
+    "yazi-fm",
+    "yazi-headless",
+    "yazi-parser",
+    "yazi-plugin"
+   ],
+   "uses": [
+    "yazi-fs",
+    "yazi-macro",
+    "yazi-shared",
+    "yazi-shim"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "yazi-build",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-build/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-build",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "yazi-build",
+   "used_by": [],
+   "uses": [
+    "yazi-macro",
+    "yazi-tty"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "yazi-cli",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-cli/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-cli",
+   "source_files": 25,
+   "surfaces": [],
+   "unit": "yazi-cli",
+   "used_by": [],
+   "uses": [
+    "yazi-adapter",
+    "yazi-boot",
+    "yazi-config",
+    "yazi-dds",
+    "yazi-emulator",
+    "yazi-fs",
+    "yazi-headless",
+    "yazi-macro",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-term",
+    "yazi-tty",
+    "yazi-version"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-codegen",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-codegen/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-codegen",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "yazi-codegen",
+   "used_by": [
+    "yazi-binding",
+    "yazi-config",
+    "yazi-fs",
+    "yazi-plugin",
+    "yazi-shared",
+    "yazi-shim"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-config",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-config/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-config",
+   "source_files": 94,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "yazi-config",
+   "used_by": [
+    "yazi-actor",
+    "yazi-adapter",
+    "yazi-cli",
+    "yazi-core",
+    "yazi-fm",
+    "yazi-headless",
+    "yazi-parser",
+    "yazi-plugin",
+    "yazi-proxy",
+    "yazi-runner",
+    "yazi-scheduler",
+    "yazi-tui",
+    "yazi-vfs"
+   ],
+   "uses": [
+    "yazi-binding",
+    "yazi-codegen",
+    "yazi-fs",
+    "yazi-macro",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-term",
+    "yazi-tty",
+    "yazi-widgets"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-core",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-core/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-core",
+   "source_files": 69,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "yazi-core",
+   "used_by": [
+    "yazi-actor",
+    "yazi-fm",
+    "yazi-parser",
+    "yazi-plugin",
+    "yazi-proxy"
+   ],
+   "uses": [
+    "yazi-adapter",
+    "yazi-binding",
+    "yazi-config",
+    "yazi-dds",
+    "yazi-fs",
+    "yazi-macro",
+    "yazi-runner",
+    "yazi-scheduler",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-term",
+    "yazi-tty",
+    "yazi-tui",
+    "yazi-watcher",
+    "yazi-widgets"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-dds",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-dds/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-dds",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "yazi-dds",
+   "used_by": [
+    "yazi-actor",
+    "yazi-cli",
+    "yazi-core",
+    "yazi-fm",
+    "yazi-headless",
+    "yazi-parser",
+    "yazi-plugin",
+    "yazi-proxy",
+    "yazi-scheduler",
+    "yazi-watcher"
+   ],
+   "uses": [
+    "yazi-boot",
+    "yazi-fs",
+    "yazi-macro",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-version"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-emulator",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-emulator/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-emulator",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "yazi-emulator",
+   "used_by": [
+    "yazi-actor",
+    "yazi-adapter",
+    "yazi-cli",
+    "yazi-fm",
+    "yazi-plugin",
+    "yazi-tui"
+   ],
+   "uses": [
+    "yazi-macro",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-term",
+    "yazi-tty"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-ffi",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-ffi/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-ffi",
+   "source_files": 30,
+   "surfaces": [],
+   "unit": "yazi-ffi",
+   "used_by": [
+    "yazi-adapter",
+    "yazi-binding",
+    "yazi-fm",
+    "yazi-fs",
+    "yazi-tty"
+   ],
+   "uses": [
+    "yazi-macro",
+    "yazi-shim"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "yazi-fm",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-fm/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-fm",
+   "source_files": 44,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "yazi-fm",
+   "used_by": [],
+   "uses": [
+    "yazi-actor",
+    "yazi-adapter",
+    "yazi-binding",
+    "yazi-boot",
+    "yazi-config",
+    "yazi-core",
+    "yazi-dds",
+    "yazi-emulator",
+    "yazi-ffi",
+    "yazi-fs",
+    "yazi-headless",
+    "yazi-macro",
+    "yazi-plugin",
+    "yazi-proxy",
+    "yazi-scheduler",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-term",
+    "yazi-tty",
+    "yazi-tui",
+    "yazi-version",
+    "yazi-vfs",
+    "yazi-watcher",
+    "yazi-widgets"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-fs",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-fs/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-fs",
+   "source_files": 134,
+   "surfaces": [],
+   "unit": "yazi-fs",
+   "used_by": [
+    "yazi-actor",
+    "yazi-adapter",
+    "yazi-boot",
+    "yazi-cli",
+    "yazi-config",
+    "yazi-core",
+    "yazi-dds",
+    "yazi-fm",
+    "yazi-headless",
+    "yazi-parser",
+    "yazi-plugin",
+    "yazi-runner",
+    "yazi-scheduler",
+    "yazi-vfs",
+    "yazi-watcher"
+   ],
+   "uses": [
+    "yazi-binding",
+    "yazi-codegen",
+    "yazi-ffi",
+    "yazi-macro",
+    "yazi-shared",
+    "yazi-shim"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-headless",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-headless/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-headless",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "yazi-headless",
+   "used_by": [
+    "yazi-cli",
+    "yazi-fm"
+   ],
+   "uses": [
+    "yazi-boot",
+    "yazi-config",
+    "yazi-dds",
+    "yazi-fs",
+    "yazi-macro",
+    "yazi-plugin",
+    "yazi-runner",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-vfs"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-macro",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-macro/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-macro",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "yazi-macro",
+   "used_by": [
+    "yazi-actor",
+    "yazi-adapter",
+    "yazi-binding",
+    "yazi-boot",
+    "yazi-build",
+    "yazi-cli",
+    "yazi-config",
+    "yazi-core",
+    "yazi-dds",
+    "yazi-emulator",
+    "yazi-ffi",
+    "yazi-fm",
+    "yazi-fs",
+    "yazi-headless",
+    "yazi-parser",
+    "yazi-plugin",
+    "yazi-proxy",
+    "yazi-runner",
+    "yazi-scheduler",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-term",
+    "yazi-tty",
+    "yazi-tui",
+    "yazi-vfs",
+    "yazi-watcher",
+    "yazi-widgets"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-packing",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "yazi-packing/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-packing",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "yazi-packing",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-parser",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-parser/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-parser",
+   "source_files": 99,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "yazi-parser",
+   "used_by": [
+    "yazi-actor"
+   ],
+   "uses": [
+    "yazi-binding",
+    "yazi-boot",
+    "yazi-config",
+    "yazi-core",
+    "yazi-dds",
+    "yazi-fs",
+    "yazi-macro",
+    "yazi-scheduler",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-term",
+    "yazi-vfs",
+    "yazi-widgets"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-plugin",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-plugin/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-plugin",
+   "source_files": 48,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "yazi-plugin",
+   "used_by": [
+    "yazi-actor",
+    "yazi-fm",
+    "yazi-headless"
+   ],
+   "uses": [
+    "yazi-adapter",
+    "yazi-binding",
+    "yazi-boot",
+    "yazi-codegen",
+    "yazi-config",
+    "yazi-core",
+    "yazi-dds",
+    "yazi-emulator",
+    "yazi-fs",
+    "yazi-macro",
+    "yazi-proxy",
+    "yazi-runner",
+    "yazi-scheduler",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-term",
+    "yazi-tty",
+    "yazi-vfs",
+    "yazi-widgets"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-proxy",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-proxy/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-proxy",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "yazi-proxy",
+   "used_by": [
+    "yazi-actor",
+    "yazi-fm",
+    "yazi-plugin"
+   ],
+   "uses": [
+    "yazi-config",
+    "yazi-core",
+    "yazi-dds",
+    "yazi-macro",
+    "yazi-scheduler",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-widgets"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-runner",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-runner/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-runner",
+   "source_files": 44,
+   "surfaces": [],
+   "unit": "yazi-runner",
+   "used_by": [
+    "yazi-actor",
+    "yazi-core",
+    "yazi-headless",
+    "yazi-plugin",
+    "yazi-scheduler",
+    "yazi-vfs"
+   ],
+   "uses": [
+    "yazi-binding",
+    "yazi-config",
+    "yazi-fs",
+    "yazi-macro",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-version"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-scheduler",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-scheduler/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-scheduler",
+   "source_files": 65,
+   "surfaces": [],
+   "unit": "yazi-scheduler",
+   "used_by": [
+    "yazi-actor",
+    "yazi-core",
+    "yazi-fm",
+    "yazi-parser",
+    "yazi-plugin",
+    "yazi-proxy"
+   ],
+   "uses": [
+    "yazi-binding",
+    "yazi-config",
+    "yazi-dds",
+    "yazi-fs",
+    "yazi-macro",
+    "yazi-runner",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-term",
+    "yazi-vfs"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-sftp",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-sftp/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-sftp",
+   "source_files": 46,
+   "surfaces": [],
+   "unit": "yazi-sftp",
+   "used_by": [
+    "yazi-vfs"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-shared",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-shared/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-shared",
+   "source_files": 144,
+   "surfaces": [],
+   "unit": "yazi-shared",
+   "used_by": [
+    "yazi-actor",
+    "yazi-adapter",
+    "yazi-binding",
+    "yazi-boot",
+    "yazi-cli",
+    "yazi-config",
+    "yazi-core",
+    "yazi-dds",
+    "yazi-emulator",
+    "yazi-fm",
+    "yazi-fs",
+    "yazi-headless",
+    "yazi-parser",
+    "yazi-plugin",
+    "yazi-proxy",
+    "yazi-runner",
+    "yazi-scheduler",
+    "yazi-tui",
+    "yazi-vfs",
+    "yazi-watcher",
+    "yazi-widgets"
+   ],
+   "uses": [
+    "yazi-codegen",
+    "yazi-macro",
+    "yazi-shim",
+    "yazi-term"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-shim",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-shim/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-shim",
+   "source_files": 77,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "yazi-shim",
+   "used_by": [
+    "yazi-actor",
+    "yazi-adapter",
+    "yazi-binding",
+    "yazi-boot",
+    "yazi-cli",
+    "yazi-config",
+    "yazi-core",
+    "yazi-dds",
+    "yazi-emulator",
+    "yazi-ffi",
+    "yazi-fm",
+    "yazi-fs",
+    "yazi-headless",
+    "yazi-parser",
+    "yazi-plugin",
+    "yazi-proxy",
+    "yazi-runner",
+    "yazi-scheduler",
+    "yazi-shared",
+    "yazi-term",
+    "yazi-tty",
+    "yazi-tui",
+    "yazi-vfs",
+    "yazi-watcher",
+    "yazi-widgets"
+   ],
+   "uses": [
+    "yazi-codegen",
+    "yazi-macro"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-term",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-term/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-term",
+   "source_files": 40,
+   "surfaces": [],
+   "unit": "yazi-term",
+   "used_by": [
+    "yazi-actor",
+    "yazi-cli",
+    "yazi-config",
+    "yazi-core",
+    "yazi-emulator",
+    "yazi-fm",
+    "yazi-parser",
+    "yazi-plugin",
+    "yazi-scheduler",
+    "yazi-shared",
+    "yazi-tui",
+    "yazi-widgets"
+   ],
+   "uses": [
+    "yazi-macro",
+    "yazi-shim",
+    "yazi-tty"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-tty",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-tty/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-tty",
+   "source_files": 19,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "yazi-tty",
+   "used_by": [
+    "yazi-actor",
+    "yazi-adapter",
+    "yazi-build",
+    "yazi-cli",
+    "yazi-config",
+    "yazi-core",
+    "yazi-emulator",
+    "yazi-fm",
+    "yazi-plugin",
+    "yazi-term",
+    "yazi-tui",
+    "yazi-widgets"
+   ],
+   "uses": [
+    "yazi-ffi",
+    "yazi-macro",
+    "yazi-shim"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-tui",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-tui/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-tui",
+   "source_files": 5,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "yazi-tui",
+   "used_by": [
+    "yazi-actor",
+    "yazi-core",
+    "yazi-fm"
+   ],
+   "uses": [
+    "yazi-config",
+    "yazi-emulator",
+    "yazi-macro",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-term",
+    "yazi-tty"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-version",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-version/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-version",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "yazi-version",
+   "used_by": [
+    "yazi-cli",
+    "yazi-dds",
+    "yazi-fm",
+    "yazi-runner"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-vfs",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-vfs/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-vfs",
+   "source_files": 43,
+   "surfaces": [],
+   "unit": "yazi-vfs",
+   "used_by": [
+    "yazi-actor",
+    "yazi-fm",
+    "yazi-headless",
+    "yazi-parser",
+    "yazi-plugin",
+    "yazi-scheduler",
+    "yazi-watcher"
+   ],
+   "uses": [
+    "yazi-binding",
+    "yazi-config",
+    "yazi-fs",
+    "yazi-macro",
+    "yazi-runner",
+    "yazi-sftp",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-widgets"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-watcher",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-watcher/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-watcher",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "yazi-watcher",
+   "used_by": [
+    "yazi-actor",
+    "yazi-core",
+    "yazi-fm"
+   ],
+   "uses": [
+    "yazi-binding",
+    "yazi-dds",
+    "yazi-fs",
+    "yazi-macro",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-vfs"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "yazi-widgets",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "yazi-widgets/Cargo.toml",
+   "provenance": "build",
+   "root": "yazi-widgets",
+   "source_files": 61,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "yazi-widgets",
+   "used_by": [
+    "yazi-actor",
+    "yazi-adapter",
+    "yazi-config",
+    "yazi-core",
+    "yazi-fm",
+    "yazi-parser",
+    "yazi-plugin",
+    "yazi-proxy",
+    "yazi-vfs"
+   ],
+   "uses": [
+    "yazi-binding",
+    "yazi-macro",
+    "yazi-shared",
+    "yazi-shim",
+    "yazi-term",
+    "yazi-tty"
+   ]
   }
  ],
  "stack_baseline": {
@@ -220,482 +1512,6 @@
    {
     "id": "project",
     "libraries": [
-     {
-      "ecosystem": "crates",
-      "group": "build-dependencies",
-      "name": "anyhow"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "build-dependencies",
-      "name": "cfg_aliases"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "build-dependencies",
-      "name": "vergen-gitcl"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "clap",
-      "name": "clap"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "hyper-rust",
-      "name": "hyper"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "ratatui",
-      "name": "ratatui-core"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "reqwest",
-      "name": "reqwest"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "rustls",
-      "name": "rustls"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "serde",
-      "name": "serde"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "serde-json",
-      "name": "serde_json"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "tokio",
-      "name": "tokio"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "tracing",
-      "name": "tracing"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "windows-rs",
-      "name": "windows-core"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "windows-rs",
-      "name": "windows-sys"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "ansi-to-tui"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "anyhow"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "arc-swap"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "async-priority-channel"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "base64"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "bitflags"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "chrono"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "clap_complete"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "clipboard-win"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "compact_str"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "data-encoding"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "deadpool"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "dirs"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "dispatch2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "ds_parser"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "dyn-clone"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "either"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "fdlimit"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "foldhash"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "form_urlencoded"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "futures"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "globset"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "hashbrown"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "http-body-util"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "hyper-util"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "image"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "indexmap"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "inventory"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "libc"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "log"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "lru"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "memchr"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "mlua"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "moxcms"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "notify"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "objc2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "objc2-core-foundation"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "objc2-disk-arbitration"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "objc2-foundation"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "ordered-float"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "palette"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "parking_lot"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "paste"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "percent-encoding"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "pin-project"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "proc-macro2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "quantette"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "quote"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "rand"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "ratatui-widgets"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "regex"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "regex-syntax"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "russh"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "rustix"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "scopeguard"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "serde_with"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "signal-hook"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "signal-hook-tokio"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "strum"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "syn"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "syntect"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "thiserror"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tikv-jemallocator"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tokio-stream"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tokio-util"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "toml"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tracing-appender"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tracing-core"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tracing-subscriber"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "trash"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "twox-hash"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "typed-path"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "uds_windows"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "unicode-normalization"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "unicode-segmentation"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "unicode-width"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "uzers"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "windows"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "yazi-prebuilt"
-     },
      {
       "ecosystem": "crates",
       "group": "workspace.dependencies",
@@ -1056,7 +1872,19 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "sccache"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "github-actions",
@@ -1065,6 +1893,14 @@
      {
       "ecosystem": "github-actions",
       "name": "vmactions/freebsd-vm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "yazi-rs/.github"
      },
      {
       "ecosystem": "github-actions",
@@ -1086,10 +1922,7 @@
       "extension/declared": 1
      },
      "cargo": {
-      "file/declared": 33
-     },
-     "clap": {
-      "package/declared": 5
+      "file/declared": 1
      },
      "crates-io": {
       "file/declared": 1
@@ -1100,47 +1933,2624 @@
      "github.actions": {
       "file/declared": 10
      },
-     "hyper-rust": {
-      "package/declared": 1
-     },
      "nix": {
       "file/declared": 1
      },
-     "ratatui": {
-      "package/declared": 12
+     "rust": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-actor",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui-core"
      },
-     "reqwest": {
-      "package/declared": 2
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "either"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "foldhash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inventory"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "paste"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "scopeguard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-stream"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 502,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
      },
      "rust": {
-      "extension/declared": 215,
-      "file/declared": 33
+      "extension/declared": 14,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-adapter",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ansi-to-tui"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inventory"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "moxcms"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "palette"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "quantette"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 396,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-binding",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "hyper-rust",
+      "name": "hyper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ansi-to-tui"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arc-swap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "form_urlencoded"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http-body-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hyper-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inventory"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "percent-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ratatui-widgets"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "scopeguard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_with"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-width"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 357,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "hyper-rust": {
+      "package/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 9,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "windows-rs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-boot",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 384,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-build",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 212,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-cli",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "toml"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "twox-hash"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 502,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 7,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-codegen",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "proc-macro2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "quote"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "syn"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 4,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-config",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arc-swap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "globset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inventory"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ratatui-widgets"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_with"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "toml"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 387,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 12,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-core",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dyn-clone"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ratatui-widgets"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_with"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "syntect"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-width"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "yazi-prebuilt"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 502,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 13,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-dds",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "foldhash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inventory"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "paste"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uds_windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 390,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-emulator",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arc-swap"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 246,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-ffi",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "data-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-core-foundation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-foundation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "scopeguard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 207,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 5,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "windows-rs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-fm",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ratatui-widgets"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "scopeguard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "signal-hook-tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tikv-jemallocator"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-appender"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 515,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 12,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-fs",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "cfg_aliases"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arc-swap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "data-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dirs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dispatch2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ds_parser"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "either"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "foldhash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inventory"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-core-foundation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-disk-arbitration"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "percent-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex-syntax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "scopeguard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_with"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "trash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-normalization"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 384,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 22,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "windows-rs": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "yazi-headless",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 502,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-macro",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inventory"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 2,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-packing",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-parser",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "paste"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_with"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 502,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 13,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-plugin",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ansi-to-tui"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inventory"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "percent-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ratatui-widgets"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "scopeguard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "twox-hash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-width"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 502,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 9,
+      "file/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-proxy",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 502,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-runner",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inventory"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "scopeguard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "syntect"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 398,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 10,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-scheduler",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-priority-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "foldhash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lru"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ordered-float"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 484,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 9,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-sftp",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pin-project"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "russh"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "typed-path"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 199,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-shared",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dyn-clone"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "foldhash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inventory"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ordered-float"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "paste"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "percent-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pin-project"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_with"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "typed-path"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 246,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 18,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "windows-rs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-shim",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "rustls",
+      "name": "rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arc-swap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "compact_str"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fdlimit"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "indexmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "percent-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ratatui-widgets"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "toml"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "twox-hash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "typed-path"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uds_windows"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-segmentation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-width"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uzers"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 187,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 20,
+      "file/declared": 1
      },
      "rustls": {
       "package/declared": 1
      },
      "serde": {
-      "package/declared": 14
-     },
-     "serde-json": {
-      "package/declared": 3
+      "package/declared": 1
      },
      "tokio": {
-      "package/declared": 25
-     },
-     "tracing": {
       "package/declared": 1
      },
      "windows-rs": {
-      "package/declared": 8
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-term",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "signal-hook"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 215,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 8,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "windows-rs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-tty",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustix"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 212,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "windows-rs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-tui",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 387,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-version",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "vergen-gitcl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 29,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-vfs",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "deadpool"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "either"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "foldhash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inventory"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pin-project"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "russh"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "scopeguard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "typed-path"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 478,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 5,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-watcher",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "foldhash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "notify"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 486,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "yazi-widgets",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "ratatui",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clipboard-win"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dyn-clone"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inventory"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mlua"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ratatui-widgets"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-width"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 359,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 6,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 61,
-   "scope": 10
+   "omission": 7,
+   "scope": 71
   },
   "technologies": [
    "bash",
@@ -1164,9 +4574,76 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "716bf268dfbcb01f2c343b5bc522456636e3f2f19ea41a03cbed8064abff4c93",
+    "declared_in": "yazi-cli/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "yazi-cli",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "85851fde8d48c8dd7a8765f1f93e45fe5cd14f3900714651b4c3c53c820462d3",
+    "declared_in": "yazi-fm/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "yazi-fm",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ff969d052683faa6ac62477e1cc83bc1ca3baa063b1694e571e890d232b7159d",
+    "declared_in": "yazi-build/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "yazi-build",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {
-   ".": [
+   "yazi-actor": [
+    "tui"
+   ],
+   "yazi-adapter": [
+    "tui"
+   ],
+   "yazi-binding": [
+    "tui"
+   ],
+   "yazi-config": [
+    "tui"
+   ],
+   "yazi-core": [
+    "tui"
+   ],
+   "yazi-fm": [
+    "tui"
+   ],
+   "yazi-parser": [
+    "tui"
+   ],
+   "yazi-plugin": [
+    "tui"
+   ],
+   "yazi-shim": [
+    "tui"
+   ],
+   "yazi-tty": [
+    "tui"
+   ],
+   "yazi-tui": [
+    "tui"
+   ],
+   "yazi-widgets": [
     "tui"
    ]
   }

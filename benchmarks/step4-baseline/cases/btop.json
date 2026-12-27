@@ -8,23 +8,26 @@
   "ai_records_verified_stub": true,
   "case": "btop",
   "commit": "dff655f59e11bd0a571df43ca9128a96466c35bf",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "546f0cf76dc1b73066937d9361fcb807a60b93342880be09524fe9de325993bd",
-   "premap": "93e68e6fd3aac0507809c396754e8c20b85e0a88c3d5193165d38637f3ba3e28",
-   "stack": "cbc65c5e9728f41c25e9dd9317e3be697ba3c95a56ce29de8e51be35e92cc9a6",
-   "technologies": "d51370d636824165aee1e64e89ecc4adfb739624cb492bd3c2c2448c5bc38fda"
+   "modules": "5a324973aecf94b30ac3180a3f21ba08f336c10fe661587c91e1970bcdb209c0",
+   "premap": "ae6716e58eb7e6b18a8d7d63bfe2dbd24d4d7fdb62ae5a95e6fe2a31496c76fb",
+   "stack": "a503d08ac00c9abbec50b2f0d4d928db403a0a81d8ea555836f80b60b65fec70",
+   "technologies": "8b1e8a4142e37c61e0afa20f406a5ff799c395176baa67c11bd83954633e69ff"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 3
+    "command_origin_missing": 1,
+    "compose_not_read": 3,
+    "model_failed": 1,
+    "model_partial": 4
    },
    "premap": {
-    "code_outside_units": 6,
-    "model_not_run": 3,
-    "model_unit_missing": 3,
+    "command_origin_missing": 1,
+    "compose_not_read": 3,
+    "model_failed": 1,
+    "model_partial": 4,
     "no_analyzer": 2
    },
    "stack": {
@@ -34,7 +37,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -45,7 +73,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -53,7 +81,7 @@
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
@@ -65,11 +93,11 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 73.888,
+    "state": "ran"
    },
    "compose@5.6.1": {
-    "seconds": 0.005,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -105,11 +133,11 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 4.583,
+    "state": "ran"
    },
    "meson@1.12.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -117,7 +145,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -133,7 +161,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -141,7 +169,7 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -149,8 +177,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 107.065,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -178,33 +206,35 @@
    }
   },
   "repo": "https://github.com/aristocratos/btop",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.6,
-   "snapshot": 9.8
+   "find_modules": 186.1,
+   "snapshot": 12.9
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 13,
+   "command_nodes_count": 31,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 9,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "obj-config-h",
+   "kind": "make-target",
    "languages": [
     "c",
     "cpp"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "Makefile",
+   "provenance": "build",
    "root": ".",
    "source_files": 63,
    "surfaces": [],
-   "unit": "project",
+   "unit": "obj/config.h",
    "used_by": [],
    "uses": []
   }
@@ -213,7 +243,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "obj-config-h",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -225,6 +255,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "alpine"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "diddlesnaps/snapcraft-review-action"
      },
      {
@@ -233,11 +267,19 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "rui314/setup-mold"
      },
      {
       "ecosystem": "github-actions",
       "name": "snapcore/action-build"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "github-actions",
@@ -282,7 +324,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 5,
+   "omission": 7,
    "scope": 0
   },
   "technologies": [

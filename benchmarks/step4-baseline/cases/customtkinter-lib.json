@@ -8,21 +8,17 @@
   "ai_records_verified_stub": true,
   "case": "customtkinter-lib",
   "commit": "33a77cb1dbe40a7d869d7d13567090e21e8846af",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "c05e9c3b2fa35dad10ca04363e7283f3311c3c9d69fea8a10e4c8de0fc667c36",
-   "premap": "7e5e79eefc3584f263836f1731992c3ec4b7c3ea555620fa6ffee7eef626056f",
-   "stack": "bded15335a1b5a09cff63c3900a067821a3ea2275354876571ddf302daeb6ae0",
-   "technologies": "ccf804dbb2024232825a10e208f87762c7038507677b3da2633fb7ee4e4f41d0"
+   "modules": "71d084145960a672bcdd75e3a337ceeb9379e853a460797d5275350723e27b39",
+   "premap": "1165d3add4fe51aee9662c43c993d9cc55215a26f57ea7b19fb2850fa9d710df",
+   "stack": "6980d927503c9d867e899e3492237d8d64d5f8123e7aede47fecdc768ed4bb3d",
+   "technologies": "9e5d3e83f930b039fd791a7ed916a668964852bbcfd52f895e5cc950d178b941"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 2
-   },
-   "premap": {
-    "model_not_run": 2
-   },
+   "modules": {},
+   "premap": {},
    "stack": {},
    "technologies": {}
   },
@@ -37,7 +33,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -61,7 +57,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.01,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -109,7 +105,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.004,
+    "seconds": 0.239,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -137,23 +133,23 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.004,
+    "seconds": 0.001,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 77.448,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.013,
+    "seconds": 0.024,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -177,8 +173,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 7.584,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -194,11 +190,11 @@
    }
   },
   "repo": "https://github.com/TomSchimansky/CustomTkinter",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.7,
-   "snapshot": 4.1
+   "find_modules": 85.8,
+   "snapshot": 4.2
   }
  },
  "runnable_baseline": [
@@ -281,7 +277,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 4,
     "technologies": {
      "python": {
       "extension/declared": 16,

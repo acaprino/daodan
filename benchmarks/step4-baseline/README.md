@@ -67,8 +67,9 @@ python benchmarks/step4-baseline/baseline.py verify
 
 A case that failed is red in its run, with the cause, and is started again alone, by the name the run prints
 (`s03-fd`: a name without its shard can be part of another). A job ends after 150 minutes, and pytest on Windows ends
-with a case that passes its own limit: the later cases of the shard then have no record and no red line. The container
-line is complete when `container.cases` in `summary.json` is 254 and `fast.cases` is 0.
+with a case that passes its own limit or breaks the interpreter: the later cases of the shard then have no record and
+no red line. The container line is complete when `fast.by_case` in `summary.json` lists only `netnewswire` and
+`wikipedia-ios`, which [Windows cannot check out](#limits).
 
 Before a decision, read the cause of each case in `incomplete`. One of the project, such as an install that fails, is
 what an analysis finds too, and the record stays. One of the computer, such as a lack of memory or a registry that
@@ -91,7 +92,8 @@ modules would get credit for a gap of the network.
 | `hosts_baseline` | `hosts` | The literal sites of the catalogue's hosts, and the hints by basis (`domain`, `variable`) |
 
 A record never holds a line of a project, a value or an address. Of a command it keeps the program and the SHA-256 of
-the whole, because any later word can be a password. Each file also passes Daodan's secret rules
+the whole, because any later word can be a password. A library whose name is a command line is left out for the same
+reason: Renovate reports the tasks of a `deno.json` as dependencies, and Daodan takes them for packages. Each file also passes Daodan's secret rules
 (`secret_mask`) before it is written, when it is imported and in `verify`.
 
 **Example.** A shop declares `node server.js --token abc`. The record says `node` and a digest. If the
@@ -148,51 +150,84 @@ Written on 2026-12-27, before any count.
 5. **`hosts`** adds no item: it says in which context a site stands. The zero line gives the sites it is asked about,
    and with no site on a case its call is not worth making there.
 
+Later the same day the owner decided that these measures choose the context and the question of a task, not whether it
+stays ([specification](../../docs/specs/proposed/ia-revisione-cumulativa.md)). Rules 3 and 4 still say how to read them.
+
 **Example.** The zero line of a shop finds a start for 6 of its 8 programs and gives one to its test project. A
 `runnable` answer gives the two missing programs their start and takes away the wrong one, but calls a library a
 program. Its net gain there is 3 − 1 = 2.
 
 ## Result
 
-The fast line is complete. The container line has no record yet: it waits for the owner's request to run
-[the shards](#in-kiri-on-github-actions), and until then no task can be promoted or switched off (rule 1).
-
-**Fast, 2026-12-27**: all 254 cases, Daodan `b0728881`, Stack Analyzer `1.27.6-daodan.32`, in a cloud session. No case
-failed and every AI record was a stub. A case took 8 seconds at the median and 238 at most. The figures are sums over
-the corpus, from [`summary.json`](summary.json).
+**Container, 2026-12-27**: 252 of 254 cases, Daodan `57c49bbc`, Kiri `0.3.2`, on `windows-2025` runners of GitHub
+Actions. Every AI record was absent or a stub. A case took 4.4 minutes at the median and 32 at most. The figures are
+sums over the 252 cases, from `container` in [`summary.json`](summary.json).
 
 | Task | What the tools find | What they leave | Not in the reference |
 | --- | --- | --- | --- |
-| `runnable` | 413 of 2,103 units (20%); a start for 62 of 518 programs (12%) | 55 found programs without a start, 401 in units not found; 497 modules without a start | 85 starts on units that are no program: 56 `support`, 29 `module` |
-| `daodan.ui` | 46 of 349 interfaces (13%); 320 of 2,949 start commands (11%), in 214 of 817 units | 303 interfaces, 2,629 commands; no `applicazione` or `dispositivo` node, against 634 and 428 | 66 interfaces the reference does not have; on the 36 projects without one, a single false `desktop` (tqdm) |
-| `stack_review` | 3,695 of 4,425 technologies in the project (84%), 1,879 of 9,521 in their module (20%), 81% in the found units | 902 of 2,043 omissions already named by a library of the module; 7,328 open questions: 4,840 `scope`, 2,313 `omission`, 175 `conflict` | 1,643 technologies of a found unit (precision 53%), 1,154 of the project (81%) |
-| `hosts` | A literal site for 153 of 2,384 external services (6%), and of the 339 whose host the catalogue has (45%) | 651 sites in 84 projects, no hint in any | 5 technologies with a site that are no external service |
+| `runnable` | 1,788 of 2,063 units (87%); a start for 357 of 515 programs (69%) | 93 found programs without a start, 65 in units not found; 1,367 modules without a start | 462 starts on units that are no program: 367 `support`, 95 `module` |
+| `daodan.ui` | 109 of 346 interfaces (32%); 371 of 2,941 start commands (13%), in 225 of 809 units | 237 interfaces, 2,570 commands; no `applicazione` or `dispositivo` node, against 624 and 425 | 238 interfaces the reference does not have; on the 36 projects without one, a single false `desktop` (tqdm) |
+| `stack_review` | 3,681 of 4,409 technologies in the project (83%), 6,629 of 9,418 in their module (70%), 76% in the found units | 3,229 of 8,841 omissions already named by a library of the module; 9,076 open questions: 5,759 `scope`, 1,807 `omission`, 1,510 `conflict` | 4,479 technologies of a found unit (precision 60%), 1,145 of the project (81%) |
+| `hosts` | A literal site for 153 of 2,369 external services (6%), and of the 337 whose host the catalogue has (45%) | 651 sites in 84 projects, no hint in any | 5 technologies with a site that are no external service |
 
-What it says today:
+**What the container adds**, on the same 252 cases. The fast records are of the same day, Daodan `b0728881`, and are in
+Git at `13dd86cd`.
 
-1. **Units come first.** 156 projects have no unit found, mostly because the build tools (npm, Cargo, .NET, Gradle, uv,
-   Go, Maven) answer only in the container. 88% of the programs with no start and 94% of the technologies missing from a
-   module are in units nobody found. No answer of a model can be judged there before the container line.
-2. **Inside the found units the tools hold 81% of the technologies that have a registry id.** Of all the 3,990 names the
-   reference gives those units, 2,043 are missing, most because they have no id. The tools also add 1,643 the reference
-   does not name there. Some are right ([limits](#limits)), so `stack_review` is judged on what it removes too.
-3. **`hosts` has a site to be asked about in 84 projects of 254.** In the other 170 its call has nothing to read
-   (rule 5).
+| | Fast | Container |
+| --- | --- | --- |
+| Units found | 408 (20%) | 1,788 (87%) |
+| Projects with no unit found | 155 | 8 |
+| Programs with a start | 62 (12%) | 357 (69%) |
+| Interfaces found | 46 (13%) | 109 (32%) |
+| Start commands covered | 320 (11%) | 371 (13%) |
+| Technologies in their module | 1,866 (20%) | 6,629 (70%) |
+| Technologies in the project, sites of hosts | 3,681 and 651 | the same |
+
+What it says for each task, before any answer of a model:
+
+1. **`runnable` has more starts to take away than to add.** 462 found units have a start and are no program for the
+   reference; 93 found programs have none. Of the 367 `support` units, 226 are examples (`axum`, `iced-lib` and
+   `ratatui-lib` hold 145 of the 367). The 95 `module` units are libraries and plugins.
+2. **`daodan.ui` has the most room.** Two interfaces of three are missing. The tools also give 238 the reference does
+   not have, so more than two of the three given are extra.
+3. **`stack_review` has more room in the modules than in the project.** The container adds no technology to the project,
+   which still misses 728 of 4,409 (17%). It puts those found in their modules. The found units still miss 2,039 with a
+   registry id: 1,080 are in the project but not in that module, 959 are nowhere.
+4. **`hosts` can be asked in 84 projects.** In the other 168 its call has nothing to read (rule 5).
+
+The tools leave room to `runnable` (31% of the expected items), `daodan.ui` (68%) and `stack_review` (30%): each has
+something to gain on these records.
+
+**Eleven cases are in `incomplete`**: a tool gave nothing in the container, and the case counts with what the others
+gave. Ten were run twice with the same outcome. `bruno` gave its record once, and two later runs gave none.
+
+| Cases | What failed |
+| --- | --- |
+| `bootzooka`, `navidrome`, `nx-examples`, `plausible` | `npm-installed` and `tsc` (and `nx`): the copy of the project was not given to the user of the container |
+| `litestar-fullstack`, `microbin`, `plausible`, `wallabag` | `buildkit`: its setup ended with no message |
+| `nowinandroid` | `gradle`: the preparation reached its time limit |
+| `eshop` | `npm`: no Node.js release the tool lists satisfies `20.x` |
+| `gin-vue-admin` | Seven tools: Docker Compose could not resolve the `.env` files |
+| `bruno` | `lerna`: the network proxy of the run did not start. Two later runs filled the disk of the runner |
 
 ## Limits
 
 - **Some definitions were corrected after the counts were seen**, on the findings of an independent review: a language,
-  build tool or toolchain of the reference is no longer extra (module precision from 46% on the first 56 cases, 53% on
-  all), a library held under its registry id is no longer an omission, and a start covers only its own line. The
+  build tool or toolchain of the reference is no longer extra (module precision of the fast records from 46% on the first 56 cases to
+  53% on all), a library held under its registry id is no longer an omission, and a start covers only its own line. The
   decision rule did not change.
 - **The fast line is lower than an analysis.** Most build tools answer only in the container. Without them many
   projects have only the virtual module `project`, so their units count as missing. Rule 1 follows from this.
+- **Two cases have only a fast record.** The projects of `netnewswire` and `wikipedia-ios` have files with a `"`, `<` or
+  `?` in the name, which Windows does not allow, so Git cannot check them out on its runners.
+- **One run of each case.** `primer-react` broke the Python interpreter of the runner twice (access violation while
+  reading JSON) and gave its record the third time. The cause is not known.
 - **The reference was written by reading the source.** It names what matters, not everything: a technology or a surface
   the tools add can be right and still count as extra. Precision is a floor.
 - **The digests identify a snapshot, not a result.** The four records hold times and folders of the run, so two captures
   of one case differ in `digests` and `seconds` and in nothing else.
 - **`daodan_commit` is the last commit that changed `daodan/`.** In the shallow clone of GitHub Actions it is the commit
-  checked out, so a container record made there names a later commit than a fast one of the same code.
+  checked out, which `capture --from` replaces when the clone it runs in has that commit.
 - **A name is not always resolved.** Where the corpus's resolver does not know a name, or finds it twice, the name is
   left out of the recall, even when the registry has the technology under another one (Tailwind CSS, Amazon S3).
 - **The hints have no grammar.** `technologies.json` says on which basis a hint rests and in which file, not in which

@@ -63,25 +63,31 @@
   "ai_records_verified_stub": true,
   "case": "uptime-kuma",
   "commit": "e24ab8732dc395234c8824c47a57465f86f9ecd1",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "8ea8ad3c10e42779be2f8ac07a3ff5c9e40c80a9b0922f888d18c5be5ec6d1cd",
-   "premap": "8f9d2f30a3a9d368a4316347435e1df01841031ba01bc52a008d8d5e9bf386a5",
-   "stack": "e5397f43c3b9db59bbec2eb5543baed12caa13b779a2f3ccacdaf0dc2b9d4bf8",
-   "technologies": "59a27b8e72c693788464826db8961f3249d98f05e67cf7ffde9a539bd954ac12"
+   "modules": "e8a58f43c214aa4218a777d539033d09b87f6bdd04d51ea48d2d1fe25193ac0a",
+   "premap": "74fbfd6c2b4bc1711f0d9996599466088fa955bde5031257dfa37ae3f5d97bfd",
+   "stack": "64e705088955c36565cbae57b2a7350b330616dcb5bdeb33f7a5a524d77ef19a",
+   "technologies": "786c9bb4b0a30cea52173046e9e95badfa51558720a06c60237622d4b457b68a"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 6,
-    "model_unit_missing": 6
+    "dependency_check_unavailable": 2,
+    "model_failed": 1,
+    "model_partial": 16,
+    "modules_sharing_a_unit": 1
    },
    "premap": {
-    "code_outside_units": 10,
-    "model_not_run": 6,
-    "model_unit_missing": 6,
+    "code_outside_units": 4,
+    "dependency_check_unavailable": 2,
+    "image_build_unstated": 3,
+    "model_failed": 1,
+    "model_partial": 16,
     "no_analyzer": 4,
-    "not_executed": 1
+    "not_executed": 1,
+    "restore_failed": 2,
+    "toolchain_unavailable": 81
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -90,10 +96,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -101,7 +132,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -113,35 +144,35 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.016,
-    "state": "not_run"
+    "seconds": 134.487,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.078,
-    "state": "not_run"
+    "seconds": 4.708,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.014,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.009,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -149,15 +180,15 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.003,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
@@ -165,7 +196,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -173,11 +204,11 @@
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.015,
+    "seconds": 0.012,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -185,27 +216,27 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.038,
+    "seconds": 0.029,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 9.047,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.002,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.006,
+    "seconds": 0.004,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.001,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 19.099,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -213,31 +244,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.016,
+    "seconds": 0.017,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.009,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.006,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.004,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.01,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.021,
-    "state": "not_run"
+    "seconds": 82.074,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.013,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -253,15 +284,15 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 19.34,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -269,11 +300,11 @@
     "state": "not_needed"
    },
    "uv@0.11.28": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -282,26 +313,162 @@
    }
   },
   "repo": "https://github.com/louislam/uptime-kuma",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.3,
-   "snapshot": 13.7
+   "find_modules": 269.5,
+   "snapshot": 14.0
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 76,
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "docker-latest-warning",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "extra/docker-latest-warning/package.json",
+   "provenance": "build",
+   "root": "extra/docker-latest-warning",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "docker-latest-warning",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "javascript-fetch",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "extra/push-examples/javascript-fetch/package.json",
+   "provenance": "build",
+   "root": "extra/push-examples/javascript-fetch",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "javascript-fetch",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "kuma-pr",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "extra/kuma-pr/package.json",
+   "provenance": "build",
+   "root": "extra/kuma-pr",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "kuma-pr",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
    "declared_starts_count": 2,
-   "ecosystems": [],
-   "entries_or_images_count": 7,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "redis",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "test/manual-test-radius/compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "redis@.@docker-compose",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "typescript-fetch",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "extra/push-examples/typescript-fetch/package.json",
+   "provenance": "build",
+   "root": "extra/push-examples/typescript-fetch",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "typescript-fetch",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "uptime-kuma",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "uptime-kuma@.@docker-compose",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 63,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 47,
    "frameworks": [
     "express",
     "vue"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "uptime-kuma@.",
+   "kind": "npm-package",
    "languages": [
     "csharp",
     "css",
@@ -314,12 +481,36 @@
     "typescript",
     "vue"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
-   "source_files": 776,
+   "source_files": 769,
    "surfaces": [],
-   "unit": "project",
+   "unit": "uptime-kuma@.@npm",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "uptime-kuma-push",
+   "kind": "npm-package",
+   "languages": [
+    "go",
+    "javascript"
+   ],
+   "manifest": "extra/uptime-kuma-push/package.json",
+   "provenance": "build",
+   "root": "extra/uptime-kuma-push",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "uptime-kuma-push",
    "used_by": [],
    "uses": []
   }
@@ -335,8 +526,168 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "docker-latest-warning",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "javascript-fetch",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "kuma-pr",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "redis",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "redis@test/manual-test-radius-tls",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "typescript-fetch",
     "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tsnode",
+      "name": "ts-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tslib"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "tsnode": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "uptime-kuma",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "uptimekuma": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "uptime-kuma-push",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "golang": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "uptime-kuma@.",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "sipsak",
+      "optional": true
+     },
      {
       "ecosystem": "github-actions",
       "id": "docker",
@@ -410,6 +761,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/autobuild"
      },
      {
@@ -418,7 +773,15 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "plbstl/first-contribution"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "github-actions",
@@ -955,12 +1318,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "id": "tsnode",
-      "name": "ts-node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "id": "typescript",
       "name": "typescript"
      },
@@ -1211,11 +1568,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "tslib"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "v-pagination-3"
      },
      {
@@ -1277,6 +1629,18 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "whatwg-url"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@aws-sdk/credential-providers"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@azure/identity"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@azure/keyvault-keys"
      }
     ],
     "mentioned": [
@@ -1287,7 +1651,7 @@
      "telegram",
      "twilio"
     ],
-    "resolved_libraries": 161,
+    "resolved_libraries": 164,
     "technologies": {
      "apache_kafka": {
       "package/declared": 1
@@ -1314,7 +1678,7 @@
       "extension/declared": 1
      },
      "docker": {
-      "file/declared": 8,
+      "file/declared": 7,
       "package/declared": 7
      },
      "docker-compose": {
@@ -1340,7 +1704,7 @@
       "package/declared": 1
      },
      "golang": {
-      "extension/declared": 3,
+      "extension/declared": 2,
       "package/declared": 1
      },
      "grpc": {
@@ -1350,7 +1714,7 @@
       "extension/declared": 1
      },
      "javascript": {
-      "extension/declared": 39
+      "extension/declared": 35
      },
      "knex": {
       "package/declared": 1
@@ -1374,8 +1738,8 @@
       "source/declared": 110
      },
      "nodejs": {
-      "file/declared": 6,
-      "package/declared": 13
+      "file/declared": 1,
+      "package/declared": 12
      },
      "npm": {
       "file/declared": 1
@@ -1414,13 +1778,10 @@
      "stylelint": {
       "package/declared": 1
      },
-     "tsnode": {
-      "package/declared": 1
-     },
      "typescript": {
-      "extension/declared": 10,
+      "extension/declared": 9,
       "file/declared": 1,
-      "package/declared": 2
+      "package/declared": 1
      },
      "uptimekuma": {
       "package/declared": 3
@@ -1448,9 +1809,9 @@
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 8,
-   "scope": 38
+   "conflict": 2,
+   "omission": 9,
+   "scope": 41
   },
   "technologies": [
    "apache_kafka",
@@ -1537,6 +1898,17 @@
     "mode": "dev",
     "program": "npm",
     "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "test/test-radius.dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "test",
     "service": null,
     "surface": null
    }

@@ -15,26 +15,25 @@
   "ai_records_verified_stub": true,
   "case": "heroui",
   "commit": "9adb9c89305ed814ff160a7368b7e8575a50f790",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "114c9ef470caf8b557311e28dff7c36e1713f9424c8e5500cb76bd88f87faf84",
-   "premap": "fa0f7e6fdefc60d4c182e4652b222e1adffa255b308d8c1f03d81f59da91e4cb",
-   "stack": "94f5366300dc0c7c31e3b255aa498ca36b4ec96aa00d3a33310a2f9ddd6f0df1",
-   "technologies": "34631ad3230f66048a21f21e16b488bea135854dc6a9affac70cdf17853acd15"
+   "modules": "b82214b71a32a3cf4d2e8de12fb7557388f7a9aac7229b62bda3f450c170f52d",
+   "premap": "107405da8c63e40c95c0aad02350204c57caa5296c8a10f521c75c1dd74496eb",
+   "stack": "a09691183ed9e9f1f720251a50f7ff63f125c22fd105e670ab6150f137d46a16",
+   "technologies": "926adb878fab8a0e886e6f089fe22552620afb99e8e75db204813f1e89e242b4"
   },
   "gaps": {
    "modules": {
-    "member_missing": 6,
-    "model_not_run": 5,
-    "model_unit_missing": 7
+    "model_failed": 7,
+    "model_partial": 9
    },
    "premap": {
-    "code_outside_units": 7,
-    "model_not_run": 5,
-    "model_unit_missing": 7,
+    "model_failed": 7,
+    "model_partial": 9,
     "no_analyzer": 1,
-    "not_executed": 2
+    "not_executed": 2,
+    "toolchain_unavailable": 7
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -45,58 +44,83 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.006,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "ant@1.10.18": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.009,
+    "seconds": 0.033,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.016,
+    "seconds": 0.037,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.007,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.044,
+    "seconds": 0.068,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.007,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.131,
+    "seconds": 0.245,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.007,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.006,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.014,
+    "seconds": 0.021,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.015,
+    "seconds": 0.026,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -104,31 +128,31 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.001,
-    "state": "not_needed"
-   },
-   "jvm-files@daodan/premap/v10": {
-    "seconds": 0.006,
-    "state": "not_needed"
-   },
-   "lerna@daodan/premap/v2": {
-    "seconds": 0.008,
-    "state": "not_needed"
-   },
-   "make@4.3": {
-    "seconds": 0.015,
-    "state": "not_needed"
-   },
-   "meson@1.12.1": {
-    "seconds": 0.007,
-    "state": "not_needed"
-   },
-   "mise@2026.11.8": {
     "seconds": 0.002,
     "state": "not_needed"
    },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.026,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.048,
+    "seconds": 0.299,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -136,27 +160,27 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.216,
+    "seconds": 0.164,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 26.598,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.001,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 30.076,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.006,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -164,27 +188,27 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.025,
+    "seconds": 0.045,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.019,
+    "seconds": 0.029,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.013,
+    "seconds": 0.019,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.007,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.036,
-    "state": "not_run"
+    "seconds": 91.25,
+    "state": "ran"
    },
    "sbt@1.13.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "stack-analyser@1.27.6-daodan.32": {
@@ -192,32 +216,32 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.006,
-    "state": "not_run"
+    "seconds": 48.942,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.009,
-    "state": "not_run"
+    "seconds": 26.372,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.006,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "zig@0.16.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    }
   },
   "repo": "https://github.com/heroui-inc/heroui",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 2.4,
-   "snapshot": 25.6
+   "find_modules": 226.0,
+   "snapshot": 40.4
   }
  },
  "runnable_baseline": [
@@ -225,6 +249,7 @@
    "command_nodes_count": 16,
    "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 2,
@@ -234,33 +259,199 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "docs",
-   "kind": "workspace-member",
+   "id": "heroui-docs",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "apps/docs/package.json",
    "provenance": "build",
    "root": "apps/docs",
    "source_files": 1866,
    "surfaces": [],
-   "unit": "docs",
+   "unit": "@heroui/docs",
    "used_by": [],
+   "uses": [
+    "@heroui/react",
+    "@heroui/standard",
+    "@heroui/styles"
+   ]
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "heroui-react",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/react/package.json",
+   "provenance": "build",
+   "root": "packages/react",
+   "source_files": 465,
+   "surfaces": [],
+   "unit": "@heroui/react",
+   "used_by": [
+    "@heroui/docs",
+    "@heroui/storybook"
+   ],
+   "uses": [
+    "@heroui/standard",
+    "@heroui/styles",
+    "@heroui/testing"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "heroui-standard",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "packages/standard/package.json",
+   "provenance": "build",
+   "root": "packages/standard",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "@heroui/standard",
+   "used_by": [
+    "@heroui/docs",
+    "@heroui/react",
+    "@heroui/storybook",
+    "@heroui/styles",
+    "@heroui/testing",
+    "heroui"
+   ],
    "uses": []
   },
   {
-   "command_nodes_count": 32,
+   "command_nodes_count": 5,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "heroui-storybook",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/storybook/package.json",
+   "provenance": "build",
+   "root": "packages/storybook",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "@heroui/storybook",
+   "used_by": [],
+   "uses": [
+    "@heroui/react",
+    "@heroui/standard",
+    "@heroui/styles"
+   ]
+  },
+  {
+   "command_nodes_count": 8,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
    "frameworks": [],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "pnpm-workspace",
+   "id": "heroui-styles",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/styles/package.json",
+   "provenance": "build",
+   "root": "packages/styles",
+   "source_files": 275,
+   "surfaces": [],
+   "unit": "@heroui/styles",
+   "used_by": [
+    "@heroui/docs",
+    "@heroui/react",
+    "@heroui/storybook"
+   ],
+   "uses": [
+    "@heroui/standard"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "heroui-testing",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/testing/package.json",
+   "provenance": "build",
+   "root": "packages/testing",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "@heroui/testing",
+   "used_by": [
+    "@heroui/react"
+   ],
+   "uses": [
+    "@heroui/standard"
+   ]
+  },
+  {
+   "command_nodes_count": 32,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 5,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "heroui",
+   "kind": "npm-package",
    "languages": [
     "javascript"
    ],
@@ -269,137 +460,11 @@
    "root": ".",
    "source_files": 23,
    "surfaces": [],
-   "unit": "project",
+   "unit": "heroui",
    "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 15,
-   "declared_starts_count": 1,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 1,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": true,
-   "id": "react",
-   "kind": "workspace-member",
-   "languages": [
-    "css",
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/react",
-   "source_files": 465,
-   "surfaces": [],
-   "unit": "react",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 0,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [],
-   "has_tool_start": false,
-   "id": "standard",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/standard",
-   "source_files": 5,
-   "surfaces": [],
-   "unit": "standard",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 5,
-   "declared_starts_count": 2,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 2,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": true,
-   "id": "storybook",
-   "kind": "workspace-member",
-   "languages": [
-    "css",
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/storybook",
-   "source_files": 4,
-   "surfaces": [],
-   "unit": "storybook",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 8,
-   "declared_starts_count": 1,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 1,
-   "frameworks": [],
-   "has_tool_start": true,
-   "id": "styles",
-   "kind": "workspace-member",
-   "languages": [
-    "css",
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/styles",
-   "source_files": 275,
-   "surfaces": [],
-   "unit": "styles",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 1,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "react"
-   ],
-   "has_tool_start": false,
-   "id": "testing",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/testing",
-   "source_files": 13,
-   "surfaces": [],
-   "unit": "testing",
-   "used_by": [],
-   "uses": []
+   "uses": [
+    "@heroui/standard"
+   ]
   }
  ],
  "stack_baseline": {
@@ -408,7 +473,435 @@
   ],
   "modules": [
    {
-    "id": "docs",
+    "id": "heroui",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/repository-dispatch"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "commitlint",
+      "name": "@commitlint/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "commitlint",
+      "name": "@commitlint/config-conventional"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "husky",
+      "name": "husky"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lint-staged",
+      "name": "lint-staged"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "parceljs",
+      "name": "parcel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rollup",
+      "name": "rollup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "turborepo",
+      "name": "turbo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@next/eslint-plugin-next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-babel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-commonjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-node-resolve"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rollup/plugin-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-react-compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "bumpp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "clean-package"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "dotenv-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-jsx-a11y"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-only-warn"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-refresh"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-sort-destructure-keys"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-sort-keys-fix"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-storybook"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-unused-imports"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jiti"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-css-order"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rollup-plugin-peer-deps-external"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rollup-plugin-postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@rollup/plugin-node-resolve@16.0.3>deepmerge"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "brace-expansion@1"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "brace-expansion@5"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "glob@13"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "js-yaml@4"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "minimatch@10"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "nanoid@3"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "postcss-selector-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "sharp"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "source-map-js"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "svgo@2"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "commitlint": {
+      "package/declared": 2
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 3
+     },
+     "husky": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 5
+     },
+     "lint-staged": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "parceljs": {
+      "package/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "rollup": {
+      "package/declared": 1
+     },
+     "turborepo": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "typescript": {
+      "package/declared": 1
+     },
+     "vercel": {
+      "file/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "heroui-docs",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -791,367 +1284,7 @@
     }
    },
    {
-    "id": "project",
-    "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "id": "nodejs",
-      "name": "actions/setup-node"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/upload-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "peter-evans/repository-dispatch"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "babel",
-      "name": "@babel/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "commitlint",
-      "name": "@commitlint/cli"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "commitlint",
-      "name": "@commitlint/config-conventional"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "dotenv",
-      "name": "dotenv"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "eslint",
-      "name": "eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "husky",
-      "name": "husky"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "lint-staged",
-      "name": "lint-staged"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "parceljs",
-      "name": "parcel"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "postcss",
-      "name": "postcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "prettier",
-      "name": "prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "rollup",
-      "name": "rollup"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "turborepo",
-      "name": "turbo"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "vitest",
-      "name": "vitest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@babel/preset-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@babel/preset-typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@eslint/eslintrc"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@eslint/js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@next/eslint-plugin-next"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@rollup/plugin-babel"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@rollup/plugin-commonjs"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@rollup/plugin-node-resolve"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@rollup/plugin-typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@typescript-eslint/eslint-plugin"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@typescript-eslint/parser"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "babel-plugin-react-compiler"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "bumpp"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "clean-package"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "dotenv-cli"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-config-next"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-config-prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-import"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-jsx-a11y"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-only-warn"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-react-hooks"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-react-refresh"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-sort-destructure-keys"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-sort-keys-fix"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-storybook"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-unused-imports"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "globals"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "jiti"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "prettier-plugin-css-order"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "prettier-plugin-tailwindcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "rollup-plugin-peer-deps-external"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "rollup-plugin-postcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "tsup"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "tsx"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "typescript-eslint"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "babel": {
-      "package/declared": 1
-     },
-     "commitlint": {
-      "package/declared": 2
-     },
-     "dotenv": {
-      "package/declared": 1
-     },
-     "eslint": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "github.actions": {
-      "file/declared": 3
-     },
-     "husky": {
-      "package/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 5
-     },
-     "lint-staged": {
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "nvm": {
-      "file/declared": 1
-     },
-     "parceljs": {
-      "package/declared": 1
-     },
-     "pnpm": {
-      "file/declared": 1
-     },
-     "postcss": {
-      "package/declared": 1
-     },
-     "prettier": {
-      "package/declared": 1
-     },
-     "rollup": {
-      "package/declared": 1
-     },
-     "turborepo": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "typescript": {
-      "package/declared": 1
-     },
-     "vercel": {
-      "file/declared": 1
-     },
-     "vitest": {
-      "package/declared": 1
-     }
-    }
-   },
-   {
-    "id": "react",
+    "id": "heroui-react",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1385,7 +1518,7 @@
     }
    },
    {
-    "id": "standard",
+    "id": "heroui-standard",
     "libraries": [],
     "mentioned": [],
     "resolved_libraries": 0,
@@ -1399,7 +1532,7 @@
     }
    },
    {
-    "id": "storybook",
+    "id": "heroui-storybook",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1576,7 +1709,7 @@
     }
    },
    {
-    "id": "styles",
+    "id": "heroui-styles",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1658,7 +1791,7 @@
     }
    },
    {
-    "id": "testing",
+    "id": "heroui-testing",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1801,7 +1934,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 3,
    "scope": 51
   },
   "technologies": [

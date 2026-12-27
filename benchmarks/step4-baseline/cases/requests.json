@@ -8,21 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "requests",
   "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "96ce8573ce3cfd1feeb22fe6facd8ec498431be3835915e5070c772d93b1bf0d",
-   "premap": "a65597f36fcd78eb66aabc177c9690e06e3fcb8cd9f118bd2985cea664a7ac22",
-   "stack": "60c26b9f6a1ed263c113d631a240b033410cb177e245a65ebbe4e31d27100bb1",
-   "technologies": "d2a5527239e29c6ff226e773ee19282a13b47669b7145ac57069117d7d36eef1"
+   "modules": "d6beb131d658824406c9633cf8951289c5aadbfde5225ee43f412d548d3b9470",
+   "premap": "110c6fbe76e61ee67f4695fb0ac62d99f2e85841e19f92b765700c7e83e6da81",
+   "stack": "0de53608d98566a418ce4e5b010eb50c010eb81e30b247cf0ddcd0ad914ac366",
+   "technologies": "762b3317c657977115db2cf980094f8ec8d598413e5fa2c9cdf34e64844028ba"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "not_executed": 2
+    "dependency_unresolved": 2,
+    "model_partial": 3,
+    "not_executed": 2,
+    "ownership_ambiguous": 3
    },
    "premap": {
-    "model_not_run": 4,
+    "model_partial": 3,
     "no_analyzer": 2,
     "not_executed": 1
    },
@@ -33,7 +35,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tox"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tox"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -56,7 +83,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -104,8 +131,8 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 3.295,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.0,
@@ -116,7 +143,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.006,
+    "seconds": 0.011,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -136,7 +163,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -152,15 +179,15 @@
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.027,
+    "seconds": 0.022,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 59.963,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.006,
+    "seconds": 0.008,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -176,16 +203,16 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 10.126,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 8.082,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -201,21 +228,67 @@
    }
   },
   "repo": "https://github.com/psf/requests",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
+   "find_modules": 81.8,
    "snapshot": 2.6
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 45,
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "client-csr",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "tests/certs/mtls/client/Makefile",
+   "provenance": "build",
+   "root": "tests/certs/mtls/client",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "client.csr",
+   "used_by": [
+    "client.pem"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "client-pem",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "tests/certs/mtls/client/Makefile",
+   "provenance": "build",
+   "root": "tests/certs/mtls/client",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "client.pem",
+   "used_by": [],
+   "uses": [
+    "client.csr"
+   ]
+  },
+  {
+   "command_nodes_count": 50,
    "declared_starts_count": 0,
    "ecosystems": [
     "python"
    ],
-   "entries_or_images_count": 0,
+   "entries_or_images_count": 15,
    "frameworks": [
     "sphinx"
    ],
@@ -233,11 +306,117 @@
    "unit": "requests",
    "used_by": [],
    "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "server-csr",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "tests/certs/expired/server/Makefile",
+   "provenance": "build",
+   "root": "tests/certs/expired/server",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "server.csr@tests/certs/expired/server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "server-csr@tests/certs/valid/server",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "tests/certs/valid/server/Makefile",
+   "provenance": "build",
+   "root": "tests/certs/valid/server",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "server.csr@tests/certs/valid/server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "server-pem",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "tests/certs/expired/server/Makefile",
+   "provenance": "build",
+   "root": "tests/certs/expired/server",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "server.pem@tests/certs/expired/server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "server-pem@tests/certs/valid/server",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "tests/certs/valid/server/Makefile",
+   "provenance": "build",
+   "root": "tests/certs/valid/server",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "server.pem@tests/certs/valid/server",
+   "used_by": [],
+   "uses": []
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
+   {
+    "id": "client-csr",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "client-pem",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
    {
     "id": "requests",
     "libraries": [
@@ -269,6 +448,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/autobuild"
      },
      {
@@ -278,6 +461,14 @@
      {
       "ecosystem": "github-actions",
       "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "github-actions",
@@ -404,6 +595,10 @@
      },
      {
       "ecosystem": "pypi",
+      "name": "chardet"
+     },
+     {
+      "ecosystem": "pypi",
       "name": "httpbin"
      },
      {
@@ -420,7 +615,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 27,
     "technologies": {
      "dependabot": {
       "file/declared": 1
@@ -432,7 +627,7 @@
       "package/declared": 1
      },
      "make": {
-      "file/declared": 7
+      "file/declared": 4
      },
      "pytest": {
       "package/declared": 2
@@ -458,12 +653,56 @@
       "file/declared": 1
      }
     }
+   },
+   {
+    "id": "server-csr",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "server-csr@tests/certs/valid/server",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "server-pem",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "server-pem@tests/certs/valid/server",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 4,
-   "scope": 7
+   "conflict": 1,
+   "omission": 6,
+   "scope": 6
   },
   "technologies": [
    "dependabot",

@@ -8,24 +8,22 @@
   "ai_records_verified_stub": true,
   "case": "ripgrep",
   "commit": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "322b9d42fa3fda306673e455eacb4fbedf36256e9025dd81b38ec3073d67dfb9",
-   "premap": "b4b2884e1980aef5b9f8ba77b558b44431eda4cf0b1cfbad2e59a93bb6df29fc",
-   "stack": "6dfa2e8aa5084f150e14e61c27e9eefb99929d1405c7d16a2f3226e7cff2e4df",
-   "technologies": "56ca6b36cf849edc7ccca18c13d1a29bf9183f2dec2970b2c79d45c3a4730897"
+   "modules": "0cd1cfbecf0378a84e31e4e240d0bd446085a590385938c9a5fb481421357992",
+   "premap": "14cb70a0d1beaf9de2272b5806529263d63ad6012d2c292d7a0cf64edf1f7cdf",
+   "stack": "89e7fbfac911e073a671d2c71eec1d7fe807f3fe0e442d000ce0d267502f5cb0",
+   "technologies": "a6708c0cd20166b9556209ff7da1932e800b163356205cd30e80ea895c43dc4b"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 11
+    "model_partial": 21
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 2,
-    "model_unit_missing": 11,
-    "no_analyzer": 4
+    "model_partial": 21,
+    "no_analyzer": 4,
+    "not_executed": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -34,7 +32,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -45,11 +68,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -57,12 +80,12 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.003,
-    "state": "not_needed"
+    "seconds": 132.927,
+    "state": "ran"
    },
    "cargo@1.99.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 32.553,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -73,7 +96,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.007,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -85,7 +108,7 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.022,
+    "seconds": 0.032,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -113,7 +136,7 @@
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -137,7 +160,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -153,8 +176,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 81.726,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -182,41 +205,539 @@
    }
   },
   "repo": "https://github.com/BurntSushi/ripgrep",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 7.0
+   "find_modules": 247.6,
+   "snapshot": 7.1
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 2,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
    "frameworks": [],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "fuzz",
+   "kind": "cargo-crate",
    "languages": [
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 105,
+   "manifest": "fuzz/Cargo.toml",
+   "provenance": "build",
+   "root": "fuzz",
+   "source_files": 1,
    "surfaces": [],
-   "unit": "project",
+   "unit": "fuzz",
    "used_by": [],
+   "uses": [
+    "globset"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "globset",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/globset/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/globset",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "globset",
+   "used_by": [
+    "fuzz",
+    "grep-cli",
+    "ignore"
+   ],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "grep",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/grep/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/grep",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "grep",
+   "used_by": [
+    "ripgrep"
+   ],
+   "uses": [
+    "grep-cli",
+    "grep-matcher",
+    "grep-pcre2",
+    "grep-printer",
+    "grep-regex",
+    "grep-searcher"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "grep-cli",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/cli/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/cli",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "grep-cli",
+   "used_by": [
+    "grep"
+   ],
+   "uses": [
+    "globset"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "grep-matcher",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/matcher/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/matcher",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "grep-matcher",
+   "used_by": [
+    "grep",
+    "grep-pcre2",
+    "grep-printer",
+    "grep-regex",
+    "grep-searcher"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "grep-pcre2",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/pcre2/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/pcre2",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "grep-pcre2",
+   "used_by": [
+    "grep"
+   ],
+   "uses": [
+    "grep-matcher"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "grep-printer",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/printer/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/printer",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "grep-printer",
+   "used_by": [
+    "grep"
+   ],
+   "uses": [
+    "grep-matcher",
+    "grep-regex",
+    "grep-searcher"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "grep-regex",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/regex/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/regex",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "grep-regex",
+   "used_by": [
+    "grep",
+    "grep-printer",
+    "grep-searcher"
+   ],
+   "uses": [
+    "grep-matcher"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "grep-searcher",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/searcher/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/searcher",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "grep-searcher",
+   "used_by": [
+    "grep",
+    "grep-printer"
+   ],
+   "uses": [
+    "grep-matcher",
+    "grep-regex"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ignore",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/ignore/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/ignore",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "ignore",
+   "used_by": [
+    "ripgrep"
+   ],
+   "uses": [
+    "globset"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 8,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "ripgrep",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 34,
+   "surfaces": [],
+   "unit": "ripgrep",
+   "used_by": [],
+   "uses": [
+    "grep",
+    "ignore"
+   ]
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "fuzz",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libfuzzer-sys"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "globset",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "aho-corasick"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arbitrary"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bstr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex-automata"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex-syntax"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "glob"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 17,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "grep",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "termcolor"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "walkdir"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 32,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "grep-cli",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bstr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "termcolor"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "winapi-util"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 17,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "grep-matcher",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "regex"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 5,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "grep-pcre2",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pcre2"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 13,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "grep-printer",
     "libraries": [
      {
       "ecosystem": "crates",
@@ -233,18 +754,40 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "aho-corasick"
+      "name": "bstr"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "anyhow"
+      "name": "log"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "arbitrary"
+      "name": "termcolor"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 30,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
      },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "grep-regex",
+    "libraries": [
      {
       "ecosystem": "crates",
       "group": "dependencies",
@@ -253,7 +796,38 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "crossbeam-deque"
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex-automata"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex-syntax"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 12,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "grep-searcher",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bstr"
      },
      {
       "ecosystem": "crates",
@@ -264,21 +838,6 @@
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "encoding_rs_io"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "lexopt"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "libc"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "libfuzzer-sys"
      },
      {
       "ecosystem": "crates",
@@ -297,8 +856,39 @@
      },
      {
       "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "regex"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 23,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ignore",
+    "libraries": [
+     {
+      "ecosystem": "crates",
       "group": "dependencies",
-      "name": "pcre2"
+      "name": "crossbeam-deque"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
      },
      {
       "ecosystem": "crates",
@@ -308,12 +898,74 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "regex-syntax"
+      "name": "same-file"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "same-file"
+      "name": "walkdir"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "winapi-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "bstr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "crossbeam-channel"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 21,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 4,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ripgrep",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "g++",
+      "optional": true
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bstr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lexopt"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
      },
      {
       "ecosystem": "crates",
@@ -332,16 +984,6 @@
      },
      {
       "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "walkdir"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "winapi-util"
-     },
-     {
-      "ecosystem": "crates",
       "group": "dev-dependencies",
       "id": "serde",
       "name": "serde"
@@ -349,38 +991,7 @@
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "id": "serde-json",
-      "name": "serde_json"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "bstr"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "crossbeam-channel"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "glob"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "regex"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
       "name": "serde_derive"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "termcolor"
      },
      {
       "ecosystem": "crates",
@@ -397,6 +1008,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "docker"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "docker/setup-docker-action"
      },
      {
@@ -405,20 +1020,28 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "rust-lang/crates-io-auth-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 46,
     "technologies": {
      "bash": {
       "extension/declared": 2
      },
      "cargo": {
-      "file/declared": 11
+      "file/declared": 1
      },
      "crates-io": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "github.actions": {
       "file/declared": 3
@@ -427,22 +1050,22 @@
       "extension/declared": 1
      },
      "rust": {
-      "extension/declared": 24,
-      "file/declared": 11
+      "extension/declared": 5,
+      "file/declared": 1
      },
      "serde": {
-      "package/declared": 3
+      "package/declared": 1
      },
      "serde-json": {
-      "package/declared": 3
+      "package/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 11,
-   "scope": 2
+   "omission": 4,
+   "scope": 6
   },
   "technologies": [
    "bash",
@@ -457,7 +1080,30 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "696411d76fe842d3eb0ef07a9e272e540889a75e5e7adcd79cfb4c840efbac32",
+    "declared_in": "crates/core/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "6fb9095972af47351c93dab30a54f2c441cdbdef469bb66c735c089995b61aca",
+    "declared_in": "fuzz/fuzz_targets/fuzz_glob.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "fuzz",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

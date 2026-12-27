@@ -15,20 +15,20 @@
   "ai_records_verified_stub": true,
   "case": "fluent-m3u8",
   "commit": "b78f52cc7b63fea803b112a113511697b13a3336",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "11e7bbd427027cb15cf05857e59fc26d650c154c611cdad1791c1eab696a7e02",
-   "premap": "7be6e92e68c649380ee5b89197acaec8828c94fdd1cdb4acf7b3807caf251a68",
-   "stack": "e56245dc8d466219c1d89932de7bcf6b2968923608170175fc7246cba4ccdbb4",
-   "technologies": "956aef6f4d367733e0428d0ae188d739eefdaf4cde49bf0b6d485deb743c7ad3"
+   "modules": "f79d3036872a26b8bc5e892a64b3d657154dbf489a12b2c62d3576aac455feca",
+   "premap": "23ad4df2f407df1f90f68a4061f65726447c22abd00e8693a328803f26c89372",
+   "stack": "368901c9010edcf2a1416a44b94f28d87334d37dd92dadd082b0477366432aea",
+   "technologies": "c1f75ac667d792b2cc48b50d4e2fe6387a3b14f579d397f398e88c17bd295337"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2
+    "model_partial": 3
    },
    "premap": {
-    "model_not_run": 2,
+    "model_partial": 3,
     "no_analyzer": 1
    },
    "stack": {
@@ -51,7 +51,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -63,7 +63,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -75,7 +75,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -143,11 +143,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -163,11 +163,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 61.246,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.003,
+    "seconds": 0.02,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -191,8 +191,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 8.776,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -208,11 +208,11 @@
    }
   },
   "repo": "https://github.com/zhiyiYo/Fluent-M3U8",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 2.2
+   "find_modules": 70.3,
+   "snapshot": 1.9
   }
  },
  "runnable_baseline": [
@@ -222,7 +222,7 @@
    "ecosystems": [
     "python"
    ],
-   "entries_or_images_count": 0,
+   "entries_or_images_count": 5,
    "frameworks": [
     "pyside",
     "qfluentwidgets"
@@ -272,7 +272,23 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
      },
      {
       "ecosystem": "pypi",
@@ -313,7 +329,7 @@
     "mentioned": [
      "github"
     ],
-    "resolved_libraries": 0,
+    "resolved_libraries": 191,
     "technologies": {
      "github.actions": {
       "file/declared": 5
@@ -342,7 +358,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 3,
+   "omission": 7,
    "scope": 5
   },
   "technologies": [

@@ -8,23 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "clipanion",
   "commit": "434b5a6e0063c58b5e2f0a62498a7de0b308308f",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "59c8d836e77c00b6560587fbfc8b0e4a4b470cb91e3426ec669d0f3afb087adf",
-   "premap": "d3719b9c17a3b8ad919e5d1a6c0cad9b6421b12ceda5c54bf1f4521a7a0ca6f4",
-   "stack": "681fcef4a0d675467d3a7d16fa3099643503d62051cedd5127d5303d20390686",
-   "technologies": "5c024af1ea93ee530031c7139c2b9af8f41c0478a48e24f3583ba44276aa56f5"
+   "modules": "7f185dc72f82b3b2e60880faad3a23d14559eec681d7b6a7a04741525ee31726",
+   "premap": "3582636a01598db6ff2784ac127ca861d4c728bf6fa009881176575872ff6921",
+   "stack": "c03c3aa3aa8ca7281161123e74d258f22e54aa59b3cf82c7d0dcd0560090196d",
+   "technologies": "18dc81c542f4dc4d69f0c1cd74cd824b4a0208819d16e21f6913d0db61af6a1b"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 1
+    "model_partial": 3
    },
    "premap": {
-    "code_outside_units": 3,
-    "model_not_run": 4,
-    "model_unit_missing": 1
+    "model_partial": 3
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -33,7 +30,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -44,7 +66,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -68,7 +90,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.004,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -84,7 +106,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -124,24 +146,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 21.192,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@yarn": {
+    "seconds": 20.758,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -164,12 +186,12 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 98.949,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -184,8 +206,8 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 63.004,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
@@ -201,33 +223,35 @@
    }
   },
   "repo": "https://github.com/arcanis/clipanion",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 2.0
+   "find_modules": 204.2,
+   "snapshot": 2.4
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 5,
+   "command_nodes_count": 7,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 4,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "clipanion",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
    "source_files": 36,
    "surfaces": [],
-   "unit": "project",
+   "unit": "clipanion",
    "used_by": [],
    "uses": []
   }
@@ -236,7 +260,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "clipanion",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -256,6 +280,14 @@
      {
       "ecosystem": "github-actions",
       "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -430,7 +462,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 2,
    "scope": 8
   },
   "technologies": [

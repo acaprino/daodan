@@ -8,23 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "chi",
   "commit": "c64ed7d6635f33a8b2feaff7dcfa55677023ac7d",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "9f3144e51645e4abf47ccc88bd1536f3a1d58dc5d35ac9d75424cf4668ae2665",
-   "premap": "c9f74faa878f162cfcad16ba43eb2f3b2ca227778a829f81234b20c8f9d11297",
-   "stack": "3978b88fc233b456bd3d601c1c48661dfbadd7e850ede0fa16cb60c964583e1e",
-   "technologies": "daf035402e706d3d1cf5135fad8227395dc8e48bedd0b35ee745bf8840e9a3b4"
+   "modules": "3123f7dc489cc460ae005883536d84f4dd9ab819351d6b4b1135e543a2450b2e",
+   "premap": "274c5b27d610b90a70ca69cb9dcfc9b45edf537e9fbc1c8ff0c8a7434aa89828",
+   "stack": "0faceb8a7334edd7e6b8f6156a82e38f6ff10415beca1bcf543b3ea8ed9deca9",
+   "technologies": "8e73fbf82c6197424925fbbce539fb64041378d76c14cd54a1bdaae01b763c32"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 3
+    "model_partial": 1
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 3,
-    "model_unit_missing": 3,
+    "model_partial": 1,
     "no_analyzer": 1
    },
    "stack": {
@@ -49,7 +46,7 @@
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -69,7 +66,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.006,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -93,8 +90,8 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 14.973,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
@@ -109,8 +106,8 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 4.623,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.0,
@@ -137,7 +134,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -153,8 +150,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 106.273,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -182,34 +179,84 @@
    }
   },
   "repo": "https://github.com/go-chi/chi.git",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 3.4
+   "find_modules": 126.4,
+   "snapshot": 5.1
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 5,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "chi"
+   "ecosystems": [
+    "go"
    ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "github-com-go-chi-chi-v5",
+   "kind": "go-module",
    "languages": [
     "go"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "go.mod",
+   "provenance": "build",
    "root": ".",
-   "source_files": 90,
+   "source_files": 83,
    "surfaces": [],
-   "unit": "project",
+   "unit": "github.com/go-chi/chi/v5",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "chi"
+   ],
+   "has_tool_start": true,
+   "id": "rest-example",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "_examples/rest/go.mod",
+   "provenance": "build",
+   "root": "_examples/rest",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "rest-example",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "chi"
+   ],
+   "has_tool_start": true,
+   "id": "versions",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "_examples/versions/go.mod",
+   "provenance": "build",
+   "root": "_examples/versions",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "versions",
    "used_by": [],
    "uses": []
   }
@@ -218,7 +265,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "github-com-go-chi-chi-v5",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -228,6 +275,29 @@
       "ecosystem": "github-actions",
       "name": "actions/setup-go"
      },
+     {
+      "ecosystem": "github-actions",
+      "name": "go"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "github.actions": {
+      "file/declared": 1
+     },
+     "golang": {
+      "extension/declared": 1,
+      "file/declared": 11
+     },
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rest-example",
+    "libraries": [
      {
       "ecosystem": "go",
       "id": "chi",
@@ -246,25 +316,47 @@
     "resolved_libraries": 0,
     "technologies": {
      "chi": {
-      "package/declared": 2
-     },
-     "github.actions": {
-      "file/declared": 1
+      "package/declared": 1
      },
      "golang": {
-      "extension/declared": 5,
-      "file/declared": 15
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "versions",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "id": "chi",
+      "name": "github.com/go-chi/chi/v5"
      },
-     "make": {
-      "file/declared": 1
+     {
+      "ecosystem": "go",
+      "name": "github.com/ajg/form"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-chi/render"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "chi": {
+      "package/declared": 1
+     },
+     "golang": {
+      "extension/declared": 4,
+      "file/declared": 2
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
-   "scope": 1
+   "omission": 0,
+   "scope": 2
   },
   "technologies": [
    "chi",
@@ -275,7 +367,30 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "_examples/rest/go.mod#rest-example",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "_examples/rest",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "_examples/versions/go.mod#versions",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "_examples/versions",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

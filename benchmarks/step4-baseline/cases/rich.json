@@ -8,23 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "rich",
   "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "e4d66c881cb538e98348135931f9c8e749a5206297ebf3692fcbc4811b29dfed",
-   "premap": "28af5b20eb96cf08de7f445eae4c580a8200519b4fcc952c95f4ba61a8a92669",
-   "stack": "96207c5b2228dd5408935d989b8287d750d650c1026570356645963ac1358d9a",
-   "technologies": "dc050d4e8f83154bf6d607669d3d55695813f9985345434511648a1a8fff56b3"
+   "modules": "2c6f04987eb02d1dd105dc0ccff21db766461e983ddec8ee0c3086143fc9a664",
+   "premap": "363826afa3be4dad34274ddcf5d2f5f46c38af05ae11adefde07dc113089149b",
+   "stack": "e36d0936d56ea7dd5cb3eff7740228595778261326a611bc47999263646b6f1f",
+   "technologies": "59d7d6e285c6e4ed4f33bae9a3dc6619ac01d1e452632dbd5507f8c2cd5cf661"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 5,
-    "model_unit_missing": 1
+    "command_origin_missing": 1
    },
    "premap": {
-    "code_outside_units": 4,
-    "model_not_run": 5,
-    "model_unit_missing": 1,
+    "command_origin_missing": 1,
     "no_analyzer": 2
    },
    "stack": {
@@ -34,10 +31,47 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -45,7 +79,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -53,11 +87,11 @@
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.01,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -65,15 +99,15 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.033,
+    "seconds": 0.028,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
@@ -85,7 +119,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.004,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -97,19 +131,19 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 4.005,
+    "state": "ran"
    },
    "meson@1.12.1": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -117,7 +151,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.007,
+    "seconds": 0.006,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -125,7 +159,7 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "poetry@2.5.0": {
@@ -137,11 +171,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.008,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -149,19 +183,19 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.029,
+    "seconds": 0.03,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.012,
+    "seconds": 0.015,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.013,
-    "state": "not_run"
+    "seconds": 85.677,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.007,
+    "seconds": 0.055,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -173,27 +207,27 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 11.922,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.007,
-    "state": "not_run"
+    "seconds": 7.533,
+    "state": "ran"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 13.348,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -202,34 +236,36 @@
    }
   },
   "repo": "https://github.com/Textualize/rich",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.1,
-   "snapshot": 8.0
+   "find_modules": 123.2,
+   "snapshot": 8.2
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 72,
+   "command_nodes_count": 77,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 9,
    "frameworks": [
     "sphinx"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "rich",
+   "kind": "python-project",
    "languages": [
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "pyproject.toml",
+   "provenance": "build",
    "root": ".",
    "source_files": 212,
    "surfaces": [],
-   "unit": "project",
+   "unit": "rich",
    "used_by": [],
    "uses": []
   }
@@ -238,7 +274,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "rich",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -260,6 +296,14 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/autobuild"
      },
      {
@@ -273,6 +317,10 @@
      {
       "ecosystem": "github-actions",
       "name": "peter-evans/create-or-update-comment"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "pypi",
@@ -352,7 +400,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 27,
     "technologies": {
      "codecov": {
       "package/declared": 1
@@ -405,7 +453,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 2,
+   "omission": 3,
    "scope": 7
   },
   "technologies": [

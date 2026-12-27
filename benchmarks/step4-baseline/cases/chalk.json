@@ -8,23 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "chalk",
   "commit": "72110019e147683f60e13fa0ff5c14a0c27cd9fe",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "469ae22720e4c0e599de2984517f038a00728cb52986118cca8bd9dc073e0648",
-   "premap": "44704e6e834d57667e55f19bde4e08d75ae406888b3a6ccbd9d662b49ab7fcae",
-   "stack": "b3bbb171c73d446af5447e7e4cc609a6f6539fe96c70af1455b5efad25c1c35d",
-   "technologies": "718455a15bd9233de199af14703637b44f7839b31766294045003af4f81aa1e7"
+   "modules": "27f1f559e494fb1668d9b40fcdd83b1f3e26dde45ce29427b5a242366ffa0d99",
+   "premap": "e6a7b14a262b245f00b9b55957e299fbd3d2b909d7161ce4aae4f75238815e3a",
+   "stack": "9322f50760f4df33e469d304988676add3fe49f89ef325eb52b8161ebdbc1c0e",
+   "technologies": "f5a84bc40a94699c7910553921ed7dc8fd4b672f083352f806bda2f2876a2d1c"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 1
+    "model_partial": 1
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 3,
-    "model_unit_missing": 1
+    "model_partial": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -33,7 +30,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -124,24 +146,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.001,
+    "seconds": 0.23,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 60.184,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.166,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 19.287,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -168,8 +190,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 79.193,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -201,32 +223,34 @@
    }
   },
   "repo": "https://github.com/chalk/chalk",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 1.2
+   "find_modules": 159.4,
+   "snapshot": 2.0
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 2,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "chalk",
+   "kind": "npm-package",
    "languages": [
     "javascript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
    "source_files": 20,
    "surfaces": [],
-   "unit": "project",
+   "unit": "chalk",
    "used_by": [],
    "uses": []
   }
@@ -235,7 +259,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "chalk",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -245,6 +269,14 @@
      {
       "ecosystem": "github-actions",
       "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",

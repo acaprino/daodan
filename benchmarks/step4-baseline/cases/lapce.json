@@ -27,24 +27,26 @@
   "ai_records_verified_stub": true,
   "case": "lapce",
   "commit": "fbd06b35ba353d19e09a211509d902a2eb3ca294",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "e7debeddb36e4a1ae41a94dfa40f3640526865c94d2f5d87a077f2345533f839",
-   "premap": "890a08084b6f557a1665b0382d4e87700c91526ae717a58b7f5cdff9e183b67e",
-   "stack": "333fe8a29f6beca358768d54b7f1de3158012d6eb637913260034cb67606a596",
-   "technologies": "3895273202636570749441a8611732ed0148d7fd2dc89052331e1446bfc509de"
+   "modules": "de42da5aac3d89d3cc4c5261b744c3ec78414031fdd86dda17c1d8056b73332e",
+   "premap": "cb8881a8afc7c4b4533f4e7c167a9fd66aa6c14f0614ac5dac55353bbc256865",
+   "stack": "c070230efe636d06b0f46b275d8ad644b5c85e602b5e3e7fbdc25eb62f7bb8c9",
+   "technologies": "deabe19307004f672ed6619033926732f253bd8f31417ce76788fbc7f1cc4cc5"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 5
+    "command_origin_missing": 1,
+    "compose_not_read": 2,
+    "model_partial": 13
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 4,
-    "model_unit_missing": 5,
-    "no_analyzer": 5
+    "command_origin_missing": 1,
+    "compose_not_read": 2,
+    "model_partial": 13,
+    "no_analyzer": 5,
+    "not_executed": 2
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -55,10 +57,35 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -66,35 +93,35 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 172.48,
+    "state": "ran"
    },
    "cargo@1.99.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 64.429,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.008,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -102,15 +129,15 @@
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "ran"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -122,19 +149,19 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 5.217,
+    "state": "ran"
    },
    "meson@1.12.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -142,7 +169,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -150,7 +177,7 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -158,11 +185,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -170,12 +197,12 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 78.476,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -190,11 +217,11 @@
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -203,33 +230,151 @@
    }
   },
   "repo": "https://github.com/lapce/lapce",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.6,
-   "snapshot": 10.9
+   "find_modules": 321.2,
+   "snapshot": 15.8
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 13,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "command_nodes_count": 15,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 15,
    "frameworks": [],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "lapce",
+   "kind": "cargo-crate",
    "languages": [
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "Cargo.toml",
+   "provenance": "build",
    "root": ".",
-   "source_files": 142,
+   "source_files": 1,
    "surfaces": [],
-   "unit": "project",
+   "unit": "lapce",
    "used_by": [],
+   "uses": [
+    "lapce-app",
+    "lapce-proxy"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "lapce-app",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "lapce-app/Cargo.toml",
+   "provenance": "build",
+   "root": "lapce-app",
+   "source_files": 100,
+   "surfaces": [],
+   "unit": "lapce-app",
+   "used_by": [
+    "lapce"
+   ],
+   "uses": [
+    "lapce-core",
+    "lapce-proxy",
+    "lapce-rpc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lapce-core",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "lapce-core/Cargo.toml",
+   "provenance": "build",
+   "root": "lapce-core",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "lapce-core",
+   "used_by": [
+    "lapce-app",
+    "lapce-proxy"
+   ],
+   "uses": [
+    "lapce-rpc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "lapce-proxy",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "lapce-proxy/Cargo.toml",
+   "provenance": "build",
+   "root": "lapce-proxy",
+   "source_files": 14,
+   "surfaces": [],
+   "unit": "lapce-proxy",
+   "used_by": [
+    "lapce",
+    "lapce-app"
+   ],
+   "uses": [
+    "lapce-core",
+    "lapce-rpc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lapce-rpc",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "lapce-rpc/Cargo.toml",
+   "provenance": "build",
+   "root": "lapce-rpc",
+   "source_files": 14,
+   "surfaces": [],
+   "unit": "lapce-rpc",
+   "used_by": [
+    "lapce-app",
+    "lapce-core",
+    "lapce-proxy"
+   ],
    "uses": []
   }
  ],
@@ -239,23 +384,336 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "lapce",
     "libraries": [
-     {
-      "ecosystem": "crates",
-      "group": "build-dependencies",
-      "name": "anyhow"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "build-dependencies",
-      "name": "git2"
-     },
      {
       "ecosystem": "crates",
       "group": "build-dependencies",
       "name": "winresource"
      },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "alacritty_terminal"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "backtrace"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "crossbeam-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "directories"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "flate2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "floem"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "floem-editor-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "git2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "globset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "im"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "include_dir"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "indexmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "interprocess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "itertools"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "lapce-xi-rope"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "lsp-types"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "notify"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "once_cell"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "psp-types"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "rayon"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "remain"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "smallvec"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "strum_macros"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tar"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "toml"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "toml_edit"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tracing-appender"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tracing-log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "windows-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "zstd"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "lapce-core"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "lapce-rpc"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "Apple-Actions/import-codesign-certs"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "Swatinem/rust-cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "crate-ci/typos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "lando/notarize-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "lapce/xcode-staple"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 745,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 4
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "rust": {
+      "file/declared": 1,
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "lapce-app",
+    "libraries": [
      {
       "ecosystem": "crates",
       "group": "dependencies",
@@ -306,22 +764,12 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "ahash"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "alacritty_terminal"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "anyhow"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "arc-swap"
      },
      {
       "ecosystem": "crates",
@@ -356,17 +804,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "directories"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "dmg"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "dyn-clone"
      },
      {
       "ecosystem": "crates",
@@ -381,52 +819,12 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "floem-editor-core"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "fs_extra"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "git2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "globset"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "grep-matcher"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "grep-regex"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "grep-searcher"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "hashbrown"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "human-sort"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "ignore"
      },
      {
       "ecosystem": "crates",
@@ -456,27 +854,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "jsonrpc-lite"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "lapce-xi-rope"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "libc"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "libloading"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "locale_config"
      },
      {
       "ecosystem": "crates",
@@ -516,16 +894,6 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "polling"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "psp-types"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "pulldown-cmark"
      },
      {
@@ -541,22 +909,12 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "remain"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "semver"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "sha2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "slotmap"
      },
      {
       "ecosystem": "crates",
@@ -616,7 +974,175 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "trash"
+      "name": "unicode-width"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zip"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zstd"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "criterion"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "lapce-core"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "lapce-rpc"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 754,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 12,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     },
+     "windows-rs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lapce-core",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "git2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ahash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arc-swap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "directories"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "floem-editor-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "include_dir"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "itertools"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lapce-xi-rope"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libloading"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lsp-types"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "once_cell"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "remain"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "slotmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum_macros"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
      },
      {
       "ecosystem": "crates",
@@ -625,8 +1151,201 @@
      },
      {
       "ecosystem": "crates",
+      "name": "lapce-rpc"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 129,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lapce-proxy",
+    "libraries": [
+     {
+      "ecosystem": "crates",
       "group": "dependencies",
-      "name": "unicode-width"
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "alacritty_terminal"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crossbeam-channel"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "directories"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dyn-clone"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "flate2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "floem-editor-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "git2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "globset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "grep-matcher"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "grep-regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "grep-searcher"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ignore"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "indexmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "interprocess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "jsonrpc-lite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lapce-xi-rope"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "locale_config"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lsp-types"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "notify"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "polling"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "psp-types"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tar"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "toml"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "trash"
      },
      {
       "ecosystem": "crates",
@@ -661,338 +1380,123 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "zip"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "zstd"
      },
      {
       "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "criterion"
+      "name": "lapce-core"
      },
      {
       "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "alacritty_terminal"
+      "name": "lapce-rpc"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 421,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
      },
+     "clap": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lapce-rpc",
+    "libraries": [
      {
       "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "anyhow"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "backtrace"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "chrono"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "clap"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "crossbeam-channel"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "directories"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "flate2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "floem"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "floem-editor-core"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "git2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "globset"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "hashbrown"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "im"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "include_dir"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "indexmap"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "interprocess"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "itertools"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "lapce-xi-rope"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "lsp-types"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "notify"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "once_cell"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "parking_lot"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "psp-types"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "rayon"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "regex"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "remain"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "reqwest"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "semver"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
+      "group": "dependencies",
+      "id": "serde",
       "name": "serde"
      },
      {
       "ecosystem": "crates",
-      "group": "workspace.dependencies",
+      "group": "dependencies",
+      "id": "serde-json",
       "name": "serde_json"
      },
      {
       "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "smallvec"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "strum"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "strum_macros"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "tar"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "tempfile"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "thiserror"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "toml"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "toml_edit"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
+      "group": "dependencies",
+      "id": "tracing",
       "name": "tracing"
      },
      {
       "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "tracing-appender"
+      "group": "dependencies",
+      "name": "anyhow"
      },
      {
       "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "tracing-log"
+      "group": "dependencies",
+      "name": "crossbeam-channel"
      },
      {
       "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "tracing-subscriber"
+      "group": "dependencies",
+      "name": "human-sort"
      },
      {
       "ecosystem": "crates",
-      "group": "workspace.dependencies",
+      "group": "dependencies",
+      "name": "indexmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lapce-xi-rope"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lsp-types"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
       "name": "url"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "windows-sys"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "workspace.dependencies",
-      "name": "zstd"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "Apple-Actions/import-codesign-certs"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "Swatinem/rust-cache"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/download-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/upload-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "crate-ci/typos"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "docker/setup-qemu-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "lando/notarize-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "lapce/xcode-staple"
      }
     ],
-    "mentioned": [
-     "github"
-    ],
-    "resolved_libraries": 0,
+    "mentioned": [],
+    "resolved_libraries": 79,
     "technologies": {
-     "bash": {
-      "extension/declared": 1
-     },
      "cargo": {
-      "file/declared": 5
-     },
-     "clap": {
-      "package/declared": 2
-     },
-     "crates-io": {
       "file/declared": 1
-     },
-     "dependabot": {
-      "file/declared": 1
-     },
-     "devcontainers": {
-      "file/declared": 1
-     },
-     "docker": {
-      "file/declared": 4
-     },
-     "github.actions": {
-      "file/declared": 2
-     },
-     "make": {
-      "file/declared": 1
-     },
-     "reqwest": {
-      "package/declared": 2
      },
      "rust": {
-      "extension/declared": 19,
-      "file/declared": 5,
-      "package/declared": 2
+      "extension/declared": 1,
+      "file/declared": 1
      },
      "serde": {
-      "package/declared": 3
+      "package/declared": 1
      },
      "serde-json": {
-      "package/declared": 3
-     },
-     "tempfile-rust": {
       "package/declared": 1
      },
      "tracing": {
-      "package/declared": 4
-     },
-     "windows-rs": {
       "package/declared": 1
      }
     }
@@ -1000,8 +1504,8 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 41,
-   "scope": 8
+   "omission": 3,
+   "scope": 17
   },
   "technologies": [
    "bash",
@@ -1024,7 +1528,96 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "310d171d40959d0a6468f9e662cb1b47709c2c44b05e6e16ff03b8792499b7b2",
+    "declared_in": "lapce-app/src/bin/lapce.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": ".",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "310d171d40959d0a6468f9e662cb1b47709c2c44b05e6e16ff03b8792499b7b2",
+    "declared_in": "lapce-app/src/bin/lapce.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "lapce-app",
+    "service": null,
+    "surface": "desktop"
+   },
+   {
+    "argv_sha256": "abafa7b4eb4741b4e1484e26a8faf01b93f454efa6d49d3342a053fbfbf45eea",
+    "declared_in": "lapce-proxy/src/bin/lapce-proxy.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "abafa7b4eb4741b4e1484e26a8faf01b93f454efa6d49d3342a053fbfbf45eea",
+    "declared_in": "lapce-proxy/src/bin/lapce-proxy.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "lapce-proxy",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "extra/linux/docker/alpine/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "extra/linux/docker/alpine",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "extra/linux/docker/debian/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "extra/linux/docker/debian",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "extra/linux/docker/fedora/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "extra/linux/docker/fedora",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "extra/linux/docker/ubuntu/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "extra/linux/docker/ubuntu",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

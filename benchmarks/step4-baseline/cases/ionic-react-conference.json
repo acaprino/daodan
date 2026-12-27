@@ -8,25 +8,26 @@
   "ai_records_verified_stub": true,
   "case": "ionic-react-conference",
   "commit": "695f3e039d75fcd29026112e101d89e32a9fe731",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "036426abd744d4d627e7dd45a264dc717ea12c6b63bacd741c773fe953e596c5",
-   "premap": "cd7f202e863578f97e59d70b8605d58fffc6569116c82656e7264c1d85a681cc",
-   "stack": "2b8eb1124ede7c514db80342eb9609a83810baa8a4c0f46f38f55d5512f31492",
-   "technologies": "2de9b60fec1f24bd3dc1225c42525ef7a291703c8acd60e40c79cb2483aa653e"
+   "modules": "b42eef0d9ba766ef269ea3ab66d12046c00fd77b3d9ecf7c050bb43dde066480",
+   "premap": "36f364a59cc39d1d71e45e84687ef57dbebae9eaaeee98a00269cbc0fae6d843",
+   "stack": "1fbb6395f81e69104307c0339d1576ffe3ae69c6ad006ba24a50efc52a3432bc",
+   "technologies": "2bd2bb21782043d39d5d07987354d6fc96a2e292ed13fe92d35fc533a76434d6"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 5,
-    "model_unit_missing": 4,
+    "dependency_check_unavailable": 2,
+    "directory_missing": 4,
+    "member_missing": 4,
+    "model_partial": 2,
     "toolchain_undeclared": 1
    },
    "premap": {
-    "code_outside_units": 5,
+    "dependency_check_unavailable": 2,
     "dependency_unresolved": 2,
-    "model_not_run": 5,
-    "model_unit_missing": 4,
+    "model_partial": 2,
     "no_analyzer": 3,
     "not_executed": 1,
     "toolchain_undeclared": 1
@@ -38,10 +39,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -49,19 +75,19 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -69,19 +95,19 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.006,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
@@ -96,32 +122,32 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "gradle@9.9.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "gradle@8.14.3": {
+    "seconds": 71.396,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "ran"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.0,
-    "state": "not_needed"
-   },
-   "make@4.3": {
     "seconds": 0.001,
     "state": "not_needed"
    },
+   "make@4.3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
    "maven@3.10.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -129,7 +155,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -137,12 +163,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.01,
+    "seconds": 0.013,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 29.666,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -152,12 +178,12 @@
     "seconds": 0.001,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 22.962,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -165,7 +191,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -177,12 +203,12 @@
     "state": "ran"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 83.549,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -197,11 +223,11 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 75.457,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
@@ -214,11 +240,11 @@
    }
   },
   "repo": "https://github.com/ionic-team/ionic-react-conference-app",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 2.2
+   "find_modules": 283.6,
+   "snapshot": 2.9
   }
  },
  "runnable_baseline": [
@@ -244,35 +270,83 @@
    "uses": []
   },
   {
-   "command_nodes_count": 15,
-   "declared_starts_count": 2,
-   "ecosystems": [],
-   "entries_or_images_count": 2,
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "android",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": "android/build.gradle",
+   "provenance": "build",
+   "root": "android",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "android",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
    "frameworks": [
-    "android",
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "app",
+   "kind": "gradle-project",
+   "languages": [
+    "java"
+   ],
+   "manifest": "android/app/build.gradle",
+   "provenance": "build",
+   "root": "android/app",
+   "source_files": 3,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 17,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 4,
+   "frameworks": [
     "ionic",
     "react",
     "uikit"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "ionic-react-conference-app",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
-    "java",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
-   "source_files": 98,
+   "source_files": 95,
    "surfaces": [
     "web",
     "android"
    ],
-   "unit": "project",
+   "unit": "ionic-react-conference-app",
    "used_by": [],
    "uses": []
   }
@@ -281,41 +355,28 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "capapp-spm",
+    "id": "android",
     "libraries": [
      {
-      "ecosystem": "swiftpm",
-      "name": "capacitor-swift-pm"
+      "ecosystem": "maven",
+      "name": "com.android.tools.build:gradle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.gms:google-services"
      }
     ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "swift": {
-      "extension/declared": 2,
+     "gradle": {
       "file/declared": 1
-     },
-     "swiftpm": {
-      "source/declared": 1
      }
     }
    },
    {
-    "id": "project",
+    "id": "app",
     "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "id": "nodejs",
-      "name": "actions/setup-node"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/upload-artifact"
-     },
      {
       "ecosystem": "maven",
       "id": "android",
@@ -345,14 +406,68 @@
      {
       "ecosystem": "maven",
       "name": "androidx.test.ext:junit"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "java": {
+      "extension/declared": 3
+     },
+     "junit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "capapp-spm",
+    "libraries": [
+     {
+      "ecosystem": "swiftpm",
+      "name": "capacitor-swift-pm"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ionic-react-conference-app",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
      },
      {
-      "ecosystem": "maven",
-      "name": "com.android.tools.build:gradle"
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
      },
      {
-      "ecosystem": "maven",
-      "name": "com.google.gms:google-services"
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -563,9 +678,6 @@
     "mentioned": [],
     "resolved_libraries": 37,
     "technologies": {
-     "android": {
-      "package/declared": 1
-     },
      "css": {
       "extension/declared": 2
      },
@@ -574,9 +686,6 @@
       "package/declared": 1
      },
      "github.actions": {
-      "file/declared": 2
-     },
-     "gradle": {
       "file/declared": 2
      },
      "ionic": {
@@ -588,9 +697,6 @@
      "ios": {
       "file/declared": 1
      },
-     "java": {
-      "extension/declared": 3
-     },
      "javascript": {
       "extension/declared": 1
      },
@@ -599,9 +705,6 @@
      },
      "jsx": {
       "extension/declared": 5
-     },
-     "junit": {
-      "package/declared": 1
      },
      "nodejs": {
       "file/declared": 1,
@@ -670,7 +773,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 2,
    "scope": 19
   },
   "technologies": [
@@ -738,6 +841,9 @@
   "surfaces_by_root": {
    ".": [
     "web",
+    "android"
+   ],
+   "android/app": [
     "android"
    ]
   }

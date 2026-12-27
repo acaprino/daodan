@@ -8,23 +8,18 @@
   "ai_records_verified_stub": true,
   "case": "gum",
   "commit": "b4a8eceee6552a61d683934ff736b998e3d4c80b",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "5304b867bc6fdd1148059cecda324ddf75501033ad0ddaad17410c805ab0029e",
-   "premap": "0e68973906f615ebb3e15e9161389892d6e05e497d225269f36457d8182ea062",
-   "stack": "24deffd22390c01477e4663454af57a5b26255e061419d58f2af98890e7cca43",
-   "technologies": "46e97f75e0ee36bf56513c016f360ef5f156648f324fd4939a97b0679e82d5c8"
+   "modules": "5801e3e203cc22dce171d1700646ee4d249991c19520cf26ec43993f7b2c2c8d",
+   "premap": "b36d4e21efbdd1db244a691304825ca492582f1d145fe23109b977a2c6852cab",
+   "stack": "7f562d4db26e8e9ba54436c67332e83d92c24194815c2d4e6e0c211db72cdad3",
+   "technologies": "b2139d1551a3c301784b450846eaae999dde7ac17c6741e3487aa9aa9732495a"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 1
-   },
+   "modules": {},
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 3,
-    "model_unit_missing": 1,
+    "image_build_unstated": 1,
     "no_analyzer": 5
    },
    "stack": {
@@ -45,7 +40,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -57,8 +52,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 107.614,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -69,7 +64,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -81,7 +76,7 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.01,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -93,8 +88,8 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 12.411,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
@@ -121,7 +116,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -137,11 +132,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -153,8 +148,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 47.374,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -182,32 +177,34 @@
    }
   },
   "repo": "https://github.com/charmbracelet/gum",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 1.6
+   "find_modules": 167.6,
+   "snapshot": 1.4
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 11,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 11,
    "frameworks": [],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "charm-land-gum-v2",
+   "kind": "go-module",
    "languages": [
     "go"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "go.mod",
+   "provenance": "build",
    "root": ".",
    "source_files": 61,
    "surfaces": [],
-   "unit": "project",
+   "unit": "charm.land/gum/v2",
    "used_by": [],
    "uses": []
   }
@@ -216,8 +213,12 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "charm-land-gum-v2",
     "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "charmbracelet/meta"
+     },
      {
       "ecosystem": "github-actions",
       "name": "charmbracelet/meta/.github/workflows/build.yml"
@@ -268,6 +269,10 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/alecthomas/chroma/v2"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/alecthomas/kong"
      },
      {
@@ -276,7 +281,19 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/atotto/clipboard"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/aymerick/douceur"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/charmbracelet/colorprofile"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/ultraviolet"
      },
      {
       "ecosystem": "go",
@@ -284,7 +301,15 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/conpty"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/charmbracelet/x/editor"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/errors"
      },
      {
       "ecosystem": "go",
@@ -292,11 +317,71 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/exp/slice"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/charmbracelet/x/term"
      },
      {
       "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/termios"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/windows"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/charmbracelet/x/xpty"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/clipperhouse/displaywidth"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/clipperhouse/uax29/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/creack/pty"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/dlclark/regexp2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/dustin/go-humanize"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-logfmt/logfmt"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/css"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lucasb-eyer/go-colorful"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-runewidth"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/microcosm-cc/bluemonday"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/muesli/cancelreader"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/muesli/mango"
      },
      {
       "ecosystem": "go",
@@ -309,6 +394,38 @@
      {
       "ecosystem": "go",
       "name": "github.com/sahilm/fuzzy"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/xo/terminfo"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/yuin/goldmark"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/yuin/goldmark-emoji"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/exp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/net"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sync"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
      },
      {
       "ecosystem": "go",
@@ -342,7 +459,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 0,
+   "omission": 1,
    "scope": 0
   },
   "technologies": [
@@ -356,7 +473,19 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "go.mod#charm.land/gum/v2",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

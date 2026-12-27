@@ -51,24 +51,26 @@
   "ai_records_verified_stub": true,
   "case": "pot-desktop",
   "commit": "594d32ede96acd106b0256deaa8bb440ffcdff40",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "addb1d3d4fea43485c22c5bf44c71d8e51cd5e4672d9e479f90507555cbf1b46",
-   "premap": "b176f23e9a0002aa7b4b1c361280afade0c826167dc3bc3b973b7c88fa86d423",
-   "stack": "2cf0aa22c225acba75dea4520c22f7b5c4d04ecdcca36b63d63af3756e286f19",
-   "technologies": "1fa7eef12fd7ecc838793dc1924fd687124da6698f52813313c952ff6348fa69"
+   "modules": "2060d32517020cfccc489e2c75f40d60a7f23687086105e3e7c5ad24c4bb5930",
+   "premap": "65c9ed9bb7b325f804c34dc0b26bd2f39d714bd5ab1f91b4201dae2718cd5e2a",
+   "stack": "98e1cc0788b62034c9f9999654ddc4e8aea22a4fcb6d529410388d79ddd5c714",
+   "technologies": "2a6cdd0099b7952013fbe1c3be5009d05a7a7f14d045762e1cc44d411fb8d3be"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 5,
-    "model_unit_missing": 2
+    "model_failed": 2,
+    "model_partial": 6
    },
    "premap": {
-    "code_outside_units": 42,
-    "model_not_run": 5,
-    "model_unit_missing": 2,
-    "no_analyzer": 2
+    "code_outside_units": 1,
+    "model_failed": 2,
+    "model_partial": 6,
+    "no_analyzer": 2,
+    "restore_failed": 1,
+    "toolchain_unavailable": 3
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -79,7 +81,32 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -90,11 +117,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.002,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -102,12 +129,12 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.008,
-    "state": "not_run"
+    "seconds": 173.11,
+    "state": "ran"
    },
    "cargo@1.99.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 6.549,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -118,7 +145,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.017,
+    "seconds": 0.023,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -130,11 +157,11 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.012,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -154,7 +181,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -174,12 +201,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.065,
+    "seconds": 0.296,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 38.173,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -189,9 +216,9 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 22.533,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.001,
@@ -202,11 +229,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -218,8 +245,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.006,
-    "state": "not_run"
+    "seconds": 83.523,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -230,7 +257,7 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
@@ -251,26 +278,28 @@
    }
   },
   "repo": "https://github.com/pot-app/pot-desktop",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.7,
-   "snapshot": 5.8
+   "find_modules": 324.8,
+   "snapshot": 8.8
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 9,
    "declared_starts_count": 2,
-   "ecosystems": [],
-   "entries_or_images_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 4,
    "frameworks": [
     "react",
     "tauri"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "pot",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
@@ -278,14 +307,14 @@
     "rust",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
    "source_files": 209,
    "surfaces": [
     "webview"
    ],
-   "unit": "project",
+   "unit": "pot",
    "used_by": [],
    "uses": []
   }
@@ -298,8 +327,18 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "pot",
     "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "curl",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "git",
+      "optional": true
+     },
      {
       "ecosystem": "crates",
       "group": "build-dependencies",
@@ -467,6 +506,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "Homebrew/actions"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "Homebrew/actions/setup-homebrew"
      },
      {
@@ -487,7 +530,23 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "github-actions",
@@ -866,6 +925,17 @@
     "root": ".",
     "service": null,
     "surface": "webview"
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/actions/build-for-linux/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".github/actions/build-for-linux",
+    "service": null,
+    "surface": null
    }
   ],
   "surfaces_by_root": {

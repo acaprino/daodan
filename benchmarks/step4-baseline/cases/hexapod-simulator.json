@@ -8,20 +8,21 @@
   "ai_records_verified_stub": true,
   "case": "hexapod-simulator",
   "commit": "35d83a83880e633ce13489d14ab1b19048332f51",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "b8589cf60a0fabb5b33e3689328bfd0c216cb2ea006beabfc86fc638abbc5549",
-   "premap": "2139b56a283951f76ac655666ad789e43332a45fa636504d5741ed832ea6edc0",
-   "stack": "fc8e60bee3be5de961b1627e8433bdef9e0db5b70df2acfe7085e8973d6e54b4",
-   "technologies": "6c3335b03ab61f0a424cb474926422ed22dbbebe0e6359126079640699945188"
+   "modules": "b3008368398da71cde8440f97a08858cbe84a001263455a5ee87ec1451149ec5",
+   "premap": "c40c352df09e05f58aad3375d030af308ddb3931bc80eb45883fab59ba9f1d62",
+   "stack": "9525154bf44c02dea22956236f8d7e392bb57e112702c77ba50e10633fddda4b",
+   "technologies": "2518daa9b6d968e892e1e8336833ed3fd79ead62d90800939c328dbeb7a2e1d4"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2
+    "model_failed": 1
    },
    "premap": {
-    "model_not_run": 2
+    "ci_not_read": 1,
+    "model_failed": 1
    },
    "stack": {},
    "technologies": {}
@@ -37,11 +38,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -61,7 +62,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -97,7 +98,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -125,15 +126,15 @@
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "ran"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -145,15 +146,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.005,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 78.718,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.007,
+    "seconds": 0.022,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -177,8 +178,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 12.911,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -194,11 +195,11 @@
    }
   },
   "repo": "https://github.com/mithi/hexapod-robot-simulator",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.4,
-   "snapshot": 3.2
+   "find_modules": 92.3,
+   "snapshot": 2.5
   }
  },
  "runnable_baseline": [

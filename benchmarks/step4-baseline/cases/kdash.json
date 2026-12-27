@@ -8,25 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "kdash",
   "commit": "975b0f4221e2488638ae614a2ab9b383f33474fc",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "cc189141ae8a9ac9ee2fc5f782a94459c472ae2c172b7caf65e5b15e157df324",
-   "premap": "11556964f9bc7f6ae42bdec60c1267302495f22800500fcae864ca2c48725fef",
-   "stack": "d08fc535052e97bde95eb0142c0f0d0ad1473d55d3337d887b64f1e4c4e2f248",
-   "technologies": "db9c1cba8f003256a127e51cdeeca706b195ef4a89c35b686c36fc0500ee45a0"
+   "modules": "f78b616e7fc125bfb0732310369bc7e2aca8d3da110711f4b42bb99985f4d95d",
+   "premap": "033152099cbc40c77bddc5116c43f19c1b3d898fbbd134ea4643c141b4346cfa",
+   "stack": "ee1ae4f2ac2cb92fb34bda7f970b2cc639cbf9e663848602b7111ab2cf795c02",
+   "technologies": "4bcba0f9be8f4269e6fceaad5ea049e27de6aa9185ce1a7abd15cdf521467401"
   },
   "gaps": {
    "modules": {
     "manifest_unreadable": 1,
-    "model_not_run": 4,
-    "model_unit_missing": 1
+    "model_partial": 35
    },
    "premap": {
-    "code_outside_units": 6,
+    "code_outside_units": 5,
     "manifest_unreadable": 1,
-    "model_not_run": 4,
-    "model_unit_missing": 1,
+    "model_partial": 35,
     "no_analyzer": 4
    },
    "stack": {
@@ -36,7 +34,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -47,39 +70,39 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_needed"
-   },
-   "autotools@daodan/premap/v3": {
     "seconds": 0.001,
     "state": "not_needed"
    },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
    "bazel@9.3.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 193.644,
+    "state": "ran"
    },
    "cargo@1.99.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 49.934,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.005,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
@@ -87,7 +110,7 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.011,
+    "seconds": 0.256,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -107,15 +130,15 @@
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 5.26,
+    "state": "ran"
    },
    "meson@1.12.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -123,7 +146,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -131,7 +154,7 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -139,7 +162,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.048,
+    "seconds": 0.104,
     "state": "ran"
    },
    "profiles@daodan/premap/v3": {
@@ -147,23 +170,23 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.003,
+    "seconds": 0.518,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 114.868,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.001,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -179,11 +202,11 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -204,35 +227,37 @@
    }
   },
   "repo": "https://github.com/kdash-rs/kdash",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 4.6
+   "find_modules": 366.3,
+   "snapshot": 10.1
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 21,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 13,
    "frameworks": [],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "kdash",
+   "kind": "cargo-crate",
    "languages": [
     "python",
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "Cargo.toml",
+   "provenance": "build",
    "root": ".",
    "source_files": 64,
    "surfaces": [
     "tui"
    ],
-   "unit": "project",
+   "unit": "kdash",
    "used_by": [],
    "uses": []
   }
@@ -241,8 +266,18 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "kdash",
     "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "bats",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "shellcheck",
+      "optional": true
+     },
      {
       "ecosystem": "crates",
       "group": "dependencies",
@@ -446,6 +481,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "softprops/action-gh-release"
      },
      {
@@ -455,10 +494,14 @@
      {
       "ecosystem": "github-actions",
       "name": "taiki-e/setup-cross-toolchain-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 456,
     "technologies": {
      "bash": {
       "extension/declared": 2
@@ -518,7 +561,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 5,
+   "omission": 7,
    "scope": 9
   },
   "technologies": [
@@ -543,7 +586,30 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "0cff41446b2060b45c38afeb448374025b2172d54d929fa640e5c221153e0d3c",
+    "declared_in": "src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/cd.yml#jobs.publish-docker-image.steps.4",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {
    ".": [
     "tui"

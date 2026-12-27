@@ -45,24 +45,17 @@
   "ai_records_verified_stub": true,
   "case": "screentogif",
   "commit": "a4d0a67c2131cd048ceec86cd40afc2f1a06f2fd",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "8025c60682be8fa381f8fe2fcd83aabad3f23386fb6050a24548d8da422cbcbe",
-   "premap": "78284aba60b246fccd90a8826389445151b9f545647747bbba4e7d8dc43d46eb",
-   "stack": "0132ed2768ea1c0a96bd70aff04832ccb8e66c5db312c98ef160139ba1ed3bdc",
-   "technologies": "7d9db3e40bcb904dbbf4243cf7d027e1019438866b4c6ab36346f91ccbf4f3fd"
+   "modules": "a393fb28029c37b130aebfe8dbb9854669baf3c7cf0fc420bd82c62855a2cb80",
+   "premap": "ca9f2a4946995b7189d2c1d4cdb9eea042efebd17d706b8c079312f3dfbc0288",
+   "stack": "730b0f7fc0225637e9bc586b40050be6d5aaf6302c8233403aee096bfea57f6c",
+   "technologies": "a9ad5e85fd2b642af641340693e987adc5c815a599dc2953c45b265985109c25"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 8
-   },
-   "premap": {
-    "code_outside_units": 16,
-    "model_not_run": 2,
-    "model_unit_missing": 8
-   },
+   "modules": {},
+   "premap": {},
    "stack": {
     "evidence_outside_snapshot": 1
    },
@@ -70,10 +63,47 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -81,19 +111,19 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.002,
-    "state": "not_needed"
-   },
-   "autotools@daodan/premap/v3": {
     "seconds": 0.004,
     "state": "not_needed"
    },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
    "bazel@9.3.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.009,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -101,11 +131,11 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.002,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.029,
+    "seconds": 0.045,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -121,8 +151,8 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 31.912,
+    "state": "ran"
    },
    "gitmodules@daodan/premap/v2": {
     "seconds": 0.0,
@@ -133,15 +163,15 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.006,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -149,11 +179,11 @@
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.007,
+    "seconds": 0.009,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -161,7 +191,7 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -169,15 +199,15 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.006,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.005,
+    "seconds": 0.01,
     "state": "ran"
    },
    "python-build@daodan/premap/v20": {
@@ -185,8 +215,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.011,
-    "state": "not_run"
+    "seconds": 83.416,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -197,15 +227,15 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -214,37 +244,243 @@
    }
   },
   "repo": "https://github.com/NickeManarin/ScreenToGif",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.8,
-   "snapshot": 17.4
+   "find_modules": 116.1,
+   "snapshot": 20.8
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "winforms",
+    "wpf"
+   ],
+   "has_tool_start": true,
+   "id": "screentogif",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp",
+    "css"
+   ],
+   "manifest": "ScreenToGif/ScreenToGif.csproj",
+   "provenance": "build",
+   "root": "ScreenToGif",
+   "source_files": 192,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "ScreenToGif",
+   "used_by": [
+    "ScreenToGif.Test"
+   ],
+   "uses": [
+    "ScreenToGif.Native",
+    "ScreenToGif.ViewModel"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "screentogif-domain",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ScreenToGif.Model/ScreenToGif.Domain.csproj",
+   "provenance": "build",
+   "root": "ScreenToGif.Model",
+   "source_files": 148,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "ScreenToGif.Domain",
+   "used_by": [
+    "ScreenToGif.Native",
+    "ScreenToGif.Util",
+    "ScreenToGif.ViewModel"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [
     "winforms",
     "wpf"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "screentogif-native",
+   "kind": "dotnet-project",
    "languages": [
-    "csharp",
-    "css"
+    "csharp"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 649,
+   "manifest": "ScreenToGif.Native/ScreenToGif.Native.csproj",
+   "provenance": "build",
+   "root": "ScreenToGif.Native",
+   "source_files": 37,
    "surfaces": [
     "windows"
    ],
+   "unit": "ScreenToGif.Native",
+   "used_by": [
+    "ScreenToGif",
+    "ScreenToGif.Util"
+   ],
+   "uses": [
+    "ScreenToGif.Domain"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "screentogif-test",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ScreenToGif.Test/ScreenToGif.Test.csproj",
+   "provenance": "build",
+   "root": "ScreenToGif.Test",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "ScreenToGif.Test",
+   "used_by": [],
+   "uses": [
+    "ScreenToGif",
+    "ScreenToGif.ViewModel"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "screentogif-util",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ScreenToGif.Util/ScreenToGif.Util.csproj",
+   "provenance": "build",
+   "root": "ScreenToGif.Util",
+   "source_files": 180,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "ScreenToGif.Util",
+   "used_by": [
+    "ScreenToGif.ViewModel"
+   ],
+   "uses": [
+    "ScreenToGif.Domain",
+    "ScreenToGif.Native"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "screentogif-viewmodel",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "ScreenToGif.ViewModel/ScreenToGif.ViewModel.csproj",
+   "provenance": "build",
+   "root": "ScreenToGif.ViewModel",
+   "source_files": 73,
+   "surfaces": [],
+   "unit": "ScreenToGif.ViewModel",
+   "used_by": [
+    "ScreenToGif",
+    "ScreenToGif.Test"
+   ],
+   "uses": [
+    "ScreenToGif.Domain",
+    "ScreenToGif.Util"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "wpf"
+   ],
+   "has_tool_start": true,
+   "id": "translator",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "Other/Translator/Translator.csproj",
+   "provenance": "build",
+   "root": "Other/Translator",
+   "source_files": 15,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "Translator",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "dotnet-workspace",
+   "languages": [],
+   "manifest": "GifRecorder.sln",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
    "unit": "project",
    "used_by": [],
    "uses": []
@@ -263,21 +499,24 @@
       "name": "nhevia/discord-styled-releases"
      },
      {
-      "ecosystem": "nuget",
-      "id": "xunit",
-      "name": "xunit"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "KGySoft.CoreLibraries"
-     },
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "github.actions": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "screentogif",
+    "libraries": [
      {
       "ecosystem": "nuget",
       "name": "KGySoft.Drawing"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "KGySoft.Drawing.Core"
      },
      {
       "ecosystem": "nuget",
@@ -285,23 +524,11 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "Microsoft.CSharp"
+      "name": "Microsoft.NETCore.App"
      },
      {
       "ecosystem": "nuget",
-      "name": "Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.NET.Test.Sdk"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Windows.Compatibility"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "SharpCompress"
+      "name": "Microsoft.WindowsDesktop.App"
      },
      {
       "ecosystem": "nuget",
@@ -309,11 +536,119 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "System.Drawing.Common"
+      "name": "System.Management"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 19
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "screentogif-domain",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
      },
      {
       "ecosystem": "nuget",
-      "name": "System.Management"
+      "name": "Microsoft.WindowsDesktop.App.WPF"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 17
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "screentogif-native",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 5
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "winforms": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "screentogif-test",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
      },
      {
       "ecosystem": "nuget",
@@ -324,37 +659,144 @@
       "name": "xunit.runner.visualstudio"
      }
     ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "screentogif-util",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "KGySoft.CoreLibraries"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WPF"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SharpCompress"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Drawing.Common"
+     }
+    ],
     "mentioned": [
      "github"
     ],
     "resolved_libraries": 0,
     "technologies": {
      "csharp": {
-      "extension/declared": 91
-     },
-     "css": {
-      "extension/declared": 1
+      "extension/declared": 18
      },
      "dotnet": {
-      "file/declared": 7
-     },
-     "github.actions": {
       "file/declared": 1
      },
      "msbuild": {
-      "file/declared": 7
+      "file/declared": 1
      },
      "nuget": {
-      "file/declared": 7
-     },
-     "winforms": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "wpf": {
-      "file/declared": 5
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "screentogif-viewmodel",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "KGySoft.Drawing.Core"
      },
-     "xunit": {
-      "package/declared": 1
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 24
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "translator",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.CSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.Compatibility"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsDesktop.App.WPF"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 5
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 1
      }
     }
    }
@@ -378,9 +820,44 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "2b6a4232ba96fb445ded42b179242a6a795d73fe64a9f23b55e1f9efeaddab63",
+    "declared_in": "ScreenToGif/ScreenToGif.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "ScreenToGif",
+    "service": null,
+    "surface": "windows"
+   },
+   {
+    "argv_sha256": "a225222cfc7e7ca523a296798785ed5d402e49e04eeddda14831335d601e2c69",
+    "declared_in": "Other/Translator/Translator.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "Other/Translator",
+    "service": null,
+    "surface": "windows"
+   }
+  ],
   "surfaces_by_root": {
-   ".": [
+   "Other/Translator": [
+    "windows"
+   ],
+   "ScreenToGif": [
+    "windows"
+   ],
+   "ScreenToGif.Model": [
+    "windows"
+   ],
+   "ScreenToGif.Native": [
+    "windows"
+   ],
+   "ScreenToGif.Util": [
     "windows"
    ]
   }

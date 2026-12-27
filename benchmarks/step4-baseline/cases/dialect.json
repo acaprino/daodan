@@ -8,24 +8,21 @@
   "ai_records_verified_stub": true,
   "case": "dialect",
   "commit": "d237666bec2f364ba341c54fb27d9798204897ad",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "e9681f6fadc899aaff59c34c321539d0abeda33fb840fa67d355e7e9c015bc1c",
-   "premap": "ea0ee20780f47621372c237e37904e7883af99b03b3c7b754743e57fd30a5780",
-   "stack": "68a61dad80191ca780b11b54fc4e044575dbad560334309a7f68e978b4b00f71",
-   "technologies": "151d9bee6473628d6bc00bfab919fa8037c220ff9c37610df21c13c5236a02a3"
+   "modules": "eb6aa3db107a47eebae03722e87866c2482ba3a5e7df922a62f4717596003e2f",
+   "premap": "299e7e512d81ec4b18d313518c73462cfbe347dbb386674631a9a188d82327e5",
+   "stack": "ef75aa8980f5d675baaead1efd89904850f10c4ebf3b18f40d62c46f2a136e24",
+   "technologies": "529eef0742eff09617670448f786c38672cdb4e3b97a7b782e585834eaaf00fd"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 1,
+    "model_partial": 1,
     "submodule_absent": 1
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 4,
-    "model_unit_missing": 1,
+    "model_partial": 1,
     "no_analyzer": 1,
     "submodule_absent": 1
    },
@@ -36,7 +33,44 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -47,11 +81,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -67,7 +101,7 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.0,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "compose@5.6.1": {
@@ -91,7 +125,7 @@
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
-    "seconds": 0.001,
+    "seconds": 0.266,
     "state": "ran"
    },
    "just@1.59.0": {
@@ -107,19 +141,19 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 187.767,
+    "state": "ran"
    },
    "mise@2026.11.8": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -139,7 +173,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -151,19 +185,19 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.007,
+    "seconds": 0.284,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 84.007,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.004,
+    "seconds": 0.024,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -187,12 +221,12 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 6.746,
+    "state": "ran"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 13.499,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
     "seconds": 0.0,
@@ -204,37 +238,39 @@
    }
   },
   "repo": "https://github.com/dialect-app/dialect",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.8,
-   "snapshot": 2.4
+   "find_modules": 292.9,
+   "snapshot": 2.0
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 2,
    "frameworks": [
     "gtk"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "dialect",
+   "kind": "python-project",
    "languages": [
     "css",
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "pyproject.toml",
+   "provenance": "build",
    "root": ".",
    "source_files": 33,
    "surfaces": [
     "desktop"
    ],
-   "unit": "project",
+   "unit": "dialect",
    "used_by": [],
    "uses": []
   }
@@ -243,11 +279,15 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "dialect",
     "libraries": [
      {
       "ecosystem": "github-actions",
       "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bilelmoussaoui/flatpak-github-actions"
      },
      {
       "ecosystem": "github-actions",
@@ -256,6 +296,10 @@
      {
       "ecosystem": "github-actions",
       "name": "codespell-project/actions-codespell"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "pypi",
@@ -331,7 +375,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 11,
     "technologies": {
      "click": {
       "package/declared": 1

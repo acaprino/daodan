@@ -8,23 +8,17 @@
   "ai_records_verified_stub": true,
   "case": "pdfsam",
   "commit": "a47cd53637eb8e7cfecd4b86a6e755b5fbad4a88",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "ed5cdf245b833c10f3064ed520ebc7401f9bc9e335f40624f2588de4118e68c5",
-   "premap": "e5a12b2650ee76843ec3429f42a0785b93db26ff1e0a4b71e1e9a766eee7f4ad",
-   "stack": "8407885548e7aa9fd28e2b7e29436dbda2d69f6f6650e54ee4498f84b4e119dc",
-   "technologies": "2f7e0246f652514f99b359b22c26db388f56b15b738289e168d1a6887ed9ed21"
+   "modules": "1e2cdb035e187b1506d8d4ff52bc4c5a008938e68ccffddb3253ccb60b876887",
+   "premap": "32cc02f1baa3fbb0fe5f505098af6bfe340e0a074f6effdeb7c61e88cbbcf289",
+   "stack": "3ae0ba08b6f1d51e3a423ac5d182a29475a6cc17943a5aba4a2ff2c970d90df4",
+   "technologies": "d9b7f42ed7cced1252c305ce08f96bf81e5b56b082f52b2d3fea22759b48bef0"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 23
-   },
+   "modules": {},
    "premap": {
-    "code_outside_units": 37,
-    "model_not_run": 3,
-    "model_unit_missing": 23,
     "no_analyzer": 3
    },
    "stack": {
@@ -36,10 +30,53 @@
     "host_values_unreadable": 2
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "archive.apache.org",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "maven"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -47,19 +84,19 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.005,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.008,
+    "seconds": 0.018,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.012,
+    "seconds": 0.019,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -67,67 +104,67 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.002,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.038,
+    "seconds": 0.076,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 28.134,
+    "state": "ran"
    },
    "gitmodules@daodan/premap/v2": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "gradle@9.9.1": {
-    "seconds": 0.002,
-    "state": "not_needed"
-   },
-   "just@1.59.0": {
-    "seconds": 0.0,
-    "state": "not_needed"
-   },
-   "jvm-files@daodan/premap/v10": {
-    "seconds": 0.008,
-    "state": "ran"
-   },
-   "lerna@daodan/premap/v2": {
-    "seconds": 0.002,
-    "state": "not_needed"
-   },
-   "make@4.3": {
     "seconds": 0.003,
     "state": "not_needed"
    },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.023,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
    "maven@3.10.0": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 29.356,
+    "state": "ran"
    },
    "meson@1.12.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.008,
+    "seconds": 0.013,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -135,7 +172,7 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -143,24 +180,24 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.012,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.004,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.013,
-    "state": "not_run"
+    "seconds": 83.931,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -171,15 +208,15 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -188,49 +225,1911 @@
    }
   },
   "repo": "https://github.com/torakiki/pdfsam",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.0,
-   "snapshot": 11.2
+   "find_modules": 142.3,
+   "snapshot": 14.2
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 4,
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "addline",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "pdfsam-basic/src/msi/CA/AddLine/AddLine/AddLine.csproj",
+   "provenance": "build",
+   "root": "pdfsam-basic/src/msi/CA/AddLine/AddLine",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "AddLine@pdfsam-basic/src/msi/CA/AddLine/AddLine",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "addline@pdfsam-basic/src/msi/CA/AddLine",
+   "kind": "dotnet-workspace",
+   "languages": [],
+   "manifest": "pdfsam-basic/src/msi/CA/AddLine/AddLine.sln",
+   "provenance": "build",
+   "root": "pdfsam-basic/src/msi/CA/AddLine",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "AddLine@pdfsam-basic/src/msi/CA/AddLine",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [
     "javafx"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "pdfsam-alternate-mix",
+   "kind": "maven-module",
    "languages": [
-    "csharp",
-    "css",
-    "html",
     "java"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 647,
+   "manifest": "pdfsam-tools/pdfsam-alternate-mix/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-tools/pdfsam-alternate-mix",
+   "source_files": 8,
    "surfaces": [
     "desktop"
    ],
-   "unit": "project",
+   "unit": "pdfsam-alternate-mix",
+   "used_by": [
+    "pdfsam-gui"
+   ],
+   "uses": [
+    "pdfsam-core",
+    "pdfsam-model",
+    "pdfsam-test",
+    "pdfsam-ui-components"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "javafx"
+   ],
+   "has_tool_start": false,
+   "id": "pdfsam-backpages",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-tools/pdfsam-backpages/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-tools/pdfsam-backpages",
+   "source_files": 8,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "pdfsam-backpages",
+   "used_by": [
+    "pdfsam-gui"
+   ],
+   "uses": [
+    "pdfsam-core",
+    "pdfsam-model",
+    "pdfsam-test",
+    "pdfsam-ui-components"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "pdfsam-basic",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-basic/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-basic",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "pdfsam-basic",
+   "used_by": [],
+   "uses": [
+    "pdfsam-fonts",
+    "pdfsam-gui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "pdfsam-core",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-core/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-core",
+   "source_files": 61,
+   "surfaces": [],
+   "unit": "pdfsam-core",
+   "used_by": [
+    "pdfsam-alternate-mix",
+    "pdfsam-backpages",
+    "pdfsam-extract",
+    "pdfsam-gui",
+    "pdfsam-merge",
+    "pdfsam-rotate",
+    "pdfsam-service",
+    "pdfsam-simple-split",
+    "pdfsam-split-by-bookmarks",
+    "pdfsam-split-by-size",
+    "pdfsam-ui-components"
+   ],
+   "uses": [
+    "pdfsam-i18n",
+    "pdfsam-model",
+    "pdfsam-persistence",
+    "pdfsam-test",
+    "pdfsam-themes"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "pdfsam-docs",
+   "kind": "maven-module",
+   "languages": [
+    "css",
+    "html"
+   ],
+   "manifest": "pdfsam-docs/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-docs",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "pdfsam-docs",
    "used_by": [],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "javafx"
+   ],
+   "has_tool_start": false,
+   "id": "pdfsam-extract",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-tools/pdfsam-extract/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-tools/pdfsam-extract",
+   "source_files": 10,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "pdfsam-extract",
+   "used_by": [
+    "pdfsam-gui"
+   ],
+   "uses": [
+    "pdfsam-core",
+    "pdfsam-model",
+    "pdfsam-test",
+    "pdfsam-ui-components"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "pdfsam-fonts",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-fonts/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-fonts",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "pdfsam-fonts",
+   "used_by": [
+    "pdfsam-basic"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "javafx"
+   ],
+   "has_tool_start": false,
+   "id": "pdfsam-gui",
+   "kind": "maven-module",
+   "languages": [
+    "html",
+    "java"
+   ],
+   "manifest": "pdfsam-gui/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-gui",
+   "source_files": 154,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "pdfsam-gui",
+   "used_by": [
+    "pdfsam-basic"
+   ],
+   "uses": [
+    "pdfsam-alternate-mix",
+    "pdfsam-backpages",
+    "pdfsam-core",
+    "pdfsam-extract",
+    "pdfsam-i18n",
+    "pdfsam-merge",
+    "pdfsam-model",
+    "pdfsam-rotate",
+    "pdfsam-service",
+    "pdfsam-simple-split",
+    "pdfsam-split-by-bookmarks",
+    "pdfsam-split-by-size",
+    "pdfsam-test",
+    "pdfsam-themes",
+    "pdfsam-ui-components"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "javafx"
+   ],
+   "has_tool_start": false,
+   "id": "pdfsam-i18n",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-i18n/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-i18n",
+   "source_files": 6,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "pdfsam-i18n",
+   "used_by": [
+    "pdfsam-core",
+    "pdfsam-gui",
+    "pdfsam-model",
+    "pdfsam-themes",
+    "pdfsam-ui-components"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "javafx"
+   ],
+   "has_tool_start": false,
+   "id": "pdfsam-merge",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-tools/pdfsam-merge/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-tools/pdfsam-merge",
+   "source_files": 10,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "pdfsam-merge",
+   "used_by": [
+    "pdfsam-gui"
+   ],
+   "uses": [
+    "pdfsam-core",
+    "pdfsam-model",
+    "pdfsam-test",
+    "pdfsam-ui-components"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "javafx"
+   ],
+   "has_tool_start": false,
+   "id": "pdfsam-model",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-model/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-model",
+   "source_files": 105,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "pdfsam-model",
+   "used_by": [
+    "pdfsam-alternate-mix",
+    "pdfsam-backpages",
+    "pdfsam-core",
+    "pdfsam-extract",
+    "pdfsam-gui",
+    "pdfsam-merge",
+    "pdfsam-rotate",
+    "pdfsam-simple-split",
+    "pdfsam-split-by-bookmarks",
+    "pdfsam-split-by-size",
+    "pdfsam-test",
+    "pdfsam-ui-components"
+   ],
+   "uses": [
+    "pdfsam-i18n"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "pdfsam-parent",
+   "kind": "maven-module",
+   "languages": [],
+   "manifest": "pom.xml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "pdfsam-parent",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "pdfsam-persistence",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-persistence/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-persistence",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "pdfsam-persistence",
+   "used_by": [
+    "pdfsam-core",
+    "pdfsam-ui-components"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "javafx"
+   ],
+   "has_tool_start": false,
+   "id": "pdfsam-rotate",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-tools/pdfsam-rotate/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-tools/pdfsam-rotate",
+   "source_files": 10,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "pdfsam-rotate",
+   "used_by": [
+    "pdfsam-gui"
+   ],
+   "uses": [
+    "pdfsam-core",
+    "pdfsam-model",
+    "pdfsam-test",
+    "pdfsam-ui-components"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "pdfsam-service",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-service/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-service",
+   "source_files": 51,
+   "surfaces": [],
+   "unit": "pdfsam-service",
+   "used_by": [
+    "pdfsam-gui"
+   ],
+   "uses": [
+    "pdfsam-core",
+    "pdfsam-test"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "javafx"
+   ],
+   "has_tool_start": false,
+   "id": "pdfsam-simple-split",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-tools/pdfsam-simple-split/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-tools/pdfsam-simple-split",
+   "source_files": 12,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "pdfsam-simple-split",
+   "used_by": [
+    "pdfsam-gui"
+   ],
+   "uses": [
+    "pdfsam-core",
+    "pdfsam-model",
+    "pdfsam-test",
+    "pdfsam-ui-components"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "javafx"
+   ],
+   "has_tool_start": false,
+   "id": "pdfsam-split-by-bookmarks",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-tools/pdfsam-split-by-bookmarks/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-tools/pdfsam-split-by-bookmarks",
+   "source_files": 10,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "pdfsam-split-by-bookmarks",
+   "used_by": [
+    "pdfsam-gui"
+   ],
+   "uses": [
+    "pdfsam-core",
+    "pdfsam-model",
+    "pdfsam-test",
+    "pdfsam-ui-components"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "javafx"
+   ],
+   "has_tool_start": false,
+   "id": "pdfsam-split-by-size",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-tools/pdfsam-split-by-size/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-tools/pdfsam-split-by-size",
+   "source_files": 12,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "pdfsam-split-by-size",
+   "used_by": [
+    "pdfsam-gui"
+   ],
+   "uses": [
+    "pdfsam-core",
+    "pdfsam-model",
+    "pdfsam-test",
+    "pdfsam-ui-components"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "javafx"
+   ],
+   "has_tool_start": false,
+   "id": "pdfsam-test",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-test/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-test",
+   "source_files": 13,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "pdfsam-test",
+   "used_by": [
+    "pdfsam-alternate-mix",
+    "pdfsam-backpages",
+    "pdfsam-core",
+    "pdfsam-extract",
+    "pdfsam-gui",
+    "pdfsam-merge",
+    "pdfsam-rotate",
+    "pdfsam-service",
+    "pdfsam-simple-split",
+    "pdfsam-split-by-bookmarks",
+    "pdfsam-split-by-size",
+    "pdfsam-ui-components"
+   ],
+   "uses": [
+    "pdfsam-model"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "pdfsam-themes",
+   "kind": "maven-module",
+   "languages": [
+    "css",
+    "java"
+   ],
+   "manifest": "pdfsam-themes/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-themes",
+   "source_files": 27,
+   "surfaces": [],
+   "unit": "pdfsam-themes",
+   "used_by": [
+    "pdfsam-core",
+    "pdfsam-gui"
+   ],
+   "uses": [
+    "pdfsam-i18n"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "javafx"
+   ],
+   "has_tool_start": false,
+   "id": "pdfsam-ui-components",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "pdfsam-ui-components/pom.xml",
+   "provenance": "build",
+   "root": "pdfsam-ui-components",
+   "source_files": 129,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "pdfsam-ui-components",
+   "used_by": [
+    "pdfsam-alternate-mix",
+    "pdfsam-backpages",
+    "pdfsam-extract",
+    "pdfsam-gui",
+    "pdfsam-merge",
+    "pdfsam-rotate",
+    "pdfsam-simple-split",
+    "pdfsam-split-by-bookmarks",
+    "pdfsam-split-by-size"
+   ],
+   "uses": [
+    "pdfsam-core",
+    "pdfsam-i18n",
+    "pdfsam-model",
+    "pdfsam-persistence",
+    "pdfsam-test"
+   ]
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "addline",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "addline@pdfsam-basic/src/msi/CA/AddLine",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "pdfsam-alternate-mix",
     "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-controls"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.inject:jakarta.inject-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-javafx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 3
+     },
+     "javafx": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-backpages",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-controls"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.inject:jakarta.inject-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-javafx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 3
+     },
+     "javafx": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-basic",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.inject:jakarta.inject-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-antrun-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-assembly-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-dependency-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-resources-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:build-helper-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam.maven:os-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:eventstudio"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.vafer:jdeb"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 3
+     },
+     "java": {
+      "extension/declared": 3
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-core",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 14
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-docs",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-extract",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-controls"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.inject:jakarta.inject-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-javafx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 3
+     },
+     "javafx": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-fonts",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 3
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-gui",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-controls"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-media"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.inject:jakarta.inject-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-boxicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-javafx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:eventstudio"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:jcl-over-slf4j"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 29
+     },
+     "javafx": {
+      "package/declared": 2
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-i18n",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-base"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.googlecode.gettext-commons:gettext-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-antrun-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:eventstudio"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "java": {
+      "extension/declared": 3
+     },
+     "javafx": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-merge",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-controls"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.inject:jakarta.inject-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-javafx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 3
+     },
+     "javafx": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-model",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-controls"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-swing"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:eventstudio"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-conversion"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 24
+     },
+     "javafx": {
+      "package/declared": 2
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-parent",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "gettext",
+      "optional": true
+     },
      {
       "ecosystem": "github-actions",
       "name": "MinoruSekine/setup-scoop"
@@ -253,37 +2152,16 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "softprops/action-gh-release"
      },
      {
       "ecosystem": "maven",
       "id": "archunit",
       "name": "com.tngtech.archunit:archunit-junit5"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "jackson",
-      "name": "com.fasterxml.jackson.core:jackson-databind"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "javafx",
-      "name": "org.openjfx:javafx-base"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "javafx",
-      "name": "org.openjfx:javafx-controls"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "javafx",
-      "name": "org.openjfx:javafx-media"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "javafx",
-      "name": "org.openjfx:javafx-swing"
      },
      {
       "ecosystem": "maven",
@@ -302,23 +2180,8 @@
      },
      {
       "ecosystem": "maven",
-      "name": "com.fasterxml.jackson.datatype:jackson-datatype-jdk8"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "com.googlecode.gettext-commons:gettext-maven-plugin"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "com.soberlemur:soberlemur-parent"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "commons-io:commons-io"
+      "name": "com.soberlemur:soberlemur-parent",
+      "role": "parent"
      },
      {
       "ecosystem": "maven",
@@ -330,15 +2193,7 @@
      },
      {
       "ecosystem": "maven",
-      "name": "org.apache.commons:commons-lang3"
-     },
-     {
-      "ecosystem": "maven",
       "name": "org.apache.maven.plugins:maven-antrun-plugin"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.apache.maven.plugins:maven-assembly-plugin"
      },
      {
       "ecosystem": "maven",
@@ -346,15 +2201,7 @@
      },
      {
       "ecosystem": "maven",
-      "name": "org.apache.maven.plugins:maven-dependency-plugin"
-     },
-     {
-      "ecosystem": "maven",
       "name": "org.apache.maven.plugins:maven-gpg-plugin"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.apache.maven.plugins:maven-jar-plugin"
      },
      {
       "ecosystem": "maven",
@@ -363,10 +2210,6 @@
      {
       "ecosystem": "maven",
       "name": "org.apache.maven.plugins:maven-release-plugin"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.apache.maven.plugins:maven-resources-plugin"
      },
      {
       "ecosystem": "maven",
@@ -387,14 +2230,6 @@
      {
       "ecosystem": "maven",
       "name": "org.awaitility:awaitility"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.bouncycastle:bcmail-jdk18on"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.bouncycastle:bcprov-jdk18on"
      },
      {
       "ecosystem": "maven",
@@ -426,19 +2261,8 @@
      },
      {
       "ecosystem": "maven",
-      "name": "org.kordamp.ikonli:ikonli-bom"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.kordamp.ikonli:ikonli-boxicons-pack"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.kordamp.ikonli:ikonli-javafx"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.kordamp.ikonli:ikonli-unicons-pack"
+      "name": "org.kordamp.ikonli:ikonli-bom",
+      "role": "bom"
      },
      {
       "ecosystem": "maven",
@@ -462,91 +2286,7 @@
      },
      {
       "ecosystem": "maven",
-      "name": "org.pdfsam:eventstudio"
-     },
-     {
-      "ecosystem": "maven",
       "name": "org.pdfsam:javafx-monocle"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-alternate-mix"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-backpages"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-core"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-extract"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-fonts"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-gui"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-i18n"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-injector"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-merge"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-model"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-parent"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-persistence"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-rotate"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-service"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-simple-split"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-split-by-bookmarks"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-split-by-size"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-test"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-themes"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.pdfsam:pdfsam-ui-components"
      },
      {
       "ecosystem": "maven",
@@ -594,15 +2334,7 @@
      },
      {
       "ecosystem": "maven",
-      "name": "org.tinylog:tinylog-api"
-     },
-     {
-      "ecosystem": "maven",
       "name": "org.tinylog:tinylog-impl"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.vafer:jdeb"
      }
     ],
     "mentioned": [],
@@ -611,58 +2343,974 @@
      "archunit": {
       "package/declared": 1
      },
-     "bash": {
-      "extension/declared": 4
-     },
-     "csharp": {
-      "extension/declared": 1
-     },
-     "css": {
-      "extension/declared": 3
-     },
      "dependabot": {
-      "file/declared": 1
-     },
-     "dotnet": {
       "file/declared": 1
      },
      "github.actions": {
       "file/declared": 2
      },
-     "jackson": {
-      "package/declared": 2
-     },
-     "java": {
-      "extension/declared": 145
-     },
-     "javafx": {
-      "package/declared": 15
-     },
      "junit-jupiter": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "maven": {
-      "file/declared": 21
+      "file/declared": 1
      },
      "mockito": {
       "package/declared": 1
      },
-     "msbuild": {
-      "file/declared": 1
-     },
-     "nuget": {
-      "file/declared": 1
-     },
      "sonatype": {
       "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-persistence",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "jackson",
+      "name": "com.fasterxml.jackson.core:jackson-databind"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jackson": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 3
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-rotate",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-controls"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.inject:jakarta.inject-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-javafx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 3
+     },
+     "javafx": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-service",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "jackson",
+      "name": "com.fasterxml.jackson.core:jackson-databind"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.fasterxml.jackson.datatype:jackson-datatype-jdk8"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.inject:jakarta.inject-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.bouncycastle:bcmail-jdk18on"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.bouncycastle:bcprov-jdk18on"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.brotli:dec"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hibernate.validator:hibernate-validator"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:eventstudio"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-sambox"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jackson": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 16
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-simple-split",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-controls"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.inject:jakarta.inject-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-javafx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 3
+     },
+     "javafx": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-split-by-bookmarks",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-controls"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.inject:jakarta.inject-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-javafx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 3
+     },
+     "javafx": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-split-by-size",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-controls"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.inject:jakarta.inject-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-javafx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 3
+     },
+     "javafx": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-test",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-swing"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:eventstudio"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 2
+     },
+     "javafx": {
+      "package/declared": 1
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-themes",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 2
+     },
+     "java": {
+      "extension/declared": 2
+     },
+     "maven": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "pdfsam-ui-components",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-controls"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.inject:jakarta.inject-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-javafx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:eventstudio"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 22
+     },
+     "javafx": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 32,
-   "scope": 6
+   "omission": 4,
+   "scope": 20
   },
   "technologies": [
    "archunit",
@@ -687,7 +3335,43 @@
   "nodes": [],
   "starts": [],
   "surfaces_by_root": {
-   ".": [
+   "pdfsam-gui": [
+    "desktop"
+   ],
+   "pdfsam-i18n": [
+    "desktop"
+   ],
+   "pdfsam-model": [
+    "desktop"
+   ],
+   "pdfsam-test": [
+    "desktop"
+   ],
+   "pdfsam-tools/pdfsam-alternate-mix": [
+    "desktop"
+   ],
+   "pdfsam-tools/pdfsam-backpages": [
+    "desktop"
+   ],
+   "pdfsam-tools/pdfsam-extract": [
+    "desktop"
+   ],
+   "pdfsam-tools/pdfsam-merge": [
+    "desktop"
+   ],
+   "pdfsam-tools/pdfsam-rotate": [
+    "desktop"
+   ],
+   "pdfsam-tools/pdfsam-simple-split": [
+    "desktop"
+   ],
+   "pdfsam-tools/pdfsam-split-by-bookmarks": [
+    "desktop"
+   ],
+   "pdfsam-tools/pdfsam-split-by-size": [
+    "desktop"
+   ],
+   "pdfsam-ui-components": [
     "desktop"
    ]
   }

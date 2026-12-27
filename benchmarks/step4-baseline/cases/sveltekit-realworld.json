@@ -8,28 +8,51 @@
   "ai_records_verified_stub": true,
   "case": "sveltekit-realworld",
   "commit": "df796708040f5200ec572b28ab7f88ecee5794dd",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "79f42130ea80c4da261071faff3f60bdff8d6d8fb872cd6fbd21da1e905dc163",
-   "premap": "37f49319922d2b827a2e658013fc8ab19965c7bf7695726852290cce86f2e6fe",
-   "stack": "a321ef7245bf5646275e59bf8f31601a0acc112ae65b3f6335249316ce00745b",
-   "technologies": "e457a607342839f19b112dc7a7234f7dd1980461d97bbdad1c01e222ab03e936"
+   "modules": "3b1dd59914e1bda143aca782338ccc63412e0291b4bd7a8b94fc2266d75a058d",
+   "premap": "246228ebef5026f5a45d151c61759fe800de862de167c7e2ad09dca3e6fea936",
+   "stack": "bfebb90b63be19e390222f01f4fd6be98b138bf309f7d37e3d8365063987077b",
+   "technologies": "ba3ed1ca81cb04e794cca9ead96675da308c9f12c88fbb71b8112a633353d5a5"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 1
+    "model_partial": 1
    },
    "premap": {
-    "code_outside_units": 3,
-    "model_not_run": 3,
-    "model_unit_missing": 1
+    "model_partial": 1,
+    "restore_failed": 1
    },
    "stack": {},
    "technologies": {}
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -40,7 +63,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -64,7 +87,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -100,7 +123,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -112,7 +135,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -120,12 +143,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.016,
+    "seconds": 0.014,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 39.971,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -135,9 +158,9 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 22.127,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -152,7 +175,7 @@
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -164,8 +187,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 80.424,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -197,11 +220,11 @@
    }
   },
   "repo": "https://github.com/sveltejs/realworld",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 1.1
+   "find_modules": 142.8,
+   "snapshot": 2.9
   }
  },
  "runnable_baseline": [
@@ -209,6 +232,7 @@
    "command_nodes_count": 5,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -217,8 +241,8 @@
     "sveltekit"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "pnpm-workspace",
+   "id": "realworld-svelte-dev",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
@@ -230,7 +254,7 @@
    "root": ".",
    "source_files": 44,
    "surfaces": [],
-   "unit": "project",
+   "unit": "realworld.svelte.dev",
    "used_by": [],
    "uses": []
   }
@@ -239,7 +263,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "realworld-svelte-dev",
     "libraries": [
      {
       "ecosystem": "npm",

@@ -8,24 +8,25 @@
   "ai_records_verified_stub": true,
   "case": "git-tui",
   "commit": "43e954de171444168ab1b896200491506487ff4f",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "5f35e1865c706c7b840bf20acc690b6200d7dde23de69b17f17d391e9c46524f",
-   "premap": "07070ffc01d8efba233b9b4ffa8d4a36240f5c55f42906f78124718d3ed920ea",
-   "stack": "f6a17ea6395b03585f83e6fa49f0b1d7b0f23b5a4e98056f1672a98559cfd88f",
-   "technologies": "84cea9b1c07abec51741ae0c30c11fe43f894cd75fac860265b9fd85c63843aa"
+   "modules": "fd68294b771a1a0abcacf6bf8b3603e71a8129d8a591b068170b30410f2e19b1",
+   "premap": "1945132751c6e8f49b8210a5a347f6901d2ca1c3ef5325b2efe2d902845f8a2b",
+   "stack": "d1349a34e25bc9f4c5d1c79ecb7f84e35373565e0ab8b7017e4d140e1736a2df",
+   "technologies": "50c1dab0f0dff89b341172b939a4f86fb7d96fc3e91aee44c183f495415374f6"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 1
+    "dependency_unresolved": 4,
+    "model_partial": 1,
+    "modules_sharing_a_unit": 1,
+    "ownership_ambiguous": 1
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 2,
-    "model_unit_missing": 1,
-    "no_analyzer": 2
+    "model_partial": 1,
+    "no_analyzer": 2,
+    "no_tests": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -34,7 +35,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -68,9 +94,9 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "cmake@4.4.5": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "cmake@4.5.2": {
+    "seconds": 21.364,
+    "state": "ran"
    },
    "compose@5.6.1": {
     "seconds": 0.001,
@@ -85,7 +111,7 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -173,7 +199,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -193,11 +219,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 62.041,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -242,32 +268,34 @@
    }
   },
   "repo": "https://github.com/ArthurSonzogni/git-tui",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.6,
-   "snapshot": 2.0
+   "find_modules": 83.6,
+   "snapshot": 1.2
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 2,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 4,
    "frameworks": [],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "git-tui",
+   "kind": "cmake-project",
    "languages": [
     "cpp"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "CMakeLists.txt",
+   "provenance": "build",
    "root": ".",
    "source_files": 17,
    "surfaces": [],
-   "unit": "project",
+   "unit": "git-tui@.@cmake",
    "used_by": [],
    "uses": []
   }
@@ -276,7 +304,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "git-tui",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -297,6 +325,55 @@
      {
       "ecosystem": "github-actions",
       "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "git-tui@.",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ilammy/msvc-dev-cmd"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "lukka/get-cmake"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "shogo82148/actions-upload-release-asset"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
     "mentioned": [],
@@ -331,7 +408,19 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "502da9071108ee88a9df6efde11ce4244c0db7e9f06eb5b5eb9982cc4b3ea723",
+    "declared_in": "CMakeLists.txt",
+    "image": false,
+    "line": 22,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-root/git-tui",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

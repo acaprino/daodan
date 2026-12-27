@@ -8,24 +8,30 @@
   "ai_records_verified_stub": true,
   "case": "workbench-gtk",
   "commit": "f5832a0e651adba409f442ba5179a0fa7d7373cb",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "5b0d8cd33514dde4e6fdd9111b9a4f2eec99c970dca0f02231ee2512574f9b98",
-   "premap": "69bf3413d17575091eaf84514e2856bc990f46d1c531321b664c507860aaeddd",
-   "stack": "a8b586a005b5a4a691583d3a8b21be08dedf79733264dc678f9654d7cd82c857",
-   "technologies": "7768f25e7782d902577458c33131f3cc2cf5f01eec49edb06493e4efd82cd6d1"
+   "modules": "85a08b774d5c4d8279a8e6c1da63f4e5c9c1488eb1246359ce18ccb1ad2621df",
+   "premap": "d7f283b2f50a938e120421267d551961a8a14415832c7170db16b4a56ffb4ac9",
+   "stack": "f55b5ae57a0856b5ecdedf37d7a4a415de5f2a179bcd064cdbca7e92bb92fa43",
+   "technologies": "8ebb8437eb1800bede2522ca4f0f38fdb26c219efb969dbf95590c63d1be8006"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 7,
-    "model_unit_missing": 2,
+    "command_origin_missing": 1,
+    "dependency_check_unavailable": 2,
+    "model_failed": 1,
+    "model_partial": 3,
+    "ownership_ambiguous": 1,
     "submodule_absent": 2
    },
    "premap": {
-    "code_outside_units": 6,
-    "model_not_run": 7,
-    "model_unit_missing": 2,
+    "ci_not_read": 1,
+    "code_outside_units": 1,
+    "command_origin_missing": 1,
+    "dependency_check_unavailable": 2,
+    "model_failed": 1,
+    "model_partial": 3,
     "no_analyzer": 3,
     "not_executed": 1,
     "submodule_absent": 2
@@ -39,10 +45,35 @@
     "host_values_unreadable": 2
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -50,35 +81,35 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.003,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.006,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.012,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "cargo@1.99.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 41.66,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.036,
+    "seconds": 0.061,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -94,15 +125,15 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
-    "seconds": 0.001,
+    "seconds": 0.244,
     "state": "ran"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
@@ -110,23 +141,23 @@
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 5.766,
+    "state": "ran"
    },
    "meson@1.12.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 57.005,
+    "state": "ran"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.007,
+    "seconds": 0.013,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -134,12 +165,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.01,
+    "seconds": 0.014,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 24.575,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -149,12 +180,12 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 24.102,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -162,31 +193,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.01,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.01,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.011,
-    "state": "not_run"
+    "seconds": 80.807,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.009,
+    "seconds": 0.032,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -198,7 +229,7 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "tox@4.67.21": {
@@ -206,11 +237,11 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 53.59,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -231,40 +262,136 @@
    }
   },
   "repo": "https://github.com/sonnyp/Workbench",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.9,
-   "snapshot": 23.7
+   "find_modules": 288.8,
+   "snapshot": 27.8
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 16,
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "cargo"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [
     "gtk"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "demo",
+   "kind": "cargo-crate",
    "languages": [
-    "c",
-    "css",
-    "javascript",
-    "python",
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 494,
+   "manifest": "src/langs/rust/template/Cargo.toml",
+   "provenance": "build",
+   "root": "src/langs/rust/template",
+   "source_files": 2,
    "surfaces": [
     "desktop"
    ],
-   "unit": "project",
+   "unit": "demo",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 19,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 4,
+   "frameworks": [
+    "gtk"
+   ],
+   "has_tool_start": false,
+   "id": "work",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "python"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 480,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "work",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "meson"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "workbench-0",
+   "kind": "meson-target",
+   "languages": [
+    "c"
+   ],
+   "manifest": "src/libworkbench/meson.build",
+   "provenance": "build",
+   "root": "src/libworkbench",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "workbench-0",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "meson"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "workbench-crasher",
+   "kind": "meson-target",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "src/Previewer/meson.build",
+   "provenance": "build",
+   "root": "src/Previewer",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "workbench-crasher",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "meson"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "workbench-previewer-module",
+   "kind": "meson-target",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "src/Previewer/meson.build",
+   "provenance": "build",
+   "root": "src/Previewer",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "workbench-previewer-module",
    "used_by": [],
    "uses": []
   }
@@ -273,7 +400,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "demo",
     "libraries": [
      {
       "ecosystem": "crates",
@@ -325,6 +452,50 @@
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "webkit6"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 187,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "gtk": {
+      "package/declared": 1
+     },
+     "meson": {
+      "file/declared": 1
+     },
+     "rust": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "work",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "flatpak",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "flatpak-builder",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "foundry",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "mutter",
+      "optional": true
      },
      {
       "ecosystem": "github-actions",
@@ -341,11 +512,27 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "bilelmoussaoui/flatpak-github-actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "flatpak/flatpak-github-actions"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "flatpak/flatpak-github-actions/flat-manager"
      },
      {
       "ecosystem": "github-actions",
       "name": "flatpak/flatpak-github-actions/flatpak-builder"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -454,15 +641,6 @@
      "biomejs": {
       "file/declared": 2
      },
-     "c": {
-      "extension/declared": 1
-     },
-     "cargo": {
-      "file/declared": 1
-     },
-     "crates-io": {
-      "file/declared": 1
-     },
      "css": {
       "extension/declared": 1
      },
@@ -473,14 +651,13 @@
       "file/declared": 2
      },
      "gtk": {
-      "package/declared": 1,
       "source/declared": 1
      },
      "husky": {
       "package/declared": 1
      },
      "javascript": {
-      "extension/declared": 19
+      "extension/declared": 18
      },
      "lint-staged": {
       "package/declared": 1
@@ -489,7 +666,7 @@
       "file/declared": 1
      },
      "meson": {
-      "file/declared": 11
+      "file/declared": 8
      },
      "nodejs": {
       "file/declared": 1,
@@ -507,11 +684,50 @@
      "rollup": {
       "package/declared": 1
      },
-     "rust": {
-      "file/declared": 1
-     },
      "typescript": {
       "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "workbench-0",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "meson": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "workbench-crasher",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "meson": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "workbench-previewer-module",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "meson": {
       "file/declared": 1
      }
     }
@@ -519,8 +735,8 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
-   "scope": 9
+   "omission": 2,
+   "scope": 10
   },
   "technologies": [
    "babel",
@@ -548,9 +764,35 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "817cbaabd1069949b126d44ac7fc5191fb69777262aaaab29acf00e36e009ea2",
+    "declared_in": "src/Previewer/meson.build#workbench-previewer-module",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "/daodan/state/build/meson-root/src/Previewer/workbench-previewer-module",
+    "root": "src/Previewer",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "9234bc4ccd401201fc6d08a4482f46422456cec53f94416eec753d39cc54922d",
+    "declared_in": "src/Previewer/meson.build#workbench-crasher",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "/daodan/state/build/meson-root/src/Previewer/workbench-crasher",
+    "root": "src/Previewer",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {
    ".": [
+    "desktop"
+   ],
+   "src/langs/rust/template": [
     "desktop"
    ]
   }

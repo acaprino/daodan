@@ -8,23 +8,21 @@
   "ai_records_verified_stub": true,
   "case": "gorm",
   "commit": "ead4e04ba7c6a49654649131e587133b1d9f3eca",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "d36a7a881ee53bef10c3f4f50a3e27c28357c5392cf51e1b497cb160bc7ad342",
-   "premap": "97874afe2cbae0ec3f90ab03afa4840271cc501f2c149e64957d95efc193be0a",
-   "stack": "196c68f40b2ccf549033db900e6a75c027d171caf5b18c203a9ec4cb278c2b78",
-   "technologies": "fe0df4422da66d2a4f709f9b9123e37ff349303c85ce9f02cb9cb280315dfad4"
+   "modules": "092d3e92ebec6633316ef6fb8fc5db60b5a0646e35ca56dcf406c974d1213772",
+   "premap": "254c448229fd7ba0ed465ce49ac0ba7195b73eeb2275e33840a9182f6c2f9017",
+   "stack": "9dd2942e4a8f6bf341bf87fd167b85e8c502e4acc59c39020478949c8cf4ab0d",
+   "technologies": "7d466d0331e8c43939c9095dad9e7c5fba449a91a6201564655910b1dc23e7b1"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 2
+    "model_partial": 7
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 4,
-    "model_unit_missing": 2,
+    "compose_not_read": 7,
+    "model_partial": 7,
     "no_analyzer": 1
    },
    "stack": {
@@ -34,10 +32,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -45,7 +68,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -53,24 +76,24 @@
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 178.713,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.01,
-    "state": "not_run"
+    "seconds": 4.817,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.001,
@@ -93,8 +116,8 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 20.539,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
@@ -105,7 +128,7 @@
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "make@4.3": {
@@ -113,7 +136,7 @@
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -129,7 +152,7 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -137,11 +160,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -153,8 +176,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 79.612,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -169,7 +192,7 @@
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
@@ -182,32 +205,166 @@
    }
   },
   "repo": "https://github.com/go-gorm/gorm",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.9,
-   "snapshot": 11.3
+   "find_modules": 284.1,
+   "snapshot": 12.9
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 6,
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 5,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "gaussdb",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "tests/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "gaussdb",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 10,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "gorm-io-gorm",
+   "kind": "go-module",
    "languages": [
     "go"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "go.mod",
+   "provenance": "build",
    "root": ".",
-   "source_files": 162,
+   "source_files": 106,
    "surfaces": [],
-   "unit": "project",
+   "unit": "gorm.io/gorm",
+   "used_by": [
+    "gorm.io/gorm/tests"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 5,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "gorm-io-gorm-tests",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "tests/go.mod",
+   "provenance": "build",
+   "root": "tests",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "gorm.io/gorm/tests",
+   "used_by": [],
+   "uses": [
+    "gorm.io/gorm"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mssql",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "tests/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "mssql",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mysql",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "tests/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "mysql",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "postgres",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "tests/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "postgres",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "tidb",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "tests/compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tidb",
    "used_by": [],
    "uses": []
   }
@@ -216,7 +373,21 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "gaussdb",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gorm-io-gorm",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -245,12 +416,71 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "golangci/golangci-lint"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "jinzhu/super-labeler-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mcr.microsoft.com/mssql/server"
      },
      {
       "ecosystem": "github-actions",
       "name": "release-drafter/release-drafter"
      },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jinzhu/inflection"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jinzhu/now"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-sqlite3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gorm.io/driver/sqlite"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 7
+     },
+     "golang": {
+      "extension/declared": 9,
+      "file/declared": 1
+     },
+     "golangcilint": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gorm-io-gorm-tests",
+    "libraries": [
      {
       "ecosystem": "go",
       "id": "microsoft-sql-server",
@@ -273,7 +503,51 @@
      },
      {
       "ecosystem": "go",
+      "name": "../"
+     },
+     {
+      "ecosystem": "go",
+      "name": "filippo.io/edwards25519"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/HuaweiCloudDeveloper/gaussdb-go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-sql-driver/mysql"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/golang-sql/civil"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/golang-sql/sqlexp"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/google/uuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jackc/pgpassfile"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jackc/pgservicefile"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jackc/pgx/v5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jackc/puddle/v2"
      },
      {
       "ecosystem": "go",
@@ -289,7 +563,35 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/mattn/go-sqlite3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/microsoft/go-mssqldb"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tjfoc/gmsm"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/crypto"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sync"
+     },
+     {
+      "ecosystem": "go",
       "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
      },
      {
       "ecosystem": "go",
@@ -306,25 +608,14 @@
      "bash": {
       "extension/declared": 1
      },
-     "dependabot": {
-      "file/declared": 1
-     },
      "docker": {
       "file/declared": 1
      },
      "docker-compose": {
       "file/declared": 1
      },
-     "github.actions": {
-      "file/declared": 7
-     },
      "golang": {
-      "extension/declared": 9,
-      "file/declared": 2
-     },
-     "golangcilint": {
-      "file/declared": 1,
-      "package/declared": 1
+      "file/declared": 1
      },
      "microsoft-sql-server": {
       "package/declared": 1
@@ -342,12 +633,77 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "mssql",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mysql",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "postgres",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tidb",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "tidb": {
+      "package/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 4,
-   "scope": 6
+   "conflict": 6,
+   "omission": 5,
+   "scope": 3
   },
   "technologies": [
    "bash",

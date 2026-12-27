@@ -279,25 +279,26 @@
   "ai_records_verified_stub": true,
   "case": "huginn",
   "commit": "c769b539642887c6d7b4ac13e474a402d0a925f5",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "56ad7670cb941dd3a2d0ea146ade895b1dd976531e7624d786232d94477913de",
-   "premap": "094e3b8f9c7c7f9dd50b0ca9b2b33c861e58a99f0f39fbff3d71971a5ed471d0",
-   "stack": "a5145b08313ae8192b4b0ae3b4d486ba12ab7fa85c208b509200a09ad7822982",
-   "technologies": "416f26634f00985b143ae47526bd5753e514bd393f5b1e61cf74a702de7d0028"
+   "modules": "c6c5cc454b203905c47b01cb5fdb7a4af1fe2d6422e02f29fa3b7ae79bf7c10d",
+   "premap": "cdf41ce2ec2dae2753a0c23c7bfe33fdc0d106640023baecc36b4da88e59c723",
+   "stack": "6090688e9c9e4d457e9aa0c21636c7c181eef71a652a4a207e3bb2d7dff51590",
+   "technologies": "08529ebb769143c42e55e571f2182d032a87acd32dd409b5e08613badeefb028"
   },
   "gaps": {
    "modules": {
+    "dependency_check_unavailable": 1,
     "manifest_partial": 3,
-    "model_not_run": 7,
-    "model_unit_missing": 1
+    "model_partial": 4,
+    "ownership_ambiguous": 1
    },
    "premap": {
-    "code_outside_units": 3,
+    "dependency_check_unavailable": 1,
+    "image_build_unstated": 2,
     "manifest_partial": 3,
-    "model_not_run": 7,
-    "model_unit_missing": 1,
+    "model_partial": 4,
     "no_analyzer": 4,
     "not_executed": 1
    },
@@ -310,7 +311,32 @@
     "host_values_unreadable": 2
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.002,
@@ -321,20 +347,20 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.01,
-    "state": "not_run"
+    "seconds": 115.189,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -345,11 +371,11 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.044,
-    "state": "not_run"
+    "seconds": 5.248,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
@@ -357,11 +383,11 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.016,
+    "seconds": 0.017,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -369,7 +395,7 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "just@1.59.0": {
@@ -381,23 +407,23 @@
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 4.602,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.002,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 7.185,
+    "state": "ran"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.026,
+    "seconds": 0.207,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -405,35 +431,35 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.006,
+    "seconds": 0.005,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 42.387,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.006,
+    "seconds": 0.0,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 21.249,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
-    "seconds": 0.006,
+    "seconds": 0.009,
     "state": "ran"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.009,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -449,8 +475,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.012,
-    "state": "not_run"
+    "seconds": 57.821,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -465,7 +491,7 @@
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
@@ -478,11 +504,11 @@
    }
   },
   "repo": "https://github.com/huginn/huginn",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.7,
-   "snapshot": 5.7
+   "find_modules": 254.6,
+   "snapshot": 5.6
   }
  },
  "runnable_baseline": [
@@ -508,12 +534,61 @@
    "uses": []
   },
   {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "mysql",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker/single-process/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "mysql",
+   "used_by": [
+    "threaded",
+    "web"
+   ],
+   "uses": [
+    "mysqldata"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "mysqldata",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker/single-process/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "mysqldata",
+   "used_by": [
+    "mysql"
+   ],
+   "uses": []
+  },
+  {
    "command_nodes_count": 9,
    "declared_starts_count": 1,
    "ecosystems": [
     "bundler"
    ],
-   "entries_or_images_count": 5,
+   "entries_or_images_count": 19,
    "frameworks": [
     "rails"
    ],
@@ -531,6 +606,82 @@
    "source_files": 166,
    "surfaces": [],
    "unit": "project",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "threaded",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker/single-process/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "threaded",
+   "used_by": [],
+   "uses": [
+    "mysql",
+    "web"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "web",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker/single-process/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "web",
+   "used_by": [
+    "threaded"
+   ],
+   "uses": [
+    "mysql"
+   ]
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "rails"
+   ],
+   "has_tool_start": true,
+   "id": "work",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 166,
+   "surfaces": [],
+   "unit": "work",
    "used_by": [],
    "uses": []
   }
@@ -559,12 +710,56 @@
     }
    },
    {
+    "id": "mysql",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mysqldata",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
     "id": "project",
     "libraries": [
      {
       "ecosystem": "github-actions",
       "id": "docker",
       "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "mysql",
+      "name": "mysql"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "postgresql",
+      "name": "postgres"
      },
      {
       "ecosystem": "github-actions",
@@ -597,11 +792,23 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "knu/lockfile-maintenance-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "knu/lockfile-maintenance-action/.github/workflows/maintenance.yml"
      },
      {
       "ecosystem": "github-actions",
+      "name": "ruby"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "step-security/harden-runner"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -981,6 +1188,681 @@
      },
      {
       "ecosystem": "rubygems",
+      "name": "ruby"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rufus-scheduler"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "sassc-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "select2-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "simple_oauth"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "simplecov"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "simplecov-lcov"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "slack-notifier"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "spectrum-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "spring"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "spring-commands-rspec"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "spring-watcher-listen"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "sprockets"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "terser"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "twitter"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "typhoeus"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "tzinfo-data"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "vcr"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "webmock"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "with_advisory_lock"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "xmpp4r"
+     }
+    ],
+    "mentioned": [
+     "dropbox",
+     "github",
+     "openai",
+     "pushbullet",
+     "pushover",
+     "telegram",
+     "twitter"
+    ],
+    "resolved_libraries": 5,
+    "technologies": {
+     "aws": {
+      "package/declared": 1
+     },
+     "aws.s3": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "bundler": {
+      "file/declared": 1
+     },
+     "capistrano": {
+      "package/declared": 1
+     },
+     "capybara": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 4,
+      "package/declared": 2
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "fontawesome": {
+      "package/declared": 1
+     },
+     "foreman-procfile": {
+      "package/declared": 1
+     },
+     "gcp": {
+      "package/declared": 1
+     },
+     "gcp.translate": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 6
+     },
+     "golang": {
+      "package/declared": 2
+     },
+     "google": {
+      "package/declared": 1
+     },
+     "google.calendar": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 7
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "mergify": {
+      "source/declared": 1
+     },
+     "mise": {
+      "file/declared": 1
+     },
+     "mysql": {
+      "package/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 2
+     },
+     "rails": {
+      "package/declared": 1
+     },
+     "renovate": {
+      "file/declared": 1
+     },
+     "rspec": {
+      "package/declared": 2
+     },
+     "ruby": {
+      "extension/declared": 56,
+      "file/declared": 1,
+      "package/declared": 4
+     },
+     "scss": {
+      "extension/declared": 4
+     },
+     "selenium": {
+      "package/declared": 1
+     },
+     "twilio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "threaded",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "web",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "work",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "mysql",
+      "name": "mysql"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "postgresql",
+      "name": "postgres"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "ruby",
+      "name": "ruby/setup-ruby"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "k1LoW/octocov-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "knu/lockfile-maintenance-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "knu/lockfile-maintenance-action/.github/workflows/maintenance.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ruby"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "step-security/harden-runner"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/fontawesome-free"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "leaflet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vanilla-jsoneditor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "whatwg-url-without-unicode"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "aws",
+      "name": "aws-sdk-s3"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "capistrano",
+      "name": "capistrano"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "capybara",
+      "name": "capybara"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "foreman-procfile",
+      "name": "foreman"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "gcp",
+      "name": "google-cloud-translate-v2"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "google",
+      "name": "google-apis-calendar_v3"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "mysql",
+      "name": "mysql2"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "postgresql",
+      "name": "pg"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "rails",
+      "name": "rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "rspec",
+      "name": "rspec"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "rspec",
+      "name": "rspec-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "selenium",
+      "name": "selenium-webdriver"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "twilio",
+      "name": "twilio-ruby"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "ace-rails-ap"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "bootsnap"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "bootstrap-kaminari-views"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "capistrano-bundler"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "capistrano-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "capybara-select-2"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "daemons"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "debug"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "delayed_job"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "delayed_job_active_record"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "delayed_job_master"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "devise"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "em-http-request"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "evernote_oauth"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "faraday"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "faraday-follow_redirects"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "faraday-gzip"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "faraday-multipart"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "faraday-typhoeus"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "feedjira"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "geokit"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "geokit-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "gmail_xoauth"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "haversine"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "hipchat"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "httmultiparty"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "httparty"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "huginn_agent"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "janeway-jsonpath"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "jquery-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "json"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "jsonpath"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "kaminari"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "kramdown"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "letter_opener_web"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "liquid"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "listen"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "logger"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "loofah"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "mail"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "mime-types"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "mini_magick"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "mini_racer"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "mqtt"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "multi_xml"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "net-ftp"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "net-ftp-list"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "nokogiri"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth-dropbox2"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth-evernote"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth-google-oauth2"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth-oauth"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth-rails_csrf_protection"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth-twitter"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "ostruct"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "pdf-reader"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "pirate_weather_forecast_ruby"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "puma"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rails-controller-testing"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rails-html-sanitizer"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rb-kqueue"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rr"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rspec-collection_matchers"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rspec-html-matchers"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rspec-mocks"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rspec-retry"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rubocop"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rubocop-performance"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rubocop-rspec"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "ruby"
+     },
+     {
+      "ecosystem": "rubygems",
       "name": "rufus-scheduler"
      },
      {
@@ -1177,9 +2059,9 @@
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 3,
-   "scope": 21
+   "conflict": 44,
+   "omission": 10,
+   "scope": 0
   },
   "technologies": [
    "aws",

@@ -8,25 +8,29 @@
   "ai_records_verified_stub": true,
   "case": "eshop",
   "commit": "913acea66708a59595351174cee9b29f37179d29",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "cb3980c6b08f2de17d10eced8e4803371ce4052136a29c2163a491a1c932a589",
-   "premap": "be4777de1f2c1d9670b86ec9e3439c1323decd03c2829f61848ac7549b03345f",
-   "stack": "46f4e5283674b09c138bf8860e2277452e3c36e2b3bae6ff69610fca87e8337c",
-   "technologies": "f3da6aff181abe3a77c6b7b3749d1c8931252c7c1fdf82acf1bfc4d5a5202b85"
+   "modules": "c4ea9d204f5eeaedfcace322f1fc3dd8380d81ecd2b2225c5468958df8a4fc1c",
+   "premap": "a56b1bbeb9c98fbfb2c2a3de9fa3638a317174a30038004d075b5128b351473d",
+   "stack": "a8226564b589f954eb12060b8319a80738801fd143db69acfe71fa3a39f986ea",
+   "technologies": "c05d4a11d71d79f40b0bbc4c46b51935d2e6eae659be40a7fa61af4579578c5b"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 32,
+    "model_not_run": 1,
+    "model_unit_missing": 1,
+    "modules_sharing_a_unit": 2,
+    "ownership_ambiguous": 2,
+    "source_failed": 1,
     "toolchain_undeclared": 2
    },
    "premap": {
-    "code_outside_units": 35,
-    "model_not_run": 4,
-    "model_unit_missing": 32,
+    "code_outside_units": 5,
+    "model_not_run": 1,
+    "model_unit_missing": 1,
     "no_analyzer": 1,
+    "source_failed": 1,
     "toolchain_undeclared": 2
    },
    "stack": {
@@ -38,10 +42,47 @@
     "host_values_unreadable": 7
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -49,11 +90,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.004,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.009,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -61,7 +102,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.018,
+    "seconds": 0.019,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -73,11 +114,11 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.046,
+    "seconds": 0.07,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
@@ -89,15 +130,15 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 67.794,
+    "state": "ran"
    },
    "gitmodules@daodan/premap/v2": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
@@ -109,19 +150,19 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.009,
+    "seconds": 0.016,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -129,27 +170,27 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.007,
+    "seconds": 0.317,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 17.175,
     "state": "not_run"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.251,
     "state": "ran"
    },
    "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 17.859,
+    "state": "failed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -157,24 +198,24 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.013,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.008,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.016,
+    "seconds": 0.03,
     "state": "ran"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.016,
-    "state": "not_run"
+    "seconds": 112.14,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -206,43 +247,883 @@
    }
   },
   "repo": "https://github.com/dotnet/eShop",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.0,
-   "snapshot": 10.1
+   "find_modules": 217.5,
+   "snapshot": 14.4
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 3,
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": true,
+   "id": "application-unittests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/Application.UnitTests/Application.UnitTests.csproj",
+   "provenance": "build",
+   "root": "tests/Application.UnitTests",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "Application.UnitTests",
+   "used_by": [],
+   "uses": [
+    "Catalog.API",
+    "Identity.API",
+    "OrderProcessor",
+    "PaymentProcessor",
+    "WebhookClient",
+    "Webhooks.API"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "basket-api",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/Basket.API/Basket.API.csproj",
+   "provenance": "build",
+   "root": "src/Basket.API",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "Basket.API",
+   "used_by": [
+    "Basket.FunctionalTests",
+    "Basket.UnitTests"
+   ],
+   "uses": [
+    "EventBusRabbitMQ",
+    "eShop.ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "basket-functionaltests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/Basket.FunctionalTests/Basket.FunctionalTests.csproj",
+   "provenance": "build",
+   "root": "tests/Basket.FunctionalTests",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "Basket.FunctionalTests",
+   "used_by": [],
+   "uses": [
+    "Basket.API"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": true,
+   "id": "basket-unittests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/Basket.UnitTests/Basket.UnitTests.csproj",
+   "provenance": "build",
+   "root": "tests/Basket.UnitTests",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "Basket.UnitTests",
+   "used_by": [],
+   "uses": [
+    "Basket.API"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "catalog-api",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/Catalog.API/Catalog.API.csproj",
+   "provenance": "build",
+   "root": "src/Catalog.API",
+   "source_files": 40,
+   "surfaces": [],
+   "unit": "Catalog.API",
+   "used_by": [
+    "Application.UnitTests",
+    "Catalog.FunctionalTests"
+   ],
+   "uses": [
+    "EventBusRabbitMQ",
+    "IntegrationEventLogEF",
+    "eShop.ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "catalog-functionaltests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/Catalog.FunctionalTests/Catalog.FunctionalTests.csproj",
+   "provenance": "build",
+   "root": "tests/Catalog.FunctionalTests",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "Catalog.FunctionalTests",
+   "used_by": [],
+   "uses": [
+    "Catalog.API"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "dotnet-maui"
+   ],
+   "has_tool_start": false,
+   "id": "clientapp",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/ClientApp/ClientApp.csproj",
+   "provenance": "build",
+   "root": "src/ClientApp",
+   "source_files": 137,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ClientApp@src/ClientApp@dotnet",
+   "used_by": [
+    "ClientApp.UnitTests"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "dotnet-maui"
+   ],
+   "has_tool_start": true,
+   "id": "clientapp-unittests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/ClientApp.UnitTests/ClientApp.UnitTests.csproj",
+   "provenance": "build",
+   "root": "tests/ClientApp.UnitTests",
+   "source_files": 14,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "ClientApp.UnitTests@tests/ClientApp.UnitTests@dotnet",
+   "used_by": [],
+   "uses": [
+    "ClientApp"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "eventbus",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/EventBus/EventBus.csproj",
+   "provenance": "build",
+   "root": "src/EventBus",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "EventBus",
+   "used_by": [
+    "EventBusRabbitMQ",
+    "IntegrationEventLogEF"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "dotnet-aspire"
+   ],
+   "has_tool_start": false,
+   "id": "eventbusrabbitmq",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/EventBusRabbitMQ/EventBusRabbitMQ.csproj",
+   "provenance": "build",
+   "root": "src/EventBusRabbitMQ",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "EventBusRabbitMQ",
+   "used_by": [
+    "Basket.API",
+    "Catalog.API",
+    "OrderProcessor",
+    "Ordering.API",
+    "PaymentProcessor",
+    "WebApp",
+    "Webhooks.API"
+   ],
+   "uses": [
+    "EventBus"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [
     "aspnetcore",
-    "blazor",
-    "dotnet-aspire",
-    "dotnet-maui",
-    "duende-identityserver"
+    "dotnet-maui"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "hybridapp",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp",
+    "css",
+    "html"
+   ],
+   "manifest": "src/HybridApp/HybridApp.csproj",
+   "provenance": "build",
+   "root": "src/HybridApp",
+   "source_files": 32,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "HybridApp",
+   "used_by": [],
+   "uses": [
+    "WebAppComponents"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire",
+    "duende-identityserver"
+   ],
+   "has_tool_start": true,
+   "id": "identity-api",
+   "kind": "dotnet-project",
    "languages": [
     "csharp",
     "css",
     "html",
-    "javascript",
+    "javascript"
+   ],
+   "manifest": "src/Identity.API/Identity.API.csproj",
+   "provenance": "build",
+   "root": "src/Identity.API",
+   "source_files": 87,
+   "surfaces": [],
+   "unit": "Identity.API",
+   "used_by": [
+    "Application.UnitTests",
+    "Ordering.FunctionalTests"
+   ],
+   "uses": [
+    "eShop.ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "integrationeventlogef",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/IntegrationEventLogEF/IntegrationEventLogEF.csproj",
+   "provenance": "build",
+   "root": "src/IntegrationEventLogEF",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "IntegrationEventLogEF",
+   "used_by": [
+    "Catalog.API",
+    "Ordering.API",
+    "Ordering.Infrastructure",
+    "Webhooks.API"
+   ],
+   "uses": [
+    "EventBus"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "orderprocessor",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/OrderProcessor/OrderProcessor.csproj",
+   "provenance": "build",
+   "root": "src/OrderProcessor",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "OrderProcessor",
+   "used_by": [
+    "Application.UnitTests"
+   ],
+   "uses": [
+    "EventBusRabbitMQ",
+    "eShop.ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "ordering-api",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/Ordering.API/Ordering.API.csproj",
+   "provenance": "build",
+   "root": "src/Ordering.API",
+   "source_files": 68,
+   "surfaces": [],
+   "unit": "Ordering.API",
+   "used_by": [
+    "Ordering.FunctionalTests",
+    "Ordering.UnitTests"
+   ],
+   "uses": [
+    "EventBusRabbitMQ",
+    "IntegrationEventLogEF",
+    "Ordering.Domain",
+    "Ordering.Infrastructure",
+    "eShop.ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ordering-domain",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/Ordering.Domain/Ordering.Domain.csproj",
+   "provenance": "build",
+   "root": "src/Ordering.Domain",
+   "source_files": 23,
+   "surfaces": [],
+   "unit": "Ordering.Domain",
+   "used_by": [
+    "Ordering.API",
+    "Ordering.FunctionalTests",
+    "Ordering.Infrastructure",
+    "Ordering.UnitTests"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "ordering-functionaltests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj",
+   "provenance": "build",
+   "root": "tests/Ordering.FunctionalTests",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "Ordering.FunctionalTests",
+   "used_by": [],
+   "uses": [
+    "Identity.API",
+    "Ordering.API",
+    "Ordering.Domain",
+    "Ordering.Infrastructure"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ordering-infrastructure",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/Ordering.Infrastructure/Ordering.Infrastructure.csproj",
+   "provenance": "build",
+   "root": "src/Ordering.Infrastructure",
+   "source_files": 23,
+   "surfaces": [],
+   "unit": "Ordering.Infrastructure",
+   "used_by": [
+    "Ordering.API",
+    "Ordering.FunctionalTests",
+    "Ordering.UnitTests"
+   ],
+   "uses": [
+    "IntegrationEventLogEF",
+    "Ordering.Domain"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "ordering-unittests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/Ordering.UnitTests/Ordering.UnitTests.csproj",
+   "provenance": "build",
+   "root": "tests/Ordering.UnitTests",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "Ordering.UnitTests",
+   "used_by": [],
+   "uses": [
+    "Ordering.API",
+    "Ordering.Domain",
+    "Ordering.Infrastructure"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": true,
+   "id": "paymentprocessor",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/PaymentProcessor/PaymentProcessor.csproj",
+   "provenance": "build",
+   "root": "src/PaymentProcessor",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "PaymentProcessor",
+   "used_by": [
+    "Application.UnitTests"
+   ],
+   "uses": [
+    "EventBusRabbitMQ",
+    "eShop.ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "webapp",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp",
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "src/WebApp/WebApp.csproj",
+   "provenance": "build",
+   "root": "src/WebApp",
+   "source_files": 67,
+   "surfaces": [],
+   "unit": "WebApp",
+   "used_by": [],
+   "uses": [
+    "EventBusRabbitMQ",
+    "WebAppComponents",
+    "eShop.ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "aspnetcore",
+    "blazor"
+   ],
+   "has_tool_start": false,
+   "id": "webappcomponents",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp",
+    "css",
+    "html"
+   ],
+   "manifest": "src/WebAppComponents/WebAppComponents.csproj",
+   "provenance": "build",
+   "root": "src/WebAppComponents",
+   "source_files": 12,
+   "surfaces": [],
+   "unit": "WebAppComponents",
+   "used_by": [
+    "HybridApp",
+    "WebApp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": true,
+   "id": "webhookclient",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp",
+    "css",
+    "html"
+   ],
+   "manifest": "src/WebhookClient/WebhookClient.csproj",
+   "provenance": "build",
+   "root": "src/WebhookClient",
+   "source_files": 29,
+   "surfaces": [],
+   "unit": "WebhookClient",
+   "used_by": [
+    "Application.UnitTests"
+   ],
+   "uses": [
+    "eShop.ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "webhooks-api",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/Webhooks.API/Webhooks.API.csproj",
+   "provenance": "build",
+   "root": "src/Webhooks.API",
+   "source_files": 27,
+   "surfaces": [],
+   "unit": "Webhooks.API",
+   "used_by": [
+    "Application.UnitTests",
+    "Webhooks.FunctionalTests"
+   ],
+   "uses": [
+    "EventBusRabbitMQ",
+    "IntegrationEventLogEF",
+    "eShop.ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "webhooks-functionaltests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/Webhooks.FunctionalTests/Webhooks.FunctionalTests.csproj",
+   "provenance": "build",
+   "root": "tests/Webhooks.FunctionalTests",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "Webhooks.FunctionalTests",
+   "used_by": [],
+   "uses": [
+    "Webhooks.API"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "eshop-apphost",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/eShop.AppHost/eShop.AppHost.csproj",
+   "provenance": "build",
+   "root": "src/eShop.AppHost",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "eShop.AppHost",
+   "used_by": [
+    "eShop.AppHost.UnitTests"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "eshop-apphost-unittests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "tests/eShop.AppHost.UnitTests/eShop.AppHost.UnitTests.csproj",
+   "provenance": "build",
+   "root": "tests/eShop.AppHost.UnitTests",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "eShop.AppHost.UnitTests",
+   "used_by": [],
+   "uses": [
+    "eShop.AppHost"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": false,
+   "id": "eshop-servicedefaults",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/eShop.ServiceDefaults/eShop.ServiceDefaults.csproj",
+   "provenance": "build",
+   "root": "src/eShop.ServiceDefaults",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "eShop.ServiceDefaults",
+   "used_by": [
+    "Basket.API",
+    "Catalog.API",
+    "Identity.API",
+    "OrderProcessor",
+    "Ordering.API",
+    "PaymentProcessor",
+    "WebApp",
+    "WebhookClient",
+    "Webhooks.API"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 7,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "dotnet-workspace",
+   "languages": [
+    "csharp",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "eShop.slnx",
+   "provenance": "build",
    "root": ".",
-   "source_files": 656,
-   "surfaces": [
-    "android"
-   ],
+   "source_files": 8,
+   "surfaces": [],
    "unit": "project",
    "used_by": [],
    "uses": []
@@ -252,42 +1133,52 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "application-unittests",
     "libraries": [
      {
-      "ecosystem": "github-actions",
-      "id": "nodejs",
-      "name": "actions/setup-node"
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.TestHost"
      },
      {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
      },
      {
-      "ecosystem": "github-actions",
-      "name": "actions/setup-dotnet"
+      "ecosystem": "nuget",
+      "name": "NSubstitute"
      },
      {
-      "ecosystem": "github-actions",
-      "name": "actions/upload-artifact"
+      "ecosystem": "nuget",
+      "name": "NSubstitute.Analyzers.CSharp"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
      },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "dotenv",
-      "name": "dotenv"
+     "csharp": {
+      "extension/declared": 1
      },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "playwright",
-      "name": "@playwright/test"
+     "dotnet": {
+      "file/declared": 1
      },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/node"
+     "msbuild": {
+      "file/declared": 1
      },
+     "mstest": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "basket-api",
+    "libraries": [
      {
       "ecosystem": "nuget",
       "id": "aspnetcore",
@@ -295,39 +1186,100 @@
      },
      {
       "ecosystem": "nuget",
-      "id": "aspnetcore",
-      "name": "Microsoft.AspNetCore.Authentication.JwtBearer"
+      "id": "dotnet-aspire",
+      "name": "Aspire.StackExchange.Redis"
      },
      {
       "ecosystem": "nuget",
-      "id": "aspnetcore",
-      "name": "Microsoft.AspNetCore.Authentication.OpenIdConnect"
+      "id": "grpc",
+      "name": "Grpc.AspNetCore"
      },
      {
       "ecosystem": "nuget",
-      "id": "aspnetcore",
-      "name": "Microsoft.AspNetCore.Components.QuickGrid"
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 7
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "basket-functionaltests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.AppHost.Sdk"
      },
      {
       "ecosystem": "nuget",
-      "id": "aspnetcore",
-      "name": "Microsoft.AspNetCore.Components.Web"
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.Redis"
      },
      {
       "ecosystem": "nuget",
-      "id": "aspnetcore",
-      "name": "Microsoft.AspNetCore.Components.WebView.Maui"
+      "id": "xunit",
+      "name": "xunit.v3.mtp-v2"
      },
      {
       "ecosystem": "nuget",
-      "id": "aspnetcore",
-      "name": "Microsoft.AspNetCore.Identity.EntityFrameworkCore"
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
      },
-     {
-      "ecosystem": "nuget",
-      "id": "aspnetcore",
-      "name": "Microsoft.AspNetCore.Identity.UI"
+     "dotnet": {
+      "file/declared": 1
      },
+     "dotnet-aspire": {
+      "package/declared": 2
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "basket-unittests",
+    "libraries": [
      {
       "ecosystem": "nuget",
       "id": "aspnetcore",
@@ -335,13 +1287,51 @@
      },
      {
       "ecosystem": "nuget",
-      "id": "aspnetcore",
-      "name": "Microsoft.AspNetCore.OpenApi"
+      "name": "Microsoft.Extensions.Identity.Stores"
      },
      {
       "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NSubstitute"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NSubstitute.Analyzers.CSharp"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 2
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "mstest": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "catalog-api",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
       "id": "aspnetcore",
-      "name": "Microsoft.AspNetCore.TestHost"
+      "name": "Microsoft.AspNetCore.App"
      },
      {
       "ecosystem": "nuget",
@@ -350,8 +1340,398 @@
      },
      {
       "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Npgsql.EntityFrameworkCore.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Tools"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "ollama",
+      "name": "CommunityToolkit.Aspire.OllamaSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Asp.Versioning.Http"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.ApiDescription.Server"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Pgvector"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Pgvector.EntityFrameworkCore"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
+     },
+     "azure": {
+      "package/declared": 1
+     },
+     "azure.openai": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 12
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 2
+     },
+     "entity-framework-core": {
+      "package/declared": 2
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "ollama": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "catalog-functionaltests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Mvc.Testing"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.TestHost"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.AppHost.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit.v3.mtp-v2"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Asp.Versioning.Http.Client"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 2
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "clientapp",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-maui",
+      "name": "Microsoft.Maui.Controls"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "grpc",
+      "name": "Grpc.Net.Client"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Maui"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Google.Protobuf"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Grpc.Tools"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "IdentityModel"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "IdentityModel.OidcClient"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Logging.Debug"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Maui.Controls.Compatibility"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Maui.Controls.Maps"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 45
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-maui": {
+      "package/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "clientapp-unittests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-maui",
+      "name": "Microsoft.Maui.Controls"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Maui.Controls.Compatibility"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Maui.Controls.Maps"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-maui": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "mstest": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "clientapp-unittests@tests/ClientApp.UnitTests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-maui",
+      "name": "Microsoft.Maui.Controls"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Maui.Controls.Compatibility"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Maui.Controls.Maps"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-maui": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "mstest": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "clientapp@src/ClientApp",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-maui",
+      "name": "Microsoft.Maui.Controls"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "grpc",
+      "name": "Grpc.Net.Client"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Maui"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Google.Protobuf"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Grpc.Tools"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "IdentityModel"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "IdentityModel.OidcClient"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Logging.Debug"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Maui.Controls.Compatibility"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Maui.Controls.Maps"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 45
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-maui": {
+      "package/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "eshop-apphost",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
       "id": "azure",
       "name": "Aspire.Hosting.Azure.AppContainers"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.AppHost.Sdk"
      },
      {
       "ecosystem": "nuget",
@@ -385,78 +1765,100 @@
      },
      {
       "ecosystem": "nuget",
-      "id": "dotnet-aspire",
-      "name": "Aspire.Npgsql"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "dotnet-aspire",
-      "name": "Aspire.Npgsql.EntityFrameworkCore.PostgreSQL"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "dotnet-aspire",
-      "name": "Aspire.RabbitMQ.Client"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "dotnet-aspire",
-      "name": "Aspire.StackExchange.Redis"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "dotnet-maui",
-      "name": "Microsoft.Maui.Controls"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "duende-identityserver",
-      "name": "Duende.IdentityServer"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "duende-identityserver",
-      "name": "Duende.IdentityServer.AspNetIdentity"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "duende-identityserver",
-      "name": "Duende.IdentityServer.EntityFramework"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "duende-identityserver",
-      "name": "Duende.IdentityServer.Storage"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "entity-framework-core",
-      "name": "Microsoft.EntityFrameworkCore.Tools"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "entity-framework-core",
-      "name": "Npgsql.EntityFrameworkCore.PostgreSQL"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "grpc",
-      "name": "Grpc.AspNetCore"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "grpc",
-      "name": "Grpc.Net.Client"
-     },
-     {
-      "ecosystem": "nuget",
       "id": "ollama",
       "name": "CommunityToolkit.Aspire.Hosting.Ollama"
      },
      {
       "ecosystem": "nuget",
-      "id": "ollama",
-      "name": "CommunityToolkit.Aspire.OllamaSharp"
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "azure": {
+      "package/declared": 1
+     },
+     "azure.containerapps": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 8
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "ollama": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "rabbitmq": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "yarp": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "eshop-apphost-unittests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "mstest": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "eshop-servicedefaults",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Authentication.JwtBearer"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.OpenApi"
      },
      {
       "ecosystem": "nuget",
@@ -490,24 +1892,6 @@
      },
      {
       "ecosystem": "nuget",
-      "id": "xunit",
-      "name": "xunit.v3.mtp-v2"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "yarp",
-      "name": "Microsoft.Extensions.ServiceDiscovery.Yarp"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Asp.Versioning.Http"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Asp.Versioning.Http.Client"
-     },
-     {
-      "ecosystem": "nuget",
       "name": "Asp.Versioning.Mvc.ApiExplorer"
      },
      {
@@ -516,11 +1900,321 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "CommunityToolkit.Maui"
+      "name": "Microsoft.Extensions.Http.Resilience"
      },
      {
       "ecosystem": "nuget",
-      "name": "CommunityToolkit.Mvvm"
+      "name": "Microsoft.Extensions.ServiceDiscovery"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.OpenApi"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Scalar.AspNetCore"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 3
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 6
+     }
+    }
+   },
+   {
+    "id": "eventbus",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Options"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "eventbusrabbitmq",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.RabbitMQ.Client"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "rabbitmq": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hybridapp",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Components.WebView.Maui"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-maui",
+      "name": "Microsoft.Maui.Controls"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Http"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Logging.Debug"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Maui.Controls.Compatibility"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 7
+     },
+     "css": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-maui": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "identity-api",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Identity.EntityFrameworkCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Identity.UI"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Npgsql.EntityFrameworkCore.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "duende-identityserver",
+      "name": "Duende.IdentityServer"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "duende-identityserver",
+      "name": "Duende.IdentityServer.AspNetIdentity"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "duende-identityserver",
+      "name": "Duende.IdentityServer.EntityFramework"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "duende-identityserver",
+      "name": "Duende.IdentityServer.Storage"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Tools"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Web.LibraryManager.Build"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 3
+     },
+     "csharp": {
+      "extension/declared": 16
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 1
+     },
+     "duende-identityserver": {
+      "package/declared": 4
+     },
+     "entity-framework-core": {
+      "package/declared": 2
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "integrationeventlogef",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Npgsql.EntityFrameworkCore.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ordering-api",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Npgsql.EntityFrameworkCore.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Tools"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Asp.Versioning.Http"
      },
      {
       "ecosystem": "nuget",
@@ -529,6 +2223,401 @@
      {
       "ecosystem": "nuget",
       "name": "FluentValidation.DependencyInjectionExtensions"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 14
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 2
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ordering-domain",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "MediatR"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Reflection.TypeExtensions"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 6
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ordering-functionaltests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Mvc.Testing"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.TestHost"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.AppHost.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit.v3.mtp-v2"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Asp.Versioning.Http.Client"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 2
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ordering-infrastructure",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Npgsql.EntityFrameworkCore.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 5
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ordering-unittests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NSubstitute"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NSubstitute.Analyzers.CSharp"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "mstest": {
+      "package/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "orderprocessor",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Npgsql"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "paymentprocessor",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-dotnet"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dotnet-sdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MSTest.Sdk"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 3,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 4
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "webapp",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Authentication.OpenIdConnect"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "azure",
+      "name": "Aspire.Azure.AI.OpenAI"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "ollama",
+      "name": "CommunityToolkit.Aspire.OllamaSharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "yarp",
+      "name": "Microsoft.Extensions.ServiceDiscovery.Yarp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Asp.Versioning.Http.Client"
      },
      {
       "ecosystem": "nuget",
@@ -544,190 +2633,274 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "IdentityModel"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "IdentityModel.OidcClient"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "MediatR"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.ApiDescription.Server"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.Http"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.Http.Resilience"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.Identity.Stores"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.Logging.Debug"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.Options"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.ServiceDiscovery"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Maui.Controls.Compatibility"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Maui.Controls.Maps"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.OpenApi"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Web.LibraryManager.Build"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "NSubstitute"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "NSubstitute.Analyzers.CSharp"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Pgvector"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Pgvector.EntityFrameworkCore"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Scalar.AspNetCore"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "System.Reflection.TypeExtensions"
+      "name": "Microsoft.NETCore.App"
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 3,
+    "resolved_libraries": 0,
     "technologies": {
      "aspnetcore": {
-      "package/declared": 26
+      "package/declared": 2
      },
      "azure": {
-      "package/declared": 3
-     },
-     "azure.containerapps": {
       "package/declared": 1
      },
      "azure.openai": {
-      "package/declared": 2
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 7
+     },
+     "css": {
+      "extension/declared": 8
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "ollama": {
+      "package/declared": 1
+     },
+     "yarp": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "webappcomponents",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Components.Web"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
      },
      "blazor": {
       "package/declared": 1
      },
      "csharp": {
-      "extension/declared": 169
+      "extension/declared": 3
      },
      "css": {
-      "extension/declared": 18
-     },
-     "dependabot": {
-      "file/declared": 1
-     },
-     "dotenv": {
-      "package/declared": 1
+      "extension/declared": 1
      },
      "dotnet": {
-      "file/declared": 28
-     },
-     "dotnet-aspire": {
-      "package/declared": 26
-     },
-     "dotnet-maui": {
-      "package/declared": 3
-     },
-     "duende-identityserver": {
-      "package/declared": 4
-     },
-     "entity-framework-core": {
-      "package/declared": 10
-     },
-     "github.actions": {
-      "file/declared": 4
-     },
-     "grpc": {
-      "package/declared": 2
-     },
-     "javascript": {
-      "extension/declared": 4
+      "file/declared": 1
      },
      "msbuild": {
-      "file/declared": 28
-     },
-     "mstest": {
-      "package/declared": 5
-     },
-     "nodejs": {
-      "file/declared": 1,
-      "package/declared": 2
-     },
-     "npm": {
       "file/declared": 1
      },
      "nuget": {
-      "file/declared": 28
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "webhookclient",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
      },
-     "ollama": {
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Authentication.OpenIdConnect"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Components.QuickGrid"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Asp.Versioning.Http.Client"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
       "package/declared": 3
      },
-     "opentelemetry": {
-      "package/declared": 6
+     "csharp": {
+      "extension/declared": 4
      },
-     "playwright": {
-      "file/declared": 1,
+     "css": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "webhooks-api",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Npgsql.EntityFrameworkCore.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "entity-framework-core",
+      "name": "Microsoft.EntityFrameworkCore.Tools"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Asp.Versioning.Http"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
       "package/declared": 1
      },
+     "csharp": {
+      "extension/declared": 9
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 2
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
      "postgresql": {
-      "package/declared": 11
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "webhooks-functionaltests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Mvc.Testing"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.TestHost"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.AppHost.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.RabbitMQ"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit.v3.mtp-v2"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Asp.Versioning.Http.Client"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 3
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
      },
      "rabbitmq": {
-      "package/declared": 3
-     },
-     "redis": {
-      "package/declared": 3
-     },
-     "typescript": {
-      "extension/declared": 2
+      "package/declared": 1
      },
      "xunit": {
-      "package/declared": 4
-     },
-     "yarp": {
-      "package/declared": 2
+      "package/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 11,
-   "scope": 21
+   "conflict": 8,
+   "omission": 4,
+   "scope": 79
   },
   "technologies": [
    "aspnetcore",
@@ -765,9 +2938,225 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "02daff918db03de5f11bf94b92cdc8a57c0d6e6c4b62b4ba0fd49dc5d69454d3",
+    "declared_in": "src/OrderProcessor/OrderProcessor.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/OrderProcessor",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "303d426bae16ecfd3294e0decafccd34f4ede09357447e658a76bed7dcbd24cc",
+    "declared_in": "src/Ordering.API/Ordering.API.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/Ordering.API",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "31be4bef002d2b2282e48cc3cbb3b518099a40d6542408e3d6de6bec5215bfc0",
+    "declared_in": "tests/ClientApp.UnitTests/ClientApp.UnitTests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "tests/ClientApp.UnitTests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "34eb12ff858826dfbaedf8402cc6b96a57575499bf5ba23f2cead5d258cac219",
+    "declared_in": "tests/Ordering.UnitTests/Ordering.UnitTests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "tests/Ordering.UnitTests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "37ead26448cea833470848786284e52672ab1d977c972b77f70f9f8c63243438",
+    "declared_in": "tests/Basket.UnitTests/Basket.UnitTests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "tests/Basket.UnitTests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "43503fda9a72f650ee20d94132d2b352df48a921df43787a39be0ef21ce811f5",
+    "declared_in": "src/Identity.API/Identity.API.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/Identity.API",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "5b5217228a58a81ccdac24a177e112873e645a57e53e0a8651175870aa8fdca7",
+    "declared_in": "tests/Basket.FunctionalTests/Basket.FunctionalTests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "tests/Basket.FunctionalTests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "6a85948b23da08c98918170866c89547ade593b91af99df95ecc9a40b2b432c4",
+    "declared_in": "src/WebhookClient/WebhookClient.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/WebhookClient",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "75e793b2396703b8d3c5b65b40d378195fc7ab00daa1d41b64c5c680846474ef",
+    "declared_in": "src/WebApp/WebApp.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/WebApp",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "7a7ff579be70aab62975e402a7c0964ac8c03273e7b4d6e25840e4ca5864ba29",
+    "declared_in": "src/PaymentProcessor/PaymentProcessor.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/PaymentProcessor",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "81c35aead8d5a585fc35b861b0a178604f885aa699a3b93278320dd11f684ccf",
+    "declared_in": "tests/Catalog.FunctionalTests/Catalog.FunctionalTests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "tests/Catalog.FunctionalTests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "98b5330555b6139e5b4bbcd24a655322b8b5c1ba52e0f5d7d98e39ae33a1b5db",
+    "declared_in": "tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "tests/Ordering.FunctionalTests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "aaf723ade041bfecfb911085f895bb24a48f553e401c0395a67633891be57f0e",
+    "declared_in": "src/eShop.AppHost/eShop.AppHost.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/eShop.AppHost",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "bb37628918a85ab52e19f9ea8c120593d8e0705860ecbd8d047f474ac7bde45f",
+    "declared_in": "tests/Webhooks.FunctionalTests/Webhooks.FunctionalTests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "tests/Webhooks.FunctionalTests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "bf4cb3d541c581f8f9ee93f39a9b693719304820f213676ad81a069a38c8803a",
+    "declared_in": "tests/eShop.AppHost.UnitTests/eShop.AppHost.UnitTests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "tests/eShop.AppHost.UnitTests",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c24cd02b146fbce3e958c5a08251fec9509564b0f6e11cf34453f2add8787358",
+    "declared_in": "src/Webhooks.API/Webhooks.API.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/Webhooks.API",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e54842623565219cb1f6b5ad94a43d6980343eae0081df55ba52526208dc78f6",
+    "declared_in": "src/Basket.API/Basket.API.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/Basket.API",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ee02cdb63b59d6147e766154ee165a9806fdde041412f38e938e75ad87fc45d5",
+    "declared_in": "src/Catalog.API/Catalog.API.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/Catalog.API",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f6973ef7e12e07ac1f965ba10f3fc50898979b0d73168809c67b27d0b9fc93e7",
+    "declared_in": "tests/Application.UnitTests/Application.UnitTests.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "tests/Application.UnitTests",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {
-   ".": [
+   "src/ClientApp": [
+    "android"
+   ],
+   "src/HybridApp": [
+    "android"
+   ],
+   "tests/ClientApp.UnitTests": [
     "android"
    ]
   }

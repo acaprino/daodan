@@ -8,21 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "whisper-webui",
   "commit": "c3bb3b18e959826b28b1192486a8d5b361b6a4e0",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "129323086954fb0b20baf4ebaa9edbfcdc14ec25f4bd3187644132b8c22b28d8",
-   "premap": "36cc93835814e882a4f8a69ef0b612b3f602d2f4d5d5960edb0fbd27422be462",
-   "stack": "85ee904816ee2deea1794d65b07f36da6270c3f23d9215ce2fb2797f90c631b1",
-   "technologies": "64198d14f37baec9e4484076f78e21f3ac1734e1b73494fdc5be109d39418e09"
+   "modules": "4741f3b76b5bf16fe41ebbb94d7334e1d1e33c56049f8111bab75c5b9f114f36",
+   "premap": "f6c53768a77841c498e834c0b58d66fa27b6b8e17817f1c4680eb91ec8024eed",
+   "stack": "77e0130c98f90bcc8b8b98a69ebc12d45cc6b467f716598042cbc2683e6ee055",
+   "technologies": "7e5fa01e8458d71a18ce15015d1413f3fa3794db9f730bfb846874f1cf25e8f6"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4
+    "model_failed": 1,
+    "model_partial": 12
    },
    "premap": {
     "code_outside_units": 1,
-    "model_not_run": 4,
+    "model_failed": 1,
+    "model_partial": 12,
     "no_analyzer": 3
    },
    "stack": {
@@ -32,7 +34,38 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "api.github.com",
+    "port": "443",
+    "tool": "uv-pip"
+   },
+   {
+    "answer": "once",
+    "host": "download-r2.pytorch.org",
+    "port": "443",
+    "tool": "uv-pip"
+   },
+   {
+    "answer": "once",
+    "host": "download.pytorch.org",
+    "port": "443",
+    "tool": "uv-pip"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv-pip"
+   },
+   {
+    "answer": "once",
+    "host": "raw.githubusercontent.com",
+    "port": "443",
+    "tool": "uv-pip"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -55,8 +88,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 152.037,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -67,8 +100,8 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.008,
-    "state": "not_run"
+    "seconds": 5.75,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.0,
@@ -79,11 +112,11 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.008,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -103,7 +136,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -115,7 +148,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -127,7 +160,7 @@
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -135,7 +168,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -143,7 +176,7 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -151,15 +184,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.007,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 83.076,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.009,
+    "seconds": 0.019,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -175,7 +208,7 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
@@ -183,8 +216,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.006,
-    "state": "not_run"
+    "seconds": 24.289,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -200,25 +233,46 @@
    }
   },
   "repo": "https://github.com/jhj0517/Whisper-WebUI",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 1.9
+   "find_modules": 265.8,
+   "snapshot": 2.3
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 1,
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "app",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "backend/docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
    "declared_starts_count": 0,
    "ecosystems": [
     "python"
    ],
-   "entries_or_images_count": 1,
+   "entries_or_images_count": 3,
    "frameworks": [
     "gradio"
    ],
-   "has_tool_start": false,
+   "has_tool_start": true,
    "id": "backend",
    "kind": "python-project",
    "languages": [
@@ -234,14 +288,14 @@
    "uses": []
   },
   {
-   "command_nodes_count": 4,
+   "command_nodes_count": 5,
    "declared_starts_count": 0,
    "ecosystems": [],
-   "entries_or_images_count": 1,
+   "entries_or_images_count": 12,
    "frameworks": [
     "gradio"
    ],
-   "has_tool_start": false,
+   "has_tool_start": true,
    "id": "project",
    "kind": "source-tree",
    "languages": [
@@ -255,11 +309,46 @@
    "unit": "project",
    "used_by": [],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "whisper-webui",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "whisper-webui",
+   "used_by": [],
+   "uses": []
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
+   {
+    "id": "app",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
    {
     "id": "backend",
     "libraries": [
@@ -374,6 +463,16 @@
     "id": "project",
     "libraries": [
      {
+      "ecosystem": "apt",
+      "name": "ffmpeg",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "git",
+      "optional": true
+     },
+     {
       "ecosystem": "github-actions",
       "id": "docker",
       "name": "docker/login-action"
@@ -398,6 +497,14 @@
      {
       "ecosystem": "github-actions",
       "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
     "mentioned": [],
@@ -407,11 +514,8 @@
       "extension/declared": 1
      },
      "docker": {
-      "file/declared": 2,
+      "file/declared": 1,
       "package/declared": 2
-     },
-     "docker-compose": {
-      "file/declared": 1
      },
      "ffmpeg": {
       "source/declared": 1
@@ -430,11 +534,25 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "whisper-webui",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 4,
+   "omission": 5,
    "scope": 13
   },
   "technologies": [
@@ -455,7 +573,30 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": null,
+    "declared_in": "backend/docker-compose.yaml#services.app",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "app",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.whisper-webui",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "whisper-webui",
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

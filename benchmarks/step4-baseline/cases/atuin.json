@@ -63,24 +63,27 @@
   "ai_records_verified_stub": true,
   "case": "atuin",
   "commit": "fd95859eb5caf78850914493641c56f1f7481312",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "6b368ef92a18f7cf5549618efb0bf9c2bc06e8a1ed5d40a5787f66707fee4cc9",
-   "premap": "391d15774bc693301aa2baa876805039f650215aeface67756cbd67e9170e327",
-   "stack": "b8788f64191ed396ac2a97ebfe4b37c3fac7ea730d246ba15405fbd425678568",
-   "technologies": "10c76e8906fc47240c707ef1f795c154bb653c9435096b70fe8c155f8076902d"
+   "modules": "6b674d4d082ccc1c2d2f2eb405d6524eb057a66f144489fe0f8b9fd9daad8b85",
+   "premap": "17bbc3a62831df58fb01794a6fcf8372a9104568bb3b20ee452861f47289f380",
+   "stack": "1b7416c81b3b43d45021d4f7540d12bd342f1afe0417f23e50b33b632ec49846",
+   "technologies": "a533a4dad87ba1fde26b090acefe36867a7e43051adcbea5c71aafc2bfe674ca"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 16
+    "model_failed": 1,
+    "model_partial": 12
    },
    "premap": {
-    "code_outside_units": 19,
-    "model_not_run": 4,
-    "model_unit_missing": 16,
-    "no_analyzer": 11
+    "ci_not_read": 5,
+    "code_outside_units": 5,
+    "model_failed": 1,
+    "model_partial": 12,
+    "no_analyzer": 11,
+    "not_executed": 6,
+    "toolchain_unavailable": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -91,7 +94,44 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.003,
@@ -102,35 +142,35 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.005,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.011,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.018,
-    "state": "not_run"
+    "seconds": 143.018,
+    "state": "ran"
    },
    "cargo@1.99.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 49.076,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.053,
+    "seconds": 0.06,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -138,15 +178,15 @@
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.006,
+    "seconds": 0.199,
     "state": "ran"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.019,
+    "seconds": 0.411,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.007,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -154,19 +194,19 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.004,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -178,7 +218,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.012,
+    "seconds": 0.013,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -190,7 +230,7 @@
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -198,31 +238,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.014,
+    "seconds": 0.661,
     "state": "ran"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.009,
-    "state": "not_needed"
-   },
-   "project-files@daodan/premap/v8": {
-    "seconds": 0.007,
-    "state": "not_needed"
-   },
-   "python-build@daodan/premap/v20": {
-    "seconds": 0.019,
-    "state": "ran"
-   },
-   "python-tests@daodan/premap/v9": {
     "seconds": 0.008,
     "state": "not_needed"
    },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.206,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
    "renovate@44.239.1": {
-    "seconds": 0.019,
-    "state": "not_run"
+    "seconds": 83.303,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.014,
+    "seconds": 0.03,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -238,11 +278,11 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
@@ -254,8 +294,8 @@
     "state": "not_needed"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 14.468,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
     "seconds": 0.003,
@@ -267,18 +307,242 @@
    }
   },
   "repo": "https://github.com/atuinsh/atuin",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.7,
-   "snapshot": 50.4
+   "find_modules": 292.8,
+   "snapshot": 46.2
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 37,
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "proptest",
+    "rstest"
+   ],
+   "has_tool_start": true,
+   "id": "atuin",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "rust"
+   ],
+   "manifest": "crates/atuin/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/atuin",
+   "source_files": 108,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "atuin",
+   "used_by": [],
+   "uses": [
+    "atuin-ai",
+    "atuin-client",
+    "atuin-common",
+    "atuin-daemon",
+    "atuin-domain",
+    "atuin-dotfiles",
+    "atuin-history",
+    "atuin-kv",
+    "atuin-octavo",
+    "atuin-pty-proxy",
+    "atuin-scripts",
+    "atuin-server"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "proptest",
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "atuin-ai",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "rust",
+    "sql"
+   ],
+   "manifest": "crates/atuin-ai/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/atuin-ai",
+   "source_files": 93,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "atuin-ai",
+   "used_by": [
+    "atuin"
+   ],
+   "uses": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-daemon",
+    "atuin-domain"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "mkdocs"
+   ],
+   "has_tool_start": false,
+   "id": "atuin-cli-docs",
+   "kind": "python-project",
+   "languages": [],
+   "manifest": "docs/pyproject.toml",
+   "provenance": "build",
+   "root": "docs",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "atuin-cli-docs",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "proptest",
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "atuin-client",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "rust",
+    "sql"
+   ],
+   "manifest": "crates/atuin-client/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/atuin-client",
+   "source_files": 91,
+   "surfaces": [],
+   "unit": "atuin-client",
+   "used_by": [
+    "atuin",
+    "atuin-ai",
+    "atuin-daemon",
+    "atuin-dotfiles",
+    "atuin-history",
+    "atuin-kv",
+    "atuin-octavo",
+    "atuin-pty-proxy",
+    "atuin-scripts",
+    "atuin-server"
+   ],
+   "uses": [
+    "atuin-common",
+    "atuin-domain"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "proptest",
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "atuin-common",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "python",
+    "rust",
+    "typescript"
+   ],
+   "manifest": "crates/atuin-common/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/atuin-common",
+   "source_files": 215,
+   "surfaces": [],
+   "unit": "atuin-common",
+   "used_by": [
+    "atuin",
+    "atuin-ai",
+    "atuin-client",
+    "atuin-daemon",
+    "atuin-domain",
+    "atuin-dotfiles",
+    "atuin-kv",
+    "atuin-octavo",
+    "atuin-pty-proxy",
+    "atuin-scripts",
+    "atuin-server"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "proptest",
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "atuin-daemon",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/atuin-daemon/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/atuin-daemon",
+   "source_files": 107,
+   "surfaces": [],
+   "unit": "atuin-daemon",
+   "used_by": [
+    "atuin",
+    "atuin-ai"
+   ],
+   "uses": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-domain",
+    "atuin-history",
+    "atuin-kv",
+    "atuin-octavo",
+    "atuin-scripts"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [
     "axum",
@@ -286,22 +550,280 @@
     "rstest"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "atuin-domain",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/atuin-domain/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/atuin-domain",
+   "source_files": 14,
+   "surfaces": [],
+   "unit": "atuin-domain",
+   "used_by": [
+    "atuin",
+    "atuin-ai",
+    "atuin-client",
+    "atuin-daemon",
+    "atuin-dotfiles",
+    "atuin-kv",
+    "atuin-octavo",
+    "atuin-scripts",
+    "atuin-server"
+   ],
+   "uses": [
+    "atuin-common"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "atuin-dotfiles",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/atuin-dotfiles/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/atuin-dotfiles",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "atuin-dotfiles",
+   "used_by": [
+    "atuin"
+   ],
+   "uses": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-domain"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "atuin-history",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "crates/atuin-history/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/atuin-history",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "atuin-history",
+   "used_by": [
+    "atuin",
+    "atuin-daemon"
+   ],
+   "uses": [
+    "atuin-client"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "atuin-kv",
+   "kind": "cargo-crate",
    "languages": [
     "html",
-    "python",
     "rust",
-    "sql",
-    "typescript"
+    "sql"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "crates/atuin-kv/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/atuin-kv",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "atuin-kv",
+   "used_by": [
+    "atuin",
+    "atuin-daemon"
+   ],
+   "uses": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-domain"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "atuin-octavo",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust",
+    "sql"
+   ],
+   "manifest": "crates/atuin-octavo/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/atuin-octavo",
+   "source_files": 18,
+   "surfaces": [],
+   "unit": "atuin-octavo",
+   "used_by": [
+    "atuin",
+    "atuin-daemon"
+   ],
+   "uses": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-domain"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "proptest",
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "atuin-pty-proxy",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "rust"
+   ],
+   "manifest": "crates/atuin-pty-proxy/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/atuin-pty-proxy",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "atuin-pty-proxy",
+   "used_by": [
+    "atuin"
+   ],
+   "uses": [
+    "atuin-client",
+    "atuin-common"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "atuin-scripts",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "rust",
+    "sql"
+   ],
+   "manifest": "crates/atuin-scripts/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/atuin-scripts",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "atuin-scripts",
+   "used_by": [
+    "atuin",
+    "atuin-daemon"
+   ],
+   "uses": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-domain"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "axum",
+    "proptest",
+    "rstest"
+   ],
+   "has_tool_start": true,
+   "id": "atuin-server",
+   "kind": "cargo-crate",
+   "languages": [
+    "html",
+    "rust",
+    "sql"
+   ],
+   "manifest": "crates/atuin-server/Cargo.toml",
+   "provenance": "build",
+   "root": "crates/atuin-server",
+   "source_files": 66,
+   "surfaces": [],
+   "unit": "atuin-server",
+   "used_by": [
+    "atuin"
+   ],
+   "uses": [
+    "atuin-client",
+    "atuin-common",
+    "atuin-domain"
+   ]
+  },
+  {
+   "command_nodes_count": 30,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 18,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "cargo-workspace",
+   "languages": [
+    "python"
+   ],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
    "root": ".",
-   "source_files": 789,
-   "surfaces": [
-    "tui"
-   ],
+   "source_files": 23,
+   "surfaces": [],
    "unit": "project",
    "used_by": [],
    "uses": []
@@ -314,24 +836,8 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "atuin",
     "libraries": [
-     {
-      "ecosystem": "crates",
-      "group": "build-dependencies",
-      "name": "protox"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "build-dependencies",
-      "name": "tonic-prost-build"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "axum",
-      "name": "axum"
-     },
      {
       "ecosystem": "crates",
       "group": "dependencies",
@@ -347,38 +853,460 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "id": "grpc",
-      "name": "tonic"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "minijinja",
-      "name": "minijinja"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "id": "opentelemetry",
       "name": "opentelemetry"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "id": "prometheus",
-      "name": "metrics-exporter-prometheus"
+      "id": "ratatui",
+      "name": "ratatui"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "id": "protobuf",
-      "name": "prost"
+      "id": "serde",
+      "name": "serde"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "id": "protobuf",
-      "name": "prost-types"
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ansi-to-tui"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arboard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-trait"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "atuin-vt100"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "axoupdater"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap-couture"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap_complete"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap_complete_nushell"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "colored"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "const_format"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "easy-cast"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "enum_dispatch"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "eyre"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "frizbee"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "indicatif"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "interim"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "itertools"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "locked-tripwire"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "norm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opentelemetry-otlp"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "opentelemetry_sdk"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rpassword"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "runtime-format"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rust-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "secrecy"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "shlex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sysinfo"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "time"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tiny-bip39"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "toml_edit"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-appender"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-opentelemetry"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tree-sitter"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tree-sitter-bash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tree-sitter-fish"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tree-sitter-powershell"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-width"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "xxhash-rust"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "proptest",
+      "name": "proptest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "sqlite",
+      "name": "rusqlite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "nix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "portable-pty"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "sha2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "toml_edit"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-ai"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-common"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-daemon"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-domain"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-dotfiles"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-history"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-kv"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-octavo"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-pty-proxy"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-scripts"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-server"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 724,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crossterm": {
+      "package/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 1
+     },
+     "proptest": {
+      "package/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 22,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "sqlite": {
+      "package/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     },
+     "windows-rs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "atuin-ai",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "crossterm",
+      "name": "crossterm"
      },
      {
       "ecosystem": "crates",
@@ -391,6 +1319,441 @@
       "group": "dependencies",
       "id": "ratatui",
       "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sqlx-rust",
+      "name": "sqlx"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arboard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-trait"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "atuin-vt100"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono-humanize"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "easy-cast"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "enum_dispatch"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "eventsource-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "eye_declare"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "eyre"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fs-err"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "glob-match"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "imara-diff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "interim"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pulldown-cmark"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rmcp"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rust-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "schemars"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "secrecy"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "shellexpand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum_macros"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "time"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "toml"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "toml_edit"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tree-sitter"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tree-sitter-bash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tree-sitter-fish"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tui-textarea-2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "typed-builder"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-segmentation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-width"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "xxhash-rust"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "yaml-rust2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "proptest",
+      "name": "proptest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "eye_declare_engine"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-client"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-common"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-daemon"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-domain"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 689,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crossterm": {
+      "package/declared": 1
+     },
+     "proptest": {
+      "package/declared": 1
+     },
+     "ratatui": {
+      "package/declared": 2
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 13,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "sqlx-rust": {
+      "package/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "atuin-cli-docs",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "mkdocs",
+      "name": "mkdocs-material"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "mike"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "mkdocs-git-committers-plugin-2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "mkdocs-git-revision-date-localized-plugin"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "mkdocs-glightbox"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "mkdocs-llmstxt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "mkdocs-macros-plugin"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "mkdocs-minify-plugin"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "mkdocs-redirects"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "mkdocs": {
+      "package/declared": 1
+     },
+     "mkdocs-material": {
+      "package/declared": 1
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "atuin-client",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "crossterm",
+      "name": "crossterm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "protobuf",
+      "name": "prost"
      },
      {
       "ecosystem": "crates",
@@ -431,12 +1794,6 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "id": "tempfile-rust",
-      "name": "tempfile"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "id": "tokio",
       "name": "tokio"
      },
@@ -445,27 +1802,6 @@
       "group": "dependencies",
       "id": "tracing",
       "name": "tracing"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "windows-rs",
-      "name": "windows-sys"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "ansi-to-tui"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "arboard"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "argon2"
      },
      {
       "ecosystem": "crates",
@@ -480,22 +1816,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "atuin-service-manager"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "atuin-vt100"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "atuin-vte"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "axoupdater"
      },
      {
       "ecosystem": "crates",
@@ -505,72 +1826,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "bytes"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "bytesize"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "camino"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "chrono"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "chrono-humanize"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "clap-couture"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "clap_complete"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "clap_complete_nushell"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "colored"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "config"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "const_format"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "crypto_secretbox"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "daemonix"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "dashmap"
      },
      {
       "ecosystem": "crates",
@@ -595,42 +1851,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "eventsource-stream"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "eye_declare"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "eyre"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "fixedbitset"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "fjall"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "flate2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "flume"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "frizbee"
      },
      {
       "ecosystem": "crates",
@@ -645,57 +1866,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "futures-util"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "getrandom"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "glob-match"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "http"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "humantime"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "hyper-tls"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "hyper-util"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "i18n-embed"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "i18n-embed-fl"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "image"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "imara-diff"
      },
      {
       "ecosystem": "crates",
@@ -710,57 +1881,12 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "ipnet"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "itertools"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "lasso"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "lazy_static"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "libc"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "listenfd"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "locked-tripwire"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "memchr"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "metrics"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "miette"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "mime"
      },
      {
       "ecosystem": "crates",
@@ -775,12 +1901,420 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "native-tls"
+      "name": "notify"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "norm"
+      "name": "palette"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "reqwest-middleware"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rmp-serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rust-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rusty_paserk"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rusty_paseto"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "secrecy"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_ignored"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_with"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sql-builder"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum_macros"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "time"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "typed-builder"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-normalization"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zstd"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "proptest",
+      "name": "proptest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "wiremock-rs",
+      "name": "wiremock"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "pretty_assertions"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "rmp-serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "toml"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-common"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-domain"
+     }
+    ],
+    "mentioned": [
+     "atuin-hub",
+     "atuin-sync"
+    ],
+    "resolved_libraries": 557,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crossterm": {
+      "package/declared": 1
+     },
+     "proptest": {
+      "package/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 12,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "sqlite": {
+      "package/declared": 2
+     },
+     "sqlx-rust": {
+      "package/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     },
+     "wiremock-rs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "atuin-common",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "protobuf",
+      "name": "prost"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sqlite",
+      "name": "libsqlite3-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sqlx-rust",
+      "name": "sqlx"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "atuin-vt100"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytesize"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "colored"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "config"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crypto_secretbox"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dirs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "easy-cast"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "enum_dispatch"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "flume"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fs-err"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "getrandom"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "glob-match"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "humantime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed-fl"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "imara-diff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "itertools"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
      },
      {
       "ecosystem": "crates",
@@ -815,42 +2349,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "opentelemetry-otlp"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "opentelemetry_sdk"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "palette"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "parking_lot"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "plist"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "portable-pty"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "pulldown-cmark"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "rand"
      },
      {
       "ecosystem": "crates",
@@ -865,32 +2364,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "reqwest-middleware"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "rmcp"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "rmp"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "rmp-serde"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "rpassword"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "runtime-format"
      },
      {
       "ecosystem": "crates",
@@ -930,22 +2404,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "serde_ignored"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "serde_regex"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "serde_with"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "serde_yaml_bw"
      },
      {
       "ecosystem": "crates",
@@ -965,11 +2424,6 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "sql-builder"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "strum"
      },
      {
@@ -981,11 +2435,6 @@
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "sysinfo"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tar"
      },
      {
       "ecosystem": "crates",
@@ -1005,17 +2454,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "tokio-stream"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "tokio-util"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "toml"
      },
      {
       "ecosystem": "crates",
@@ -1025,77 +2464,12 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "tonic-prost"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tonic-types"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tower"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tower-http"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tracing-appender"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tracing-futures"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tracing-opentelemetry"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "tracing-subscriber"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "tree-sitter"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tree-sitter-bash"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tree-sitter-fish"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tree-sitter-powershell"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tui-textarea-2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "typed-builder"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "unicode-normalization"
      },
      {
       "ecosystem": "crates",
@@ -1120,22 +2494,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "walkdir"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "whoami"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "xxhash-rust"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "xz2"
      },
      {
       "ecosystem": "crates",
@@ -1150,18 +2509,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "zip"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "zstd"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "id": "clap",
-      "name": "clap"
      },
      {
       "ecosystem": "crates",
@@ -1184,14 +2532,1700 @@
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "id": "sqlite",
-      "name": "rusqlite"
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "pretty_assertions"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "rmp-serde"
+     }
+    ],
+    "mentioned": [
+     "atuin-sync"
+    ],
+    "resolved_libraries": 448,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "proptest": {
+      "package/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 62,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "sqlite": {
+      "package/declared": 1
+     },
+     "sqlx-rust": {
+      "package/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3
+     },
+     "windows-rs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "atuin-daemon",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "protox"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "tonic-prost-build"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "grpc",
+      "name": "tonic"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "protobuf",
+      "name": "prost"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "protobuf",
+      "name": "prost-types"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sqlx-rust",
+      "name": "sqlx"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "atuin-service-manager"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "daemonix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dashmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "easy-cast"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "enum_dispatch"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "eyre"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fixedbitset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fjall"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "frizbee"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hyper-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "itertools"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lasso"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "listenfd"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "plist"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_with"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum_macros"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "time"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tonic-prost"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "proptest",
+      "name": "proptest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
      },
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
       "id": "tempfile-rust",
       "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-client"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-common"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-domain"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-history"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-kv"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-octavo"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-scripts"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 598,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "proptest": {
+      "package/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 2
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 37,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "sqlx-rust": {
+      "package/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "atuin-domain",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "axum",
+      "name": "axum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sqlx-rust",
+      "name": "sqlx"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-trait"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "easy-cast"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "reqwest-middleware"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "secrecy"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum_macros"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "time"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "typed-builder"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "whoami"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "xxhash-rust"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "proptest",
+      "name": "proptest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "wiremock-rs",
+      "name": "wiremock"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "pretty_assertions"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tower"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-common"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 492,
+    "technologies": {
+     "axum": {
+      "package/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "proptest": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "sqlx-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "wiremock-rs": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "atuin-dotfiles",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "crypto_secretbox"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "eyre"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rmp"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-client"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-common"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-domain"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 536,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "atuin-history",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "crossterm",
+      "name": "crossterm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "easy-cast"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "time"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-segmentation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-client"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 536,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crossterm": {
+      "package/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "atuin-kv",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sqlx-rust",
+      "name": "sqlx"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "eyre"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rmp"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rust-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "typed-builder"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-client"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-common"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-domain"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 536,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "sqlx-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "atuin-octavo",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "protox"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "tonic-prost-build"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "grpc",
+      "name": "tonic"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "protobuf",
+      "name": "prost"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "protobuf",
+      "name": "prost-types"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sqlx-rust",
+      "name": "sqlx"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "eyre"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hyper-tls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hyper-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "native-tls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "secrecy"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tonic-prost"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tonic-types"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "xxhash-rust"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "time"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-client"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-common"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-domain"
+     }
+    ],
+    "mentioned": [
+     "atuin-sync"
+    ],
+    "resolved_libraries": 558,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 2
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "sqlx-rust": {
+      "package/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "atuin-pty-proxy",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "crossterm",
+      "name": "crossterm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "atuin-vt100"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "atuin-vte"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "easy-cast"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "portable-pty"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rust-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustix"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "proptest",
+      "name": "proptest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "parking_lot"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-client"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-common"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 556,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crossterm": {
+      "package/declared": 1
+     },
+     "proptest": {
+      "package/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "atuin-scripts",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "minijinja",
+      "name": "minijinja"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sqlx-rust",
+      "name": "sqlx"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "easy-cast"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "eyre"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rmp"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rust-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sql-builder"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "typed-builder"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-client"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-common"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-domain"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 538,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "minijinja": {
+      "package/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "sqlx-rust": {
+      "package/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "atuin-server",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "axum",
+      "name": "axum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "prometheus",
+      "name": "metrics-exporter-prometheus"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sqlx-rust",
+      "name": "sqlx"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "argon2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-trait"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "config"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "derive_more"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "easy-cast"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "eyre"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fs-err"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "i18n-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ipnet"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "metrics"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rpassword"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rust-embed"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "secrecy"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "time"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower-http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "proptest",
+      "name": "proptest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "futures-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "percent-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tower"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tracing-tree"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-common"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-domain"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 561,
+    "technologies": {
+     "axum": {
+      "package/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "prometheus": {
+      "package/declared": 1
+     },
+     "proptest": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 11,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "sqlx-rust": {
+      "package/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "camino"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "flate2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "image"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lazy_static"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "miette"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_yaml_bw"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tar"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "toml"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "toml_edit"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "walkdir"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "xz2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zip"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zstd"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "clap",
+      "name": "clap"
      },
      {
       "ecosystem": "crates",
@@ -1209,81 +4243,6 @@
       "ecosystem": "crates",
       "group": "dev-dependencies",
       "name": "assert_fs"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "eye_declare_engine"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "futures-util"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "nix"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "parking_lot"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "percent-encoding"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "portable-pty"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "pretty_assertions"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "regex"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "rmp-serde"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "sha2"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "time"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "toml"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "toml_edit"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "tower"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "tracing-tree"
      },
      {
       "ecosystem": "crates",
@@ -2084,6 +5043,54 @@
       "ecosystem": "crates",
       "group": "workspace.dependencies",
       "name": "zstd"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-ai"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-client"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-common"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-daemon"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-domain"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-dotfiles"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-history"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-kv"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-octavo"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-pty-proxy"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-scripts"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "atuin-server"
      },
      {
       "ecosystem": "devcontainer-feature",
@@ -2130,6 +5137,14 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "devcontainers/ci"
      },
      {
@@ -2146,42 +5161,45 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "pandoc/actions"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "pandoc/actions/setup"
      },
      {
       "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "taiki-e/install-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
-    "mentioned": [
-     "atuin-hub",
-     "atuin-sync"
-    ],
+    "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "axum": {
-      "package/declared": 2
-     },
      "bash": {
-      "extension/declared": 8
+      "extension/declared": 7
      },
      "buildkite": {
       "source/declared": 1
      },
      "cargo": {
-      "file/declared": 15
+      "file/declared": 2
      },
      "cargo-nextest": {
       "file/declared": 1
      },
      "clap": {
-      "package/declared": 6
+      "package/declared": 1
      },
      "crates-io": {
       "file/declared": 2
-     },
-     "crossterm": {
-      "package/declared": 5
      },
      "css": {
       "extension/declared": 1
@@ -2203,83 +5221,41 @@
      "github.actions": {
       "file/declared": 8
      },
-     "grpc": {
-      "package/declared": 2
-     },
-     "minijinja": {
-      "package/declared": 1
-     },
      "nix": {
       "file/declared": 1
      },
-     "opentelemetry": {
-      "package/declared": 1
-     },
-     "prometheus": {
-      "package/declared": 1
-     },
-     "proptest": {
-      "package/declared": 8
-     },
-     "protobuf": {
-      "package/declared": 6
-     },
      "python": {
-      "extension/declared": 2
-     },
-     "ratatui": {
-      "package/declared": 3
+      "extension/declared": 1
      },
      "reqwest": {
-      "package/declared": 6
-     },
-     "rstest": {
-      "package/declared": 13
+      "package/declared": 1
      },
      "rust": {
-      "extension/declared": 175,
-      "file/declared": 15
+      "extension/declared": 3,
+      "file/declared": 2
      },
      "serde": {
-      "package/declared": 11
+      "package/declared": 1
      },
      "serde-json": {
-      "package/declared": 9
-     },
-     "sqlite": {
-      "package/declared": 4
-     },
-     "sqlx-rust": {
-      "package/declared": 9
-     },
-     "tempfile-rust": {
-      "package/declared": 9
+      "package/declared": 1
      },
      "tokio": {
-      "package/declared": 13
-     },
-     "tracing": {
-      "package/declared": 10
-     },
-     "typescript": {
-      "extension/declared": 3
+      "package/declared": 1
      },
      "vale": {
       "file/declared": 1
      },
-     "windows-rs": {
-      "package/declared": 2
-     },
      "wiremock-rs": {
-      "package/declared": 3
+      "package/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 137,
-   "scope": 24
+   "omission": 9,
+   "scope": 125
   },
   "technologies": [
    "axum",
@@ -2327,9 +5303,57 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "132c2d21d2a20f7ecf1c7f9a1090737cec7d78d41f5aa0db356576321e2ac26d",
+    "declared_in": "crates/atuin-server/src/bin/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "crates/atuin-server",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "5d93e61b591228a7f93949d8473ad4bf00a40c4bc7935df86578c536a972ecf1",
+    "declared_in": "systemd/atuin-server.service",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "cargo",
+    "root": "crates/atuin-server",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "7d268877f0e76f87ab972a9a82c377303d8a47cf475551f36fbb804c3afca1c2",
+    "declared_in": "crates/atuin/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "crates/atuin",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {
-   ".": [
+   "crates/atuin": [
+    "tui"
+   ],
+   "crates/atuin-ai": [
     "tui"
    ]
   }

@@ -33,24 +33,21 @@
   "ai_records_verified_stub": true,
   "case": "seal-android",
   "commit": "5a4f5fb920e668424b4ffffa321d36f269c2e019",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "4640e8f58e53bb455ef8e7ac6fc7065261ec63724b9a59a5b8b7c6ea46948ddf",
-   "premap": "5a3945624a0b1f47bd860b4b2362db8d2d7f1d1e71d2bd526a811b28bd179568",
-   "stack": "f30b0fd8e5c99944e671d9e1afeb843c23d8f1c73aa19b81882e537f59c2ad16",
-   "technologies": "24209bcb7e7353c65521ec1d752302f1c61bfe3fac330b52df0c9ced1977a43f"
+   "modules": "7322627f05a4b5861a2502943dd49d73bc08803ff179ccb6c3cec505796c86b8",
+   "premap": "3b77d28918e9b29c93287e2ba68e2ad4d1123135a7ee4969cfe1d1bf9cf4de70",
+   "stack": "447dfb10265a5ac9a6a0f67554459fddf89d8df5de811a940b572bb0c5d7d202",
+   "technologies": "dbebf8651f21f443a0ceeea9fb602758e9219172767425d728652863005b201c"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 5,
+    "model_partial": 1,
     "toolchain_undeclared": 1
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 2,
-    "model_unit_missing": 5,
+    "model_partial": 1,
     "no_analyzer": 2,
     "toolchain_undeclared": 1
    },
@@ -61,7 +58,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -72,11 +94,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.003,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -84,7 +106,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.006,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -96,15 +118,15 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.019,
+    "seconds": 0.03,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
@@ -112,35 +134,35 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "gradle@9.9.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+   "gradle@8.10.2": {
+    "seconds": 158.564,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.01,
+    "seconds": 0.017,
     "state": "ran"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "maven@3.10.0": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -152,7 +174,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -188,11 +210,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -204,8 +226,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 85.51,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -233,37 +255,110 @@
    }
   },
   "repo": "https://github.com/JunkFood02/Seal",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.6,
-   "snapshot": 8.1
+   "find_modules": 244.6,
+   "snapshot": 11.0
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 6,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "seal",
+   "kind": "gradle-project",
+   "languages": [],
+   "manifest": "build.gradle.kts",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "Seal",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [
     "android",
     "jetpack-compose"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "app",
+   "kind": "gradle-project",
    "languages": [
     "kotlin"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 145,
+   "manifest": "app/build.gradle.kts",
+   "provenance": "build",
+   "root": "app",
+   "source_files": 129,
    "surfaces": [
     "android"
    ],
-   "unit": "project",
+   "unit": "app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "buildsrc",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "buildSrc/build.gradle.kts",
+   "provenance": "build",
+   "root": "buildSrc",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "buildSrc",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "gradle"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "android"
+   ],
+   "has_tool_start": false,
+   "id": "color",
+   "kind": "gradle-project",
+   "languages": [
+    "kotlin"
+   ],
+   "manifest": "color/build.gradle.kts",
+   "provenance": "build",
+   "root": "color",
+   "source_files": 12,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "color",
    "used_by": [],
    "uses": []
   }
@@ -274,64 +369,12 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "app",
     "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "id": "github.pages",
-      "name": "JamesIves/github-pages-deploy-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "gradle",
-      "name": "gradle/actions/setup-gradle"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "nodejs",
-      "name": "actions/setup-node"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "JamesIves/github-sponsors-readme-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/github-script"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/setup-java"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/stale"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/upload-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "android-actions/setup-android"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "ilharp/sign-android-release"
-     },
      {
       "ecosystem": "maven",
       "id": "android",
       "name": "com.android.application:com.android.application.gradle.plugin"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "android",
-      "name": "com.android.library:com.android.library.gradle.plugin"
      },
      {
       "ecosystem": "maven",
@@ -398,10 +441,6 @@
      },
      {
       "ecosystem": "maven",
-      "name": "androidx.compose.runtime:runtime"
-     },
-     {
-      "ecosystem": "maven",
       "name": "androidx.compose.ui:ui"
      },
      {
@@ -455,10 +494,6 @@
      {
       "ecosystem": "maven",
       "name": "com.android.application"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "com.android.library"
      },
      {
       "ecosystem": "maven",
@@ -518,10 +553,6 @@
      },
      {
       "ecosystem": "maven",
-      "name": "org.gradle.toolchains.foojay-resolver-convention"
-     },
-     {
-      "ecosystem": "maven",
       "name": "org.jetbrains.kotlin.android"
      },
      {
@@ -547,17 +578,10 @@
     "resolved_libraries": 0,
     "technologies": {
      "android": {
-      "package/declared": 2
-     },
-     "github.actions": {
-      "file/declared": 5
-     },
-     "github.pages": {
       "package/declared": 1
      },
      "gradle": {
-      "file/declared": 4,
-      "package/declared": 2
+      "file/declared": 1
      },
      "jetpack-compose": {
       "package/declared": 2
@@ -569,10 +593,208 @@
       "package/declared": 2
      },
      "kotlin": {
-      "extension/declared": 38
+      "extension/declared": 31
      },
      "kotlinx-serialization": {
       "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "buildsrc",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gradle": {
+      "file/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "color",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.foundation:foundation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.material3:material3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.runtime:runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose.ui:ui"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.compose:compose-bom-alpha"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core-ktx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "kotlin": {
+      "extension/declared": 4
+     }
+    }
+   },
+   {
+    "id": "seal",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "JamesIves/github-pages-deploy-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "gradle",
+      "name": "gradle/actions/setup-gradle"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "JamesIves/github-sponsors-readme-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "android-actions/setup-android"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "gradle/actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ilharp/sign-android-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.room"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.application"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.devtools.ksp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.gradle.toolchains.foojay-resolver-convention"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.serialization"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "github.actions": {
+      "file/declared": 5
+     },
+     "github.pages": {
+      "package/declared": 1
+     },
+     "gradle": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "kotlin": {
+      "extension/declared": 1
      },
      "nodejs": {
       "package/declared": 1
@@ -582,8 +804,8 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 17,
-   "scope": 8
+   "omission": 6,
+   "scope": 9
   },
   "technologies": [
    "android",
@@ -602,7 +824,10 @@
   "nodes": [],
   "starts": [],
   "surfaces_by_root": {
-   ".": [
+   "app": [
+    "android"
+   ],
+   "color": [
     "android"
    ]
   }

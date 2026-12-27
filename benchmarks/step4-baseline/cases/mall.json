@@ -8,33 +8,65 @@
   "ai_records_verified_stub": true,
   "case": "mall",
   "commit": "dcaa93b3150352e5044708d7211b5bed0af4509f",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "ecc6969e473262c19bd33b89ecdf36f7e9a0de39d67711df8a9922287d4392b8",
-   "premap": "3f44791a740660cb8d5bff00959157e73b093929164fbd84ed78c021b58de116",
-   "stack": "0a070816f4f06ad3ae011719882d79360e899b86509358a51f9f4352e6c89a31",
-   "technologies": "6ba4f5489ba064d4b8aba884f691979c4f9a82f9411780460fc5690e1476496b"
+   "modules": "4aaeb7e356dca52baf5395565199884908d8bc19e5dd2494ccc48a43688d33b1",
+   "premap": "5f2875a063994864e02c11e8435ec6d1dc80cf275096eccb00bf7f333d9657e6",
+   "stack": "7227962fb8fc2c8790a1daf5495531bd8ca3ea92776ed4143f7696d23caa97d0",
+   "technologies": "035969e332fe331083c40168682d1dbad0e5b916b2b4f6c5c6a8d27f2042f8f2"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 8
-   },
+   "modules": {},
    "premap": {
-    "code_outside_units": 21,
-    "model_not_run": 4,
-    "model_unit_missing": 8,
+    "image_build_unstated": 1,
     "no_analyzer": 2,
     "profile_mechanism_not_supported": 1
    },
    "stack": {},
    "technologies": {}
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "archive.apache.org",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "maven.aliyun.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "maven"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -42,43 +74,43 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.002,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.012,
-    "state": "not_run"
+    "seconds": 160.155,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.058,
-    "state": "not_run"
+    "seconds": 5.216,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.002,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.007,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -90,39 +122,39 @@
     "state": "not_needed"
    },
    "gradle@9.9.1": {
-    "seconds": 0.002,
-    "state": "not_needed"
-   },
-   "just@1.59.0": {
-    "seconds": 0.0,
-    "state": "not_needed"
-   },
-   "jvm-files@daodan/premap/v10": {
-    "seconds": 0.006,
-    "state": "ran"
-   },
-   "lerna@daodan/premap/v2": {
-    "seconds": 0.002,
-    "state": "not_needed"
-   },
-   "make@4.3": {
     "seconds": 0.003,
     "state": "not_needed"
    },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.01,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
    "maven@3.10.0": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 42.614,
+    "state": "ran"
    },
    "meson@1.12.1": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.014,
+    "seconds": 0.013,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -130,7 +162,7 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -138,24 +170,24 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.008,
+    "seconds": 0.016,
     "state": "ran"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.03,
-    "state": "not_run"
+    "seconds": 84.825,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -166,11 +198,11 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.002,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
@@ -183,67 +215,256 @@
    }
   },
   "repo": "https://github.com/macrozheng/mall",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.9,
-   "snapshot": 12.7
+   "find_modules": 293.5,
+   "snapshot": 21.8
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 16,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "maven"
+   ],
    "entries_or_images_count": 12,
    "frameworks": [
-    "mybatis",
+    "spring-boot"
+   ],
+   "has_tool_start": false,
+   "id": "mall",
+   "kind": "maven-module",
+   "languages": [
+    "sql"
+   ],
+   "manifest": "pom.xml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "mall",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot"
+   ],
+   "has_tool_start": true,
+   "id": "mall-admin",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "mall-admin/pom.xml",
+   "provenance": "build",
+   "root": "mall-admin",
+   "source_files": 154,
+   "surfaces": [],
+   "unit": "mall-admin",
+   "used_by": [],
+   "uses": [
+    "mall-mbg",
+    "mall-security"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "spring-boot",
+    "spring-data-redis",
+    "spring-mvc"
+   ],
+   "has_tool_start": false,
+   "id": "mall-common",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "mall-common/pom.xml",
+   "provenance": "build",
+   "root": "mall-common",
+   "source_files": 14,
+   "surfaces": [],
+   "unit": "mall-common",
+   "used_by": [
+    "mall-mbg",
+    "mall-security"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-security"
+   ],
+   "has_tool_start": true,
+   "id": "mall-demo",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "mall-demo/pom.xml",
+   "provenance": "build",
+   "root": "mall-demo",
+   "source_files": 14,
+   "surfaces": [],
+   "unit": "mall-demo",
+   "used_by": [],
+   "uses": [
+    "mall-mbg"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "mybatis"
+   ],
+   "has_tool_start": false,
+   "id": "mall-mbg",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "mall-mbg/pom.xml",
+   "provenance": "build",
+   "root": "mall-mbg",
+   "source_files": 230,
+   "surfaces": [],
+   "unit": "mall-mbg",
+   "used_by": [
+    "mall-admin",
+    "mall-demo",
+    "mall-portal",
+    "mall-search"
+   ],
+   "uses": [
+    "mall-common"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
     "spring-amqp",
     "spring-boot",
-    "spring-data-elasticsearch",
     "spring-data-mongodb",
+    "spring-data-redis"
+   ],
+   "has_tool_start": true,
+   "id": "mall-portal",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "mall-portal/pom.xml",
+   "provenance": "build",
+   "root": "mall-portal",
+   "source_files": 86,
+   "surfaces": [],
+   "unit": "mall-portal",
+   "used_by": [],
+   "uses": [
+    "mall-mbg",
+    "mall-security"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-data-elasticsearch"
+   ],
+   "has_tool_start": true,
+   "id": "mall-search",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "mall-search/pom.xml",
+   "provenance": "build",
+   "root": "mall-search",
+   "source_files": 12,
+   "surfaces": [],
+   "unit": "mall-search",
+   "used_by": [],
+   "uses": [
+    "mall-mbg"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "spring-boot",
     "spring-data-redis",
     "spring-mvc",
     "spring-security"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "mall-security",
+   "kind": "maven-module",
    "languages": [
-    "java",
-    "sql"
+    "java"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 525,
+   "manifest": "mall-security/pom.xml",
+   "provenance": "build",
+   "root": "mall-security",
+   "source_files": 14,
    "surfaces": [],
-   "unit": "project",
-   "used_by": [],
-   "uses": []
+   "unit": "mall-security",
+   "used_by": [
+    "mall-admin",
+    "mall-portal"
+   ],
+   "uses": [
+    "mall-common"
+   ]
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "mall",
     "libraries": [
-     {
-      "ecosystem": "maven",
-      "id": "alipay",
-      "name": "com.alipay.sdk:alipay-sdk-java"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "aliyun-oss",
-      "name": "com.aliyun.oss:aliyun-sdk-oss"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "elasticsearch",
-      "name": "org.springframework.boot:spring-boot-starter-data-elasticsearch"
-     },
      {
       "ecosystem": "maven",
       "id": "junit-jupiter",
@@ -256,43 +477,8 @@
      },
      {
       "ecosystem": "maven",
-      "id": "minio",
-      "name": "io.minio:minio"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "mongodb",
-      "name": "org.springframework.boot:spring-boot-starter-data-mongodb"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "mybatis",
-      "name": "org.mybatis.spring.boot:mybatis-spring-boot-starter"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "mysql",
-      "name": "com.mysql:mysql-connector-j"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "rabbitmq",
-      "name": "org.springframework.boot:spring-boot-starter-amqp"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "redis",
-      "name": "org.springframework.boot:spring-boot-starter-data-redis"
-     },
-     {
-      "ecosystem": "maven",
       "id": "spring-boot",
       "name": "org.springframework.boot:spring-boot-configuration-processor"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "spring-boot",
-      "name": "org.springframework.boot:spring-boot-maven-plugin"
      },
      {
       "ecosystem": "maven",
@@ -307,27 +493,8 @@
      {
       "ecosystem": "maven",
       "id": "spring-boot",
-      "name": "org.springframework.boot:spring-boot-starter-parent"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "spring-boot",
-      "name": "org.springframework.boot:spring-boot-starter-security"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "spring-boot",
-      "name": "org.springframework.boot:spring-boot-starter-thymeleaf"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "spring-boot",
-      "name": "org.springframework.boot:spring-boot-starter-validation"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "spring-boot",
-      "name": "org.springframework.boot:spring-boot-starter-web"
+      "name": "org.springframework.boot:spring-boot-starter-parent",
+      "role": "parent"
      },
      {
       "ecosystem": "maven",
@@ -336,6 +503,10 @@
      {
       "ecosystem": "maven",
       "name": "com.alibaba:druid-spring-boot-3-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.alipay.sdk:alipay-sdk-java"
      },
      {
       "ecosystem": "maven",
@@ -348,10 +519,6 @@
      {
       "ecosystem": "maven",
       "name": "com.github.pagehelper:pagehelper-spring-boot-starter"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "com.macro.mall:mall"
      },
      {
       "ecosystem": "maven",
@@ -399,10 +566,6 @@
      },
      {
       "ecosystem": "maven",
-      "name": "org.codehaus.janino:janino"
-     },
-     {
-      "ecosystem": "maven",
       "name": "org.mybatis.generator:mybatis-generator-core"
      },
      {
@@ -429,12 +592,6 @@
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "alipay": {
-      "package/declared": 1
-     },
-     "aliyun-oss": {
-      "package/declared": 1
-     },
      "bash": {
       "extension/declared": 1
      },
@@ -445,10 +602,7 @@
       "file/declared": 2
      },
      "elasticsearch": {
-      "package/declared": 2
-     },
-     "java": {
-      "extension/declared": 55
+      "package/declared": 1
      },
      "junit-jupiter": {
       "package/declared": 1
@@ -463,54 +617,579 @@
       "package/declared": 1
      },
      "maven": {
-      "file/declared": 8
+      "file/declared": 1
      },
      "minio": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "mockito": {
       "package/declared": 1
      },
      "mongodb": {
-      "package/declared": 2
-     },
-     "mybatis": {
       "package/declared": 1
      },
      "mysql": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "nginx": {
       "package/declared": 1
      },
      "rabbitmq": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "redis": {
-      "package/declared": 4
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 5
+     }
+    }
+   },
+   {
+    "id": "mall-admin",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "aliyun-oss",
+      "name": "com.aliyun.oss:aliyun-sdk-oss"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "minio",
+      "name": "io.minio:minio"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "cn.hutool:hutool-all"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.macro.mall:mall",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp-jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.fabric8:docker-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-aop"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aliyun-oss": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 10
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "minio": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mall-common",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "redis",
+      "name": "org.springframework.boot:spring-boot-starter-data-redis"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-validation"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-web"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "cn.hutool:hutool-all"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.pagehelper:pagehelper"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.macro.mall:mall",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "net.logstash.logback:logstash-logback-encoder"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.janino:janino"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springdoc:springdoc-openapi-starter-webmvc-ui"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-aop"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.data:spring-data-commons"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 8
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 3
+     },
+     "spring-data-redis": {
+      "package/declared": 1
+     },
+     "spring-mvc": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mall-demo",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-thymeleaf"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "cn.hutool:hutool-all"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.macro.mall:mall",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "net.logstash.logback:logstash-logback-encoder"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-aop"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 9
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 3
+     },
+     "spring-security": {
+      "package/declared": 1
+     },
+     "thymeleaf": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mall-mbg",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "mybatis",
+      "name": "org.mybatis.spring.boot:mybatis-spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mysql",
+      "name": "com.mysql:mysql-connector-j"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "cn.hutool:hutool-all"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.alibaba:druid-spring-boot-3-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.pagehelper:pagehelper-spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.macro.mall:mall",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mybatis.generator:mybatis-generator-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-aop"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 3
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mybatis": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mall-portal",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "alipay",
+      "name": "com.alipay.sdk:alipay-sdk-java"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mongodb",
+      "name": "org.springframework.boot:spring-boot-starter-data-mongodb"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "rabbitmq",
+      "name": "org.springframework.boot:spring-boot-starter-amqp"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "redis",
+      "name": "org.springframework.boot:spring-boot-starter-data-redis"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "cn.hutool:hutool-all"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.macro.mall:mall",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.fabric8:docker-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-aop"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "alipay": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 11
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mongodb": {
+      "package/declared": 1
+     },
+     "rabbitmq": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
      },
      "spring-amqp": {
       "package/declared": 1
      },
      "spring-boot": {
-      "package/declared": 21
-     },
-     "spring-data-elasticsearch": {
-      "package/declared": 1
+      "package/declared": 4
      },
      "spring-data-mongodb": {
       "package/declared": 1
      },
      "spring-data-redis": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mall-search",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "elasticsearch",
+      "name": "org.springframework.boot:spring-boot-starter-data-elasticsearch"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "cn.hutool:hutool-all"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.macro.mall:mall",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.fabric8:docker-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-aop"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "elasticsearch": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 9
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 2
+     },
+     "spring-data-elasticsearch": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mall-security",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "redis",
+      "name": "org.springframework.boot:spring-boot-starter-data-redis"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-web"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "cn.hutool:hutool-all"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.macro.mall:mall",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-aop"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "java": {
+      "extension/declared": 5
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "spring-boot": {
       "package/declared": 3
      },
+     "spring-data-redis": {
+      "package/declared": 1
+     },
      "spring-mvc": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "spring-security": {
-      "package/declared": 2
-     },
-     "thymeleaf": {
       "package/declared": 1
      }
     }
@@ -518,8 +1197,8 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 13,
-   "scope": 23
+   "omission": 0,
+   "scope": 41
   },
   "technologies": [
    "alipay",
@@ -554,7 +1233,52 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "120a62bd782c44ef5df95718545b90966260a88854e6bc5e85481e051181bb17",
+    "declared_in": "mall-admin/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "mall-admin",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1f9022b6f0314a714a2c36a192943866d0e4e1a1f2ee11f3909b15c8a8b7de0b",
+    "declared_in": "mall-search/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "mall-search",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "7fe181e081c8f56b2f74c542cea6aee727edd17ac2785f95ceb1e3604df96978",
+    "declared_in": "mall-portal/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "mall-portal",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f5c9476c2078fcb93a5b8e544b0163dd9e5610173da9d9a4ab103b52b3779c22",
+    "declared_in": "mall-demo/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "mall-demo",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

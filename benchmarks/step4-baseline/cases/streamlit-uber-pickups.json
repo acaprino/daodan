@@ -8,21 +8,17 @@
   "ai_records_verified_stub": true,
   "case": "streamlit-uber-pickups",
   "commit": "62fa70f59da265450b97429e9bfae99b85bcacdd",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "18c07ebc2ae3e3bc6904d7df199be141a44eee9c04b72295347c80c4e2422b19",
-   "premap": "5207553ab0a2a71360fdb3851cfe9de056b5f230aa4b3d0d8458e69a92f6b3fd",
-   "stack": "19b057d0dfe1e221102ea74930344f033fb53e56f1fdd2e58a764f84e1bd3881",
-   "technologies": "d1479d5f7fd5fc2a2e2622bfdfdce8d3a1fc99f6b0ad086edda198e660a71e81"
+   "modules": "c31167a7bd193b8aee8389e95d8ecd28d977d6b3bf241b79ff83fac9f0eb62fe",
+   "premap": "3e08dc32cd6c41976645574ba3a1be826df0eb773d02e0779036184274329253",
+   "stack": "e902f6cd4fb479c73b0895040ea2661553dcd469ae90c8efe47a54568bc7c972",
+   "technologies": "1460b1cbcf28d269a95b68b75ccb960798b027ba6714c63136bd9183fdad32c9"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 2
-   },
-   "premap": {
-    "model_not_run": 2
-   },
+   "modules": {},
+   "premap": {},
    "stack": {},
    "technologies": {}
   },
@@ -145,15 +141,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 77.807,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.001,
+    "seconds": 0.011,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -177,8 +173,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 8.482,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -194,10 +190,10 @@
    }
   },
   "repo": "https://github.com/streamlit/demo-uber-nyc-pickups",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
+   "find_modules": 86.6,
    "snapshot": 0.9
   }
  },
@@ -241,7 +237,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 40,
     "technologies": {
      "python": {
       "file/declared": 1

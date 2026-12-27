@@ -15,24 +15,20 @@
   "ai_records_verified_stub": true,
   "case": "tailwind-merge",
   "commit": "583baa23a75e6ccd6bc3982379657bdf41668e53",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "613bd0471ed0aff2d532d778198f4aab3a6771dc5dadafb23901fe435e9b3c95",
-   "premap": "43aa1581dd8c0b73c5820006c289ecaf2d55d48c590de90f2df94a67b6893870",
-   "stack": "aed660591e9eddd02c5e8972b60df34b41554e945f3fdf806a1c4ab851237496",
-   "technologies": "dfde1300f2f0cc50ba2a9893c3bbb561a0db5973c6cc180182c98bc79c4e54d2"
+   "modules": "e809f741bc878a24c547e66f740b5a0417301faef9d0037e336083a4edbf20de",
+   "premap": "ab3b4ed40ff7e0dfb84dc5230fb87973429b98d062936a5a1b13a07eb62c76fa",
+   "stack": "e4c912e55a139580d4a589d7e99583cbd6b88d18e9f4607251f6090c557e17b4",
+   "technologies": "dc1572dfc50a23a76d0ef0a20eb31d37ae6ce1c766d3cf0a5feae232ab3d7cbf"
   },
   "gaps": {
    "modules": {
-    "member_missing": 6,
-    "model_not_run": 4,
-    "model_unit_missing": 10
+    "model_partial": 8
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 4,
-    "model_unit_missing": 10
+    "model_partial": 8
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -43,7 +39,32 @@
     "host_values_unreadable": 10
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -54,11 +75,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -66,7 +87,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.005,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -78,7 +99,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.016,
+    "seconds": 0.036,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -94,7 +115,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -126,7 +147,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.008,
+    "seconds": 0.01,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -134,24 +155,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.051,
+    "seconds": 0.072,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 43.624,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.002,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 25.45,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.001,
@@ -162,15 +183,15 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -178,8 +199,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 86.113,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -194,8 +215,8 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 71.923,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.001,
@@ -211,65 +232,50 @@
    }
   },
   "repo": "https://github.com/dcastil/tailwind-merge",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 2.0,
-   "snapshot": 8.9
+   "find_modules": 228.2,
+   "snapshot": 11.6
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 4,
+   "command_nodes_count": 5,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "configurator",
-   "kind": "workspace-member",
+   "id": "tailwind-merge-configurator",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/configurator/package.json",
    "provenance": "build",
    "root": "packages/configurator",
    "source_files": 98,
    "surfaces": [],
-   "unit": "configurator",
-   "used_by": [],
-   "uses": []
+   "unit": "@tailwind-merge/configurator",
+   "used_by": [
+    "@tailwind-merge/next",
+    "@tailwind-merge/plugin-core",
+    "@tailwind-merge/vite"
+   ],
+   "uses": [
+    "tailwind-merge"
+   ]
   },
   {
-   "command_nodes_count": 1,
-   "declared_starts_count": 1,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 1,
-   "frameworks": [],
-   "has_tool_start": true,
-   "id": "metrics-report",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": ".github/actions/metrics-report",
-   "source_files": 8,
-   "surfaces": [],
-   "unit": "metrics-report",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 9,
+   "command_nodes_count": 10,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
@@ -278,56 +284,151 @@
     "react"
    ],
    "has_tool_start": false,
-   "id": "next",
-   "kind": "workspace-member",
+   "id": "tailwind-merge-next",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/next/package.json",
    "provenance": "build",
    "root": "packages/next",
    "source_files": 29,
    "surfaces": [],
-   "unit": "next",
+   "unit": "@tailwind-merge/next",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@tailwind-merge/configurator",
+    "@tailwind-merge/plugin-core",
+    "tailwind-merge"
+   ]
   },
   {
-   "command_nodes_count": 4,
+   "command_nodes_count": 5,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "plugin-core",
-   "kind": "workspace-member",
+   "id": "tailwind-merge-plugin-core",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/plugin-core/package.json",
    "provenance": "build",
    "root": "packages/plugin-core",
    "source_files": 16,
    "surfaces": [],
-   "unit": "plugin-core",
+   "unit": "@tailwind-merge/plugin-core",
+   "used_by": [
+    "@tailwind-merge/next",
+    "@tailwind-merge/vite"
+   ],
+   "uses": [
+    "@tailwind-merge/configurator",
+    "tailwind-merge"
+   ]
+  },
+  {
+   "command_nodes_count": 10,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "tailwind-merge-vite",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/vite/package.json",
+   "provenance": "build",
+   "root": "packages/vite",
+   "source_files": 32,
+   "surfaces": [],
+   "unit": "@tailwind-merge/vite",
    "used_by": [],
+   "uses": [
+    "@tailwind-merge/configurator",
+    "@tailwind-merge/plugin-core",
+    "tailwind-merge"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "metrics-report-action",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": ".github/actions/metrics-report/package.json",
+   "provenance": "build",
+   "root": ".github/actions/metrics-report",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "metrics-report-action",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "tailwind-merge",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/tailwind-merge/package.json",
+   "provenance": "build",
+   "root": "packages/tailwind-merge",
+   "source_files": 62,
+   "surfaces": [],
+   "unit": "tailwind-merge",
+   "used_by": [
+    "@tailwind-merge/configurator",
+    "@tailwind-merge/next",
+    "@tailwind-merge/plugin-core",
+    "@tailwind-merge/vite"
+   ],
    "uses": []
   },
   {
    "command_nodes_count": 4,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
-   "entries_or_images_count": 0,
+   "entries_or_images_count": 18,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "pnpm-workspace",
+   "id": "tailwind-merge-monorepo",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
@@ -337,55 +438,7 @@
    "root": ".",
    "source_files": 10,
    "surfaces": [],
-   "unit": "project",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 12,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [],
-   "has_tool_start": false,
-   "id": "tailwind-merge",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/tailwind-merge",
-   "source_files": 62,
-   "surfaces": [],
-   "unit": "tailwind-merge",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 9,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [],
-   "has_tool_start": false,
-   "id": "vite",
-   "kind": "workspace-member",
-   "languages": [
-    "javascript",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "packages/vite",
-   "source_files": 32,
-   "surfaces": [],
-   "unit": "vite",
+   "unit": "tailwind-merge-monorepo",
    "used_by": [],
    "uses": []
   }
@@ -394,119 +447,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "configurator",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "postcss",
-      "name": "postcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "enhanced-resolve"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "eslint",
-      "name": "eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "tailwind",
-      "name": "tailwindcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "vitest",
-      "name": "vitest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@tailwindcss/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@tailwindcss/oxide"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "tailwind",
-      "name": "tailwindcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "@tailwindcss/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "@tailwindcss/oxide"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "tailwind-merge"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "css": {
-      "extension/declared": 14
-     },
-     "eslint": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 5
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "postcss": {
-      "package/declared": 1
-     },
-     "tailwind": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 5,
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "vitest": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "vuejs": {
-      "extension/declared": 1
-     }
-    }
-   },
-   {
-    "id": "metrics-report",
+    "id": "metrics-report-action",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -558,358 +499,6 @@
       "file/declared": 1
      },
      "rollup": {
-      "package/declared": 1
-     }
-    }
-   },
-   {
-    "id": "next",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "postcss",
-      "name": "postcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@tailwindcss/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@tailwindcss/oxide"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "enhanced-resolve"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "eslint",
-      "name": "eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "nextjs",
-      "name": "next"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "tailwind",
-      "name": "tailwindcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "vitest",
-      "name": "vitest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@tailwindcss/postcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "tsdown"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "nextjs",
-      "name": "next"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "tailwind",
-      "name": "tailwindcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "@tailwindcss/postcss"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "css": {
-      "extension/declared": 2
-     },
-     "eslint": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 5
-     },
-     "jsx": {
-      "extension/declared": 3
-     },
-     "nextjs": {
-      "file/declared": 3,
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 4
-     },
-     "postcss": {
-      "package/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "tailwind": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 2,
-      "file/declared": 2,
-      "package/declared": 1
-     },
-     "vitest": {
-      "file/declared": 1,
-      "package/declared": 1
-     }
-    }
-   },
-   {
-    "id": "plugin-core",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "eslint",
-      "name": "eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "tailwind",
-      "name": "tailwindcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "vitest",
-      "name": "vitest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@tailwindcss/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@tailwindcss/oxide"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "@tailwindcss/node"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "css": {
-      "extension/declared": 3
-     },
-     "eslint": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "tailwind": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 2,
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "vitest": {
-      "file/declared": 1,
-      "package/declared": 1
-     }
-    }
-   },
-   {
-    "id": "project",
-    "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "id": "github.codeql",
-      "name": "github/codeql-action/analyze"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "nodejs",
-      "name": "actions/setup-node"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "CodSpeedHQ/action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/download-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/upload-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "github/codeql-action/init"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "octokit/graphql-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "release-drafter/release-drafter"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "release-drafter/release-drafter/autolabeler"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "eslint",
-      "name": "eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "prettier",
-      "name": "prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "vitest",
-      "name": "vitest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@vitest/coverage-v8"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@vitest/eslint-plugin"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-import"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "typescript-eslint"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "eslint": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "github.actions": {
-      "file/declared": 8
-     },
-     "github.codeql": {
-      "package/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 3
-     },
-     "nodejs": {
-      "file/declared": 1,
-      "package/declared": 5
-     },
-     "pnpm": {
-      "file/declared": 1
-     },
-     "prettier": {
-      "package/declared": 1
-     },
-     "renovate": {
-      "file/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 1,
-      "package/declared": 1
-     },
-     "vitest": {
-      "file/declared": 1,
       "package/declared": 1
      }
     }
@@ -1044,7 +633,529 @@
     }
    },
    {
-    "id": "vite",
+    "id": "tailwind-merge-configurator",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "enhanced-resolve"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/oxide"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@tailwindcss/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@tailwindcss/oxide"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@tailwindcss/node"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@tailwindcss/oxide"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 14
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 5
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 5,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tailwind-merge-monorepo",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "CodSpeedHQ/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "octokit/graphql-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "release-drafter/release-drafter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "release-drafter/release-drafter/autolabeler"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/coverage-v8"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "tsdown"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "vitest"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 5
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "renovate": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tailwind-merge-next",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/oxide"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "enhanced-resolve"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@tailwindcss/postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@tailwindcss/postcss"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 2
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 5
+     },
+     "jsx": {
+      "extension/declared": 3
+     },
+     "nextjs": {
+      "file/declared": 3,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 4
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tailwind-merge-plugin-core",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/oxide"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@tailwindcss/node"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@tailwindcss/node"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 3
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tailwind-merge-vite",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1130,6 +1241,16 @@
       "group": "peerDependencies",
       "id": "vite",
       "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "tailwind",
+      "name": "@tailwindcss/vite"
+     },
+     {
+      "ecosystem": "npm",
+      "id": "tailwind",
+      "name": "tailwindcss"
      }
     ],
     "mentioned": [],
@@ -1171,7 +1292,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 3,
+   "omission": 5,
    "scope": 37
   },
   "technologies": [

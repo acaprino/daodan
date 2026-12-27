@@ -8,23 +8,21 @@
   "ai_records_verified_stub": true,
   "case": "eshop-support",
   "commit": "1a772ff84f750167c020fc8b678b7433290ba783",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "5041bc42b424540c26715bd9d03d74540df75ba4779bf3a12d0e3dab4b69f8fb",
-   "premap": "400a0e2f94e55fbb31ce440566746fbb98ea036c435ae1cb7cb1f8b3ab045d67",
-   "stack": "690bcf3d727765c8367dd85763dec02ec6da18178687d3022a891c9f6a49359c",
-   "technologies": "f27094a631042b1e5a3e11897796b3b66dc23c1289f8fedcc7c25d78d44d9131"
+   "modules": "22a9fcff2da719071831739272d97e778c025d90e01e421d7621891ed44fdc39",
+   "premap": "77d373dc8fbb304b9dfb4124b8b6b1e3a837fb199fe66a76c94129f73ef9a021",
+   "stack": "16d915192119a2c45bda9e7c8f9b3ebcb2095dbb9ab3c55d79fb233e21158f2e",
+   "technologies": "945f86cf0441f69df76888b648ccc07210cd1d70f2bbb0fbfb0d7dea9af3016b"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 12
+    "model_failed": 1
    },
    "premap": {
-    "code_outside_units": 14,
-    "model_not_run": 3,
-    "model_unit_missing": 12
+    "code_outside_units": 3,
+    "model_failed": 1
    },
    "stack": {
     "host_values_unreadable": 6
@@ -33,7 +31,56 @@
     "host_values_unreadable": 6
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "ci.dot.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "dotnetcli.azureedge.net",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "download-r2.pytorch.org",
+    "port": "443",
+    "tool": "uv-pip"
+   },
+   {
+    "answer": "once",
+    "host": "download.pytorch.org",
+    "port": "443",
+    "tool": "uv-pip"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "dotnet"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -68,7 +115,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.014,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -84,8 +131,8 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 32.149,
+    "state": "ran"
    },
    "gitmodules@daodan/premap/v2": {
     "seconds": 0.0,
@@ -104,7 +151,7 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -136,7 +183,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -144,7 +191,7 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.004,
+    "seconds": 0.014,
     "state": "ran"
    },
    "python-build@daodan/premap/v20": {
@@ -152,15 +199,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.012,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.011,
-    "state": "not_run"
+    "seconds": 52.32,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.014,
+    "seconds": 0.027,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -184,8 +231,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.011,
-    "state": "not_run"
+    "seconds": 8.41,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -201,14 +248,278 @@
    }
   },
   "repo": "https://github.com/dotnet/eShopSupport",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 4.3,
-   "snapshot": 12.7
+   "find_modules": 94.2,
+   "snapshot": 8.6
   }
  },
  "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "apphost",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/AppHost/AppHost.csproj",
+   "provenance": "build",
+   "root": "src/AppHost",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "AppHost",
+   "used_by": [
+    "E2ETest"
+   ],
+   "uses": [
+    "Backend",
+    "CustomerWebUI",
+    "IdentityServer",
+    "StaffWebUI"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "backend",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/Backend/Backend.csproj",
+   "provenance": "build",
+   "root": "src/Backend",
+   "source_files": 17,
+   "surfaces": [],
+   "unit": "Backend",
+   "used_by": [
+    "AppHost",
+    "CustomerWebUI",
+    "DataIngestor",
+    "EvaluationTests",
+    "Evaluator"
+   ],
+   "uses": [
+    "ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": true,
+   "id": "customerwebui",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp",
+    "css",
+    "html"
+   ],
+   "manifest": "src/CustomerWebUI/CustomerWebUI.csproj",
+   "provenance": "build",
+   "root": "src/CustomerWebUI",
+   "source_files": 22,
+   "surfaces": [],
+   "unit": "CustomerWebUI",
+   "used_by": [
+    "AppHost"
+   ],
+   "uses": [
+    "Backend",
+    "ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "datagenerator",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "seeddata/DataGenerator/DataGenerator.csproj",
+   "provenance": "build",
+   "root": "seeddata/DataGenerator",
+   "source_files": 23,
+   "surfaces": [],
+   "unit": "DataGenerator",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "dataingestor",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/DataIngestor/DataIngestor.csproj",
+   "provenance": "build",
+   "root": "src/DataIngestor",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "DataIngestor",
+   "used_by": [],
+   "uses": [
+    "Backend",
+    "Evaluator"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "e2etest",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "test/E2ETest/E2ETest.csproj",
+   "provenance": "build",
+   "root": "test/E2ETest",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "E2ETest",
+   "used_by": [],
+   "uses": [
+    "AppHost",
+    "ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "evaluationtests",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "test/EvaluationTests/EvaluationTests.csproj",
+   "provenance": "build",
+   "root": "test/EvaluationTests",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "EvaluationTests",
+   "used_by": [],
+   "uses": [
+    "Backend",
+    "ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "evaluator",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/Evaluator/Evaluator.csproj",
+   "provenance": "build",
+   "root": "src/Evaluator",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "Evaluator",
+   "used_by": [
+    "DataIngestor"
+   ],
+   "uses": [
+    "Backend",
+    "ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore",
+    "duende-identityserver"
+   ],
+   "has_tool_start": true,
+   "id": "identityserver",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp",
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "src/IdentityServer/IdentityServer.csproj",
+   "provenance": "build",
+   "root": "src/IdentityServer",
+   "source_files": 83,
+   "surfaces": [],
+   "unit": "IdentityServer",
+   "used_by": [
+    "AppHost"
+   ],
+   "uses": [
+    "ServiceDefaults"
+   ]
+  },
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
@@ -238,26 +549,85 @@
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "dotnet"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [
-    "aspnetcore",
-    "dotnet-aspire",
-    "duende-identityserver"
+    "aspnetcore"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "servicedefaults",
+   "kind": "dotnet-project",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": "src/ServiceDefaults/ServiceDefaults.csproj",
+   "provenance": "build",
+   "root": "src/ServiceDefaults",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "ServiceDefaults",
+   "used_by": [
+    "Backend",
+    "CustomerWebUI",
+    "E2ETest",
+    "EvaluationTests",
+    "Evaluator",
+    "IdentityServer",
+    "StaffWebUI"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire"
+   ],
+   "has_tool_start": true,
+   "id": "staffwebui",
+   "kind": "dotnet-project",
    "languages": [
     "csharp",
     "css",
     "html",
     "javascript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "src/StaffWebUI/StaffWebUI.csproj",
+   "provenance": "build",
+   "root": "src/StaffWebUI",
+   "source_files": 43,
+   "surfaces": [],
+   "unit": "StaffWebUI",
+   "used_by": [
+    "AppHost"
+   ],
+   "uses": [
+    "ServiceDefaults"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "dotnet"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "dotnet-workspace",
+   "languages": [],
+   "manifest": "eShopSupport.sln",
+   "provenance": "build",
    "root": ".",
-   "source_files": 224,
+   "source_files": 0,
    "surfaces": [],
    "unit": "project",
    "used_by": [],
@@ -268,33 +638,8 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "apphost",
     "libraries": [
-     {
-      "ecosystem": "nuget",
-      "id": "aspnetcore",
-      "name": "Microsoft.AspNetCore.App"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "aspnetcore",
-      "name": "Microsoft.AspNetCore.Authentication.JwtBearer"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "aspnetcore",
-      "name": "Microsoft.AspNetCore.Authentication.OpenIdConnect"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "aspnetcore",
-      "name": "Microsoft.AspNetCore.Components.QuickGrid"
-     },
-     {
-      "ecosystem": "nuget",
-      "id": "dotnet-aspire",
-      "name": "Aspire.Azure.Storage.Blobs"
-     },
      {
       "ecosystem": "nuget",
       "id": "dotnet-aspire",
@@ -322,8 +667,52 @@
      },
      {
       "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 5
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "backend",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Authentication.JwtBearer"
+     },
+     {
+      "ecosystem": "nuget",
       "id": "dotnet-aspire",
-      "name": "Aspire.Hosting.Testing"
+      "name": "Aspire.Azure.Storage.Blobs"
      },
      {
       "ecosystem": "nuget",
@@ -337,51 +726,100 @@
      },
      {
       "ecosystem": "nuget",
-      "id": "duende-identityserver",
-      "name": "Duende.IdentityServer"
+      "name": "Microsoft.NETCore.App"
      },
      {
       "ecosystem": "nuget",
-      "id": "opentelemetry",
-      "name": "OpenTelemetry.Exporter.OpenTelemetryProtocol"
+      "name": "Microsoft.SemanticKernel.Connectors.Qdrant"
      },
      {
       "ecosystem": "nuget",
-      "id": "opentelemetry",
-      "name": "OpenTelemetry.Extensions.Hosting"
+      "name": "SmartComponents.LocalEmbeddings.SemanticKernel"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 4
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 3
+     },
+     "entity-framework-core": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "customerwebui",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
      },
      {
       "ecosystem": "nuget",
-      "id": "opentelemetry",
-      "name": "OpenTelemetry.Instrumentation.AspNetCore"
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Authentication.OpenIdConnect"
      },
      {
       "ecosystem": "nuget",
-      "id": "opentelemetry",
-      "name": "OpenTelemetry.Instrumentation.Http"
+      "name": "Microsoft.NETCore.App"
      },
      {
       "ecosystem": "nuget",
-      "id": "opentelemetry",
-      "name": "OpenTelemetry.Instrumentation.Runtime"
+      "name": "SmartComponents.AspNetCore"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 2
      },
-     {
-      "ecosystem": "nuget",
-      "id": "playwright",
-      "name": "Microsoft.Playwright"
+     "csharp": {
+      "extension/declared": 1
      },
-     {
-      "ecosystem": "nuget",
-      "id": "xunit",
-      "name": "xunit"
+     "css": {
+      "extension/declared": 3
      },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "datagenerator",
+    "libraries": [
      {
       "ecosystem": "nuget",
       "name": "Azure.AI.OpenAI"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "IdentityModel"
      },
      {
       "ecosystem": "nuget",
@@ -390,22 +828,6 @@
      {
       "ecosystem": "nuget",
       "name": "Microsoft.Extensions.AI"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.AI.Evaluation"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.AI.Evaluation.Quality"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.AI.Evaluation.Reporting"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.AI.Ollama"
      },
      {
       "ecosystem": "nuget",
@@ -421,23 +843,155 @@
      },
      {
       "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SmartComponents.LocalEmbeddings"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "dataingestor",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.AppHost"
+     },
+     {
+      "ecosystem": "nuget",
       "name": "Microsoft.Extensions.Http.Resilience"
      },
      {
       "ecosystem": "nuget",
-      "name": "Microsoft.Extensions.ServiceDiscovery"
+      "name": "Microsoft.NETCore.App"
      },
      {
       "ecosystem": "nuget",
-      "name": "Microsoft.FluentUI.AspNetCore.Components"
+      "name": "Microsoft.SemanticKernel.Core"
      },
      {
       "ecosystem": "nuget",
-      "name": "Microsoft.FluentUI.AspNetCore.Components.DataGrid.EntityFrameworkAdapter"
+      "name": "PdfPig"
      },
      {
       "ecosystem": "nuget",
-      "name": "Microsoft.FluentUI.AspNetCore.Components.Icons"
+      "name": "SmartComponents.LocalEmbeddings"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "e2etest",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.Testing"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "playwright",
+      "name": "Microsoft.Playwright"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "xunit.runner.visualstudio"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 2
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "package/declared": 1
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "evaluationtests",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.AI.Evaluation"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.AI.Evaluation.Quality"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.AI.Evaluation.Reporting"
      },
      {
       "ecosystem": "nuget",
@@ -453,35 +1007,7 @@
      },
      {
       "ecosystem": "nuget",
-      "name": "Microsoft.SemanticKernel.Connectors.Qdrant"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Microsoft.SemanticKernel.Core"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "PdfPig"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "Serilog.AspNetCore"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "SmartComponents.AspNetCore"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "SmartComponents.LocalEmbeddings"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "SmartComponents.LocalEmbeddings.SemanticKernel"
-     },
-     {
-      "ecosystem": "nuget",
-      "name": "StatefulReconnection"
+      "name": "Microsoft.NETCore.App"
      },
      {
       "ecosystem": "nuget",
@@ -491,55 +1017,113 @@
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "aspnetcore": {
-      "package/declared": 9
-     },
      "csharp": {
-      "extension/declared": 39
-     },
-     "css": {
-      "extension/declared": 11
+      "extension/declared": 1
      },
      "dotnet": {
-      "file/declared": 11
+      "file/declared": 1
      },
-     "dotnet-aspire": {
-      "package/declared": 11
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "evaluator",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "identityserver",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "duende-identityserver",
+      "name": "Duende.IdentityServer"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Serilog.AspNetCore"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 15
+     },
+     "css": {
+      "extension/declared": 3
+     },
+     "dotnet": {
+      "file/declared": 1
      },
      "duende-identityserver": {
       "package/declared": 1
      },
-     "entity-framework-core": {
-      "package/declared": 1
-     },
      "javascript": {
-      "extension/declared": 5
+      "extension/declared": 1
      },
      "msbuild": {
-      "file/declared": 11
+      "file/declared": 1
      },
      "nuget": {
-      "file/declared": 11
-     },
-     "opentelemetry": {
-      "package/declared": 5
-     },
-     "playwright": {
-      "package/declared": 1
-     },
-     "postgresql": {
-      "package/declared": 2
-     },
-     "redis": {
-      "package/declared": 3
+      "file/declared": 1
      },
      "scss": {
       "extension/declared": 1
-     },
-     "xunit": {
-      "package/declared": 2
      }
     }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "name": "microsoft.extensions.ai.evaluation.console"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
    },
    {
     "id": "pythoninference",
@@ -877,12 +1461,177 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "servicedefaults",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Exporter.OpenTelemetryProtocol"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Extensions.Hosting"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Instrumentation.AspNetCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Instrumentation.Http"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Instrumentation.Runtime"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Azure.AI.OpenAI"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "IdentityModel"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.AI"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.AI.Ollama"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.AI.OpenAI"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Http.Resilience"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.ServiceDiscovery"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 5
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 5
+     }
+    }
+   },
+   {
+    "id": "staffwebui",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Authentication.OpenIdConnect"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Components.QuickGrid"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.StackExchange.Redis"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.FluentUI.AspNetCore.Components"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.FluentUI.AspNetCore.Components.DataGrid.EntityFrameworkAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.FluentUI.AspNetCore.Components.Icons"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NETCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "StatefulReconnection"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 3
+     },
+     "csharp": {
+      "extension/declared": 3
+     },
+     "css": {
+      "extension/declared": 5
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "dotnet-aspire": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 7,
-   "scope": 26
+   "omission": 0,
+   "scope": 38
   },
   "technologies": [
    "aspnetcore",
@@ -923,7 +1672,107 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "1fd8c3b145fa59f868616e30a27bbfd982790f7016f241397e67720274000de0",
+    "declared_in": "src/Evaluator/Evaluator.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/Evaluator",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "39f158704a11620382851226218e36f0c86c77f9a1636dae8198cb7012736ce5",
+    "declared_in": "src/StaffWebUI/StaffWebUI.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/StaffWebUI",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "472004fc2e9cef428858fa0a6ce9b2db9348414320d34c3fdd53dedcaebf43a4",
+    "declared_in": "src/AppHost/AppHost.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/AppHost",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "7869837ea52de36cb90acb7ea1571a3bcbf8bb30181b1f1ab382b149a7d8674e",
+    "declared_in": "seeddata/DataGenerator/DataGenerator.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "seeddata/DataGenerator",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8dca09b6f94fd51832a9eb7dc677db09ce42960a53e7ddcd5406d6dbaef299b3",
+    "declared_in": "src/CustomerWebUI/CustomerWebUI.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/CustomerWebUI",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "9a39c14c14e198fed537fa0b4ae6603d565c6d90ee8fb8a652d7630731033395",
+    "declared_in": "src/Backend/Backend.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/Backend",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "bd01b5403ad995827033c811fcf10bb83db6b2908520d9d5c5fb005de943924c",
+    "declared_in": "src/IdentityServer/IdentityServer.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/IdentityServer",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "daccb73729465885e1902f9a1658ef497d302250a4d7ede0557d6d319592f28e",
+    "declared_in": "test/E2ETest/E2ETest.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "test/E2ETest",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ec66fd8c6b9164915d0b7884ba381256d87495a5055da8953703348d9efa7ec7",
+    "declared_in": "src/DataIngestor/DataIngestor.csproj",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "dotnet",
+    "root": "src/DataIngestor",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

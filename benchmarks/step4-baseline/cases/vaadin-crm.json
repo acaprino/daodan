@@ -8,23 +8,21 @@
   "ai_records_verified_stub": true,
   "case": "vaadin-crm",
   "commit": "801f66514e12a946219b0b9de158166a0f74b307",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "310f95b22f89a859d8db1c1f449ed5cb257e9237a6fb9bfa5241da7ccd188c3c",
-   "premap": "1fbc03fb14f26f51c3f453fd40c394b8ee67c9d7bbcb4a18a9aba447913e885e",
-   "stack": "5a725a2e2589767fe6d0e364451d79c6d791fae10658c4458f39d0039ac8dfc8",
-   "technologies": "9e5902fe030505c2b71f5012f694d99d2275ab83924e9ae213dbbff86c84bcbd"
+   "modules": "ea84a0584f3b6f5562830b9e0af3dc632b1e0dd77bc39aa757ec16f2f7c52b1a",
+   "premap": "94d6b7dbc4b8f7a609d7993f790fcd9fd3afe5b2068b3f1c503e5ab98ec5b553",
+   "stack": "98495cee28912392ccf8c927c270c472813716854aa80e642adc16971801c30c",
+   "technologies": "892231b0b30a07d9f350fd01c743b4c924b5bab7c621698f391b4efaf04fbebf"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 1
+    "model_partial": 3
    },
    "premap": {
-    "code_outside_units": 3,
-    "model_not_run": 3,
-    "model_unit_missing": 1,
+    "image_build_unstated": 1,
+    "model_partial": 3,
     "no_analyzer": 3
    },
    "stack": {
@@ -34,7 +32,44 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "archive.apache.org",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "maven.vaadin.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "maven"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -45,11 +80,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -57,8 +92,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 174.186,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -69,7 +104,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -85,7 +120,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -101,7 +136,7 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "ran"
    },
    "lerna@daodan/premap/v2": {
@@ -113,8 +148,8 @@
     "state": "not_needed"
    },
    "maven@3.10.0": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 37.834,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.0,
@@ -161,7 +196,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -177,8 +212,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 81.842,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -206,39 +241,41 @@
    }
   },
   "repo": "https://github.com/vaadin/flow-crm-tutorial",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 1.1
+   "find_modules": 294.1,
+   "snapshot": 3.7
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 0,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 2,
    "frameworks": [
     "spring-boot",
     "spring-data-jpa",
     "spring-security"
    ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "flowcrmtutorial",
+   "kind": "maven-module",
    "languages": [
     "css",
     "html",
     "java",
     "sql"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "pom.xml",
+   "provenance": "build",
    "root": ".",
    "source_files": 26,
    "surfaces": [],
-   "unit": "project",
+   "unit": "flowcrmtutorial",
    "used_by": [],
    "uses": []
   }
@@ -247,7 +284,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "flowcrmtutorial",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -272,7 +309,23 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "maven"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "stCarolas/setup-maven"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "maven",
@@ -302,7 +355,8 @@
      {
       "ecosystem": "maven",
       "id": "spring-boot",
-      "name": "org.springframework.boot:spring-boot-starter-parent"
+      "name": "org.springframework.boot:spring-boot-starter-parent",
+      "role": "parent"
      },
      {
       "ecosystem": "maven",
@@ -328,7 +382,8 @@
      },
      {
       "ecosystem": "maven",
-      "name": "com.vaadin:vaadin-bom"
+      "name": "com.vaadin:vaadin-bom",
+      "role": "bom"
      },
      {
       "ecosystem": "maven",
@@ -435,7 +490,19 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "c8fff9578f5c1893aceb53c88a566e3e97dda13b7af2bb1f9d72a5206519c868",
+    "declared_in": "pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

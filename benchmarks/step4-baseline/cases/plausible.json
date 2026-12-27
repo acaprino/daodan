@@ -309,25 +309,27 @@
   "ai_records_verified_stub": true,
   "case": "plausible",
   "commit": "012522e4e6a4fe69b61a9d66c622be751aafd480",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "483698370d56b16705f1456f76394512902bf70190140cb6b29c6b234dc8bab9",
-   "premap": "a0e846dd8baac2937ab9f016ece800cfc5f3d07af743e9e7816d3a2e165bf0e8",
-   "stack": "c898a7b084467a6210ed537688025eb6b9c7407fa2d7b09ad8ef1e5a5a68ac48",
-   "technologies": "db5cf9793706b19a28a02ae8a716e84a3e66452243e6a166554fcee8644aeb2a"
+   "modules": "d2d81cf5409c3f84de9d4eddab71276effa4de8cb871ab3198117ef7a12414a9",
+   "premap": "351dc474031b0d421fe992c8cfd843b842335110658f3f5d1901d3c841dd1b54",
+   "stack": "eabf3f37641edf4219b7cb970cdf3f09270ef55ef72caf90b3da42b2ed58f6a5",
+   "technologies": "fca639005118fb0d93b993e2bd6d72cfcaddd32bb5d6e77a1ae4f752ca0984e9"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 6,
-    "model_unit_missing": 4
+    "compose_not_read": 1,
+    "model_partial": 20,
+    "source_failed": 3
    },
    "premap": {
-    "code_outside_units": 9,
-    "model_not_run": 6,
-    "model_unit_missing": 4,
+    "code_outside_units": 2,
+    "compose_not_read": 1,
+    "model_partial": 20,
     "no_analyzer": 7,
-    "not_executed": 1
+    "not_executed": 1,
+    "source_failed": 3
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -338,10 +340,35 @@
     "host_values_unreadable": 4
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -349,47 +376,47 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.005,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.011,
+    "seconds": 0.017,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.005,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.029,
-    "state": "not_run"
+    "seconds": 182.354,
+    "state": "failed"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.004,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.092,
+    "seconds": 0.113,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.013,
+    "seconds": 0.276,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.011,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -401,27 +428,27 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.004,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.009,
-    "state": "not_run"
+    "seconds": 9.193,
+    "state": "ran"
    },
    "meson@1.12.1": {
-    "seconds": 0.004,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.036,
+    "seconds": 0.581,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -429,27 +456,27 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.033,
+    "seconds": 0.285,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 28.881,
+    "state": "failed"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.001,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.277,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.001,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 36.812,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.005,
+    "seconds": 0.014,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -457,24 +484,24 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.025,
+    "seconds": 0.05,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.014,
+    "seconds": 0.02,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.008,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.005,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.028,
-    "state": "not_run"
+    "seconds": 115.105,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -485,19 +512,19 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 110.545,
+    "state": "failed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.005,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -506,14 +533,63 @@
    }
   },
   "repo": "https://github.com/plausible/analytics",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.4,
-   "snapshot": 12.1
+   "find_modules": 486.0,
+   "snapshot": 18.0
   }
  },
  "runnable_baseline": [
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "plausible-analytics-tracker",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "tracker/npm_package/package.json",
+   "provenance": "build",
+   "root": "tracker/npm_package",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "@plausible-analytics/tracker",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 8,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "alpinejs",
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "assets",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "assets/package.json",
+   "provenance": "build",
+   "root": "assets",
+   "source_files": 232,
+   "surfaces": [],
+   "unit": "assets",
+   "used_by": [],
+   "uses": []
+  },
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
@@ -531,40 +607,85 @@
    "root": "test/e2e",
    "source_files": 0,
    "surfaces": [],
-   "unit": "e2e",
+   "unit": "e2e@test/e2e",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 47,
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "e2e@e2e",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "e2e/package.json",
+   "provenance": "build",
+   "root": "e2e",
+   "source_files": 18,
+   "surfaces": [],
+   "unit": "e2e@e2e",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 29,
    "declared_starts_count": 0,
    "ecosystems": [
     "mix"
    ],
-   "entries_or_images_count": 1,
+   "entries_or_images_count": 29,
    "frameworks": [
-    "alpinejs",
-    "express",
     "exunit",
     "phoenix",
-    "phoenix-liveview",
-    "react"
+    "phoenix-liveview"
    ],
    "has_tool_start": false,
    "id": "plausible",
    "kind": "mix-project",
    "languages": [
-    "css",
     "javascript",
-    "sql",
-    "typescript"
+    "sql"
    ],
    "manifest": "mix.exs",
    "provenance": "build",
    "root": ".",
-   "source_files": 334,
+   "source_files": 4,
    "surfaces": [],
    "unit": "plausible",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "express"
+   ],
+   "has_tool_start": true,
+   "id": "tracker",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "tracker/package.json",
+   "provenance": "build",
+   "root": "tracker",
+   "source_files": 79,
+   "surfaces": [],
+   "unit": "tracker",
    "used_by": [],
    "uses": []
   }
@@ -578,6 +699,389 @@
   ],
   "modules": [
    {
+    "id": "assets",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "alpinejs",
+      "name": "alpinejs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "d3js",
+      "name": "d3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "friendly-captcha",
+      "name": "@friendlycaptcha/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "headlessui",
+      "name": "@headlessui/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "heroicons",
+      "name": "@heroicons/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactrouterdom",
+      "name": "react-router-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackquery",
+      "name": "@tanstack/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@jsonurl/jsonurl"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@juggle/resize-observer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@popperjs/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/forms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/typography"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "abortcontroller-polyfill"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "classnames"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "dayjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fast-deep-equal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "iframe-resizer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-flatpickr"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-flip-move"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-intersection-observer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-popper"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-transition-group"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "topbar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "topojson-client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "url-search-params-polyfill"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "visionscarto-world-atlas"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "d3js",
+      "name": "@types/d3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "stylelint",
+      "name": "stylelint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-flatpickr"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/topojson-client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-import-resolver-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-jsx-a11y"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-environment-jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jsdom-testing-mocks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "json-schema-to-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 58,
+    "technologies": {
+     "alpinejs": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "d3js": {
+      "package/declared": 2
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "friendly-captcha": {
+      "package/declared": 1
+     },
+     "headlessui": {
+      "package/declared": 1
+     },
+     "heroicons": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 11
+     },
+     "jest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 26
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reactrouterdom": {
+      "package/declared": 1
+     },
+     "stylelint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "tanstackquery": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 4
+     },
+     "typescript": {
+      "extension/declared": 28,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
     "id": "e2e",
     "libraries": [],
     "mentioned": [],
@@ -589,8 +1093,126 @@
     }
    },
    {
+    "id": "e2e@e2e",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@js-joda/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@js-joda/locale"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@js-joda/locale_en-us"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-playwright"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "fflate"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 13,
+    "technologies": {
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
     "id": "plausible",
     "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "clickhouse-server",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "jq",
+      "optional": true
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "clickhouse",
+      "name": "clickhouse/clickhouse-server"
+     },
      {
       "ecosystem": "github-actions",
       "id": "docker",
@@ -605,6 +1227,16 @@
       "ecosystem": "github-actions",
       "id": "nodejs",
       "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "playwright",
+      "name": "mcr.microsoft.com/playwright"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "postgresql",
+      "name": "postgres"
      },
      {
       "ecosystem": "github-actions",
@@ -657,11 +1289,23 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "elixir-lang/elixir"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "erlang/otp"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "erlef/setup-beam"
      },
      {
       "ecosystem": "github-actions",
       "name": "fjogeleit/http-request-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
      },
      {
       "ecosystem": "github-actions",
@@ -673,7 +1317,15 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "poseidon/wait-for-status-checks"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "terraform"
      },
      {
       "ecosystem": "github-actions",
@@ -682,6 +1334,10 @@
      {
       "ecosystem": "github-actions",
       "name": "tj-actions/changed-files"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "github-actions",
@@ -1101,399 +1757,6 @@
      {
       "ecosystem": "hex",
       "name": "zxcvbn"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "alpinejs",
-      "name": "alpinejs"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "d3js",
-      "name": "d3"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "friendly-captcha",
-      "name": "@friendlycaptcha/sdk"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "headlessui",
-      "name": "@headlessui/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "heroicons",
-      "name": "@heroicons/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "reactrouterdom",
-      "name": "react-router-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "rollup",
-      "name": "rollup"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "swc",
-      "name": "@swc/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "tanstackquery",
-      "name": "@tanstack/react-query"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@duckduckgo/autoconsent"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@jsonurl/jsonurl"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@juggle/resize-observer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@popperjs/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@rollup/plugin-json"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@tailwindcss/forms"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@tailwindcss/typography"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "abortcontroller-polyfill"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "classnames"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "cli-progress"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "dayjs"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "fast-deep-equal"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "generatorics"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "iframe-resizer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-flatpickr"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-flip-move"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-intersection-observer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-popper"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "react-transition-group"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "threads"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "topbar"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "topojson-client"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "url-search-params-polyfill"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "visionscarto-world-atlas"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "d3js",
-      "name": "@types/d3"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "eslint",
-      "name": "eslint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "express",
-      "name": "express"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "jest",
-      "name": "jest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "playwright",
-      "name": "@playwright/test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "prettier",
-      "name": "prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "stylelint",
-      "name": "stylelint"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "testinglibrary",
-      "name": "@testing-library/dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "testinglibrary",
-      "name": "@testing-library/jest-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "testinglibrary",
-      "name": "@testing-library/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "testinglibrary",
-      "name": "@testing-library/user-event"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@eslint/js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@js-joda/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@js-joda/locale"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@js-joda/locale_en-us"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/jest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react-flatpickr"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/topojson-client"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-config-prettier"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-import-resolver-typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-import"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-jest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-jsx-a11y"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-playwright"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "eslint-plugin-react-hooks"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "fflate"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "globals"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "jest-environment-jsdom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "jsdom-testing-mocks"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "json-schema-to-typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "markdown-table"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "stylelint-config-standard"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "ts-jest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "typescript-eslint"
      }
     ],
     "mentioned": [
@@ -1502,11 +1765,8 @@
      "lets-encrypt",
      "paddle"
     ],
-    "resolved_libraries": 90,
+    "resolved_libraries": 0,
     "technologies": {
-     "alpinejs": {
-      "package/declared": 1
-     },
      "asdf": {
       "file/declared": 1
      },
@@ -1517,16 +1777,10 @@
       "package/declared": 1
      },
      "bash": {
-      "extension/declared": 3
+      "extension/declared": 2
      },
      "clickhouse": {
       "package/declared": 1
-     },
-     "css": {
-      "extension/declared": 1
-     },
-     "d3js": {
-      "package/declared": 2
      },
      "dependabot": {
       "file/declared": 1
@@ -1545,18 +1799,8 @@
      "esbuild": {
       "package/declared": 1
      },
-     "eslint": {
-      "file/declared": 3,
-      "package/declared": 3
-     },
-     "express": {
-      "package/declared": 1
-     },
      "exunit": {
       "source/declared": 37
-     },
-     "friendly-captcha": {
-      "package/declared": 1
      },
      "github.actions": {
       "file/declared": 15
@@ -1564,21 +1808,8 @@
      "github.pages": {
       "package/declared": 1
      },
-     "headlessui": {
-      "package/declared": 1
-     },
-     "heroicons": {
-      "package/declared": 1
-     },
      "javascript": {
-      "extension/declared": 21
-     },
-     "jest": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "jsx": {
-      "extension/declared": 26
+      "extension/declared": 2
      },
      "make": {
       "file/declared": 1
@@ -1587,11 +1818,7 @@
       "file/declared": 1
      },
      "nodejs": {
-      "file/declared": 4,
       "package/declared": 5
-     },
-     "npm": {
-      "file/declared": 3
      },
      "oban": {
       "package/declared": 1
@@ -1606,8 +1833,7 @@
       "extension/declared": 1
      },
      "playwright": {
-      "file/declared": 2,
-      "package/declared": 3
+      "package/declared": 1
      },
      "postgresql": {
       "package/declared": 2
@@ -1615,55 +1841,184 @@
      "postmark": {
       "package/declared": 1
      },
-     "prettier": {
-      "package/declared": 3
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "reactrouterdom": {
-      "package/declared": 1
-     },
-     "rollup": {
-      "package/declared": 1
-     },
      "sentry": {
-      "package/declared": 1
-     },
-     "stylelint": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "swc": {
       "package/declared": 1
      },
      "tailwind": {
       "package/declared": 1
      },
-     "tanstackquery": {
-      "package/declared": 1
-     },
      "terraform": {
       "package/declared": 1
-     },
-     "testinglibrary": {
-      "package/declared": 4
+     }
+    }
+   },
+   {
+    "id": "plausible-analytics-tracker",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
      },
      "typescript": {
-      "extension/declared": 35,
-      "file/declared": 3,
-      "package/declared": 3
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tracker",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "rollup",
+      "name": "rollup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "swc",
+      "name": "@swc/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@duckduckgo/autoconsent"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@rollup/plugin-json"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cli-progress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "generatorics"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "threads"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "express",
+      "name": "express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-playwright"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "markdown-table"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 19,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "express": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 7
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "rollup": {
+      "package/declared": 1
+     },
+     "swc": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3,
+      "file/declared": 1,
+      "package/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 17,
-   "scope": 36
+   "omission": 15,
+   "scope": 44
   },
   "technologies": [
    "alpinejs",

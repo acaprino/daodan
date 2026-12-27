@@ -28,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 from unittest import mock
+from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -47,6 +48,9 @@ ENGINE_ENV = ("DAODAN_ENGINE", "DAODAN_API_", "DAODAN_PROFILE", "DAODAN_TASK", "
 KEY_ENV = ("_KEY", "_TOKEN", "_SECRET", "_KEY_ID")
 PLAIN = re.compile(r"[A-Za-z0-9._/-]+")  # the name or path of a program, which has no grammar
 
+# One word, and after it only a range of versions (`shop@>=2.0.0 <3.0.0`, an override of npm): each ecosystem has its own
+# grammar for a name and none is shared by all, so this one only tells a name from a command line.
+LIBRARY_NAME = r"^[^\s\x00-\x1f\x7f]+( +(-(?= )|\|\||[<>=~^]*v?[0-9*][0-9A-Za-z.*+-]*))*$"
 
 class Blocked(RuntimeError):
     """A prerequisite is missing: nothing was measured."""
@@ -120,12 +124,18 @@ def require_kiri() -> None:
 
 def daodan_commit() -> str:
     """The last commit that changed `daodan/`: a commit of the measures alone does not make a record old. In a shallow
-    clone, as on GitHub Actions, it is the commit checked out."""
-    def git(*words: str) -> str:
-        return subprocess.run(["git", "-C", str(REPO), *words], capture_output=True, text=True, check=True).stdout.strip()
-    if git("status", "--porcelain", "--", "daodan"):
+    clone, as on GitHub Actions, it is the commit checked out, which `collect` replaces."""
+    changes = subprocess.run(["git", "-C", str(REPO), "status", "--porcelain", "--", "daodan"],
+                             capture_output=True, text=True, check=True).stdout
+    if changes.strip():
         raise SystemExit("daodan/ has changes that are in no commit: commit them, then capture")
-    return git("log", "-1", "--format=%H", "--", "daodan")
+    return last_daodan_change("HEAD") or sys.exit("Git finds no commit that changed daodan/")
+
+
+def last_daodan_change(commit: str) -> str:
+    """The last commit up to `commit` that changed `daodan/`, or nothing when this clone does not have `commit`."""
+    return subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%H", commit, "--", "daodan"],
+                          capture_output=True, text=True).stdout.strip()
 
 
 def run_steps(case: str, mode: str, work: Path) -> tuple[Path, dict]:
@@ -195,8 +205,19 @@ def _start(fact: dict, project: Path) -> dict:
             "image": fact.get("mode") == "image", "service": image.get("compose_service")}
 
 
-def _library(library: dict) -> dict:
-    return {"ecosystem": library["ecosystem"], "name": library.get("package_name") or library["name"],
+def _library(library: dict) -> dict | None:
+    """The library without its versions, or nothing when what Daodan calls its name is no name: Renovate reports each task
+    of a `deno.json` as a dependency named by its whole command line, where any word can be a password."""
+    name = library.get("package_name") or library["name"]
+    if "://" in name:  # a library imported by its address, at times inside a `jsr:`: its host and path, no user, no query
+        try:
+            address = urlsplit("//" + re.split("[?#]", name, maxsplit=1)[0].rpartition("://")[2])
+        except ValueError:
+            return None
+        name = f"{address.hostname or ''}{address.path}"
+    if not re.search(LIBRARY_NAME, name):
+        return None
+    return {"ecosystem": library["ecosystem"], "name": name,
             **{key: library[key] for key in ("id", "group", "role", "optional") if library.get(key)}}
 
 
@@ -240,7 +261,7 @@ def _stack(record: dict, facts: dict, graph: dict) -> dict:
     units = [{"id": unit["id"],
               "technologies": {ident: dict(signs(known[ident], unit)) for ident in unit["technologies"]},
               "mentioned": sorted(entry["id"] for entry in record["mentioned"] if signs(entry, unit)),
-              "libraries": _unique([_library(one) for one in unit["libraries"]]),
+              "libraries": _unique([one for one in map(_library, unit["libraries"]) if one]),
               "resolved_libraries": len(unit.get("resolved_libraries") or ())} for unit in record["units"]]
     return {"modules": sorted(units, key=lambda one: one["id"]), "technologies": sorted(known),
             "mentioned": sorted(entry["id"] for entry in record["mentioned"]),
@@ -360,10 +381,14 @@ def collect(folder: Path, *, force: bool = False) -> int:
         text = path.read_text(encoding="utf-8")
         if found := problems(text, f"{path.stem}.json"):
             states.append(_said(path.stem, "failed", "; ".join(found[:5])))
-        elif why := kept(path.stem, json.loads(text)["meta"], force):
+            continue
+        record = json.loads(text)
+        meta = record["meta"]
+        meta["daodan_commit"] = last_daodan_change(meta["daodan_commit"]) or meta["daodan_commit"]
+        if why := kept(path.stem, meta, force):
             states.append(_said(path.stem, "kept", why))
         else:
-            (CASES / f"{path.stem}.json").write_text(text, encoding="utf-8", newline="\n")
+            (CASES / f"{path.stem}.json").write_text(dumps(record), encoding="utf-8", newline="\n")
             states.append(_said(path.stem, "captured"))
     return int("failed" in states or not states)
 
@@ -389,7 +414,8 @@ def schema() -> dict:
     def rows(value: dict) -> dict:
         return {"type": "array", "items": value}
 
-    library = fields({"id": text, "group": text, "role": text, "optional": flag}, ecosystem=text, name=text)
+    library = fields({"id": text, "group": text, "role": text, "optional": flag}, ecosystem=text,
+                     name={**text, "pattern": LIBRARY_NAME})
     return {"$schema": "https://json-schema.org/draft/2020-12/schema", **fields(
         meta=fields(
             schema={"const": SCHEMA}, case=text, repo={"type": "string", "pattern": r"^https://github\.com/[\w.-]+/[\w.-]+$"},

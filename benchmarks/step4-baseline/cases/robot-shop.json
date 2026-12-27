@@ -8,23 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "robot-shop",
   "commit": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "0818be817fef9f8c983c0294c74049fd26ef0d7f21198ac89b0d722301a2242f",
-   "premap": "37915124dfb2a02e92b1e1e78596a39486273602e207a87a3944dc9c4c87a792",
-   "stack": "6e583a9f28cb7402fb7097f3788885f4c626fe3b745d2e268310727c158cf921",
-   "technologies": "ff276a5e9243caf7ccc462a1cad58f5f0f8824f070697a687a7dbd507e73a764"
+   "modules": "95c69ff9daebf9ec9133aa9e77ebc069462daac578bcedd0eb582a17822d7034",
+   "premap": "59b25087d777b31a0eaaa23eac89ffdce9dbf9a6aa6199ffd551746202a24a97",
+   "stack": "687e82850e1c2a30192bcc871125fd81097c03e8f7b340ec2bd4f52e522c4bce",
+   "technologies": "aa4d59334f1eedc98c3230b5b42535904e8040646e927e0aa50c496cfab9b42c"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 8,
-    "model_unit_missing": 4
+    "model_failed": 3,
+    "modules_sharing_a_unit": 5
    },
    "premap": {
-    "code_outside_units": 7,
-    "model_not_run": 8,
-    "model_unit_missing": 4,
+    "code_outside_units": 6,
+    "generation_failed": 3,
+    "model_failed": 3,
     "no_analyzer": 3,
     "test_script_placeholder": 3
    },
@@ -37,7 +37,38 @@
     "host_values_unreadable": 17
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "archive.apache.org",
+    "port": "443",
+    "tool": "maven"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -48,11 +79,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -60,8 +91,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 136.57,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -72,11 +103,11 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.009,
-    "state": "not_run"
+    "seconds": 5.776,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
@@ -108,7 +139,7 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.007,
     "state": "ran"
    },
    "lerna@daodan/premap/v2": {
@@ -120,8 +151,8 @@
     "state": "not_needed"
    },
    "maven@3.10.0": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 23.809,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.0,
@@ -132,7 +163,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.108,
+    "seconds": 0.007,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -140,15 +171,15 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 57.579,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "npm-tests@daodan/premap/v10": {
@@ -156,15 +187,15 @@
     "state": "ran"
    },
    "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 19.187,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -172,12 +203,12 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.007,
     "state": "ran"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 10.488,
+    "state": "ran"
    },
    "project-files@daodan/premap/v8": {
     "seconds": 0.001,
@@ -188,15 +219,15 @@
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 84.506,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.005,
+    "seconds": 0.008,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -220,8 +251,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 10.763,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -237,14 +268,85 @@
    }
   },
   "repo": "https://github.com/instana/robot-shop",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.7,
-   "snapshot": 1.7
+   "find_modules": 349.1,
+   "snapshot": 1.8
   }
  },
  "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cart",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "cart",
+   "used_by": [],
+   "uses": [
+    "redis"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "catalogue",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "catalogue",
+   "used_by": [
+    "web"
+   ],
+   "uses": [
+    "mongodb"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "dispatch",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "dispatch@.@docker-compose",
+   "used_by": [],
+   "uses": [
+    "rabbitmq"
+   ]
+  },
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
@@ -269,7 +371,7 @@
    "uses": []
   },
   {
-   "command_nodes_count": 3,
+   "command_nodes_count": 5,
    "declared_starts_count": 0,
    "ecosystems": [
     "python"
@@ -292,17 +394,90 @@
    "uses": []
   },
   {
-   "command_nodes_count": 3,
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mongodb",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "mongodb",
+   "used_by": [
+    "catalogue",
+    "user"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mysql",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "mysql",
+   "used_by": [
+    "ratings",
+    "shipping"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "payment",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "payment@.@docker-compose",
+   "used_by": [
+    "web"
+   ],
+   "uses": [
+    "rabbitmq"
+   ]
+  },
+  {
+   "command_nodes_count": 4,
    "declared_starts_count": 0,
    "ecosystems": [
     "python"
    ],
-   "entries_or_images_count": 2,
+   "entries_or_images_count": 4,
    "frameworks": [
     "flask"
    ],
-   "has_tool_start": false,
-   "id": "payment",
+   "has_tool_start": true,
+   "id": "payment@payment+",
    "kind": "python-project",
    "languages": [
     "python"
@@ -312,46 +487,280 @@
    "root": "payment",
    "source_files": 2,
    "surfaces": [],
-   "unit": "payment",
-   "used_by": [],
+   "unit": "payment@payment",
+   "used_by": [
+    "web"
+   ],
    "uses": []
   },
   {
-   "command_nodes_count": 27,
+   "command_nodes_count": 32,
    "declared_starts_count": 0,
    "ecosystems": [],
-   "entries_or_images_count": 16,
+   "entries_or_images_count": 22,
    "frameworks": [
     "angularjs",
-    "express",
-    "spring-boot",
-    "spring-data-jpa",
-    "spring-mvc"
+    "express"
    ],
-   "has_tool_start": false,
+   "has_tool_start": true,
    "id": "project",
    "kind": "source-tree",
    "languages": [
     "css",
     "go",
     "html",
-    "java",
     "javascript",
     "sql"
    ],
    "manifest": null,
    "provenance": "virtual",
    "root": ".",
-   "source_files": 32,
+   "source_files": 21,
    "surfaces": [],
    "unit": "project",
    "used_by": [],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "rabbitmq",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "rabbitmq@.@docker-compose",
+   "used_by": [
+    "dispatch",
+    "dispatch",
+    "payment",
+    "payment",
+    "payment"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ratings",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ratings",
+   "used_by": [],
+   "uses": [
+    "mysql"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "redis",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "redis",
+   "used_by": [
+    "cart",
+    "user"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "shipping",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "shipping@.",
+   "used_by": [
+    "web"
+   ],
+   "uses": [
+    "mysql"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "maven"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "spring-boot",
+    "spring-data-jpa",
+    "spring-mvc"
+   ],
+   "has_tool_start": true,
+   "id": "shipping@shipping",
+   "kind": "maven-module",
+   "languages": [
+    "java"
+   ],
+   "manifest": "shipping/pom.xml",
+   "provenance": "build",
+   "root": "shipping",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "shipping@shipping",
+   "used_by": [
+    "web"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "user",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "user",
+   "used_by": [
+    "web"
+   ],
+   "uses": [
+    "mongodb",
+    "redis"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "web",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "web",
+   "used_by": [],
+   "uses": [
+    "catalogue",
+    "payment",
+    "shipping",
+    "user"
+   ]
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
+   {
+    "id": "cart",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "catalogue",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "dispatch",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "dispatch@dispatch",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
    {
     "id": "html",
     "libraries": [
@@ -430,7 +839,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 41,
     "technologies": {
      "bash": {
       "extension/declared": 1
@@ -451,7 +860,77 @@
     }
    },
    {
+    "id": "mongodb",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mysql",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
     "id": "payment",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "payment@dispatch",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "payment@payment",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "payment@payment+",
     "libraries": [
      {
       "ecosystem": "pypi",
@@ -486,7 +965,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 25,
     "technologies": {
      "docker": {
       "file/declared": 2
@@ -523,52 +1002,8 @@
       "name": "actions/checkout"
      },
      {
-      "ecosystem": "maven",
-      "id": "hibernate",
-      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "instana",
-      "name": "com.instana:instana-java-sdk"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "junit-jupiter",
-      "name": "org.springframework.boot:spring-boot-starter-test"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "mysql",
-      "name": "mysql:mysql-connector-java"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "spring-boot",
-      "name": "org.springframework.boot:spring-boot-maven-plugin"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "spring-boot",
-      "name": "org.springframework.boot:spring-boot-starter-actuator"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "spring-boot",
-      "name": "org.springframework.boot:spring-boot-starter-parent"
-     },
-     {
-      "ecosystem": "maven",
-      "id": "spring-boot",
-      "name": "org.springframework.boot:spring-boot-starter-web"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.apache.httpcomponents:httpclient"
-     },
-     {
-      "ecosystem": "maven",
-      "name": "org.springframework.retry:spring-retry"
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -640,10 +1075,10 @@
       "extension/declared": 1
      },
      "docker": {
-      "file/declared": 13
+      "file/declared": 10
      },
      "docker-compose": {
-      "file/declared": 3
+      "file/declared": 1
      },
      "express": {
       "package/declared": 3
@@ -661,35 +1096,20 @@
      "helm": {
       "file/declared": 1
      },
-     "hibernate": {
-      "package/declared": 1
-     },
      "instana": {
-      "package/declared": 4
+      "package/declared": 3
      },
      "istio": {
       "source/declared": 1
      },
-     "java": {
-      "extension/declared": 1
-     },
      "javascript": {
       "extension/declared": 5
-     },
-     "junit-jupiter": {
-      "package/declared": 1
-     },
-     "maven": {
-      "file/declared": 1
-     },
-     "mockito": {
-      "package/declared": 1
      },
      "mongodb": {
       "package/declared": 3
      },
      "mysql": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "nginx": {
       "package/declared": 1
@@ -707,11 +1127,186 @@
      "prometheus": {
       "package/declared": 1
      },
-     "rabbitmq": {
+     "redis": {
       "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "rabbitmq",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "rabbitmq": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rabbitmq@dispatch",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "rabbitmq": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rabbitmq@payment",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "rabbitmq": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ratings",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "redis",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
      },
      "redis": {
-      "package/declared": 3
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "shipping",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "shipping@shipping",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "instana",
+      "name": "com.instana:instana-java-sdk"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mysql",
+      "name": "mysql:mysql-connector-java"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-parent",
+      "role": "parent"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-web"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.httpcomponents:httpclient"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.retry:spring-retry"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "hibernate": {
+      "package/declared": 1
+     },
+     "instana": {
+      "package/declared": 1
+     },
+     "java": {
+      "extension/declared": 1
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
      },
      "spring-boot": {
       "package/declared": 6
@@ -723,12 +1318,40 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "user",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "web",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
+   "conflict": 2,
    "omission": 3,
-   "scope": 32
+   "scope": 35
   },
   "technologies": [
    "angularjs",
@@ -772,7 +1395,173 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "f6b5a0cba84dafcccc9040ac192e101d0c446bf134e1ebb626d63567fde2f7af",
+    "declared_in": "shipping/pom.xml#build.plugins.spring-boot-maven-plugin",
+    "image": false,
+    "line": null,
+    "mode": "start",
+    "program": "mvn",
+    "root": "shipping",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "dispatch/docker-compose.yaml#services.dispatch",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "dispatch",
+    "service": "dispatch",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "dispatch/docker-compose.yaml#services.payment",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "payment",
+    "service": "payment",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.cart",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "cart",
+    "service": "cart",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.catalogue",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "catalogue",
+    "service": "catalogue",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.dispatch",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "dispatch",
+    "service": "dispatch",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.mongodb",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "mongo",
+    "service": "mongodb",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.mysql",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "mysql",
+    "service": "mysql",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.payment",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "payment",
+    "service": "payment",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.ratings",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "ratings",
+    "service": "ratings",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.shipping",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "shipping",
+    "service": "shipping",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.user",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "user",
+    "service": "user",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yaml#services.web",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "web",
+    "service": "web",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "fluentd/Dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "fluentd",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "payment/docker-compose.yaml#services.payment",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "payment",
+    "service": "payment",
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

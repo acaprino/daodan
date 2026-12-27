@@ -8,28 +8,62 @@
   "ai_records_verified_stub": true,
   "case": "elia",
   "commit": "3236532d20370317819d7023b832e9064c0e6eb0",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "f29b86deda9655b40178c24aeb5d715e6405eaf27c9c0a236eacf5410577853d",
-   "premap": "6b1b3f58d828dcc53a002ddeab053ca3302a6edfae4c1be6a73bb403882a97dc",
-   "stack": "d9a0594a3a0087659554b783591f2aa019eafea9a6832aef4c117cc6662404d0",
-   "technologies": "89a9a9a47b5bd7c0576bba5efb3dd1a7480f2be8699f012a9e438e57b00a0b6e"
+   "modules": "0798938c22a6172c9f11e5c0e110de37e76bffd7e6059c274696cd9a8e846196",
+   "premap": "d8dea40a915faab3bd18fe7f3075c26cf6ab52f72cd2d80b51af28ca6474ef80",
+   "stack": "e6e27c624a54e0924d9ddc3830bdf1e69fe23684c519b744776c0b0a7486bd12",
+   "technologies": "40ca92997dc7b3126d5d72088350603c49d656496fbcb56ec63c85b5be25ab98"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 1
+    "dependency_unresolved": 1,
+    "directory_missing": 1,
+    "member_missing": 1
    },
-   "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 2,
-    "model_unit_missing": 1
-   },
+   "premap": {},
    "stack": {},
    "technologies": {}
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -64,7 +98,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -112,7 +146,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -132,7 +166,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -144,7 +178,7 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.025,
+    "seconds": 0.316,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
@@ -152,11 +186,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 81.965,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.0,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -184,8 +218,8 @@
     "state": "not_needed"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 13.133,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
     "seconds": 0.0,
@@ -197,37 +231,39 @@
    }
   },
   "repo": "https://github.com/darrenburns/elia",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.1,
-   "snapshot": 1.4
+   "find_modules": 96.0,
+   "snapshot": 2.5
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 4,
    "declared_starts_count": 1,
-   "ecosystems": [],
+   "ecosystems": [
+    "python"
+   ],
    "entries_or_images_count": 1,
    "frameworks": [
     "textual"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "elia-chat",
+   "kind": "python-project",
    "languages": [
     "css",
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "pyproject.toml",
+   "provenance": "build",
    "root": ".",
    "source_files": 34,
    "surfaces": [
     "tui"
    ],
-   "unit": "project",
+   "unit": "elia-chat",
    "used_by": [],
    "uses": []
   }
@@ -236,7 +272,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "elia-chat",
     "libraries": [
      {
       "ecosystem": "pypi",
@@ -297,11 +333,6 @@
       "ecosystem": "pypi",
       "group": "project.dependencies",
       "name": "pyperclip"
-     },
-     {
-      "ecosystem": "pypi",
-      "group": "project.dependencies",
-      "name": "textual"
      },
      {
       "ecosystem": "pypi",

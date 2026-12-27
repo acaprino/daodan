@@ -8,26 +8,60 @@
   "ai_records_verified_stub": true,
   "case": "frogmouth",
   "commit": "15c3e85a6e84b2e4a6845723acf12beb54c81eb2",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "70596a0a6ae3937b9a6f368ac6e3966c0efbc4295bfcdc4d319da592df16937b",
-   "premap": "26d1dab384cf63b49e9197d59f114053d8e6c79fc7dd0a7da64c2ba3e6e51a51",
-   "stack": "192e72c6019a63c53b3d54bce86281aab2c3a84d1ad2c0cfc6312d51d01a76c4",
-   "technologies": "96c1275174c8c0dab63d7a8ba7269ba152f7aa1b2912c485bf9ce2716997953e"
+   "modules": "88cb79fdffa50db39678cae11b43a6b7954358d02790a4236b1dccbc2e49dd59",
+   "premap": "0348146b2dcddf2cac9f03bc99c365efe791e768041e3d86ca75cf64e41a1173",
+   "stack": "5e8576dfb85690e1de6c6f594d6c3f193638d195a21da7b57443ecf2409fbf87",
+   "technologies": "4cb398e9922ceb3dae6e17adebf971ff9c44e9d3238b80ef725811138c2cb615"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 3
-   },
+   "modules": {},
    "premap": {
-    "model_not_run": 3,
     "no_analyzer": 1
    },
    "stack": {},
    "technologies": {}
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "bootstrap.pypa.io",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "install.python-poetry.org",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "poetry"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -62,7 +96,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -98,8 +132,8 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 4.415,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.0,
@@ -110,7 +144,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.002,
+    "seconds": 0.252,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -122,8 +156,8 @@
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 27.645,
+    "state": "ran"
    },
    "procfile@daodan/premap/v3": {
     "seconds": 0.0,
@@ -142,16 +176,16 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.016,
+    "seconds": 0.014,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.005,
+    "seconds": 0.247,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 83.173,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
     "seconds": 0.001,
@@ -170,7 +204,7 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
@@ -195,10 +229,10 @@
    }
   },
   "repo": "https://github.com/Textualize/frogmouth",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
+   "find_modules": 116.3,
    "snapshot": 1.2
   }
  },
@@ -288,7 +322,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 50,
     "technologies": {
      "httpx": {
       "package/declared": 1

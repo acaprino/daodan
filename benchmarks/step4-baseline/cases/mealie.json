@@ -15,24 +15,25 @@
   "ai_records_verified_stub": true,
   "case": "mealie",
   "commit": "04ba6b722075d9d5428c8310027cded2d42969ae",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "7ca9338e7e2d496eca578afa16a19e15ada31d18541d4abbeff84472607fe2bf",
-   "premap": "08c00095c43fe75015b6f33da54b1929dcee4424b13fad62c76e93119ddab75c",
-   "stack": "aa2f57e20861b6e29cc46e9fd775ccdbe011da853dca1aca397a5f992f635c4d",
-   "technologies": "0883faf9645e5cbc86a8c9d5d2b251d78e16b53d7b53d05ceae7aac4193a1352"
+   "modules": "f85ed22909b16ae5a0a7aa57b7a47ea9d8d15c9179b36a90e70c51eea1fd0abc",
+   "premap": "9626cfb760b4fbfd06071a897188432fa37ec3e9d95d629607ae93480ff0a345",
+   "stack": "8963a4e93fca39ef44530b4166f2ac4e3a19019c58dfc4d6b38fdf1f5f7d999e",
+   "technologies": "2d62e7eda862516ecd5c1c680ed03e466e56287d5ab655b158ebf4c4390bf6e1"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 8,
-    "model_unit_missing": 3
+    "model_failed": 1,
+    "model_partial": 12,
+    "modules_sharing_a_unit": 1
    },
    "premap": {
-    "code_outside_units": 8,
-    "model_not_run": 8,
-    "model_unit_missing": 3,
-    "no_analyzer": 3
+    "model_failed": 1,
+    "model_partial": 12,
+    "no_analyzer": 3,
+    "restore_failed": 2
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -43,10 +44,41 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -54,47 +86,47 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.004,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.008,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.02,
-    "state": "not_run"
+    "seconds": 127.561,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.079,
-    "state": "not_run"
+    "seconds": 6.394,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "ran"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.006,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.007,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -106,15 +138,15 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.006,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -122,11 +154,11 @@
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 11.831,
+    "state": "ran"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.017,
+    "seconds": 0.021,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -134,12 +166,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.162,
+    "seconds": 0.159,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 91.323,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -149,16 +181,16 @@
     "seconds": 0.0,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 31.207,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -166,31 +198,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.014,
+    "seconds": 0.021,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.009,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.012,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.035,
+    "seconds": 0.2,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.012,
+    "seconds": 0.014,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.021,
-    "state": "not_run"
+    "seconds": 70.648,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.014,
+    "seconds": 0.028,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -206,15 +238,15 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 93.24,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.003,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -222,8 +254,8 @@
     "state": "not_needed"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 14.605,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
     "seconds": 0.003,
@@ -235,18 +267,63 @@
    }
   },
   "repo": "https://github.com/mealie-recipes/mealie",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.6,
-   "snapshot": 29.1
+   "find_modules": 448.6,
+   "snapshot": 33.5
   }
  },
  "runnable_baseline": [
   {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 4,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "e2e",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "tests/e2e/package.json",
+   "provenance": "build",
+   "root": "tests/e2e",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "e2e",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "ldap",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "tests/e2e/docker/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ldap",
+   "used_by": [],
+   "uses": []
+  },
+  {
    "command_nodes_count": 13,
    "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 2,
@@ -257,7 +334,7 @@
    ],
    "has_tool_start": true,
    "id": "frontend",
-   "kind": "pnpm-workspace",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
@@ -269,33 +346,76 @@
    "root": "frontend",
    "source_files": 568,
    "surfaces": [],
-   "unit": "frontend",
+   "unit": "mealie@frontend",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 58,
+   "command_nodes_count": 57,
    "declared_starts_count": 1,
-   "ecosystems": [],
-   "entries_or_images_count": 7,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 35,
    "frameworks": [
     "fastapi",
     "zensical"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "mealie",
+   "kind": "python-project",
    "languages": [
     "html",
-    "python",
-    "typescript"
+    "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "pyproject.toml",
+   "provenance": "build",
    "root": ".",
-   "source_files": 743,
+   "source_files": 739,
    "surfaces": [],
-   "unit": "project",
+   "unit": "mealie@.@python",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "mealie@docker",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "mealie@.@docker-compose",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "oidc-mock-server",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "tests/e2e/docker/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "oidc-mock-server",
    "used_by": [],
    "uses": []
   }
@@ -305,6 +425,51 @@
    "github"
   ],
   "modules": [
+   {
+    "id": "e2e",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "mock-oauth2-server": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "openldap": {
+      "package/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1
+     }
+    }
+   },
    {
     "id": "frontend",
     "libraries": [
@@ -534,6 +699,14 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "vite-plugin-commonjs"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "js-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "node-forge"
      }
     ],
     "mentioned": [],
@@ -601,8 +774,40 @@
     }
    },
    {
-    "id": "project",
+    "id": "ldap",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "openldap": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mealie",
     "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "libldap2-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libsasl2-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libssl-dev",
+      "optional": true
+     },
      {
       "ecosystem": "devcontainer-feature",
       "name": "ghcr.io/devcontainers/features/docker-in-docker"
@@ -648,6 +853,16 @@
      },
      {
       "ecosystem": "github-actions",
+      "id": "openldap",
+      "name": "rroemhild/test-openldap"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "postgresql",
+      "name": "postgres"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "actions/cache"
      },
      {
@@ -680,6 +895,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "aquasecurity/trivy"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "aquasecurity/trivy-action"
      },
      {
@@ -696,6 +915,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/autobuild"
      },
      {
@@ -705,6 +928,14 @@
      {
       "ecosystem": "github-actions",
       "name": "github/codeql-action/upload-sarif"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jdx/mise"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jdx/mise-action"
      },
      {
       "ecosystem": "github-actions",
@@ -719,15 +950,8 @@
       "name": "release-drafter/release-drafter/autolabeler"
      },
      {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "playwright",
-      "name": "@playwright/test"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/node"
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "pypi",
@@ -1073,6 +1297,346 @@
       "ecosystem": "pypi",
       "id": "zensical",
       "name": "zensical"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "annotated-doc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "annotated-types"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "anyio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "ast-serialize"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "astroid"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cfgv"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cloudpickle"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "defusedxml"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dill"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "distlib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "execnet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "filelock"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flexcache"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flexparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fonttools"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "frostwork"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "h11"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "html-text"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "html5lib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpcore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpcore2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httptools"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpx2-jsfetch"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "identify"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "iniconfig"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "isort"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jiter"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "joblib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "joserfc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jstyleson"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "librt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "lxml-html-clean"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mako"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markdown"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markdown-it-py"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mccabe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mdurl"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mf2py"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mypy-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "nltk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "nodeenv"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "oauthlib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-api"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pathspec"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "platformdirs"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pluggy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyasn1"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyasn1-modules"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pycparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pydantic-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pymdown-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyparsing"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyrdfa3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-discovery"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "rdflib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "requests-oauthlib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "six"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "sniffio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "soupsieve"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "starlette"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tomli"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tomlkit"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tqdm"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "truststore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-inspection"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "uvloop"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "virtualenv"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "w3lib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "watchfiles"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "webencodings"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "websockets"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "zensical-ui"
      }
     ],
     "mentioned": [
@@ -1099,11 +1663,11 @@
       "package/declared": 2
      },
      "docker": {
-      "file/declared": 5,
+      "file/declared": 4,
       "package/declared": 1
      },
      "docker-compose": {
-      "file/declared": 3
+      "file/declared": 2
      },
      "fastapi": {
       "package/declared": 1
@@ -1135,34 +1699,23 @@
      "mise": {
       "file/declared": 1
      },
-     "mock-oauth2-server": {
-      "package/declared": 1
-     },
      "mypy": {
       "package/declared": 1
      },
      "nodejs": {
-      "file/declared": 1,
       "package/declared": 1
      },
      "openai": {
       "package/declared": 1
      },
      "openldap": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "pillow": {
       "package/declared": 1
      },
      "pip": {
       "source/declared": 2
-     },
-     "playwright": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "pnpm": {
-      "file/declared": 1
      },
      "postgresql": {
       "package/declared": 3
@@ -1204,9 +1757,6 @@
      "sqlalchemy": {
       "package/declared": 1
      },
-     "typescript": {
-      "extension/declared": 1
-     },
      "uv": {
       "file/declared": 1
      },
@@ -1217,12 +1767,57 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "mealie@docker",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mealie@tests/e2e/docker",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "oidc-mock-server",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "mock-oauth2-server": {
+      "package/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 8,
-   "scope": 45
+   "conflict": 4,
+   "omission": 10,
+   "scope": 44
   },
   "technologies": [
    "alembic",
@@ -1320,6 +1915,39 @@
     "program": "pnpm",
     "root": "frontend",
     "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/e2e.yml#jobs.test.steps.6",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker/docker-compose.yml#services.mealie",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "mealie",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "tests/e2e/docker/docker-compose.yml#services.mealie",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "mealie",
     "surface": null
    }
   ],

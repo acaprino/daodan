@@ -8,24 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "mantine",
   "commit": "49e2bcbfe10f2b231370cd7761d7e777dcca5f16",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "6742c2cfc8e7d7c09a590de43d1b23ddf4da953917af325d744fc0ef5f6d9833",
-   "premap": "a903f5cc5e5b9f988f5e507be786d0b5287da373d0efe361d116b591732b7201",
-   "stack": "6f59ea840bfeaa0c348d01b0d4b3a15a1926c10152136fc78abf2faf04c6ce15",
-   "technologies": "ec37ad1cd495ea7e8e9112d0b19811ff5532f0941f91fcf36a2e4d89612c370a"
+   "modules": "f95bb0ebd4b5dbb0fe40ce5e839cc64c923bde40fb212fd33d38e2f03dee1baf",
+   "premap": "74901d4307cb581902bf4c225cc0fe9c32212001f44d8f8138a226823e127c87",
+   "stack": "475ac17b3407d4661677a633d54cb279e73e48f88d77f6094c56c2e4c786dd15",
+   "technologies": "bf9c517953b81456a3b4613fd3e62eb74f3fe6644245bf6f2c2556be06e81f37"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 35
+    "model_partial": 3
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 4,
-    "model_unit_missing": 35,
-    "no_analyzer": 1
+    "link_outside": 8,
+    "model_partial": 3,
+    "no_analyzer": 1,
+    "restore_failed": 2
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -34,58 +33,83 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.017,
+    "seconds": 0.027,
     "state": "not_needed"
    },
    "ant@1.10.18": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.025,
+    "seconds": 0.073,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.047,
+    "seconds": 0.074,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.017,
+    "seconds": 0.022,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.108,
+    "seconds": 0.153,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.02,
+    "seconds": 0.031,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.347,
+    "seconds": 0.49,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.019,
+    "seconds": 0.022,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.02,
+    "seconds": 0.024,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.033,
+    "seconds": 0.052,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.042,
+    "seconds": 0.056,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -93,31 +117,31 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.003,
-    "state": "not_needed"
-   },
-   "jvm-files@daodan/premap/v10": {
-    "seconds": 0.019,
-    "state": "not_needed"
-   },
-   "lerna@daodan/premap/v2": {
-    "seconds": 0.017,
-    "state": "not_needed"
-   },
-   "make@4.3": {
-    "seconds": 0.036,
-    "state": "not_needed"
-   },
-   "meson@1.12.1": {
-    "seconds": 0.019,
-    "state": "not_needed"
-   },
-   "mise@2026.11.8": {
     "seconds": 0.004,
     "state": "not_needed"
    },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.024,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.023,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.05,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.026,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.082,
+    "seconds": 0.107,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -125,27 +149,27 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.056,
+    "seconds": 0.089,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 57.718,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.008,
+    "seconds": 0.014,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.006,
-    "state": "not_run"
+   "npm@yarn": {
+    "seconds": 29.378,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.017,
+    "seconds": 0.03,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -153,86 +177,1259 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.071,
+    "seconds": 0.101,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.048,
+    "seconds": 0.071,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.038,
+    "seconds": 0.048,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.021,
+    "seconds": 0.027,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.095,
-    "state": "not_run"
+    "seconds": 97.921,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.001,
     "state": "not_needed"
    },
    "stack-analyser@1.27.6-daodan.32": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.005,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.017,
-    "state": "not_run"
+    "seconds": 151.853,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.021,
+    "seconds": 0.026,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.022,
+    "seconds": 0.023,
     "state": "not_needed"
    },
    "zig@0.16.0": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    }
   },
   "repo": "https://github.com/mantinedev/mantine",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 4.8,
-   "snapshot": 72.5
+   "find_modules": 342.0,
+   "snapshot": 104.1
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 74,
-   "declared_starts_count": 1,
-   "ecosystems": [],
-   "entries_or_images_count": 5,
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "docs-demos",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@docs/demos/package.json",
+   "provenance": "build",
+   "root": "packages/@docs/demos",
+   "source_files": 2832,
+   "surfaces": [],
+   "unit": "@docs/demos",
+   "used_by": [
+    "docs"
+   ],
+   "uses": [
+    "@docs/styles-api",
+    "@mantine/carousel",
+    "@mantine/charts",
+    "@mantine/code-highlight",
+    "@mantine/core",
+    "@mantine/dates",
+    "@mantine/dropzone",
+    "@mantine/emoji",
+    "@mantine/form",
+    "@mantine/hooks",
+    "@mantine/lightbox",
+    "@mantine/notifications",
+    "@mantine/nprogress",
+    "@mantine/schedule",
+    "@mantine/spotlight",
+    "@mantine/tiptap",
+    "@mantinex/demo",
+    "@mantinex/dev-icons",
+    "@mantinex/mantine-logo"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "docs-styles-api",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/@docs/styles-api/package.json",
+   "provenance": "build",
+   "root": "packages/@docs/styles-api",
+   "source_files": 162,
+   "surfaces": [],
+   "unit": "@docs/styles-api",
+   "used_by": [
+    "@docs/demos",
+    "docs"
+   ],
+   "uses": [
+    "@mantine/carousel",
+    "@mantine/charts",
+    "@mantine/code-highlight",
+    "@mantine/core",
+    "@mantine/dates",
+    "@mantine/dropzone",
+    "@mantine/emoji",
+    "@mantine/lightbox",
+    "@mantine/notifications",
+    "@mantine/nprogress",
+    "@mantine/spotlight",
+    "@mantine/tiptap"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-tests-core",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/@mantine-tests/core/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine-tests/core",
+   "source_files": 48,
+   "surfaces": [],
+   "unit": "@mantine-tests/core",
+   "used_by": [
+    "@mantine-tests/dates",
+    "@mantine/carousel",
+    "@mantine/charts",
+    "@mantine/code-highlight",
+    "@mantine/core",
+    "@mantine/dates",
+    "@mantine/dropzone",
+    "@mantine/emoji",
+    "@mantine/emotion",
+    "@mantine/lightbox",
+    "@mantine/notifications",
+    "@mantine/nprogress",
+    "@mantine/schedule",
+    "@mantine/spotlight",
+    "@mantine/tiptap",
+    "@mantinex/colors-generator",
+    "@mantinex/demo",
+    "@mantinex/dev-icons",
+    "@mantinex/mantine-header",
+    "@mantinex/mantine-logo"
+   ],
+   "uses": [
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-tests-dates",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/@mantine-tests/dates/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine-tests/dates",
+   "source_files": 21,
+   "surfaces": [],
+   "unit": "@mantine-tests/dates",
+   "used_by": [
+    "@mantine/dates"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/dates",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-carousel",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/carousel/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/carousel",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "@mantine/carousel",
+   "used_by": [
+    "@docs/demos",
+    "@docs/styles-api",
+    "docs"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-charts",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/charts/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/charts",
+   "source_files": 155,
+   "surfaces": [],
+   "unit": "@mantine/charts",
+   "used_by": [
+    "@docs/demos",
+    "@docs/styles-api",
+    "docs"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-code-highlight",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/code-highlight/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/code-highlight",
+   "source_files": 45,
+   "surfaces": [],
+   "unit": "@mantine/code-highlight",
+   "used_by": [
+    "@docs/demos",
+    "@docs/styles-api",
+    "@mantinex/demo",
+    "docs",
+    "help.mantine.dev"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mantine-colors-generator",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/colors-generator/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/colors-generator",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "@mantine/colors-generator",
+   "used_by": [
+    "docs"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-core",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/core/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/core",
+   "source_files": 1429,
+   "surfaces": [],
+   "unit": "@mantine/core",
+   "used_by": [
+    "@docs/demos",
+    "@docs/styles-api",
+    "@mantine-tests/core",
+    "@mantine-tests/dates",
+    "@mantine/carousel",
+    "@mantine/charts",
+    "@mantine/code-highlight",
+    "@mantine/dates",
+    "@mantine/dropzone",
+    "@mantine/emoji",
+    "@mantine/emotion",
+    "@mantine/lightbox",
+    "@mantine/modals",
+    "@mantine/notifications",
+    "@mantine/nprogress",
+    "@mantine/schedule",
+    "@mantine/spotlight",
+    "@mantine/tiptap",
+    "@mantinex/colors-generator",
+    "@mantinex/demo",
+    "@mantinex/dev-icons",
+    "@mantinex/mantine-header",
+    "@mantinex/mantine-logo",
+    "docs",
+    "help.mantine.dev"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-dates",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/dates/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/dates",
+   "source_files": 315,
+   "surfaces": [],
+   "unit": "@mantine/dates",
+   "used_by": [
+    "@docs/demos",
+    "@docs/styles-api",
+    "@mantine-tests/dates",
+    "@mantine/schedule",
+    "docs",
+    "help.mantine.dev"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine-tests/dates",
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-dropzone",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/dropzone/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/dropzone",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "@mantine/dropzone",
+   "used_by": [
+    "@docs/demos",
+    "@docs/styles-api",
+    "docs",
+    "help.mantine.dev"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-emoji",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/emoji/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/emoji",
+   "source_files": 42,
+   "surfaces": [],
+   "unit": "@mantine/emoji",
+   "used_by": [
+    "@docs/demos",
+    "@docs/styles-api",
+    "docs"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-emotion",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/emotion/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/emotion",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "@mantine/emotion",
+   "used_by": [],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-form",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/form/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/form",
+   "source_files": 136,
+   "surfaces": [],
+   "unit": "@mantine/form",
+   "used_by": [
+    "@docs/demos",
+    "docs",
+    "help.mantine.dev"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-hooks",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/hooks/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/hooks",
+   "source_files": 219,
+   "surfaces": [],
+   "unit": "@mantine/hooks",
+   "used_by": [
+    "@docs/demos",
+    "@mantine-tests/core",
+    "@mantine-tests/dates",
+    "@mantine/carousel",
+    "@mantine/charts",
+    "@mantine/code-highlight",
+    "@mantine/core",
+    "@mantine/dates",
+    "@mantine/dropzone",
+    "@mantine/emoji",
+    "@mantine/emotion",
+    "@mantine/lightbox",
+    "@mantine/modals",
+    "@mantine/notifications",
+    "@mantine/nprogress",
+    "@mantine/schedule",
+    "@mantine/spotlight",
+    "@mantine/tiptap",
+    "@mantinex/colors-generator",
+    "@mantinex/demo",
+    "@mantinex/dev-icons",
+    "@mantinex/mantine-header",
+    "@mantinex/mantine-logo",
+    "docs",
+    "help.mantine.dev"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-lightbox",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/lightbox/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/lightbox",
+   "source_files": 34,
+   "surfaces": [],
+   "unit": "@mantine/lightbox",
+   "used_by": [
+    "@docs/demos",
+    "@docs/styles-api",
+    "docs"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks",
+    "@mantine/store"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mantine-mcp-server",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/mcp-server/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/mcp-server",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "@mantine/mcp-server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-modals",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/modals/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/modals",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "@mantine/modals",
+   "used_by": [
+    "docs"
+   ],
+   "uses": [
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-notifications",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/notifications/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/notifications",
+   "source_files": 12,
+   "surfaces": [],
+   "unit": "@mantine/notifications",
+   "used_by": [
+    "@docs/demos",
+    "@docs/styles-api",
+    "docs"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks",
+    "@mantine/store"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-nprogress",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/nprogress/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/nprogress",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "@mantine/nprogress",
+   "used_by": [
+    "@docs/demos",
+    "@docs/styles-api",
+    "docs"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks",
+    "@mantine/store"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-schedule",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/schedule/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/schedule",
+   "source_files": 280,
+   "surfaces": [],
+   "unit": "@mantine/schedule",
+   "used_by": [
+    "@docs/demos",
+    "docs"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/dates",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-spotlight",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/spotlight/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/spotlight",
+   "source_files": 18,
+   "surfaces": [],
+   "unit": "@mantine/spotlight",
+   "used_by": [
+    "@docs/demos",
+    "@docs/styles-api",
+    "docs"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks",
+    "@mantine/store"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-store",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/store/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/store",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "@mantine/store",
+   "used_by": [
+    "@mantine/lightbox",
+    "@mantine/notifications",
+    "@mantine/nprogress",
+    "@mantine/spotlight",
+    "docs"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-tiptap",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/tiptap/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/tiptap",
+   "source_files": 31,
+   "surfaces": [],
+   "unit": "@mantine/tiptap",
+   "used_by": [
+    "@docs/demos",
+    "@docs/styles-api",
+    "docs"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantine-vanilla-extract",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/@mantine/vanilla-extract/package.json",
+   "provenance": "build",
+   "root": "packages/@mantine/vanilla-extract",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "@mantine/vanilla-extract",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantinex-colors-generator",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/@mantinex/colors-generator/package.json",
+   "provenance": "build",
+   "root": "packages/@mantinex/colors-generator",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "@mantinex/colors-generator",
+   "used_by": [],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantinex-demo",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantinex/demo/package.json",
+   "provenance": "build",
+   "root": "packages/@mantinex/demo",
+   "source_files": 36,
+   "surfaces": [],
+   "unit": "@mantinex/demo",
+   "used_by": [
+    "@docs/demos",
+    "docs",
+    "help.mantine.dev"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/code-highlight",
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantinex-dev-icons",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/@mantinex/dev-icons/package.json",
+   "provenance": "build",
+   "root": "packages/@mantinex/dev-icons",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "@mantinex/dev-icons",
+   "used_by": [
+    "@docs/demos",
+    "docs",
+    "help.mantine.dev"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantinex-mantine-header",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantinex/mantine-header/package.json",
+   "provenance": "build",
+   "root": "packages/@mantinex/mantine-header",
+   "source_files": 16,
+   "surfaces": [],
+   "unit": "@mantinex/mantine-header",
+   "used_by": [
+    "docs",
+    "help.mantine.dev"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "mantinex-mantine-logo",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": "packages/@mantinex/mantine-logo/package.json",
+   "provenance": "build",
+   "root": "packages/@mantinex/mantine-logo",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "@mantinex/mantine-logo",
+   "used_by": [
+    "@docs/demos",
+    "docs",
+    "help.mantine.dev"
+   ],
+   "uses": [
+    "@mantine-tests/core",
+    "@mantine/core",
+    "@mantine/hooks"
+   ]
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "mantinex-mantine-meta",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "packages/@mantinex/mantine-meta/package.json",
+   "provenance": "build",
+   "root": "packages/@mantinex/mantine-meta",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "@mantinex/mantine-meta",
+   "used_by": [
+    "docs",
+    "help.mantine.dev"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
    "frameworks": [
     "nextjs",
     "react"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "docs",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 6450,
+   "manifest": "apps/mantine.dev/package.json",
+   "provenance": "build",
+   "root": "apps/mantine.dev",
+   "source_files": 365,
    "surfaces": [],
-   "unit": "project",
+   "unit": "docs",
+   "used_by": [],
+   "uses": [
+    "@docs/demos",
+    "@docs/styles-api",
+    "@mantine/carousel",
+    "@mantine/charts",
+    "@mantine/code-highlight",
+    "@mantine/colors-generator",
+    "@mantine/core",
+    "@mantine/dates",
+    "@mantine/dropzone",
+    "@mantine/emoji",
+    "@mantine/form",
+    "@mantine/hooks",
+    "@mantine/lightbox",
+    "@mantine/modals",
+    "@mantine/notifications",
+    "@mantine/nprogress",
+    "@mantine/schedule",
+    "@mantine/spotlight",
+    "@mantine/store",
+    "@mantine/tiptap",
+    "@mantinex/demo",
+    "@mantinex/dev-icons",
+    "@mantinex/mantine-header",
+    "@mantinex/mantine-logo",
+    "@mantinex/mantine-meta"
+   ]
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "nextjs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "help-mantine-dev",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "apps/help.mantine.dev/package.json",
+   "provenance": "build",
+   "root": "apps/help.mantine.dev",
+   "source_files": 74,
+   "surfaces": [],
+   "unit": "help.mantine.dev",
+   "used_by": [],
+   "uses": [
+    "@mantine/code-highlight",
+    "@mantine/core",
+    "@mantine/dates",
+    "@mantine/dropzone",
+    "@mantine/form",
+    "@mantine/hooks",
+    "@mantinex/demo",
+    "@mantinex/dev-icons",
+    "@mantinex/mantine-header",
+    "@mantinex/mantine-logo",
+    "@mantinex/mantine-meta"
+   ]
+  },
+  {
+   "command_nodes_count": 71,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 6,
+   "frameworks": [
+    "nextjs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "mantine-a91763c0e2",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "package.json",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 89,
+   "surfaces": [],
+   "unit": "mantine-a91763c0e2",
    "used_by": [],
    "uses": []
   }
@@ -241,39 +1438,8 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "docs",
     "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "id": "github.pages",
-      "name": "actions/deploy-pages"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "github.pages",
-      "name": "actions/upload-pages-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "nodejs",
-      "name": "actions/setup-node"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "mantineui",
-      "name": "@mantine/store"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "mcp",
-      "name": "@modelcontextprotocol/server"
-     },
      {
       "ecosystem": "npm",
       "group": "dependencies",
@@ -297,6 +1463,759 @@
       "group": "dependencies",
       "id": "react-dom",
       "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-code-block"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-code-block-lowlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-color"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-highlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-link"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-list"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-placeholder"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-subscript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-superscript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-task-item"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-task-list"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-text-align"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-text-style"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-underline"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extensions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/pm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tiptap",
+      "name": "@tiptap/starter-kit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@dnd-kit/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@dnd-kit/sortable"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@dnd-kit/utilities"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@floating-ui/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mdx-js/loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mdx-js/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@next/mdx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "chroma-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "dayjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "embla-carousel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "embla-carousel-autoplay"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "embla-carousel-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fuse.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "github-slugger"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "highlight.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lowlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-sitemap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-dropzone"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-is"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-number-format"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "recharts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rehype-slug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "shiki"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/chroma-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/github-slugger"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 79
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 162
+     },
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "phosphoreicons": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "tiptap": {
+      "package/declared": 19
+     },
+     "typescript": {
+      "extension/declared": 171,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "docs-demos",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tiptap",
+      "name": "@tiptap/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-details"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-image"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-invisible-characters"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-link"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-table"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-text-style"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tiptap",
+      "name": "@tiptap/pm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tiptap",
+      "name": "@tiptap/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@dnd-kit/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@dnd-kit/sortable"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@dnd-kit/utilities"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@emoji-mart/data"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "dayjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "embla-carousel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "embla-carousel-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-is"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "recharts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "shiki"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 43
+     },
+     "jsx": {
+      "extension/declared": 265
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "tiptap": {
+      "package/declared": 9
+     },
+     "typescript": {
+      "extension/declared": 267,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "docs-styles-api",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tiptap",
+      "name": "@tiptap/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tiptap",
+      "name": "@tiptap/extension-link"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tiptap",
+      "name": "@tiptap/pm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tiptap",
+      "name": "@tiptap/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "dayjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "embla-carousel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "embla-carousel-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-is"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "recharts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "shiki"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "tiptap": {
+      "package/declared": 4
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "help-mantine-dev",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "phosphoreicons",
+      "name": "@phosphor-icons/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mdx-js/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@next/mdx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "dayjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fuse.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rehype-slug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "shiki"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@mdx-js/loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/mdx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 13
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 17
+     },
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "phosphoreicons": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 18,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-a91763c0e2",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mcp",
+      "name": "@modelcontextprotocol/server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "phosphoreicons",
+      "name": "@phosphor-icons/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
      },
      {
       "ecosystem": "npm",
@@ -445,29 +2364,8 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "id": "zod",
       "name": "zod"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@dnd-kit/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@dnd-kit/sortable"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@dnd-kit/utilities"
      },
      {
       "ecosystem": "npm",
@@ -502,47 +2400,12 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "@mdx-js/loader"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@mdx-js/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@next/mdx"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "@shikijs/transformers"
      },
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "@standard-schema/spec"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "@tanstack/react-virtual"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/react-dom"
      },
      {
       "ecosystem": "npm",
@@ -557,17 +2420,7 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "csstype"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "dayjs"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "diff"
      },
      {
       "ecosystem": "npm",
@@ -587,22 +2440,12 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "es-toolkit"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "fast-deep-equal"
      },
      {
       "ecosystem": "npm",
       "group": "dependencies",
       "name": "fuse.js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "github-slugger"
      },
      {
       "ecosystem": "npm",
@@ -623,11 +2466,6 @@
       "ecosystem": "npm",
       "group": "dependencies",
       "name": "lowlight"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "next-sitemap"
      },
      {
       "ecosystem": "npm",
@@ -658,16 +2496,6 @@
       "ecosystem": "npm",
       "group": "dependencies",
       "name": "recharts"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "rehype-slug"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "rrule"
      },
      {
       "ecosystem": "npm",
@@ -724,12 +2552,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "id": "react-dom",
       "name": "react-dom"
      },
@@ -778,60 +2600,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "id": "tiptap",
-      "name": "@tiptap/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-details"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-image"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-invisible-characters"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-link"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-table"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "tiptap",
-      "name": "@tiptap/extension-text-style"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "tiptap",
-      "name": "@tiptap/pm"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "tiptap",
-      "name": "@tiptap/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "id": "tsnode",
       "name": "ts-node"
      },
@@ -850,12 +2618,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "id": "zod",
-      "name": "zod"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "@dnd-kit/core"
      },
      {
@@ -867,16 +2629,6 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "@dnd-kit/utilities"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@emoji-mart/data"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@mdx-js/loader"
      },
      {
       "ecosystem": "npm",
@@ -901,11 +2653,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "@types/github-slugger"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "@types/jest"
      },
      {
@@ -917,11 +2664,6 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "@types/lodash"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/mdx"
      },
      {
       "ecosystem": "npm",
@@ -972,21 +2714,6 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "csstype"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "dayjs"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "embla-carousel"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "embla-carousel-react"
      },
      {
       "ecosystem": "npm",
@@ -1076,17 +2803,7 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "react-is"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "react-virtuoso"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "recharts"
      },
      {
       "ecosystem": "npm",
@@ -1117,11 +2834,6 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "rollup-plugin-postcss"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "shiki"
      },
      {
       "ecosystem": "npm",
@@ -1187,19 +2899,7 @@
       "ecosystem": "npm",
       "group": "peerDependencies",
       "id": "mantineui",
-      "name": "@mantine/code-highlight"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "mantineui",
       "name": "@mantine/core"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "mantineui",
-      "name": "@mantine/dates"
      },
      {
       "ecosystem": "npm",
@@ -1210,8 +2910,1301 @@
      {
       "ecosystem": "npm",
       "group": "peerDependencies",
-      "id": "phosphoreicons",
-      "name": "@phosphor-icons/react"
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "prosemirror-model"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cloudflare": {
+      "package/declared": 1
+     },
+     "cloudflare.workers": {
+      "package/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 4
+     },
+     "github.pages": {
+      "package/declared": 4
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "lodash": {
+      "package/declared": 1
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "mcp": {
+      "package/declared": 1
+     },
+     "nextjs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 2,
+      "package/declared": 4
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "package/declared": 1
+     },
+     "phosphoreicons": {
+      "package/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 2
+     },
+     "react-dom": {
+      "package/declared": 2
+     },
+     "rolldown": {
+      "package/declared": 1
+     },
+     "storybook": {
+      "package/declared": 1
+     },
+     "stylelint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 4
+     },
+     "tiptap": {
+      "package/declared": 24
+     },
+     "tsnode": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 17,
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "webpack": {
+      "package/declared": 1
+     },
+     "yarn": {
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-carousel",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "embla-carousel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "embla-carousel-react"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 3
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-charts",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "es-toolkit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "recharts"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 19
+     },
+     "jsx": {
+      "extension/declared": 27
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 44,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-code-highlight",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "diff"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 3
+     },
+     "jsx": {
+      "extension/declared": 8
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 13,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-colors-generator",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "chroma-js"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-core",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@floating-ui/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-number-format"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-remove-scroll"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "type-fest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 105
+     },
+     "jsx": {
+      "extension/declared": 281
+     },
+     "mantineui": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 429,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-dates",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "dayjs"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 23
+     },
+     "jsx": {
+      "extension/declared": 46
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 104,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-dropzone",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-dropzone"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-emoji",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-virtual"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@emoji-mart/data"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 3
+     },
+     "jsx": {
+      "extension/declared": 3
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 7,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-emotion",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "csstype"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "html-react-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@emotion/cache"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@emotion/serialize"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@emotion/utils"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 1
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-form",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@standard-schema/spec"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fast-deep-equal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "klona"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 29,
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-hooks",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 45
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 92,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-lightbox",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "embla-carousel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "embla-carousel-react"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 10
+     },
+     "mantineui": {
+      "package/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 11,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-mcp-server",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mcp",
+      "name": "@modelcontextprotocol/server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "mcp": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-modals",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 2
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-notifications",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-transition-group"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "mantineui": {
+      "package/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-nprogress",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "mantineui": {
+      "package/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-schedule",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rrule"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "dayjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 18
+     },
+     "jsx": {
+      "extension/declared": 21
+     },
+     "mantineui": {
+      "package/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 82,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-spotlight",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "mantineui": {
+      "package/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-store",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-tests-core",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 4
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 5,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-tests-dates",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "dayjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "dayjs"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-tiptap",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
      },
      {
       "ecosystem": "npm",
@@ -1236,56 +4229,169 @@
       "group": "peerDependencies",
       "id": "tiptap",
       "name": "@tiptap/react"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 6
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "tiptap": {
+      "package/declared": 2
+     },
+     "typescript": {
+      "extension/declared": 7,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantine-vanilla-extract",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
      },
      {
       "ecosystem": "npm",
       "group": "peerDependencies",
-      "name": "@emotion/cache"
+      "id": "mantineui",
+      "name": "@mantine/core"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "mantineui": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantinex-colors-generator",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
      },
      {
       "ecosystem": "npm",
       "group": "peerDependencies",
-      "name": "@emotion/react"
+      "id": "react",
+      "name": "react"
      },
      {
       "ecosystem": "npm",
       "group": "peerDependencies",
-      "name": "@emotion/serialize"
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 2
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantinex-demo",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "shiki"
      },
      {
       "ecosystem": "npm",
       "group": "peerDependencies",
-      "name": "@emotion/utils"
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
      },
      {
       "ecosystem": "npm",
       "group": "peerDependencies",
       "name": "@mantinex/dev-icons"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "chroma-js"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "dayjs"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "embla-carousel"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "embla-carousel-react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "name": "recharts"
      },
      {
       "ecosystem": "npm",
@@ -1296,112 +4402,226 @@
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "bash": {
-      "extension/declared": 1
-     },
-     "cloudflare": {
-      "package/declared": 1
-     },
-     "cloudflare.workers": {
-      "package/declared": 1
-     },
      "css": {
-      "extension/declared": 322
-     },
-     "esbuild": {
-      "package/declared": 1
-     },
-     "github.actions": {
-      "file/declared": 4
-     },
-     "github.pages": {
-      "package/declared": 4
-     },
-     "javascript": {
-      "extension/declared": 4
-     },
-     "jest": {
-      "file/declared": 1,
-      "package/declared": 1
+      "extension/declared": 6
      },
      "jsx": {
-      "extension/declared": 924
-     },
-     "lodash": {
-      "package/declared": 1
+      "extension/declared": 9
      },
      "mantineui": {
-      "package/declared": 48
-     },
-     "mcp": {
-      "package/declared": 2
-     },
-     "nextjs": {
-      "file/declared": 2,
       "package/declared": 3
      },
      "nodejs": {
-      "file/declared": 35,
-      "package/declared": 4
-     },
-     "nvm": {
       "file/declared": 1
      },
-     "oxlint": {
-      "package/declared": 1
-     },
-     "phosphoreicons": {
-      "package/declared": 4
-     },
-     "postcss": {
-      "package/declared": 1
-     },
      "react": {
-      "package/declared": 32
+      "package/declared": 1
      },
      "react-dom": {
-      "package/declared": 29
-     },
-     "rolldown": {
-      "package/declared": 1
-     },
-     "storybook": {
-      "package/declared": 1
-     },
-     "stylelint": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "testinglibrary": {
-      "package/declared": 4
-     },
-     "tiptap": {
-      "package/declared": 58
-     },
-     "tsnode": {
       "package/declared": 1
      },
      "typescript": {
-      "extension/declared": 1334,
-      "file/declared": 35,
-      "package/declared": 3
+      "extension/declared": 10,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantinex-dev-icons",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
      },
-     "webpack": {
-      "package/declared": 1
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
      },
-     "yarn": {
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 1
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "nodejs": {
       "file/declared": 1
      },
-     "zod": {
-      "package/declared": 3
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantinex-mantine-header",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "phosphoreicons",
+      "name": "@phosphor-icons/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@mantinex/dev-icons"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 2
+     },
+     "jsx": {
+      "extension/declared": 2
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "phosphoreicons": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantinex-mantine-logo",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "mantineui": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mantinex-mantine-meta",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 41,
-   "scope": 24
+   "omission": 3,
+   "scope": 116
   },
   "technologies": [
    "bash",

@@ -8,23 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "katrain",
   "commit": "b124f2ad6e08e73948c9faaacd07c0c09b5734e3",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "521717fdc0e0c285c8d6858db9e1345b4238a2fffd4324735c8f472281f2470b",
-   "premap": "4cebd9b49001612af00ce4360578a229b2cc023ead0f4177edbef07f2583d264",
-   "stack": "9d4c7fd90dce9e8f4af5306d6160858d1065ce26e4d191e280c40a7aafb2b99a",
-   "technologies": "01f02e18df53b3c5dc78d3e81a2e991937f2bbbf28e1c430cda14bdc9c2572a4"
+   "modules": "6919c9a956515ece85dfef88e35ba64ece30832b23d40aab6b909d0192dbdcaa",
+   "premap": "b8fee656f4bea66e8e0d3a4197ba0c317eb1ea9469b125d0376a0c088c3edbd4",
+   "stack": "f1cf6bae02525663c6c9f74b98a5622e9312f638e5a6805e01fdee480ad980ee",
+   "technologies": "83db5d32dcc1cb1e4b667578289dba87743bf630380e8af16085ee95f683b8e7"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 1
+    "model_partial": 5
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 2,
-    "model_unit_missing": 1,
+    "model_partial": 5,
     "no_analyzer": 2
    },
    "stack": {
@@ -34,7 +31,44 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -45,7 +79,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -69,7 +103,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -81,7 +115,7 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.009,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -137,11 +171,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -149,7 +183,7 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.009,
+    "seconds": 0.231,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
@@ -157,11 +191,11 @@
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 66.037,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -177,7 +211,7 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
@@ -189,8 +223,8 @@
     "state": "not_needed"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 14.923,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
     "seconds": 0.0,
@@ -202,36 +236,38 @@
    }
   },
   "repo": "https://github.com/sanderland/katrain",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 3.8
+   "find_modules": 81.5,
+   "snapshot": 4.0
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 3,
    "declared_starts_count": 1,
-   "ecosystems": [],
-   "entries_or_images_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 4,
    "frameworks": [
     "kivy"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "katrain",
+   "kind": "python-project",
    "languages": [
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "pyproject.toml",
+   "provenance": "build",
    "root": ".",
    "source_files": 55,
    "surfaces": [
     "desktop"
    ],
-   "unit": "project",
+   "unit": "katrain",
    "used_by": [],
    "uses": []
   }
@@ -240,8 +276,33 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "katrain",
     "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "libmtdev1",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "ocl-icd-libopencl1",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "xauth",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "xclip",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "xvfb",
+      "optional": true
+     },
      {
       "ecosystem": "github-actions",
       "name": "actions/checkout"
@@ -249,6 +310,10 @@
      {
       "ecosystem": "github-actions",
       "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-python"
      },
      {
       "ecosystem": "github-actions",
@@ -260,7 +325,27 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
      },
      {
       "ecosystem": "pypi",
@@ -345,6 +430,18 @@
       "ecosystem": "pypi",
       "group": "project.dependencies",
       "name": "websocket-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygame"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "screeninfo"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tomli"
      }
     ],
     "mentioned": [],
@@ -386,7 +483,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 0,
+   "omission": 1,
    "scope": 4
   },
   "technologies": [

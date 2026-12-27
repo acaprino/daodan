@@ -33,23 +33,25 @@
   "ai_records_verified_stub": true,
   "case": "paperless-ngx",
   "commit": "c3fa454ffad47388277823f90ea48e1abd17b7a0",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "21a9ee500e3055faaac0529a2d19f1374abd552570473ebebe60e48c6a3ce059",
-   "premap": "8db10a66f935d0950bfc9a0ade10d742990e1f92c2fe54925b630d0b56448818",
-   "stack": "c8087c7e20f187fa6178f91f91b830ceb92ea9e6cf65a399f165eeae005979c9",
-   "technologies": "9292e9e503b33ec2d69718daa7ab44e7b310987bd609c320461da4cd38e3cfe4"
+   "modules": "8f6fe0f5f1f401c3f0804f82c710f09cd31943773f63124fd23a88d159b63f71",
+   "premap": "b7318dea9150305a0e5622dcc458caceada9566bd4b6010e89e5146aade202af",
+   "stack": "924be1e96825c1ebbe02edc93a0511e82152190ab691fb739b53eb28b9830a36",
+   "technologies": "ef315847032934bd26f63195f2994f2bdccb825032aa366a008c3348746d8357"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 8,
-    "model_unit_missing": 4
+    "dependency_check_unavailable": 3,
+    "model_failed": 9,
+    "model_partial": 17
    },
    "premap": {
-    "code_outside_units": 5,
-    "model_not_run": 8,
-    "model_unit_missing": 4,
+    "code_outside_units": 1,
+    "dependency_check_unavailable": 3,
+    "model_failed": 9,
+    "model_partial": 17,
     "no_analyzer": 2,
     "not_executed": 1
    },
@@ -62,58 +64,95 @@
     "host_values_unreadable": 3
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo-cdn.sigstore.dev",
+    "port": "443",
+    "tool": "uv"
+   },
+   {
+    "answer": "once",
+    "host": "tuf-repo.github.com",
+    "port": "443",
+    "tool": "uv"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 40.104,
+    "state": "ran"
    },
    "ant@1.10.18": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.004,
+    "seconds": 0.017,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.008,
+    "seconds": 0.032,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.023,
-    "state": "not_run"
+    "seconds": 181.093,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.074,
-    "state": "not_run"
+    "seconds": 10.164,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.004,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.004,
+    "seconds": 0.018,
     "state": "ran"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.007,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.007,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -125,19 +164,19 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.006,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -145,7 +184,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.021,
+    "seconds": 0.276,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -153,31 +192,31 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.224,
+    "seconds": 0.13,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 41.479,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3+pnpm": {
+    "seconds": 30.045,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -185,31 +224,31 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.014,
+    "seconds": 0.03,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.008,
+    "seconds": 0.014,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.005,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.112,
+    "seconds": 0.16,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.016,
+    "seconds": 0.021,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.017,
-    "state": "not_run"
+    "seconds": 92.415,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.015,
+    "seconds": 0.045,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -221,19 +260,19 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 105.39,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.003,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -241,32 +280,34 @@
     "state": "not_needed"
    },
    "uv@0.11.28": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 18.651,
+    "state": "ran"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "zig@0.16.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    }
   },
   "repo": "https://github.com/paperless-ngx/paperless-ngx",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 2.0,
-   "snapshot": 40.2
+   "find_modules": 521.6,
+   "snapshot": 49.9
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 20,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 33,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 65,
    "frameworks": [
     "celery",
     "django",
@@ -275,36 +316,38 @@
     "zensical"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "paperless-ngx",
+   "kind": "python-project",
    "languages": [
     "css",
     "html",
     "javascript",
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "pyproject.toml",
+   "provenance": "build",
    "root": ".",
-   "source_files": 452,
+   "source_files": 448,
    "surfaces": [],
-   "unit": "project",
+   "unit": "paperless-ngx",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 11,
-   "declared_starts_count": 1,
+   "command_nodes_count": 24,
+   "declared_starts_count": 2,
    "ecosystems": [
+    "angular",
+    "npm",
     "pnpm"
    ],
-   "entries_or_images_count": 1,
+   "entries_or_images_count": 2,
    "frameworks": [
     "angular"
    ],
    "has_tool_start": true,
-   "id": "src-ui",
-   "kind": "pnpm-workspace",
+   "id": "paperless-ui",
+   "kind": "angular-project",
    "languages": [
     "css",
     "html",
@@ -317,7 +360,32 @@
    "root": "src-ui",
    "source_files": 665,
    "surfaces": [],
-   "unit": "src-ui",
+   "unit": "paperless-ui",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "templates",
+   "kind": "npm-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "src/paperless_mail/templates/package.json",
+   "provenance": "build",
+   "root": "src/paperless_mail/templates",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "templates",
    "used_by": [],
    "uses": []
   }
@@ -328,7 +396,7 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "paperless-ngx",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -364,6 +432,11 @@
       "ecosystem": "github-actions",
       "id": "nodejs",
       "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "playwright",
+      "name": "mcr.microsoft.com/playwright"
      },
      {
       "ecosystem": "github-actions",
@@ -409,6 +482,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "crowdin/github-action"
      },
      {
@@ -433,6 +510,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "github/codeql-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "github/codeql-action/init"
      },
      {
@@ -449,11 +530,27 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "peakoss/anti-slop"
      },
      {
       "ecosystem": "github-actions",
+      "name": "pnpm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "release-drafter/release-drafter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "semgrep/semgrep"
      },
      {
       "ecosystem": "github-actions",
@@ -465,6 +562,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "stumpylog/image-cleaner-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "stumpylog/image-cleaner-action/ephemeral"
      },
      {
@@ -473,13 +574,11 @@
      },
      {
       "ecosystem": "github-actions",
-      "name": "zizmorcore/zizmor-action"
+      "name": "ubuntu"
      },
      {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "tailwind",
-      "name": "tailwindcss"
+      "ecosystem": "github-actions",
+      "name": "zizmorcore/zizmor-action"
      },
      {
       "ecosystem": "pypi",
@@ -1023,7 +1122,7 @@
     "mentioned": [
      "github"
     ],
-    "resolved_libraries": 1,
+    "resolved_libraries": 0,
     "technologies": {
      "apachetika": {
       "package/declared": 6
@@ -1048,7 +1147,7 @@
       "file/declared": 2
      },
      "css": {
-      "extension/declared": 2
+      "extension/declared": 1
      },
      "dependabot": {
       "file/declared": 1
@@ -1088,7 +1187,7 @@
       "package/declared": 1
      },
      "javascript": {
-      "extension/declared": 2
+      "extension/declared": 1
      },
      "jinja": {
       "package/declared": 1
@@ -1106,11 +1205,7 @@
       "package/declared": 1
      },
      "nodejs": {
-      "file/declared": 1,
       "package/declared": 5
-     },
-     "npm": {
-      "file/declared": 1
      },
      "ollama": {
       "package/declared": 2
@@ -1149,10 +1244,6 @@
      "scikitlearn": {
       "package/declared": 1
      },
-     "tailwind": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
      "uv": {
       "file/declared": 1
      },
@@ -1165,7 +1256,7 @@
     }
    },
    {
-    "id": "src-ui",
+    "id": "paperless-ui",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1462,6 +1553,14 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "prettier-plugin-organize-imports"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "vite@>=8.3.0 <8.3.3"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "zod@<4.6.6"
      }
     ],
     "mentioned": [],
@@ -1522,12 +1621,43 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "templates",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 1,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 9,
-   "scope": 44
+   "conflict": 1,
+   "omission": 15,
+   "scope": 43
   },
   "technologies": [
    "angular",
@@ -1597,6 +1727,17 @@
     "line": 7,
     "mode": "start",
     "program": "pnpm",
+    "root": "src-ui",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8e72052730237b263b98e6763567613b02638adc30f26fdbd943800429a244a7",
+    "declared_in": "src-ui/angular.json#projects.paperless-ui.targets.serve",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
     "root": "src-ui",
     "service": null,
     "surface": null

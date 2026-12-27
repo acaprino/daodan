@@ -8,23 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "ora",
   "commit": "413994cb92cc3e895203ac02dae7aa7b75c01e76",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "d543404da3b491ec3948eff198679ba423a91fa7153f4b651571c83a21375920",
-   "premap": "c7b39e8222287e200a8612d547fb62dd7ec3146f1d914b8a11ed845dafa543f4",
-   "stack": "ce0d930f0fead5f972b8a0d4afcdb05815005403e81aabe1538c4644ff7af02a",
-   "technologies": "54f29ca82693db2f93738192b19eee85bd3280918ab5c8834cfcf4ac939c69db"
+   "modules": "317a073285c2d1c53d622a25257109462ce17c69e5ae110a706b2a2ba801cce1",
+   "premap": "7015da4b6e09beb4956adc702ce4c3312c1bc1bdefdeff601a5d0f998be3ba5e",
+   "stack": "6e91d245594b454e80e397f4d90f6a70f89205a68dbd83260957899795a03b0f",
+   "technologies": "3d35680406c26cee648bf2731e1a1f1a0007236f06839aaa3314c8d4fb0f908c"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 1
+    "model_partial": 1
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 3,
-    "model_unit_missing": 1
+    "model_partial": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -33,7 +30,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "npm"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -68,7 +90,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -128,8 +150,8 @@
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 70.326,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -139,9 +161,9 @@
     "seconds": 0.0,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 21.114,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -152,7 +174,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -168,8 +190,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 85.631,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -201,32 +223,34 @@
    }
   },
   "repo": "https://github.com/sindresorhus/ora",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 1.7
+   "find_modules": 177.3,
+   "snapshot": 1.8
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 1,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 2,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "ora",
+   "kind": "npm-package",
    "languages": [
     "javascript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
    "source_files": 6,
    "surfaces": [],
-   "unit": "project",
+   "unit": "ora",
    "used_by": [],
    "uses": []
   }
@@ -235,7 +259,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "ora",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -245,6 +269,14 @@
      {
       "ecosystem": "github-actions",
       "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",

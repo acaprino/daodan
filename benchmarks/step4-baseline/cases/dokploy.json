@@ -75,24 +75,23 @@
   "ai_records_verified_stub": true,
   "case": "dokploy",
   "commit": "6e37e1a4d4fb99df7f5d87dc7158f7d4dc54b1b5",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "d6f627e2afacd91041a34481626a4bfffcdeaabe3f3d3d4a35e528553165ac3f",
-   "premap": "13fea28236a34e6afbfe1ace2730671b03b0efc0559bb00a61e80d386b62d8ac",
-   "stack": "3fe4ac32adeff1fee903b9b7dbb03ec14b296e852a28ec098ab1c7234c20c6fc",
-   "technologies": "3d6407728c3df794d6b1999646d29e6a8ccc7997553ef9d2f7d87049e1a56aa8"
+   "modules": "c2d5ea557ca9c971f36f3f90dbda7125bb62bc5ea90a834863276f44624d7210",
+   "premap": "c304ca3cbba0811705694168cccbe76c89e941616d0181b94705424953463bc9",
+   "stack": "a872dd49d31ea493b710629b80ca41a33eafc1715b63c177c89010c54a22d043",
+   "technologies": "1fd8e231791bbcf49cd5aa59b4d2bab5ac08bce6a7a97202f4e89d8603259da8"
   },
   "gaps": {
    "modules": {
-    "member_missing": 4,
-    "model_not_run": 6,
-    "model_unit_missing": 7
+    "manifest_unreadable": 6,
+    "model_partial": 35
    },
    "premap": {
-    "code_outside_units": 8,
-    "model_not_run": 6,
-    "model_unit_missing": 7,
+    "link_outside": 6,
+    "manifest_unreadable": 6,
+    "model_partial": 35,
     "no_analyzer": 2
    },
    "stack": {
@@ -104,10 +103,41 @@
     "host_values_unreadable": 3
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "storage.googleapis.com",
+    "port": "443",
+    "tool": "go"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -115,47 +145,47 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.004,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.009,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.021,
-    "state": "not_run"
+    "seconds": 144.754,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.07,
+    "seconds": 0.101,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "ran"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.007,
+    "seconds": 0.031,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.007,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -163,35 +193,35 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.006,
-    "state": "not_run"
+    "seconds": 22.499,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.006,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.021,
+    "seconds": 0.248,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -199,12 +229,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.204,
+    "seconds": 0.191,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 65.29,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.001,
@@ -214,12 +244,12 @@
     "seconds": 0.002,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 29.234,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -227,24 +257,24 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.015,
+    "seconds": 0.024,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.009,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.007,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.02,
-    "state": "not_run"
+    "seconds": 69.235,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -255,19 +285,19 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 113.692,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -276,18 +306,19 @@
    }
   },
   "repo": "https://github.com/Dokploy/dokploy",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.5,
-   "snapshot": 44.2
+   "find_modules": 446.6,
+   "snapshot": 35.6
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 5,
+   "command_nodes_count": 6,
    "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 2,
@@ -296,24 +327,79 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "api",
-   "kind": "workspace-member",
+   "id": "dokploy-api",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "apps/api/package.json",
    "provenance": "build",
    "root": "apps/api",
    "source_files": 5,
    "surfaces": [],
-   "unit": "api",
+   "unit": "@dokploy/api",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 39,
+   "command_nodes_count": 6,
    "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "honojs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "dokploy-schedules",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "apps/schedules/package.json",
+   "provenance": "build",
+   "root": "apps/schedules",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "@dokploy/schedules",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 12,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "dokploy-server",
+   "kind": "npm-package",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "packages/server/package.json",
+   "provenance": "build",
+   "root": "packages/server",
+   "source_files": 314,
+   "surfaces": [],
+   "unit": "@dokploy/server",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 40,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 2,
@@ -323,19 +409,19 @@
    ],
    "has_tool_start": true,
    "id": "dokploy",
-   "kind": "workspace-member",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
     "sql",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "apps/dokploy/package.json",
    "provenance": "build",
    "root": "apps/dokploy",
    "source_files": 1129,
    "surfaces": [],
-   "unit": "dokploy",
+   "unit": "dokploy@apps/dokploy",
    "used_by": [],
    "uses": []
   },
@@ -343,77 +429,73 @@
    "command_nodes_count": 20,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "fiber"
-   ],
-   "has_tool_start": false,
+   "entries_or_images_count": 21,
+   "frameworks": [],
+   "has_tool_start": true,
    "id": "project",
-   "kind": "pnpm-workspace",
+   "kind": "npm-package",
    "languages": [
-    "go",
     "javascript"
    ],
    "manifest": "pnpm-workspace.yaml",
    "provenance": "build",
    "root": ".",
-   "source_files": 12,
+   "source_files": 1,
    "surfaces": [],
-   "unit": "project",
+   "unit": "dokploy@.",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 4,
-   "declared_starts_count": 2,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 2,
-   "frameworks": [
-    "honojs",
-    "react"
-   ],
-   "has_tool_start": true,
-   "id": "schedules",
-   "kind": "workspace-member",
-   "languages": [
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "apps/schedules",
-   "source_files": 6,
-   "surfaces": [],
-   "unit": "schedules",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 11,
+   "command_nodes_count": 3,
    "declared_starts_count": 1,
    "ecosystems": [
-    "pnpm"
+    "npm"
    ],
-   "entries_or_images_count": 2,
+   "entries_or_images_count": 1,
    "frameworks": [
     "react"
    ],
    "has_tool_start": true,
-   "id": "server",
-   "kind": "workspace-member",
+   "id": "emails",
+   "kind": "npm-package",
    "languages": [
-    "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/server/src/emails/package.json",
    "provenance": "build",
-   "root": "packages/server",
-   "source_files": 336,
+   "root": "packages/server/src/emails",
+   "source_files": 22,
    "surfaces": [],
-   "unit": "server",
+   "unit": "emails",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "fiber"
+   ],
+   "has_tool_start": true,
+   "id": "github-com-mauriciogm-dokploy-apps-monitoring",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "apps/monitoring/go.mod",
+   "provenance": "build",
+   "root": "apps/monitoring",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "github.com/mauriciogm/dokploy/apps/monitoring",
    "used_by": [],
    "uses": []
   }
@@ -426,143 +508,6 @@
    "telegram"
   ],
   "modules": [
-   {
-    "id": "api",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "dotenv",
-      "name": "dotenv"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "honojs",
-      "name": "hono"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "inngest",
-      "name": "inngest"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "pino",
-      "name": "pino"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "redis",
-      "name": "redis"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "zod",
-      "name": "zod"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@hono/node-server"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@hono/zod-validator"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "pino-pretty"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "typescript",
-      "name": "typescript"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/node"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "rimraf"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "tsx"
-     }
-    ],
-    "mentioned": [
-     "lemonsqueezy"
-    ],
-    "resolved_libraries": 0,
-    "technologies": {
-     "dotenv": {
-      "package/declared": 1
-     },
-     "honojs": {
-      "package/declared": 1
-     },
-     "inngest": {
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "pino": {
-      "package/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
-     "redis": {
-      "package/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 1,
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "zod": {
-      "package/declared": 1
-     }
-    }
-   },
    {
     "id": "dokploy",
     "libraries": [
@@ -1471,104 +1416,76 @@
     }
    },
    {
-    "id": "project",
+    "id": "dokploy-api",
     "libraries": [
      {
-      "ecosystem": "devcontainer-feature",
-      "name": "ghcr.io/devcontainers/features/docker-in-docker"
-     },
-     {
-      "ecosystem": "devcontainer-feature",
-      "name": "ghcr.io/devcontainers/features/git"
-     },
-     {
-      "ecosystem": "devcontainer-feature",
-      "name": "ghcr.io/devcontainers/features/go"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "docker",
-      "name": "docker/login-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "nodejs",
-      "name": "actions/setup-node"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "pnpm",
-      "name": "pnpm/action-setup"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "autofix-ci/action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "biomejs/setup-biome"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "docker/build-push-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "docker/setup-buildx-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "softprops/action-gh-release"
-     },
-     {
-      "ecosystem": "go",
-      "id": "fiber",
-      "name": "github.com/gofiber/fiber/v2"
-     },
-     {
-      "ecosystem": "go",
-      "id": "sqlite",
-      "name": "github.com/mattn/go-sqlite3"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/joho/godotenv"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/robfig/cron/v3"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/shirou/gopsutil/v3"
-     },
-     {
       "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "biomejs",
-      "name": "@biomejs/biome"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
+      "group": "dependencies",
       "id": "dotenv",
       "name": "dotenv"
      },
      {
       "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "esbuild",
-      "name": "esbuild"
+      "group": "dependencies",
+      "id": "honojs",
+      "name": "hono"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "inngest",
+      "name": "inngest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "pino",
+      "name": "pino"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "redis",
+      "name": "redis"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hono/node-server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hono/zod-validator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pino-pretty"
      },
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "id": "lint-staged",
-      "name": "lint-staged"
+      "id": "typescript",
+      "name": "typescript"
      },
      {
       "ecosystem": "npm",
@@ -1578,69 +1495,65 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rimraf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
       "name": "tsx"
      }
     ],
-    "mentioned": [],
+    "mentioned": [
+     "lemonsqueezy"
+    ],
     "resolved_libraries": 0,
     "technologies": {
-     "bash": {
-      "extension/declared": 1
-     },
-     "biomejs": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "devcontainers": {
-      "file/declared": 1
-     },
-     "docker": {
-      "file/declared": 2,
-      "package/declared": 3
-     },
      "dotenv": {
       "package/declared": 1
      },
-     "esbuild": {
+     "honojs": {
       "package/declared": 1
      },
-     "fiber": {
-      "package/declared": 1
-     },
-     "github.actions": {
-      "file/declared": 10
-     },
-     "golang": {
-      "extension/declared": 5,
-      "file/declared": 2
-     },
-     "javascript": {
-      "extension/declared": 1
-     },
-     "lint-staged": {
+     "inngest": {
       "package/declared": 1
      },
      "nodejs": {
-      "file/declared": 1,
-      "package/declared": 5
-     },
-     "nvm": {
       "file/declared": 1
      },
-     "openapi": {
-      "file/declared": 1
+     "pino": {
+      "package/declared": 1
      },
-     "pnpm": {
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
       "file/declared": 1,
-      "package/declared": 3
+      "package/declared": 1
      },
-     "sqlite": {
+     "zod": {
       "package/declared": 1
      }
     }
    },
    {
-    "id": "schedules",
+    "id": "dokploy-schedules",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1784,7 +1697,7 @@
     }
    },
    {
-    "id": "server",
+    "id": "dokploy-server",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1917,12 +1830,6 @@
       "group": "dependencies",
       "id": "reactemail",
       "name": "@react-email/components"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "reactemail",
-      "name": "react-email"
      },
      {
       "ecosystem": "npm",
@@ -2304,7 +2211,7 @@
       "extension/declared": 1
      },
      "jsx": {
-      "extension/declared": 2
+      "extension/declared": 1
      },
      "lodash": {
       "package/declared": 1
@@ -2313,16 +2220,13 @@
       "package/declared": 1
      },
      "nodejs": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "openai": {
       "package/declared": 1
      },
      "pino": {
       "package/declared": 1
-     },
-     "pnpm": {
-      "file/declared": 1
      },
      "postcss": {
       "package/declared": 1
@@ -2331,13 +2235,13 @@
       "package/declared": 1
      },
      "react": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "react-dom": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "reactemail": {
-      "package/declared": 3
+      "package/declared": 1
      },
      "resend": {
       "package/declared": 1
@@ -2349,7 +2253,7 @@
       "package/declared": 1
      },
      "typescript": {
-      "extension/declared": 46,
+      "extension/declared": 44,
       "file/declared": 1,
       "package/declared": 1
      },
@@ -2357,12 +2261,514 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "emails",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactemail",
+      "name": "@react-email/components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactemail",
+      "name": "react-email"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "glob@>=9.0.0 <14.0.2"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "minimatch@>=9.0.0 <11.0.1"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reactemail": {
+      "package/declared": 2
+     },
+     "typescript": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "github-com-mauriciogm-dokploy-apps-monitoring",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "id": "fiber",
+      "name": "github.com/gofiber/fiber/v2"
+     },
+     {
+      "ecosystem": "go",
+      "id": "sqlite",
+      "name": "github.com/mattn/go-sqlite3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "./"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/andybalholm/brotli"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-ole/go-ole"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/uuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/joho/godotenv"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/klauspost/compress"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lufia/plan9stats"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-colorable"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-isatty"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-runewidth"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/power-devops/perfstat"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rivo/uniseg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/robfig/cron/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/shirou/gopsutil/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/shoenig/go-m1cpu"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tklauser/go-sysconf"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tklauser/numcpus"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/valyala/bytebufferpool"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/valyala/fasthttp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/valyala/tcplisten"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/yusufpapurcu/wmi"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "fiber": {
+      "package/declared": 1
+     },
+     "golang": {
+      "extension/declared": 5,
+      "file/declared": 2
+     },
+     "sqlite": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/docker-in-docker"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/git"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "pnpm",
+      "name": "pnpm/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "autofix-ci/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "biomejs/setup-biome"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "biomejs",
+      "name": "@biomejs/biome"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lint-staged",
+      "name": "lint-staged"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@ai-sdk/provider-utils"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@better-fetch/fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@hono/node-server"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@modelcontextprotocol/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@vitest/mocker"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "better-call"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "body-parser@>=2.0.0 <3.0.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "deepmerge-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "effect"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "fast-copy"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "fast-xml-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "follow-redirects"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "glob@>=9.0.0 <14.0.2"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "h3"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "hono"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "http-cache-semantics"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "ip-address"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "js-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "minimatch@>=9.0.0 <11.0.1"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "mysql2"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "onlyBuiltDependencies"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "peerDependencyRules"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "postcss-selector-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "protobufjs"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "proxy-addr"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "qs"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "sharp"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "source-map-js"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "systeminformation"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "tar"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "tar-fs"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "undici@>=6.0.0 <7.0.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "undici@>=7.0.0 <8.0.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "valibot"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "vite"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "biomejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 2,
+      "package/declared": 3
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 10
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "lint-staged": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 5
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "openapi": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1,
+      "package/declared": 3
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
    "omission": 5,
-   "scope": 92
+   "scope": 95
   },
   "technologies": [
    "anthropic",
@@ -2462,6 +2868,17 @@
     "surface": null
    },
    {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "apps/monitoring/go.mod#github.com/mauriciogm/dokploy/apps/monitoring",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "apps/monitoring",
+    "service": null,
+    "surface": null
+   },
+   {
     "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
     "declared_in": "apps/api/package.json#scripts.dev",
     "image": false,
@@ -2513,6 +2930,50 @@
     "mode": "dev",
     "program": "pnpm",
     "root": "packages/server/src/emails",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/deploy.yml#jobs.build-and-push-schedule-image.steps.3",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/deploy.yml#jobs.build-and-push-server-image.steps.3",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/dokploy.yml#jobs.docker-amd.steps.5",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/monitoring.yml#jobs.docker-amd.steps.4",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
     "service": null,
     "surface": null
    }

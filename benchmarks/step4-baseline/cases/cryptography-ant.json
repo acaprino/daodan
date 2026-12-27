@@ -8,21 +8,18 @@
   "ai_records_verified_stub": true,
   "case": "cryptography-ant",
   "commit": "d5dd097447f36fc6b17b201b7be05cb739df62ab",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "9115163ca017f5e0df29ea8693b2d7b84379a74704f7c3c9c9345917681c3711",
-   "premap": "aa8c644c525af7dde59669b1b0aeed03a5fb690e26129c2dc97c03cab2111598",
-   "stack": "ff0e13cdd6226480ed106d19735df48848b6b63879c7d41663884ff9aada48e4",
-   "technologies": "29e11d5a581f31c5cfe97b40d232685a77189a8f1ff006c4fbadfd5bfda15834"
+   "modules": "f52b03abb07a5e27a2c25af7d847d15dbb87c89a565b8f6957c0edabed912eee",
+   "premap": "8c06608138d4ed7e0257893c4cffd8574fec8a2bd03501e7c266bb756666a961",
+   "stack": "3a87ec99b3ddea97a3647546c71c08beba26e0b0c1c83d5329fc7c5fd58bc773",
+   "technologies": "9c36f4d25c0efd7f11c3aea7735340129a488aab8ceed5688a7e069014333984"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 2
-   },
+   "modules": {},
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 2
+    "code_outside_units": 2
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -31,22 +28,53 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "archive.apache.org",
+    "port": "443",
+    "tool": "ant"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "ant"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "ant"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "ant"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "ant"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "ant@1.10.18": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 26.309,
+    "state": "ran"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -54,7 +82,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "cargo@1.99.1": {
@@ -66,11 +94,11 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.006,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -98,7 +126,7 @@
     "state": "not_needed"
    },
    "gradle@9.9.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "just@1.59.0": {
@@ -118,7 +146,7 @@
     "state": "not_needed"
    },
    "maven@3.10.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -138,7 +166,7 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "npm-installed@daodan/premap/v4": {
@@ -158,7 +186,7 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "poetry@2.5.0": {
@@ -170,7 +198,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -190,11 +218,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 86.274,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -218,7 +246,7 @@
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -239,33 +267,35 @@
    }
   },
   "repo": "https://github.com/norkator/cryptography",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.8,
-   "snapshot": 3.5
+   "find_modules": 113.1,
+   "snapshot": 3.7
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 12,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "ant"
+   ],
+   "entries_or_images_count": 1,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "cryptography",
+   "kind": "ant-project",
    "languages": [
     "java",
     "javascript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "build.xml",
+   "provenance": "build",
    "root": ".",
    "source_files": 171,
    "surfaces": [],
-   "unit": "project",
+   "unit": "Cryptography",
    "used_by": [],
    "uses": []
   }
@@ -274,7 +304,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "cryptography",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -283,6 +313,14 @@
      {
       "ecosystem": "github-actions",
       "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
     "mentioned": [],

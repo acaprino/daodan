@@ -8,21 +8,17 @@
   "ai_records_verified_stub": true,
   "case": "reflex-chat",
   "commit": "b5c02280292a5e9550974cc242a3096ba67099b0",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "b410c68d363642cb814cde540979087bf76287682f50daeb0cf2ba89985210a3",
-   "premap": "7ede77dc91c85040acc89fec99327e58a39e19d65bbb73031dbc93ba5b7e470e",
-   "stack": "d12541cfe22eb31a9d7aa6842132f8cd97e01643724c2b63274e2a74aa1cf622",
-   "technologies": "ae308a25bb3a1f5f86febc9ee593890527ca50f2b6f197e52bcc66bad75f91b9"
+   "modules": "65c311c06cf66337a6990aeae284a3e3eec0e953005fcaeaeff11d019dd19ff5",
+   "premap": "c016d967e77936dc527d1ece794f36643257a9f3b343e8b53155105942b97f18",
+   "stack": "6440811fdaa7308fa04f9df4005b00547cfd3dd35fffab631cf921bfd56423dc",
+   "technologies": "96b089f990955eb2b01b89d3d4f723833d847d0e935a2a17275f30fd4dd08151"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 2
-   },
-   "premap": {
-    "model_not_run": 2
-   },
+   "modules": {},
+   "premap": {},
    "stack": {
     "evidence_outside_snapshot": 1
    },
@@ -65,7 +61,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -153,11 +149,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 49.307,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.002,
+    "seconds": 0.079,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -181,8 +177,8 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 6.833,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -198,11 +194,11 @@
    }
   },
   "repo": "https://github.com/reflex-dev/reflex-chat",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 1.0
+   "find_modules": 56.4,
+   "snapshot": 0.6
   }
  },
  "runnable_baseline": [
@@ -212,7 +208,7 @@
    "ecosystems": [
     "python"
    ],
-   "entries_or_images_count": 0,
+   "entries_or_images_count": 2,
    "frameworks": [
     "reflex"
    ],
@@ -251,6 +247,14 @@
       "name": "astral-sh/setup-uv"
      },
      {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
       "ecosystem": "pypi",
       "id": "openai",
       "name": "openai"
@@ -262,7 +266,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 50,
     "technologies": {
      "github.actions": {
       "file/declared": 1

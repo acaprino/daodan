@@ -8,23 +8,24 @@
   "ai_records_verified_stub": true,
   "case": "tiny-rdm",
   "commit": "c46b9934ff52cb82bc31bdd3738e77832520f1ea",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "49dc08ed400b5e10f8cf091e76338cd1a0b31974126d508c0bf5ebc7d5215ae7",
-   "premap": "53b570e3377d04d4114a0cc250e22786206868bf4ce60119a2fa47dbc5eeb036",
-   "stack": "3181146d7958d07f926437b4f3096a3d0fcdc2aafce34367e26da72802ef6a87",
-   "technologies": "ba24c51c607a21f1186639f980555c4a0a6095432a2fded54cfb97dacf2e23b5"
+   "modules": "c83158909958d400b7988a067a8b072f56d802be720ce540971bbbcf6ebcd2a1",
+   "premap": "fa9522c7bedf8efcfd7fe6671cce31263476ad391d665a80dad68834318c1adf",
+   "stack": "6dfb33809ae222786b97fd811a779dca36fd7b29042cd534f0bc57b46502a227",
+   "technologies": "90f197c9ecfd1d208e17df02e37c2305c8893b37759a0db18ea76c087e48f610"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 6,
-    "model_unit_missing": 2
+    "dependency_check_unavailable": 1,
+    "model_failed": 1,
+    "model_partial": 20
    },
    "premap": {
-    "code_outside_units": 3,
-    "model_not_run": 6,
-    "model_unit_missing": 2,
+    "dependency_check_unavailable": 1,
+    "model_failed": 1,
+    "model_partial": 20,
     "no_analyzer": 3,
     "not_executed": 1
    },
@@ -35,7 +36,50 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "cdn.npmmirror.com",
+    "port": "443",
+    "tool": "npm-installed"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "registry.npmmirror.com",
+    "port": "443",
+    "tool": "npm-installed"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "storage.googleapis.com",
+    "port": "443",
+    "tool": "go"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -58,20 +102,20 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 104.766,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.017,
-    "state": "not_run"
+    "seconds": 3.764,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.001,
@@ -82,7 +126,7 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.007,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -94,8 +138,8 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 19.235,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
@@ -122,7 +166,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.005,
+    "seconds": 0.003,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -130,12 +174,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.008,
+    "seconds": 0.005,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 44.514,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -145,9 +189,9 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 16.816,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.001,
@@ -158,7 +202,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -166,7 +210,7 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.002,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -174,8 +218,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 49.862,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -203,42 +247,86 @@
    }
   },
   "repo": "https://github.com/tiny-craft/tiny-rdm",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 2.1,
-   "snapshot": 7.1
+   "find_modules": 239.6,
+   "snapshot": 5.2
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 5,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 2,
-   "frameworks": [
-    "gin",
-    "vue",
-    "wails"
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
    ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "frontend",
+   "kind": "npm-package",
    "languages": [
     "css",
-    "go",
     "html",
     "javascript",
     "vue"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 250,
-   "surfaces": [
-    "webview"
+   "manifest": "frontend/package.json",
+   "provenance": "build",
+   "root": "frontend",
+   "source_files": 183,
+   "surfaces": [],
+   "unit": "frontend",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
    ],
-   "unit": "project",
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "tinyrdm",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tinyrdm@.@docker-compose",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 12,
+   "frameworks": [
+    "gin",
+    "wails"
+   ],
+   "has_tool_start": true,
+   "id": "tinyrdm@.",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "go.mod",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 67,
+   "surfaces": [],
+   "unit": "tinyrdm@.@go",
    "used_by": [],
    "uses": []
   }
@@ -247,117 +335,8 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "frontend",
     "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "id": "docker",
-      "name": "docker/login-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "id": "nodejs",
-      "name": "actions/setup-node"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/setup-go"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "crazy-max/ghaction-chocolatey"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "dlemstra/code-sign-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "docker/build-push-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "docker/metadata-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "docker/setup-buildx-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "docker/setup-qemu-action"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "softprops/action-gh-release"
-     },
-     {
-      "ecosystem": "go",
-      "id": "gin",
-      "name": "github.com/gin-gonic/gin"
-     },
-     {
-      "ecosystem": "go",
-      "id": "redis",
-      "name": "github.com/redis/go-redis/v9"
-     },
-     {
-      "ecosystem": "go",
-      "id": "wails",
-      "name": "github.com/wailsapp/wails/v2"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/adrg/sysfont"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/andybalholm/brotli"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/google/uuid"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/gorilla/websocket"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/klauspost/compress"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/pierrec/lz4/v4"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/vmihailenco/msgpack/v5"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/vrischmann/userdir"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/xanzy/ssh-agent"
-     },
-     {
-      "ecosystem": "go",
-      "name": "golang.org/x/crypto"
-     },
-     {
-      "ecosystem": "go",
-      "name": "golang.org/x/net"
-     },
-     {
-      "ecosystem": "go",
-      "name": "gopkg.in/yaml.v3"
-     },
      {
       "ecosystem": "npm",
       "group": "dependencies",
@@ -465,11 +444,441 @@
     "mentioned": [],
     "resolved_libraries": 19,
     "technologies": {
-     "bash": {
-      "extension/declared": 1
-     },
      "chartjs": {
       "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 7
+     },
+     "lodash": {
+      "package/declared": 1
+     },
+     "monacoeditor": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "pinia": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 9
+     }
+    }
+   },
+   {
+    "id": "tinyrdm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tinyrdm@.",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "libfuse-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libfuse2",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgtk-3-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libwebkit2gtk-4.0-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libwebkit2gtk-4.1-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "crazy-max/ghaction-chocolatey"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dlemstra/code-sign-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "go",
+      "id": "gin",
+      "name": "github.com/gin-gonic/gin"
+     },
+     {
+      "ecosystem": "go",
+      "id": "redis",
+      "name": "github.com/redis/go-redis/v9"
+     },
+     {
+      "ecosystem": "go",
+      "id": "wails",
+      "name": "github.com/wailsapp/wails/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "git.sr.ht/~jackmordaunt/go-toast/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/Microsoft/go-winio"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/adrg/strutil"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/adrg/sysfont"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/adrg/xdg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/andybalholm/brotli"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/bep/debounce"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/bytedance/gopkg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/bytedance/sonic"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/bytedance/sonic/loader"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cespare/xxhash/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cloudwego/base64x"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gabriel-vasile/mimetype"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gin-contrib/sse"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-ole/go-ole"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-playground/locales"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-playground/universal-translator"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-playground/validator/v10"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/goccy/go-json"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/goccy/go-yaml"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/godbus/dbus/v5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/uuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/websocket"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jchv/go-winloader"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/json-iterator/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/klauspost/compress"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/klauspost/cpuid/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/labstack/echo/v4"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/labstack/gommon"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leaanthony/go-ansi-parser"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leaanthony/gosod"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leaanthony/slicer"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leaanthony/u"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leodido/go-urn"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-colorable"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-isatty"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/modern-go/concurrent"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/modern-go/reflect2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pelletier/go-toml/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pierrec/lz4/v4"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pkg/browser"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pkg/errors"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/quic-go/qpack"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/quic-go/quic-go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rivo/uniseg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/samber/lo"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tkrajina/go-reflector"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/twitchyliquid64/golang-asm"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/ugorji/go/codec"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/valyala/bytebufferpool"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/valyala/fasttemplate"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/vmihailenco/msgpack/v5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/vmihailenco/tagparser/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/vrischmann/userdir"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/wailsapp/go-webview2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/wailsapp/mimetype"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/xanzy/ssh-agent"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.mongodb.org/mongo-driver/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.uber.org/atomic"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/arch"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/crypto"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/net"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "google.golang.org/protobuf"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
      },
      "docker": {
       "file/declared": 2,
@@ -489,46 +898,11 @@
       "file/declared": 2,
       "package/declared": 1
      },
-     "javascript": {
-      "extension/declared": 7
-     },
-     "lodash": {
-      "package/declared": 1
-     },
-     "monacoeditor": {
-      "package/declared": 1
-     },
      "nodejs": {
-      "file/declared": 1,
       "package/declared": 5
-     },
-     "npm": {
-      "file/declared": 1
-     },
-     "pinia": {
-      "package/declared": 1
-     },
-     "prettier": {
-      "package/declared": 1
      },
      "redis": {
       "package/declared": 1
-     },
-     "sass": {
-      "package/declared": 1
-     },
-     "scss": {
-      "extension/declared": 1
-     },
-     "vite": {
-      "file/declared": 1,
-      "package/declared": 1
-     },
-     "vue": {
-      "package/declared": 1
-     },
-     "vuejs": {
-      "extension/declared": 9
      },
      "wails": {
       "file/declared": 1,
@@ -539,7 +913,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 3,
+   "omission": 9,
    "scope": 14
   },
   "technologies": [
@@ -579,12 +953,19 @@
     "root": "frontend",
     "service": null,
     "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "go.mod#tinyrdm",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": ".",
+    "service": null,
+    "surface": null
    }
   ],
-  "surfaces_by_root": {
-   ".": [
-    "webview"
-   ]
-  }
+  "surfaces_by_root": {}
  }
 }

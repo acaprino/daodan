@@ -69,27 +69,33 @@
   "ai_records_verified_stub": true,
   "case": "navidrome",
   "commit": "498fb5e14acff9122c723e3791c24ff2784e704a",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "23a0ad96f829a68d51b46f297c967d52fb908af0d8de258a52b65571cdfd988e",
-   "premap": "746c3076b7a22e9663d45822f4279ef4c4f1ca2c65e46e87ee4e74b473e0cf6e",
-   "stack": "e7561b81d68cb93d808d85b8a7b8cc6c0cb68c61b94ba426914cde8937b93347",
-   "technologies": "f395cad1e59355b5ed13b1832d1eb59d6f9629dce563f69f89fb71d31ca6a390"
+   "modules": "c0140f5c45b469f42dddae867277c784756a31f212227c8d22bd2e4dd3520fb2",
+   "premap": "8552ce08faa92cf58c1b291b3cbd407b806a5962e0931032bd10a80220895a0b",
+   "stack": "a24730ce989d81efc704444310921ba4ce8557fe8f1b42d3866b101cf27f1593",
+   "technologies": "78b5f8efa669fadbb632928ee92cb8331f27088d6b24194bf0ce7e914fd29b30"
   },
   "gaps": {
    "modules": {
+    "command_origin_missing": 3,
+    "compose_not_read": 3,
     "manifest_unreadable": 3,
-    "model_not_run": 9,
-    "model_unit_missing": 36
+    "model_partial": 27,
+    "ownership_ambiguous": 2,
+    "source_failed": 2
    },
    "premap": {
-    "code_outside_units": 11,
+    "code_outside_units": 2,
+    "command_origin_missing": 3,
+    "compose_not_read": 3,
     "manifest_unreadable": 3,
-    "model_not_run": 9,
-    "model_unit_missing": 36,
+    "model_partial": 27,
     "no_analyzer": 3,
-    "not_executed": 1
+    "not_executed": 1,
+    "source_failed": 2,
+    "toolchain_unavailable": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -100,18 +106,43 @@
     "host_values_unreadable": 2
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "ant@1.10.18": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.004,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -119,43 +150,43 @@
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.004,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.033,
-    "state": "not_run"
+    "seconds": 154.513,
+    "state": "ran"
    },
    "cargo@1.99.1": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 36.621,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.005,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.173,
-    "state": "not_run"
+    "seconds": 6.329,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.007,
+    "seconds": 0.008,
     "state": "ran"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.101,
+    "seconds": 0.331,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.01,
+    "seconds": 0.017,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -163,35 +194,35 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.009,
-    "state": "not_run"
+    "seconds": 32.352,
+    "state": "ran"
    },
    "just@1.59.0": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.005,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.009,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.008,
-    "state": "not_run"
+    "seconds": 5.916,
+    "state": "ran"
    },
    "meson@1.12.1": {
-    "seconds": 0.005,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.021,
+    "seconds": 0.038,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -199,63 +230,63 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.027,
+    "seconds": 0.242,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 21.827,
+    "state": "failed"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.0,
-    "state": "ran"
-   },
-   "npm-tests@daodan/premap/v10": {
-    "seconds": 0.0,
-    "state": "ran"
-   },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
-   },
-   "nx@daodan/premap/v5": {
-    "seconds": 0.005,
-    "state": "not_needed"
-   },
-   "procfile@daodan/premap/v3": {
     "seconds": 0.001,
     "state": "ran"
    },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@12.2.3": {
+    "seconds": 21.981,
+    "state": "ran"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.013,
+    "state": "ran"
+   },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.035,
+    "seconds": 0.05,
     "state": "ran"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.019,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.009,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.005,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.034,
+    "seconds": 0.514,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.04,
-    "state": "not_run"
+    "seconds": 103.375,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.02,
+    "seconds": 0.04,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "stack-analyser@1.27.6-daodan.32": {
@@ -263,19 +294,19 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.004,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 127.67,
+    "state": "failed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.005,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -287,50 +318,2040 @@
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.006,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "zig@0.16.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    }
   },
   "repo": "https://github.com/navidrome/navidrome",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 2.6,
-   "snapshot": 66.2
+   "find_modules": 515.0,
+   "snapshot": 74.6
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 87,
+   "command_nodes_count": 15,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 6,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "coverartarchive-py-wasm",
+   "kind": "make-target",
+   "languages": [
+    "python"
+   ],
+   "manifest": "plugins/examples/Makefile",
+   "provenance": "build",
+   "root": "plugins/examples",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "coverartarchive-py.wasm",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "crypto-ticker",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "plugins/examples/crypto-ticker/go.mod",
+   "provenance": "build",
+   "root": "plugins/examples/crypto-ticker",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "crypto-ticker",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "crypto-ticker-wasm",
+   "kind": "make-target",
+   "languages": [
+    "python"
+   ],
+   "manifest": "plugins/examples/Makefile",
+   "provenance": "build",
+   "root": "plugins/examples",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "crypto-ticker.wasm",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "discord-rich-presence-rs",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "plugins/examples/discord-rich-presence-rs/Cargo.toml",
+   "provenance": "build",
+   "root": "plugins/examples/discord-rich-presence-rs",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "discord-rich-presence-rs",
+   "used_by": [],
+   "uses": [
+    "nd-pdk"
+   ]
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "discord-rich-presence-rs-wasm",
+   "kind": "make-target",
+   "languages": [
+    "python"
+   ],
+   "manifest": "plugins/examples/Makefile",
+   "provenance": "build",
+   "root": "plugins/examples",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "discord-rich-presence-rs.wasm",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 73,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 19,
    "frameworks": [
-    "chi",
+    "chi"
+   ],
+   "has_tool_start": true,
+   "id": "github-com-navidrome-navidrome",
+   "kind": "go-module",
+   "languages": [
+    "go",
+    "html",
+    "sql"
+   ],
+   "manifest": "go.mod",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 1149,
+   "surfaces": [],
+   "unit": "github.com/navidrome/navidrome",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "github-com-navidrome-navidrome-plugins-cmd-ndpgen",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "plugins/cmd/ndpgen/go.mod",
+   "provenance": "build",
+   "root": "plugins/cmd/ndpgen",
+   "source_files": 27,
+   "surfaces": [],
+   "unit": "github.com/navidrome/navidrome/plugins/cmd/ndpgen",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "github-com-navidrome-navidrome-plugins-pdk-go",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "plugins/pdk/go/go.mod",
+   "provenance": "build",
+   "root": "plugins/pdk/go",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "github.com/navidrome/navidrome/plugins/pdk/go",
+   "used_by": [
+    "crypto-ticker",
+    "minimal-plugin",
+    "partial-metadata-agent",
+    "test-artwork",
+    "test-cache-plugin",
+    "test-config",
+    "test-kvstore",
+    "test-library",
+    "test-lyrics",
+    "test-matcher",
+    "test-metadata-agent",
+    "test-scheduler",
+    "test-scrobble-retriever",
+    "test-scrobbler",
+    "test-sonic-similarity",
+    "test-storage-plugin",
+    "test-streams",
+    "test-subsonicapi-plugin",
+    "test-taskqueue",
+    "test-users",
+    "test-websocket",
+    "wikimedia-plugin"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "github-com-navidrome-navidrome-tools-ctxvariant",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "tools/ctxvariant/go.mod",
+   "provenance": "build",
+   "root": "tools/ctxvariant",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "github.com/navidrome/navidrome/tools/ctxvariant",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "github-com-navidrome-navidrome-tools-sqltext",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "tools/sqltext/go.mod",
+   "provenance": "build",
+   "root": "tools/sqltext",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "github.com/navidrome/navidrome/tools/sqltext",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "library-inspector-rs",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "plugins/examples/library-inspector-rs/Cargo.toml",
+   "provenance": "build",
+   "root": "plugins/examples/library-inspector-rs",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "library-inspector-rs",
+   "used_by": [],
+   "uses": [
+    "nd-pdk"
+   ]
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "library-inspector-rs-wasm",
+   "kind": "make-target",
+   "languages": [
+    "python"
+   ],
+   "manifest": "plugins/examples/Makefile",
+   "provenance": "build",
+   "root": "plugins/examples",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "library-inspector-rs.wasm",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "minimal-plugin",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "plugins/examples/minimal/go.mod",
+   "provenance": "build",
+   "root": "plugins/examples/minimal",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "minimal-plugin",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "minimal-wasm",
+   "kind": "make-target",
+   "languages": [
+    "python"
+   ],
+   "manifest": "plugins/examples/Makefile",
+   "provenance": "build",
+   "root": "plugins/examples",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "minimal.wasm",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "navidrome",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "contrib/docker-compose/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "navidrome",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "nd-pdk",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "plugins/pdk/rust/nd-pdk/Cargo.toml",
+   "provenance": "build",
+   "root": "plugins/pdk/rust/nd-pdk",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "nd-pdk",
+   "used_by": [
+    "discord-rich-presence-rs",
+    "library-inspector-rs",
+    "test-streams-rs",
+    "webhook-rs"
+   ],
+   "uses": [
+    "nd-pdk-capabilities",
+    "nd-pdk-host",
+    "nd-pdk-types"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "nd-pdk-capabilities",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "plugins/pdk/rust/nd-pdk-capabilities/Cargo.toml",
+   "provenance": "build",
+   "root": "plugins/pdk/rust/nd-pdk-capabilities",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "nd-pdk-capabilities",
+   "used_by": [
+    "nd-pdk"
+   ],
+   "uses": [
+    "nd-pdk-types"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "nd-pdk-host",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "plugins/pdk/rust/nd-pdk-host/Cargo.toml",
+   "provenance": "build",
+   "root": "plugins/pdk/rust/nd-pdk-host",
+   "source_files": 15,
+   "surfaces": [],
+   "unit": "nd-pdk-host",
+   "used_by": [
+    "nd-pdk"
+   ],
+   "uses": [
+    "nd-pdk-types"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "nd-pdk-types",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "plugins/pdk/rust/nd-pdk-types/Cargo.toml",
+   "provenance": "build",
+   "root": "plugins/pdk/rust/nd-pdk-types",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "nd-pdk-types",
+   "used_by": [
+    "nd-pdk",
+    "nd-pdk-capabilities",
+    "nd-pdk-host",
+    "test-streams-rs"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "nowplaying-py-wasm",
+   "kind": "make-target",
+   "languages": [
+    "python"
+   ],
+   "manifest": "plugins/examples/Makefile",
+   "provenance": "build",
+   "root": "plugins/examples",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "nowplaying-py.wasm",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "partial-metadata-agent",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/partial-metadata-agent/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/partial-metadata-agent",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "partial-metadata-agent",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "partial-metadata-agent-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "partial-metadata-agent.ndp",
+   "used_by": [],
+   "uses": [
+    "partial-metadata-agent.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "partial-metadata-agent-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "partial-metadata-agent.wasm",
+   "used_by": [
+    "partial-metadata-agent.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-artwork",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-artwork/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-artwork",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-artwork",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-artwork-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-artwork.ndp",
+   "used_by": [],
+   "uses": [
+    "test-artwork.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-artwork-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-artwork.wasm",
+   "used_by": [
+    "test-artwork.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-cache-plugin",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-cache-plugin/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-cache-plugin",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-cache-plugin",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-cache-plugin-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-cache-plugin.ndp",
+   "used_by": [],
+   "uses": [
+    "test-cache-plugin.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-cache-plugin-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-cache-plugin.wasm",
+   "used_by": [
+    "test-cache-plugin.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-config",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-config/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-config",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-config",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-config-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-config.ndp",
+   "used_by": [],
+   "uses": [
+    "test-config.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-config-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-config.wasm",
+   "used_by": [
+    "test-config.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-kvstore",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-kvstore/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-kvstore",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-kvstore",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-kvstore-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-kvstore.ndp",
+   "used_by": [],
+   "uses": [
+    "test-kvstore.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-kvstore-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-kvstore.wasm",
+   "used_by": [
+    "test-kvstore.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-library",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-library/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-library",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-library",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-library-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-library.ndp",
+   "used_by": [],
+   "uses": [
+    "test-library.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-library-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-library.wasm",
+   "used_by": [
+    "test-library.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-lyrics",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-lyrics/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-lyrics",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-lyrics",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-lyrics-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-lyrics.ndp",
+   "used_by": [],
+   "uses": [
+    "test-lyrics.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-lyrics-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-lyrics.wasm",
+   "used_by": [
+    "test-lyrics.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-matcher",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-matcher/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-matcher",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-matcher",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-matcher-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-matcher.ndp",
+   "used_by": [],
+   "uses": [
+    "test-matcher.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-matcher-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-matcher.wasm",
+   "used_by": [
+    "test-matcher.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-metadata-agent",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-metadata-agent/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-metadata-agent",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-metadata-agent",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-metadata-agent-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-metadata-agent.ndp",
+   "used_by": [],
+   "uses": [
+    "test-metadata-agent.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-metadata-agent-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-metadata-agent.wasm",
+   "used_by": [
+    "test-metadata-agent.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-scheduler",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-scheduler/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-scheduler",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-scheduler",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-scheduler-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-scheduler.ndp",
+   "used_by": [],
+   "uses": [
+    "test-scheduler.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-scheduler-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-scheduler.wasm",
+   "used_by": [
+    "test-scheduler.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-scrobble-retriever",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-scrobble-retriever/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-scrobble-retriever",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-scrobble-retriever",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-scrobble-retriever-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-scrobble-retriever.ndp",
+   "used_by": [],
+   "uses": [
+    "test-scrobble-retriever.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-scrobble-retriever-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-scrobble-retriever.wasm",
+   "used_by": [
+    "test-scrobble-retriever.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-scrobbler",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-scrobbler/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-scrobbler",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-scrobbler",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-scrobbler-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-scrobbler.ndp",
+   "used_by": [],
+   "uses": [
+    "test-scrobbler.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-scrobbler-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-scrobbler.wasm",
+   "used_by": [
+    "test-scrobbler.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-sonic-similarity",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-sonic-similarity/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-sonic-similarity",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-sonic-similarity",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-sonic-similarity-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-sonic-similarity.ndp",
+   "used_by": [],
+   "uses": [
+    "test-sonic-similarity.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-sonic-similarity-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-sonic-similarity.wasm",
+   "used_by": [
+    "test-sonic-similarity.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-storage-plugin",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-storage-plugin/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-storage-plugin",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-storage-plugin",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-storage-plugin-2-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-storage-plugin-2.ndp",
+   "used_by": [],
+   "uses": [
+    "test-storage-plugin-2.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-storage-plugin-2-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-storage-plugin-2.wasm",
+   "used_by": [
+    "test-storage-plugin-2.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-storage-plugin-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-storage-plugin.ndp",
+   "used_by": [],
+   "uses": [
+    "test-storage-plugin.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-storage-plugin-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-storage-plugin.wasm",
+   "used_by": [
+    "test-storage-plugin.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-streams",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-streams/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-streams",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "test-streams",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-streams-rs",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "plugins/testdata/test-streams-rs/Cargo.toml",
+   "provenance": "build",
+   "root": "plugins/testdata/test-streams-rs",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "test-streams-rs",
+   "used_by": [],
+   "uses": [
+    "nd-pdk",
+    "nd-pdk-types"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-streams-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-streams.ndp",
+   "used_by": [],
+   "uses": [
+    "test-streams.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-streams-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-streams.wasm",
+   "used_by": [
+    "test-streams.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-subsonicapi-plugin",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-subsonicapi-plugin/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-subsonicapi-plugin",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-subsonicapi-plugin",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-subsonicapi-plugin-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-subsonicapi-plugin.ndp",
+   "used_by": [],
+   "uses": [
+    "test-subsonicapi-plugin.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-subsonicapi-plugin-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-subsonicapi-plugin.wasm",
+   "used_by": [
+    "test-subsonicapi-plugin.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-taskqueue",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-taskqueue/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-taskqueue",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-taskqueue",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-taskqueue-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-taskqueue.ndp",
+   "used_by": [],
+   "uses": [
+    "test-taskqueue.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-taskqueue-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-taskqueue.wasm",
+   "used_by": [
+    "test-taskqueue.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-users",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-users/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-users",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-users",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-users-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-users.ndp",
+   "used_by": [],
+   "uses": [
+    "test-users.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-users-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-users.wasm",
+   "used_by": [
+    "test-users.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-websocket",
+   "kind": "go-module",
+   "languages": [],
+   "manifest": "plugins/testdata/test-websocket/go.mod",
+   "provenance": "build",
+   "root": "plugins/testdata/test-websocket",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "test-websocket",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-websocket-ndp",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-websocket.ndp",
+   "used_by": [],
+   "uses": [
+    "test-websocket.wasm"
+   ]
+  },
+  {
+   "command_nodes_count": 42,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test-websocket-wasm",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "plugins/testdata/Makefile",
+   "provenance": "build",
+   "root": "plugins/testdata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test-websocket.wasm",
+   "used_by": [
+    "test-websocket.ndp"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 12,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
     "react"
    ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "ui",
+   "kind": "npm-package",
    "languages": [
     "css",
     "go",
     "html",
-    "javascript",
-    "python",
-    "rust",
-    "sql"
+    "javascript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 1744,
+   "manifest": "ui/package.json",
+   "provenance": "build",
+   "root": "ui",
+   "source_files": 440,
    "surfaces": [],
-   "unit": "project",
+   "unit": "ui",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "webhook-rs",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "plugins/examples/webhook-rs/Cargo.toml",
+   "provenance": "build",
+   "root": "plugins/examples/webhook-rs",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "webhook-rs",
+   "used_by": [],
+   "uses": [
+    "nd-pdk"
+   ]
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "webhook-rs-wasm",
+   "kind": "make-target",
+   "languages": [
+    "python"
+   ],
+   "manifest": "plugins/examples/Makefile",
+   "provenance": "build",
+   "root": "plugins/examples",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "webhook-rs.wasm",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "wikimedia-plugin",
+   "kind": "go-module",
+   "languages": [
+    "go"
+   ],
+   "manifest": "plugins/examples/wikimedia/go.mod",
+   "provenance": "build",
+   "root": "plugins/examples/wikimedia",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "wikimedia-plugin",
+   "used_by": [],
+   "uses": [
+    "github.com/navidrome/navidrome/plugins/pdk/go"
+   ]
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "wikimedia-wasm",
+   "kind": "make-target",
+   "languages": [
+    "python"
+   ],
+   "manifest": "plugins/examples/Makefile",
+   "provenance": "build",
+   "root": "plugins/examples",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "wikimedia.wasm",
    "used_by": [],
    "uses": []
   }
@@ -342,7 +2363,75 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "coverartarchive-py-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 3
+     },
+     "python": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "crypto-ticker",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "crypto-ticker-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 3
+     },
+     "python": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "discord-rich-presence-rs",
     "libraries": [
      {
       "ecosystem": "crates",
@@ -359,12 +2448,53 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "base64"
+      "name": "extism-pdk"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "discord-rich-presence-rs-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 3
+     },
+     "python": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "github-com-navidrome-navidrome",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "jq",
+      "optional": true
      },
      {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "extism-pdk"
+      "ecosystem": "apt",
+      "name": "wixl",
+      "optional": true
      },
      {
       "ecosystem": "github-actions",
@@ -406,6 +2536,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "buildx"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "dessant/lock-threads"
      },
      {
@@ -414,7 +2548,31 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "golangci/golangci-lint"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "goreleaser/goreleaser"
      },
      {
       "ecosystem": "github-actions",
@@ -434,7 +2592,19 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "peter-evans/create-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
      },
      {
       "ecosystem": "go",
@@ -463,11 +2633,55 @@
      },
      {
       "ecosystem": "go",
+      "name": "dario.cat/mergo"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/Masterminds/semver/v3"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/andybalholm/cascadia"
      },
      {
       "ecosystem": "go",
+      "name": "github.com/apapsch/go-jsonmerge/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/atombender/go-jsonschema"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/aymerick/douceur"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/beorn7/perks"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/bmatcuk/doublestar/v4"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cespare/reflex"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cespare/xxhash/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/creack/pty"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/decred/dcrd/dcrec/secp256k1/v4"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/deluan/go-taglib"
      },
      {
       "ecosystem": "go",
@@ -503,11 +2717,19 @@
      },
      {
       "ecosystem": "go",
-      "name": "github.com/extism/go-pdk"
+      "name": "github.com/dylibso/observe-sdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/ebitengine/purego"
      },
      {
       "ecosystem": "go",
       "name": "github.com/extism/go-sdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/fsnotify/fsnotify"
      },
      {
       "ecosystem": "go",
@@ -531,6 +2753,22 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/go-logr/logr"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-openapi/jsonpointer"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-openapi/swag/jsonname"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-task/slim-sprig/v3"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/go-viper/encoding/ini"
      },
      {
@@ -539,15 +2777,35 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/gobwas/glob"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/goccy/go-json"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/goccy/go-yaml"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/gohugoio/hashstructure"
      },
      {
       "ecosystem": "go",
-      "name": "github.com/golangci/plugin-module-register"
+      "name": "github.com/google/go-cmp"
      },
      {
       "ecosystem": "go",
       "name": "github.com/google/go-pipeline"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/pprof"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/subcommands"
      },
      {
       "ecosystem": "go",
@@ -559,11 +2817,31 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/gorilla/css"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/mux"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/gorilla/websocket"
      },
      {
       "ecosystem": "go",
+      "name": "github.com/hashicorp/errwrap"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/hashicorp/go-multierror"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/ianlancetaylor/demangle"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/inconshreveable/mousetrap"
      },
      {
       "ecosystem": "go",
@@ -575,11 +2853,55 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/kballard/go-shellquote"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/klauspost/cpuid/v2"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/kr/pretty"
      },
      {
       "ecosystem": "go",
+      "name": "github.com/kr/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/blackmagic"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/dsig"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/dsig-secp256k1"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/httpcc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/httprc/v3"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/lestrrat-go/jwx/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/option/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/maruel/natural"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mfridman/interpolate"
      },
      {
       "ecosystem": "go",
@@ -591,7 +2913,19 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/mitchellh/go-wordwrap"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/munnerz/goautoneg"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/oapi-codegen/runtime"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/ogier/pflag"
      },
      {
       "ecosystem": "go",
@@ -607,6 +2941,10 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/pkg/errors"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/pmezard/go-difflib"
      },
      {
@@ -619,6 +2957,18 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/prometheus/client_model"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/prometheus/common"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/prometheus/procfs"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/rjeczalik/notify"
      },
      {
@@ -627,7 +2977,19 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/rogpeppe/go-internal"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/sabhiram/go-gitignore"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sagikazarmark/locafero"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sanity-io/litter"
      },
      {
       "ecosystem": "go",
@@ -635,7 +2997,39 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/segmentio/asm"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/sirupsen/logrus"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sosodev/duration"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/spf13/afero"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/spf13/cast"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/spf13/pflag"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/subosito/gotenv"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tetratelabs/wabin"
      },
      {
       "ecosystem": "go",
@@ -647,11 +3041,19 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/valyala/fastjson"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/xrash/smetrics"
      },
      {
       "ecosystem": "go",
       "name": "github.com/zeebo/xxh3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/proto/otlp"
      },
      {
       "ecosystem": "go",
@@ -663,7 +3065,23 @@
      },
      {
       "ecosystem": "go",
+      "name": "go.uber.org/multierr"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.yaml.in/yaml/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.yaml.in/yaml/v4"
+     },
+     {
+      "ecosystem": "go",
       "name": "golang.org/x/image"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/mod"
      },
      {
       "ecosystem": "go",
@@ -676,6 +3094,10 @@
      {
       "ecosystem": "go",
       "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/telemetry"
      },
      {
       "ecosystem": "go",
@@ -695,8 +3117,1830 @@
      },
      {
       "ecosystem": "go",
-      "name": "gopkg.in/yaml.v3"
+      "name": "google.golang.org/protobuf"
      },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/ini.v1"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/natefinch/npipe.v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [
+     "lastfm",
+     "listenbrainz"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 6
+     },
+     "caddy": {
+      "package/declared": 1
+     },
+     "chi": {
+      "package/declared": 1
+     },
+     "cobra": {
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 6
+     },
+     "docker-compose": {
+      "file/declared": 3
+     },
+     "ffmpeg": {
+      "source/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "golang": {
+      "extension/declared": 97,
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "golangcilint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 2
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "openapi": {
+      "file/declared": 3
+     },
+     "sqlite": {
+      "package/declared": 1
+     },
+     "testify": {
+      "package/declared": 1
+     },
+     "traefik": {
+      "package/declared": 1
+     },
+     "viper": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "github-com-navidrome-navidrome-plugins-cmd-ndpgen",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "github.com/Masterminds/semver/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-logr/logr"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-task/slim-sprig/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/go-cmp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/pprof"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/onsi/ginkgo/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/onsi/gomega"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/santhosh-tekuri/jsonschema/v6"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.yaml.in/yaml/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/mod"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/net"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sync"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/tools"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "extension/declared": 1,
+      "file/declared": 2
+     },
+     "rust": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "github-com-navidrome-navidrome-plugins-pdk-go",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "id": "testify",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "extension/declared": 12,
+      "file/declared": 1
+     },
+     "testify": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "github-com-navidrome-navidrome-tools-ctxvariant",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "github.com/golangci/plugin-module-register"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/mod"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sync"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/tools"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "github-com-navidrome-navidrome-tools-sqltext",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "github.com/golangci/plugin-module-register"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/mod"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sync"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/tools"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "library-inspector-rs",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "extism-pdk"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "library-inspector-rs-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 3
+     },
+     "python": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "minimal-plugin",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "minimal-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 3
+     },
+     "python": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "navidrome",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "nd-pdk",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "extism-pdk"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "nd-pdk-capabilities",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "extism-pdk"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "nd-pdk-host",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "extism-pdk"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "nd-pdk-types",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "extism-pdk"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "nowplaying-py-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 3
+     },
+     "python": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "partial-metadata-agent",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "partial-metadata-agent-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "partial-metadata-agent-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-artwork",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-artwork-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-artwork-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-cache-plugin",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-cache-plugin-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-cache-plugin-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-config",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-config-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-config-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-kvstore",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-kvstore-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-kvstore-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-library",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-library-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-library-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-lyrics",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-lyrics-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-lyrics-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-matcher",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-matcher-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-matcher-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-metadata-agent",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-metadata-agent-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-metadata-agent-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-scheduler",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-scheduler-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-scheduler-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-scrobble-retriever",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-scrobble-retriever-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-scrobble-retriever-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-scrobbler",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-scrobbler-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-scrobbler-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-sonic-similarity",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-sonic-similarity-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-sonic-similarity-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-storage-plugin",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-storage-plugin-2-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-storage-plugin-2-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-storage-plugin-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-storage-plugin-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-streams",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "extension/declared": 1,
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-streams-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-streams-rs",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "extism-pdk"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-streams-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-subsonicapi-plugin",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-subsonicapi-plugin-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-subsonicapi-plugin-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-taskqueue",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-taskqueue-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-taskqueue-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-users",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-users-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-users-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-websocket",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "test-websocket-ndp",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-websocket-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui",
+    "libraries": [
      {
       "ecosystem": "npm",
       "group": "dependencies",
@@ -1024,46 +5268,20 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "vite-plugin-pwa"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "rollup"
      }
     ],
-    "mentioned": [
-     "lastfm",
-     "listenbrainz"
-    ],
-    "resolved_libraries": 62,
+    "mentioned": [],
+    "resolved_libraries": 63,
     "technologies": {
      "bash": {
-      "extension/declared": 8
-     },
-     "caddy": {
-      "package/declared": 1
-     },
-     "cargo": {
-      "file/declared": 8
-     },
-     "chi": {
-      "package/declared": 1
-     },
-     "cobra": {
-      "package/declared": 1
-     },
-     "crates-io": {
-      "file/declared": 1
+      "extension/declared": 1
      },
      "css": {
       "extension/declared": 1
-     },
-     "dependabot": {
-      "file/declared": 1
-     },
-     "devcontainers": {
-      "file/declared": 1
-     },
-     "docker": {
-      "file/declared": 6
-     },
-     "docker-compose": {
-      "file/declared": 3
      },
      "dompurify": {
       "package/declared": 1
@@ -1071,20 +5289,8 @@
      "eslint": {
       "package/declared": 1
      },
-     "ffmpeg": {
-      "source/declared": 1
-     },
-     "github.actions": {
-      "file/declared": 8
-     },
      "golang": {
-      "extension/declared": 116,
-      "file/declared": 51,
-      "package/declared": 1
-     },
-     "golangcilint": {
-      "file/declared": 1,
-      "package/declared": 1
+      "extension/declared": 1
      },
      "google": {
       "package/declared": 1
@@ -1093,7 +5299,7 @@
       "package/declared": 1
      },
      "javascript": {
-      "extension/declared": 26
+      "extension/declared": 25
      },
      "jsdom": {
       "package/declared": 1
@@ -1101,30 +5307,17 @@
      "jsx": {
       "extension/declared": 22
      },
-     "make": {
-      "file/declared": 5
-     },
      "materialui": {
       "package/declared": 1
      },
      "nodejs": {
-      "file/declared": 1,
-      "package/declared": 2
+      "file/declared": 1
      },
      "npm": {
       "file/declared": 1
      },
-     "nvm": {
-      "file/declared": 1
-     },
-     "openapi": {
-      "file/declared": 3
-     },
      "prettier": {
       "package/declared": 1
-     },
-     "python": {
-      "extension/declared": 2
      },
      "react": {
       "package/declared": 1
@@ -1141,34 +5334,12 @@
      "redux": {
       "package/declared": 1
      },
-     "rust": {
-      "extension/declared": 9,
-      "file/declared": 8
-     },
-     "serde": {
-      "package/declared": 8
-     },
-     "serde-json": {
-      "package/declared": 8
-     },
-     "sqlite": {
-      "package/declared": 1
-     },
-     "testify": {
-      "package/declared": 2
-     },
      "testinglibrary": {
       "package/declared": 4
-     },
-     "traefik": {
-      "package/declared": 1
      },
      "typescript": {
       "extension/declared": 1,
       "file/declared": 1,
-      "package/declared": 1
-     },
-     "viper": {
       "package/declared": 1
      },
      "vite": {
@@ -1179,12 +5350,122 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "webhook-rs",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "extism-pdk"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "webhook-rs-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 3
+     },
+     "python": {
+      "extension/declared": 2
+     }
+    }
+   },
+   {
+    "id": "wikimedia-plugin",
+    "libraries": [
+     {
+      "ecosystem": "go",
+      "name": "../../pdk/go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-pdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/objx"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "golang": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "wikimedia-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 3
+     },
+     "python": {
+      "extension/declared": 2
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 14,
-   "scope": 29
+   "omission": 6,
+   "scope": 44
   },
   "technologies": [
    "bash",
@@ -1246,6 +5527,281 @@
     "mode": "start",
     "program": "npm",
     "root": "ui",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "go.mod#github.com/navidrome/navidrome",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/cmd/ndpgen/go.mod#github.com/navidrome/navidrome/plugins/cmd/ndpgen",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/cmd/ndpgen",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/examples/crypto-ticker/go.mod#crypto-ticker",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/examples/crypto-ticker",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/examples/minimal/go.mod#minimal-plugin",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/examples/minimal",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/examples/wikimedia/go.mod#wikimedia-plugin",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/examples/wikimedia",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/partial-metadata-agent/go.mod#partial-metadata-agent",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/partial-metadata-agent",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-artwork/go.mod#test-artwork",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-artwork",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-cache-plugin/go.mod#test-cache-plugin",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-cache-plugin",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-config/go.mod#test-config",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-config",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-kvstore/go.mod#test-kvstore",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-kvstore",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-library/go.mod#test-library",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-library",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-lyrics/go.mod#test-lyrics",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-lyrics",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-matcher/go.mod#test-matcher",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-matcher",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-metadata-agent/go.mod#test-metadata-agent",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-metadata-agent",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-scheduler/go.mod#test-scheduler",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-scheduler",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-scrobble-retriever/go.mod#test-scrobble-retriever",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-scrobble-retriever",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-scrobbler/go.mod#test-scrobbler",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-scrobbler",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-sonic-similarity/go.mod#test-sonic-similarity",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-sonic-similarity",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-storage-plugin/go.mod#test-storage-plugin",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-storage-plugin",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-streams/go.mod#test-streams",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-streams",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-subsonicapi-plugin/go.mod#test-subsonicapi-plugin",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-subsonicapi-plugin",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-taskqueue/go.mod#test-taskqueue",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-taskqueue",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-users/go.mod#test-users",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-users",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "plugins/testdata/test-websocket/go.mod#test-websocket",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": "plugins/testdata/test-websocket",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "release/wix/msitools.dockerfile",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": "release/wix",
     "service": null,
     "surface": null
    }

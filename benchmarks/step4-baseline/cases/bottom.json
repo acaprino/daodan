@@ -8,24 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "bottom",
   "commit": "7f0faeb32da8b77de15c0e26680fb7ab20bc9485",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "94e88518b31d7414b6b9b4e7b95175c3730dea9b91faace4a13d8a38b49c4b11",
-   "premap": "e151ecb1560300648cddc222be4c9cbbaea40492fb51267cadd70f3de41d2cd7",
-   "stack": "3df0ece235aca88d5a9765bdd57bbb78be593e6e2f0a2d5951c26356e9b7c1e5",
-   "technologies": "2f3c8b8b91149a102a5bf0faacaab6e4dc4d5cd8af4051dc67c307a346c7ac7d"
+   "modules": "458fedc525086ec7d26c7645762b113b1ecf9311ff6552bacf3db04c05ab1b98",
+   "premap": "d3661246073f9502a6949d5ccd5fea0af39e2978fc51154da9fc9176e13ee780",
+   "stack": "ac067d7566d4d5eeadd8952aaebd11352c0fc0ecc91fba0826476901a9076bd1",
+   "technologies": "ee0c224fd42788f38ff5410a2afc4b7f174faf21d23ee829180422fce6a0b199"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 2
+    "model_partial": 14
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 3,
-    "model_unit_missing": 2,
-    "no_analyzer": 3
+    "code_outside_units": 1,
+    "model_partial": 14,
+    "no_analyzer": 3,
+    "not_executed": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -34,10 +33,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -45,11 +69,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -57,12 +81,12 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.005,
-    "state": "not_needed"
+    "seconds": 149.35,
+    "state": "ran"
    },
    "cargo@1.99.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 46.078,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -85,11 +109,11 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.029,
+    "seconds": 0.52,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -109,11 +133,11 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "meson@1.12.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
@@ -121,7 +145,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.005,
+    "seconds": 0.004,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -141,7 +165,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -161,11 +185,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.006,
-    "state": "not_run"
+    "seconds": 86.307,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.009,
+    "seconds": 0.024,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -177,20 +201,20 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 9.76,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
@@ -206,14 +230,42 @@
    }
   },
   "repo": "https://github.com/ClementTsang/bottom",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.7,
-   "snapshot": 6.5
+   "find_modules": 293.2,
+   "snapshot": 11.0
   }
  },
  "runnable_baseline": [
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 30,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "bottom",
+   "kind": "cargo-crate",
+   "languages": [
+    "python",
+    "rust"
+   ],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 188,
+   "surfaces": [
+    "tui"
+   ],
+   "unit": "bottom",
+   "used_by": [
+    "schema_gen"
+   ],
+   "uses": []
+  },
   {
    "command_nodes_count": 2,
    "declared_starts_count": 0,
@@ -234,30 +286,6 @@
    "source_files": 4,
    "surfaces": [],
    "unit": "docs",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 2,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
-   "frameworks": [],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
-   "languages": [
-    "python",
-    "rust"
-   ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 189,
-   "surfaces": [
-    "tui"
-   ],
-   "unit": "project",
    "used_by": [],
    "uses": []
   },
@@ -283,57 +311,38 @@
    "unit": "schema",
    "used_by": [],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "schema-gen",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "scripts/schema_gen/Cargo.toml",
+   "provenance": "build",
+   "root": "scripts/schema_gen",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "schema_gen",
+   "used_by": [],
+   "uses": [
+    "bottom"
+   ]
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
    {
-    "id": "docs",
-    "libraries": [
-     {
-      "ecosystem": "pypi",
-      "id": "mkdocs",
-      "name": "mkdocs"
-     },
-     {
-      "ecosystem": "pypi",
-      "id": "mkdocs",
-      "name": "mkdocs-material"
-     },
-     {
-      "ecosystem": "pypi",
-      "name": "mdx-truly-sane-lists"
-     },
-     {
-      "ecosystem": "pypi",
-      "name": "mike"
-     },
-     {
-      "ecosystem": "pypi",
-      "name": "mkdocs-git-revision-date-localized-plugin"
-     },
-     {
-      "ecosystem": "pypi",
-      "name": "mkdocs-redirects"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "mkdocs": {
-      "package/declared": 2
-     },
-     "mkdocs-material": {
-      "package/declared": 1
-     },
-     "python": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "project",
+    "id": "bottom",
     "libraries": [
      {
       "ecosystem": "crates",
@@ -632,6 +641,18 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "ghcr.io/clementtsang/almalinux-8"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "rust-lang/crates-io-auth-action"
      },
      {
@@ -641,26 +662,38 @@
      {
       "ecosystem": "github-actions",
       "name": "signpath/github-action-submit-signing-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vmactions/freebsd-vm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vmactions/netbsd-vm"
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 215,
     "technologies": {
      "bash": {
       "extension/declared": 1
      },
      "cargo": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "clap": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "codecov": {
       "file/declared": 1,
       "package/declared": 1
      },
      "crates-io": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "crossterm": {
       "package/declared": 1
@@ -682,17 +715,61 @@
       "package/declared": 2
      },
      "rust": {
-      "extension/declared": 43,
-      "file/declared": 2
+      "extension/declared": 42,
+      "file/declared": 1
      },
      "serde": {
       "package/declared": 1
      },
      "serde-json": {
-      "package/declared": 2
+      "package/declared": 1
      },
      "tempfile-rust": {
       "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "docs",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "mkdocs",
+      "name": "mkdocs"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "mkdocs",
+      "name": "mkdocs-material"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mdx-truly-sane-lists"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mike"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocs-git-revision-date-localized-plugin"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocs-redirects"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 40,
+    "technologies": {
+     "mkdocs": {
+      "package/declared": 2
+     },
+     "mkdocs-material": {
+      "package/declared": 1
+     },
+     "python": {
+      "file/declared": 1
      }
     }
    },
@@ -705,7 +782,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 1,
     "technologies": {
      "bash": {
       "extension/declared": 1
@@ -714,12 +791,69 @@
       "file/declared": 1
      }
     }
+   },
+   {
+    "id": "schema-gen",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "itertools"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "schemars"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 195,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 11,
-   "scope": 12
+   "conflict": 1,
+   "omission": 10,
+   "scope": 13
   },
   "technologies": [
    "bash",
@@ -743,7 +877,30 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "3dfc9d0c4772cbdade69efde44f77bc145034f898e8e05e241ad660fd4ed55f8",
+    "declared_in": "scripts/schema_gen/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "scripts/schema_gen",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e0f9ae72c9f4d2d4f85bf49f3af67e2d8dff37b43d89d45fd9e954ebab831584",
+    "declared_in": "src/bin/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {
    ".": [
     "tui"

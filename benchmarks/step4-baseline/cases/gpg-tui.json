@@ -8,23 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "gpg-tui",
   "commit": "575dfc59b962a9965acff594637725a61bc9fd61",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "d4655178f0abf2a1a6978e1a275e75577c8ab61ce3bb6c60e5659dab0336a477",
-   "premap": "54c1a341fac700e5e07592b763881a5fcac55df4a3160244fd566b76b803f6ec",
-   "stack": "f2f0ccfd0cb21bf6ae27149888be86ef18e37a0f85deb87706b69d2b966338e2",
-   "technologies": "2df6cefa813b4ad3ff19c5d7d608325978170df4fe48bc3e15335f439f499e5c"
+   "modules": "d573fb3a381975cd6c0694f29e322ee8e47b0534b429184b7e3a7bdec6038df9",
+   "premap": "20c380e8fa1d8319e32ac58cd01a18585c737475c8932ddcd06c0fd3ffeb572a",
+   "stack": "6556169acfb0c122f06de62b1f2df782e0946cfe9692fd19d005c571bc88c7bc",
+   "technologies": "58e6db6082394eb9b43aa76c1446a62510716f97e2cfd6b334a98702cfaa6d29"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 1
+    "model_partial": 9
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 4,
-    "model_unit_missing": 1,
+    "model_partial": 9,
     "no_analyzer": 2
    },
    "stack": {
@@ -34,7 +31,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -45,11 +67,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -57,12 +79,12 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 205.682,
+    "state": "ran"
    },
    "cargo@1.99.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 42.744,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -73,8 +95,8 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 5.529,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.0,
@@ -85,7 +107,7 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.016,
+    "seconds": 0.276,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -121,7 +143,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.002,
+    "seconds": 0.02,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -137,11 +159,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -153,8 +175,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 83.23,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -182,34 +204,55 @@
    }
   },
   "repo": "https://github.com/orhun/gpg-tui",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 2.1
+   "find_modules": 337.8,
+   "snapshot": 2.9
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 3,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 1,
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
    "frameworks": [],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "app",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 17,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "gpg-tui",
+   "kind": "cargo-crate",
    "languages": [
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "Cargo.toml",
+   "provenance": "build",
    "root": ".",
    "source_files": 32,
-   "surfaces": [
-    "tui"
-   ],
-   "unit": "project",
+   "surfaces": [],
+   "unit": "gpg-tui",
    "used_by": [],
    "uses": []
   }
@@ -218,7 +261,21 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "app",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gpg-tui",
     "libraries": [
      {
       "ecosystem": "crates",
@@ -377,15 +434,23 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "softprops/action-gh-release"
      },
      {
       "ecosystem": "github-actions",
       "name": "taiki-e/install-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 331,
     "technologies": {
      "bash": {
       "extension/declared": 1
@@ -438,7 +503,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 3,
+   "omission": 5,
    "scope": 8
   },
   "technologies": [
@@ -460,11 +525,52 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
-  "surfaces_by_root": {
-   ".": [
-    "tui"
-   ]
-  }
+  "starts": [
+   {
+    "argv_sha256": "98306c18d3c434e67e46706c23372907c8d9fe0f8a812cf5c91f2e8cda931f4a",
+    "declared_in": "src/bin/completions.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b2640f2014cad1c8a307e2685e232543b723628f667f9ecb194f938c67916e63",
+    "declared_in": "src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": ".github/workflows/docker.yml#jobs.docker.steps.6",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "docker-compose.yml#services.app",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "app",
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
  }
 }

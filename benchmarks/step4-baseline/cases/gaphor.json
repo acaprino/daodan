@@ -8,21 +8,24 @@
   "ai_records_verified_stub": true,
   "case": "gaphor",
   "commit": "73a61ff50d37201d329e1dbb96b18d2a621bde20",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "ecf2540ea2fa5339c05aa93796ff0df7c83d47d5b00668327ec8915c9f6ea28a",
-   "premap": "2e071562bfa315110d54135c1a21aacc186e7212802f17c9ead4c6dd182fcb04",
-   "stack": "e510b8de1ebfd1b688de6d65284876ecbb2c7a5234395310328046e145aff2ac",
-   "technologies": "c2dd2256be9337e9c597bf357b1c62b884d466e13746336edb10588d9bff6339"
+   "modules": "de042b4c266d7021076f77318ad1dd03b13419b71bc0410b9bed18c568cf6baa",
+   "premap": "3334aa835e7c4f0600c2a618b325162282e50aaa47b46a85cb645ebfbd3bf138",
+   "stack": "2f46cad4153a04a4c4bc255942eab88e6ad29aff6290c5a7adaa27d38997502a",
+   "technologies": "7ac4e41d387d42ecc39ca740af94ffa68eaaaed51ea550a241b7356ba9720ef0"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 5
+    "model_failed": 1,
+    "model_partial": 14,
+    "ownership_ambiguous": 1
    },
    "premap": {
     "code_outside_units": 1,
-    "model_not_run": 5,
+    "model_failed": 1,
+    "model_partial": 14,
     "no_analyzer": 4
    },
    "stack": {
@@ -34,7 +37,44 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "bootstrap.pypa.io",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "install.python-poetry.org",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "poetry"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "poetry"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.002,
@@ -45,7 +85,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -53,23 +93,23 @@
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.016,
-    "state": "not_run"
+    "seconds": 163.903,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.002,
+    "seconds": 0.009,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.048,
+    "seconds": 0.054,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -77,11 +117,11 @@
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.003,
+    "seconds": 0.015,
     "state": "ran"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.005,
+    "seconds": 0.221,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -101,12 +141,12 @@
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 4.381,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.002,
@@ -117,7 +157,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.238,
+    "seconds": 0.076,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -129,39 +169,39 @@
     "state": "not_needed"
    },
    "poetry@2.5.0": {
-    "seconds": 0.004,
-    "state": "not_run"
+    "seconds": 29.003,
+    "state": "ran"
    },
    "procfile@daodan/premap/v3": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.008,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.01,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.005,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.046,
+    "seconds": 0.066,
     "state": "ran"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.029,
+    "seconds": 0.232,
     "state": "ran"
    },
    "renovate@44.239.1": {
-    "seconds": 0.015,
-    "state": "not_run"
+    "seconds": 82.704,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.017,
+    "seconds": 0.019,
     "state": "ran"
    },
    "sbt@1.13.1": {
@@ -177,7 +217,7 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.008,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
@@ -185,15 +225,15 @@
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
-    "seconds": 0.006,
-    "state": "not_run"
+    "seconds": 7.599,
+    "state": "ran"
    },
    "uv@0.11.28": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -202,21 +242,21 @@
    }
   },
   "repo": "https://github.com/gaphor/gaphor",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.8,
-   "snapshot": 23.1
+   "find_modules": 289.1,
+   "snapshot": 18.9
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 50,
+   "command_nodes_count": 37,
    "declared_starts_count": 1,
    "ecosystems": [
     "python"
    ],
-   "entries_or_images_count": 1,
+   "entries_or_images_count": 22,
    "frameworks": [
     "gtk",
     "sphinx"
@@ -263,6 +303,216 @@
    "unit": "gaphor-test-plugin",
    "used_by": [],
    "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "gaphor-iconset-icon-128x128-png",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "_packaging/macos/Makefile",
+   "provenance": "build",
+   "root": "_packaging/macos",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "gaphor.iconset/icon_128x128.png",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "gaphor-iconset-icon-128x128-2x-png",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "_packaging/macos/Makefile",
+   "provenance": "build",
+   "root": "_packaging/macos",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "gaphor.iconset/icon_128x128@2x.png",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "gaphor-iconset-icon-16x16-png",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "_packaging/macos/Makefile",
+   "provenance": "build",
+   "root": "_packaging/macos",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "gaphor.iconset/icon_16x16.png",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "gaphor-iconset-icon-16x16-2x-png",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "_packaging/macos/Makefile",
+   "provenance": "build",
+   "root": "_packaging/macos",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "gaphor.iconset/icon_16x16@2x.png",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "gaphor-iconset-icon-256x256-png",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "_packaging/macos/Makefile",
+   "provenance": "build",
+   "root": "_packaging/macos",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "gaphor.iconset/icon_256x256.png",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "gaphor-iconset-icon-256x256-2x-png",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "_packaging/macos/Makefile",
+   "provenance": "build",
+   "root": "_packaging/macos",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "gaphor.iconset/icon_256x256@2x.png",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "gaphor-iconset-icon-32x32-png",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "_packaging/macos/Makefile",
+   "provenance": "build",
+   "root": "_packaging/macos",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "gaphor.iconset/icon_32x32.png",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "gaphor-iconset-icon-32x32-2x-png",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "_packaging/macos/Makefile",
+   "provenance": "build",
+   "root": "_packaging/macos",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "gaphor.iconset/icon_32x32@2x.png",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "gaphor-iconset-icon-512x512-png",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "_packaging/macos/Makefile",
+   "provenance": "build",
+   "root": "_packaging/macos",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "gaphor.iconset/icon_512x512.png",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 13,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "make"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "gaphor-iconset-icon-512x512-2x-png",
+   "kind": "make-target",
+   "languages": [],
+   "manifest": "_packaging/macos/Makefile",
+   "provenance": "build",
+   "root": "_packaging/macos",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "gaphor.iconset/icon_512x512@2x.png",
+   "used_by": [],
+   "uses": []
   }
  ],
  "stack_baseline": {
@@ -271,6 +521,16 @@
    {
     "id": "gaphor",
     "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "libcairo2-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libgirepository-2.0-dev",
+      "optional": true
+     },
      {
       "ecosystem": "github-actions",
       "id": "github.codeql",
@@ -327,7 +587,23 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "fedora"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "flatpak/flatpak-github-actions"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "flatpak/flatpak-github-actions/flatpak-builder"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ghcr.io/flathub-infra/flatpak-github-actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action"
      },
      {
       "ecosystem": "github-actions",
@@ -355,6 +631,14 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "qltysh/qlty-action"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "qltysh/qlty-action/coverage"
      },
      {
@@ -363,7 +647,19 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "signpath/github-action-submit-signing-request"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "step-security/harden-runner"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "windows"
      },
      {
       "ecosystem": "pypi",
@@ -580,6 +876,10 @@
      },
      {
       "ecosystem": "pypi",
+      "name": "pyobjc-framework-cocoa"
+     },
+     {
+      "ecosystem": "pypi",
       "name": "reuse"
      },
      {
@@ -588,7 +888,7 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 0,
+    "resolved_libraries": 78,
     "technologies": {
      "bash": {
       "extension/declared": 2
@@ -620,9 +920,6 @@
      "jsdelivr": {
       "source/declared": 1
      },
-     "make": {
-      "file/declared": 1
-     },
      "pillow": {
       "package/declared": 1
      },
@@ -648,6 +945,116 @@
      },
      "sphinx": {
       "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gaphor-iconset-icon-128x128-2x-png",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gaphor-iconset-icon-128x128-png",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gaphor-iconset-icon-16x16-2x-png",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gaphor-iconset-icon-16x16-png",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gaphor-iconset-icon-256x256-2x-png",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gaphor-iconset-icon-256x256-png",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gaphor-iconset-icon-32x32-2x-png",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gaphor-iconset-icon-32x32-png",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gaphor-iconset-icon-512x512-2x-png",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "gaphor-iconset-icon-512x512-png",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "make": {
+      "file/declared": 1
      }
     }
    },
@@ -680,7 +1087,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 3,
-   "omission": 7,
+   "omission": 11,
    "scope": 8
   },
   "technologies": [

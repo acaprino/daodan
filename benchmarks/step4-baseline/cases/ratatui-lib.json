@@ -8,23 +8,20 @@
   "ai_records_verified_stub": true,
   "case": "ratatui-lib",
   "commit": "9ecdde77b658b899a447c076c264f9011df2d8a6",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "3614585e3cab1bc0b7421a8df947f002e94ddbe1bb59ca0465af52f5180f9549",
-   "premap": "f0161bed6f689f55c810c4aa14859861e3c867d6685a75de62ed67ac3cce8282",
-   "stack": "366f16e9a60c6dc332d8640745f85ee18ae0fe81424c042927d58a4f9f7b5e6f",
-   "technologies": "1b94527277634b69370874e26442f779b6b7b42baaed26944b39743c5a948844"
+   "modules": "8320d76c6917046e05c302c6e8b92369f1eebe9456efd4cdc79ea3d1cc98d745",
+   "premap": "07a8b4aa925deb0f5a95bbcd60bec9a15cba2f3fa4f1e95df595eeb51d33d925",
+   "stack": "895c2b9649bc4bd213ee1d70df31c1da30ae76c5ded88c30757dac6c7c4a0576",
+   "technologies": "6a6d25d7faf5fa38bb4b03f37c5f9cc015bd9461011aa77eafa0e163dc3bce59"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 45
+    "model_partial": 1
    },
    "premap": {
-    "code_outside_units": 19,
-    "model_not_run": 2,
-    "model_unit_missing": 45,
+    "model_partial": 1,
     "no_analyzer": 2
    },
    "stack": {
@@ -34,7 +31,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -45,11 +67,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -57,12 +79,12 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.008,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "cargo@1.99.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 44.942,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -73,7 +95,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.024,
+    "seconds": 0.029,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -97,7 +119,7 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
@@ -117,7 +139,7 @@
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
@@ -137,11 +159,11 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.006,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
@@ -153,8 +175,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.009,
-    "state": "not_run"
+    "seconds": 88.113,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -165,7 +187,7 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
@@ -182,34 +204,1147 @@
    }
   },
   "repo": "https://github.com/ratatui/ratatui",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.6,
-   "snapshot": 11.6
+   "find_modules": 133.7,
+   "snapshot": 13.6
   }
  },
  "runnable_baseline": [
   {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "advanced-widget-impl",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/advanced-widget-impl/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/advanced-widget-impl",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "advanced-widget-impl",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "async-github",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/async-github/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/async-github",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "async-github",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "canvas",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/canvas/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/canvas",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "canvas",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "chart",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/chart/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/chart",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "chart",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "color-explorer",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/color-explorer/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/color-explorer",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "color-explorer",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "colors-rgb",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/colors-rgb/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/colors-rgb",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "colors-rgb",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "constraint-explorer",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/constraint-explorer/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/constraint-explorer",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "constraint-explorer",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "constraints",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/constraints/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/constraints",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "constraints",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "custom-widget",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/custom-widget/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/custom-widget",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "custom-widget",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "demo",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/demo/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/demo",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "demo",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "demo2",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/demo2/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/demo2",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "demo2",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "flex",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/flex/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/flex",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "flex",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "gauge",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/gauge/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/gauge",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "gauge",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "hello-world",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/hello-world/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/hello-world",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "hello-world",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "hyperlink",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/hyperlink/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/hyperlink",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "hyperlink",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "inline",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/inline/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/inline",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "inline",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "inline-resizable",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/inline-resizable/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/inline-resizable",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "inline-resizable",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "input-form",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/input-form/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/input-form",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "input-form",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "minimal",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/minimal/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/minimal",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "minimal",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "modifiers",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/modifiers/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/modifiers",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "modifiers",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "mouse-drawing",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/mouse-drawing/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/mouse-drawing",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "mouse-drawing",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "panic",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/panic/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/panic",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "panic",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "popup",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/popup/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/popup",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "popup",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
    "command_nodes_count": 1,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 12,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "cargo-workspace",
+   "languages": [],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [
     "rstest"
    ],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "ratatui",
+   "kind": "cargo-crate",
    "languages": [
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
-   "root": ".",
-   "source_files": 259,
+   "manifest": "ratatui/Cargo.toml",
+   "provenance": "build",
+   "root": "ratatui",
+   "source_files": 41,
    "surfaces": [],
-   "unit": "project",
+   "unit": "ratatui",
+   "used_by": [
+    "advanced-widget-impl",
+    "async-github",
+    "canvas",
+    "chart",
+    "color-explorer",
+    "colors-rgb",
+    "constraint-explorer",
+    "constraints",
+    "custom-widget",
+    "demo",
+    "demo2",
+    "flex",
+    "gauge",
+    "hello-world",
+    "hyperlink",
+    "inline",
+    "inline-resizable",
+    "input-form",
+    "minimal",
+    "modifiers",
+    "mouse-drawing",
+    "panic",
+    "popup",
+    "ratatui-calendar",
+    "ratatui-state-examples",
+    "ratatui-termina",
+    "ratatui-termwiz",
+    "ratatui-widgets",
+    "release-header",
+    "scrollbar",
+    "table",
+    "table-detail-tea",
+    "todo-list",
+    "tracing",
+    "user-input",
+    "volatility-surface",
+    "weather",
+    "widget-ref-container"
+   ],
+   "uses": [
+    "ratatui-calendar",
+    "ratatui-core",
+    "ratatui-crossterm",
+    "ratatui-macros",
+    "ratatui-termina",
+    "ratatui-termion",
+    "ratatui-termwiz",
+    "ratatui-widgets"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "ratatui-calendar",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "ratatui-calendar/Cargo.toml",
+   "provenance": "build",
+   "root": "ratatui-calendar",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "ratatui-calendar",
+   "used_by": [
+    "ratatui"
+   ],
+   "uses": [
+    "ratatui",
+    "ratatui-core",
+    "ratatui-widgets"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "ratatui-core",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "ratatui-core/Cargo.toml",
+   "provenance": "build",
+   "root": "ratatui-core",
+   "source_files": 64,
+   "surfaces": [],
+   "unit": "ratatui-core",
+   "used_by": [
+    "ratatui",
+    "ratatui-calendar",
+    "ratatui-crossterm",
+    "ratatui-macros",
+    "ratatui-termina",
+    "ratatui-termion",
+    "ratatui-termwiz",
+    "ratatui-widgets"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "ratatui-crossterm",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "ratatui-crossterm/Cargo.toml",
+   "provenance": "build",
+   "root": "ratatui-crossterm",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "ratatui-crossterm",
+   "used_by": [
+    "ratatui"
+   ],
+   "uses": [
+    "ratatui-core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ratatui-macros",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "ratatui-macros/Cargo.toml",
+   "provenance": "build",
+   "root": "ratatui-macros",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "ratatui-macros",
+   "used_by": [
+    "ratatui"
+   ],
+   "uses": [
+    "ratatui-core",
+    "ratatui-widgets"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 11,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 22,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "ratatui-state-examples",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/concepts/state/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/concepts/state",
+   "source_files": 12,
+   "surfaces": [],
+   "unit": "ratatui-state-examples",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ratatui-termina",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "ratatui-termina/Cargo.toml",
+   "provenance": "build",
+   "root": "ratatui-termina",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "ratatui-termina",
+   "used_by": [
+    "ratatui"
+   ],
+   "uses": [
+    "ratatui",
+    "ratatui-core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ratatui-termion",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "ratatui-termion/Cargo.toml",
+   "provenance": "build",
+   "root": "ratatui-termion",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "ratatui-termion",
+   "used_by": [
+    "ratatui"
+   ],
+   "uses": [
+    "ratatui-core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ratatui-termwiz",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "ratatui-termwiz/Cargo.toml",
+   "provenance": "build",
+   "root": "ratatui-termwiz",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "ratatui-termwiz",
+   "used_by": [
+    "ratatui"
+   ],
+   "uses": [
+    "ratatui",
+    "ratatui-core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "rstest"
+   ],
+   "has_tool_start": false,
+   "id": "ratatui-widgets",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "ratatui-widgets/Cargo.toml",
+   "provenance": "build",
+   "root": "ratatui-widgets",
+   "source_files": 56,
+   "surfaces": [],
+   "unit": "ratatui-widgets",
+   "used_by": [
+    "ratatui",
+    "ratatui-calendar",
+    "ratatui-macros"
+   ],
+   "uses": [
+    "ratatui",
+    "ratatui-core"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "release-header",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/release-header/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/release-header",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "release-header",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "scrollbar",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/scrollbar/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/scrollbar",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "scrollbar",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "table",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/table/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/table",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "table",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "table-detail-tea",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/table-detail-tea/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/table-detail-tea",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "table-detail-tea",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "todo-list",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/todo-list/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/todo-list",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "todo-list",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "tracing",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/tracing/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/tracing",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "tracing",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "user-input",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/user-input/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/user-input",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "user-input",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "volatility-surface",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/volatility-surface/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/volatility-surface",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "volatility-surface",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "weather",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/weather/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/weather",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "weather",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "widget-ref-container",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/apps/widget-ref-container/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/apps/widget-ref-container",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "widget-ref-container",
+   "used_by": [],
+   "uses": [
+    "ratatui"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "xtask",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "xtask/Cargo.toml",
+   "provenance": "build",
+   "root": "xtask",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "xtask",
    "used_by": [],
    "uses": []
   }
@@ -218,245 +1353,169 @@
   "mentioned": [],
   "modules": [
    {
+    "id": "advanced-widget-impl",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "async-github",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "canvas",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "chart",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "color-explorer",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "colors-rgb",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "constraint-explorer",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "constraints",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "custom-widget",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "demo",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "demo2",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "flex",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "gauge",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "hello-world",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "hyperlink",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "inline",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "inline-resizable",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "input-form",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "minimal",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "modifiers",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "mouse-drawing",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "panic",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "popup",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
     "id": "project",
     "libraries": [
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "clap",
-      "name": "clap"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "crossterm",
-      "name": "crossterm"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "serde",
-      "name": "serde"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "tracing",
-      "name": "tracing"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "anstyle"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "bitflags"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "cfg-if"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "clap-verbosity-flag"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "color-eyre"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "compact_str"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "critical-section"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "document-features"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "duct"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "hashbrown"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "indoc"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "instability"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "itertools"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "jiff"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "kasuari"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "line-clipping"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "lru"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "palette"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "portable-atomic-util"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "strum"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "termina"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "termion"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "termwiz"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "thiserror"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tracing-subscriber"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "unicode-segmentation"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "unicode-truncate"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "unicode-width"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "id": "crossterm",
-      "name": "crossterm"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "id": "rstest",
-      "name": "rstest"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "id": "serde-json",
-      "name": "serde_json"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "chrono"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "color-eyre"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "criterion"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "critical-section"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "fakeit"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "indoc"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "jiff"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "pretty_assertions"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "rand"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "time"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "trybuild"
-     },
      {
       "ecosystem": "crates",
       "group": "workspace.dependencies",
@@ -673,6 +1732,42 @@
       "name": "unicode-width"
      },
      {
+      "ecosystem": "crates",
+      "name": "ratatui"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-calendar"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-crossterm"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-macros"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-termina"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-termion"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-termwiz"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-widgets"
+     },
+     {
       "ecosystem": "github-actions",
       "id": "codecov",
       "name": "codecov/codecov-action"
@@ -719,6 +1814,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "ghcr.io/zizmorcore/zizmor"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "marocchino/sticky-pull-request-comment"
      },
      {
@@ -728,6 +1827,10 @@
      {
       "ecosystem": "github-actions",
       "name": "release-plz/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "rust"
      },
      {
       "ecosystem": "github-actions",
@@ -743,6 +1846,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "zizmorcore/zizmor-action"
      }
     ],
@@ -750,10 +1857,7 @@
     "resolved_libraries": 0,
     "technologies": {
      "cargo": {
-      "file/declared": 11
-     },
-     "clap": {
-      "package/declared": 1
+      "file/declared": 1
      },
      "codecov": {
       "file/declared": 1,
@@ -762,27 +1866,770 @@
      "crates-io": {
       "file/declared": 1
      },
-     "crossterm": {
-      "package/declared": 4
-     },
      "dependabot": {
       "file/declared": 1
      },
      "github.actions": {
       "file/declared": 7
      },
+     "rust": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ratatui",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "document-features"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "instability"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "palette"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "crossterm",
+      "name": "crossterm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "criterion"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "fakeit"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "indoc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "jiff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "pretty_assertions"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-calendar"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-crossterm"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-macros"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-termina"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-termion"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-termwiz"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-widgets"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 287,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crossterm": {
+      "package/declared": 1
+     },
      "rstest": {
-      "package/declared": 5
+      "package/declared": 1
      },
      "rust": {
-      "extension/declared": 38,
-      "file/declared": 11
+      "extension/declared": 5,
+      "file/declared": 1
      },
      "serde": {
-      "package/declared": 3
+      "package/declared": 1
      },
      "serde-json": {
-      "package/declared": 2
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ratatui-calendar",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "document-features"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "jiff"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "crossterm",
+      "name": "crossterm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "color-eyre"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "time"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-widgets"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 274,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crossterm": {
+      "package/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ratatui-core",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anstyle"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "compact_str"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "critical-section"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "document-features"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hashbrown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "itertools"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "kasuari"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lru"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "palette"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-segmentation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-truncate"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-width"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "critical-section"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "indoc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "pretty_assertions"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 74,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 12,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ratatui-crossterm",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "crossterm",
+      "name": "crossterm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "cfg-if"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "document-features"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "instability"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-core"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 123,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crossterm": {
+      "package/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ratatui-macros",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "trybuild"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-core"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-widgets"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 75,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 3,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ratatui-state-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "ratatui-termina",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "document-features"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "instability"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "termina"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "color-eyre"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-core"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 214,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ratatui-termion",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "document-features"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "instability"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "termion"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-core"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 52,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ratatui-termwiz",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "document-features"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "termwiz"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-core"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 189,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ratatui-widgets",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bitflags"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "document-features"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "indoc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "instability"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "itertools"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "line-clipping"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "portable-atomic-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "strum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-segmentation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "unicode-width"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "crossterm",
+      "name": "crossterm"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rstest",
+      "name": "rstest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "color-eyre"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "pretty_assertions"
+     },
+     {
+      "ecosystem": "crates",
+      "name": "ratatui-core"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 237,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "crossterm": {
+      "package/declared": 1
+     },
+     "rstest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 8,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "release-header",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "scrollbar",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "table",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "table-detail-tea",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "todo-list",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "tracing",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "user-input",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "volatility-surface",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "weather",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "widget-ref-container",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "xtask",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "clap-verbosity-flag"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "color-eyre"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "duct"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tracing-subscriber"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 84,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "clap": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 1
      },
      "tracing": {
       "package/declared": 1
@@ -792,8 +2639,8 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 36,
-   "scope": 7
+   "omission": 6,
+   "scope": 17
   },
   "technologies": [
    "cargo",
@@ -812,7 +2659,503 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "05452c32147db4dc53dbb64e1c8a45ec5195520156ac5fd2b78badf849536db6",
+    "declared_in": "xtask/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "xtask",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "06b804795efd57bbf09e32c6a911d5fa4551c95418e62d3dc48c56f52a6a10b1",
+    "declared_in": "examples/apps/hello-world/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/hello-world",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "0a28fc804367e138b70dacf3088ecf81b8cd348e0edc49c873eba731fe4321b0",
+    "declared_in": "examples/apps/demo/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/demo",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "0daf4651a0f2605b002b60aa2a14d951a74ab92c25e872a699d4e58faa73053c",
+    "declared_in": "examples/concepts/state/src/bin/stateful-widget.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/concepts/state",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1306de75a385163846bbcac8f0569b0a1e2412a63b4c9bb1b3c4b588e8e91e8c",
+    "declared_in": "examples/apps/color-explorer/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/color-explorer",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "139aafb0ba92ccfd6f941e939aea5cae5909e6af1d2ca181f7b7431281ae6981",
+    "declared_in": "examples/apps/canvas/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/canvas",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "16c24b01e0125ca625916ee945a5415d67bbf0c8d6b46819115a54e8e548a7f1",
+    "declared_in": "examples/concepts/state/src/bin/component-trait.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/concepts/state",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1d66cdc9df4fb6f6d6b4d84fb8c8707fcdf6fa0802fadaad407fcc99aee8a02d",
+    "declared_in": "examples/apps/widget-ref-container/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/widget-ref-container",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1f17830a5f361f72455b317e45284a296b1e15a7050b434a17e4831b447f22aa",
+    "declared_in": "examples/apps/inline-resizable/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/inline-resizable",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "2cb643d156fc9a67e700190a7d8677dcf3fad2eda18dfa4ad9d742ed32bccc5e",
+    "declared_in": "examples/apps/user-input/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/user-input",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "36c717ec7668cdbe98c7ed56d92886ae15bf50fbd1cadfbd374467a1964ae8e6",
+    "declared_in": "examples/apps/todo-list/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/todo-list",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "3d2da9da42a72adcd20026e726c2eca0f5eee0ea11f1c78025f062ab36d4f602",
+    "declared_in": "examples/apps/modifiers/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/modifiers",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "4db45b9f25caceb4977f67c92532555ceab04573d8312795c80e0bad75a2d6fb",
+    "declared_in": "examples/apps/table/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/table",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "55b460b85d4be4e520933d718f540cea7556be235aa12c6e20aeedde0cd6335f",
+    "declared_in": "examples/apps/chart/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/chart",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "56d914fc00ade78528919c540bd760e53735c92ec66f1b9760e6534b543c588a",
+    "declared_in": "examples/concepts/state/src/bin/nested-mutable-widget.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/concepts/state",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "6820b409bc2f8b11832b8cf755b76963e0616ee93e798fad196bacebdbcf0ebf",
+    "declared_in": "examples/concepts/state/src/bin/widget-with-mutable-ref.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/concepts/state",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "69f47b9e5919de82c6f6f1afa5165d49c9c78a6e583221b47879bfcb7998248b",
+    "declared_in": "examples/apps/colors-rgb/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/colors-rgb",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "7cc0ae6f29637d0abf2b8f4b3bd459d4790ccb53a058a75ca87cef5a2f1c9bd0",
+    "declared_in": "examples/concepts/state/src/bin/refcell.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/concepts/state",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "7d23d5345aa23cfc91bacf1ed47605762237ebf25f531b1ef39841b04ebfbdaa",
+    "declared_in": "examples/apps/mouse-drawing/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/mouse-drawing",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "827fd2d688a37234b19931b3f12cb2c5abd5262a0fa60e0c01edf5dc9bf2d0c4",
+    "declared_in": "examples/apps/gauge/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/gauge",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "994adef176996f436338ce09f5c4107f15bac6d832f3c737b1423edd738c229d",
+    "declared_in": "examples/concepts/state/src/bin/immutable-consuming.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/concepts/state",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "9a55d19d97a3d86275472b1724330d7a755f68461f80cbb479995bd31e20ec81",
+    "declared_in": "examples/concepts/state/src/bin/nested-stateful-widget.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/concepts/state",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "9b551aa9db9efe61e46815edfa887fa89c3a063004ae5949de8851512f6e8758",
+    "declared_in": "examples/apps/demo2/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/demo2",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "9f1a97a561dc183a17798af9c03f540191dd308a40b2d3feefbbc0bb67fc02fe",
+    "declared_in": "examples/apps/scrollbar/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/scrollbar",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "a1caada38e78a5feee30f80e70ae0703bdb2125ee268052134ea279fedfe6ee9",
+    "declared_in": "examples/concepts/state/src/bin/mutable-function.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/concepts/state",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "a255ce27c94fc1dc1103189c19299fe3a3f3a6f4f9ae6928fab20b5cc277cc95",
+    "declared_in": "examples/apps/constraints/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/constraints",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "bae4197a00bfdafe429e58d3f6dd86e6e1bb74aff55b3c9370860133aeca7f8f",
+    "declared_in": "examples/concepts/state/src/bin/immutable-function.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/concepts/state",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c48f4207fa13f74606845d6d8a962f58ff3fef6b4ab8cbae35f8fd8bb7cb24f6",
+    "declared_in": "examples/apps/hyperlink/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/hyperlink",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c7196c91423ab9443d616808f3bb1175b09609a52105ff61d61b8d8bd506f0e0",
+    "declared_in": "examples/apps/input-form/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/input-form",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c74d14cc5fbd7c9b3e5cbd4fdc64b801f08568fe661a3c142f35e9cc0e1ffed6",
+    "declared_in": "examples/apps/panic/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/panic",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c9d938b44b1171826d5b6a36ce8772f2fdc4ffd686efbfcae4daf04ba68e8474",
+    "declared_in": "examples/apps/table-detail-tea/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/table-detail-tea",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cb27804708e7a4548a66b7982b93b77edd16183ea5a192edb2db0995d54dbd1d",
+    "declared_in": "examples/apps/advanced-widget-impl/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/advanced-widget-impl",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cc34e453020d5ece1aff7a2a6100680900739d971ec15985c185036acddccc5b",
+    "declared_in": "examples/apps/popup/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/popup",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cc38a272bd5099b51fc514d3edc21bcdf57bf94bd7a38ffc16c5d16138ae252d",
+    "declared_in": "examples/concepts/state/src/bin/mutable-widget.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/concepts/state",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cea25ed7588a496ba2235a2ac6cb6c5daf42ed77e54f13ac6548bf6414ed642e",
+    "declared_in": "examples/apps/inline/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/inline",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e31a64e8b7ad241fd22aca6baf1c72ada1cf0dc6462c9794e67fc7ee0a8d0586",
+    "declared_in": "examples/concepts/state/src/bin/immutable-shared-ref.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/concepts/state",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e34be8f1738a76f3fce561de432d3df9a3a196a62eaf3e9e5230a3b33ca212e3",
+    "declared_in": "examples/apps/tracing/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/tracing",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e542af276ce7e6b2d7808b9ff7e1912421097f7e5fdc599b0d875ee8e219c614",
+    "declared_in": "examples/apps/weather/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/weather",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e8dad14e9f886a916abe77aba493f6474d42b785c588af3b2247b4c57c0f3e2d",
+    "declared_in": "examples/apps/constraint-explorer/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/constraint-explorer",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ed73f15474e7d96b2ad28cd8d9cf9e9a834265a1e639ca1492690afd02ce332d",
+    "declared_in": "examples/apps/minimal/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/minimal",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f3389cbab1d5a0517e5acc1f05be4b1d4c43fcb719a3593e2a7f41b109eb47f6",
+    "declared_in": "examples/apps/custom-widget/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/custom-widget",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f65e24c13eaeee71ebc8839e3a09b682428abd16b39934dfcd18096a139e306a",
+    "declared_in": "examples/apps/async-github/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/async-github",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f85295d6791cdf81770ca5c684a6a71d45903086b83a730908cbcf6f75982ee6",
+    "declared_in": "examples/apps/volatility-surface/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/volatility-surface",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "fbda464d8812b0faf52bd1ac3bfab879c45c907b02f9cd923da959e8de33d01b",
+    "declared_in": "examples/apps/release-header/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/release-header",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ffb5cd36cccececf9d46b081497ee2c4d5753358cc206fb65259617965355f8c",
+    "declared_in": "examples/apps/flex/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/apps/flex",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

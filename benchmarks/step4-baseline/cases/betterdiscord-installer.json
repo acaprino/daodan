@@ -27,23 +27,24 @@
   "ai_records_verified_stub": true,
   "case": "betterdiscord-installer",
   "commit": "ee51577234459dff98cd206cbaf78dae70b9b9d6",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "6155674acec6ec39fce53b52ae03013a3866bff637c43cae47d88b9da6ae3695",
-   "premap": "a1df4a5c12f35300f96a30d67221adc626a0e1895c708a9a5de0c4354d6d2a96",
-   "stack": "dff0fad5f8ab06e4fd5afe7317fe2beaa09fdb60d72f6a0a3c116ea56e732250",
-   "technologies": "3440bd1eb7895899627131d90bc2569916df5d32b85eb84c9b6db2081e086cb1"
+   "modules": "57a9cd12af7447fb6fe0496a26143b5ebeb1ab67dba8e726a18d7510435e9693",
+   "premap": "97ce5cad5b3d9f0fc0330e4108067a659639ce76d427a107b8222850eeccf356",
+   "stack": "5a47d44e7073afe16fde04a1169575bbc0b9c91ca6b166487918c7618a71f2a0",
+   "technologies": "ecaeaffbeffad6b58023450a3d005116130c55e4561a274226df008e8566353b"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 6,
-    "model_unit_missing": 3
+    "model_failed": 1,
+    "model_partial": 4
    },
    "premap": {
-    "code_outside_units": 6,
-    "model_not_run": 6,
-    "model_unit_missing": 3,
+    "code_outside_units": 1,
+    "lifecycle_scripts_not_run": 2,
+    "model_failed": 1,
+    "model_partial": 4,
     "no_analyzer": 2
    },
    "stack": {
@@ -55,10 +56,35 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -66,11 +92,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -90,19 +116,19 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.006,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.006,
+    "seconds": 0.448,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -114,15 +140,15 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 13.766,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
@@ -150,24 +176,24 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.017,
+    "seconds": 0.546,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 25.439,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.001,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 1.214,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.001,
-    "state": "not_run"
+   "npm@bun": {
+    "seconds": 23.171,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -178,7 +204,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -186,7 +212,7 @@
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -194,8 +220,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 109.308,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -206,12 +232,12 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 10.782,
+    "state": "ran"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 29.575,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
@@ -227,43 +253,69 @@
    }
   },
   "repo": "https://github.com/BetterDiscord/Installer",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.7,
-   "snapshot": 4.0
+   "find_modules": 215.1,
+   "snapshot": 6.0
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 21,
-   "declared_starts_count": 0,
-   "ecosystems": [],
+   "command_nodes_count": 10,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "npm"
+   ],
    "entries_or_images_count": 1,
    "frameworks": [
     "sveltejs",
-    "sveltekit",
-    "wails"
+    "sveltekit"
    ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "betterdiscord-installer",
+   "kind": "npm-package",
    "languages": [
     "css",
-    "go",
     "html",
     "javascript",
     "svelte",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "frontend/package.json",
+   "provenance": "build",
+   "root": "frontend",
+   "source_files": 52,
+   "surfaces": [],
+   "unit": "betterdiscord-installer",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 15,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 6,
+   "frameworks": [
+    "wails"
+   ],
+   "has_tool_start": true,
+   "id": "installer",
+   "kind": "go-module",
+   "languages": [
+    "go",
+    "javascript"
+   ],
+   "manifest": "go.mod",
+   "provenance": "build",
    "root": ".",
-   "source_files": 87,
+   "source_files": 35,
    "surfaces": [
     "webview"
    ],
-   "unit": "project",
+   "unit": "installer",
    "used_by": [],
    "uses": []
   }
@@ -274,46 +326,8 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "betterdiscord-installer",
     "libraries": [
-     {
-      "ecosystem": "github-actions",
-      "id": "bunsh",
-      "name": "oven-sh/setup-bun"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/checkout"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/setup-go"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "actions/upload-artifact"
-     },
-     {
-      "ecosystem": "github-actions",
-      "name": "goreleaser/goreleaser-action"
-     },
-     {
-      "ecosystem": "go",
-      "id": "wails",
-      "name": "github.com/wailsapp/wails/v2"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/pkg/browser"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/shirou/gopsutil/v3"
-     },
-     {
-      "ecosystem": "go",
-      "name": "github.com/tc-hib/winres"
-     },
      {
       "ecosystem": "npm",
       "group": "devDependencies",
@@ -425,17 +439,11 @@
       "name": "typescript-eslint"
      }
     ],
-    "mentioned": [
-     "github"
-    ],
+    "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "bash": {
-      "extension/declared": 1
-     },
      "bunsh": {
-      "file/declared": 1,
-      "package/declared": 3
+      "file/declared": 1
      },
      "css": {
       "extension/declared": 1
@@ -444,15 +452,8 @@
       "file/declared": 1,
       "package/declared": 1
      },
-     "github.actions": {
-      "file/declared": 3
-     },
-     "golang": {
-      "extension/declared": 6,
-      "file/declared": 3
-     },
      "javascript": {
-      "extension/declared": 5
+      "extension/declared": 4
      },
      "jsdom": {
       "package/declared": 1
@@ -466,9 +467,6 @@
      },
      "sveltekit": {
       "package/declared": 1
-     },
-     "task": {
-      "file/declared": 1
      },
      "testinglibrary": {
       "package/declared": 3
@@ -484,6 +482,236 @@
      },
      "vitest": {
       "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "installer",
+    "libraries": [
+     {
+      "ecosystem": "apt",
+      "name": "libgtk-3-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "apt",
+      "name": "libwebkit2gtk-4.1-dev",
+      "optional": true
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "bunsh",
+      "name": "oven-sh/setup-bun"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "bun"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "goreleaser/goreleaser"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "goreleaser/goreleaser-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "go",
+      "id": "wails",
+      "name": "github.com/wailsapp/wails/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/bep/debounce"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-ole/go-ole"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/godbus/dbus/v5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/uuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/websocket"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jchv/go-winloader"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/labstack/echo/v4"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/labstack/gommon"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leaanthony/go-ansi-parser"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leaanthony/gosod"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leaanthony/slicer"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leaanthony/u"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lufia/plan9stats"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-colorable"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-isatty"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/nfnt/resize"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pkg/browser"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pkg/errors"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/power-devops/perfstat"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rivo/uniseg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/samber/lo"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/shirou/gopsutil/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/shoenig/go-m1cpu"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tc-hib/winres"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tklauser/go-sysconf"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tklauser/numcpus"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tkrajina/go-reflector"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/valyala/bytebufferpool"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/valyala/fasttemplate"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/wailsapp/go-webview2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/wailsapp/mimetype"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/yusufpapurcu/wmi"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/crypto"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/image"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/net"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bunsh": {
+      "package/declared": 3
+     },
+     "github.actions": {
+      "file/declared": 3
+     },
+     "golang": {
+      "extension/declared": 6,
+      "file/declared": 3
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "task": {
+      "file/declared": 1
      },
      "wails": {
       "file/declared": 1,
@@ -494,7 +722,7 @@
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 3,
+   "omission": 7,
    "scope": 10
   },
   "technologies": [
@@ -528,6 +756,28 @@
     "mode": "dev",
     "program": "bun",
     "root": "frontend",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "7fc2c1ce7774419a3d02e817ec4ad85103cf0583067d320d82627d831e0b43a1",
+    "declared_in": "go.mod#installer/scripts/winres",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "go.mod#installer",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": ".",
     "service": null,
     "surface": null
    }

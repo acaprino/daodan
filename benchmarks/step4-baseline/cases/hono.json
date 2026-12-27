@@ -8,30 +8,32 @@
   "ai_records_verified_stub": true,
   "case": "hono",
   "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "fe4ac98908c152e48df6864e9bb2dba94334c99755f45c188710fe9eb67978fd",
-   "premap": "7575683ae5b7ca6c79abaddc1d110c867b253e62575b25c7c12ebc6987f3c061",
-   "stack": "2fda467cafeff9c1d9317876ff13b994e6941a160b1dad7fc058c3e391ff5363",
-   "technologies": "311d5d54add984bbe3604416e0a3b66e557d204fe3add3146a2a3b1b99a797ef"
+   "modules": "e7bb70f853d126dd9861518796b8ca6793134657fab99cd2053af91b889abd40",
+   "premap": "30e282e8d747a455c8096b5fde375ae02cdd665a75b0f95106d135b48c3ce46c",
+   "stack": "98685768859e95be6837eb27b2c5af6eff0c6ccc4ccd1f2da02fabc6b0e4a3d0",
+   "technologies": "987e6ec15f88203d4846c01d7c48e7a59ffce4e8bdbafab61ecd60189c531721"
   },
   "gaps": {
    "modules": {
     "deno_specifier_unread": 4,
-    "member_missing": 8,
-    "model_not_run": 4,
-    "model_unit_missing": 14,
+    "model_failed": 3,
+    "model_partial": 15,
     "ownership_ambiguous": 2
    },
    "premap": {
-    "code_outside_units": 3,
     "deno_specifier_unread": 4,
-    "model_not_run": 4,
-    "model_unit_missing": 14,
+    "generation_failed": 1,
+    "lifecycle_scripts_not_run": 4,
+    "model_failed": 3,
+    "model_partial": 15,
     "no_analyzer": 1,
     "not_executed": 1,
-    "ownership_ambiguous": 2
+    "ownership_ambiguous": 2,
+    "restore_failed": 9,
+    "toolchain_unavailable": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -40,10 +42,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -51,19 +78,19 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.003,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.008,
+    "seconds": 0.015,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -71,11 +98,11 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.03,
+    "seconds": 0.034,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -87,11 +114,11 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.007,
+    "seconds": 0.274,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -103,27 +130,27 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.001,
-    "state": "not_needed"
-   },
-   "lerna@daodan/premap/v2": {
-    "seconds": 0.001,
-    "state": "not_needed"
-   },
-   "make@4.3": {
     "seconds": 0.002,
     "state": "not_needed"
    },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
    "meson@1.12.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.011,
+    "seconds": 0.554,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -131,27 +158,27 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.08,
+    "seconds": 0.096,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
-   },
-   "npm-start@daodan/premap/v9": {
-    "seconds": 0.002,
+    "seconds": 267.02,
     "state": "ran"
    },
-   "npm-tests@daodan/premap/v10": {
+   "npm-start@daodan/premap/v9": {
     "seconds": 0.003,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.001,
-    "state": "not_run"
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.285,
+    "state": "ran"
+   },
+   "npm@bun+pnpm+yarn": {
+    "seconds": 34.429,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -159,24 +186,24 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.009,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.009,
-    "state": "not_run"
+    "seconds": 116.695,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -187,19 +214,19 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 72.93,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -208,16 +235,129 @@
    }
   },
   "repo": "https://github.com/honojs/hono",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.9,
-   "snapshot": 16.0
+   "find_modules": 494.0,
+   "snapshot": 25.9
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "honojs"
+   ],
+   "has_tool_start": false,
+   "id": "hono-aws-lambda",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "adapters/aws-lambda/package.json",
+   "provenance": "build",
+   "root": "adapters/aws-lambda",
+   "source_files": 12,
+   "surfaces": [],
+   "unit": "@hono/aws-lambda",
+   "used_by": [],
+   "uses": [
+    "hono"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "honojs"
+   ],
+   "has_tool_start": false,
+   "id": "hono-bun",
+   "kind": "npm-package",
+   "languages": [
+    "html",
+    "typescript"
+   ],
+   "manifest": "adapters/bun/package.json",
+   "provenance": "build",
+   "root": "adapters/bun",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "@hono/bun",
+   "used_by": [],
+   "uses": [
+    "hono"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "honojs"
+   ],
+   "has_tool_start": false,
+   "id": "hono-cloudflare-workers",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "adapters/cloudflare-workers/package.json",
+   "provenance": "build",
+   "root": "adapters/cloudflare-workers",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "@hono/cloudflare-workers",
+   "used_by": [],
+   "uses": [
+    "hono"
+   ]
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "honojs"
+   ],
+   "has_tool_start": false,
+   "id": "deno@adapters/deno",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "adapters/deno/package.json",
+   "provenance": "build",
+   "root": "adapters/deno",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "@hono/deno@adapters/deno@npm",
+   "used_by": [],
+   "uses": [
+    "hono"
+   ]
+  },
+  {
+   "command_nodes_count": 4,
    "declared_starts_count": 0,
    "ecosystems": [
     "deno"
@@ -237,12 +377,40 @@
    "root": "adapters/deno",
    "source_files": 9,
    "surfaces": [],
-   "unit": "@hono/deno",
+   "unit": "@hono/deno@adapters/deno@deno",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 2,
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "honojs"
+   ],
+   "has_tool_start": false,
+   "id": "hono-lambda-edge",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "adapters/lambda-edge/package.json",
+   "provenance": "build",
+   "root": "adapters/lambda-edge",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "@hono/lambda-edge",
+   "used_by": [],
+   "uses": [
+    "hono"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
    "declared_starts_count": 0,
    "ecosystems": [
     "deno"
@@ -262,83 +430,7 @@
    "root": "adapters/netlify",
    "source_files": 6,
    "surfaces": [],
-   "unit": "@hono/netlify",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 2,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "honojs"
-   ],
-   "has_tool_start": false,
-   "id": "aws-lambda",
-   "kind": "workspace-member",
-   "languages": [
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "adapters/aws-lambda",
-   "source_files": 12,
-   "surfaces": [],
-   "unit": "aws-lambda",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 2,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "honojs"
-   ],
-   "has_tool_start": false,
-   "id": "bun",
-   "kind": "workspace-member",
-   "languages": [
-    "html",
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "adapters/bun",
-   "source_files": 13,
-   "surfaces": [],
-   "unit": "bun",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 2,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "honojs"
-   ],
-   "has_tool_start": false,
-   "id": "cloudflare-workers",
-   "kind": "workspace-member",
-   "languages": [
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "adapters/cloudflare-workers",
-   "source_files": 13,
-   "surfaces": [],
-   "unit": "cloudflare-workers",
+   "unit": "@hono/netlify@adapters/netlify@deno",
    "used_by": [],
    "uses": []
   },
@@ -346,6 +438,7 @@
    "command_nodes_count": 3,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
@@ -353,19 +446,77 @@
     "honojs"
    ],
    "has_tool_start": false,
-   "id": "deno@adapters/deno",
-   "kind": "workspace-member",
+   "id": "netlify",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "adapters/netlify/package.json",
    "provenance": "build",
-   "root": "adapters/deno",
-   "source_files": 9,
+   "root": "adapters/netlify",
+   "source_files": 6,
    "surfaces": [],
-   "unit": "deno@adapters/deno",
+   "unit": "@hono/netlify@adapters/netlify@npm",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "hono"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "honojs"
+   ],
+   "has_tool_start": false,
+   "id": "hono-service-worker",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "adapters/service-worker/package.json",
+   "provenance": "build",
+   "root": "adapters/service-worker",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "@hono/service-worker",
+   "used_by": [],
+   "uses": [
+    "hono"
+   ]
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "honojs"
+   ],
+   "has_tool_start": false,
+   "id": "hono-vercel",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "adapters/vercel/package.json",
+   "provenance": "build",
+   "root": "adapters/vercel",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "@hono/vercel",
+   "used_by": [],
+   "uses": [
+    "hono"
+   ]
   },
   {
    "command_nodes_count": 0,
@@ -386,7 +537,7 @@
    "root": "runtime-tests/deno",
    "source_files": 3,
    "surfaces": [],
-   "unit": "deno@runtime-tests/deno",
+   "unit": "deno",
    "used_by": [],
    "uses": []
   },
@@ -394,78 +545,131 @@
    "command_nodes_count": 2,
    "declared_starts_count": 0,
    "ecosystems": [
-    "pnpm"
+    "npm"
    ],
    "entries_or_images_count": 0,
-   "frameworks": [
-    "honojs"
-   ],
+   "frameworks": [],
    "has_tool_start": false,
-   "id": "lambda-edge",
-   "kind": "workspace-member",
-   "languages": [
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "adapters/lambda-edge",
-   "source_files": 7,
-   "surfaces": [],
-   "unit": "lambda-edge",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 2,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "honojs"
-   ],
-   "has_tool_start": false,
-   "id": "netlify",
-   "kind": "workspace-member",
-   "languages": [
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "adapters/netlify",
-   "source_files": 6,
-   "surfaces": [],
-   "unit": "netlify",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 32,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "express",
-    "honojs",
-    "preactjs",
-    "react"
-   ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "pnpm-workspace",
+   "id": "fetch",
+   "kind": "npm-package",
    "languages": [
     "javascript",
+    "typescript"
+   ],
+   "manifest": "benchmarks/fetch/package.json",
+   "provenance": "build",
+   "root": "benchmarks/fetch",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "fetch",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 31,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 11,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "hono",
+   "kind": "npm-package",
+   "languages": [
     "typescript"
    ],
    "manifest": "pnpm-workspace.yaml",
    "provenance": "build",
    "root": ".",
-   "source_files": 379,
+   "source_files": 341,
    "surfaces": [],
-   "unit": "project",
+   "unit": "hono",
+   "used_by": [
+    "@hono/aws-lambda",
+    "@hono/bun",
+    "@hono/cloudflare-workers",
+    "@hono/deno",
+    "@hono/lambda-edge",
+    "@hono/netlify",
+    "@hono/service-worker",
+    "@hono/vercel"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "honojs",
+    "preactjs",
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "jsx",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "benchmarks/jsx/package.json",
+   "provenance": "build",
+   "root": "benchmarks/jsx",
+   "source_files": 16,
+   "surfaces": [],
+   "unit": "jsx",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "query-param",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "benchmarks/query-param/package.json",
+   "provenance": "build",
+   "root": "benchmarks/query-param",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "query-param",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "express"
+   ],
+   "has_tool_start": false,
+   "id": "routers",
+   "kind": "npm-package",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": "benchmarks/routers/package.json",
+   "provenance": "build",
+   "root": "benchmarks/routers",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "routers",
    "used_by": [],
    "uses": []
   },
@@ -489,31 +693,6 @@
    "source_files": 8,
    "surfaces": [],
    "unit": "routers-deno",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 2,
-   "declared_starts_count": 0,
-   "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [
-    "honojs"
-   ],
-   "has_tool_start": false,
-   "id": "service-worker",
-   "kind": "workspace-member",
-   "languages": [
-    "typescript"
-   ],
-   "manifest": null,
-   "provenance": "build",
-   "root": "adapters/service-worker",
-   "source_files": 5,
-   "surfaces": [],
-   "unit": "service-worker",
    "used_by": [],
    "uses": []
   },
@@ -542,27 +721,26 @@
    "uses": []
   },
   {
-   "command_nodes_count": 2,
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
    "ecosystems": [
-    "pnpm"
+    "npm"
    ],
    "entries_or_images_count": 0,
-   "frameworks": [
-    "honojs"
-   ],
+   "frameworks": [],
    "has_tool_start": false,
-   "id": "vercel",
-   "kind": "workspace-member",
+   "id": "utils",
+   "kind": "npm-package",
    "languages": [
+    "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "benchmarks/utils/package.json",
    "provenance": "build",
-   "root": "adapters/vercel",
-   "source_files": 6,
+   "root": "benchmarks/utils",
+   "source_files": 2,
    "surfaces": [],
-   "unit": "vercel",
+   "unit": "utils",
    "used_by": [],
    "uses": []
   }
@@ -570,112 +748,6 @@
  "stack_baseline": {
   "mentioned": [],
   "modules": [
-   {
-    "id": "aws-lambda",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "honojs",
-      "name": "hono"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "honojs": {
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 2,
-      "file/declared": 1
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "bun",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "honojs",
-      "name": "hono"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "honojs": {
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 2,
-      "file/declared": 1
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "cloudflare-workers",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "id": "cloudflare",
-      "name": "wrangler"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "@types/ws"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "ws"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "honojs",
-      "name": "hono"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "cloudflare": {
-      "package/declared": 1
-     },
-     "cloudflare.workers": {
-      "package/declared": 1
-     },
-     "honojs": {
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 2,
-      "file/declared": 1
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
    {
     "id": "deno@adapters/deno",
     "libraries": [
@@ -686,9 +758,7 @@
      },
      {
       "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "honojs",
-      "name": "hono"
+      "name": "@hono/hono"
      }
     ],
     "mentioned": [],
@@ -714,7 +784,28 @@
    },
    {
     "id": "deno@runtime-tests/deno",
-    "libraries": [],
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "name": "../../src/jsx/jsx-runtime.ts"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@std/assert"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@std/path"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@std/testing"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "hono/jsx"
+     }
+    ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
@@ -730,7 +821,7 @@
     }
    },
    {
-    "id": "hono-deno",
+    "id": "fetch",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -739,124 +830,29 @@
      },
      {
       "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "honojs",
-      "name": "hono"
+      "group": "devDependencies",
+      "name": "mitata"
      }
     ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "deno": {
-      "file/declared": 1
+     "bash": {
+      "extension/declared": 1
      },
-     "honojs": {
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 1,
-      "file/declared": 1
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "hono-netlify",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "honojs",
-      "name": "hono"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "deno": {
-      "file/declared": 1
-     },
-     "honojs": {
-      "package/declared": 1
+     "javascript": {
+      "extension/declared": 1
      },
      "nodejs": {
       "file/declared": 1
      },
      "typescript": {
-      "extension/declared": 1,
-      "file/declared": 1
-     },
-     "vite": {
       "file/declared": 1
      }
     }
    },
    {
-    "id": "lambda-edge",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "honojs",
-      "name": "hono"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "honojs": {
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 2,
-      "file/declared": 1
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "netlify",
-    "libraries": [
-     {
-      "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "honojs",
-      "name": "hono"
-     }
-    ],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "deno": {
-      "file/declared": 1
-     },
-     "honojs": {
-      "package/declared": 1
-     },
-     "nodejs": {
-      "file/declared": 1
-     },
-     "typescript": {
-      "extension/declared": 1,
-      "file/declared": 1
-     },
-     "vite": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "project",
+    "id": "hono",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -897,6 +893,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "actions/stale"
      },
      {
@@ -908,125 +908,40 @@
       "name": "autofix-ci/action"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "express",
-      "name": "express"
+      "ecosystem": "github-actions",
+      "name": "bun"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "honojs",
-      "name": "hono"
+      "ecosystem": "github-actions",
+      "name": "deno"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "preactjs",
-      "name": "preact"
+      "ecosystem": "github-actions",
+      "name": "k1LoW/octocov-action"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react",
-      "name": "react"
+      "ecosystem": "github-actions",
+      "name": "node"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "react-dom",
-      "name": "react-dom"
+      "ecosystem": "github-actions",
+      "name": "oven-sh/setup-bun"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "id": "typescript",
-      "name": "typescript"
+      "ecosystem": "github-actions",
+      "name": "pnpm"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@medley/router"
+      "ecosystem": "github-actions",
+      "name": "pnpm/action-setup"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/benchmark"
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/react"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "@types/react-dom"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "benchmark"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "fast-querystring"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "find-my-way"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "koa-router"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "koa-tree-router"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "memoirist"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "mitata"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "nano-jsx"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "preact-render-to-string"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "qs"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "radix3"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "rou3"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "trek-router"
+      "ecosystem": "github-actions",
+      "name": "windows"
      },
      {
       "ecosystem": "npm",
@@ -1094,11 +1009,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "@types/qs"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "@types/ws"
      },
      {
@@ -1124,17 +1034,7 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "mitata"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "msw"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
-      "name": "node-html-parser"
      },
      {
       "ecosystem": "npm",
@@ -1154,11 +1054,6 @@
      {
       "ecosystem": "npm",
       "group": "devDependencies",
-      "name": "tsx"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "devDependencies",
       "name": "vite-plugin-fastly-js-compute"
      },
      {
@@ -1168,16 +1063,12 @@
      }
     ],
     "mentioned": [],
-    "resolved_libraries": 5,
+    "resolved_libraries": 0,
     "technologies": {
      "asdf": {
       "file/declared": 1
      },
-     "bash": {
-      "extension/declared": 1
-     },
      "bunsh": {
-      "file/declared": 1,
       "package/declared": 6
      },
      "cloudflare": {
@@ -1194,53 +1085,32 @@
       "package/declared": 3
      },
      "esbuild": {
-      "package/declared": 2
-     },
-     "express": {
       "package/declared": 1
      },
      "github.actions": {
       "file/declared": 7
      },
-     "honojs": {
-      "package/declared": 1
-     },
-     "javascript": {
-      "extension/declared": 2
-     },
      "jsdom": {
       "package/declared": 1
      },
      "jsx": {
-      "extension/declared": 15
+      "extension/declared": 13
      },
      "nodejs": {
-      "file/declared": 6,
+      "file/declared": 1,
       "package/declared": 6
-     },
-     "npm": {
-      "file/declared": 1
      },
      "pnpm": {
       "file/declared": 1,
       "package/declared": 6
      },
-     "preactjs": {
-      "package/declared": 1
-     },
-     "react": {
-      "package/declared": 1
-     },
-     "react-dom": {
-      "package/declared": 1
-     },
      "rolldown": {
       "package/declared": 1
      },
      "typescript": {
-      "extension/declared": 78,
-      "file/declared": 14,
-      "package/declared": 2
+      "extension/declared": 74,
+      "file/declared": 10,
+      "package/declared": 1
      },
      "vite": {
       "file/declared": 1
@@ -1252,38 +1122,184 @@
       "file/declared": 4,
       "package/declared": 1
      },
-     "yarn": {
-      "file/declared": 1
-     },
      "zod": {
       "package/declared": 1
      }
     }
    },
    {
-    "id": "routers-deno",
+    "id": "hono-aws-lambda",
     "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "honojs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hono-bun",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "honojs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hono-cloudflare-workers",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "cloudflare",
+      "name": "wrangler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ws"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cloudflare": {
+      "package/declared": 1
+     },
+     "cloudflare.workers": {
+      "package/declared": 1
+     },
+     "honojs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hono-deno",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@hono/hono"
+     }
+    ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
      "deno": {
       "file/declared": 1
      },
+     "honojs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
      "typescript": {
-      "extension/declared": 1
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "vite": {
+      "file/declared": 1
      }
     }
    },
    {
-    "id": "service-worker",
+    "id": "hono-lambda-edge",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "honojs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hono-netlify",
     "libraries": [
      {
       "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "honojs",
-      "name": "hono"
+      "name": "@hono/hono"
      }
     ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "deno": {
+      "file/declared": 1
+     },
+     "honojs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hono-service-worker",
+    "libraries": [],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
@@ -1299,12 +1315,336 @@
      },
      "vite": {
       "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hono-vercel",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "honojs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "jsx",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "honojs",
+      "name": "hono"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "preactjs",
+      "name": "preact"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/benchmark"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "benchmark"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nano-jsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "preact-render-to-string"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "node-html-parser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "esbuild": {
+      "package/declared": 1
+     },
+     "honojs": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "preactjs": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "yarn": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "netlify",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "name": "@hono/hono"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "deno": {
+      "file/declared": 1
+     },
+     "honojs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "vite": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "query-param",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fast-querystring"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mitata"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "qs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/qs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 5,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "routers",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "express",
+      "name": "express"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@medley/router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "find-my-way"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "koa-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "koa-tree-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "memoirist"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mitata"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "radix3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rou3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "trek-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bunsh": {
+      "file/declared": 1
+     },
+     "express": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "routers-deno",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "name": "unpkg.com/"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "deno": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1
      }
     }
    },
    {
     "id": "test",
-    "libraries": [],
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "name": "../../../src/helper/conninfo/index.ts"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "../../../src/helper/ssg/index.ts"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "../../../src/helper/websocket/index.ts"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "../../../src/index.ts"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "../../../src/middleware/serve-static/index.ts"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "../../../src/types.ts"
+     }
+    ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
@@ -1317,38 +1657,33 @@
     }
    },
    {
-    "id": "vercel",
+    "id": "utils",
     "libraries": [
      {
       "ecosystem": "npm",
-      "group": "peerDependencies",
-      "id": "honojs",
-      "name": "hono"
+      "group": "devDependencies",
+      "name": "mitata"
      }
     ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
-     "honojs": {
-      "package/declared": 1
+     "javascript": {
+      "extension/declared": 1
      },
      "nodejs": {
       "file/declared": 1
      },
      "typescript": {
-      "extension/declared": 1,
-      "file/declared": 1
-     },
-     "vite": {
-      "file/declared": 1
+      "extension/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 4,
-   "omission": 4,
-   "scope": 27
+   "omission": 6,
+   "scope": 29
   },
   "technologies": [
    "asdf",

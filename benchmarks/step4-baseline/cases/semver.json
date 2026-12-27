@@ -8,23 +8,21 @@
   "ai_records_verified_stub": true,
   "case": "semver",
   "commit": "280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "ef1c10148b5ae075ee6a3a70c6448db421df62627806cb9943426cfa65e0b1f8",
-   "premap": "914da9f5d948ed3066a6bc94a9d92d3685fc0173597867b695db0795e7fbcb4d",
-   "stack": "0626b3aac93a05d44eea83060fdc30c567761a52088aa015c5e198068bb7db86",
-   "technologies": "0bba8f2834ce6b7d27f8593bc122636d2faafe6abb88b1c2a52ad7fdad388748"
+   "modules": "e9d5fdb2318919800ab982fce9c4cc946c1cf8c5ca51d77a1f2012cf63c77d19",
+   "premap": "1abff6ac796a81cbacc76b1bff949c9155641f2b4efa8f821b688647fffa7e47",
+   "stack": "1018fca49b3142d4da815fe9469e772e3ef42a1952b93a24d0c23c97be3d4ffc",
+   "technologies": "f28b5ce663111fcf78e5aa0d718513787664f7450ad4a9fee9c8e76c39711690"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 2
+    "model_partial": 2
    },
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 2,
-    "model_unit_missing": 2
+    "model_partial": 2,
+    "not_executed": 1
    },
    "stack": {
     "evidence_outside_snapshot": 1
@@ -33,7 +31,32 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -60,8 +83,8 @@
     "state": "not_needed"
    },
    "cargo@1.99.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 27.283,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -136,7 +159,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -152,8 +175,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 58.036,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -181,52 +204,76 @@
    }
   },
   "repo": "https://github.com/dtolnay/semver.git",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 1.4
+   "find_modules": 85.5,
+   "snapshot": 1.0
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 4,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "semver",
+   "kind": "cargo-crate",
    "languages": [
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "Cargo.toml",
+   "provenance": "build",
    "root": ".",
-   "source_files": 19,
+   "source_files": 16,
    "surfaces": [],
-   "unit": "project",
-   "used_by": [],
+   "unit": "semver",
+   "used_by": [
+    "semver-fuzz"
+   ],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 3,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 6,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "semver-fuzz",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "fuzz/Cargo.toml",
+   "provenance": "build",
+   "root": "fuzz",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "semver-fuzz",
+   "used_by": [],
+   "uses": [
+    "semver"
+   ]
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "semver",
     "libraries": [
      {
       "ecosystem": "crates",
       "group": "dependencies",
       "id": "serde",
       "name": "serde"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "libfuzzer-sys"
      },
      {
       "ecosystem": "crates",
@@ -248,6 +295,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "dtolnay/.github"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "dtolnay/.github/.github/workflows/pre_ci.yml"
      },
      {
@@ -257,23 +308,51 @@
      {
       "ecosystem": "github-actions",
       "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
      "cargo": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "github.actions": {
       "file/declared": 1
      },
      "rust": {
       "extension/declared": 5,
-      "file/declared": 2
+      "file/declared": 1
      },
      "serde": {
       "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "semver-fuzz",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libfuzzer-sys"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "rust": {
+      "file/declared": 1
      }
     }
    }
@@ -292,7 +371,41 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "2fe9c6c90c0fd726d58278cbe6a5da78b900d1aabb9ca0d4f360ce3a58498661",
+    "declared_in": "fuzz/parse_version_req.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "fuzz",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d9093792ff0a4650f17ed4b1cf77eb3c58d7f84bf09c562e6d4eb0d148526016",
+    "declared_in": "fuzz/sort_version.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "fuzz",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e9d2250ab652828aae0e4a02394455a8dadcbdb4fc8999531d6a3964115d2527",
+    "declared_in": "fuzz/parse_version.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "fuzz",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

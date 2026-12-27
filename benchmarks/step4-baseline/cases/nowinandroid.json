@@ -8,25 +8,27 @@
   "ai_records_verified_stub": true,
   "case": "nowinandroid",
   "commit": "2982e63cb691ad49cd009aab43dc206fee6699c2",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "ac272d62240a8e4df437044f590a89dbd55ab9c0cea747ec09821e6117d52df4",
-   "premap": "c0c8382d5b1d3ebdb07129a13483335a65e0522741d939cd245cc0b561ed377e",
-   "stack": "b46cf73d41ae6571488b96567509c7ce97f80023cf558739f36f11011a398800",
-   "technologies": "b04bb422219b30bddea3e1c638bc4493636302bb15aa339ff1413b6ba414ec6f"
+   "modules": "5868cb1826f59a893a3e0a68eb05ec9971e3fe9b080398f5a0d1cf069115ef03",
+   "premap": "01e972fcda0b93ef5fc49d8d318d8330c09f52077f45f3638bef837644430030",
+   "stack": "aa3c562819679707c224e011d303def4cb1a2208d05c8efdd787df7afc90300a",
+   "technologies": "ce5f29c1d25dddaeea5f5d074e9fa6c8b8f47da0aa46c95cd40355981b4faa1a"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
+    "model_failed": 1,
     "model_unit_missing": 39,
+    "source_failed": 1,
     "toolchain_undeclared": 2
    },
    "premap": {
     "code_outside_units": 1,
-    "model_not_run": 2,
+    "model_failed": 1,
     "model_unit_missing": 39,
     "no_analyzer": 2,
+    "source_failed": 1,
     "toolchain_undeclared": 2
    },
    "stack": {
@@ -36,10 +38,35 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "gradle"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -47,19 +74,19 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.012,
+    "seconds": 0.042,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.014,
+    "seconds": 0.043,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.007,
+    "seconds": 0.014,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
@@ -67,27 +94,27 @@
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.027,
+    "seconds": 0.048,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.038,
+    "seconds": 0.58,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.004,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -95,39 +122,39 @@
     "state": "not_needed"
    },
    "gradle@9.9.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 1811.336,
+    "state": "failed"
    },
    "just@1.59.0": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.043,
+    "seconds": 0.57,
     "state": "ran"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.001,
-    "state": "not_needed"
-   },
-   "make@4.3": {
-    "seconds": 0.003,
-    "state": "not_needed"
-   },
-   "maven@3.10.0": {
     "seconds": 0.002,
     "state": "not_needed"
    },
+   "make@4.3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
    "meson@1.12.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.005,
+    "seconds": 0.013,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -135,7 +162,7 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -143,24 +170,24 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.005,
+    "seconds": 0.012,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.008,
-    "state": "not_run"
+    "seconds": 118.849,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -171,15 +198,15 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -188,11 +215,11 @@
    }
   },
   "repo": "https://github.com/android/nowinandroid",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.9,
-   "snapshot": 6.7
+   "find_modules": 1933.1,
+   "snapshot": 13.5
   }
  },
  "runnable_baseline": [
@@ -200,7 +227,7 @@
    "command_nodes_count": 4,
    "declared_starts_count": 0,
    "ecosystems": [],
-   "entries_or_images_count": 0,
+   "entries_or_images_count": 7,
    "frameworks": [
     "jetpack-compose"
    ],

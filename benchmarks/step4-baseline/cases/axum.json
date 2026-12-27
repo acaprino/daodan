@@ -8,23 +8,21 @@
   "ai_records_verified_stub": true,
   "case": "axum",
   "commit": "216d1aebdd00e94fcd0ca0af8561dcdc42a899de",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "e62acab58121c0fc8624bf372de86671bfd93cbfee7667d29b30bb4daf34f1b9",
-   "premap": "f227c041c366f8d5003c1aee3319da0f80382669c482a4566a989f6311128574",
-   "stack": "edb5a87673936f4d841ff7085e43359a8794ad288258a662a658dc9c49db54ef",
-   "technologies": "80eb6cbd0958df1ce0170b3dd02e1a00eb762de9d091e79ca1b611e86ad23628"
+   "modules": "93c5abd0cd31f7e68afb7485343554e6691ac4868a422901d8c4bddb2719fe50",
+   "premap": "838a7d98ec0c3c74b309e8d91e39da151cd848d1e1f415a3ab9c99eb9322fcd0",
+   "stack": "a212ccac7afe9f3d446aa584fc6bd9fe8bf7d2ad859b702aab0e5aeb5b36a34d",
+   "technologies": "4550cd944e8102ca7d2e13356bd207f4d6c107a151baed05c314b35c616137fc"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 2,
-    "model_unit_missing": 62
+    "model_partial": 4
    },
    "premap": {
-    "code_outside_units": 18,
-    "model_not_run": 2,
-    "model_unit_missing": 62
+    "code_outside_units": 1,
+    "model_partial": 4
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -35,7 +33,32 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cargo"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.001,
@@ -46,11 +69,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.003,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.004,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -58,12 +81,12 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.007,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "cargo@1.99.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 49.305,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -74,7 +97,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.025,
+    "seconds": 0.023,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -138,7 +161,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.007,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -154,8 +177,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.007,
-    "state": "not_run"
+    "seconds": 96.725,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -183,55 +206,1562 @@
    }
   },
   "repo": "https://github.com/tokio-rs/axum",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.0,
-   "snapshot": 8.7
+   "find_modules": 146.8,
+   "snapshot": 8.8
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "auto-reload",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/auto-reload/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/auto-reload",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "auto-reload",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "cargo"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "axum",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "axum/Cargo.toml",
+   "provenance": "build",
+   "root": "axum",
+   "source_files": 61,
+   "surfaces": [],
+   "unit": "axum",
+   "used_by": [
+    "auto-reload",
+    "axum-core",
+    "axum-extra",
+    "axum-macros",
+    "example-anyhow-error-response",
+    "example-chat",
+    "example-compression",
+    "example-consume-body-in-extractor-or-middleware",
+    "example-cors",
+    "example-customize-extractor-error",
+    "example-customize-path-rejection",
+    "example-dependency-injection",
+    "example-diesel-async-postgres",
+    "example-diesel-postgres",
+    "example-error-handling",
+    "example-form",
+    "example-global-404-handler",
+    "example-graceful-shutdown",
+    "example-handle-head-request",
+    "example-hello-world",
+    "example-http-proxy",
+    "example-jwt",
+    "example-key-value-store",
+    "example-low-level-native-tls",
+    "example-low-level-openssl",
+    "example-low-level-rustls",
+    "example-mongodb",
+    "example-multipart-form",
+    "example-oauth",
+    "example-parse-body-based-on-content-type",
+    "example-print-request-response",
+    "example-prometheus-metrics",
+    "example-readme",
+    "example-request-id",
+    "example-reqwest-response",
+    "example-reverse-proxy",
+    "example-routes-and-handlers-close-together",
+    "example-serve-with-hyper",
+    "example-simple-router-wasm",
+    "example-sqlx-postgres",
+    "example-sse",
+    "example-static-file-server",
+    "example-stream-to-file",
+    "example-templates",
+    "example-templates-minijinja",
+    "example-testing",
+    "example-testing-websockets",
+    "example-tls-graceful-shutdown",
+    "example-tls-rustls",
+    "example-todos",
+    "example-tokio-postgres",
+    "example-tokio-redis",
+    "example-tracing-aka-logging",
+    "example-unix-domain-socket",
+    "example-validator",
+    "example-versioning",
+    "example-websockets",
+    "example-websockets-http2",
+    "tower-serve"
+   ],
+   "uses": [
+    "axum-core",
+    "axum-extra",
+    "axum-macros",
+    "tower-serve"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "axum-core",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "axum-core/Cargo.toml",
+   "provenance": "build",
+   "root": "axum-core",
+   "source_files": 19,
+   "surfaces": [],
+   "unit": "axum-core",
+   "used_by": [
+    "axum",
+    "axum-extra",
+    "tower-serve"
+   ],
+   "uses": [
+    "axum",
+    "axum-extra",
+    "axum-macros"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "axum-extra",
+   "kind": "cargo-crate",
    "languages": [
     "html",
     "javascript",
     "rust"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "axum-extra/Cargo.toml",
+   "provenance": "build",
+   "root": "axum-extra",
+   "source_files": 35,
+   "surfaces": [],
+   "unit": "axum-extra",
+   "used_by": [
+    "axum",
+    "axum-core",
+    "axum-macros",
+    "example-customize-extractor-error",
+    "example-jwt",
+    "example-oauth",
+    "example-simple-router-wasm",
+    "example-sse",
+    "example-websockets"
+   ],
+   "uses": [
+    "axum",
+    "axum-core",
+    "axum-macros"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "axum-macros",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "axum-macros/Cargo.toml",
+   "provenance": "build",
+   "root": "axum-macros",
+   "source_files": 132,
+   "surfaces": [],
+   "unit": "axum-macros",
+   "used_by": [
+    "axum",
+    "axum-core",
+    "axum-extra"
+   ],
+   "uses": [
+    "axum",
+    "axum-extra"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-anyhow-error-response",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/anyhow-error-response/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/anyhow-error-response",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-anyhow-error-response",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-chat",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/chat/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/chat",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "example-chat",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-compression",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/compression/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/compression",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "example-compression",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-consume-body-in-extractor-or-middleware",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/consume-body-in-extractor-or-middleware/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/consume-body-in-extractor-or-middleware",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-consume-body-in-extractor-or-middleware",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-cors",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/cors/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/cors",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-cors",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-customize-extractor-error",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/customize-extractor-error/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/customize-extractor-error",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "example-customize-extractor-error",
+   "used_by": [],
+   "uses": [
+    "axum",
+    "axum-extra"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-customize-path-rejection",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/customize-path-rejection/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/customize-path-rejection",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-customize-path-rejection",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-dependency-injection",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/dependency-injection/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/dependency-injection",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-dependency-injection",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-diesel-async-postgres",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/diesel-async-postgres/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/diesel-async-postgres",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "example-diesel-async-postgres",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-diesel-postgres",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/diesel-postgres/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/diesel-postgres",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "example-diesel-postgres",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-error-handling",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/error-handling/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/error-handling",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-error-handling",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-form",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/form/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/form",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-form",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-global-404-handler",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/global-404-handler/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/global-404-handler",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-global-404-handler",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-graceful-shutdown",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/graceful-shutdown/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/graceful-shutdown",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-graceful-shutdown",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-handle-head-request",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/handle-head-request/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/handle-head-request",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-handle-head-request",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-hello-world",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/hello-world/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/hello-world",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-hello-world",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-http-proxy",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/http-proxy/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/http-proxy",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-http-proxy",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-jwt",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/jwt/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/jwt",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-jwt",
+   "used_by": [],
+   "uses": [
+    "axum",
+    "axum-extra"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-key-value-store",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/key-value-store/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/key-value-store",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-key-value-store",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-low-level-native-tls",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/low-level-native-tls/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/low-level-native-tls",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-low-level-native-tls",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-low-level-openssl",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/low-level-openssl/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/low-level-openssl",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-low-level-openssl",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-low-level-rustls",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/low-level-rustls/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/low-level-rustls",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-low-level-rustls",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-mongodb",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/mongodb/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/mongodb",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-mongodb",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-multipart-form",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/multipart-form/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/multipart-form",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-multipart-form",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-oauth",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/oauth/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/oauth",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-oauth",
+   "used_by": [],
+   "uses": [
+    "axum",
+    "axum-extra"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-parse-body-based-on-content-type",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/parse-body-based-on-content-type/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/parse-body-based-on-content-type",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-parse-body-based-on-content-type",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-print-request-response",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/print-request-response/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/print-request-response",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-print-request-response",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-prometheus-metrics",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/prometheus-metrics/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/prometheus-metrics",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-prometheus-metrics",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-readme",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/readme/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/readme",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-readme",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-request-id",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/request-id/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/request-id",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-request-id",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-reqwest-response",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/reqwest-response/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/reqwest-response",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-reqwest-response",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-reverse-proxy",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/reverse-proxy/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/reverse-proxy",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-reverse-proxy",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-routes-and-handlers-close-together",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/routes-and-handlers-close-together/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/routes-and-handlers-close-together",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-routes-and-handlers-close-together",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-serve-with-hyper",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/serve-with-hyper/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/serve-with-hyper",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-serve-with-hyper",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-simple-router-wasm",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/simple-router-wasm/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/simple-router-wasm",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-simple-router-wasm",
+   "used_by": [],
+   "uses": [
+    "axum",
+    "axum-extra"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-sqlx-postgres",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/sqlx-postgres/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/sqlx-postgres",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-sqlx-postgres",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-sse",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/sse/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/sse",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "example-sse",
+   "used_by": [],
+   "uses": [
+    "axum",
+    "axum-extra"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-static-file-server",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/static-file-server/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/static-file-server",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "example-static-file-server",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-stream-to-file",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/stream-to-file/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/stream-to-file",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-stream-to-file",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-templates",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/templates/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/templates",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "example-templates",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-templates-minijinja",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/templates-minijinja/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/templates-minijinja",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "example-templates-minijinja",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-testing",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/testing/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/testing",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-testing",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-testing-websockets",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/testing-websockets/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/testing-websockets",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-testing-websockets",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-tls-graceful-shutdown",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/tls-graceful-shutdown/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/tls-graceful-shutdown",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-tls-graceful-shutdown",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-tls-rustls",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/tls-rustls/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/tls-rustls",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-tls-rustls",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-todos",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/todos/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/todos",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-todos",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-tokio-postgres",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/tokio-postgres/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/tokio-postgres",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-tokio-postgres",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-tokio-redis",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/tokio-redis/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/tokio-redis",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-tokio-redis",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-tracing-aka-logging",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/tracing-aka-logging/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/tracing-aka-logging",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-tracing-aka-logging",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-unix-domain-socket",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/unix-domain-socket/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/unix-domain-socket",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-unix-domain-socket",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-validator",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/validator/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/validator",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-validator",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-versioning",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/versioning/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/versioning",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "example-versioning",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 4,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-websockets",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/websockets/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/websockets",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "example-websockets",
+   "used_by": [],
+   "uses": [
+    "axum",
+    "axum-extra"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "example-websockets-http2",
+   "kind": "cargo-crate",
+   "languages": [],
+   "manifest": "examples/websockets-http2/Cargo.toml",
+   "provenance": "build",
+   "root": "examples/websockets-http2",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "example-websockets-http2",
+   "used_by": [],
+   "uses": [
+    "axum"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "examples",
+   "kind": "cargo-workspace",
+   "languages": [],
+   "manifest": "examples/Cargo.toml",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 3,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "cargo-workspace",
+   "languages": [],
+   "manifest": "Cargo.toml",
+   "provenance": "build",
    "root": ".",
-   "source_files": 330,
+   "source_files": 0,
    "surfaces": [],
    "unit": "project",
    "used_by": [],
    "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "cargo"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "tower-serve",
+   "kind": "cargo-crate",
+   "languages": [
+    "rust"
+   ],
+   "manifest": "tower-serve/Cargo.toml",
+   "provenance": "build",
+   "root": "tower-serve",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "tower-serve",
+   "used_by": [
+    "axum"
+   ],
+   "uses": [
+    "axum",
+    "axum-core"
+   ]
   }
  ],
  "stack_baseline": {
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "auto-reload",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "axum",
     "libraries": [
      {
       "ecosystem": "crates",
       "group": "dependencies",
       "id": "hyper-rust",
       "name": "hyper"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "id": "protobuf",
-      "name": "prost"
      },
      {
       "ecosystem": "crates",
@@ -276,16 +1806,6 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "cookie"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "fastrand"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "form_urlencoded"
      },
      {
@@ -302,11 +1822,6 @@
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "futures-util"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "headers"
      },
      {
       "ecosystem": "crates",
@@ -366,12 +1881,389 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "proc-macro2"
+      "name": "serde_core"
      },
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "quote"
+      "name": "serde_html_form"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_path_to_error"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sha1"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sync_wrapper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-tungstenite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower-http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower-layer"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower-service"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "hyper-rust",
+      "name": "hyper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "quickcheck"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "quickcheck_macros"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "time"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tokio-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tokio-tungstenite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tower"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tower-http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tracing-subscriber"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "uuid"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 206,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "hyper-rust": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 13,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "axum-core",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http-body"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http-body-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pin-project-lite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sync_wrapper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower-http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower-layer"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower-service"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "hyper-rust",
+      "name": "hyper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tower-http"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 171,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "hyper-rust": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 5,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "axum-extra",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "protobuf",
+      "name": "prost"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "cookie"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fastrand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "form_urlencoded"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "headers"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http-body"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http-body-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "memchr"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "multer"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "percent-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pin-project-lite"
      },
      {
       "ecosystem": "crates",
@@ -396,27 +2288,7 @@
      {
       "ecosystem": "crates",
       "group": "dependencies",
-      "name": "sha1"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "syn"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "sync_wrapper"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
       "name": "tokio-stream"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tokio-tungstenite"
      },
      {
       "ecosystem": "crates",
@@ -427,11 +2299,6 @@
       "ecosystem": "crates",
       "group": "dependencies",
       "name": "tower"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dependencies",
-      "name": "tower-http"
      },
      {
       "ecosystem": "crates",
@@ -487,33 +2354,93 @@
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "id": "tracing",
-      "name": "tracing"
+      "name": "tower"
      },
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "name": "anyhow"
+      "name": "tower-http"
      },
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "name": "bytes"
+      "name": "tracing-subscriber"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 182,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
+     "hyper-rust": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 8,
+      "file/declared": 1
+     },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tempfile-rust": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "tracing": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "axum-macros",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "proc-macro2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "quote"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "syn"
      },
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "name": "http-body-util"
+      "id": "serde",
+      "name": "serde"
      },
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "name": "quickcheck"
+      "id": "serde-json",
+      "name": "serde_json"
      },
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "name": "quickcheck_macros"
+      "id": "tokio",
+      "name": "tokio"
      },
      {
       "ecosystem": "crates",
@@ -528,43 +2455,418 @@
      {
       "ecosystem": "crates",
       "group": "dev-dependencies",
-      "name": "time"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "tokio-stream"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "tokio-tungstenite"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "tower"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "tower-http"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "tracing-subscriber"
-     },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
       "name": "trybuild"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 182,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
      },
-     {
-      "ecosystem": "crates",
-      "group": "dev-dependencies",
-      "name": "uuid"
+     "rust": {
+      "extension/declared": 12,
+      "file/declared": 1
      },
+     "serde": {
+      "package/declared": 1
+     },
+     "serde-json": {
+      "package/declared": 1
+     },
+     "tokio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "example-anyhow-error-response",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-chat",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-compression",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-consume-body-in-extractor-or-middleware",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-cors",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-customize-extractor-error",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-customize-path-rejection",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-dependency-injection",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-diesel-async-postgres",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-diesel-postgres",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-error-handling",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-form",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-global-404-handler",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-graceful-shutdown",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-handle-head-request",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-hello-world",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-http-proxy",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-jwt",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-key-value-store",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-low-level-native-tls",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-low-level-openssl",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-low-level-rustls",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-mongodb",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-multipart-form",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-oauth",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-parse-body-based-on-content-type",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-print-request-response",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-prometheus-metrics",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-readme",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-request-id",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-reqwest-response",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-reverse-proxy",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-routes-and-handlers-close-together",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-serve-with-hyper",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-simple-router-wasm",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-sqlx-postgres",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-sse",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-static-file-server",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-stream-to-file",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-templates",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-templates-minijinja",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-testing",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-testing-websockets",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-tls-graceful-shutdown",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-tls-rustls",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-todos",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-tokio-postgres",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-tokio-redis",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-tracing-aka-logging",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-unix-domain-socket",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-validator",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-versioning",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-websockets",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "example-websockets-http2",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "project",
+    "libraries": [
      {
       "ecosystem": "github-actions",
       "name": "EmbarkStudios/cargo-deny-action"
@@ -591,18 +2893,26 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "rust"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "taiki-e/cache-cargo-install-action"
      },
      {
       "ecosystem": "github-actions",
       "name": "taiki-e/install-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      }
     ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
      "cargo": {
-      "file/declared": 6
+      "file/declared": 1
      },
      "crates-io": {
       "file/declared": 1
@@ -613,44 +2923,126 @@
      "github.actions": {
       "file/declared": 2
      },
+     "rust": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tower-serve",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "hyper-rust",
+      "name": "hyper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tracing",
+      "name": "tracing"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures-core"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http-body"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hyper-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pin-project-lite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower-service"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "hyper-rust",
+      "name": "hyper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "http-body-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tower"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 137,
+    "technologies": {
+     "cargo": {
+      "file/declared": 1
+     },
      "hyper-rust": {
-      "package/declared": 4
-     },
-     "javascript": {
-      "extension/declared": 1
-     },
-     "protobuf": {
       "package/declared": 1
-     },
-     "reqwest": {
-      "package/declared": 2
      },
      "rust": {
-      "extension/declared": 39,
-      "file/declared": 6
-     },
-     "serde": {
-      "package/declared": 4
-     },
-     "serde-json": {
-      "package/declared": 3
-     },
-     "tempfile-rust": {
-      "package/declared": 1
+      "extension/declared": 1,
+      "file/declared": 1
      },
      "tokio": {
-      "package/declared": 5
+      "package/declared": 1
      },
      "tracing": {
-      "package/declared": 4
+      "package/declared": 1
      }
     }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 26,
-   "scope": 8
+   "omission": 4,
+   "scope": 24
   },
   "technologies": [
    "cargo",
@@ -671,7 +3063,624 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "05595c6ead54435b7e54b25350f82099db139b9e3bf99fc186f682fbf7f0b3da",
+    "declared_in": "examples/customize-extractor-error/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/customize-extractor-error",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "0dfe1c0f5c011c4db26f4d8f0aff4b763b95f7ddbb70caba288020ee522373c2",
+    "declared_in": "examples/handle-head-request/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/handle-head-request",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "11425a0f794b8df41007cb12340a4a9799ad38321784c238a3d4cb52fefce7a2",
+    "declared_in": "examples/reqwest-response/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/reqwest-response",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1199674e9dafb6d9e1e5afaf0024627672e09667b85114eeb516322b35f36549",
+    "declared_in": "examples/testing-websockets/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/testing-websockets",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1266f4869a35eec4e67dfbe83e9fd5ce9fd46ce00fe3f54bfd0d17d13f4c35d2",
+    "declared_in": "examples/tls-rustls/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/tls-rustls",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "13d875693a630629f319e1eb45dd3bcc289c0b86a0c6017fc6a86cd59a89e42c",
+    "declared_in": "examples/static-file-server/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/static-file-server",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "162e29d41e108fec0c08cc919d6742cd5547e5e0d91761bf48cbe60a960f4017",
+    "declared_in": "examples/auto-reload/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/auto-reload",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "18d41978c93782bae7387c0161b884237ff9c0d0e1a6985d3371d3c80cfceb7d",
+    "declared_in": "examples/tokio-postgres/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/tokio-postgres",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1907c936983c37b478098c844214a07e3d901fea6eff759913c35d453631f2c7",
+    "declared_in": "examples/diesel-postgres/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/diesel-postgres",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1c6d7ba92b07d5805c399177e3c72648eef3fcc9d6be2b4557aa3e244b31623d",
+    "declared_in": "examples/cors/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/cors",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1cb608b9169a6067469bdf6fb9526cd9d18e2f3debfe4dd14aef06927b33c459",
+    "declared_in": "examples/websockets/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/websockets",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "20e837d40921b55539da6beb072ada0ae4a50fe5a2ccf376f75f8b3323e62c38",
+    "declared_in": "examples/oauth/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/oauth",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "23f230169723c912a5635c14c60faf564a9cf71c4c087b275b0601ae50d220b0",
+    "declared_in": "examples/jwt/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/jwt",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "24e1544c92757885672b18c763333b4317c3e63b401fddf1f76ca4d79b946cc6",
+    "declared_in": "examples/chat/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/chat",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "3034f2c2851bf3b9881b8faa6dc4a32a0021b4074be2325ff0e75530f1e66a77",
+    "declared_in": "examples/tls-graceful-shutdown/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/tls-graceful-shutdown",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "336ce7d6648f7b0b2dca4e91e4e4bc967e9ea2b49b0d632adfc95d11103a71a3",
+    "declared_in": "examples/error-handling/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/error-handling",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "33aa4c213877d3a0fc0885b2ad0b0759ee596698f246a05fea9447663e8157c2",
+    "declared_in": "examples/validator/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/validator",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "3a0207664a1d23ff56b6e85565d9b10d145c48ad5d2f672fac45a0bf9cac7d5e",
+    "declared_in": "examples/key-value-store/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/key-value-store",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "3a8d4fdb0249fe67ab4dc9a33be5abd1b80c386612ccad3dc400064cd40849fd",
+    "declared_in": "examples/templates/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/templates",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "59c55b0ca521fbaf5f703381610584990f640e5786e1e0b385a1477c6d0f112c",
+    "declared_in": "examples/compression/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/compression",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "5ca60c0ee77590a758a666ec4b81c09e909b28fe998f3a5a388d7789e5d6c52b",
+    "declared_in": "examples/multipart-form/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/multipart-form",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "5d345794aad309885d25cc43c1488471b31cb3294eb006ebcdc9aac4e0c5a80d",
+    "declared_in": "examples/diesel-async-postgres/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/diesel-async-postgres",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "625781974e705a8e6cbe6c96b3ddccc112f095c1b340cc4b1393f925191df201",
+    "declared_in": "examples/testing/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/testing",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "650016dbe86c11b28a67e50118ef1b504a72ab22f77561e4c63dfedee2601bee",
+    "declared_in": "examples/customize-path-rejection/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/customize-path-rejection",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "67a98637fbcc8c292fc131eb2cf27bc80eb22f31d152a7cd4f22442669cb1e1c",
+    "declared_in": "examples/unix-domain-socket/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/unix-domain-socket",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "6fee5353f7553074834087a150f7e0b737bcde724f1f2ba27088aecfff6bea85",
+    "declared_in": "examples/reverse-proxy/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/reverse-proxy",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "713824d9d5ca6bc33c605175b5318d51745a60870575e8eb20fe95a5bcac1816",
+    "declared_in": "examples/graceful-shutdown/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/graceful-shutdown",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "75f389685cc8098060a2b16e2d46ff33726cbc3caaaf259f44866b60b8cd82bb",
+    "declared_in": "examples/anyhow-error-response/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/anyhow-error-response",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "819775eb3a6cd8e56356f18ea662c7569f793b50a729d15630c223b8a3789b4e",
+    "declared_in": "examples/dependency-injection/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/dependency-injection",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "85cfc789348cd622e9c06af1af42999dafb2a4dc94237d44d98e22daf1b5970a",
+    "declared_in": "examples/sse/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/sse",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8672315ba8beffc5964e736f49a16d6c9c744972f040fed85965bdee842c88be",
+    "declared_in": "examples/global-404-handler/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/global-404-handler",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8aa4ee91e28bc32e1db5b8b34113d722ac67f3d83044bb9b0f4639565ea093ce",
+    "declared_in": "examples/consume-body-in-extractor-or-middleware/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/consume-body-in-extractor-or-middleware",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "9954a79114e93116db3b1c0df85290821b18746018be311f19ead62462940021",
+    "declared_in": "examples/sqlx-postgres/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/sqlx-postgres",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "9bdd7b86a6602cb48746477c31416452e9992326bdcd0e9887c5b6bfbade3172",
+    "declared_in": "examples/parse-body-based-on-content-type/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/parse-body-based-on-content-type",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "9da7251765a0ce36258015814de8eaef176fca88501d89b3c7d7bd20f7e32a28",
+    "declared_in": "examples/versioning/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/versioning",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "af65f38917ba20d70f2951c242d73571022fab0d0dc492dffeac545898df6fb6",
+    "declared_in": "examples/websockets/src/client.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/websockets",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "af78a5ae0aa584e2aebd10b2a5ca7eef86c0d9688cffde06ce73ab4ea8700824",
+    "declared_in": "examples/websockets-http2/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/websockets-http2",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b2f977727dbc474c9a265f5c19def13ec7df66ae2a84fb6e1d59c75316fb884a",
+    "declared_in": "examples/print-request-response/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/print-request-response",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b4f1c6c633bf288a2bd99ad201c8dabfc518874fbdd9dd3769dc2f175633149a",
+    "declared_in": "examples/prometheus-metrics/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/prometheus-metrics",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "bbf5cdac9e963c6376923aeb87b2068d9b747b7b8d4e607c55c63967308c503b",
+    "declared_in": "examples/mongodb/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/mongodb",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "be7c7ca1d830467bcacee280c6beadb273a21fe9330337195b3bbecdcb00c926",
+    "declared_in": "examples/low-level-openssl/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/low-level-openssl",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c57cc017492a4beaedba81b146d4e7fdef2cc675339579d8914eadef110d46fa",
+    "declared_in": "examples/low-level-rustls/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/low-level-rustls",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c632d2bbd233982f7456b83a37d3de62763eda78b6758172904baf41e1843aee",
+    "declared_in": "examples/low-level-native-tls/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/low-level-native-tls",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c7fa2dac7bb394b5b2f7db5fabbf210d71860a37bd5e28fedbd45053fe370f43",
+    "declared_in": "examples/readme/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/readme",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c8be7312e6cbb3b06f0f71090d53a010e32710495f623111fba1c90890818e46",
+    "declared_in": "examples/stream-to-file/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/stream-to-file",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cd06395b5170b881b0d643a6a27c639ac95aad6c60008e55bc74d29aadcc7d8d",
+    "declared_in": "examples/request-id/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/request-id",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d09beb5c64891cc9ca501f17b50e3f040c73176e0d8882b81f189e520fcb1418",
+    "declared_in": "examples/tracing-aka-logging/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/tracing-aka-logging",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d3b05e24a61e35b0bcd7fac26fe75faf13ad85c0229597043e37bd1ceed37ae2",
+    "declared_in": "examples/todos/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/todos",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d569d417883a5844f04bff3bb03ce7bf778651de6b8eaa2084b181231a52eaf2",
+    "declared_in": "examples/hello-world/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/hello-world",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d58035fb62001e6e8caea1b37c7a26b0cea4bc2ddbd6c7a17ccc879d400103bb",
+    "declared_in": "examples/tokio-redis/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/tokio-redis",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "db0e45bb9a1416fb56ed959852084a8d6a0f31bae4d0427e0f4311a2f5fddced",
+    "declared_in": "examples/form/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/form",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e585762b1bda8febc936c3948639c20e2f42f301ba7ac685906019d87e5674f2",
+    "declared_in": "examples/routes-and-handlers-close-together/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/routes-and-handlers-close-together",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e9e6b2a05ecf3912d16563a20f33b75e585328faed90fd9e855d68727772d9c1",
+    "declared_in": "examples/simple-router-wasm/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/simple-router-wasm",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "edace02b439953b11038462df02ffda49fca61aac22eb108702a4e3c664f9c48",
+    "declared_in": "examples/http-proxy/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/http-proxy",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "efc961a693a3463cb0e7bdceb56a4d96835eddaf2e60ac1f939d47c2587882ee",
+    "declared_in": "examples/serve-with-hyper/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/serve-with-hyper",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f5edc237b84ad0d5318ff6e179bc752adfb72fd760ee6d1c9c1cb1bdc6adc3ef",
+    "declared_in": "examples/templates-minijinja/src/main.rs",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "cargo",
+    "root": "examples/templates-minijinja",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

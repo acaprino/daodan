@@ -8,21 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "postal",
   "commit": "7cd8bf8f2def2bca6cb857b41cb5ec39cd855dfc",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "bae7affed65dc7d340b8b4a4376b6810bb8498f463d0eb3fb450b2200fd21fa5",
-   "premap": "6dcee3dca5d71924fa8d6b46f01e36be6c885aef81317a8e64f039f3a153ba24",
-   "stack": "b9af6da3063281ef37d3e3b56b8dc7790a94724d026bd3d5d76fcf4705f7f5e3",
-   "technologies": "3d037f3c6861442685abe1786a5cf2fe20e70c6493ffcc1fda898dd2de237363"
+   "modules": "8da9ee45004f861a73d57635674ff1ac85f35927e2a6cc337117bece817c18b6",
+   "premap": "f5b76b9ecacb03b20ee67c99ae0073f622ed2f94f087b22c5370a3d5839ea3f3",
+   "stack": "cfbc02c216a829a0ac08dc0accdcb2a217e27b1459d457a21d5373d5bb4313e1",
+   "technologies": "95c5103e0365327ad39c7cd5cd2753bae05204666899d86fafda88199b607d99"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3
+    "model_failed": 2,
+    "model_partial": 2
    },
    "premap": {
     "code_outside_units": 1,
-    "model_not_run": 3,
+    "model_failed": 2,
+    "model_partial": 2,
     "no_analyzer": 4
    },
    "stack": {
@@ -35,7 +37,7 @@
   "network_answers": [],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -43,32 +45,32 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 174.285,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.019,
-    "state": "not_run"
+    "seconds": 5.305,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
     "seconds": 0.001,
@@ -79,11 +81,11 @@
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.002,
+    "seconds": 0.006,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -99,11 +101,11 @@
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -115,7 +117,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.006,
+    "seconds": 0.301,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -127,28 +129,28 @@
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "ran"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.01,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.005,
-    "state": "not_run"
+    "seconds": 79.636,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -159,11 +161,11 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
@@ -176,11 +178,11 @@
    }
   },
   "repo": "https://github.com/postalserver/postal",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.8,
-   "snapshot": 2.6
+   "find_modules": 260.2,
+   "snapshot": 4.9
   }
  },
  "runnable_baseline": [
@@ -190,7 +192,7 @@
    "ecosystems": [
     "bundler"
    ],
-   "entries_or_images_count": 3,
+   "entries_or_images_count": 6,
    "frameworks": [
     "rails"
    ],
@@ -246,6 +248,10 @@
      {
       "ecosystem": "github-actions",
       "name": "google-github-actions/release-please-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "rubygems",
@@ -517,9 +523,9 @@
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 0,
-   "scope": 8
+   "conflict": 1,
+   "omission": 1,
+   "scope": 7
   },
   "technologies": [
    "bash",

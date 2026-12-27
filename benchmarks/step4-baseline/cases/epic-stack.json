@@ -63,23 +63,23 @@
   "ai_records_verified_stub": true,
   "case": "epic-stack",
   "commit": "893610db76127fb5a5f1ffa786bee6b050637429",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "5fae56d17bdb0946e3d32b1c19e763a4f8f40b1f6e434bf927c11df74257c055",
-   "premap": "617b04de05b7da111df151266f4d44a855c8d9ef941d2fe2fdcd304cc46da6aa",
-   "stack": "121ad566f457099300cad0a97d97ef6df6f75a93d10b7cf53f92476da7a88d29",
-   "technologies": "ccb1d18af2495d14819a790f62fc3aeb80d6119e279f12823e2622a9d4514908"
+   "modules": "abccb3ee24cddc3c82c4c026d3b487cc619cfd7dbdc7fcc06087e33cd0367cbd",
+   "premap": "355817e5d63138a577b39c98ce5afbce53a44c658930fbd776655a4f49187078",
+   "stack": "d51c41ad202ff146ea88b293080a760935edfd85a4a2c5099d83a1b6d9096478",
+   "technologies": "3c378b54ea74686650e65c344aac31fa29dfa95154da1cf31d5aee30c473fa40"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 5,
-    "model_unit_missing": 2
+    "dependency_check_unavailable": 4,
+    "model_partial": 5
    },
    "premap": {
-    "code_outside_units": 2,
-    "model_not_run": 5,
-    "model_unit_missing": 2,
+    "dependency_check_unavailable": 4,
+    "image_build_unstated": 1,
+    "model_partial": 5,
     "no_analyzer": 1,
     "not_executed": 1
    },
@@ -92,10 +92,47 @@
     "host_values_unreadable": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "binaries.prisma.sh",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "checkpoint.prisma.io",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -103,31 +140,31 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.0,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 202.881,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.0,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.009,
+    "seconds": 0.019,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -135,7 +172,7 @@
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
@@ -143,7 +180,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -155,27 +192,27 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.0,
-    "state": "not_needed"
-   },
-   "lerna@daodan/premap/v2": {
-    "seconds": 0.0,
-    "state": "not_needed"
-   },
-   "make@4.3": {
     "seconds": 0.001,
     "state": "not_needed"
    },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
    "meson@1.12.1": {
-    "seconds": 0.0,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -183,27 +220,27 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.018,
+    "seconds": 0.081,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 39.998,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
     "seconds": 0.001,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 27.988,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -211,15 +248,15 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "project-files@daodan/premap/v8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
@@ -227,8 +264,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 85.652,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -239,19 +276,19 @@
     "state": "ran"
    },
    "task@3.55.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 116.552,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "vcpkg@daodan/premap/v1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "zig@0.16.0": {
@@ -260,38 +297,63 @@
    }
   },
   "repo": "https://github.com/epicweb-dev/epic-stack",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.6,
-   "snapshot": 3.0
+   "find_modules": 473.7,
+   "snapshot": 4.9
   }
  },
  "runnable_baseline": [
   {
    "command_nodes_count": 17,
    "declared_starts_count": 2,
-   "ecosystems": [],
-   "entries_or_images_count": 2,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 4,
    "frameworks": [
     "express",
     "react"
    ],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "epic-stack-template",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
     "sql",
     "typescript"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "package.json",
+   "provenance": "build",
    "root": ".",
-   "source_files": 165,
+   "source_files": 163,
    "surfaces": [],
-   "unit": "project",
+   "unit": "epic-stack-template",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "remix-init",
+   "kind": "npm-package",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "remix.init/package.json",
+   "provenance": "build",
+   "root": "remix.init",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "remix.init",
    "used_by": [],
    "uses": []
   }
@@ -304,7 +366,7 @@
   ],
   "modules": [
    {
-    "id": "project",
+    "id": "epic-stack-template",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -335,6 +397,18 @@
      {
       "ecosystem": "github-actions",
       "name": "bahmutov/npm-install"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "superfly/flyctl-actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
      },
      {
       "ecosystem": "npm",
@@ -494,11 +568,6 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "@iarna/toml"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "@mjackson/form-data-parser"
      },
      {
@@ -644,11 +713,6 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "inquirer"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "intl-parse-accept-language"
      },
      {
@@ -674,17 +738,7 @@
      {
       "ecosystem": "npm",
       "group": "dependencies",
-      "name": "open"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
       "name": "openimg"
-     },
-     {
-      "ecosystem": "npm",
-      "group": "dependencies",
-      "name": "parse-github-url"
      },
      {
       "ecosystem": "npm",
@@ -970,7 +1024,7 @@
      "resend",
      "tigris"
     ],
-    "resolved_libraries": 120,
+    "resolved_libraries": 115,
     "technologies": {
      "css": {
       "extension/declared": 1
@@ -1002,7 +1056,7 @@
       "package/declared": 1
      },
      "javascript": {
-      "extension/declared": 2
+      "extension/declared": 1
      },
      "jsdom": {
       "package/declared": 1
@@ -1014,11 +1068,11 @@
       "package/declared": 1
      },
      "nodejs": {
-      "file/declared": 2,
+      "file/declared": 1,
       "package/declared": 2
      },
      "npm": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "npm-run-all": {
       "package/declared": 1
@@ -1078,11 +1132,56 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "remix-init",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@iarna/toml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "execa"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "inquirer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "open"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "parse-github-url"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 5,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
    "conflict": 0,
-   "omission": 1,
+   "omission": 0,
    "scope": 25
   },
   "technologies": [

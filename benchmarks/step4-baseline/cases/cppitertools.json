@@ -8,32 +8,60 @@
   "ai_records_verified_stub": true,
   "case": "cppitertools",
   "commit": "531b3d753d2bbfe3b0ababe61c2e95e965c54a66",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "8e02e61e00b50df211655604ed9b7a00de30f442706661068c7f9d849234b6cd",
-   "premap": "dfcd1d902607e64d7e3a462177f7b00c22ccf352cb8dd5805c78cf150b7a3de2",
-   "stack": "1bd407f9f148398542624347d73d14dfd978a2645d46b35a6bd1632209505687",
-   "technologies": "e30decf5af2b98a3e82632c79409faf09c4ebc45e8f76541968968d2b9a010b9"
+   "modules": "f6931ecdb288cdef569d693fe572e3130e33e6c4d2e53c62be94938d3a73931a",
+   "premap": "e789cac5efece0024003f6762e08d8892082278fee66fa1cadeff18f056d39db",
+   "stack": "1e7b64e662823cb929570904764b615a179820b7fc347190beb8eeafea428855",
+   "technologies": "1fb710ddbc49e576a9fbb6a00b2ce373c91bfae0dc06459d123a2416ebb7a1ca"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 3,
-    "model_unit_missing": 3
+    "model_failed": 2,
+    "modules_sharing_a_unit": 1,
+    "ownership_ambiguous": 3
    },
    "premap": {
-    "code_outside_units": 3,
-    "model_not_run": 3,
-    "model_unit_missing": 3,
-    "no_analyzer": 3
+    "ci_not_read": 1,
+    "code_outside_units": 1,
+    "model_failed": 2,
+    "no_analyzer": 3,
+    "no_tests": 3,
+    "toolchain_unavailable": 1
    },
    "stack": {},
    "technologies": {}
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "cmake"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "ant@1.10.18": {
@@ -41,43 +69,43 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 5.563,
+    "state": "ran"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "cmake@4.4.5": {
-    "seconds": 0.001,
-    "state": "not_run"
+   "cmake@4.5.2": {
+    "seconds": 81.554,
+    "state": "ran"
    },
    "compose@5.6.1": {
-    "seconds": 0.008,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.04,
+    "seconds": 0.026,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
@@ -93,15 +121,15 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "meson@1.12.1": {
@@ -113,7 +141,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -121,7 +149,7 @@
     "state": "not_needed"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
@@ -129,7 +157,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.003,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -141,19 +169,19 @@
     "state": "not_needed"
    },
    "python-build@daodan/premap/v20": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "python-tests@daodan/premap/v9": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.007,
-    "state": "not_run"
+    "seconds": 77.681,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.001,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -169,11 +197,11 @@
     "state": "not_needed"
    },
    "tox@4.67.21": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "turbo@daodan/premap/v6": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "uv-pip@0.11.28": {
@@ -194,33 +222,1606 @@
    }
   },
   "repo": "https://github.com/ryanhaining/cppitertools",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 1.4,
-   "snapshot": 3.8
+   "find_modules": 165.3,
+   "snapshot": 6.1
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 2,
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "accumulate-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "accumulate_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "batched-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "batched_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "chain-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "chain_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "chunked-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "chunked_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "combinatoric-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "combinatoric_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "compress-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "compress_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "count-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "count_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
    "declared_starts_count": 0,
-   "ecosystems": [],
+   "ecosystems": [
+    "cmake"
+   ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "id": "cppitertools",
+   "kind": "cmake-project",
    "languages": [
     "cpp",
     "python"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "CMakeLists.txt",
+   "provenance": "build",
    "root": ".",
-   "source_files": 101,
+   "source_files": 36,
    "surfaces": [],
-   "unit": "project",
+   "unit": "cppitertools@.@cmake",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "cppitertools-examples",
+   "kind": "cmake-project",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "cppitertools_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "cppitertools-tests",
+   "kind": "cmake-project",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "cppitertools_tests",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "cycle-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "cycle_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "dropwhile-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "dropwhile_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "enumerate-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "enumerate_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "filter-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "filter_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "filterfalse-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "filterfalse_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "groupby-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "groupby_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "imap-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "imap_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "mixed-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "mixed_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "range-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "range_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "repeat-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "repeat_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "reversed-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "reversed_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "slice-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "slice_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "sliding-window-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "sliding_window_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "sorted-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "sorted_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "starmap-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "starmap_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "takewhile-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "takewhile_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-accumulate",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_accumulate",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-all",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_all",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-batched",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_batched",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-chain",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_chain",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-chunked",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_chunked",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-combinations",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_combinations",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-combinations-with-replacement",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_combinations_with_replacement",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-compress",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_compress",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-count",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_count",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-cycle",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_cycle",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-dropwhile",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_dropwhile",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-enumerate",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_enumerate",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-filter",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_filter",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-filterfalse",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_filterfalse",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-groupby",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_groupby",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-helpers",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_helpers",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-imap",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_imap",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-iterator-wrapper",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_iterator_wrapper",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-iteratoriterator",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_iteratoriterator",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-iterbase",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_iterbase",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-main",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_main",
+   "used_by": [
+    "test_accumulate",
+    "test_all",
+    "test_batched",
+    "test_chain",
+    "test_chunked",
+    "test_combinations",
+    "test_combinations_with_replacement",
+    "test_compress",
+    "test_count",
+    "test_cycle",
+    "test_dropwhile",
+    "test_enumerate",
+    "test_filter",
+    "test_filterfalse",
+    "test_groupby",
+    "test_helpers",
+    "test_imap",
+    "test_iterator_wrapper",
+    "test_iteratoriterator",
+    "test_iterbase",
+    "test_mixed",
+    "test_permutations",
+    "test_powerset",
+    "test_product",
+    "test_range",
+    "test_repeat",
+    "test_reversed",
+    "test_slice",
+    "test_sliding_window",
+    "test_sorted",
+    "test_starmap",
+    "test_takewhile",
+    "test_unique_everseen",
+    "test_unique_justseen",
+    "test_zip",
+    "test_zip_longest"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-mixed",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_mixed",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-permutations",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_permutations",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-powerset",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_powerset",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-product",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_product",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-range",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_range",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-repeat",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_repeat",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-reversed",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_reversed",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-slice",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_slice",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-sliding-window",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_sliding_window",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-sorted",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_sorted",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-starmap",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_starmap",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-takewhile",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_takewhile",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-unique-everseen",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_unique_everseen",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-unique-justseen",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_unique_justseen",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-zip",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_zip",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 37,
+   "declared_starts_count": 36,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "test-zip-longest",
+   "kind": "cmake-target",
+   "languages": [
+    "cpp"
+   ],
+   "manifest": "test/CMakeLists.txt",
+   "provenance": "build",
+   "root": "test",
+   "source_files": 37,
+   "surfaces": [],
+   "unit": "test_zip_longest",
+   "used_by": [],
+   "uses": [
+    "test_main"
+   ]
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "unique-everseen-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "unique_everseen_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "unique-justseen-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "unique_justseen_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "zip-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "zip_examples",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 27,
+   "declared_starts_count": 27,
+   "ecosystems": [
+    "cmake"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "zip-longest-examples",
+   "kind": "cmake-target",
+   "languages": [],
+   "manifest": "examples/CMakeLists.txt",
+   "provenance": "build",
+   "root": "examples",
+   "source_files": 28,
+   "surfaces": [],
+   "unit": "zip_longest_examples",
    "used_by": [],
    "uses": []
   }
@@ -229,22 +1830,71 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "accumulate-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "batched-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "chain-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "chunked-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "combinatoric-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "compress-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "count-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "cppitertools",
     "libraries": [],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
      "bash": {
-      "extension/declared": 2
+      "extension/declared": 1
      },
      "bazel": {
       "file/declared": 1
      },
      "cmake": {
-      "file/declared": 2
+      "file/declared": 1
      },
      "cplusplus": {
-      "extension/declared": 3
+      "extension/declared": 2
      },
      "python": {
       "extension/declared": 1
@@ -253,6 +1903,825 @@
       "file/declared": 1
      }
     }
+   },
+   {
+    "id": "cppitertools-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "cppitertools-tests",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cppitertools@.",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "bazel": {
+      "file/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "travisci": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cycle-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "dropwhile-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "enumerate-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "filter-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "filterfalse-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "groupby-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "imap-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "mixed-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "range-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "repeat-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "reversed-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "slice-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "sliding-window-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "sorted-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "starmap-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "takewhile-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "test-accumulate",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-all",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-batched",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-chain",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-chunked",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-combinations",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-combinations-with-replacement",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-compress",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-count",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-cycle",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-dropwhile",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-enumerate",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-filter",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-filterfalse",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-groupby",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-helpers",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-imap",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-iterator-wrapper",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-iteratoriterator",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-iterbase",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-main",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-mixed",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-permutations",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-powerset",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-product",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-range",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-repeat",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-reversed",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-slice",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-sliding-window",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-sorted",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-starmap",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-takewhile",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-unique-everseen",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-unique-justseen",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-zip",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test-zip-longest",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "cmake": {
+      "file/declared": 1
+     },
+     "cplusplus": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "unique-everseen-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "unique-justseen-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "zip-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "zip-longest-examples",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
    }
   ],
   "open_questions_by_issue": {
@@ -271,7 +2740,701 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "03cbc604f6179e762dfb39f2042d6a5abbeba764f50847ec9792554f677599e6",
+    "declared_in": "examples/CMakeLists.txt#count_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/count_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "041a49ec5c0d6dc2b8f7a913b2bb91bea4ca9eeaf56c5cdb0349be30ec3ab315",
+    "declared_in": "test/CMakeLists.txt#test_helpers",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_helpers",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1e9d22d75f062258c7f6cffb99835982ba1ba99a7559d699433933426d2d92bf",
+    "declared_in": "test/CMakeLists.txt#test_iterbase",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_iterbase",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "1fb4c0f5a0a1b201e09c70e4f7049baa4416883b0821817e47922fc95eff939b",
+    "declared_in": "test/CMakeLists.txt#test_takewhile",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_takewhile",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "201f2ec5b742d0eff8060884ee8b8144536fe39df853c25d1b9009463b5abac4",
+    "declared_in": "examples/CMakeLists.txt#takewhile_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/takewhile_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "219b98effd2d48669153c3e4be11b94f6cdf9ff91d842fae85c540f0833575d9",
+    "declared_in": "test/CMakeLists.txt#test_slice",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_slice",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "220efc0e36705781c954727979e3945ba12d2dd5086b766ab5762f095849f091",
+    "declared_in": "test/CMakeLists.txt#test_iterator_wrapper",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_iterator_wrapper",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "261fd4b2b7356a35e9c28b9d2bd85957407a9d47aaf48f9bea3d1f45c40a3481",
+    "declared_in": "test/CMakeLists.txt#test_starmap",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_starmap",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "2715accf2f8421c75f1abb4571bbe2658fc59c1a02eda8bb28ead4dee4a0c5c5",
+    "declared_in": "examples/CMakeLists.txt#zip_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/zip_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "2ca904f4a573355072811fc411a088af997ad634c04786f9ccc3057a7289fefb",
+    "declared_in": "examples/CMakeLists.txt#mixed_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/mixed_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "2e00d2b92476c6428106f4c6988ab9bda6ded9c9cd17cfb2941a1355a76c513f",
+    "declared_in": "test/CMakeLists.txt#test_zip",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_zip",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "2ea74b6c954b27a6c9c2527c679a209024db2593e074f37dbb4131159d2772fc",
+    "declared_in": "test/CMakeLists.txt#test_unique_justseen",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_unique_justseen",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "34f108ffd4494f56ede092d63ec1c28bad67faf605df2abef881d5d67f642bf5",
+    "declared_in": "test/CMakeLists.txt#test_count",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_count",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "3565280e073cbd9d9a1d66e00b1bfb358c17306db2c99b6da346e928e81f7862",
+    "declared_in": "examples/CMakeLists.txt#chain_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/chain_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "3850ff97adb1150bd74ddaaeb8e06959a0c33d28943218a24f7441cbaa231a0b",
+    "declared_in": "examples/CMakeLists.txt#compress_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/compress_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "394f968dd2145831243e1de459a2e807b42748b2adffb074ec157cab24f14808",
+    "declared_in": "test/CMakeLists.txt#test_sorted",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_sorted",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "44ef03ee1ada73ac7e8098123b07acadd20e43be659d345abf9dbe032bfb44c1",
+    "declared_in": "test/CMakeLists.txt#test_compress",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_compress",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "456f6cad2a2a6204f06c3f0742d28b9eb3ee6b74493c66da3557a04ea8cfc2e5",
+    "declared_in": "examples/CMakeLists.txt#unique_justseen_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/unique_justseen_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "4d319689137c9f4b3c2759e9b9f8ae10e90a04462b41629c0acab8c899bab12c",
+    "declared_in": "test/CMakeLists.txt#test_groupby",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_groupby",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "520e72952faf76f7a727488bf4aacfcc6648c84f415adb862d4e96e49bb1870c",
+    "declared_in": "test/CMakeLists.txt#test_sliding_window",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_sliding_window",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "5d50a6e6d12b5b4846b3c67e8f704af37fb44870589b2b4a5df9e35b35c157a6",
+    "declared_in": "examples/CMakeLists.txt#unique_everseen_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/unique_everseen_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "5d5d577bcd35856b98fe4099bc5cc6edef26decdeb4e8736cafd0167e19dedc0",
+    "declared_in": "test/CMakeLists.txt#test_repeat",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_repeat",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "6304f115e56fd151f8612277f7d1708714720eb750ee16edbf7a3bd9d3a3568c",
+    "declared_in": "test/CMakeLists.txt#test_filterfalse",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_filterfalse",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "6949c6c99172c6c5deac191a7f0a1377dfc7966bf63e7d0f9fc999deb3b4298e",
+    "declared_in": "examples/CMakeLists.txt#repeat_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/repeat_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "6a3a823c700392f30522d95de53a7ffd8a07bc8d825a589f704cd260ad21d0b2",
+    "declared_in": "test/CMakeLists.txt#test_powerset",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_powerset",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "6ac1f4e085d356c4a7551fd2d2eb18d42b863e16a0262b1d8666f3df4a752ab0",
+    "declared_in": "examples/CMakeLists.txt#filter_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/filter_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "6c537b8a7d4ab4e10bc672eb616206adee26d03a572dc54925311353ce641b7b",
+    "declared_in": "examples/CMakeLists.txt#slice_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/slice_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "6e937f6417f677340038a239461139bada3b9c9456a589ea14cc9fbe1e3fb49f",
+    "declared_in": "examples/CMakeLists.txt#batched_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/batched_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "753e59355160a1927ea33b0531aa424a1acb205f707e2c1de7362ddfed6694b1",
+    "declared_in": "test/CMakeLists.txt#test_chain",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_chain",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "78b01e27822e37d47f17a291acb9e1c427ea53de99df69b1ccf6432a6fc4e1db",
+    "declared_in": "test/CMakeLists.txt#test_combinations",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_combinations",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "7ae9061f231b97ecacd51ab6aec3e8f72965364d3375361d1d07ee0aaf35fc6f",
+    "declared_in": "examples/CMakeLists.txt#enumerate_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/enumerate_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "7e4c03c08d5d240c5a68773659c530b43d16339191dcde072a9662afabc3fb72",
+    "declared_in": "test/CMakeLists.txt#test_iteratoriterator",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_iteratoriterator",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "803caa90a792209ae377abd088cc3f4ba912bc2a257e49e87527c6c885a3f8c1",
+    "declared_in": "test/CMakeLists.txt#test_enumerate",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_enumerate",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "84f42c320efe21e0e8fb8c9c18c487c1fa04a242fe1a8de5152ad019e3d27a13",
+    "declared_in": "test/CMakeLists.txt#test_combinations_with_replacement",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_combinations_with_replacement",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "85168d2067bbd08a0106dd14b016fde719dd83d99ddb00e8ad600bcf1619ccb5",
+    "declared_in": "examples/CMakeLists.txt#range_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/range_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8fdbe561e59c7e96155b7db433c9fd6cbb29d0195d30910a421b0248e0475bff",
+    "declared_in": "test/CMakeLists.txt#test_permutations",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_permutations",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "982343d3709dc7a8ffd3488b17104de40a772a823c87d26ae1e17f28114b0cb7",
+    "declared_in": "test/CMakeLists.txt#test_dropwhile",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_dropwhile",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "982b929910b7b66e8dfce43e0b0dc0899ad8be8cb996ae3512c97acbfb80825f",
+    "declared_in": "test/CMakeLists.txt#test_chunked",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_chunked",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "99cdc9f67b9c59d09b2a95c6f70a7a6591b6437afe65d60d22a1370a8e7329bb",
+    "declared_in": "examples/CMakeLists.txt#starmap_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/starmap_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "a389e1e7435428f115d86e23b81b7fa87d8b7314fe8440e2fc9716df47593e70",
+    "declared_in": "examples/CMakeLists.txt#chunked_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/chunked_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "a41581a5e0a45ce6f2cae929a4b7f41e1a165f091bf46b93ad2b0404920b7a83",
+    "declared_in": "test/CMakeLists.txt#test_filter",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_filter",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b119822fe5d20597f0cacea448825889fb4fd9572940c4ee34c2dc8599dc9437",
+    "declared_in": "examples/CMakeLists.txt#sorted_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/sorted_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b40730b4c9dab6f7ac7d55b223a3ae631101d0d6e772574375c9f5f92385362b",
+    "declared_in": "test/CMakeLists.txt#test_all",
+    "image": false,
+    "line": 35,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_all",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b75f9d88c9d94f5584429eae3d03a3a59bd0f33f18f5342ed7ee3de4937b16d3",
+    "declared_in": "test/CMakeLists.txt#test_mixed",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_mixed",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "bd24ec79c2815d6d0076ceec5f6ca7bb1bd07cd215a2d4e7dc26b1461832249f",
+    "declared_in": "test/CMakeLists.txt#test_zip_longest",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_zip_longest",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c02cd055e02b980b2cc92c512e62d542fdbaf8bc1304e5f3e2430ad5b66ffa9e",
+    "declared_in": "examples/CMakeLists.txt#groupby_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/groupby_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c2dc1961b5d812235e0a36f628129a948ea79e618b8999dd30d8bc051b068eef",
+    "declared_in": "test/CMakeLists.txt#test_accumulate",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_accumulate",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c3c121a10bbd3f0ee8a233e573bdd046b1c5b564979c0ade3ea0a3a891b656dc",
+    "declared_in": "examples/CMakeLists.txt#imap_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/imap_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c63844b9a3380bef80bcbb1847d97f4382aa63e01afc0f4f3901ccecec9c9bd8",
+    "declared_in": "examples/CMakeLists.txt#sliding_window_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/sliding_window_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "c68e9403881635ff5ee3f3741540dc47ea9dc6c40e9d80fbfded1e3dc27031bf",
+    "declared_in": "test/CMakeLists.txt#test_cycle",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_cycle",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cb44d130657ad4e3d0fd6cc46ede545de295ee5c490a9ae1977ba449dc109b23",
+    "declared_in": "examples/CMakeLists.txt#filterfalse_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/filterfalse_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf81436b06b8ad2506680b653a521a8c014d5d755a4af2d92d9e4ce7c41695e5",
+    "declared_in": "examples/CMakeLists.txt#zip_longest_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/zip_longest_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf9628f1c879723e2058163f83f38307dbd457efaa0cc055b4713f082419245c",
+    "declared_in": "examples/CMakeLists.txt#combinatoric_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/combinatoric_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cfb45126f3d097233007e435c5387b4704e7e4bd37e9a2526106417bccfaa9a3",
+    "declared_in": "test/CMakeLists.txt#test_range",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_range",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d0e3dbda20d9b1d55018090d14a567f215dbbf5a075c874d97b8ca1fca26b876",
+    "declared_in": "examples/CMakeLists.txt#dropwhile_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/dropwhile_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e145a51b63d99523110930aa197056248b1c5c21edec22c601baa8d3b53302a5",
+    "declared_in": "test/CMakeLists.txt#test_batched",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_batched",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e87578986f3066c869e5754704e454c7a90a89f21c742b25219e18fa7afa2f4a",
+    "declared_in": "test/CMakeLists.txt#test_product",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_product",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "e97bec01c270f38a5c5365936636f24b820f3745ddc8f2022e0322abc86521e8",
+    "declared_in": "examples/CMakeLists.txt#reversed_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/reversed_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f0a7de8c03361dd7bf89e006691af2184cafba765874ddd7e2de0af258a05cd0",
+    "declared_in": "examples/CMakeLists.txt#cycle_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/cycle_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f53b8324d7704e9b30fc90b6fbbd1724a0384338f4b0e752220e6c755965c5d4",
+    "declared_in": "test/CMakeLists.txt#test_reversed",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_reversed",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "fa0e62310b0148d49a1fbf83b38cb48720fa666f2bb709aa4cebf157b74bda10",
+    "declared_in": "examples/CMakeLists.txt#accumulate_examples",
+    "image": false,
+    "line": 21,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-c590b3c924c35c2f241746522284e4709df490d73a38aaa7d6de4ed1eac2f546/accumulate_examples",
+    "root": "examples",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "fb7a6207f818982b89fc0a38a8c190d173afb421830cb04ff9b4402efd39ec4c",
+    "declared_in": "test/CMakeLists.txt#test_unique_everseen",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_unique_everseen",
+    "root": "test",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "fc22cac6cdded20dd3201ff9ee7df7269a76e5077912af252234d83946a114fb",
+    "declared_in": "test/CMakeLists.txt#test_imap",
+    "image": false,
+    "line": 32,
+    "mode": "run",
+    "program": "/daodan/state/build/cmake-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08/test_imap",
+    "root": "test",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }

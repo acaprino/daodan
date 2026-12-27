@@ -21,26 +21,26 @@
   "ai_records_verified_stub": true,
   "case": "karakeep",
   "commit": "c95ec8a7264289e7fd021a286f4ffb109bf689fd",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "c63c889f9d033f148498b34a80222a007ef141ec7be92a4b9da87c74ee588c6d",
-   "premap": "38663959c4916d1827cbe312aa491f972c616a305fd21184a9a7540728e96146",
-   "stack": "12f6a56b53208da7567a0a15d58038b9ee2d319cd965701427b9063dc79084aa",
-   "technologies": "05e515f1978cb7814f4abdd292abb3556ca008791e08c0ed7a524369cbef3217"
+   "modules": "8f7c6a68f378441598aba06be19b83f78cfa17829a956c0bc9c77b72902f1fcf",
+   "premap": "2dfe510336eef4030379c234ab5eea28ddbfdab4b27aef70a9605c37346eb275",
+   "stack": "abbb3755d2cd48123010d0580852eaa830e6cd007f3424aeb7cf5bfc9073ecb2",
+   "technologies": "a1a58a5f93ee9b4d44d8adae5ad4d27e46c205ee4859be0d7a6f461e54b8540d"
   },
   "gaps": {
    "modules": {
-    "member_missing": 25,
-    "model_not_run": 9,
-    "model_unit_missing": 26
+    "model_failed": 3,
+    "model_partial": 41,
+    "modules_sharing_a_unit": 8
    },
    "premap": {
-    "code_outside_units": 22,
-    "model_not_run": 9,
-    "model_unit_missing": 26,
+    "model_failed": 3,
+    "model_partial": 41,
     "no_analyzer": 4,
-    "not_executed": 1
+    "not_executed": 1,
+    "tests_run_elsewhere": 11
    },
    "stack": {
     "evidence_outside_snapshot": 1,
@@ -51,58 +51,83 @@
     "host_values_unreadable": 4
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
-    "seconds": 0.003,
-    "state": "not_needed"
-   },
-   "ant@1.10.18": {
-    "seconds": 0.0,
-    "state": "not_needed"
-   },
-   "autotools-model@daodan/premap/v4": {
-    "seconds": 0.005,
-    "state": "not_needed"
-   },
-   "autotools@daodan/premap/v3": {
     "seconds": 0.009,
     "state": "not_needed"
    },
+   "ant@1.10.18": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.021,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.027,
+    "state": "not_needed"
+   },
    "bazel@9.3.1": {
-    "seconds": 0.003,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.024,
-    "state": "not_run"
+    "seconds": 185.851,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "cmake@4.4.5": {
-    "seconds": 0.006,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.094,
-    "state": "not_run"
+    "seconds": 11.23,
+    "state": "ran"
    },
    "composer-scripts@daodan/premap/v2": {
-    "seconds": 0.004,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "devcontainer@daodan/premap/v1": {
-    "seconds": 0.004,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "documented-setup@daodan/premap/v1": {
-    "seconds": 0.017,
+    "seconds": 0.04,
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.008,
+    "seconds": 0.016,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -110,31 +135,31 @@
     "state": "not_needed"
    },
    "just@1.59.0": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.003,
+    "seconds": 0.007,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
-    "seconds": 0.004,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.007,
-    "state": "not_run"
+    "seconds": 12.259,
+    "state": "ran"
    },
    "meson@1.12.1": {
-    "seconds": 0.004,
+    "seconds": 0.011,
     "state": "not_needed"
    },
    "mise@2026.11.8": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.047,
+    "seconds": 0.351,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -142,95 +167,96 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.343,
+    "seconds": 0.354,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 127.363,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
-    "seconds": 0.003,
+    "seconds": 0.01,
     "state": "ran"
    },
    "npm-tests@daodan/premap/v10": {
-    "seconds": 0.003,
+    "seconds": 0.005,
     "state": "ran"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.002,
-    "state": "not_run"
+   "npm@pnpm": {
+    "seconds": 34.109,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
-    "seconds": 0.004,
+    "seconds": 0.013,
     "state": "not_needed"
    },
    "procfile@daodan/premap/v3": {
-    "seconds": 0.0,
-    "state": "not_needed"
-   },
-   "profiles-files@daodan/premap/v3": {
-    "seconds": 0.016,
-    "state": "not_needed"
-   },
-   "profiles@daodan/premap/v3": {
-    "seconds": 0.011,
-    "state": "not_run"
-   },
-   "project-files@daodan/premap/v8": {
-    "seconds": 0.007,
-    "state": "not_needed"
-   },
-   "python-build@daodan/premap/v20": {
-    "seconds": 0.005,
-    "state": "not_needed"
-   },
-   "renovate@44.239.1": {
-    "seconds": 0.022,
-    "state": "not_run"
-   },
-   "sbt@1.13.1": {
-    "seconds": 0.0,
-    "state": "not_needed"
-   },
-   "stack-analyser@1.27.6-daodan.32": {
-    "seconds": 0.0,
-    "state": "ran"
-   },
-   "task@3.55.0": {
     "seconds": 0.001,
     "state": "not_needed"
    },
-   "tsc@6.0.3": {
-    "seconds": 0.004,
-    "state": "not_run"
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.036,
+    "state": "not_needed"
    },
-   "turbo@daodan/premap/v6": {
-    "seconds": 0.005,
-    "state": "not_run"
+   "profiles@daodan/premap/v3": {
+    "seconds": 18.005,
+    "state": "ran"
    },
-   "vcpkg@daodan/premap/v1": {
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 90.317,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "task@3.55.0": {
     "seconds": 0.003,
     "state": "not_needed"
    },
+   "tsc@6.0.3": {
+    "seconds": 237.682,
+    "state": "ran"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 117.781,
+    "state": "ran"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
    "zig@0.16.0": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    }
   },
   "repo": "https://github.com/karakeep-app/karakeep",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 2.2,
-   "snapshot": 25.0
+   "find_modules": 838.2,
+   "snapshot": 38.2
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 6,
+   "command_nodes_count": 7,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
@@ -238,48 +264,62 @@
     "honojs"
    ],
    "has_tool_start": false,
-   "id": "api",
-   "kind": "workspace-member",
+   "id": "karakeep-api",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/api/package.json",
    "provenance": "build",
    "root": "packages/api",
    "source_files": 32,
    "surfaces": [],
-   "unit": "api",
-   "used_by": [],
-   "uses": []
+   "unit": "@karakeep/api",
+   "used_by": [
+    "@karakeep/web"
+   ],
+   "uses": [
+    "@karakeep/db",
+    "@karakeep/shared",
+    "@karakeep/shared-server",
+    "@karakeep/trpc",
+    "@karakeep/tsconfig"
+   ]
   },
   {
-   "command_nodes_count": 11,
+   "command_nodes_count": 10,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
-   "entries_or_images_count": 5,
+   "entries_or_images_count": 6,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "benchmarks",
-   "kind": "workspace-member",
+   "id": "karakeep-benchmarks",
+   "kind": "npm-package",
    "languages": [
     "html",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/benchmarks/package.json",
    "provenance": "build",
    "root": "packages/benchmarks",
    "source_files": 8,
    "surfaces": [],
-   "unit": "benchmarks",
+   "unit": "@karakeep/benchmarks",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@karakeep/shared",
+    "@karakeep/trpc",
+    "@karakeep/tsconfig"
+   ]
   },
   {
    "command_nodes_count": 8,
-   "declared_starts_count": 1,
+   "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -287,163 +327,198 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "browser-extension",
-   "kind": "workspace-member",
+   "id": "karakeep-browser-extension",
+   "kind": "npm-package",
    "languages": [
     "css",
     "html",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "apps/browser-extension/package.json",
    "provenance": "build",
    "root": "apps/browser-extension",
    "source_files": 50,
    "surfaces": [],
-   "unit": "browser-extension",
+   "unit": "@karakeep/browser-extension",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@karakeep/shared",
+    "@karakeep/shared-react",
+    "@karakeep/tailwind-config",
+    "@karakeep/trpc",
+    "@karakeep/tsconfig"
+   ]
   },
   {
    "command_nodes_count": 7,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "cli",
-   "kind": "workspace-member",
+   "id": "karakeep-cli",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "apps/cli/package.json",
    "provenance": "build",
    "root": "apps/cli",
    "source_files": 20,
    "surfaces": [],
-   "unit": "cli",
+   "unit": "@karakeep/cli",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@karakeep/shared",
+    "@karakeep/trpc",
+    "@karakeep/tsconfig"
+   ]
   },
   {
    "command_nodes_count": 3,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "compare-models",
-   "kind": "workspace-member",
+   "id": "karakeep-compare-models",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "tools/compare-models/package.json",
    "provenance": "build",
    "root": "tools/compare-models",
    "source_files": 7,
    "surfaces": [],
-   "unit": "compare-models",
+   "unit": "@karakeep/compare-models",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@karakeep/sdk",
+    "@karakeep/shared"
+   ]
   },
   {
-   "command_nodes_count": 8,
+   "command_nodes_count": 6,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "db",
-   "kind": "workspace-member",
+   "id": "karakeep-db",
+   "kind": "npm-package",
    "languages": [
     "sql",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/db/package.json",
    "provenance": "build",
    "root": "packages/db",
    "source_files": 106,
    "surfaces": [],
-   "unit": "db",
-   "used_by": [],
-   "uses": []
+   "unit": "@karakeep/db",
+   "used_by": [
+    "@karakeep/api",
+    "@karakeep/shared-server",
+    "@karakeep/trpc",
+    "@karakeep/web",
+    "@karakeep/workers"
+   ],
+   "uses": [
+    "@karakeep/shared",
+    "@karakeep/tsconfig"
+   ]
   },
   {
-   "command_nodes_count": 11,
+   "command_nodes_count": 3,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
    "frameworks": [],
    "has_tool_start": true,
-   "id": "docs",
-   "kind": "workspace-member",
+   "id": "karakeep-docs",
+   "kind": "npm-package",
    "languages": [],
-   "manifest": null,
+   "manifest": "docs/package.json",
    "provenance": "build",
    "root": "docs",
    "source_files": 14,
    "surfaces": [],
-   "unit": "docs",
+   "unit": "@karakeep/docs",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 17,
+   "command_nodes_count": 11,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
-   "entries_or_images_count": 8,
+   "entries_or_images_count": 9,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "e2e-tests",
-   "kind": "workspace-member",
+   "id": "karakeep-e2e-tests",
+   "kind": "npm-package",
    "languages": [
     "html",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/e2e_tests/package.json",
    "provenance": "build",
    "root": "packages/e2e_tests",
    "source_files": 47,
    "surfaces": [],
-   "unit": "e2e_tests",
+   "unit": "@karakeep/e2e_tests",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@karakeep/plugins",
+    "@karakeep/sdk",
+    "@karakeep/shared",
+    "@karakeep/trpc",
+    "@karakeep/tsconfig"
+   ]
   },
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "github",
-   "kind": "workspace-member",
+   "id": "karakeep-github",
+   "kind": "npm-package",
    "languages": [],
-   "manifest": null,
+   "manifest": "tooling/github/package.json",
    "provenance": "build",
    "root": "tooling/github",
    "source_files": 0,
    "surfaces": [],
-   "unit": "github",
+   "unit": "@karakeep/github",
    "used_by": [],
    "uses": []
   },
   {
-   "command_nodes_count": 9,
-   "declared_starts_count": 1,
+   "command_nodes_count": 8,
+   "declared_starts_count": 2,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -452,49 +527,58 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "landing",
-   "kind": "workspace-member",
+   "id": "karakeep-landing",
+   "kind": "npm-package",
    "languages": [
     "astro",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "apps/landing/package.json",
    "provenance": "build",
    "root": "apps/landing",
    "source_files": 55,
    "surfaces": [],
-   "unit": "landing",
+   "unit": "@karakeep/landing",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@karakeep/tailwind-config",
+    "@karakeep/tsconfig"
+   ]
   },
   {
    "command_nodes_count": 8,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "mcp",
-   "kind": "workspace-member",
+   "id": "karakeep-mcp",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "apps/mcp/package.json",
    "provenance": "build",
    "root": "apps/mcp",
    "source_files": 16,
    "surfaces": [],
-   "unit": "mcp",
+   "unit": "@karakeep/mcp",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@karakeep/sdk",
+    "@karakeep/shared",
+    "@karakeep/tsconfig"
+   ]
   },
   {
-   "command_nodes_count": 16,
+   "command_nodes_count": 8,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -504,102 +588,99 @@
     "react-native"
    ],
    "has_tool_start": true,
-   "id": "mobile",
-   "kind": "workspace-member",
+   "id": "karakeep-mobile",
+   "kind": "npm-package",
    "languages": [
     "css",
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "apps/mobile/package.json",
    "provenance": "build",
    "root": "apps/mobile",
    "source_files": 195,
    "surfaces": [
     "android"
    ],
-   "unit": "mobile",
+   "unit": "@karakeep/mobile",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@karakeep/shared",
+    "@karakeep/shared-react",
+    "@karakeep/tailwind-config",
+    "@karakeep/trpc",
+    "@karakeep/tsconfig"
+   ]
   },
   {
-   "command_nodes_count": 7,
+   "command_nodes_count": 6,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "open-api",
-   "kind": "workspace-member",
+   "id": "karakeep-open-api",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/open-api/package.json",
    "provenance": "build",
    "root": "packages/open-api",
    "source_files": 15,
    "surfaces": [],
-   "unit": "open-api",
+   "unit": "@karakeep/open-api",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@karakeep/shared",
+    "@karakeep/tsconfig"
+   ]
   },
   {
-   "command_nodes_count": 0,
+   "command_nodes_count": 9,
    "declared_starts_count": 0,
    "ecosystems": [
-    "pnpm"
-   ],
-   "entries_or_images_count": 0,
-   "frameworks": [],
-   "has_tool_start": false,
-   "id": "oxlint",
-   "kind": "workspace-member",
-   "languages": [],
-   "manifest": null,
-   "provenance": "build",
-   "root": "tooling/oxlint",
-   "source_files": 0,
-   "surfaces": [],
-   "unit": "oxlint",
-   "used_by": [],
-   "uses": []
-  },
-  {
-   "command_nodes_count": 8,
-   "declared_starts_count": 0,
-   "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 2,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "plugins",
-   "kind": "workspace-member",
+   "id": "karakeep-plugins",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/plugins/package.json",
    "provenance": "build",
    "root": "packages/plugins",
    "source_files": 38,
    "surfaces": [],
-   "unit": "plugins",
-   "used_by": [],
-   "uses": []
+   "unit": "@karakeep/plugins",
+   "used_by": [
+    "@karakeep/e2e_tests",
+    "@karakeep/shared-server"
+   ],
+   "uses": [
+    "@karakeep/shared",
+    "@karakeep/tsconfig"
+   ]
   },
   {
-   "command_nodes_count": 36,
+   "command_nodes_count": 32,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
-   "entries_or_images_count": 12,
+   "entries_or_images_count": 34,
    "frameworks": [],
    "has_tool_start": true,
-   "id": "project",
-   "kind": "pnpm-workspace",
+   "id": "karakeep-root",
+   "kind": "npm-package",
    "languages": [
     "javascript"
    ],
@@ -608,7 +689,7 @@
    "root": ".",
    "source_files": 1,
    "surfaces": [],
-   "unit": "project",
+   "unit": "@karakeep/root",
    "used_by": [],
    "uses": []
   },
@@ -616,75 +697,109 @@
    "command_nodes_count": 8,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "sdk",
-   "kind": "workspace-member",
+   "id": "karakeep-sdk",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/sdk/package.json",
    "provenance": "build",
    "root": "packages/sdk",
    "source_files": 3,
    "surfaces": [],
-   "unit": "sdk",
-   "used_by": [],
-   "uses": []
+   "unit": "@karakeep/sdk",
+   "used_by": [
+    "@karakeep/compare-models",
+    "@karakeep/e2e_tests",
+    "@karakeep/mcp"
+   ],
+   "uses": [
+    "@karakeep/tsconfig"
+   ]
   },
   {
-   "command_nodes_count": 10,
+   "command_nodes_count": 9,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 3,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "seed-snapshot",
-   "kind": "workspace-member",
+   "id": "karakeep-seed-snapshot",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "tools/seed-snapshot/package.json",
    "provenance": "build",
    "root": "tools/seed-snapshot",
    "source_files": 2,
    "surfaces": [],
-   "unit": "seed-snapshot",
+   "unit": "@karakeep/seed-snapshot",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@karakeep/shared",
+    "@karakeep/trpc",
+    "@karakeep/tsconfig"
+   ]
   },
   {
-   "command_nodes_count": 6,
+   "command_nodes_count": 7,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "shared",
-   "kind": "workspace-member",
+   "id": "karakeep-shared",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/shared/package.json",
    "provenance": "build",
    "root": "packages/shared",
    "source_files": 74,
    "surfaces": [],
-   "unit": "shared",
-   "used_by": [],
-   "uses": []
+   "unit": "@karakeep/shared",
+   "used_by": [
+    "@karakeep/api",
+    "@karakeep/benchmarks",
+    "@karakeep/browser-extension",
+    "@karakeep/cli",
+    "@karakeep/compare-models",
+    "@karakeep/db",
+    "@karakeep/e2e_tests",
+    "@karakeep/mcp",
+    "@karakeep/mobile",
+    "@karakeep/open-api",
+    "@karakeep/plugins",
+    "@karakeep/seed-snapshot",
+    "@karakeep/shared-react",
+    "@karakeep/shared-server",
+    "@karakeep/trpc",
+    "@karakeep/web",
+    "@karakeep/workers"
+   ],
+   "uses": [
+    "@karakeep/tsconfig"
+   ]
   },
   {
-   "command_nodes_count": 5,
+   "command_nodes_count": 6,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
@@ -693,117 +808,184 @@
     "react-native"
    ],
    "has_tool_start": false,
-   "id": "shared-react",
-   "kind": "workspace-member",
+   "id": "karakeep-shared-react",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/shared-react/package.json",
    "provenance": "build",
    "root": "packages/shared-react",
    "source_files": 24,
    "surfaces": [
     "android"
    ],
-   "unit": "shared-react",
-   "used_by": [],
-   "uses": []
+   "unit": "@karakeep/shared-react",
+   "used_by": [
+    "@karakeep/browser-extension",
+    "@karakeep/mobile",
+    "@karakeep/web"
+   ],
+   "uses": [
+    "@karakeep/shared",
+    "@karakeep/trpc",
+    "@karakeep/tsconfig"
+   ]
   },
   {
-   "command_nodes_count": 6,
+   "command_nodes_count": 7,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "shared-server",
-   "kind": "workspace-member",
+   "id": "karakeep-shared-server",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/shared-server/package.json",
    "provenance": "build",
    "root": "packages/shared-server",
    "source_files": 14,
    "surfaces": [],
-   "unit": "shared-server",
-   "used_by": [],
-   "uses": []
+   "unit": "@karakeep/shared-server",
+   "used_by": [
+    "@karakeep/api",
+    "@karakeep/trpc",
+    "@karakeep/web",
+    "@karakeep/workers"
+   ],
+   "uses": [
+    "@karakeep/db",
+    "@karakeep/plugins",
+    "@karakeep/shared",
+    "@karakeep/tsconfig"
+   ]
   },
   {
-   "command_nodes_count": 6,
+   "command_nodes_count": 7,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "tailwind",
-   "kind": "workspace-member",
+   "id": "karakeep-tailwind-config",
+   "kind": "npm-package",
    "languages": [
     "css",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "tooling/tailwind/package.json",
    "provenance": "build",
    "root": "tooling/tailwind",
    "source_files": 4,
    "surfaces": [],
-   "unit": "tailwind",
-   "used_by": [],
-   "uses": []
+   "unit": "@karakeep/tailwind-config",
+   "used_by": [
+    "@karakeep/browser-extension",
+    "@karakeep/landing",
+    "@karakeep/mobile",
+    "@karakeep/web"
+   ],
+   "uses": [
+    "@karakeep/tsconfig"
+   ]
   },
   {
-   "command_nodes_count": 6,
+   "command_nodes_count": 7,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "trpc",
-   "kind": "workspace-member",
+   "id": "karakeep-trpc",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "packages/trpc/package.json",
    "provenance": "build",
    "root": "packages/trpc",
    "source_files": 82,
    "surfaces": [],
-   "unit": "trpc",
-   "used_by": [],
-   "uses": []
+   "unit": "@karakeep/trpc",
+   "used_by": [
+    "@karakeep/api",
+    "@karakeep/benchmarks",
+    "@karakeep/browser-extension",
+    "@karakeep/cli",
+    "@karakeep/e2e_tests",
+    "@karakeep/mobile",
+    "@karakeep/seed-snapshot",
+    "@karakeep/shared-react",
+    "@karakeep/web",
+    "@karakeep/workers"
+   ],
+   "uses": [
+    "@karakeep/db",
+    "@karakeep/shared",
+    "@karakeep/shared-server",
+    "@karakeep/tsconfig"
+   ]
   },
   {
    "command_nodes_count": 0,
    "declared_starts_count": 0,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 0,
    "frameworks": [],
    "has_tool_start": false,
-   "id": "typescript",
-   "kind": "workspace-member",
+   "id": "karakeep-tsconfig",
+   "kind": "npm-package",
    "languages": [],
-   "manifest": null,
+   "manifest": "tooling/typescript/package.json",
    "provenance": "build",
    "root": "tooling/typescript",
    "source_files": 0,
    "surfaces": [],
-   "unit": "typescript",
-   "used_by": [],
+   "unit": "@karakeep/tsconfig",
+   "used_by": [
+    "@karakeep/api",
+    "@karakeep/benchmarks",
+    "@karakeep/browser-extension",
+    "@karakeep/cli",
+    "@karakeep/db",
+    "@karakeep/e2e_tests",
+    "@karakeep/landing",
+    "@karakeep/mcp",
+    "@karakeep/mobile",
+    "@karakeep/open-api",
+    "@karakeep/plugins",
+    "@karakeep/sdk",
+    "@karakeep/seed-snapshot",
+    "@karakeep/shared",
+    "@karakeep/shared-react",
+    "@karakeep/shared-server",
+    "@karakeep/tailwind-config",
+    "@karakeep/trpc",
+    "@karakeep/web",
+    "@karakeep/workers"
+   ],
    "uses": []
   },
   {
-   "command_nodes_count": 11,
-   "declared_starts_count": 2,
+   "command_nodes_count": 10,
+   "declared_starts_count": 3,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 2,
@@ -813,25 +995,35 @@
     "react"
    ],
    "has_tool_start": true,
-   "id": "web",
-   "kind": "workspace-member",
+   "id": "karakeep-web",
+   "kind": "npm-package",
    "languages": [
     "javascript",
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "apps/web/package.json",
    "provenance": "build",
    "root": "apps/web",
    "source_files": 386,
    "surfaces": [],
-   "unit": "web",
+   "unit": "@karakeep/web",
    "used_by": [],
-   "uses": []
+   "uses": [
+    "@karakeep/api",
+    "@karakeep/db",
+    "@karakeep/shared",
+    "@karakeep/shared-react",
+    "@karakeep/shared-server",
+    "@karakeep/tailwind-config",
+    "@karakeep/trpc",
+    "@karakeep/tsconfig"
+   ]
   },
   {
-   "command_nodes_count": 12,
+   "command_nodes_count": 8,
    "declared_starts_count": 1,
    "ecosystems": [
+    "npm",
     "pnpm"
    ],
    "entries_or_images_count": 1,
@@ -839,17 +1031,255 @@
     "honojs"
    ],
    "has_tool_start": true,
-   "id": "workers",
-   "kind": "workspace-member",
+   "id": "karakeep-workers",
+   "kind": "npm-package",
    "languages": [
     "typescript"
    ],
-   "manifest": null,
+   "manifest": "apps/workers/package.json",
    "provenance": "build",
    "root": "apps/workers",
    "source_files": 98,
    "surfaces": [],
-   "unit": "workers",
+   "unit": "@karakeep/workers",
+   "used_by": [],
+   "uses": [
+    "@karakeep/db",
+    "@karakeep/shared",
+    "@karakeep/shared-server",
+    "@karakeep/trpc",
+    "@karakeep/tsconfig"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "aimock",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "packages/e2e_tests/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "aimock",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "chrome",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "chrome@.@docker-compose",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "garage",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "packages/benchmarks/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "garage@.@docker-compose",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "meilisearch",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "meilisearch@.@docker-compose",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "nginx",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "packages/benchmarks/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "nginx@.@docker-compose",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "npm",
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "oxlint",
+   "kind": "npm-package",
+   "languages": [],
+   "manifest": "tooling/oxlint/package.json",
+   "provenance": "build",
+   "root": "tooling/oxlint",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "oxlint",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "redis",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "packages/plugins/ratelimit-redis/src/tests/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "redis",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "restate",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "packages/plugins/queue-restate/src/tests/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "restate",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "sandbox",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "packages/e2e_tests/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "sandbox",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "web@docker",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "docker/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "web@.@docker-compose",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "docker-compose"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "web-remote",
+   "kind": "compose-service",
+   "languages": [],
+   "manifest": "packages/e2e_tests/docker-compose.yml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "web-remote",
    "used_by": [],
    "uses": []
   }
@@ -860,7 +1290,91 @@
   ],
   "modules": [
    {
-    "id": "api",
+    "id": "aimock",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "chrome",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "chrome@packages/benchmarks",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "chrome@packages/e2e_tests",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "garage",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "garage@packages/e2e_tests",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "karakeep-api",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -985,7 +1499,7 @@
     }
    },
    {
-    "id": "benchmarks",
+    "id": "karakeep-benchmarks",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1067,7 +1581,7 @@
     }
    },
    {
-    "id": "browser-extension",
+    "id": "karakeep-browser-extension",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1316,7 +1830,7 @@
     }
    },
    {
-    "id": "cli",
+    "id": "karakeep-cli",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1416,7 +1930,7 @@
     }
    },
    {
-    "id": "compare-models",
+    "id": "karakeep-compare-models",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1463,7 +1977,7 @@
     }
    },
    {
-    "id": "db",
+    "id": "karakeep-db",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1553,14 +2067,14 @@
     }
    },
    {
-    "id": "docs",
+    "id": "karakeep-docs",
     "libraries": [],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {}
    },
    {
-    "id": "e2e-tests",
+    "id": "karakeep-e2e-tests",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1667,8 +2181,21 @@
     }
    },
    {
-    "id": "github",
-    "libraries": [],
+    "id": "karakeep-github",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pnpm/action-setup"
+     }
+    ],
     "mentioned": [],
     "resolved_libraries": 0,
     "technologies": {
@@ -1678,7 +2205,7 @@
     }
    },
    {
-    "id": "landing",
+    "id": "karakeep-landing",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1861,7 +2388,7 @@
     }
    },
    {
-    "id": "mcp",
+    "id": "karakeep-mcp",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -1950,7 +2477,7 @@
     }
    },
    {
-    "id": "mobile",
+    "id": "karakeep-mobile",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2442,7 +2969,7 @@
     }
    },
    {
-    "id": "open-api",
+    "id": "karakeep-open-api",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2491,18 +3018,7 @@
     }
    },
    {
-    "id": "oxlint",
-    "libraries": [],
-    "mentioned": [],
-    "resolved_libraries": 0,
-    "technologies": {
-     "nodejs": {
-      "file/declared": 1
-     }
-    }
-   },
-   {
-    "id": "plugins",
+    "id": "karakeep-plugins",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2608,7 +3124,7 @@
     }
    },
    {
-    "id": "project",
+    "id": "karakeep-root",
     "libraries": [
      {
       "ecosystem": "github-actions",
@@ -2650,7 +3166,23 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "eas-cli"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "java-jdk"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "pullfrog/pullfrog"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "ubuntu"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "xcode"
      },
      {
       "ecosystem": "npm",
@@ -2684,6 +3216,62 @@
       "ecosystem": "npm",
       "group": "devDependencies",
       "name": "sherif"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@docusaurus/core@3>tinypool"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@opentelemetry/core@>=2.0.0 <2.8.0"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "i18next-fs-backend"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "openapi-to-postmanv2@6>js-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "openapi-to-postmanv2@6>yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "react-native-markdown-display@7>markdown-it"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "refractor@3>prismjs"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "serialize-javascript@>=6.0.0 <7.1.3"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "shell-quote"
+     },
+     {
+      "ecosystem": "npm",
+      "name": "tailwindcss@3.4.1>postcss-selector-parser"
      }
     ],
     "mentioned": [],
@@ -2747,7 +3335,7 @@
     }
    },
    {
-    "id": "sdk",
+    "id": "karakeep-sdk",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2803,7 +3391,7 @@
     }
    },
    {
-    "id": "seed-snapshot",
+    "id": "karakeep-seed-snapshot",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2863,7 +3451,7 @@
     }
    },
    {
-    "id": "shared",
+    "id": "karakeep-shared",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -2976,7 +3564,7 @@
     }
    },
    {
-    "id": "shared-react",
+    "id": "karakeep-shared-react",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -3108,7 +3696,7 @@
     }
    },
    {
-    "id": "shared-server",
+    "id": "karakeep-shared-server",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -3241,7 +3829,7 @@
     }
    },
    {
-    "id": "tailwind",
+    "id": "karakeep-tailwind-config",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -3302,7 +3890,7 @@
     }
    },
    {
-    "id": "trpc",
+    "id": "karakeep-trpc",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -3437,7 +4025,7 @@
     }
    },
    {
-    "id": "typescript",
+    "id": "karakeep-tsconfig",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -3454,7 +4042,7 @@
     }
    },
    {
-    "id": "web",
+    "id": "karakeep-web",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -4048,7 +4636,7 @@
     }
    },
    {
-    "id": "workers",
+    "id": "karakeep-workers",
     "libraries": [
      {
       "ecosystem": "npm",
@@ -4407,12 +4995,209 @@
       "package/declared": 1
      }
     }
+   },
+   {
+    "id": "meilisearch",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "meilisearch": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "meilisearch@packages/benchmarks",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "meilisearch": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "meilisearch@packages/e2e_tests",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "meilisearch": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "nginx",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "nginx": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "nginx@packages/e2e_tests",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "nginx": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "oxlint",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "redis",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "restate",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sandbox",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "web-remote",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "web@docker",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "web@packages/benchmarks",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "web@packages/e2e_tests",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     }
+    }
    }
   ],
   "open_questions_by_issue": {
-   "conflict": 0,
-   "omission": 4,
-   "scope": 167
+   "conflict": 8,
+   "omission": 6,
+   "scope": 165
   },
   "technologies": [
    "astro",
@@ -4488,6 +5273,17 @@
  "ui_baseline": {
   "nodes": [],
   "starts": [
+   {
+    "argv_sha256": "250f51c1e53242d8b738db60c0c531f74b66c0e8054e314d6f2bec59d5157175",
+    "declared_in": "turbo.json#tasks.@karakeep/landing#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "apps/landing",
+    "service": null,
+    "surface": null
+   },
    {
     "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
     "declared_in": "apps/mobile/package.json#scripts.start",
@@ -4574,6 +5370,83 @@
     "program": "pnpm",
     "root": ".",
     "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f3bf558e34ff5d7b368c837cab26ae0e478bcf1628c0536b081d03834325aaf4",
+    "declared_in": "turbo.json#tasks.@karakeep/web#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "apps/web",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "ff7837c2e0fb54c548cc3bcdb83505629c6ce74a00400b628001c6c535a44925",
+    "declared_in": "turbo.json#tasks.@karakeep/browser-extension#dev",
+    "image": false,
+    "line": null,
+    "mode": "dev",
+    "program": "npx",
+    "root": "apps/browser-extension",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "packages/benchmarks/docker-compose.yml#services.web",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "web",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "packages/e2e_tests/docker-compose.yml#services.chrome",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "chrome",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "packages/e2e_tests/docker-compose.yml#services.sandbox",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "sandbox",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "packages/e2e_tests/docker-compose.yml#services.web",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "web",
+    "surface": null
+   },
+   {
+    "argv_sha256": null,
+    "declared_in": "packages/e2e_tests/docker-compose.yml#services.web-remote",
+    "image": true,
+    "line": null,
+    "mode": "image",
+    "program": null,
+    "root": ".",
+    "service": "web-remote",
     "surface": null
    }
   ],

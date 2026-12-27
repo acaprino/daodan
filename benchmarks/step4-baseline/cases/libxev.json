@@ -8,23 +8,23 @@
   "ai_records_verified_stub": true,
   "case": "libxev",
   "commit": "451a2bc03644c2b70fb28a808313d12989bfa8e3",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "caa70d453066f6e586249e933c0b30c0ff2f73ff868a93b2ff54915e69a00831",
-   "premap": "4ff32be892d72ef1b2891306fc51cbaf46b2f96f6dc9a56e1f33ecb238c25ad1",
-   "stack": "31191ef3df7649c96249af0a835acd78c2673f6743e857c332abd3eba487aa26",
-   "technologies": "8ce6ea7a48b67f86018f6d3c490c1579f1d15f6287696d21115f8198b76eacd2"
+   "modules": "c9c87fddd76ff68ba0fb96e3d741d4697cefb9f87d16df5632e56d20be6d9e19",
+   "premap": "a6631b58b0b6d5262cb7f6696714da4e76be09e54319867c0b3c51636055880c",
+   "stack": "dec9a5f0af58b441fafbbdd5355ffe07e614266e7e1195c65c71e62d756b51f4",
+   "technologies": "dd37d27c1ccac12965897a66eff46896cd2d8ae2eb1e960895a1a9278acf8031"
   },
   "gaps": {
    "modules": {
-    "model_not_run": 5,
-    "model_unit_missing": 1
+    "dependency_check_unavailable": 2,
+    "model_partial": 1
    },
    "premap": {
-    "code_outside_units": 3,
-    "model_not_run": 5,
-    "model_unit_missing": 1,
+    "code_outside_units": 1,
+    "dependency_check_unavailable": 2,
+    "model_partial": 1,
     "no_analyzer": 3,
     "not_executed": 1
    },
@@ -35,7 +35,38 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "tsc"
+   },
+   {
+    "answer": "once",
+    "host": "zig.chainsafe.dev",
+    "port": "443",
+    "tool": "zig"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -46,7 +77,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -118,7 +149,7 @@
     "state": "not_needed"
    },
    "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
-    "seconds": 0.17,
+    "seconds": 0.178,
     "state": "ran"
    },
    "nextest@daodan/nextest/v1": {
@@ -126,12 +157,12 @@
     "state": "not_needed"
    },
    "npm-files@daodan/premap/v17": {
-    "seconds": 0.008,
+    "seconds": 0.01,
     "state": "ran"
    },
    "npm-installed@daodan/premap/v4": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 25.983,
+    "state": "ran"
    },
    "npm-start@daodan/premap/v9": {
     "seconds": 0.0,
@@ -141,9 +172,9 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "npm@bundled with Node": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "npm@12.2.3": {
+    "seconds": 19.13,
+    "state": "ran"
    },
    "nx@daodan/premap/v5": {
     "seconds": 0.0,
@@ -154,7 +185,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -170,8 +201,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 59.585,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -186,8 +217,8 @@
     "state": "not_needed"
    },
    "tsc@6.0.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 58.238,
+    "state": "ran"
    },
    "turbo@daodan/premap/v6": {
     "seconds": 0.0,
@@ -197,46 +228,68 @@
     "seconds": 0.0,
     "state": "not_needed"
    },
-   "zig@0.16.0": {
-    "seconds": 0.0,
-    "state": "not_run"
+   "zig@0.17.1": {
+    "seconds": 101.764,
+    "state": "ran"
    }
   },
   "repo": "https://github.com/mitchellh/libxev",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 0.8
+   "find_modules": 265.1,
+   "snapshot": 1.2
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 4,
+   "command_nodes_count": 3,
    "declared_starts_count": 0,
    "ecosystems": [
     "zig"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "libxev",
+   "kind": "zig-package",
+   "languages": [
+    "c"
+   ],
+   "manifest": "build.zig.zon",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "libxev",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "npm"
    ],
    "entries_or_images_count": 2,
    "frameworks": [
     "nextjs",
     "react"
    ],
-   "has_tool_start": false,
-   "id": "libxev",
-   "kind": "zig-package",
+   "has_tool_start": true,
+   "id": "website",
+   "kind": "npm-package",
    "languages": [
-    "c",
     "css",
     "javascript",
     "typescript"
    ],
-   "manifest": "build.zig.zon",
+   "manifest": "website/package.json",
    "provenance": "build",
-   "root": ".",
-   "source_files": 12,
+   "root": "website",
+   "source_files": 7,
    "surfaces": [],
-   "unit": "libxev",
+   "unit": "website",
    "used_by": [],
    "uses": []
   }
@@ -257,6 +310,10 @@
      },
      {
       "ecosystem": "github-actions",
+      "name": "macos"
+     },
+     {
+      "ecosystem": "github-actions",
       "name": "mlugg/setup-zig"
      },
      {
@@ -266,7 +323,31 @@
      {
       "ecosystem": "github-actions",
       "name": "vmactions/freebsd-vm"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
      },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "nix": {
+      "file/declared": 1
+     },
+     "zig": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "website",
+    "libraries": [
      {
       "ecosystem": "npm",
       "group": "dependencies",
@@ -336,21 +417,12 @@
     "mentioned": [],
     "resolved_libraries": 12,
     "technologies": {
-     "c": {
-      "extension/declared": 1
-     },
      "css": {
       "extension/declared": 1
-     },
-     "dependabot": {
-      "file/declared": 1
      },
      "eslint": {
       "file/declared": 1,
       "package/declared": 1
-     },
-     "github.actions": {
-      "file/declared": 1
      },
      "javascript": {
       "extension/declared": 1
@@ -361,9 +433,6 @@
      "nextjs": {
       "file/declared": 1,
       "package/declared": 1
-     },
-     "nix": {
-      "file/declared": 1
      },
      "nodejs": {
       "file/declared": 1
@@ -381,9 +450,6 @@
       "extension/declared": 2,
       "file/declared": 1,
       "package/declared": 1
-     },
-     "zig": {
-      "extension/declared": 1
      }
     }
    }

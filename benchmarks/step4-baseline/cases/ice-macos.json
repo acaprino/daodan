@@ -8,20 +8,17 @@
   "ai_records_verified_stub": true,
   "case": "ice-macos",
   "commit": "11edd39115f3f43a83ae114b5348df6a0e1741cf",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "c0e9a122b835fd5629bf93ce6d4e6b874381a6dbf6416d632951e5feab922a21",
-   "premap": "247d73e5993096e9b3bfe87fa3d99996bd292be518f685a70e7048b23dfdf980",
-   "stack": "96e31c93fe40b90acc955771a8c0b00aab79b924ed679f1bb35667d0772760e3",
-   "technologies": "3e401c4a08f50e945b6d3550db19749145470a5991784b426fd8d417f1087c0d"
+   "modules": "e539917e4306c4a8f945644a4bfca79f2889e00e88f9b162109da528049a89e4",
+   "premap": "c381fa3a6f1e1daf1cb99160ca6a7988065a9e16af22d534ca735088868309bc",
+   "stack": "fd2994319904e5a7f42cbb3c3283f40c435b23158d2a5da8fcc6d5c856efbfb2",
+   "technologies": "5be74f37ec2829be8511c6e085d53fa33b9cbd6861fd42a777065c60a4fe78ba"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 1
-   },
+   "modules": {},
    "premap": {
-    "model_not_run": 1,
     "no_analyzer": 1
    },
    "stack": {
@@ -42,11 +39,11 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.002,
     "state": "not_needed"
    },
    "bazel@9.3.1": {
@@ -54,7 +51,7 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.002,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "cargo@1.99.1": {
@@ -70,7 +67,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.006,
+    "seconds": 0.008,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -106,7 +103,7 @@
     "state": "not_needed"
    },
    "jvm-files@daodan/premap/v10": {
-    "seconds": 0.001,
+    "seconds": 0.0,
     "state": "not_needed"
    },
    "lerna@daodan/premap/v2": {
@@ -170,7 +167,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.002,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -190,11 +187,11 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.002,
-    "state": "not_run"
+    "seconds": 60.372,
+    "state": "ran"
    },
    "requirements@daodan/premap/v13": {
-    "seconds": 0.002,
+    "seconds": 0.005,
     "state": "not_needed"
    },
    "sbt@1.13.1": {
@@ -239,11 +236,11 @@
    }
   },
   "repo": "https://github.com/jordanbaird/Ice",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.4,
-   "snapshot": 1.1
+   "find_modules": 60.6,
+   "snapshot": 1.0
   }
  },
  "runnable_baseline": [],

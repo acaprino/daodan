@@ -8,23 +8,18 @@
   "ai_records_verified_stub": true,
   "case": "fiber-go-template",
   "commit": "286d0d84d3373668634fcc30a3cec60740a8f4dc",
-  "container": null,
-  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "container": "0.3.2",
+  "daodan_commit": "57c49bbcdfcb326d977fbadf3390cdfa72af4aed",
   "digests": {
-   "modules": "de4f012e9d0bcd06dfe5fa21808a89f582e9bc93a17655bd4e40122343714dd5",
-   "premap": "a17f4874c581e7bee3f27adb78a4101de1e17bda02259ba9477abc6125f53eac",
-   "stack": "ce82906e3bc357d92c38d7513f57c0243dec44dfae176a9060717980c7b4d1c5",
-   "technologies": "ed7fafba632ec2643dc2f2f25cb4f125730a273ff7f74879fbeae4309592a769"
+   "modules": "529c6289b4a851e99ab71154559fa4c9b1cde17826740439df69b68bee3f2e3a",
+   "premap": "3f753d4ba7ac8a428e4107a6d8c8286747429526fe139139e968e617b19f50d9",
+   "stack": "b807315be47db69c1e58607dc6e9ec69344fc4acd4ab1daf294fa85ffee371ad",
+   "technologies": "0c332862147d113e419ec339d044d1a62c2d225d148714c8942d3c1cb5b959a5"
   },
   "gaps": {
-   "modules": {
-    "model_not_run": 4,
-    "model_unit_missing": 1
-   },
+   "modules": {},
    "premap": {
-    "code_outside_units": 1,
-    "model_not_run": 4,
-    "model_unit_missing": 1,
+    "image_build_unstated": 1,
     "no_analyzer": 2
    },
    "stack": {
@@ -34,7 +29,38 @@
     "evidence_outside_snapshot": 1
    }
   },
-  "network_answers": [],
+  "network_answers": [
+   {
+    "answer": "once",
+    "host": "codeload.github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "github.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "objects.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "release-assets.githubusercontent.com",
+    "port": "443",
+    "tool": "go"
+   },
+   {
+    "answer": "once",
+    "host": "storage.googleapis.com",
+    "port": "443",
+    "tool": "go"
+   }
+  ],
   "premap_sources": {
    "angular-workspace@daodan/premap/v3": {
     "seconds": 0.0,
@@ -45,7 +71,7 @@
     "state": "not_needed"
    },
    "autotools-model@daodan/premap/v4": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "autotools@daodan/premap/v3": {
@@ -57,8 +83,8 @@
     "state": "not_needed"
    },
    "buildkit@v0.35.1": {
-    "seconds": 0.001,
-    "state": "not_run"
+    "seconds": 194.921,
+    "state": "ran"
    },
    "clojure@1.12.8.1686": {
     "seconds": 0.0,
@@ -69,7 +95,7 @@
     "state": "not_needed"
    },
    "compose@5.6.1": {
-    "seconds": 0.003,
+    "seconds": 0.004,
     "state": "not_needed"
    },
    "composer-scripts@daodan/premap/v2": {
@@ -85,7 +111,7 @@
     "state": "not_needed"
    },
    "dotnet@10.0.404": {
-    "seconds": 0.0,
+    "seconds": 0.001,
     "state": "not_needed"
    },
    "gitmodules@daodan/premap/v2": {
@@ -93,8 +119,8 @@
     "state": "not_needed"
    },
    "go@1.27.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 28.542,
+    "state": "ran"
    },
    "just@1.59.0": {
     "seconds": 0.0,
@@ -109,8 +135,8 @@
     "state": "not_needed"
    },
    "make@4.3": {
-    "seconds": 0.0,
-    "state": "not_run"
+    "seconds": 5.934,
+    "state": "ran"
    },
    "meson@1.12.1": {
     "seconds": 0.0,
@@ -137,7 +163,7 @@
     "state": "not_needed"
    },
    "profiles-files@daodan/premap/v3": {
-    "seconds": 0.001,
+    "seconds": 0.003,
     "state": "not_needed"
    },
    "profiles@daodan/premap/v3": {
@@ -153,8 +179,8 @@
     "state": "not_needed"
    },
    "renovate@44.239.1": {
-    "seconds": 0.003,
-    "state": "not_run"
+    "seconds": 79.559,
+    "state": "ran"
    },
    "sbt@1.13.1": {
     "seconds": 0.0,
@@ -182,35 +208,37 @@
    }
   },
   "repo": "https://github.com/create-go-app/fiber-go-template",
-  "scan_mode": "fast",
+  "scan_mode": "container",
   "schema": "daodan/step4-baseline/v1",
   "seconds": {
-   "find_modules": 0.5,
-   "snapshot": 1.2
+   "find_modules": 309.3,
+   "snapshot": 1.7
   }
  },
  "runnable_baseline": [
   {
-   "command_nodes_count": 20,
-   "declared_starts_count": 0,
-   "ecosystems": [],
-   "entries_or_images_count": 0,
+   "command_nodes_count": 21,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "go"
+   ],
+   "entries_or_images_count": 1,
    "frameworks": [
     "fiber"
    ],
-   "has_tool_start": false,
-   "id": "project",
-   "kind": "source-tree",
+   "has_tool_start": true,
+   "id": "github-com-create-go-app-fiber-go-template",
+   "kind": "go-module",
    "languages": [
     "go",
     "sql"
    ],
-   "manifest": null,
-   "provenance": "virtual",
+   "manifest": "go.mod",
+   "provenance": "build",
    "root": ".",
    "source_files": 36,
    "surfaces": [],
-   "unit": "project",
+   "unit": "github.com/create-go-app/fiber-go-template",
    "used_by": [],
    "uses": []
   }
@@ -219,7 +247,7 @@
   "mentioned": [],
   "modules": [
    {
-    "id": "project",
+    "id": "github-com-create-go-app-fiber-go-template",
     "libraries": [
      {
       "ecosystem": "go",
@@ -253,6 +281,62 @@
      },
      {
       "ecosystem": "go",
+      "name": "filippo.io/edwards25519"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/KyleBanks/depth"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/MicahParks/keyfunc/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/andybalholm/brotli"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cespare/xxhash/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/davecgh/go-spew"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/dgryski/go-rendezvous"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gabriel-vasile/mimetype"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-openapi/jsonpointer"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-openapi/jsonreference"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-openapi/spec"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-openapi/swag"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-playground/locales"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-playground/universal-translator"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/go-playground/validator/v10"
      },
      {
@@ -273,7 +357,75 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/jackc/chunkreader/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jackc/pgconn"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jackc/pgio"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jackc/pgpassfile"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jackc/pgproto3/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jackc/pgservicefile"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jackc/pgtype"
+     },
+     {
+      "ecosystem": "go",
       "name": "github.com/joho/godotenv"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/josharian/intern"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/klauspost/compress"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/leodido/go-urn"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mailru/easyjson"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-colorable"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-isatty"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mattn/go-runewidth"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pmezard/go-difflib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rivo/uniseg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/swaggo/files/v2"
      },
      {
       "ecosystem": "go",
@@ -281,7 +433,43 @@
      },
      {
       "ecosystem": "go",
+      "name": "github.com/valyala/bytebufferpool"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/valyala/fasthttp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/valyala/tcplisten"
+     },
+     {
+      "ecosystem": "go",
       "name": "golang.org/x/crypto"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/mod"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sync"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/tools"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
      }
     ],
     "mentioned": [],
@@ -343,7 +531,19 @@
  },
  "ui_baseline": {
   "nodes": [],
-  "starts": [],
+  "starts": [
+   {
+    "argv_sha256": "d0b1cc1b773c808e432c435fd58afd212982d9849f885506da2f1785d02c54cf",
+    "declared_in": "go.mod#github.com/create-go-app/fiber-go-template",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "go",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
   "surfaces_by_root": {}
  }
 }
