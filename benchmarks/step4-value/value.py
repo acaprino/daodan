@@ -249,6 +249,8 @@ def score_ui(case: str, held: dict, targets: list[dict], classified: list[dict] 
 
 
 def score_runnable(case: str, held: dict, answer: list[dict]) -> dict:
+    """The selection is `runnable.units`: a «does not run» its own classification contradicts leaves the module in."""
+    from daodan.core.module_taxonomy import validate_module_classification
     said = {one["unit"]: one for one in answer}
     out = Counter()
     for truth, row in paired(case, held["modules"]):
@@ -259,7 +261,8 @@ def score_runnable(case: str, held: dict, answer: list[dict]) -> dict:
         out["described_by_tools"] += row["described"]
         which = "starts" if truth["runnable"] else "still"
         out[which] += 1
-        out[f"{which}_kept"] += one is None or one["runnable"] is not False
+        out[f"{which}_kept"] += (one is None or one["runnable"] is not False
+                                 or bool(validate_module_classification(one)))
         out[f"{which}_signal"] += row["signal"]
     return dict(out)
 
@@ -453,9 +456,10 @@ def test_an_interface_is_recovered_lost_or_invented():
 def test_a_module_without_an_answer_stays_in_the_plan():
     pair = [({"kind": "service", "runnable": True}, _held()["modules"][0])]
     with mock.patch(f"{__name__}.paired", return_value=pair):
-        out = {"unit": "shop", "kind": "library", "runnable": False}
+        out = {"unit": "shop", "category": "module", "kind": "library", "surfaces": [], "runnable": False}
         assert score_runnable("x", _held(), [])["starts_kept"] == 1
         assert score_runnable("x", _held(), [out])["starts_kept"] == 0
+        assert score_runnable("x", _held(), [{**out, "kind": "service"}])["starts_kept"] == 1  # it contradicts itself
 
 
 def test_the_sample_is_fixed_and_unseen():

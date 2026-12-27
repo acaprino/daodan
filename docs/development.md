@@ -123,6 +123,7 @@ nothing: the repository is public and the runners are the standard ones.
 | Daodan's own container engine | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_codebase_map_container.py -k RealEngineSmokeTest'` |
 | A suite of cargo-nextest, through the whole analysis: an invented shop, or Neovide ([decision](adr/2026-12-27-observe-nextest-suites-with-cargo-test-under-callgrind.md)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_cargo_nextest.py -k "real_suite and shop"'` |
 | What Callgrind costs, by phase, on one project ([README](../benchmarks/recording-time/README.md)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_recording_time.py -k "lldap and recorded"'` |
+| What step 4 finds with no model, one case or one of 32 shards of the corpus ([README](../benchmarks/step4-baseline/README.md#in-kiri-on-github-actions)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=benchmarks/step4-baseline/test_baseline.py -k "container and s07-linkding"'` |
 | Daodan's window on a real project ([README](../benchmarks/app-on-windows/README.md)) | `gh workflow run windows-app.yml --ref develop -f version=<release>` |
 | A version to try ([Release](#release)) | `gh workflow run release.yml --ref develop` |
 

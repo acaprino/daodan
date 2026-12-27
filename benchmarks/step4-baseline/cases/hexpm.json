@@ -1,0 +1,1330 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 1027,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1088,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 11,
+    "path": "lib/hexpm/workload_identities/provider/github.ex",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1174,
+    "path": "test/hexpm_web/controllers/dashboard/organization_workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1349,
+    "path": "test/hexpm_web/controllers/dashboard/organization_workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 14,
+    "path": "lib/hexpm/github/secret_scanning.ex",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1447,
+    "path": "test/hexpm_web/controllers/dashboard/organization_workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1452,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1502,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1532,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1560,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1589,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 2136,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 2458,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 2461,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 2596,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 2619,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 2667,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 2668,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 2795,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 3,
+    "path": "lib/hexpm/hexdocs/source_repo/github.ex",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 342,
+    "path": "test/hexpm_web/controllers/dashboard/organization_workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 364,
+    "path": "test/hexpm_web/controllers/dashboard/organization_workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 392,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 399,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 416,
+    "path": "test/hexpm_web/controllers/dashboard/organization_workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 429,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 444,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 447,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 464,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 475,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 476,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 477,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 478,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 491,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 508,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 508,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 513,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 516,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 517,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 520,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 534,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 534,
+    "path": "test/hexpm_web/controllers/dashboard/organization_workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 537,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 537,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 542,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 553,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 556,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 564,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 568,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 575,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 576,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 579,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 580,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 581,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 588,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 592,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 600,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 609,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 609,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 610,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 612,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 613,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 639,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 645,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 648,
+    "path": "test/hexpm_web/controllers/dashboard/organization_workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 653,
+    "path": "test/hexpm/workload_identities/provider/github_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 665,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 665,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 690,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 733,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 758,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 910,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 913,
+    "path": "test/hexpm/workload_identities_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 962,
+    "path": "test/hexpm_web/controllers/package_workload_identity_controller_test.exs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 984,
+    "path": "test/hexpm_web/controllers/dashboard/organization_workload_identities_test.exs",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "hexpm",
+  "commit": "92147c5982cfdf4fe34f742efbf9ae5ecf069beb",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "2aafe1e56a7dec02f88f0859d6ede9be9917b8da660c64816d56c6cf34fe0894",
+   "premap": "b5c06b847a2ddef54d122599a2983875a8caba44867439c156e5173d5feb948d",
+   "stack": "d6628463c1d70c40460e5beba5300a95f7fbb57e4438fb507fc7b8cb9d3ecd3b",
+   "technologies": "5b79a116a2a498ad8dcf86c4dfce474c3a83af82af671d9879fe3093ad486dec"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 3
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "model_not_run": 3,
+    "no_analyzer": 4
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.014,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.055,
+    "state": "not_run"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.219,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.016,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/hexpm/hexpm",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.4,
+   "snapshot": 4.1
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "mix"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "exunit",
+    "phoenix",
+    "phoenix-liveview"
+   ],
+   "has_tool_start": false,
+   "id": "hexpm",
+   "kind": "mix-project",
+   "languages": [
+    "css",
+    "javascript",
+    "sql"
+   ],
+   "manifest": "mix.exs",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 34,
+   "surfaces": [],
+   "unit": "hexpm",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "hexpm",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "gcp",
+      "name": "google-github-actions/auth"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/save"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/dependency-review-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "erlef/mix-dependency-submission"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "erlef/setup-beam"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "zizmorcore/zizmor-action"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "aws",
+      "name": "broadway_sqs"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "aws",
+      "name": "ex_aws_s3"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "aws",
+      "name": "ex_aws_sqs"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "broadway",
+      "name": "broadway"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "ecto",
+      "name": "ecto"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "ecto",
+      "name": "ecto_sql"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "oban",
+      "name": "oban"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "phoenix",
+      "name": "phoenix"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "phoenix-liveview",
+      "name": "phoenix_live_view"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "postgresql",
+      "name": "postgrex"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "sentry",
+      "name": "sentry"
+     },
+     {
+      "ecosystem": "hex",
+      "id": "tailwind",
+      "name": "tailwind"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "bandit"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "bcrypt_elixir"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "corsica"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "cvss"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "ecto_psql_extras"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "eqrcode"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "ex_aws"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "ex_machina"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "finch"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "geolix"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "geolix_adapter_mmdb2"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "git_diff"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "goth"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "hex_core"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "joken"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lasso"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lazy_html"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "libcluster"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "logger_json"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_bash"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_c"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_clojure"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_cmake"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_comment"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_commonlisp"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_cpp"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_css"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_csv"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_diff"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_dockerfile"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_eex"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_elixir"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_embedded_template"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_erlang"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_gitignore"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_gleam"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_glimmer"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_go"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_graphql"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_heex"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_html"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_http"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_iex"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_ini"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_javascript"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_json"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_latex"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_liquid"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_lua"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_make"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_markdown"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_markdown_inline"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_mermaid"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_nginx"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_nix"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_powershell"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_protobuf"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_python"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_regex"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_ruby"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_rust"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_scss"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_sql"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_surface"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_svelte"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_toml"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_tsx"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_typescript"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_vue"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_xml"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_yaml"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_zig"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "lumis_wasm_zsh"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "mdex"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "mdex_gfm"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "mox"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "nimble_ownership"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "oidcc"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_ecto"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_html"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_html_helpers"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_live_dashboard"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_live_reload"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_pubsub"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_swoosh"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "phoenix_view"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "plug"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "plug_attack"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "plug_content_security_policy"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "pot"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "prom_ex"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "req"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "secret_scan"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "ssl_verify_fun"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "stream_data"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "sweet_xml"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "swoosh"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "telemetry_metrics"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "telemetry_poller"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "tidewave"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "ueberauth"
+     },
+     {
+      "ecosystem": "hex",
+      "name": "ueberauth_github"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 3
+     },
+     "aws.s3": {
+      "package/declared": 1
+     },
+     "aws.sqs": {
+      "package/declared": 2
+     },
+     "broadway": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "ecto": {
+      "package/declared": 2
+     },
+     "elixir": {
+      "extension/declared": 115,
+      "file/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "exunit": {
+      "source/declared": 70
+     },
+     "gcp": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 4
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "mix": {
+      "file/declared": 1
+     },
+     "oban": {
+      "package/declared": 1
+     },
+     "phoenix": {
+      "package/declared": 1
+     },
+     "phoenix-liveview": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 3
+     },
+     "sentry": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 1,
+   "scope": 16
+  },
+  "technologies": [
+   "aws",
+   "aws.s3",
+   "aws.sqs",
+   "broadway",
+   "css",
+   "dependabot",
+   "docker",
+   "docker-compose",
+   "ecto",
+   "elixir",
+   "esbuild",
+   "exunit",
+   "gcp",
+   "github.actions",
+   "github.codeql",
+   "javascript",
+   "mix",
+   "oban",
+   "phoenix",
+   "phoenix-liveview",
+   "postgresql",
+   "sentry",
+   "tailwind"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

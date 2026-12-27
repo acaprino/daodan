@@ -1,0 +1,2650 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "beekeeper-studio",
+  "commit": "ec4c91edbf5ae8dd22be572a5e748fceba35498f",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "452cb7c6e973b9950eda3a8106e4d2c5622c5667b4482b5deeb8c58754928f1c",
+   "premap": "d23cc5afdaeb5bf99983b4427f78e47f3596df646cc8d65e15f8c0e887e8c947",
+   "stack": "c26fa38c261b95fcdb5e164bf4d1bbdf0c1fbb332dccbf43ce34804a572ebafa",
+   "technologies": "77f7bd4e930c179c6fb29a6cf384ae4b63bf3739934b3be08fa713a3bc92f2db"
+  },
+  "gaps": {
+   "modules": {
+    "member_missing": 2,
+    "model_not_run": 8,
+    "model_unit_missing": 5,
+    "ownership_ambiguous": 1
+   },
+   "premap": {
+    "code_outside_units": 16,
+    "model_not_run": 8,
+    "model_unit_missing": 5,
+    "no_analyzer": 5,
+    "not_executed": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.026,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.119,
+    "state": "not_run"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.031,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.124,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.028,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.017,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.028,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.036,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.004,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/beekeeper-studio/beekeeper-studio",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 3.1,
+   "snapshot": 44.2
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 93,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 37,
+   "frameworks": [
+    "mkdocs"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "pnpm-workspace",
+   "languages": [
+    "javascript",
+    "plsql",
+    "python",
+    "sql"
+   ],
+   "manifest": "pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 27,
+   "surfaces": [],
+   "unit": "project@.@pnpm",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 93,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "mkdocs"
+   ],
+   "has_tool_start": false,
+   "id": "project@.",
+   "kind": "python-project",
+   "languages": [
+    "javascript",
+    "plsql",
+    "python",
+    "sql"
+   ],
+   "manifest": "requirements.txt",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 27,
+   "surfaces": [],
+   "unit": "project@.@python",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 24,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "electron",
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "studio",
+   "kind": "workspace-member",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "sql",
+    "typescript",
+    "vue"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "apps/studio",
+   "source_files": 1300,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "studio",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 7,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 3,
+   "frameworks": [
+    "react",
+    "vue"
+   ],
+   "has_tool_start": true,
+   "id": "ui-kit",
+   "kind": "workspace-member",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "typescript",
+    "vue"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "apps/ui-kit",
+   "source_files": 198,
+   "surfaces": [],
+   "unit": "ui-kit",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "gcp",
+      "name": "google-github-actions/auth"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "netlify",
+      "name": "nwtgck/actions-netlify"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "ruby",
+      "name": "ruby/setup-ruby"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "canonical/setup-lxd"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "crazy-max/ghaction-import-gpg"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jdx/mise-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "microsoft/setup-msbuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "nick-fields/retry"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "samuelmeuli/action-snapcraft"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "husky",
+      "name": "husky"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "pinst"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "mkdocs",
+      "name": "mkdocs-material"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocs-include-markdown-plugin"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocs-ini-includer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocs-static-i18n"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "apache_cassandra": {
+      "package/declared": 1
+     },
+     "aws": {
+      "package/declared": 1
+     },
+     "aws.dynamodb": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 20
+     },
+     "clickhouse": {
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 9
+     },
+     "docker-compose": {
+      "file/declared": 3
+     },
+     "eslint": {
+      "file/declared": 1
+     },
+     "gcp": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 15
+     },
+     "husky": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 5
+     },
+     "mariadb": {
+      "package/declared": 1
+     },
+     "mise": {
+      "file/declared": 1
+     },
+     "mkdocs": {
+      "package/declared": 1
+     },
+     "mkdocs-material": {
+      "package/declared": 1
+     },
+     "mongodb": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "netlify": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 4
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "pip": {
+      "source/declared": 2
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "ruby": {
+      "package/declared": 2
+     },
+     "surrealdb": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project@.",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "gcp",
+      "name": "google-github-actions/auth"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "netlify",
+      "name": "nwtgck/actions-netlify"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "ruby",
+      "name": "ruby/setup-ruby"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "canonical/setup-lxd"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "crazy-max/ghaction-import-gpg"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jdx/mise-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "microsoft/setup-msbuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "nick-fields/retry"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "samuelmeuli/action-snapcraft"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "husky",
+      "name": "husky"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "pinst"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "mkdocs",
+      "name": "mkdocs-material"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocs-include-markdown-plugin"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocs-ini-includer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocs-static-i18n"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "apache_cassandra": {
+      "package/declared": 1
+     },
+     "aws": {
+      "package/declared": 1
+     },
+     "aws.dynamodb": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 20
+     },
+     "clickhouse": {
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 9
+     },
+     "docker-compose": {
+      "file/declared": 3
+     },
+     "eslint": {
+      "file/declared": 1
+     },
+     "gcp": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 15
+     },
+     "husky": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 5
+     },
+     "mariadb": {
+      "package/declared": 1
+     },
+     "mise": {
+      "file/declared": 1
+     },
+     "mkdocs": {
+      "package/declared": 1
+     },
+     "mkdocs-material": {
+      "package/declared": 1
+     },
+     "mongodb": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "netlify": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 4
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "pip": {
+      "source/declared": 2
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "ruby": {
+      "package/declared": 2
+     },
+     "surrealdb": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "studio",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "@aws-sdk/client-dynamodb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "@aws-sdk/client-redshift"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "@aws-sdk/client-redshift-serverless"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "@aws-sdk/credential-providers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "@aws-sdk/lib-dynamodb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "@aws-sdk/rds-signer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "axios",
+      "name": "axios"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "azure",
+      "name": "@azure/msal-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "class-validator",
+      "name": "class-validator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "clickhouse",
+      "name": "@clickhouse/client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/autocomplete"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/language"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/state"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/view"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "concurrently",
+      "name": "concurrently"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "dompurify",
+      "name": "dompurify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "gcp",
+      "name": "@google-cloud/bigquery"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "github",
+      "name": "@octokit/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "github",
+      "name": "@octokit/request-error"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "github",
+      "name": "@octokit/rest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "jquery",
+      "name": "jquery"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "knex",
+      "name": "knex"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lodash",
+      "name": "lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "marked",
+      "name": "marked"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mongodb",
+      "name": "mongodb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mssql",
+      "name": "mssql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mysql",
+      "name": "mysql2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "postgresql",
+      "name": "pg"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "postgresql",
+      "name": "postgres-interval"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "redis",
+      "name": "redis"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "simpleicons",
+      "name": "simple-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sqlite",
+      "name": "better-sqlite3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "typeorm",
+      "name": "typeorm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@beekeeperstudio/bks-ai-shell"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@beekeeperstudio/bks-er-diagram"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@beekeeperstudio/knex-snowflake-dialect"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@beekeeperstudio/plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@cleverbrush/async"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@cleverbrush/deep"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@coresql/mysql2-auth-ed25519"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@duckdb/node-api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@electron/remote"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@leeoniya/ufuzzy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mongosh/browser-runtime-electron"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mongosh/service-provider-node-driver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@pdanpdan/vue-keyboard-trap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@queryleaf/lib"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@radix-ui/colors"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@redis/client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@smithy/shared-ini-file-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@surrealdb/codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@trinodb/trino-js-client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/ini"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@uiw/codemirror-theme-monokai"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ansi-to-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "aws4"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "axios-retry"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "base64-url"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "bcryptjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "bezier-easing"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "bluebird"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "builder-util-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cassandra-driver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cassandra-knex"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "chokidar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "colorjs.io"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "connection-string"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "core-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "dateformat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "devicon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "diff-match-patch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "driver.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-devtools-installer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-log"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-updater"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "electron-util"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "extract-zip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "humanize-duration"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "indent-string"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ini"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "javascript-time-ago"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "json-pointer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "json-source-map"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jsonc-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "knex-firebird-dialect"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "libsql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "markdown-table"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "marked-alert"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "material-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mkdirp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "module-alias"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "node-firebird"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nodejs-file-downloader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "noty"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "oracledb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "papaparse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pg-cursor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pg-hstore"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "popper.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "portal-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "portfinder"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "postcss-safe-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "query-string"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "redis-splitargs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "reflect-metadata"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "scrollyfills"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "simple-encryptor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "snowflake-sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "source-map-support"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "split.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sql-formatter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sql-query-identifier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sqlanywhere"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ssh-config"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ssh2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "surrealdb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tabulator-tables"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tinyduration"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "typeface-roboto"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "typeface-source-code-pro"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "username"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "v-hotkey"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "v-tooltip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-class-component"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-clipboard2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-js-modal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-property-decorator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-select"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue-virtual-scroll-list"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vue2-datepicker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vuedraggable"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vuex"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "xel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "xlsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "yargs-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "aws",
+      "name": "@aws-sdk/types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "concurrently",
+      "name": "concurrently"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "electron",
+      "name": "electron"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "playwright"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@esm2cjs/execa"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/better-sqlite3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/bytes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/dateformat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/electron-devtools-installer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/ini"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/javascript-time-ago"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jquery"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/mkdirp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/mssql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/oracledb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/papaparse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/pg"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/sql-formatter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/tabulator-tables"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/tmp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/test-utils"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cross-env"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "dts-gen"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "electron-builder"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "esbuild-node-externals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jose"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jszip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "node-abi"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "sass-embedded"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "testcontainers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tmp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-ng-plugin-vue2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-commonjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-template-compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "xvfb-maybe"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "optionalDependencies",
+      "name": "kerberos"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "optionalDependencies",
+      "name": "msnodesqlv8"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 7
+     },
+     "aws.dynamodb": {
+      "package/declared": 1
+     },
+     "axios": {
+      "package/declared": 1
+     },
+     "azure": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 2
+     },
+     "class-validator": {
+      "package/declared": 1
+     },
+     "clickhouse": {
+      "package/declared": 1
+     },
+     "codemirror": {
+      "package/declared": 5
+     },
+     "concurrently": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 5
+     },
+     "dompurify": {
+      "package/declared": 1
+     },
+     "electron": {
+      "package/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "package/declared": 1
+     },
+     "gcp": {
+      "package/declared": 1
+     },
+     "gcp.bigquery": {
+      "package/declared": 1
+     },
+     "github": {
+      "package/declared": 3
+     },
+     "javascript": {
+      "extension/declared": 53
+     },
+     "jquery": {
+      "package/declared": 1
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "knex": {
+      "package/declared": 1
+     },
+     "lodash": {
+      "package/declared": 1
+     },
+     "marked": {
+      "package/declared": 1
+     },
+     "mongodb": {
+      "package/declared": 1
+     },
+     "mssql": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 2
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 14
+     },
+     "simpleicons": {
+      "package/declared": 1
+     },
+     "sqlite": {
+      "package/declared": 1
+     },
+     "typeorm": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 212,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 36
+     }
+    }
+   },
+   {
+    "id": "ui-kit",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/autocomplete"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/commands"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-javascript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-json"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-sql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/language"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/search"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/state"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/view"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "replit",
+      "name": "@replit/codemirror-emacs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "replit",
+      "name": "@replit/codemirror-indentation-markers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "replit",
+      "name": "@replit/codemirror-vim"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@beekeeperstudio/ui-kit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lezer/highlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@marimo-team/codemirror-languageserver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@open-rpc/client-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@surrealdb/codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/tabulator-tables"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ansi-to-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "highlight.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sql-formatter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sql-query-identifier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tabulator-tables"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vscode-languageserver-protocol"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "codemirror",
+      "name": "codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "concurrently",
+      "name": "concurrently"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "lodash",
+      "name": "lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postgresql",
+      "name": "postgres-interval"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@lezer/common"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@pdanpdan/vue-keyboard-trap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/tabulator-tables"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@uiw/codemirror-theme-monokai"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vue/web-component-wrapper"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cross-spawn"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-refresh"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "happy-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ist"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "markdown-table"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "material-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "papaparse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "redis-splitargs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rimraf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "scrollyfills"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "split.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tinyduration"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-ng-plugin-vue2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vscode-uri"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-js-modal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-tsc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-virtual-scroll-list"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue2-teleport"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vuedraggable"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "codemirror",
+      "name": "@codemirror/autocomplete"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "codemirror",
+      "name": "@codemirror/commands"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-javascript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-json"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-sql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "codemirror",
+      "name": "@codemirror/language"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "codemirror",
+      "name": "@codemirror/merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "codemirror",
+      "name": "@codemirror/search"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "codemirror",
+      "name": "@codemirror/state"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "codemirror",
+      "name": "@codemirror/view"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "replit",
+      "name": "@replit/codemirror-emacs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "replit",
+      "name": "@replit/codemirror-vim"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "vue",
+      "name": "vue"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@lezer/highlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@marimo-team/codemirror-languageserver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@surrealdb/codemirror"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "codemirror": {
+      "package/declared": 13
+     },
+     "concurrently": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 4
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "jsx": {
+      "extension/declared": 2
+     },
+     "lodash": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 3
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "replit": {
+      "package/declared": 3
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 10
+     },
+     "typescript": {
+      "extension/declared": 32,
+      "file/declared": 2,
+      "package/declared": 2
+     },
+     "vite": {
+      "file/declared": 3,
+      "package/declared": 3
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 12
+     },
+     "yarn": {
+      "file/declared": 2
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 36,
+   "omission": 15,
+   "scope": 48
+  },
+  "technologies": [
+   "apache_cassandra",
+   "aws",
+   "aws.dynamodb",
+   "axios",
+   "azure",
+   "bash",
+   "class-validator",
+   "clickhouse",
+   "codemirror",
+   "concurrently",
+   "css",
+   "dependabot",
+   "docker",
+   "docker-compose",
+   "dompurify",
+   "electron",
+   "esbuild",
+   "eslint",
+   "gcp",
+   "gcp.bigquery",
+   "github",
+   "github.actions",
+   "husky",
+   "javascript",
+   "jquery",
+   "jsdom",
+   "jsx",
+   "knex",
+   "lodash",
+   "mariadb",
+   "marked",
+   "mise",
+   "mkdocs",
+   "mkdocs-material",
+   "mongodb",
+   "mssql",
+   "mysql",
+   "netlify",
+   "nodejs",
+   "nvm",
+   "pip",
+   "playwright",
+   "pnpm",
+   "postcss",
+   "postgresql",
+   "python",
+   "react",
+   "react-dom",
+   "redis",
+   "replit",
+   "ruby",
+   "sass",
+   "scss",
+   "simpleicons",
+   "sqlite",
+   "surrealdb",
+   "typeorm",
+   "typescript",
+   "vite",
+   "vitest",
+   "vue",
+   "vuejs",
+   "yarn"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "8d3792d15aca045c134ba8ed36cd484a853e7217346a48daa9713b3c9a08d3e5",
+    "declared_in": "apps/ui-kit/examples/html/package.json#scripts.dev",
+    "image": false,
+    "line": 8,
+    "mode": "dev",
+    "program": "yarn",
+    "root": "apps/ui-kit/examples/html",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8d3792d15aca045c134ba8ed36cd484a853e7217346a48daa9713b3c9a08d3e5",
+    "declared_in": "apps/ui-kit/examples/react/package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "yarn",
+    "root": "apps/ui-kit/examples/react",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "apps/ui-kit/package.json#scripts.dev",
+    "image": false,
+    "line": 158,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "apps/ui-kit",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "da417c4c2af3d705a8d01ed7160af42bedeaac6f88934f67a88f8be74f21d6a5",
+    "declared_in": "apps/studio/package.json#main",
+    "image": false,
+    "line": 36,
+    "mode": "start",
+    "program": "pnpm",
+    "root": "apps/studio",
+    "service": null,
+    "surface": "webview"
+   }
+  ],
+  "surfaces_by_root": {
+   "apps/studio": [
+    "webview"
+   ]
+  }
+ }
+}

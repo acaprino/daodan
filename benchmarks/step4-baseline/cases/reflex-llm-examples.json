@@ -1,0 +1,1169 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "r.jina.ai",
+    "line": 16,
+    "path": "open_deep_researcher/researcher/researcher.py",
+    "tech": "jina-reader"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "reflex-llm-examples",
+  "commit": "0aa66e0026785cf26c5218c30b428df7681a5fe1",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "11265e263ca05605ab3eba87d8e0e97c3d7550ee46105bfa3bf05bd300244ef2",
+   "premap": "10760aa3fc42908ebf58e0d8ecb0eef464afade5bcbafd286bf7e9c3ac5e0963",
+   "stack": "1c031baf9bef19dd2ea25863db57aa31f92b291fb8787192cadf782a41e90fff",
+   "technologies": "612bf8f569ec2b77d8e98e1707ea476f3cd7f9b7ff34ecd4542c547be8c6539f"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 2
+   },
+   "premap": {
+    "code_outside_units": 3,
+    "model_not_run": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.016,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.013,
+    "state": "not_run"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/reflex-dev/reflex-llm-examples",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.8,
+   "snapshot": 1.7
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "reflex"
+   ],
+   "has_tool_start": false,
+   "id": "agentic-rag",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "agentic_rag/requirements.txt",
+   "provenance": "build",
+   "root": "agentic_rag",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "agentic_rag",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "reflex"
+   ],
+   "has_tool_start": false,
+   "id": "ai-stock-analyst-agent",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "ai_stock_analyst_agent/requirements.txt",
+   "provenance": "build",
+   "root": "ai_stock_analyst_agent",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "ai_stock_analyst_agent",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "reflex"
+   ],
+   "has_tool_start": false,
+   "id": "browser-use-locally",
+   "kind": "python-project",
+   "languages": [
+    "javascript",
+    "python"
+   ],
+   "manifest": "browser_use_locally/requirements.txt",
+   "provenance": "build",
+   "root": "browser_use_locally",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "browser_use_locally",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "reflex"
+   ],
+   "has_tool_start": false,
+   "id": "chat-with-github",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "chat_with_github/requirements.txt",
+   "provenance": "build",
+   "root": "chat_with_github",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "chat_with_github",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "reflex"
+   ],
+   "has_tool_start": false,
+   "id": "chat-with-pdf-locally",
+   "kind": "python-project",
+   "languages": [
+    "javascript",
+    "python"
+   ],
+   "manifest": "chat_with_pdf_locally/requirements.txt",
+   "provenance": "build",
+   "root": "chat_with_pdf_locally",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "chat_with_pdf_locally",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "reflex"
+   ],
+   "has_tool_start": false,
+   "id": "deepseek-r1-chatui",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "deepseek_r1_chatui/requirements.txt",
+   "provenance": "build",
+   "root": "deepseek_r1_chatui",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "deepseek_r1_chatui",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "reflex"
+   ],
+   "has_tool_start": false,
+   "id": "deepseek-r1-rag",
+   "kind": "python-project",
+   "languages": [
+    "javascript",
+    "python"
+   ],
+   "manifest": "deepseek_r1_rag/requirements.txt",
+   "provenance": "build",
+   "root": "deepseek_r1_rag",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "deepseek_r1_rag",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "reflex"
+   ],
+   "has_tool_start": false,
+   "id": "multi-modal-ai-agent",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "multi_modal_ai_agent/requirements.txt",
+   "provenance": "build",
+   "root": "multi_modal_ai_agent",
+   "source_files": 4,
+   "surfaces": [],
+   "unit": "multi_modal_ai_agent",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "reflex"
+   ],
+   "has_tool_start": false,
+   "id": "multi-modal-medical-agent",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "multi_modal_medical_agent/requirements.txt",
+   "provenance": "build",
+   "root": "multi_modal_medical_agent",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "multi_modal_medical_agent",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "reflex"
+   ],
+   "has_tool_start": false,
+   "id": "news-agent",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "news_agent/requirements.txt",
+   "provenance": "build",
+   "root": "news_agent",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "news_agent",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "aiohttp",
+    "reflex"
+   ],
+   "has_tool_start": false,
+   "id": "open-deep-researcher",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "open_deep_researcher/requirements.txt",
+   "provenance": "build",
+   "root": "open_deep_researcher",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "open_deep_researcher",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "reflex"
+   ],
+   "has_tool_start": false,
+   "id": "rag-app",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "rag_app/requirements.txt",
+   "provenance": "build",
+   "root": "rag_app",
+   "source_files": 17,
+   "surfaces": [],
+   "unit": "rag_app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "reflex"
+   ],
+   "has_tool_start": false,
+   "id": "rag-with-docling",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "rag_with_docling/requirements.txt",
+   "provenance": "build",
+   "root": "rag_with_docling",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "rag_with_docling",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "jina-reader"
+  ],
+  "modules": [
+   {
+    "id": "agentic-rag",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "geminiai",
+      "name": "google-generativeai"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "postgresql",
+      "name": "psycopg"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "qdrant",
+      "name": "qdrant-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "reflex",
+      "name": "reflex"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "sqlalchemy",
+      "name": "sqlalchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "agno"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "bs4"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "duckduckgo-search"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-genai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pgvector"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pypdf"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "geminiai": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "qdrant": {
+      "package/declared": 1
+     },
+     "reflex": {
+      "file/declared": 1,
+      "package/declared": 1,
+      "source/declared": 3
+     },
+     "sqlalchemy": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ai-stock-analyst-agent",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "geminiai",
+      "name": "google-generativeai"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "reflex",
+      "name": "reflex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "agno"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "duckduckgo-search"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-genai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "yfinance"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "geminiai": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "reflex": {
+      "file/declared": 1,
+      "package/declared": 1,
+      "source/declared": 2
+     }
+    }
+   },
+   {
+    "id": "browser-use-locally",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "browseruse",
+      "name": "browser-use"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "ollama",
+      "name": "langchain-ollama"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "ollama",
+      "name": "ollama"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "playwright",
+      "name": "playwright"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "reflex",
+      "name": "reflex"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "browseruse": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "ollama": {
+      "package/declared": 2
+     },
+     "playwright": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "reflex": {
+      "file/declared": 1,
+      "package/declared": 1,
+      "source/declared": 2
+     }
+    }
+   },
+   {
+    "id": "chat-with-github",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "ollama",
+      "name": "ollama"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "reflex",
+      "name": "reflex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "embedchain"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "ollama": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "reflex": {
+      "file/declared": 1,
+      "package/declared": 1,
+      "source/declared": 2
+     }
+    }
+   },
+   {
+    "id": "chat-with-pdf-locally",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "ollama",
+      "name": "ollama"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "reflex",
+      "name": "reflex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "embedchain"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "ollama": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "reflex": {
+      "file/declared": 1,
+      "package/declared": 1,
+      "source/declared": 3
+     }
+    }
+   },
+   {
+    "id": "deepseek-r1-chatui",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "langchain",
+      "name": "langchain"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "ollama",
+      "name": "ollama"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "reflex",
+      "name": "reflex"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "langchain": {
+      "package/declared": 1
+     },
+     "ollama": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "reflex": {
+      "file/declared": 1,
+      "package/declared": 1,
+      "source/declared": 7
+     }
+    }
+   },
+   {
+    "id": "deepseek-r1-rag",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "llamaindex",
+      "name": "llama-index"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "ollama",
+      "name": "llama-index-llms-ollama"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "ollama",
+      "name": "ollama"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "reflex",
+      "name": "reflex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "llama-index-embeddings-huggingface"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "llamaindex": {
+      "package/declared": 1
+     },
+     "ollama": {
+      "package/declared": 2
+     },
+     "python": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "reflex": {
+      "file/declared": 1,
+      "package/declared": 1,
+      "source/declared": 3
+     }
+    }
+   },
+   {
+    "id": "multi-modal-ai-agent",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "geminiai",
+      "name": "google-generativeai"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "reflex",
+      "name": "reflex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "duckduckgo-search"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "phidata"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "geminiai": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "reflex": {
+      "file/declared": 1,
+      "package/declared": 1,
+      "source/declared": 3
+     }
+    }
+   },
+   {
+    "id": "multi-modal-medical-agent",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "geminiai",
+      "name": "google-generativeai"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pillow",
+      "name": "pillow"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "reflex",
+      "name": "reflex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "agno"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "duckduckgo-search"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "phidata"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "geminiai": {
+      "package/declared": 1
+     },
+     "pillow": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "reflex": {
+      "file/declared": 1,
+      "package/declared": 1,
+      "source/declared": 2
+     }
+    }
+   },
+   {
+    "id": "news-agent",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "reflex",
+      "name": "reflex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "duckduckgo-search"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "reflex": {
+      "file/declared": 1,
+      "package/declared": 1,
+      "source/declared": 2
+     }
+    }
+   },
+   {
+    "id": "open-deep-researcher",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "aiohttp",
+      "name": "aiohttp"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "geminiai",
+      "name": "google-generativeai"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "reflex",
+      "name": "reflex"
+     }
+    ],
+    "mentioned": [
+     "jina-reader"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aiohttp": {
+      "package/declared": 1
+     },
+     "geminiai": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "reflex": {
+      "file/declared": 1,
+      "package/declared": 1,
+      "source/declared": 2
+     }
+    }
+   },
+   {
+    "id": "rag-app",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "geminiai",
+      "name": "google-generativeai"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "reflex",
+      "name": "reflex"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "geminiai": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "reflex": {
+      "file/declared": 1,
+      "package/declared": 1,
+      "source/declared": 12
+     }
+    }
+   },
+   {
+    "id": "rag-with-docling",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "llamaindex",
+      "name": "llama-index"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "ollama",
+      "name": "llama-index-llms-ollama"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "reflex",
+      "name": "reflex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "agno"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "llama-index-embeddings-huggingface"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "llama-index-readers-docling"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "llamaindex": {
+      "package/declared": 1
+     },
+     "ollama": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "reflex": {
+      "file/declared": 1,
+      "package/declared": 1,
+      "source/declared": 2
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 35
+  },
+  "technologies": [
+   "aiohttp",
+   "browseruse",
+   "geminiai",
+   "github.actions",
+   "javascript",
+   "langchain",
+   "llamaindex",
+   "ollama",
+   "pillow",
+   "playwright",
+   "postgresql",
+   "python",
+   "qdrant",
+   "reflex",
+   "sqlalchemy"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

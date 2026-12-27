@@ -1,0 +1,493 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "lively",
+  "commit": "25a0a5f4ed1988ff42117d3a17feb321062237fe",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "6ab2dfbae63efa1243b77dd94072f5a5387f589e1d5c63e862bd774cd18467d7",
+   "premap": "568610709ff9c6fa34f364ec7586006118e0391c2805867372ed69a6af4b0852",
+   "stack": "93e8bd39a8140c9e7a522da52b880e42247af1af28b01d08f2c7a71b1b8c7978",
+   "technologies": "4f0a1bc284c869c261eb505f6fb34e4d1e313b6d84c5673961566889d8f4731f"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 2,
+    "model_unit_missing": 18
+   },
+   "premap": {
+    "code_outside_units": 20,
+    "model_not_run": 2,
+    "model_unit_missing": 18,
+    "no_analyzer": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.029,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.006,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.028,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/rocksdanister/lively",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.9,
+   "snapshot": 7.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms",
+    "winui",
+    "wpf"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "csharp"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 429,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "grpc",
+      "name": "Grpc.Core"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "json-net",
+      "name": "Newtonsoft.Json"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CSharp.OperationResult"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CefSharp.WinForms"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommandLineParser"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Animations"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Behaviors"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Collections"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Controls.Primitives"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Controls.Segmented"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Controls.SettingsControls"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Converters"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Helpers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Media"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Google.Protobuf"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Grpc"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Grpc.Core.Api"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Grpc.Tools"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "GrpcDotNetNamedPipes"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "H.Hooks"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "LibVLCSharp.WinForms"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Magick.NET-Q8-AnyCPU"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "MathNet.Numerics"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Http"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Graphics.Win2D"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.ML.OnnxRuntime"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Web.WebView2"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Win32.Registry"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Windows.SDK.BuildTools"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsAppSDK"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Xaml.Behaviors.WinUI.Managed"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NAudio"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NLog"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NPSMLib"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Octokit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "RawInput.Sharp"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Sentinel.NLogViewer"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SharpZipLib"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Buffers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Diagnostics.PerformanceCounter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Drawing.Common"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Drawing.Primitives"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Management"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Memory"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Runtime.CompilerServices.Unsafe"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Security.Cryptography.ProtectedData"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "UACHelper"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "VideoLAN.LibVLC.Windows"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Watson"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "WinEventHook"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "WinUIEx"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "csharp": {
+      "extension/declared": 85
+     },
+     "dotnet": {
+      "file/declared": 17
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "json-net": {
+      "package/declared": 3
+     },
+     "msbuild": {
+      "file/declared": 17
+     },
+     "nuget": {
+      "file/declared": 17
+     },
+     "winforms": {
+      "file/declared": 3
+     },
+     "winui": {
+      "file/declared": 1
+     },
+     "wpf": {
+      "file/declared": 2
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 4,
+   "scope": 2
+  },
+  "technologies": [
+   "csharp",
+   "dotnet",
+   "grpc",
+   "json-net",
+   "msbuild",
+   "nuget",
+   "winforms",
+   "winui",
+   "wpf"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {
+   ".": [
+    "windows"
+   ]
+  }
+ }
+}

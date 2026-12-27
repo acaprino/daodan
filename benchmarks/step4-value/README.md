@@ -2,7 +2,7 @@
 
 ## Status
 
-Rule written, 27 December 2026. Nothing counted yet.
+Measured on 27 December 2026 with no container. The owner decides on the [outcome](#result).
 
 ## Question
 
@@ -57,7 +57,11 @@ python benchmarks/step4-value/value.py capture <folder outside the repository>
 DAODAN_MUKADE=<mukade> python benchmarks/step4-value/value.py ask <that folder> benchmarks/step4-value/results/2026-12-27.jsonl
 python benchmarks/step4-value/value.py score benchmarks/step4-value/results/2026-12-27.jsonl
 python benchmarks/step4-value/value.py ceiling
+python benchmarks/step4-value/value.py scopes
+python benchmarks/step4-value/value.py crossing
 ```
+
+`ask --repeat 2` asks one repetition, in a file of its own, so that more than one can run together.
 
 ## Decision rule
 
@@ -93,8 +97,68 @@ labels and the score of `stack-review`. It is worth building if it corrects more
 falls below A in none and adds nothing false on a control. A project with a partial or missing index is not measurable, and
 never a zero.
 
+## Result
+
+27 December 2026, records and answers of Daodan `74f2c864` (`runnable.units` as in `f40e1e343`). 254 projects for the ceiling. 40 projects, 240 calls to
+the Janura model, all readable ([answers](results/2026-12-27.jsonl)).
+
+| Task | What is lost with the model off | Gate | Outcome |
+| --- | --- | --- | --- |
+| `daodan.ui` | About 29 of the 40 interfaces of the sample, in 23 of 29 projects | 4, met in two repetitions of three | **Keep** |
+| `runnable`, kind | The kind of 43 to 45 modules of 57: no tool gives one | 5: right 75%, 79% and 79%, under 80% | **Redesign** |
+| `runnable`, selection | 28 to 30 of the 35 modules that do not start stay in the plan | Its own, met in two repetitions of three | **Keep** |
+| `stack_review` | No technology of the reference | 2: it can add 0 of 638 | **Remove** as it is |
+| `hosts` | Nothing the map or the App shows | 1: no reader | **Remove** |
+
+### `daodan.ui`
+
+| | Repetition 1 | 2 | 3 |
+| --- | --- | --- | --- |
+| Interfaces right, off and on, of 40 | 5, 33 | 5, 32 | 5, 33 |
+| Recovered, lost | 29, 1 | 28, 1 | 29, 1 |
+| Projects with one recovered, of 29 | 23 | 22 | 23 |
+| Statements right, of those on a folder of the reference | 33 of 40 (82%) | 31 of 73 (42%) | 33 of 37 (89%) |
+
+Repetition 2 fails on one project: 35 examples of `ratatui-lib` were called interfaces. The one lost, in every repetition, is
+the web view of `clash-verge-rev`, which the model calls desktop and web. `runnable` gives 12 or 13 of the recovered
+interfaces, under half, so one call does not answer both.
+
+**Example.** The shop's admin panel is a terminal program. No technology of its folder shows a surface to the tools, and the
+model names it. With the model off it is not in the map.
+
+### `runnable`
+
+A third of the wrong kinds are one confusion, a `workspace` called `app` (13 of 38 in the three repetitions). The selection
+keeps 19, 22 and 21 of the 22 modules that start and removes 28, 28 and 30 of the 35 that do not. The signal without a
+model (a declared start or an entry) keeps 12 and removes 24. The modules lost are `glow`, `gum` and `typer`, programs called libraries or
+tooling.
+
+### `stack_review`
+
+- **Reach.** On 254 projects the tools leave out 638 of 3,595 technologies of the paired modules, in 148 projects. The calls
+  carry 4,085 questions. The 580 on an omission are about packages with no registry id, except one, and none is about one of the 638. With
+  no budget the answer is the same.
+- **Wrong assignments.** A question can also challenge one. In the 18 runs of `stack-review` none was corrected.
+- **Scope.** Right in 62 answers of 78 with the guidance (79.5%) and in 72 of 96 without (75%), against 55% and 56% for always
+  giving the commonest. Under the 80% of the rule, by half a point with the guidance: it does not count.
+- **The crossing without inference** corrects 6 of the 18 errors of NormCap and adds nothing false on a control, where the
+  model corrected none. Its index is partial and the other five projects have no record of one, so by the rule **no project
+  is measurable** and the crossing is neither proved nor rejected.
+
+### `hosts`
+
+The answer goes to `technologies.runtime_stack`, read by the MCP server and the command line only. It cannot add a service
+either: the tools miss 1,201 of 2,384 external services, and no site gives a hint of one. 84 projects have a site to
+ask about.
+
 ## Limits
 
+- **The counts of a run in the container can move these.** Modules and starts a build tool declares are missing here, so the
+  tools look weaker and only 57 modules are paired. `runnable`, near its thresholds, is the least settled.
+- The rule did not change after the counts. The code of the selection did: the merge of `develop` brought the check that a
+  «does not run» agrees with its own kind. Without it the removals are 29, 29 and 30, and the outcome is the same.
+- The first repetition ran mostly one call at a time (median 15 seconds for `daodan.ui`, 9 for `runnable`), the others three
+  at a time: their times are not comparable.
 - One model on one day. The references are not a random sample of software.
 - With no container the off arm is weaker than the product's where a build tool declares modules or starts. Both arms share
   the gap, but a fact the container would give counts here as recovered by the model.

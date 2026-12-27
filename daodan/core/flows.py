@@ -160,7 +160,33 @@ def load_rules(path: Path) -> list[dict]:
     payload = json.loads(Path(path).read_text(encoding="utf-8"))
     if payload.get("schema") != RULES_SCHEMA or not isinstance(payload.get("rules"), list):
         raise ValueError(f"rules must be {RULES_SCHEMA} with a rules list")
-    return validate_rules(payload["rules"], recorded=True)
+    return recorded_rules(payload)
+
+
+def recorded_rules(payload: dict) -> list[dict]:
+    """Every rule of a rules file: the supplied ones, then those the analysis asked of a model (`model_rules`)."""
+    asked = payload.get("model_rules", [])
+    if not isinstance(asked, list):
+        raise ValueError("model_rules must be a list")
+    return validate_rules([*payload["rules"], *asked], recorded=True)
+
+
+def supplied(stored: dict, rules: list[dict] | None, classified=()) -> dict:
+    """The rules file `stored` with what a caller supplies: `rules`, in place of every link rule there (the shapes
+    already classified stay, unless classified again), and the shapes `classified` now."""
+    kept, asked = stored.get("rules", []), stored.get("model_rules", [])
+    made = {"schema": RULES_SCHEMA, "project_rules": bool(stored and stored.get("project_rules", True))}
+    if rules is not None:
+        replaced = {(r.get("reader"), r.get("shape")) for r in rules}
+        kept, asked = ([r for r in part if "shape" in r and (r["reader"], r["shape"]) not in replaced]
+                       for part in (kept, asked))
+        kept = [*kept, *rules]
+        made["project_rules"] = True
+    elif "inputs_digest" in stored:
+        made["inputs_digest"] = stored["inputs_digest"]
+    made |= {"rules": [*kept, *classified], **({"model_rules": asked} if "model_rules" in stored else {})}
+    recorded_rules(made)
+    return made
 
 
 def validate_rules(rules: list, *, recorded=False) -> list[dict]:
@@ -2798,17 +2824,14 @@ def _cli_query(args, manifest, parser):
                 stored = json.loads(recorded.read_text(encoding="utf-8")) if recorded.is_file() else {}
                 if stored and (stored.get("schema") != RULES_SCHEMA or not isinstance(stored.get("rules"), list)):
                     raise ValueError("unrecognized flow rules schema")
-                saved_rules = validate_rules(stored["rules"], recorded=True) if stored else []
+                saved_rules = recorded_rules(stored) if stored else []
                 technologies.ensure(manifest)
                 if args.decision:
                     decision = json.loads(args.decision.read_text(encoding="utf-8"))
                     rule_update = None
                     if args.rules:
-                        replaced = {(r.get("reader"), r.get("shape")) for r in rules}
-                        merged = ([r for r in saved_rules if "shape" in r and (r["reader"], r["shape"]) not in replaced]
-                                  + rules)
-                        saved_rules = validate_rules(merged, recorded=True)
-                        proposed = {"schema": RULES_SCHEMA, "rules": saved_rules, "project_rules": True}
+                        proposed = supplied(stored, rules)
+                        saved_rules = recorded_rules(proposed)
                         if proposed != stored:
                             rule_update = proposed
                     result = {"status": "ok", "run_id": run,

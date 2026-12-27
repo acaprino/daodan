@@ -358,7 +358,8 @@ and [Classify modules with `runnable` v10](../../adr/2026-12-09-classify-modules
 (`ran` or `stub`), `stack`, `targets`, `gaps` and `inputs_digest`. The detector reads a packet of the records of
 Steps 1 to 4 and hash-verified file snippets; nothing executes. No model is pinned by default
 (`ui_runtime.GGUF_ASSET` is `None`); how a person configures one, the guards and the provenance are in
-[AI touchpoints](../services/ai-touchpoints.md#ui-detection-model). `pipeline.plan`, the dynamic step and `visual`
+[AI touchpoints](../services/ai-touchpoints.md#ui-detection-model). `inputs_digest` covers those records and the engine:
+changing either asks again. `pipeline.plan`, the dynamic step and `visual`
 read the record; `script_discovery` turns its targets into start proposals (`ui_context.merge_proposed_starts`).
 
 ## Gaps

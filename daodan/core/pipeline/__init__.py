@@ -269,8 +269,11 @@ class FindModules(Step[Context]):
             gap = {"kind": "box_runnable_failed", "detail": f"module classification unavailable ({type(error).__name__})"}
             bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
         try:  # cached pre-Step-7 UI classification (`ui.json`): read in < 5 ms by plan/visual/dynamic
-            ui_kw = {"environment": fast_env} if fast_env is not None else {}
-            ui_context.ensure(manifest, graph=synced, tech_record=found if isinstance(found, dict) else None, **ui_kw)
+            ui_kw = {"graph": synced, "tech_record": found if isinstance(found, dict) else None}
+            if fast_env is None:
+                ui_context.ensure(manifest, **ui_kw)
+            elif ui_context.state(manifest, **ui_kw) != "fresh":  # a full pass's answer stays, as for the other tasks
+                ui_context.ensure(manifest, environment=fast_env, **ui_kw)
             ui_ready = True
         except Exception as error:  # noqa: BLE001 - UI cache failure never blocks module discovery
             bus.emit("log", f"ui detection cache: {error}", step=FindModules.NAME, level="warning",
@@ -323,8 +326,9 @@ class FindModules(Step[Context]):
                 and not os.environ.get(f"{delegated_tasks.ENV}{runnable.NAME.upper()}")
                 and runnable.state(manifest, graph=synced, premap_record=record, environment=fast_env) == "fresh"):
             return None
-        ui_kw = {"environment": fast_env} if fast_env is not None else {}
-        if ui_context.state(manifest, graph=synced, tech_record=tech, **ui_kw) != "fresh":
+        if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh" and not (
+                fast_env is not None
+                and ui_context.state(manifest, graph=synced, tech_record=tech, environment=fast_env) == "fresh"):
             return None
         if context.runner is not None:
             premap.ask_again(record)
@@ -713,9 +717,9 @@ class AssembleGraph(Step[Context]):
                                  remedy="check the snapshot and configured profile, then retry graph assembly")
 
         enrich = state is not None and not context.fast_scan
-        if enrich:
+        if state is not None:
             from daodan.core import graph_consolidation
-            consolidate("links", graph_consolidation.consolidate_links)
+            consolidate("links", lambda manifest: graph_consolidation.consolidate_links(manifest, ask=enrich))
         routes = AssembleGraph.routes(context, say) if state is not None else None
         if enrich and graph["state"] == "fresh":
             consolidate("system_map", graph_consolidation.consolidate_system_map)

@@ -1,0 +1,692 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "sqlmodel",
+  "commit": "8debceb2d5bf1574b92c0d86199767d5efe7028c",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "969e2193b258a5a6b9b8ff499f63c7287dc77781bcad6adb934668290784f2cf",
+   "premap": "fddb93bb32f52c62c899170f4e86e011e9540a6391ba88c9d36790ae1f30d151",
+   "stack": "193db37ae2084c8be6c7d372001af72eda0abc3f5288f8571819abe54a4c657f",
+   "technologies": "7fef25c8b8ce403c932e03054430160c9d8030e2e71ce436fb75e80fb7a45c68"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 4,
+    "model_unit_missing": 1
+   },
+   "premap": {
+    "code_outside_units": 4,
+    "model_not_run": 4,
+    "model_unit_missing": 1,
+    "no_analyzer": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.006,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.026,
+    "state": "not_run"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.006,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.049,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.01,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.007,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/fastapi/sqlmodel",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.9,
+   "snapshot": 5.0
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 23,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 4,
+   "frameworks": [
+    "fastapi",
+    "zensical"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "python"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 340,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "cloudflare",
+      "name": "cloudflare/wrangler-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/add-to-project"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dorny/paths-filter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "eps1lon/actions-label-merge-conflict"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mxschmitt/action-tmate"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pre-commit-ci/lite-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "re-actors/alls-green"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "tiangolo/issue-manager"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "tiangolo/pr-push"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "tiangolo/pr-submit"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "zizmorcore/zizmor-action"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "pdm-backend"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "prek"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "zizmor"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "pillow",
+      "name": "pillow"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "typer",
+      "name": "typer"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "zensical",
+      "name": "zensical"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "black"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "cairosvg"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "griffe-typingdoc"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "griffe-warnings-deprecated"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "markdown-include-variants"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "mdx-include"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "mkdocstrings"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.github-actions",
+      "id": "github",
+      "name": "pygithub"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.github-actions",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.github-actions",
+      "id": "pydantic",
+      "name": "pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.github-actions",
+      "name": "pydantic-settings"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.github-actions",
+      "name": "smokeshow"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "id": "alembic",
+      "name": "alembic"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "id": "fastapi",
+      "name": "fastapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "id": "mysql",
+      "name": "pymysql"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "id": "ruff",
+      "name": "ruff"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "id": "sqlalchemy",
+      "name": "SQLAlchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "id": "typer",
+      "name": "typer"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "name": "aiosqlite"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "name": "black"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "name": "coverage"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "name": "dirty-equals"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "name": "ty"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.tests-postgres",
+      "id": "postgresql",
+      "name": "psycopg"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "pydantic",
+      "name": "pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "sqlalchemy",
+      "name": "SQLAlchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.asyncio",
+      "id": "sqlalchemy",
+      "name": "SQLAlchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "sqlalchemy",
+      "name": "sqlalchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "typer",
+      "name": "typer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "black"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "adminer": {
+      "package/declared": 1
+     },
+     "alembic": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "cloudflare": {
+      "package/declared": 1
+     },
+     "cloudflare.workers": {
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "fastapi": {
+      "package/declared": 1
+     },
+     "github": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 15
+     },
+     "httpx": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "mariadb": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "package/declared": 2
+     },
+     "pdm": {
+      "file/declared": 1
+     },
+     "pillow": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 2
+     },
+     "pydantic": {
+      "package/declared": 1
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 95,
+      "package/declared": 10
+     },
+     "pyyaml": {
+      "package/declared": 1
+     },
+     "ruff": {
+      "package/declared": 1
+     },
+     "sqlalchemy": {
+      "package/declared": 1
+     },
+     "typer": {
+      "package/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     },
+     "zensical": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 6,
+   "scope": 20
+  },
+  "technologies": [
+   "adminer",
+   "alembic",
+   "bash",
+   "cloudflare",
+   "cloudflare.workers",
+   "dependabot",
+   "docker",
+   "docker-compose",
+   "fastapi",
+   "github",
+   "github.actions",
+   "httpx",
+   "jinja",
+   "mariadb",
+   "mysql",
+   "pdm",
+   "pillow",
+   "postgresql",
+   "pydantic",
+   "pypi",
+   "pytest",
+   "python",
+   "pyyaml",
+   "ruff",
+   "sqlalchemy",
+   "typer",
+   "uv",
+   "zensical"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

@@ -1,0 +1,732 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 21,
+    "path": "src/config/fixed_variable.go",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 4,
+    "path": "website/src/scripts/github-stats.ts",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "superfile",
+  "commit": "59e64c57384bdef070a90323f5b2678a54790e6f",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "d211afddd0d5c839b407ad7c762378a66c0b13ad6701d8ae1e5194bb9798208b",
+   "premap": "c120bbc7bd2095debe604863b7bcb53d7305df3ef5a739230b8fb644ea4a67bc",
+   "stack": "dc6e69f8b119c619b400e2b07256fab047bf6427a3f9f1de3da4862149271d9b",
+   "technologies": "fc45f42963c57aac60a3bb60c911641089fc0cf8e453302dfc2ab29123ce0c4e"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 7,
+    "model_unit_missing": 2
+   },
+   "premap": {
+    "code_outside_units": 3,
+    "model_not_run": 7,
+    "model_unit_missing": 2,
+    "no_analyzer": 7
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.027,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.068,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.009,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.008,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/yorukot/superfile",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.8,
+   "snapshot": 7.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 14,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "go"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 212,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testsuite",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "testsuite/requirements.txt",
+   "provenance": "build",
+   "root": "testsuite",
+   "source_files": 26,
+   "surfaces": [],
+   "unit": "testsuite",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "astro"
+   ],
+   "has_tool_start": true,
+   "id": "website",
+   "kind": "pnpm-workspace",
+   "languages": [
+    "astro",
+    "css",
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "website/pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": "website",
+   "source_files": 62,
+   "surfaces": [],
+   "unit": "website",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "golangcilint",
+      "name": "golangci/golangci-lint-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "pnpm",
+      "name": "pnpm/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/first-interaction"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/labeler"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "amannn/action-semantic-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "cachix/install-nix-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "marocchino/sticky-pull-request-comment"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal2009/winget-releaser"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "yesolutions/mirror-action"
+     },
+     {
+      "ecosystem": "go",
+      "id": "testify",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "id": "urfave-cli",
+      "name": "github.com/urfave/cli/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "charm.land/bubbles/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "charm.land/bubbletea/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "charm.land/lipgloss/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/adrg/xdg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/alecthomas/chroma/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/atotto/clipboard"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/barasher/go-exiftool"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/charmbracelet/x/ansi"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/disintegration/imaging"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/fatih/color"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/fvbommel/sortorder"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lazysegtree/go-zoxide"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lithammer/shortuuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/muesli/reflow"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/muesli/termenv"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pelletier/go-toml/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/reinhrst/fzf-lib"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rwcarlsen/goexif"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/shirou/gopsutil/v4"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/yorukot/ansichroma"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/image"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/mod"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/text"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golift.io/xtractr"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 3
+     },
+     "github.actions": {
+      "file/declared": 12
+     },
+     "golang": {
+      "extension/declared": 25,
+      "file/declared": 3
+     },
+     "golangcilint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "nix": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "package/declared": 1
+     },
+     "pip": {
+      "source/declared": 1
+     },
+     "pnpm": {
+      "package/declared": 1
+     },
+     "python": {
+      "package/declared": 1
+     },
+     "renovate": {
+      "file/declared": 1
+     },
+     "testify": {
+      "package/declared": 1
+     },
+     "urfave-cli": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "testsuite",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "name": "assertpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "libtmux"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyautogui"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyperclip"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "python": {
+      "extension/declared": 2,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "website",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "astro",
+      "name": "astro"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@astrojs/markdown-remark"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@astrojs/mdx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@astrojs/sitemap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lucide/astro"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remark-directive"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sharp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "unist-util-visit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "pagefind"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-astro"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-organize-imports"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "prettier-plugin-packagejson"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "astro": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "css": {
+      "extension/declared": 2
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 3,
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 3,
+   "scope": 9
+  },
+  "technologies": [
+   "astro",
+   "bash",
+   "css",
+   "github.actions",
+   "golang",
+   "golangcilint",
+   "javascript",
+   "make",
+   "nix",
+   "nodejs",
+   "pip",
+   "pnpm",
+   "prettier",
+   "python",
+   "renovate",
+   "testify",
+   "typescript",
+   "urfave-cli"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "website/package.json#scripts.dev",
+    "image": false,
+    "line": 6,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "website",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

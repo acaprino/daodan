@@ -1,0 +1,1104 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "netnewswire",
+  "commit": "43964754dcabd6b5eeaae9ea68ab20bd6bb2c8ce",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "518497d207e2ed80390c05a9086dfe9e7a9b969381672ebeea67978e1901bf08",
+   "premap": "d0d271257e9fc6abf200f6288861b5be343b63e50f276e1bd6b59362dc2c8eaf",
+   "stack": "55269a9db7aa34745f19de19d97010ec562ac944d4613a979f87b263d5acfbcb",
+   "technologies": "8b66387ad65046cd71710f117ecf0b2379e94151a5c81792213adf3362e9b91d"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 1
+   },
+   "premap": {
+    "code_outside_units": 10,
+    "model_not_run": 1,
+    "no_analyzer": 5
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.02,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.062,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.084,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.018,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.023,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.029,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/Ranchero-Software/NetNewsWire",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.3,
+   "snapshot": 3.9
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "account",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/Account/Package.swift",
+   "provenance": "build",
+   "root": "Modules/Account",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "Account",
+   "used_by": [
+    "Images"
+   ],
+   "uses": [
+    "ActivityLog",
+    "Articles",
+    "ArticlesDatabase",
+    "CloudKitSync",
+    "ErrorLog",
+    "FeedFinder",
+    "NewsBlur",
+    "RSCore",
+    "RSDatabase",
+    "RSParser",
+    "RSWeb",
+    "Secrets",
+    "SyncDatabase"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "activitylog",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/ActivityLog/Package.swift",
+   "provenance": "build",
+   "root": "Modules/ActivityLog",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ActivityLog",
+   "used_by": [
+    "Account",
+    "FeedFinder",
+    "HTMLMetadata",
+    "Images"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "articles",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/Articles/Package.swift",
+   "provenance": "build",
+   "root": "Modules/Articles",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "Articles",
+   "used_by": [
+    "Account",
+    "ArticlesDatabase",
+    "Images",
+    "SyncDatabase"
+   ],
+   "uses": [
+    "RSCore"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "articlesdatabase",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/ArticlesDatabase/Package.swift",
+   "provenance": "build",
+   "root": "Modules/ArticlesDatabase",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ArticlesDatabase",
+   "used_by": [
+    "Account"
+   ],
+   "uses": [
+    "Articles",
+    "RSCore",
+    "RSDatabase",
+    "RSParser"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cloudkitsync",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/CloudKitSync/Package.swift",
+   "provenance": "build",
+   "root": "Modules/CloudKitSync",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "CloudKitSync",
+   "used_by": [
+    "Account"
+   ],
+   "uses": [
+    "RSCore"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "errorlog",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/ErrorLog/Package.swift",
+   "provenance": "build",
+   "root": "Modules/ErrorLog",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ErrorLog",
+   "used_by": [
+    "Account",
+    "Secrets"
+   ],
+   "uses": [
+    "RSCore",
+    "RSDatabase"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "feedfinder",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/FeedFinder/Package.swift",
+   "provenance": "build",
+   "root": "Modules/FeedFinder",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "FeedFinder",
+   "used_by": [
+    "Account"
+   ],
+   "uses": [
+    "ActivityLog",
+    "RSCore",
+    "RSParser",
+    "RSWeb"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "htmlmetadata",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/HTMLMetadata/Package.swift",
+   "provenance": "build",
+   "root": "Modules/HTMLMetadata",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "HTMLMetadata",
+   "used_by": [
+    "Images"
+   ],
+   "uses": [
+    "ActivityLog",
+    "RSCore",
+    "RSDatabase",
+    "RSParser",
+    "RSWeb"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "images",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/Images/Package.swift",
+   "provenance": "build",
+   "root": "Modules/Images",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "Images",
+   "used_by": [],
+   "uses": [
+    "Account",
+    "ActivityLog",
+    "Articles",
+    "HTMLMetadata",
+    "RSCore",
+    "RSDatabase",
+    "RSParser",
+    "RSWeb"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "newsblur",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/NewsBlur/Package.swift",
+   "provenance": "build",
+   "root": "Modules/NewsBlur",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "NewsBlur",
+   "used_by": [
+    "Account"
+   ],
+   "uses": [
+    "RSCore",
+    "RSParser",
+    "RSWeb",
+    "Secrets"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui",
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "rscore",
+   "kind": "swift-package",
+   "languages": [
+    "c",
+    "html"
+   ],
+   "manifest": "Modules/RSCore/Package.swift",
+   "provenance": "build",
+   "root": "Modules/RSCore",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "RSCore",
+   "used_by": [
+    "Account",
+    "Articles",
+    "ArticlesDatabase",
+    "CloudKitSync",
+    "ErrorLog",
+    "FeedFinder",
+    "HTMLMetadata",
+    "Images",
+    "NewsBlur",
+    "RSParser",
+    "RSWeb",
+    "Secrets",
+    "SyncDatabase"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "rsdatabase",
+   "kind": "swift-package",
+   "languages": [
+    "c"
+   ],
+   "manifest": "Modules/RSDatabase/Package.swift",
+   "provenance": "build",
+   "root": "Modules/RSDatabase",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "RSDatabase",
+   "used_by": [
+    "Account",
+    "ArticlesDatabase",
+    "ErrorLog",
+    "HTMLMetadata",
+    "Images",
+    "SyncDatabase"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "rsparser",
+   "kind": "swift-package",
+   "languages": [
+    "html"
+   ],
+   "manifest": "Modules/RSParser/Package.swift",
+   "provenance": "build",
+   "root": "Modules/RSParser",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "RSParser",
+   "used_by": [
+    "Account",
+    "ArticlesDatabase",
+    "FeedFinder",
+    "HTMLMetadata",
+    "Images",
+    "NewsBlur",
+    "RSWeb"
+   ],
+   "uses": [
+    "RSCore"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "rstree",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/RSTree/Package.swift",
+   "provenance": "build",
+   "root": "Modules/RSTree",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "RSTree",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "rsweb",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/RSWeb/Package.swift",
+   "provenance": "build",
+   "root": "Modules/RSWeb",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "RSWeb",
+   "used_by": [
+    "Account",
+    "FeedFinder",
+    "HTMLMetadata",
+    "Images",
+    "NewsBlur"
+   ],
+   "uses": [
+    "RSCore",
+    "RSParser"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "secrets",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/Secrets/Package.swift",
+   "provenance": "build",
+   "root": "Modules/Secrets",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "Secrets",
+   "used_by": [
+    "Account",
+    "NewsBlur"
+   ],
+   "uses": [
+    "ErrorLog",
+    "RSCore"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "syncdatabase",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "Modules/SyncDatabase/Package.swift",
+   "provenance": "build",
+   "root": "Modules/SyncDatabase",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "SyncDatabase",
+   "used_by": [
+    "Account"
+   ],
+   "uses": [
+    "Articles",
+    "RSCore",
+    "RSDatabase"
+   ]
+  },
+  {
+   "command_nodes_count": 18,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "swiftui",
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "c",
+    "css",
+    "html",
+    "javascript",
+    "python"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 47,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "account",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 16,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "uikit": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "activitylog",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "articles",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "articlesdatabase",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cloudkitsync",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "errorlog",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "feedfinder",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "htmlmetadata",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "images",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "uikit": {
+      "source/declared": 4
+     }
+    }
+   },
+   {
+    "id": "newsblur",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 3
+     },
+     "c": {
+      "extension/declared": 2
+     },
+     "css": {
+      "extension/declared": 11
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "objectivec": {
+      "source/declared": 3
+     },
+     "python": {
+      "extension/declared": 2
+     },
+     "ruby": {
+      "extension/declared": 1
+     },
+     "swift": {
+      "extension/declared": 82
+     },
+     "swiftui": {
+      "source/declared": 46
+     },
+     "uikit": {
+      "source/declared": 63
+     },
+     "xcode": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rscore",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "objectivec": {
+      "source/declared": 2
+     },
+     "swift": {
+      "extension/declared": 6,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 2
+     },
+     "uikit": {
+      "source/declared": 18
+     }
+    }
+   },
+   {
+    "id": "rsdatabase",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "objectivec": {
+      "source/declared": 2
+     },
+     "swift": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rsparser",
+    "libraries": [
+     {
+      "ecosystem": "swiftpm",
+      "name": "Tidemark"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 17,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rstree",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "rsweb",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "secrets",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 2,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "syncdatabase",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 26
+  },
+  "technologies": [
+   "bash",
+   "c",
+   "css",
+   "github.actions",
+   "javascript",
+   "objectivec",
+   "python",
+   "ruby",
+   "swift",
+   "swiftpm",
+   "swiftui",
+   "uikit",
+   "xcode"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

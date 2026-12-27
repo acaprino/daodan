@@ -15,6 +15,7 @@ import os
 from pathlib import Path, PurePosixPath
 import posixpath
 import tempfile
+from urllib.parse import urlsplit
 
 from daodan import secrets, ui
 from daodan.ui import packet as ui_packet
@@ -255,6 +256,7 @@ def _inputs_digest(
     graph: Mapping[str, object] | None,
     stack_record: Mapping[str, object] | None,
     tech_record: Mapping[str, object] | None,
+    environment: Mapping[str, str],
 ) -> str:
     payload = [
         PACKET_VERSION,
@@ -265,6 +267,7 @@ def _inputs_digest(
         (graph or {}).get("premap_digest"),
         (stack_record or {}).get("inputs_digest"),
         (tech_record or {}).get("inputs_digest"),
+        _engine_identity(environment),
     ]
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
 
@@ -306,14 +309,15 @@ def packet_digest(
     graph: Mapping[str, object] | None = None,
     tech_record: Mapping[str, object] | None = None,
     stack_record: Mapping[str, object] | None = None,
+    environment: Mapping[str, str] = os.environ,
 ) -> str:
-    """The digest of what `build_packet` reads beside `manifest`: the same packet while it is the same."""
+    """What an answer is reused for: what `build_packet` reads beside `manifest`, and the engine it is asked of."""
     manifest = Path(manifest).resolve()
     graph_data = _load_graph_optional(manifest) if graph is None else graph
     stack_data = stack_recognition.recorded(manifest) if stack_record is None else stack_record
     tech_data = technologies.recorded(manifest) if tech_record is None else tech_record
     with open_snapshot(manifest) as store:
-        return _inputs_digest(inventory_digest(store), store["root"], graph_data, stack_data, tech_data)
+        return _inputs_digest(inventory_digest(store), store["root"], graph_data, stack_data, tech_data, environment)
 
 
 def _has_runtime(environment=os.environ) -> bool:
@@ -346,7 +350,8 @@ def state(
     if current.get("state") != "ran" and _has_runtime(environment):
         return "stale"
     try:
-        digest = packet_digest(manifest, graph=graph, tech_record=tech_record, stack_record=stack_record)
+        digest = packet_digest(manifest, graph=graph, tech_record=tech_record, stack_record=stack_record,
+                               environment=environment)
     except (OSError, ValueError):
         return "stale"
     return "fresh" if current.get("inputs_digest") == digest else "stale"
@@ -395,8 +400,9 @@ class _EngineUIModel:
         )
 
 
-def _runtime_engine(environment=os.environ) -> object | None:
-    """Resolve the Mukade-backed engine for Step 4 UI detection from DAODAN_UI_ENGINE, DAODAN_UI_MODEL_URL, ui_runtime, DAODAN_PROFILE, or DAODAN_ENGINE."""
+def _engine_choice(environment=os.environ) -> tuple[str, object] | None:
+    """What names the engine of Step 4 UI detection, the first set of DAODAN_UI_ENGINE, DAODAN_UI_MODEL_URL, a GGUF file
+    (`ui_runtime`), DAODAN_PROFILE and DAODAN_ENGINE: `setting`, `address` or `gguf` with its value. Nothing is started."""
     from daodan.core import delegated_tasks, engines, ui_runtime
 
     raw_engine = environment.get(ENV_ENGINE, "").strip()
@@ -404,34 +410,69 @@ def _runtime_engine(environment=os.environ) -> object | None:
         chosen = json.loads(raw_engine)
         if not isinstance(chosen, dict) or not isinstance(chosen.get("engine"), str):
             raise ValueError(f"{ENV_ENGINE} must be a JSON object naming an engine")
-        return delegated_tasks.engine_of(chosen, environment)
+        return "setting", chosen
 
     env_model = ui.RemoteModel.from_env() if environment.get(ui.ENV_URL, "").strip() else None
     if env_model is not None:
-        return engines.MukadeRemote(
-            f"{env_model.endpoint}/v1",
-            env_model.model_name,
-            protocol="openai-chat",
-            api_key=env_model.api_key,
-            seconds=max(1, int(round(env_model.timeout))),
-        )
+        return "address", env_model
 
     if environment is os.environ and ui_runtime.configured():
-        client = ui_runtime.model()
-        if client is not None:
-            return engines.MukadeRemote(
-                f"{client.endpoint}/v1",
-                client.model_name,
-                protocol="openai-chat",
-                api_key=client.api_key,
-                seconds=max(1, int(round(client.timeout))),
-            )
+        return "gguf", None
 
     if environment.get(engines.PROFILE_ENV, "").strip() or environment.get("DAODAN_ENGINE", "").strip():
         chosen = delegated_tasks.setting("ui", environment)
         if chosen is not None:
-            return delegated_tasks.engine_of(chosen, environment)
+            return "setting", chosen
     return None
+
+
+def _without_credentials(value: object) -> object:
+    """An address without its user, password and query, any of which can hold a key; another value as it is."""
+    if not isinstance(value, str) or "://" not in value:
+        return value
+    parts = urlsplit(value)
+    return parts._replace(netloc=parts.netloc.rpartition("@")[2], query="", fragment="").geturl()
+
+
+def _engine_identity(environment) -> object:
+    """The engine an answer is reused for, with no secret: a digest made with one could be used to guess it."""
+    from daodan.core import ui_runtime
+    try:
+        choice = _engine_choice(environment)
+        if choice is None:
+            return None
+        kind, value = choice
+        if kind == "setting":
+            value = {key: _without_credentials(item) for key, item in value.items() if key != "api_key"}
+        elif kind == "address":
+            value = [_without_credentials(value.endpoint), value.model_name]
+        else:
+            value = ui_runtime.weights()
+        return [kind, value]
+    except (OSError, RuntimeError, ValueError):
+        return "unreadable"  # `ensure` says the cause, and its stub is never fresh
+
+
+def _runtime_engine(environment=os.environ) -> object | None:
+    """The Mukade-backed engine `_engine_choice` names, or None."""
+    from daodan.core import delegated_tasks, engines, ui_runtime
+
+    choice = _engine_choice(environment)
+    if choice is None:
+        return None
+    kind, value = choice
+    if kind == "setting":
+        return delegated_tasks.engine_of(value, environment)
+    client = value if kind == "address" else ui_runtime.model()
+    if client is None:
+        return None
+    return engines.MukadeRemote(
+        f"{client.endpoint}/v1",
+        client.model_name,
+        protocol="openai-chat",
+        api_key=client.api_key,
+        seconds=max(1, int(round(client.timeout))),
+    )
 
 
 def ensure(
@@ -452,7 +493,7 @@ def ensure(
 
     with open_snapshot(manifest) as store:
         root = store["root"]
-        digest = _inputs_digest(inventory_digest(store), root, graph_data, stack_data, tech_data)
+        digest = _inputs_digest(inventory_digest(store), root, graph_data, stack_data, tech_data, environment)
 
     has_runtime = model is not None or _has_runtime(environment)
     if model is None:

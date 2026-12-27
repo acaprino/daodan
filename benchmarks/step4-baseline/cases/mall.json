@@ -1,0 +1,560 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "mall",
+  "commit": "dcaa93b3150352e5044708d7211b5bed0af4509f",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "ecc6969e473262c19bd33b89ecdf36f7e9a0de39d67711df8a9922287d4392b8",
+   "premap": "3f44791a740660cb8d5bff00959157e73b093929164fbd84ed78c021b58de116",
+   "stack": "0a070816f4f06ad3ae011719882d79360e899b86509358a51f9f4352e6c89a31",
+   "technologies": "6ba4f5489ba064d4b8aba884f691979c4f9a82f9411780460fc5690e1476496b"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 4,
+    "model_unit_missing": 8
+   },
+   "premap": {
+    "code_outside_units": 21,
+    "model_not_run": 4,
+    "model_unit_missing": 8,
+    "no_analyzer": 2,
+    "profile_mechanism_not_supported": 1
+   },
+   "stack": {},
+   "technologies": {}
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.012,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.058,
+    "state": "not_run"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.006,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.014,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "ran"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.03,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/macrozheng/mall",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.9,
+   "snapshot": 12.7
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 16,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 12,
+   "frameworks": [
+    "mybatis",
+    "spring-amqp",
+    "spring-boot",
+    "spring-data-elasticsearch",
+    "spring-data-mongodb",
+    "spring-data-redis",
+    "spring-mvc",
+    "spring-security"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "java",
+    "sql"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 525,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "maven",
+      "id": "alipay",
+      "name": "com.alipay.sdk:alipay-sdk-java"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "aliyun-oss",
+      "name": "com.aliyun.oss:aliyun-sdk-oss"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "elasticsearch",
+      "name": "org.springframework.boot:spring-boot-starter-data-elasticsearch"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "lombok",
+      "name": "org.projectlombok:lombok"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "minio",
+      "name": "io.minio:minio"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mongodb",
+      "name": "org.springframework.boot:spring-boot-starter-data-mongodb"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mybatis",
+      "name": "org.mybatis.spring.boot:mybatis-spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mysql",
+      "name": "com.mysql:mysql-connector-j"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "rabbitmq",
+      "name": "org.springframework.boot:spring-boot-starter-amqp"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "redis",
+      "name": "org.springframework.boot:spring-boot-starter-data-redis"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-aop"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-parent"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-security"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-thymeleaf"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-validation"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-web"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "cn.hutool:hutool-all"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.alibaba:druid-spring-boot-3-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.aliyun.oss:aliyun-sdk-oss"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.pagehelper:pagehelper"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.pagehelper:pagehelper-spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.macro.mall:mall"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.macro.mall:mall-common"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.macro.mall:mall-mbg"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.macro.mall:mall-security"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.mysql:mysql-connector-j"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp-jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.fabric8:docker-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.minio:minio"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "net.logstash.logback:logstash-logback-encoder"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.bouncycastle:bcprov-jdk18on"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.janino:janino"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mybatis.generator:mybatis-generator-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mybatis.spring.boot:mybatis-spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.mybatis:mybatis"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springdoc:springdoc-openapi-starter-webmvc-ui"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.data:spring-data-commons"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "alipay": {
+      "package/declared": 1
+     },
+     "aliyun-oss": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 3
+     },
+     "docker-compose": {
+      "file/declared": 2
+     },
+     "elasticsearch": {
+      "package/declared": 2
+     },
+     "java": {
+      "extension/declared": 55
+     },
+     "junit-jupiter": {
+      "package/declared": 1
+     },
+     "kibana": {
+      "package/declared": 1
+     },
+     "logstash": {
+      "package/declared": 1
+     },
+     "lombok": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 8
+     },
+     "minio": {
+      "package/declared": 2
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "mongodb": {
+      "package/declared": 2
+     },
+     "mybatis": {
+      "package/declared": 1
+     },
+     "mysql": {
+      "package/declared": 2
+     },
+     "nginx": {
+      "package/declared": 1
+     },
+     "rabbitmq": {
+      "package/declared": 2
+     },
+     "redis": {
+      "package/declared": 4
+     },
+     "spring-amqp": {
+      "package/declared": 1
+     },
+     "spring-boot": {
+      "package/declared": 21
+     },
+     "spring-data-elasticsearch": {
+      "package/declared": 1
+     },
+     "spring-data-mongodb": {
+      "package/declared": 1
+     },
+     "spring-data-redis": {
+      "package/declared": 3
+     },
+     "spring-mvc": {
+      "package/declared": 2
+     },
+     "spring-security": {
+      "package/declared": 2
+     },
+     "thymeleaf": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 13,
+   "scope": 23
+  },
+  "technologies": [
+   "alipay",
+   "aliyun-oss",
+   "bash",
+   "docker",
+   "docker-compose",
+   "elasticsearch",
+   "java",
+   "junit-jupiter",
+   "kibana",
+   "logstash",
+   "lombok",
+   "maven",
+   "minio",
+   "mockito",
+   "mongodb",
+   "mybatis",
+   "mysql",
+   "nginx",
+   "rabbitmq",
+   "redis",
+   "spring-amqp",
+   "spring-boot",
+   "spring-data-elasticsearch",
+   "spring-data-mongodb",
+   "spring-data-redis",
+   "spring-mvc",
+   "spring-security",
+   "thymeleaf"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}
