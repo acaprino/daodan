@@ -35,6 +35,7 @@ jobs:
             npm run prebuild
             npm run lint
             npm run build
+            npx vitest run -u --coverage.enabled=false
             npx vitest run --coverage.enabled=false
             node benchmarks/verify-package.mjs | tee "$RUNNER_TEMP/verify.txt"
             cp "$(awk '$1 == "package" { print $2 }' "$RUNNER_TEMP/verify.txt")" ../daodan/data/stack-analyzer.tgz
@@ -91,6 +92,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           git status --porcelain -uall -- \
+            stack-analyzer/src \
             daodan/data/stack-analyzer.tgz \
             daodan/core/stack_analyser.py \
             daodan/formats/data/linguist-catalog.json \
