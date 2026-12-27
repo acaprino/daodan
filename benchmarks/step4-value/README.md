@@ -67,6 +67,26 @@ python benchmarks/step4-value/value.py crossing
 
 `ask --repeat 2` asks one repetition, in a file of its own, so that more than one can run together.
 
+### The kind of `runnable` in the container
+
+The owner asked for this measure on 27 December 2026, before any redesign. Steps 1 to 4 run on the 40 projects of the sample
+in Daodan's container, on GitHub Actions, with no model. Each case leaves its record and the masked inputs of the two asked
+tasks in a log, kept for 14 days. The model is asked from outside, with the same code.
+
+```bash
+for k in 1 2 3 4 5; do gh workflow run windows-containers.yml --ref <branch> \
+  -f "tests=benchmarks/step4-value/value.py -k \"container and v$k\""; done
+gh run download <run-id> -n logs -D /elsewhere/logs/<run-id>
+python benchmarks/step4-value/value.py collect /elsewhere/logs /elsewhere/work
+python benchmarks/step4-value/value.py ask /elsewhere/work benchmarks/step4-value/results/<date>-container.jsonl
+python benchmarks/step4-value/value.py score --container benchmarks/step4-value/results/<date>-container.jsonl
+```
+
+**Rule, written before the counts.** The kind stays as it is if it is right on at least 80% of all the paired modules, merged
+rows included, in at least two repetitions of three. Under that it is redesigned, starting from the commonest confusion
+on the rows of one module. The other three outcomes do not change with this measure. If one of their gates would now give
+another outcome, the README says so and the owner decides.
+
 ## Decision rule
 
 Written before the counts. Already known then: the results of the three earlier benchmarks above, the 14 visits of 15 in which
