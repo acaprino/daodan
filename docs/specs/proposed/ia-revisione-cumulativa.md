@@ -311,6 +311,7 @@ Nel [campione storico di Stack Review](../../../benchmarks/stack-review/README.m
 
 ## Riferimenti
 
+- [Piano di implementazione](../../plans/ia-revisione-cumulativa.md)
 - [Roadmap · IA nei nove passi](../../roadmap.md#ia-nei-nove-passi) e [misure del passo 4](../../roadmap.md#come-misurare-il-passo-4)
 - [Contratto dei nove passi](../pipeline-contract.md#the-nine-steps) e [inventario delle chiamate](../../architecture/services/ai-touchpoints.md#inventory)
 - [Selezione dei comandi](../../../daodan/core/delegated_tasks/module_commands.py) e [piano delle interfacce](../../../daodan/core/dynamic/app.py)

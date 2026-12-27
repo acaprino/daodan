@@ -139,7 +139,7 @@ def _system_packages(data, packages, member: str) -> list[str]:
     shortcut: a table for one platform (`cfg(...)`) and a name that a version changes are not read, until a crate of a
     window toolkit uses one. A dependency for another platform counts too, and its libraries are installed for nothing:
     `cargo metadata --filter-platform` would tell, a second run of each workspace for the few that have one. A crate that
-    asks pkg-config by itself (`alsa-sys`) declares nothing: the build's gap names its package (`preparation.pkgconfig`)."""
+    asks pkg-config by itself (`alsa-sys`) declares nothing: its build script does (`preparation/native_libraries.py`)."""
     nodes = {node["id"]: node for node in (data.get("resolve") or {}).get("nodes", ())}
     known, found = pkgconfig.table(), set()
     for ident in graph_algorithms.reachable([member], lambda ident: [

@@ -63,7 +63,10 @@ pressed control. Sharing its recording interval does not establish which functio
    (`preparation/python.py`, `SOURCE_BUILDS`; `preparation/typelibs.py`). For Rust, .NET, Go, Gradle and Maven the display specialist
    adds the packages their toolkits name (`DESKTOP`), and for a .NET program the libraries of the GirCore packages it is
    restored with (`preparation.dotnet.typelibs`). A Rust program in GTK builds with the libraries
-   [its crates declare](../../reference/build-tools/cargo.md#programs-with-a-window). A C or C++ program needs its
+   [its crates declare](../../reference/build-tools/cargo.md#programs-with-a-window). Then the go command and Cargo say
+   what else the program is compiled with, and the preparation installs what the image lacks
+   (`preparation/native_libraries.py`,
+   [decision](../../adr/2026-12-27-ask-go-and-cargo-which-system-libraries-a-program-with-a-window-is-compiled-with.md)). A C or C++ program needs its
    toolkit's development packages to build, and they bring the rest. A .NET program, and a Go program with a window, are compiled before their start. One that Meson or CMake builds
    is also [installed before its start](../../adr/2026-12-27-install-a-program-with-a-window-before-it-starts.md), where it
    looks for its settings and data.
@@ -197,7 +200,8 @@ field enters the inventory. Their packages (`preparation.display.WINDOW`: `xauth
 `gir1.2-atspi-2.0`, `at-spi2-core`, `dbus-daemon`, `python3-xlib`) are Daodan's own tools in the container, in no
 fact of the project, so they are not components of its inventory. Nor are the system packages Daodan chooses for a
 toolkit (`DESKTOP`), those of an installation (`preparation.meson.POST_INSTALL`, `gjs`) and of the libraries that a
-Python or JavaScript program names (`preparation.typelibs`) or a GirCore one is restored with: they come from Ubuntu's archive for this run, and the project
+Python or JavaScript program names (`preparation.typelibs`) or a GirCore one is restored with, nor of
+those a Go or Rust program is compiled with (`preparation.native_libraries`): they come from Ubuntu's archive for this run, and the project
 declares no version of them. The toolkit itself is a package of NuGet, Go or Maven, already in the inventory. The registry of ecosystems, `versions.py`, the
 advisory sources and the catalogue are untouched.
 

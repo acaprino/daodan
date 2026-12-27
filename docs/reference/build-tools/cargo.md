@@ -144,8 +144,13 @@ Cargo's resolved graph gives the crates. The surface is inferred: a `ui.json` of
   the tables, and Ubuntu's index gives the package of each name (`_system_packages` in `daodan/core/premap/cargo.py`).
   The workspace's tests get them too, because `cargo test --workspace` builds the program. So does a program whose window
   only a menu entry of the project declares. A crate used on another platform alone counts as the others do.
-- A crate that asks pkg-config by itself, such as `alsa-sys`, declares nothing. Where the build stops for its library, the
-  gap `system_package_unavailable` names the package.
+- A crate that asks pkg-config by itself, such as `alsa-sys`, declares nothing. Before the build Daodan has Cargo run the
+  build scripts of the program's crates, with a `cargo check` whose compiler answers at once for the crates that no script
+  or procedural macro needs. The libraries they link and the modules they ask for in vain give the other packages. A
+  script stops at the first module it lacks, so Daodan asks again after each installation
+  ([decision](../../adr/2026-12-27-ask-go-and-cargo-which-system-libraries-a-program-with-a-window-is-compiled-with.md)).
+  The tests of step 7 do not get these packages: their gap `system_package_unavailable` names each.
+- A library that a crate names only in its source (`#[link(name = "xdo")]`) is not read. The build's error names it.
 
 **Example.** The shop's package has two binaries, `till` and `stock-sync`. `till` begins with `use iced::widget::button`,
 and iced's own crates depend on `winit`: Daodan waits for its window. `stock-sync` names no such crate, so Daodan waits
@@ -154,6 +159,9 @@ for its port, as before.
 **Example.** The shop's `labels` is a Rust program with GTK 4. Its dependency `gdk4-sys` declares the library `gtk4`, so
 Daodan installs `libgtk-4-dev` before it builds the program. The inventory shows that package, declared by
 `labels/Cargo.toml`.
+
+**Example.** `till` plays a sound when a sale ends, with the crate `alsa-sys`. Its build script asks pkg-config for
+`alsa` and stops, because the image has no `alsa.pc`. Daodan installs `libasound2-dev`, asks again and builds the till.
 
 ## CPU and memory in the container
 
@@ -281,6 +289,8 @@ Other forms are not used:
 
 - [`tests/test_codebase_map_premap.py`](../../../tests/test_codebase_map_premap.py)
 - [`tests/test_cargo_resolution.py`](../../../tests/test_cargo_resolution.py)
+- [`tests/test_preparation_native_libraries.py`](../../../tests/test_preparation_native_libraries.py): the libraries of a
+  program with a window
 - [`tests/test_codebase_map_indexers_rust.py`](../../../tests/test_codebase_map_indexers_rust.py)
 - [`tests/test_codebase_map_dynamic_rust.py`](../../../tests/test_codebase_map_dynamic_rust.py)
 - [`tests/test_cargo_nextest.py`](../../../tests/test_cargo_nextest.py): the suites and profiles of cargo-nextest, and
