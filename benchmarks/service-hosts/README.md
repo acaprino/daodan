@@ -167,6 +167,34 @@ They establish neither automatic binding nor actual network traffic.
 gh workflow run windows-containers.yml --ref develop -f host_context=configuration
 ```
 
+#### Janura on 27 December 2026 with selected settings
+
+The [Windows run](https://github.com/acaprino/daodan/actions/runs/52170611171/job/161324653581)
+at `533d6a4bc` passed 15 offline checks and ran all six requests.
+
+The [census](config_census.py) matched 254 projects. Of 2,384 project and registry pairs,
+25 cited at least one of the two file types. Of the 1,201 pairs missing from the stack
+lists, 12 cited one. Across all 25 pairs, 8 of 24 cited files contained HTTP(S) settings
+with literal hosts. These yielded 15 project and host pairs, **12 distinct hosts**.
+The two counts of 12 measure different things. No link to a calling function follows
+from the file counts. Other files, connection strings and computed hosts remain outside
+this census.
+
+| Input | Exact host sets | Correct use | Both | Input tokens | Output tokens | Seconds |
+|---|---:|---:|---:|---:|---|---|
+| B, keys | 1/7 | 2/7 | 0/7 | 2,154 | 1,234, 3,448, 1,498 | 17.9, 49.1, 22.0 |
+| C, keys and values | 7/7 | 7/7 | 7/7 | 2,252 | 1,653, 851, 1,168 | 24.0, 12.6, 17.4 |
+
+Scores were identical in all three pairs. B matched only the empty host set of site 1
+and recognized the two browser actions at sites 4 and 5. C gained all seven joint
+matches in each trial and lost none. Neither variant added a host or misclassified a
+non-client as a direct external call. No billed cost was reported.
+
+Keep the selected value when the link from the call to that setting is supported.
+It added 336 bytes and 98 input tokens per seven-site batch. The actual hostname was
+already visible for each URL in C. The next comparison needs to measure whether the
+graph finds the right evidence for each caller without the hand-selected key.
+
 ### Judging the labelled sites with their proof, 14 December 2026
 
 **That attempt yielded no accuracy measurement.** [Rule A](candidates.md) offered 20 of 20 labelled lines, including 14 and 15.

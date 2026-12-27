@@ -131,7 +131,12 @@ Priorità **5 (Misurazione)**. Gli esperimenti partono subito, sull’architettu
 
 - [ ] Esperimenti 1 e 2: i primi a partire.
 - [ ] Esperimento 3: chiede indici completi, quindi corse nel container, su GitHub Actions e solo su richiesta del proprietario.
-- [ ] Per l’esperimento 2 contare prima quanti host del corpus stanno in proprietà e file di configurazione, che il [piano sugli indirizzi](indirizzi-e-connessioni.md) oggi non legge.
+- [x] Esperimento 2, [prima misura sui file citati](../../benchmarks/service-hosts/README.md#what-does-the-configuration-value-add)
+  (`533d6a4bc`). Nei 24 file `.properties` e `appsettings*.json` citati dai servizi con registro
+  ci sono 12 host HTTP(S) distinti. Restano fuori gli altri file e gli host calcolati.
+- [ ] Esperimento 2, [costruzione del contesto dal grafo](indirizzi-e-connessioni.md#i0--misurare-prima-di-implementare-la-scansione).
+  Dopo il confronto B/C con le chiavi annotate, misurare il legame tra funzione e host
+  separando la scelta delle prove dalla formulazione della richiesta.
 - [ ] Portare nel codice la variante che vince, con il suo test e il suo «**Esempio.**» nella pagina del compito.
 
 - [ ] **Linea di zero `container` (solo su richiesta esplicita del proprietario):** eseguire i 32 shard di [`benchmarks/step4-baseline/`](../../benchmarks/step4-baseline/README.md#in-kiri-on-github-actions) su `windows-containers.yml` e consolidare `summary.json`.

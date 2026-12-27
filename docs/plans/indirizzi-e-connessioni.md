@@ -99,18 +99,33 @@ o nelle cache riusabili. Una corsa senza modello funziona alle stesse condizioni
 
 ## I0 · Misurare prima di implementare la scansione
 
+**Esempio.** Nel negozio, `paga` e `rimborsa` passano due indirizzi diversi allo stesso client.
+Per `paga` il grafo deve collegare l'argomento al parametro e poi alla chiave dei pagamenti.
+La persona vede l'host dei pagamenti con la sua provenienza. Se il valore dipende da un profilo
+sconosciuto, vede i candidati condizionati al profilo o la chiave irrisolta.
+
 - [x] **Contesto del sorgente.** Nelle [tre ripetizioni su Janura del 27 dicembre 2026](../../benchmarks/service-hosts/README.md#which-lines-should-accompany-a-call)
   (`50355a6d0`, `1cd87aff9`) la riga d'uso con tre righe per lato e le definizioni o gli argomenti
   annotati dà tutti gli host e la classe corretta in 20 casi su 20 ogni volta. Senza le prove lontane
   si ferma a 10. Togliendo le righe vicine si perde due volte il caso con due destinazioni.
   La [prova isolata sulla firma della funzione](../../benchmarks/service-hosts/README.md#does-the-parameter-list-help-when-a-caller-supplies-the-subdomain)
   suggerisce di verificare su altri casi il legame tra parametri e argomenti.
-- [ ] **Rotte e configurazione.** I 20 casi sono tutti esterni e le prove sono nello stesso file.
-  Aggiungere rotte interne e misurare a parte il contributo dei valori di configurazione secondo
-  l'[esperimento 2](ia-revisione-cumulativa.md#4-esperimenti-sulla-richiesta-e-chiusura).
-- [ ] **Binding.** La regola A offre la riga d'uso e, in 15 casi su 20, non la riga che lega la variabile.
-  Misurare se bastano al modello le righe di dichiarazione dei nomi interpolati, prese dalla risoluzione dei nomi
-  che lo snapshot ha già (`flows.Facts.constants`). Il codice porta le righe, non ricostruisce il valore.
+- [x] **Valore della configurazione.** Su [sette casi separati](../../benchmarks/service-hosts/README.md#what-does-the-configuration-value-add)
+  (`533d6a4bc`, Janura, 27 dicembre 2026) aggiungere il valore della chiave selezionata a mano
+  porta da 0 a 7 le risposte con host e tipo d'uso entrambi corretti, in tutte e tre le coppie.
+  Costa 98 token d'ingresso in più per il gruppo. Per ogni URL il valore contiene già l'host.
+- [ ] **Rotte interne.** Aggiungere casi con una rotta del progetto. Né un database locale né
+  un servizio simulato su localhost dimostrano che il progetto esponga una rotta.
+- [ ] **Costruzione del contesto dal grafo.** Raggruppare le prove per meccanismo di risoluzione.
+  La regola A offre la riga d'uso e in 15 casi su 20 omette la riga che lega la variabile.
+  Partire dalla funzione e dall'espressione dell'indirizzo. Risalire alle definizioni
+  (`flows.Facts.constants` dove disponibile), agli argomenti di ciascun chiamante e alle chiavi
+  con il loro profilo. Tenere separati i percorsi dei chiamanti. A richiesta invariata confrontare
+  le righe scelte dal grafo con quelle annotate a mano. Contare a parte le prove mancanti nel
+  contesto, le risposte errate a prove presenti e le attribuzioni alla funzione sbagliata.
+  A contesto invariato provare la richiesta che esige i riferimenti alle prove per ogni host
+  e consente di lasciare una destinazione irrisolta. Includere due host plausibili, una chiave
+  senza valore e un profilo sconosciuto. A parità di fatti verificati e falsi preferire meno token.
 - [ ] **Agganci del runtime.** Nuovo benchmark `benchmarks/connection-sites/`, in Kiri dietro il proxy, per Python
   (`sys.audit`) e Node (`diagnostics_channel`). Due domande per ogni chiamata: l'evento porta l'host chiesto dal
   codice o l'indirizzo del proxy? Sulla pila c'è un frame del progetto, anche quando la richiesta parte in una
