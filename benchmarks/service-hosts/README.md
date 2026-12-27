@@ -1,7 +1,8 @@
 # Service host evidence
 
-The measure is the test file `benchmarks/service-hosts/measure.py`. It runs on Modal, which is no longer used, and
-waits for its [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+The [model comparison](#which-lines-should-accompany-a-call) runs on Windows in GitHub Actions.
+The separate scanner benchmark `measure.py` still awaits
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 Use the commit in each example's source.json for Atuin, Healthchecks and Caprine.
 Extract regular source/config files up to 2 MB, never run them. Compare those projects
 and the synthetic sites at the same revisions before and after the Stack Analyzer change.
@@ -48,8 +49,13 @@ without introducing new extra hosts. Prefer the smaller focused request if it pr
 exact host set from the full request, adds no extra-host cases and uses fewer input tokens
 (masked bytes if tokens are unavailable). Otherwise report the trade-off by case. The old
 20/20 threshold still describes the full challenge. A green run means the comparison ran.
-Transport failures leave quality unmeasured. One draw per context with hand-picked proof
-cannot establish repeatability, automatic retrieval, caller attribution or actual network use.
+Transport failures leave quality unmeasured.
+
+For the [three repetitions](../../docs/plans/ia-revisione-cumulativa.md#4-esperimenti-sulla-richiesta-e-chiusura)
+use the same inputs and instructions each time. Report paired gains and losses for each run,
+cases that change, and the median input tokens. Only recommend a reduction that meets the rule
+in all three runs. This isolates the source lines to send. Hand-picked proof cannot establish
+automatic retrieval, the value of other configuration files, caller attribution or network use.
 
 Run only on the owner's request. For an interrupted comparison select only the missing context.
 
@@ -57,39 +63,141 @@ Run only on the owner's request. For an interrupted comparison select only the m
 gh workflow run windows-containers.yml --ref develop -f host_context=compare
 ```
 
-### Hosts in configuration, 27 December 2026
+The [first Windows attempt](https://github.com/acaprino/daodan/actions/runs/52164631513)
+at `5edefd1ff` passed eight offline checks. The first file (case 8 in the reference)
+returned an HTTP error before any model request. The status was not recorded. If the raw
+download fails, read the same path and commit through GitHub's Contents API. Failure on
+both stops the experiment. No case is substituted or removed.
 
-Would a reader of configuration files find service hosts the code does not hold? Counted before building one, on the
-40 projects of the [step4-value sample](../step4-value/README.md), each at its pin, read as data.
+#### Janura on 27 December 2026
+
+Use the call, up to three lines on either side and the declarations or arguments that
+supply the missing parts. Ask for **all** supported bare hostnames and the target class,
+allowing an empty list when unresolved. The [exact question](judgement.py) was held fixed.
+Only the selected lines and their proof coordinates changed.
+
+| Context | Exact host sets out of 20 | Correct target classes | Empty host lists | Bytes | Input tokens | Output tokens | Seconds |
+|---|---|---|---|---:|---:|---|---|
+| Nearby | 10, 10, 10 | 20, 12, 12 | 10, 10, 10 | 7,968 | 2,483 | 8,876, 5,370, 5,092 | 81.0, 67.1, 66.1 |
+| Full | 20, 20, 20 | 20, 20, 20 | 0, 0, 0 | 8,695 | 2,711 | 2,802, 3,841, 2,714 | 29.4, 49.7, 33.0 |
+| Focused | 19, 19, 20 | 20, 20, 20 | 1, 1, 0 | 3,500 | 1,362 | 2,324, 2,379, 2,944 | 24.7, 31.0, 34.8 |
+
+Runs in order: [1](https://github.com/acaprino/daodan/actions/runs/52165943447) at `50355a6d0`,
+[2](https://github.com/acaprino/daodan/actions/runs/52166475416) and
+[3](https://github.com/acaprino/daodan/actions/runs/52166583656) at `1cd87aff9` (same executable
+and data). Each passed ten offline checks and three live batches. Input sizes were constant.
+No billed cost was reported. Runs 2 and 3 overlapped, so elapsed times are descriptive.
+
+- Full gained the ten distant cases in every run and lost none. All five nearby definitions
+  and five literal controls were correct throughout. No variant added a false host or
+  returned a partial set. Every exact set also had the correct class.
+- Focused saved 1,349 input tokens per batch (49.8%) but lost case 8 twice and gained nothing
+  over full. It fails the preservation rule. All destinations are external. Neither the old
+  six-field context classifier nor a separate configuration file was tested here.
+
+#### Does the parameter list help when a caller supplies the subdomain?
+
+**Example.** A client builds a URL from a subdomain and a path. Two callers pass different
+subdomains as the second argument. The function signature shows which argument supplies the host.
+
+Follow-up specified before its runs. Isolate case 8 at its original revision and site number.
+Compare the masked URL expression and both calls (58, 74, 104) with the same three lines
+plus the [signature](https://github.com/InspectorHub/OpenInspection/blob/92262ec3f35f53c12ecda5da4280a82bc4f36074/server/lib/messaging/twilio.ts#L47-L52).
+Use three pairs of single-site requests on Janura, with the original prompt, mask and rubric.
+Only count a gain if adding the signature gets both hosts and the external class three times,
+the argument-only control misses at least once, and neither variant adds false hosts.
+This tests a selected failure in isolation. It cannot certify a shorter 20-site batch.
 
 ```sh
-python benchmarks/service-hosts/config_hosts.py /elsewhere/work
+gh workflow run windows-containers.yml --ref develop -f host_context=parameters
 ```
 
-[`config_hosts.py`](config_hosts.py) reads JSON, YAML, TOML, INI, Java properties and committed dotenv examples with
-the parser of each format. A host counts when a value is an absolute address with an external host and the host name
-is in no source file. Manifests, CI, tests, docs and examples are left out. The script prints counts, never a value.
+**Janura, 27 December 2026.** The [isolated comparison](https://github.com/acaprino/daodan/actions/runs/52167292764)
+at `e8903fddc` passed 11 offline checks and ran all six single-site requests.
 
-| | Count |
-| --- | --- |
-| External hosts in configuration, in 24 projects | 69 |
-| Of them, in no source file, in 16 projects | 34 |
-| Of the 34, read one by one: an address the program opens or connects to | 5, in 2 projects |
-| Projects whose configuration names a database or a queue by the scheme of an address | 4 |
+| Lines | Exact host sets | Extra-host cases | Input tokens | Output tokens | Seconds |
+|---|---:|---|---:|---|---|
+| URL and two callers | 2/3 | Trial 3 | 373 | 1,073, 855, 424 | 13.9, 10.1, 6.1 |
+| Same plus signature | 3/3 | None | 447 | 302, 220, 219 | 4.4, 3.4, 3.4 |
 
-The other 29 are addresses of tools: JSON schemas, build wrappers, templates, API documentation and release notes. A
-count by parser alone overstates by seven times, so a reader must also know which key the code reads.
+Both variants classified the destination as external every time. The signature cost 74 more
+input tokens and got the exact set on the trial where the control added an unsupported host.
+That error in the control rules out a gain under the predeclared requirement of no extra
+hosts in either variant. The result warrants testing parameter names on other sites.
+It does not explain the two abstentions in the batch. Keep the full context as the
+reference for automatic retrieval.
 
-**Example.** The shop's `application.properties` holds `pay.url=https://api.pay.example/v1` and its `tsconfig.json` a
-schema address. Both are hosts in configuration. Only the first is one the shop calls, and only because the code reads
-the key `pay.url`.
+### What does the configuration value add?
 
-Limits: the hand reading is one person's, on open-source projects, which keep few private service addresses in the
-repository. A product's own repository may hold more.
+**Example.** A shop uses the same client with a public API in one profile and a mock on
+localhost in another. A share button opens a third address in a browser. Ask for the host
+and its use separately so the button never counts as a call by the shop.
+
+Protocol for 27 December 2026, before inference. First count the distinct project and
+registry pairs in the step 4 baseline's reference graphs citing a `.properties` or
+`appsettings*.json` file. Count the subset absent from both baseline stack lists. In those
+cited files count literal HTTP(S) destinations, once per project and once globally. A citation
+can refer to a technology without any URL. This is a lower bound on file coverage, not an
+inventory of every configuration file or an attribution of URLs to services.
+
+Compare B (call, three lines either side, annotated definitions, file and selected key)
+with C (same plus the value of that key) on a separate [pinned sample](configuration.py).
+Read Java properties with the JDK and app settings with Microsoft's JSON configuration
+provider. Pass only reviewed public URLs without query, fragment or credentials, or the
+local server field. Never send the other settings. No project code runs.
+
+| Site | Evidence from the pinned project | Expected use |
+|---|---|---|
+| 1 | Ardalis, conditional DefaultConnection fallback | LocalDB, no hostname |
+| 2 | eShopSupport evaluation client, Endpoint | Placeholder in tests |
+| 3 | PDFsam news reader | Direct external |
+| 4–5 | PDFsam share buttons, Bluesky and Facebook | Browser |
+| 6–7 | Quarkus narration, dev/test and openai profiles | Localhost and direct external |
+
+Use three paired batches per variant on Janura, one request per batch. Count exact host
+sets, exact use classes and both together by site. Abstention, a missing or duplicate
+answer and an unsupported host cannot earn a joint match. Prefer C if it gains more joint
+matches than it loses in every pair, with no extra host or false direct external call.
+At equal accuracy and errors prefer fewer input tokens. Report changes per site, latency
+and tokens. A failed transport leaves the pair unmeasured. These selected cases share code
+and are separate from the 20-site comparison. Keys and profiles are chosen by hand.
+They establish neither automatic binding nor actual network traffic.
+
+```sh
+gh workflow run windows-containers.yml --ref develop -f host_context=configuration
+```
+
+#### Janura on 27 December 2026 with selected settings
+
+The [Windows run](https://github.com/acaprino/daodan/actions/runs/52170611171/job/161324653581)
+at `533d6a4bc` passed 15 offline checks and ran all six requests.
+
+The [census](config_census.py) matched 254 projects. Of 2,384 project and registry pairs,
+25 cited at least one of the two file types. Of the 1,201 pairs missing from the stack
+lists, 12 cited one. Across all 25 pairs, 8 of 24 cited files contained HTTP(S) settings
+with literal hosts. These yielded 15 project and host pairs, **12 distinct hosts**.
+The two counts of 12 measure different things. No link to a calling function follows
+from the file counts. Other files, connection strings and computed hosts remain outside
+this census.
+
+| Input | Exact host sets | Correct use | Both | Input tokens | Output tokens | Seconds |
+|---|---:|---:|---:|---:|---|---|
+| B, keys | 1/7 | 2/7 | 0/7 | 2,154 | 1,234, 3,448, 1,498 | 17.9, 49.1, 22.0 |
+| C, keys and values | 7/7 | 7/7 | 7/7 | 2,252 | 1,653, 851, 1,168 | 24.0, 12.6, 17.4 |
+
+Scores were identical in all three pairs. B matched only the empty host set of site 1
+and recognized the two browser actions at sites 4 and 5. C gained all seven joint
+matches in each trial and lost none. Neither variant added a host or misclassified a
+non-client as a direct external call. No billed cost was reported.
+
+Keep the selected value when the link from the call to that setting is supported.
+It added 336 bytes and 98 input tokens per seven-site batch. The actual hostname was
+already visible for each URL in C. The next comparison needs to measure whether the
+graph finds the right evidence for each caller without the hand-selected key.
 
 ### Judging the labelled sites with their proof, 14 December 2026
 
-**Accuracy is unknown.** [Rule A](candidates.md) offered 20 of 20 labelled lines, including 14 and 15.
+**That attempt yielded no accuracy measurement.** [Rule A](candidates.md) offered 20 of 20 labelled lines, including 14 and 15.
 The [single live attempt](https://modal.com/apps/alfio-caprino/main/ap-s2POyMJUy71uJDhZ1MxQzb)
 at [ac1d33ab3](https://github.com/acaprino/daodan/commit/ac1d33ab3) failed before any judgement
 was available. The [protocol and decision rule](judgement.md) were committed at

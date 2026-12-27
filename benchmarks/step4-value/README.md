@@ -185,6 +185,57 @@ tooling.
   model corrected none. Its index is partial and the other five projects have no record of one, so by the rule **no project
   is measurable** and the crossing is neither proved nor rejected.
 
+#### Which technology questions does the evidence support?
+
+**Example.** A shop declares a translation package. The index links it to an import in
+the checkout module. Ask whether checkout uses the package and in what role, with the
+declaration and import as numbered evidence. The admin module needs its own evidence.
+
+Protocol fixed on 27 December 2026 before running this comparison. Hold instructions,
+reply schema, module boundaries, budgets and revision fixed. Change the evidence used to
+form a question. The reference is available to the scorer only.
+
+1. On the 254 saved fast scans, [measure reach](stack_reach.py) on the same paired modules
+   as `ceiling`. Count which missing registry assignments an omission question could cover.
+   Also count the candidate volume and overlap if every technology recorded elsewhere or
+   mentioned in the project were considered. These broad pools are diagnostic only.
+   A name outside a module's reference is unconfirmed. Never send these pools to Janura.
+2. On the six [labelled cases](../stack-review/README.md), capture a current step 5 index
+   in Kiri on Windows. The earlier saved NormCap crossing is partial. Keep it as a diagnostic.
+   Freeze the module assignments and two sets of questions before scoring. A uses the
+   current `stack_review` questions. B joins declarations to indexed package references
+   owned by the same module before selecting questions. A package without a registry ID
+   counts separately, as a catalogue gap. Installed packages alone do not prove use.
+3. Measure reach again with the existing stack review scorer on those frozen modules.
+   Only replay modules where the questions or their evidence change. A module identical
+   in both arms has no treatment effect to measure. Compare three paired repetitions on
+   Janura. Report missing or partial indices separately as diagnostics. A missing index,
+   unchanged input or transport failure is never a measured zero for the model.
+
+Count labelled errors reached, corrections, false additions, false challenges, unlabelled
+proposals, role accuracy, calls, latency and tokens. Prefer B if it corrects more verified
+errors in each paired repetition on complete indices without new false moves. At equal
+quality prefer fewer calls, then fewer tokens. Separate the contribution of the join by
+also scoring the new omission candidates directly, without inference.
+
+```sh
+gh workflow run windows-containers.yml --ref develop -f stack_case=all
+gh workflow run windows-containers.yml --ref develop -f stack_case=all -f stack_run=CAPTURE_RUN_ID
+```
+
+For a missing project, replace `all` with that case alone. The first job stores the checked
+inputs for 14 days. Supply its numeric run ID to the second command. Only the replay gets
+the Janura key. No source tree or indexer runs there. The step 5 comparison measures index
+coverage independently of the historical full assembly check above.
+
+**Replay parameter, 27 December 2026.** The default effort returned no usable answer for
+the first current-question batch on [NormCap](https://github.com/acaprino/daodan/actions/runs/52173310558)
+and [Healthchecks](https://github.com/acaprino/daodan/actions/runs/52173808403).
+An [instrumented repeat](https://github.com/acaprino/daodan/actions/runs/52174105950) on
+NormCap returned Mukade exit 4, kind `answer`, after 222 seconds. The cause within that
+category is unknown. Retry failed comparisons at `low` effort for both arms on the same
+inputs. Report each effort separately. Do not mix trials across settings.
+
 ### `hosts`
 
 The answer goes to `technologies.runtime_stack`, read by the MCP server and the command line only. It cannot add a service

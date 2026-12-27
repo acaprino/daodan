@@ -32,6 +32,8 @@ def _ending(engines, state: str, payload: dict) -> dict:
     Mukade's error kind; and its cut answer."""
     error = payload.get("error") if isinstance(payload.get("error"), dict) else {}
     kind, message = error.get("kind"), error.get("message")
+    if kind == "answer" and isinstance(message, str) and "spent its output limit before writing an answer" in message:
+        return {"failure": "output_limit"}
     status = message.removeprefix(engines.HTTP_ANSWER) if isinstance(message, str) else ""
     failure = engines._remote_retry_cause(state, payload, True) or (
         f"http_{status}" if len(status) == 3 and status.isascii() and status.isdigit() else None) or (
@@ -99,6 +101,8 @@ def test_the_guard_lets_only_the_frozen_calls_through(monkeypatch):
 def test_a_call_keeps_how_it_ended_by_codes_only():
     from daodan.core import engines
     failed = {"schema": "mukade.ask/1", "ok": False}
+    limit = {"kind": "answer", "message": "the model spent its output limit before writing an answer: raise --max-tokens"}
+    assert _ending(engines, "done", {**failed, "error": limit}) == {"failure": "output_limit"}
     assert _ending(engines, "done", {**failed, "error": {"kind": "failed", "message": engines.HTTP_ANSWER + "429"}}) == {
         "failure": "http_429"}
     assert _ending(engines, "done", {**failed, "error": {"kind": "failed", "message": engines.HTTP_ANSWER + "402"}}) == {

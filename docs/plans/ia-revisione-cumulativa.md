@@ -2,7 +2,7 @@
 
 [Specifica v0.6](../specs/proposed/ia-revisione-cumulativa.md) · [Decisione proposta](../adr/2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md) · [Linea di zero senza IA](../../benchmarks/step4-baseline/README.md) · [Misura del riesame](../../benchmarks/run-review/README.md) · [Stato del filone](../roadmap.md#ia-nei-nove-passi)
 
-**Stato al 27 dicembre 2026**, su `develop` a `f40e1e343`. Turno comune Mukade, contratto UI per omissione, esclusioni coerenti in `runnable.units`, chiavi di riuso per `ui.json` e `flow-rules.json` e linea di zero `fast` sui 254 casi sono in `develop`. La [misura delle quattro chiamate del passo 4](../../benchmarks/step4-value/README.md#result) è fatta e il proprietario ha deciso il 27 dicembre: restano `daodan.ui` e la selezione di `runnable`, si riprogetta il tipo dei moduli, si spengono `hosts` e `stack_review`. Gli incrementi qui sotto seguono l’ordine delle cinque priorità fissate dal proprietario: **1. Completezza → 2. Correttezza → 3. Efficacia → 4. Efficienza → 5. Misurazione**.
+**Stato al 27 dicembre 2026**, su `develop` a `f40e1e343`. Turno comune Mukade, contratto UI per omissione, esclusioni coerenti in `runnable.units`, chiavi di riuso per `ui.json` e `flow-rules.json` e linea di zero `fast` sui 254 casi sono in `develop`. La [misura delle quattro chiamate del passo 4](../../benchmarks/step4-value/README.md#result) è fatta. Il principio del proprietario, dello stesso giorno: le integrazioni IA restano, e si sperimenta e si misura che cosa dare al modello e come porre la richiesta. Nessun esito di una misura è togliere un’integrazione. Gli incrementi qui sotto seguono l’ordine delle cinque priorità fissate dal proprietario: **1. Completezza → 2. Correttezza → 3. Efficacia → 4. Efficienza → 5. Misurazione**.
 
 **Esempio.** Cedar dichiara `apps/shop` e `apps/admin` e importa un pacchetto di traduzioni in un solo file. Con gli incrementi 1–3 i passi 1–5 costruiscono il grafo completo e incrociano l’import senza IA; a fine passo 6 `runnable` e `daodan.ui` girano una sola volta vedendo già `premap.starts` e le pagine del 6; al passo 8 `budgeted_maximum_coverage`, lo slicing a 1 hop attorno a `site` e l’ordine topologico di Tarjan sintetizzano flussi e schede senza tagli ciechi. Solo alla fine (incremento 4) si rimisura il guadagno netto contro la linea di zero.
 
@@ -25,17 +25,17 @@
 - [x] Chiavi di riuso per `ui.json` e `flow-rules.json` (PR 277, `f40e1e343`): `ui_context._inputs_digest` include il motore senza credenziali; `flow-rules.json` separa le regole fornite (incluse quelle richieste tramite `codebase_map_flows` o «Collega le chiamate») da quelle chieste dall’analisi (`_current_rules`), ricalcola le seconde quando cambiano input o motore e le disattiva, insieme alle forme classificate dal modello, a IA spenta.
 - [x] Riesame IA dopo Kiri: misurato su 18 progetti e scartato ([§1.2 della specifica](../specs/proposed/ia-revisione-cumulativa.md#12-perché-non-riesaminare-dopo-lesecuzione)).
 - [x] Linea di zero senza IA [`benchmarks/step4-baseline/`](../../benchmarks/step4-baseline/README.md): tutti i 254 casi acquisiti in modalità `fast` e harness a 32 shard pronto per `container`.
-- [x] Misura delle quattro chiamate del passo 4, senza container ([`benchmarks/step4-value/`](../../benchmarks/step4-value/README.md#result), PR 278) e decisione del proprietario del 27 dicembre. `daodan.ui` porta le interfacce giuste da 5 a 33 su 40: resta. La selezione di `runnable` toglie dal piano da 28 a 30 dei 35 moduli che non si avviano: resta. Il tipo dei moduli è giusto nel 75–79% delle risposte: si riprogetta. Le domande di `stack_review` non contengono nessuna delle 638 tecnologie mancanti: spento. `hosts` non ha lettori nella mappa né nell’App: spento.
-- [x] Spegnimento di `hosts` e `stack_review` nella pipeline: le chiede solo `daodan delegate` ([ADR](../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
+- [x] Misura delle quattro chiamate del passo 4, senza container ([`benchmarks/step4-value/`](../../benchmarks/step4-value/README.md#result), PR 278). Dice dove la richiesta di oggi è difettosa. `daodan.ui` porta le interfacce giuste da 5 a 33 su 40. La selezione di `runnable` toglie dal piano da 28 a 30 dei 35 moduli che non si avviano. Il tipo dei moduli è giusto nel 75–79% delle risposte. Le domande di `stack_review` non contengono nessuna delle 638 tecnologie mancanti. La risposta di `hosts` non ha lettori nella mappa né nell’App.
+- [x] Dal 27 dicembre l’analisi non chiama `hosts` e `stack_review` (PR 280): si chiedono con `daodan delegate`. Non è un’eliminazione. Rientrano nell’analisi con la richiesta scelta dagli [esperimenti](#4-esperimenti-sulla-richiesta-e-chiusura) 2 e 3, non prima (decisione del proprietario, 27 dicembre).
 
 ## Incrementi in ordine di priorità
 
 | Incremento | Priorità coperta | Dipende da | Risultato consegnato |
 | --- | --- | --- | --- |
 | [1. Grafo completo e fatti dell’esecuzione](#1-grafo-completo-e-fatti-dellesecuzione) | 1 · Completezza, 2 · Correttezza | Nulla | Incrocio deterministico pacchetti × indice del passo 5; niente `applicazione` su pagine senza controlli; avvio `ready` visibile sul modulo |
-| [2. Chiamate statiche al punto giusto (fine Passo 6)](#2-chiamate-statiche-al-punto-giusto-fine-passo-6) | 3 · Efficacia | 1 | Passo 4 senza IA; `runnable`, `daodan.ui` (con `premap.json` e pagine del 6) e `classify_entry_shapes` chiamati **una sola volta** a fine passo 6; tipo dei moduli riprogettato; `hosts` e `stack_review` spenti |
+| [2. Chiamate statiche al punto giusto (fine Passo 6)](#2-chiamate-statiche-al-punto-giusto-fine-passo-6) | 3 · Efficacia | 1 | Passo 4 senza IA; `runnable`, `daodan.ui` (con `premap.json` e pagine del 6) e `classify_entry_shapes` chiamati **una sola volta** a fine passo 6; `stack_review` e indirizzi dei servizi con la richiesta scelta dagli esperimenti |
 | [3. Contesto essenziale e algoritmi nei Passi 6–8](#3-contesto-essenziale-e-algoritmi-nei-passi-68) | 4 · Efficienza | 1 (e 2 per `ui_context`) | `budgeted_maximum_coverage` in `graph_algorithms.py`; slicing a 1 hop attorno a `site`; spina BFS/0-1 BFS fino a `effect`; batching dei `flow_paths` per risorse condivise; schede simboli in ordine Tarjan bottom-up; layout a U (*Lost in the Middle*); filtro ricette `ready` al passo 7 |
-| [4. Misurazione a valle e chiusura](#4-misurazione-a-valle-e-chiusura) | 5 · Misurazione | 1, 2, 3 | Confronto su `step4-baseline` (`container`) e `step4-value`, decisione sui default residui e passaggio dell’ADR ad `Accepted` |
+| [4. Esperimenti sulla richiesta e chiusura](#4-esperimenti-sulla-richiesta-e-chiusura) | 5 · Misurazione | Nulla per gli esperimenti. 1, 2, 3 per la misura finale | Per ogni integrazione il contesto e la domanda che danno il risultato migliore; confronto finale su `step4-baseline` (`container`); passaggio dell’ADR ad `Accepted` |
 
 ---
 
@@ -50,7 +50,7 @@ Priorità **1 (Completezza)** e **2 (Correttezza)**. Nessuna nuova chiamata IA: 
 - [ ] In `tests/test_technologies.py` aggiungere il caso positivo (pacchetto dichiarato in un solo manifesto e referenziato in `engine-edges.sqlite` da un file del modulo → evidenza d’uso indicizzata esposta in `technologies.runtime_stack`) e i casi negativi (indice assente; riferimento da un altro modulo; `technologies.json` su disco invariato).
 - [ ] In [`daodan/core/technologies.py`](../../daodan/core/technologies.py) (`runtime_stack`), estendere la lettura già presente di `engine_pass.indexed_dependencies(manifest)` per collegare a ciascun modulo i file del modulo che referenziano i suoi pacchetti dichiarati.
 - [ ] Misurare l’incrocio prima di dichiararlo provato. In [`benchmarks/step4-value/`](../../benchmarks/step4-value/README.md#result) corregge 6 errori su 18 di NormCap senza falsi sui controlli, ma l’indice di NormCap è parziale e gli altri cinque progetti non ne hanno uno: per la regola nessun progetto è misurabile. Servono indici completi, cioè una prova vera su GitHub Actions, solo su richiesta del proprietario.
-- [ ] `stack_review` è spento, quindi l’incrocio non alimenta più le sue domande. Se la misura lo conferma, riproporre al proprietario se riaccendere `stack_review` sulle domande che restano: allora verificare che `stack_review._module_sites` veda il sito indicizzato (niente falsi `one_place` sui pacchetti usati).
+- [ ] Portare il sito indicizzato nelle domande di `stack_review`: verificare che `stack_review._module_sites` lo veda (niente falsi `one_place` sui pacchetti usati). È la variante B dell’[esperimento sullo stack](#4-esperimenti-sulla-richiesta-e-chiusura).
 
 ### 1.2 Fatti chiusi dall’esecuzione (senza riesame IA)
 
@@ -66,14 +66,14 @@ Priorità **3 (Efficacia)**. Sposta i classificatori statici da `FindModules.run
 
 **Esempio.** In una corsa completa su Cedar i passi 4 e 5 estraggono avvii e chiamate senza alcuna chiamata a Mukade. Alla fine del passo 6 `runnable` e `daodan.ui` girano una volta sola sui dati completi, e all’inizio del passo 7 `module_commands.ensure` trova `runnable-box.json` già fresco e non richiama il modello.
 
-- [ ] **Passo 4 puramente meccanico:** in [`daodan/core/pipeline/__init__.py`](../../daodan/core/pipeline/__init__.py), svuotare `FindModules.TASKS` e rimuovere da `FindModules.run` e `FindModules.fresh` le chiamate a `runnable` e `ui_context.ensure`. Quelle a `hosts` e `stack_review` escono prima, con lo spegnimento deciso il 27 dicembre. Provare in `tests/test_codebase_map_pipeline.py` e `tests/test_analysis_contracts.py` che `pipeline.run(..., stop="find_modules")` e `stop="link_calls"` effettuino zero chiamate al motore anche con profilo attivo.
+- [ ] **Passo 4 puramente meccanico:** in [`daodan/core/pipeline/__init__.py`](../../daodan/core/pipeline/__init__.py), svuotare `FindModules.TASKS` e rimuovere da `FindModules.run` e `FindModules.fresh` le chiamate a `runnable` e `ui_context.ensure`. `hosts` e `stack_review`, che oggi l’analisi non chiama, rientrano a fine passo 6 con la richiesta scelta dagli esperimenti. Provare in `tests/test_codebase_map_pipeline.py` e `tests/test_analysis_contracts.py` che `pipeline.run(..., stop="find_modules")` e `stop="link_calls"` effettuino zero chiamate al motore anche con profilo attivo.
 - [ ] **Unica esecuzione statica a fine `FindEntryPoints.run` (passo 6):**
   1. `classify_entry_shapes`: in `consolidate_links` al passo 8 saltare la chiamata ripetuta quando `flow-rules.json` copre già le forme del passo 6 a input invariati (test con motore contatore in `tests/test_ai_consolidation.py`: 1 chiamata totale tra passo 6 e passo 8, mai 2).
   2. `runnable.ensure`: alimentato da `modules.ensure_graph` (con archi `imports`/`calls` se il passo 5 ha girato, altrimenti struttura del 4) e dagli ingressi del passo 6, separando nella riga `starts`/`images` dalle pagine web così le pagine non espellono processi da `ENTRY_ITEMS`. Provare che `module_commands.ensure` all’inizio del passo 7 riusi il record con **zero nuove chiamate**. La selezione resta com’è.
-  3. **Tipo dei moduli, da riprogettare.** Scrivere la regola prima dei conteggi: il tipo resta solo se è giusto in almeno l’80% delle risposte, la soglia della misura. Partire dall’errore più frequente, un `workspace` chiamato `app` (13 errori su 38), e dai tre programmi chiamati libreria o strumento (`glow`, `gum`, `typer`). Rimisurare sugli stessi 40 progetti di [`benchmarks/step4-value/`](../../benchmarks/step4-value/README.md#result).
+  3. **Tipo dei moduli.** Portare nella riga la variante che l’[esperimento 1](#4-esperimenti-sulla-richiesta-e-chiusura) sceglie. Gli errori da cui partire: un `workspace` chiamato `app` (13 errori su 38) e tre programmi chiamati libreria o strumento (`glow`, `gum`, `typer`).
   4. `ui_context.ensure`: estendere `ui_context.build_packet` perché legga `premap.json` (`starts`, superfici `.desktop` e finestre, servizi Compose) e un riepilogo per cartella di rotte/pagine di `entry-points.json`, mantenendo `daodan.ui` indipendente da `daodan.core` (`test_ui_module.py`).
-  5. `stack_review`: spento per la decisione del 27 dicembre, qui non si chiama. Invocarlo solo per i moduli che dopo l’incrocio dell’incremento 1.1 hanno ancora una domanda verificabile (`can_change`: conflitto o ambito ambiguo con ≥2 siti indipendenti) è una proposta da riportare al proprietario dopo quella misura.
-  6. `hosts`: spento per la stessa decisione (gli host letterali restano in `technologies.json` come `mentioned`; il giudizio sui siti dinamici con chiamata + costanti segue I1–I2 di [`indirizzi-e-connessioni.md`](indirizzi-e-connessioni.md) al passo 6).
+  5. `stack_review.ensure`: a fine passo 6, con le domande che l’esperimento 3 sceglie. Con zero domande verificabili il record si chiude con zero chiamate Mukade.
+  6. Indirizzi dei servizi: a fine passo 6, con il contesto che l’esperimento 2 sceglie (gli host letterali restano in `technologies.json` come `mentioned`; i siti dinamici con chiamata e costanti seguono I1–I2 di [`indirizzi-e-connessioni.md`](indirizzi-e-connessioni.md)). La risposta va mostrata nella mappa o nell’App: oggi la leggono solo lo strumento MCP e la riga di comando.
 - [ ] **Compatibilità con `discovery_only=True` e `fast_scan=True`:** provare in test che `discovery_only=True` (passi 3, 4, 6, 9) esegua le classificazioni a fine passo 6 senza richiedere il passo 5, e che `fast_scan=True` continui a scrivere solo `stub` senza chiamare Mukade.
 - [ ] **ADR e documentazione dell’incremento 2:** sostituire la collocazione al passo 4 nell’[ADR del 23 dicembre](../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) secondo le regole di [`docs/adr/README.md`](../adr/README.md), aggiornare [`pipeline-contract.md`](../specs/pipeline-contract.md), [passo 4](../architecture/steps/04-find-modules.md), [passo 6](../architecture/steps/06-find-entry-points.md), [punti di contatto con l’IA](../architecture/services/ai-touchpoints.md) e rigenerare in CI se necessario l’albero `docs/pipeline/` verificando `Verify`.
 
@@ -113,18 +113,39 @@ Priorità **4 (Efficienza)**. Sostituisce ogni taglio posizionale arbitrario e o
 
 ---
 
-## 4. Misurazione a valle e chiusura
+## 4. Esperimenti sulla richiesta e chiusura
 
-Priorità **5 (Misurazione)**. Parte dopo che gli incrementi 1, 2 e 3 sono in `develop` con `Verify` verde.
+Priorità **5 (Misurazione)**. Gli esperimenti partono subito, sull’architettura di oggi. La misura finale parte dopo che gli incrementi 1, 2 e 3 sono in `develop` con `Verify` verde.
+
+**Esempio.** Per gli indirizzi dei servizi si confrontano tre richieste sugli stessi progetti: i sei campi di oggi, la chiamata con le righe che dichiarano i nomi usati, e la stessa con i valori letti dai file di configurazione. Se la terza trova l’host giusto più spesso senza inventarne, diventa la richiesta di Daodan. Se nessuna migliora, si prova un’altra variante: la chiamata non si toglie.
+
+**Regola comune.** Per ogni esperimento la regola si scrive prima dei conteggi, nel README del benchmark. Le varianti girano sugli stessi progetti e revisioni, tre ripetizioni sul modello Janura, con la data della corsa. Vince la variante che recupera più fatti verificati senza aggiungerne di falsi. A parità vince quella che costa meno turni e token. Il riferimento è `examples/`, mai ciò che Daodan ha prodotto.
+
+| Esperimento | Che cosa non va nella richiesta di oggi | Varianti a confronto | Misura | Dove |
+| --- | --- | --- | --- | --- |
+| 1. Tipo dei moduli (`runnable`) | Giusto nel 75–79% delle risposte. Un terzo degli errori è un `workspace` chiamato `app` | A: righe di oggi, senza container. B: righe con i dati del container. C: righe con i moduli figli elencati per i contenitori | Tipo giusto sui moduli appaiati | `benchmarks/step4-value/` |
+| 2. Indirizzi dei servizi (`hosts`) | Sei campi senza codice. La risposta non si vede in mappa né in App | A: sei campi. B: la chiamata e le righe che dichiarano i nomi interpolati. C: come B, più i valori dei file di configurazione letti dai parser ufficiali | Host esatto e classe della destinazione | `benchmarks/service-hosts/` |
+| 3. Tecnologie per modulo (`stack_review`) | Nessuna domanda nomina una delle 638 tecnologie mancanti | A: domande di oggi. B: domande costruite dalle tecnologie mancanti, con le prove dell’incrocio con l’indice | Tecnologie vere recuperate, false aggiunte | `benchmarks/step4-value/`, con indici completi dal container |
+| 4. Interfacce (`daodan.ui`) | Già forte: da 5 a 33 su 40. In una ripetizione 35 esempi di una libreria sono chiamati interfacce | A: richiesta di oggi. B: variante sul solo caso che sbaglia | Interfacce giuste, spurie | `benchmarks/step4-value/` |
+| 5. Regole dei collegamenti, percorsi d’evento e mappa di sistema (passo 8) | Vedi [§4.3 della specifica](../specs/proposed/ia-revisione-cumulativa.md#43-che-cosa-aggiunge-oggi-la-sintesi) | Varianti di contesto e di formulazione | Collegamenti e parti verificati | `benchmarks/map-synthesis/` |
+
+- [ ] Esperimenti 1 e 2: i primi a partire.
+- [ ] Esperimento 3: chiede indici completi, quindi corse nel container, su GitHub Actions e solo su richiesta del proprietario.
+- [x] Esperimento 2, [prima misura sui file citati](../../benchmarks/service-hosts/README.md#what-does-the-configuration-value-add)
+  (`533d6a4bc`). Nei 24 file `.properties` e `appsettings*.json` citati dai servizi con registro
+  ci sono 12 host HTTP(S) distinti. Restano fuori gli altri file e gli host calcolati.
+- [ ] Esperimento 2, [costruzione del contesto dal grafo](indirizzi-e-connessioni.md#i0--misurare-prima-di-implementare-la-scansione).
+  Dopo il confronto B/C con le chiavi annotate, misurare il legame tra funzione e host
+  separando la scelta delle prove dalla formulazione della richiesta.
+- [ ] Portare nel codice la variante che vince, con il suo test e il suo «**Esempio.**» nella pagina del compito.
 
 - [ ] **Linea di zero `container` (solo su richiesta esplicita del proprietario):** eseguire i 32 shard di [`benchmarks/step4-baseline/`](../../benchmarks/step4-baseline/README.md#in-kiri-on-github-actions) su `windows-containers.yml` e consolidare `summary.json`.
-- [ ] **Misura dell’architettura v0.6 (`benchmarks/step4-value/`):** la prima misura, senza container, ha deciso la sorte delle quattro chiamate del passo 4. Per l’architettura attuata fissare la regola prima della corsa, poi confrontare sulla stessa revisione linea di zero, singoli punti IA accesi uno alla volta e profilo completo (tre ripetizioni sul modello Janura con data della corsa), registrando da `model-calls.jsonl` guadagno netto, precisione, turni, token, cache hit, latenza e costo.
-- [ ] **Decisioni finali del proprietario:** decidere sulla base dei numeri quali compiti tengono il default acceso, se `App._follow` elimina ogni rilancio post-passata e portare [`2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md`](../adr/2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md) da `Proposed` ad `Accepted` allineando [`specs/README.md`](../specs/README.md), [`roadmap.md`](../roadmap.md) e `CHANGELOG.md` al rilascio successivo.
+- [ ] **Misura dell’architettura v0.6 (`benchmarks/step4-value/`):** la prima misura, senza container, ha mostrato dove la richiesta di oggi è difettosa. Per l’architettura attuata fissare la regola prima della corsa, poi confrontare sulla stessa revisione linea di zero, singoli punti IA accesi uno alla volta e profilo completo (tre ripetizioni sul modello Janura con data della corsa), registrando da `model-calls.jsonl` guadagno netto, precisione, turni, token, cache hit, latenza e costo.
+- [ ] **Decisioni finali del proprietario:** decidere sulla base dei numeri quale variante di ogni richiesta entra, se `App._follow` elimina ogni rilancio post-passata e portare [`2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md`](../adr/2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md) da `Proposed` ad `Accepted` allineando [`specs/README.md`](../specs/README.md), [`roadmap.md`](../roadmap.md) e `CHANGELOG.md` al rilascio successivo.
 
 ## Decisioni aperte del proprietario
 
 - **Endpoint remoti senza revisione stabile:** il gateway Janura può cambiare il modello servito dietro lo stesso nome. Limitare il riuso dei record IA alla sola analisi corrente costerebbe nuove chiamate a ogni corsa e non si attua finché non è deciso.
-- **Riaccendere `stack_review`:** solo su proposta, dopo la misura dell’incrocio con l’indice su progetti con un indice completo.
 - **Rilancio automatico in `App._follow`:** decidere con i numeri dell’incremento 4 se spegnere il fallback post-passata nell’App.
 
 ## Che cosa guardare in review
@@ -132,7 +153,6 @@ Priorità **5 (Misurazione)**. Parte dopo che gli incrementi 1, 2 e 3 sono in `d
 1. Nessun file su disco dei passi 1–5 viene mutato o potato dai selettori di contesto dei passi 6–8 (priorità 1).
 2. Un modulo senza risposta del modello o con verdetto `runnable` incoerente resta sempre nel piano.
 3. L’impronta del motore in `ui.json` non serializza mai chiavi API, password o parametri query.
-4. Dopo lo spegnimento, vecchi `hosts-box.json` e `stack-review-box.json` su disco non hanno effetto su stack, mappa o risposta MCP, nemmeno a IA attiva.
-5. Con IA disabilitata, vecchi `ui.json`, `runnable-box.json`, `stack-review-box.json` e regole chieste dall’analisi in `flow-rules.json` non hanno alcun effetto su mappa, piano o collegamenti, mentre le regole fornite restano.
-6. `budgeted_maximum_coverage` vive una sola volta in `daodan/core/graph_algorithms.py` e dà lo stesso risultato qualunque sia l’ordine della lista in ingresso.
-7. Una Flow Card su un percorso > 16 passi conserva sempre l’effetto terminale (`scrive store:*`), e una pagina senza controlli né finestra non genera mai un nodo `applicazione`.
+4. Con IA disabilitata, vecchi `ui.json`, `runnable-box.json`, `stack-review-box.json` e regole chieste dall’analisi in `flow-rules.json` non hanno alcun effetto su mappa, piano o collegamenti, mentre le regole fornite restano.
+5. `budgeted_maximum_coverage` vive una sola volta in `daodan/core/graph_algorithms.py` e dà lo stesso risultato qualunque sia l’ordine della lista in ingresso.
+6. Una Flow Card su un percorso > 16 passi conserva sempre l’effetto terminale (`scrive store:*`), e una pagina senza controlli né finestra non genera mai un nodo `applicazione`.

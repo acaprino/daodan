@@ -59,15 +59,19 @@ The remaining points below are proposed and, once implemented, replace the modul
   - `ui_context.build_packet` includes `premap.json` start facts, recognized window and desktop-entry
     surfaces, condensed module edges and per-folder route/page counts, adding file slices only for
     candidate modules that still lack a start.
-  - `stack_review` and `delegated_tasks/hosts.py` do not run: the owner turned both off on 27 December
-    2026, after the measure of the four calls made at module discovery. The host review has no reader
-    in the map or the App and adds no service. The questions of the stack review hold none of the
-    technologies the tools miss. Asking `stack_review` again, only on modules with a verifiable
-    `can_change` question after the deterministic index cross-check, is a new proposal to the owner,
-    once the cross-check is measured on projects with a complete index. AST dynamic address sites
-    paired with constant slices stay the proposal of the addresses plan.
-  - The selection of `runnable` stays. The kind it gives a module is redesigned: it is right in 75% to
-    79% of the answers, under the 80% the rule asks, and a third of the errors call a workspace an app.
+  - `stack_review.ensure` and the review of service addresses run here too, each with the context and
+    the question its experiment chooses: for the stack, questions built from the technologies the
+    tools miss, with the evidence of the deterministic index cross-check; for addresses, the call with
+    the lines that declare the interpolated names and the values of configuration files. The answer
+    on addresses is shown to the person: today only the MCP stack tool and the command line return it.
+  - The kind `runnable` gives a module is right in 75% to 79% of the answers: the rows of today, the
+    rows with the container's facts and the rows that list the child modules of a container are
+    compared, and the best one is sent.
+- **Keep every model task and measure its request.** The owner's rule of 27 December 2026: that a
+  model answers a task is not in question. A measure never ends in removing a task: it compares
+  variants of context and of question on the same projects, with the rule written before the counts,
+  and the variant that recovers the most verified facts with no false addition becomes the request.
+  When none beats the tools alone, another variant is tried.
 - **Gate operational planning and never re-ask static classifications after Kiri.** In `RunAndObserve`,
   `module_commands.ensure` skips the initial call for modules whose declared goals already have verified
   `ready` recipes, orders remaining operational subgraphs with `graph_algorithms.least_cost` (0-1 BFS),
@@ -102,6 +106,9 @@ The remaining points below are proposed and, once implemented, replace the modul
 - **Keep static classifiers in `FindModules.run`:** rejected because `LinkCalls` edges, indexed package
   references and `FindEntryPoints` routes/pages are unavailable there, causing blind prompts and duplicate
   `runnable` calls before `RunAndObserve`.
+- **Turn a model task off when a measure finds no gain:** rejected by the owner. The measure of the four
+  calls made at module discovery showed defects of the request, not of the model: the stack questions
+  held none of the missing technologies and the address review sent six fields with no code.
 - **Re-examine static classifications with a model after Kiri:** rejected; on 18 projects with 210 recorded
   starts, deterministic tools settle runnability and UI presence alone, records hold no package or sited
   host trace, and UI typing failed to justify a prototype.
@@ -117,8 +124,8 @@ The remaining points below are proposed and, once implemented, replace the modul
   `LinkCalls` and `CheckDependencies`; runs stopping before `FindEntryPoints` make zero model calls, while
   `discovery_only` runs still receive static classifications at `FindEntryPoints`.
 - `runnable` and `classify_entry_shapes` execute at most once per snapshot and profile, `module_commands`
-  makes zero calls when deterministic evidence already settles a module, `stack_review` and `hosts` make
-  none, and
+  makes zero calls when deterministic evidence already settles a module, `stack_review` makes none on a
+  module with no verifiable question, and
   `AssembleGraph` flow reviews collapse from up to 16 sequential turns into grouped batches with higher cache reuse.
 - `daodan/core/graph_algorithms.py` and `docs/architecture/algorithms.md` gain one shared implementation
   of `budgeted_maximum_coverage`.
