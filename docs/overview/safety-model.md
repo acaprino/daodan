@@ -176,7 +176,7 @@ run there.
   A person must [select or confirm it](../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md) in the App.
 - **Models.** With no engine configured, Daodan's own code calls no language model. An `OPENAI_API_KEY` in the
   environment alone selects nothing
-  ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
+  ([ADR](../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)).
 
 ## Secrets
 

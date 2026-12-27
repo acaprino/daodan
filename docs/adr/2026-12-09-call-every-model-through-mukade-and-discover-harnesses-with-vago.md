@@ -72,4 +72,4 @@ local harness or an HTTP API, with tool isolation and a JSON Schema.
 
 - [Leave no project file out for its name; mask secrets with Daodan's engine, and environment values by one name rule](2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)
 - [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
-- [Leave UI detection a stub with a declared gap until a person configures an engine](2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)
+- [Let a UI model speak only for the interfaces it names, and keep detection a stub until a person configures one](2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)

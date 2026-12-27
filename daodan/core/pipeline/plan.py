@@ -333,7 +333,6 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None, ui_rec
     for unit in units:
         held.setdefault(app.unit_root(unit), unit)
     on = app.surfaces(units, ui_record=ui_record) if any(one.get("kind") == "starts" for one in offered) else {}
-    ui_roots = app.ui_roots(ui_record)
     by_root = app.ui_targets_by_root(ui_record)
     first = {id(one) for one in dynamic.preselected(offered)}
     picks = {id(one) for one in dynamic.picked(offered, choices)} if choices is not None else set()
@@ -343,9 +342,8 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None, ui_rec
         start = {}
         if one["kind"] == "starts":
             own = app.stated(one, by_root)  # the run's rule (`app.plan`), so the plan shows where it runs
-            service = ui_roots is not None and one["root"] not in ui_roots and not own
             given = dynamic.given_port(one, choices)
-            start = {"surface": None if service else app.surface({**one, "surface": own}, on),
+            start = {"surface": app.surface({**one, "surface": own}, on),
                      **({"given_port": given} if given else {})}
         shown.append({**one, **start, **({"suite": suite} if suite else {}),
                       "unit": {"id": unit.get("id"), "name": unit.get("name")} if unit else None,
@@ -510,7 +508,6 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                 state = _waiting(asked({APP}), _events(RUN_AND_OBSERVE, APP, begun, recorded))
                 if history:
                     ctx = None
-                # Non-UI services start too. Only browser exploration is omitted.
                 if not history:
                     from daodan.core.dynamic import recipe
                     said = recipe.foreseen(record, shown, choices, units, ui_record, project,

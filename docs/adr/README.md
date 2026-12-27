@@ -191,13 +191,13 @@ reasons live here.
 | 2026-12-05 | [Do not use Alizer to choose the modules to start and observe](2026-12-05-do-not-use-alizer-to-choose-modules.md) | Accepted |
 | 2026-12-09 | [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md) | Accepted |
 | 2026-12-09 | [Classify modules with `runnable` v10 on the canonical module taxonomy](2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md) | Accepted |
-| 2026-12-11 | [Leave UI detection a stub with a declared gap until a person configures an engine](2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md) | Accepted |
 | 2026-12-14 | [Run a selected Codex in a read-only sandbox](2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md) | Accepted |
 | 2026-12-22 | [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md) | Accepted |
 | 2026-12-23 | [Plan module commands with the model and resolve tool versions in preparation](2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md) | Accepted |
 | 2026-12-23 | [Run configured AI profiles across non-mechanical pipeline steps](2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) | Accepted |
+| 2026-12-27 | [Let a UI model speak only for the interfaces it names, and keep detection a stub until a person configures one](2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) | Accepted |
 | 2026-12-27 | [Share a single structured model call across analysis tasks](2026-12-27-share-structured-model-calls-across-analysis-tasks.md) | Proposed |
-| 2026-12-27 | [Review new evidence in one forward analysis](2026-12-27-review-new-evidence-in-one-forward-analysis.md) | Proposed |
+| 2026-12-27 | [Ask the step 4 questions once in one forward analysis](2026-12-27-ask-the-step-4-questions-once-in-one-forward-analysis.md) | Proposed |
 | 2026-12-27 | [Isolate the tool baseline across two analysis passes](2026-12-27-isolate-the-tool-baseline-across-two-analysis-passes.md) | Proposed |
 
 ### Map, project file and UI

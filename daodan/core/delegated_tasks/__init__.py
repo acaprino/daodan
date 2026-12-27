@@ -28,6 +28,7 @@ ENV, ENV_EVERY = "DAODAN_TASK_", "DAODAN_TASK"
 # each task's module: `TASK`, `given`, `project`, `ensure`
 TASKS = {name: f"daodan.core.delegated_tasks.{name}" for name in ("commands", "runnable", "hosts", "stack_review")}
 GAP_TEXT = 300  # the characters of a message a gap keeps
+CUT = "Mukade says the model's answer was cut before its end: nothing of it is used"
 ANSWER = "Answer with one JSON object of this schema and nothing else:\n"
 
 
@@ -243,6 +244,9 @@ def run(task: Task, given: dict, engine=None, project=None, *, say=lambda kind, 
                                   "retry later: the next run asks the task again"))
             else:
                 failed.append(gap("box_engine_failed", cause))
+            return None
+        if outcome.get("truncated"):  # before `answer_of`: the first object of a cut answer can be whole
+            failed.append(gap("box_engine_failed", CUT))
             return None
         try:
             answer = answer_of(outcome["text"])

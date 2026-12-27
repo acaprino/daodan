@@ -11,6 +11,9 @@ failed secret check produces a `box_prompt_withheld` gap in a delegated task and
 `ui_model_error` gap in UI detection.
 The callers also have different reasons to ask again and different records to publish.
 
+Every reader of a reply already discards one that Mukade marks `truncated`, each with its own check. The rest of
+this proposal is not built.
+
 ## Decision
 
 Share the implementation behind the existing `ask(system, schema, text)` callback in
@@ -69,5 +72,5 @@ An otherwise parseable truncated answer is deliberately unusable in every adapte
 - [Call every model through Mukade](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)
 - [Run configured AI profiles across non-mechanical steps](2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
 - [Separate proposals from execution](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
-- [Review new evidence in one forward analysis](2026-12-27-review-new-evidence-in-one-forward-analysis.md)
+- [Ask the step 4 questions once in one forward analysis](2026-12-27-ask-the-step-4-questions-once-in-one-forward-analysis.md)
 - [Isolate the tool baseline across two analysis passes](2026-12-27-isolate-the-tool-baseline-across-two-analysis-passes.md)

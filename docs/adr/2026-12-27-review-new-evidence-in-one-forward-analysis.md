@@ -62,7 +62,8 @@ planning and observation.
 ## Evidence
 
 - [What a run leaves to a model](../../benchmarks/run-review/README.md#result): on 18 projects already run, only the type of
-  an interface stays open after the tools. The rule that decides whether to build the review is there
+  an interface stays open after the tools. On it the answers of step 4 were wrong once in 45, never twice in a project, so
+  no prototype is built. The rule and its limits are there
 - [Current task inventory](../architecture/services/ai-touchpoints.md#inventory)
 - [Which stack errors reached the model](../../benchmarks/stack-review/README.md#which-errors-reach-the-model)
 - [Why not wait for step 6](../specs/proposed/ia-revisione-cumulativa.md#11-perché-non-attendere-il-6)
@@ -72,7 +73,7 @@ planning and observation.
 
 - [Run independent checks within selected steps](2026-12-22-run-independent-checks-within-the-selected-analysis-steps.md)
 - [Run configured AI profiles across non-mechanical steps](2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
-- [Keep UI detection a stub until configured](2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)
+- [Let a UI model speak only for the interfaces it names](2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)
 - [Build every edge in deterministic code](2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)
 - [Separate a proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
 - [Share structured model calls](2026-12-27-share-structured-model-calls-across-analysis-tasks.md)

@@ -2,7 +2,7 @@
 
 **Specifica architetturale proposta · v0.2 · 27 dicembre 2026**
 
-> **Alternativa di confronto.** La [specifica sulla revisione cumulativa in avanti](ia-revisione-cumulativa.md) è la proposta da provare per prima. Questa variante serve a misurare quanto si guadagna disponendo dei risultati di una corsa completa prima di scegliere gli avvii.
+> **Alternativa di confronto.** La [specifica sulla corsa unica in avanti](ia-revisione-cumulativa.md) è la proposta da provare per prima. Questa variante serve a misurare quanto si guadagna disponendo dei risultati di una corsa completa prima di scegliere gli avvii.
 
 Codice di riferimento · [`develop` a c5e24aecf](https://github.com/acaprino/daodan/commit/c5e24aecfb7a042a6dd0016a549b394731cbfa2e)
 
@@ -75,7 +75,7 @@ Il lettore di B fornisce contesto ai compiti di revisione. Il passo 4 della seco
 | Motori e adattatori | Ignorare profili, `DAODAN_ENGINE`, `DAODAN_PROFILE`, `DAODAN_TASK`, `DAODAN_TASK_<NAME>`, `DAODAN_UI_ENGINE`, `DAODAN_UI_MODEL_URL`, `ui_runtime` e motori iniettati. Nessun avvio locale, sondaggio o invio a Mukade. L’esecutore blocca anche un’invocazione indiretta. |
 | `FindModules` e `ui_context.ensure` | Costruire i prodotti degli strumenti. Dove il contratto richiede un record IA, produrre uno `stub` della passata con causa esplicita. Mai leggere un precedente `ran` come risposta. |
 | `RunAndObserve.discover_commands`, `dynamic._app` | Conservare la scoperta nativa, il piano di base e le scelte umane valide. Saltare il pianificatore IA e `module_commands.revise`, anche dopo un errore in Kiri. |
-| `script_discovery.proposed`, `dynamic.app.plan` | Escludere gli apporti di `commands-box.json`, `ui.json` e del filtro `runnable`. Nessun `no_ui` derivato dal modello. |
+| `script_discovery.proposed`, `dynamic.app.plan` | Escludere gli apporti di `commands-box.json`, `ui.json` e del filtro `runnable`. |
 | `FindEntryPoints`, `AssembleGraph.routes`, `flows.cached_links` | Escludere classificazioni e regole IA, compreso `flow-rules.json` preesistente. Costruire `flow-links.json` con i soli fatti e le regole deterministiche del registro. |
 | `technologies.runtime_stack`, `reviewed_modules`, `visual.build_envelope`, App, export e MCP | Leggere la stessa vista priva di sovrapposizioni IA, inclusi schede, revisioni e mappe precedenti. Conservare fatti e osservazioni attribuibili alla passata. |
 
@@ -375,7 +375,7 @@ Per ogni elemento conservare domanda, modalità, revisione, soggetto, valore ini
 | Esito | Azione |
 | --- | --- |
 | Proposta valida | Pubblicare nella sola vista ammessa, con provenienza e dipendenze. |
-| Astensione o omissione | Conservare il dato disponibile, registrare il motivo o il soggetto senza risposta. Un’omissione non produce `no_ui`. |
+| Astensione o omissione | Conservare il dato disponibile, registrare il motivo o il soggetto senza risposta. Un’omissione non toglie un avvio. |
 | Risposta parziale integra | Accettare elementi indipendenti solo se il contratto lo consente. Mostrare la copertura effettiva. |
 | Duplicato, conflitto, prova estranea o obsoleta | Scartare l’effetto dell’elemento interessato e registrare il motivo. Una risposta recente da sola non risolve il conflitto. |
 | Busta troncata o struttura principale invalida | Scartare l’intero turno. Solo esiti indipendenti di turni precedenti già convalidati possono restare. |

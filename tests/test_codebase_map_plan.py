@@ -1009,8 +1009,8 @@ def test_plan_retries_only_the_timed_out_example(tmp_path, shared, monkeypatch):
     assert calls == ["OK=demo", "LATE=123", "LATE=123"]
 
 
-def test_plan_does_not_mark_no_ui_when_ui_record_ran_with_zero_targets():
-    """DR-D23: an empty `ran` `ui.json` never marks folders `no_ui` in `app.plan` or `plan._alternatives`,
+def test_plan_keeps_the_declared_starts_when_ui_record_ran_with_zero_targets():
+    """DR-D23: an empty `ran` `ui.json` keeps the declared starts in `app.plan` and `plan._alternatives`,
     and `app.plan` records an explicit `ui_no_targets` gap."""
     from daodan.core.dynamic import app
 
@@ -1021,7 +1021,6 @@ def test_plan_does_not_mark_no_ui_when_ui_record_ran_with_zero_targets():
     ran_empty = {"schema": "daodan/ui/v1", "state": "ran", "targets": [], "gaps": []}
 
     planned = app.plan({"starts": [start]}, explore=True, ui_record=ran_empty)
-    assert "no_ui" not in planned
     assert [one["root"] for one in planned["apps"]] == ["web"]
     assert any(g["kind"] == app.UI_NO_TARGETS_GAP for g in planned["gaps"])
 

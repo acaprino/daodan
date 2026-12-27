@@ -268,7 +268,7 @@ Each of these runs one module alone, without an analysis.
   [ADR](../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md).
 - **`daodan ui check | detect STACK.json`** runs UI detection on a stack list or a context packet. With no model it
   returns a stub with the gap `ui_model_unavailable`
-  ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)); `--model-url`, or
+  ([ADR](../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)); `--model-url`, or
   `--llama-bin` with `--gguf`, names a local `llama-server`.
 - **`daodan delegate TASK SOURCE`** runs one *delegated task*: work Daodan hands to a model, with a fixed input, an
   output schema and checks against the project. The tasks are `commands` (how each module starts and runs its tests)
