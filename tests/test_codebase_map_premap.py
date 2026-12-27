@@ -990,8 +990,51 @@ def test_cargo_desktop_requires_a_runtime_dependency_and_the_binarys_own_event_l
         assert not any(one.get("surface") for one in launches({**dep, **change})["starts"])
     sources["main.rs"] += "\nfn broken("
     gaps = []
-    assert not cargo._display(inventory, "main.rs", dep, gaps)
+    assert not cargo._display(inventory, "main.rs", {"screen": ("screen::event_loop", "winit")}, gaps)
     assert gaps[0]["path"] == "main.rs" and gaps[0]["kind"] == "model_partial"
+
+
+ALWAYS, ON_WINDOWS = {"kind": None, "target": None}, {"kind": None, "target": "cfg(windows)"}
+
+
+@pytest.mark.parametrize("source, kinds, seen", [
+    ("use iced::widget::text;\nfn main() {}", ALWAYS, "iced::widget::text"),
+    ("fn main() { iced::run(update, view) }", ALWAYS, "iced::run"),
+    ("iced::include_views!();\nfn main() {}", ALWAYS, "iced::include_views"),
+    ("fn main() { till::open() }", ALWAYS, "till::open"),  # the package's own library, which the toolkit is in
+    ("fn main() { colors::print() }", ALWAYS, None),  # a crate with no window below it
+    ("fn main() { println!(\"iced::run\") }", ALWAYS, None),
+    ("mod iced;\nfn main() { iced::run() }", ALWAYS, None),  # the program's own module of that name
+    ("use other as iced;\nfn main() { iced::run() }", ALWAYS, None),
+    ("#[cfg(test)]\nuse iced::widget::text;\nfn main() {}", ALWAYS, None),
+    ("fn main() { #[cfg(windows)] iced::run(); }", ALWAYS, None),
+    ("fn main() { iced::run() }", ON_WINDOWS, None),
+    ("fn main() { iced::run() }", {**ALWAYS, "kind": "dev"}, None),
+])
+def test_cargo_desktop_reads_the_toolkit_whose_own_dependencies_open_windows(source, kinds, seen):
+    """`iced` leads to winit through a crate that needs it on every platform but the web, as eframe does. The server of
+    the same package names none of them, so it stays on its port."""
+    sources = {"src/main.rs": source, "src/bin/api.rs": "fn main() { println!(\"open\") }"}
+    inventory = SimpleNamespace(headers=sources, text=sources.__getitem__)
+    edges = {"till": [("iced", [kinds]), ("colors", [ALWAYS])], "colors": [], "winit": [],
+             "iced": [("iced_winit", [ALWAYS]), ("colors", [ALWAYS])],
+             "iced_winit": [("winit", [{"kind": None, "target": "cfg(not(target_arch = \"wasm32\"))"}])]}
+    targets = [{"kind": ["lib"], "name": "till", "src_path": "/work/src/lib.rs"},
+               *({"kind": ["bin"], "name": path[4:-3], "src_path": "/work/" + path} for path in sources)]
+    data = {"workspace_members": ["till"], "workspace_root": "/work",
+            "packages": [{"id": name, "name": name, "version": "1.0.0", "manifest_path": f"/work/{name}.toml",
+                          "source": None if name == "till" else "registry+https://example.org", "dependencies": [],
+                          "targets": targets if name == "till" else []} for name in edges],
+            "resolve": {"nodes": [{"id": name, "deps": [{"name": to, "pkg": to, "dep_kinds": held} for to, held in deps]}
+                                  for name, deps in edges.items()]}}
+    facts = cargo.read(SimpleNamespace(inventory=inventory), [{"cwd": ".", "argv": ["cargo", "metadata", "--locked"]}],
+                       [{"returncode": 0, "root": "/work", "stdout": json.dumps(data)}])["facts"]
+    starts = {one["declared_in"]: one for one in facts["starts"]}
+    assert "surface" not in starts["src/bin/api.rs"]
+    assert (starts["src/main.rs"].get("reaches") or {}).get("import") == seen
+    if seen:
+        assert starts["src/main.rs"]["surface"] == "desktop"
+        assert starts["src/main.rs"]["reaches"] == {"chain": ["src/main.rs"], "tech": "winit", "import": seen, "line": 1}
 
 
 def test_a_package_the_go_command_names_main_is_a_start_of_its_module_and_another_package_is_none(tmp_path):

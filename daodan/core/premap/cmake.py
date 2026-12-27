@@ -43,12 +43,12 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import graph_algorithms, manifest_syntax, preparation
 from daodan.core.languages import _treesitter
-from daodan.core.premap import command_nodes, meson
+from daodan.core.premap import command_nodes, linked_windows, meson
 from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import CLANG_RUNNER
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"
-CACHE_KEYS = ("cmake-file-api-projects-v5",)
+CACHE_KEYS = ("cmake-file-api-projects-v5", "linked-windows-v1")
 COMMAND_NODES = True  # its codemodel (2.11) lists interface libraries too
 DOWNLOAD = (("https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",
              "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0"),
@@ -217,16 +217,19 @@ def _declared(top: str, files: dict, configuration: dict, folders: list, reached
         artifact = target["artifacts"][0]["path"]
         if any(program == artifact or program.endswith("/" + artifact) for program in programs):
             continue  # a test's program: CTest runs it
-        pending.append((folder, site, target["name"], line, artifact))
+        fragments = [one["fragment"] for one in (target.get("link") or {}).get("commandFragments") or ()
+                     if one["role"] == "libraries"]
+        pending.append((folder, site, target["name"], line, artifact, linked_windows.surface(
+            [word for fragment in fragments for word in shlex.split(fragment)], site)))
         folders_built.add(folder)
     site_counts: dict[str, int] = {}
-    for _, site, _, _, _ in pending:
+    for _, site, *_ in pending:
         site_counts[site] = site_counts.get(site, 0) + 1
-    for folder, site, target_name, line, artifact in pending:
+    for folder, site, target_name, line, artifact, window in pending:
         declared_in = f"{site}#{target_name}" if site_counts[site] > 1 else site
         starts.append({"root": folder, "mode": "run", "runner": NAME, "declared_in": declared_in,
                        **({"line": line} if line else {}), "port": None, "needs_build": True,
-                       "argv": [posixpath.join(build_folder(top), artifact)]})
+                       "argv": [posixpath.join(build_folder(top), artifact)], **window})
     graph = listed.get("backtraceGraph") or {}
     for test in tested:
         where, line = _site(graph, test.get("backtrace"), top, rel)

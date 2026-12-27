@@ -29,12 +29,12 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
-from daodan.core.premap import command_nodes
+from daodan.core.premap import command_nodes, linked_windows
 from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import MESON_RUNNER
 
 NAME, VERSION, RANK = "meson", "1.12.1", "model"
-CACHE_KEYS = ("meson-cross-files-v3", "meson-buildsystem-files-v1")
+CACHE_KEYS = ("meson-cross-files-v3", "meson-buildsystem-files-v1", "linked-windows-v1")
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "starts", "builds", "tests")
 DOWNLOAD = (  # what the runner carries: Meson, and Ninja, its backend, which the setup only finds
@@ -172,7 +172,10 @@ def _declared(top: str, data: dict, rel, configured: bool) -> tuple[dict, list]:
         artifact = posixpath.join(build_folder(top), sub, binary) if sub and sub != "." else posixpath.join(
             build_folder(top), binary)
         starts.append({"root": folder, "mode": "run", "runner": NAME, "declared_in": f"{manifest}#{target['name']}",
-                       "port": None, "needs_build": True, "argv": [artifact]})
+                       "port": None, "needs_build": True, "argv": [artifact],
+                       **linked_windows.surface([word for group in target.get("target_sources") or ()
+                                                 if "linker" in group for word in group.get("parameters") or ()],
+                                                manifest)})
         folders_built.add(folder)
     for test in listed_tests or ():
         name = test.get("name")
