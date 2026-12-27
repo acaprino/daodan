@@ -80,7 +80,9 @@ def test_formats_catalog_inventories_procfiles_with_and_without_git_and_emits_ze
         gap.get("language") for gap in record.get("gaps", ()) if gap.get("kind") == "no_analyzer"
     }
     assert "Procfile" not in no_analyzer_langs
-    assert not [gap for gap in engine_pass.no_analyzer(manifest) if gap.get("language") == "Procfile"]
+    import sqlite3
+    with sqlite3.connect(manifest) as conn:
+        assert "Procfile" not in engine_pass.no_analyzer(conn)
 
     given = commands_task.given(manifest)
     evidence_files = {rel for files in given["evidence"].values() for rel in files}
@@ -169,11 +171,11 @@ def test_docuseal_procfile_and_procfile_dev_coexist_and_keep_webpack_watcher_out
     ]
 
     with module_commands.prepared(manifest, graph=graph, premap_record=record, include_system=True) as (given, _proj):
-        system_unit = given["modules"][""]
-        assert "Procfile:web" in system_unit["nodes"]
-        assert "Procfile.dev:web" in system_unit["nodes"]
-        assert "Procfile.dev:webpack" in system_unit["nodes"]
-        assert {fact["declared_in"] for fact in system_unit["found"].values() if fact["kind"] == "starts"} == {
+        docuseal_unit = next(iter(given["modules"].values()))
+        assert "Procfile:web" in docuseal_unit["nodes"]
+        assert "Procfile.dev:web" in docuseal_unit["nodes"]
+        assert "Procfile.dev:webpack" in docuseal_unit["nodes"]
+        assert {fact["declared_in"] for fact in docuseal_unit["found"].values() if fact["kind"] == "starts"} == {
             "Procfile:1",
             "Procfile.dev:1",
         }
@@ -216,12 +218,10 @@ def test_linkding_python_and_js_watcher_procfile_dev_routes_web_to_python_and_is
         "modules": [
             *graph["modules"],
             {
+                **graph["modules"][0],
                 "id": "npm:.",
                 "name": "linkding-ui",
                 "kind": "npm-package",
-                "provenance": "declared",
-                "paths": ["."],
-                "excluded": [],
                 "manifests": ["package.json"],
                 "ecosystems": ["npm"],
             },
@@ -413,7 +413,7 @@ def test_procfile_comments_malformed_lines_and_duplicates_report_manifest_partia
     assert "Procfile:9:" in details
 
     # Malformed Procfile lines never degrade Step 9 dependency security coverage.
-    assert coverage_gaps(record) == []
+    assert coverage_gaps({}, record) == []
 
     nodes, _, node_gaps = command_nodes.read("Procfile", mixed_procfile)
     assert [(n["id"], n["line"]) for n in nodes] == [
