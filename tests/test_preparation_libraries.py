@@ -236,7 +236,7 @@ def test_a_failed_install_is_the_gap_of_the_libraries(tmp_path):
 
 
 def test_the_names_a_program_asks_for_are_installed_with_those_its_objects_need(tmp_path):
-    said = scan(tmp_path, "echo INSTALLED", ["echo libasound.so.2; echo Cairo-1.0.typelib", "false"]).stderr
+    said = scan(tmp_path, "echo INSTALLED", ["printf '%s\\n' libasound.so.2 Cairo-1.0.typelib", "false"]).stderr
     installed = next(line.split()[1:] for line in said.splitlines() if line.startswith("INSTALLED "))
     assert set(installed) >= {"libasound2t64", "gir1.2-freedesktop"} and "Cairo" not in said
     assert "DAODAN-LIBRARIES the names a program asks for were not read" in said and preparation.missing(said) == []
