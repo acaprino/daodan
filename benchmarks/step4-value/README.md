@@ -2,7 +2,8 @@
 
 ## Status
 
-Measured on 27 December 2026 with no container. The owner then set the direction: **the four calls stay**, and what is
+Measured on 27 December 2026 with no container, and again [on the records of the container](#in-the-container): there the kind of
+`runnable` is right on 87 to 89% of the modules and stays as it is. The owner then set the direction: **the four calls stay**, and what is
 measured is what to give the model and how to ask
 ([ADR](../../docs/adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)). The outcomes below
 are no longer keep or remove. They say which call gives too little as it asks today, and so where to try other facts and
@@ -173,6 +174,43 @@ workspace and two modules, so the answer counts as wrong.
 model (a declared start or an entry) keeps 12 and removes 24. The modules lost are `glow`, `gum` and `typer`, programs called libraries or
 tooling.
 
+### In the container
+
+27 December 2026, records of Daodan `18ad3dda` from ten runs on GitHub Actions (`52163285780` to `52163305336`), 240 calls to
+the Janura model on the same day, all readable ([answers](results/2026-12-27-container.jsonl)). 226 modules are paired, 57
+without the container.
+
+| `runnable` | Repetition 1 | 2 | 3 |
+| --- | --- | --- | --- |
+| Kinds right, of 226 | 200 (88%) | 197 (87%) | 202 (89%) |
+| Rows of one module, of 219 | 197 (90%) | 193 (88%) | 197 (90%) |
+| The 57 modules both runs have: no container, container | 43, 48 | 45, 49 | 45, 51 |
+| Modules that start and stay in the plan, of 51 | 49 | 49 | 49 |
+| Modules that do not start and stay, of 175 | 6 | 7 | 4 |
+
+**The kind stays as it is.** It passes the 80% of [its rule](#the-kind-of-runnable-in-the-container) in all three repetitions. The
+same question on the same 57 modules gains 4 to 6 of them, so the redesign it needed was the split of the modules, and the
+container does that. A `workspace` called `app` was a third of the errors: now it is 2 modules of the 25 that are wrong at
+least twice. Eight of the 25 are the plugins of one project, `pdfsam`, called libraries. No other confusion comes back more
+than twice.
+
+**Listing the modules inside a row was not tried.** Only 3 of the 25 have modules inside, so the best such a row could do is
+correct 3 modules of 226.
+
+**Example.** In the container the shop's storefront and API have one row each, and the model calls the first an app and the
+second a service. In the run without it one row held both, and any single kind was wrong for one of them.
+
+| `daodan.ui` | Repetition 1 | 2 | 3 |
+| --- | --- | --- | --- |
+| Interfaces right, off and on, of 40 | 8, 34 | 8, 33 | 8, 35 |
+| Recovered, lost | 28, 2 | 26, 1 | 28, 1 |
+| Statements right, of those on a folder of the reference | 32 of 71 (45%) | 32 of 37 (86%) | 34 of 78 (44%) |
+
+**Gate 4 would now give another outcome for `daodan.ui`**: two repetitions of three are under 80%. It is the error seen without the
+container, and it comes and goes with the repetition: the 35 examples of the library `ratatui-lib` are called interfaces in
+repetitions 1 and 3. Without that project the three are 32 of 36, 32 of 37 and 34 of 43. The call recovers as many interfaces as
+before, so the case to try another request on is the examples of a library.
+
 ### `stack_review`
 
 - **Reach.** On 254 projects the tools leave out 638 of 3,595 technologies of the paired modules, in 148 projects. The calls
@@ -244,8 +282,8 @@ ask about.
 
 ## Limits
 
-- **The counts of a run in the container can move these.** Modules and starts a build tool declares are missing here, so the
-  tools look weaker and only 57 modules are paired. `runnable`, near its thresholds, is the least settled.
+- **The counts of a run in the container move these.** Modules and starts a build tool declares are missing without it, so the
+  tools look weaker and only 57 modules are paired. `daodan.ui` and `runnable` have [both](#in-the-container), `stack_review` and `hosts` do not.
 - The rule did not change after the counts. The code of the selection did: the merge of `develop` brought the check that a
   «does not run» agrees with its own kind. Without it the removals are 29, 29 and 30, and the outcome is the same.
 - The first repetition ran mostly one call at a time (median 15 seconds for `daodan.ui`, 9 for `runnable`), the others three
