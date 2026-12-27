@@ -110,7 +110,7 @@ def test_halloy_s_suite_keeps_its_profile_packages_and_variables(tmp_path):
     assert suite["argv"] == HALLOY and suite["runner"] == "cargo nextest" and suite["declared_in"] == f"{here}.steps.3"
     assert (suite["nextest_profile"], suite["nextest_config"]) == ("ci", CONFIG)
     assert [one["name"] for one in record["packages"] if one["ecosystem"] == "apt" and not one.get("optional")] == [
-        "clang", "git", "libasound2-dev", "mold"]
+        "git", "mold", "clang", "libasound2-dev"]
     assert all(entry.get("tests") is not False for entry in record["ci_jobs"])
     assert not [gap for gap in record["gaps"] if "no command Daodan reads as a test runner" in gap.get("detail", "")]
     profile, = [row for row in record["test_profiles"] if row["profile"] == "ci"]
@@ -353,7 +353,7 @@ def test_a_file_nextest_refuses_is_a_gap_and_no_other_reader_s(tmp_path, text, k
     [told] = [gap for gap in record["gaps"] if gap["path"] == CONFIG]
     assert told["kind"] == kind and told["source"] == premap.label(nextest)
     # A file that can declare no dependency hides none from the check of step 9.
-    assert coverage_gaps({}, {"gaps": [told]}) == []
+    assert list(coverage_gaps({}, {"gaps": [told]})) == []
     assert coverage_gaps({}, {"gaps": [{**told, "source": "cargo@1", "kind": "manifest_unreadable"}]})
 
 
