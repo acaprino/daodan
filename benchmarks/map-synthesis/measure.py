@@ -4,6 +4,7 @@
     python benchmarks/map-synthesis/measure.py ask <handoffs>
     python benchmarks/map-synthesis/measure.py wide <handoffs>
     python benchmarks/map-synthesis/measure.py repaired <handoffs>
+    python benchmarks/map-synthesis/measure.py repaired-wide <handoffs>
     python benchmarks/map-synthesis/measure.py score
     pytest --noconftest benchmarks/map-synthesis/measure.py
 
@@ -11,7 +12,8 @@
 by `benchmarks/blind-discovery/`. Each command copies one over `/work`, the path its records name, and deletes what was
 there. `room` counts what the code leaves to add and calls no model. `ask` runs the three functions of step 8 through
 Mukade (`DAODAN_MUKADE`), one call at a time, and keeps each call and the records left. `wide` asks the links and the
-map again with a larger output limit, `repaired` with the profile's limit and the corrected answer schema. `score` reads those files and `judgements.json`. The rule is in the README.
+map again with a larger output limit, `repaired` with the profile's limit and the corrected answer schema,
+`repaired-wide` the map alone with both. `score` reads those files and `judgements.json`. The rule is in the README.
 """
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -32,7 +34,8 @@ CASES, REPEATS, PROFILE, SECONDS = ("bank-of-anthos", "linkding"), 3, "janura-be
 WORK, RESULTS = Path("/work"), HERE / "results"
 CONFIRMED, FALSE, NOT_SHOWN = "confirmed", "false", "not shown"
 EDGES_FOR_RULE, SYMBOL_CARDS = 10, 10
-FUNCTIONS = {"ask": ("links", "system_map", "cards"), "wide": ("links", "system_map"), "repaired": ("links", "system_map")}
+FUNCTIONS = {"ask": ("links", "system_map", "cards"), "wide": ("links", "system_map"), "repaired": ("links", "system_map"),
+             "repaired-wide": ("system_map",)}
 WIDE_OUTPUT = 49_152  # tokens; the profile has 16,384
 CARD_LISTS = ("preconditions", "postconditions", "side_effects", "failure_modes")
 
@@ -210,6 +213,7 @@ def synthesis(manifest: Path, engine: Kept, names: tuple[str, ...]) -> dict:
 
 def ask(handoffs: Path, arm: str) -> None:
     """The repetitions not kept yet. One with a call lost in transport is written as discarded, and done once more."""
+    from daodan.core import flows
     from score_blind import score_system
     import llm_gateway
 
@@ -221,7 +225,7 @@ def ask(handoffs: Path, arm: str) -> None:
         engine = llm_gateway.remote_engine(PROFILE, seconds=SECONDS, data_dir=Path(folder))
         if arm != "ask":
             ask_only_what_can_be_proved()
-        if arm == "wide":
+        if arm.endswith("wide"):
             profiles = read(Path(folder) / "endpoints.json")
             profiles["endpoints"][PROFILE]["max_output"] = WIDE_OUTPUT
             (Path(folder) / "endpoints.json").write_text(json.dumps(profiles), encoding="utf-8")
@@ -232,6 +236,11 @@ def ask(handoffs: Path, arm: str) -> None:
                     tried[case, repeat] += 1
                     print(case, repeat, flush=True)
                     recorder, manifest = Kept(engine), opened(handoffs, case)
+                    if arm == "repaired-wide":  # the map starts from the rules that arm left in the same repetition
+                        rules, = (run["rules"] for run in rows(RESULTS / "runs.jsonl")
+                                  if (run["arm"], run["case"], run["repeat"]) == ("repaired", case, repeat))
+                        manifest.with_name("flow-rules.json").write_text(json.dumps(
+                            {"schema": flows.RULES_SCHEMA, "rules": rules, "project_rules": True}), encoding="utf-8")
                     one = {"arm": arm, "case": case, "repeat": repeat, "attempt": tried[case, repeat],
                            "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                            **synthesis(manifest, recorder, FUNCTIONS[arm])}
@@ -273,7 +282,8 @@ def judged(runs: list[dict]) -> dict[str, dict]:
                                                               for one in flow["arrows"]])
             for arrow in () if flow.get("trace") else flow["arrows"]:
                 if arrow["status"] == "declared":
-                    add(run, "arrow", **{key: arrow.get(key) for key in ("from", "to", "kind", "data", "cite")})
+                    add(run, "arrow", flow=flow["name"], does=arrow.get("kind"),
+                        **{key: arrow.get(key) for key in ("from", "to", "data", "cite")})
         if run["repeat"] == 1:
             for start, card in sorted(run["flow_cards"].items()):
                 for line in filter(str.strip, card["text"].splitlines()):
@@ -293,7 +303,7 @@ def facts(run: dict, calls: list[dict], found: dict[str, int]) -> dict[str, dict
     score = run.get("score") or {"nodes": {"found": 0}, "precision": {"share": 0}, "flows": {"proved_store_writes": []}}
     flows = (run["map"] or {}).get("flows") or ()
     return {
-        "links": {"read": last["flow_rules"], "added": len(run["added"]), "lost": len(run["lost"]),
+        "links": {"read": last.get("flow_rules", False), "added": len(run["added"]), "lost": len(run["lost"]),
                   "of a link rule": sum("shape" not in edge for edge in run["added"]),
                   "confirmed": found["edge confirmed"], "false": found["edge false"]},
         "event paths": {"read": not asked or any(call["state"] == "done" for call in asked),

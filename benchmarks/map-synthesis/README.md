@@ -116,9 +116,16 @@ Added at 19:00 in Italy, after six repetitions and one of the wide arm, before t
 5. The rules, the nodes and the flows of every answer that could be read are empty objects, `{}`. The answer schema
    declared them as `{"type": "object"}` and nothing else, and the server that decodes to the schema then lets the model
    write nothing inside. The same question with the shop asked twelve times shows it: 3 empty answers of 3 with that
-   schema, none of 9 with `"additionalProperties": true`, with declared properties or with no schema. So the output limit
-   is not the reason, and the wide arm was stopped after one repetition.
+   schema, none of 9 with `"additionalProperties": true`, with declared properties or with no schema. So the wide
+   arm could not answer its question and was stopped after one repetition.
 6. The schema is corrected in `graph_consolidation.py`. The **repaired** arm asks the links and the map again with it,
    with the profile's own limit, on the entries of point 4, three repetitions for each project. It follows the same rows
    of the table and gives the verdict on the link rules and on the map. It runs on `develop` of the same evening, while
    another measure uses the same server, so its times are not comparable with those of the first arm.
+
+Added at 19:55 in Italy, after the repaired arm and before the last one:
+
+7. With the corrected schema the answers are full, but the map still reached the output limit in five repetitions of six.
+   Point 5 first said that the limit was not a reason: it is the second one. The **repaired-wide** arm asks the map alone
+   with the corrected schema and 49,152 tokens, from the link rules the repaired arm left, three repetitions for each
+   project. It gives the verdict on the content of the map. No arm is added after this one.
