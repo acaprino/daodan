@@ -1,0 +1,434 @@
+{
+ "commit": "a6d23adba6a686d94d337958816559acb191f4c1",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 238,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "cobra",
+    "codecov",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "github.codeql",
+    "golang",
+    "golangcilint",
+    "grafana",
+    "grpc",
+    "grpc-gateway",
+    "make",
+    "mysql",
+    "nodejs",
+    "opentelemetry",
+    "postgresql",
+    "prometheus",
+    "protobuf",
+    "snyk",
+    "sqlite",
+    "testify",
+    "viper"
+   ],
+   "tool": "go",
+   "unit": "github.com/openfga/openfga"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "grafana"
+   ],
+   "tool": "docker-compose",
+   "unit": "grafana"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose"
+   ],
+   "tool": "docker-compose",
+   "unit": "jaeger"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose"
+   ],
+   "tool": "docker-compose",
+   "unit": "migrate"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose"
+   ],
+   "tool": "docker-compose",
+   "unit": "openfga"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "opentelemetry"
+   ],
+   "tool": "docker-compose",
+   "unit": "otel-collector"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "postgresql"
+   ],
+   "tool": "docker-compose",
+   "unit": "postgres"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "prometheus"
+   ],
+   "tool": "docker-compose",
+   "unit": "prometheus"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "github.com/openfga/openfga": [
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:anchore/sbom-action",
+     "omission"
+    ],
+    [
+     "github-actions:anchore/sbom-action/download-syft",
+     "omission"
+    ],
+    [
+     "github-actions:benchmark-action/github-action-benchmark",
+     "omission"
+    ],
+    [
+     "github-actions:github/codeql-action",
+     "omission"
+    ],
+    [
+     "github-actions:github/codeql-action/upload-sarif",
+     "omission"
+    ],
+    [
+     "github-actions:go",
+     "omission"
+    ],
+    [
+     "github-actions:goreleaser/goreleaser",
+     "omission"
+    ],
+    [
+     "github-actions:goreleaser/goreleaser-action",
+     "omission"
+    ],
+    [
+     "github-actions:kenchan0130/actions-system-info",
+     "omission"
+    ],
+    [
+     "github-actions:sigstore/cosign-installer",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "grafana",
+     "conflict"
+    ],
+    [
+     "grpc",
+     "scope"
+    ],
+    [
+     "grpc-gateway",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "conflict"
+    ],
+    [
+     "postgresql",
+     "conflict"
+    ],
+    [
+     "prometheus",
+     "conflict"
+    ],
+    [
+     "protobuf",
+     "scope"
+    ],
+    [
+     "snyk",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "viper",
+     "scope"
+    ]
+   ],
+   "grafana": [
+    [
+     "grafana",
+     "conflict"
+    ]
+   ],
+   "otel-collector": [
+    [
+     "opentelemetry",
+     "conflict"
+    ]
+   ],
+   "postgres": [
+    [
+     "postgresql",
+     "conflict"
+    ]
+   ],
+   "prometheus": [
+    [
+     "prometheus",
+     "conflict"
+    ]
+   ]
+  },
+  "sent": {
+   "github.com/openfga/openfga": [
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:github/codeql-action",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "grafana",
+     "conflict"
+    ],
+    [
+     "grpc",
+     "scope"
+    ],
+    [
+     "grpc-gateway",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "conflict"
+    ],
+    [
+     "postgresql",
+     "conflict"
+    ],
+    [
+     "prometheus",
+     "conflict"
+    ],
+    [
+     "protobuf",
+     "scope"
+    ],
+    [
+     "snyk",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "viper",
+     "scope"
+    ]
+   ],
+   "grafana": [
+    [
+     "grafana",
+     "conflict"
+    ]
+   ],
+   "otel-collector": [
+    [
+     "opentelemetry",
+     "conflict"
+    ]
+   ],
+   "postgres": [
+    [
+     "postgresql",
+     "conflict"
+    ]
+   ],
+   "prometheus": [
+    [
+     "prometheus",
+     "conflict"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "cobra",
+  "codecov",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "github.codeql",
+  "golang",
+  "golangcilint",
+  "grafana",
+  "grpc",
+  "grpc-gateway",
+  "make",
+  "mysql",
+  "nodejs",
+  "opentelemetry",
+  "postgresql",
+  "prometheus",
+  "protobuf",
+  "snyk",
+  "sqlite",
+  "testify",
+  "viper"
+ ]
+}

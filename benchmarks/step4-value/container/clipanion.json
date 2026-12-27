@@ -1,0 +1,136 @@
+{
+ "commit": "434b5a6e0063c58b5e2f0a62498a7de0b308308f",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": true,
+   "libraries": 32,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "eslint",
+    "github.actions",
+    "github.pages",
+    "javascript",
+    "jest",
+    "lodash",
+    "nodejs",
+    "rollup",
+    "tsnode",
+    "typescript",
+    "yarn"
+   ],
+   "tool": "npm",
+   "unit": "clipanion"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "clipanion": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "jest",
+     "scope"
+    ],
+    [
+     "lodash",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "tsnode",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "clipanion": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "jest",
+     "scope"
+    ],
+    [
+     "lodash",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "tsnode",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "eslint",
+  "github.actions",
+  "github.pages",
+  "javascript",
+  "jest",
+  "lodash",
+  "nodejs",
+  "rollup",
+  "tsnode",
+  "typescript",
+  "yarn"
+ ]
+}

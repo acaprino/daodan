@@ -123,13 +123,14 @@ Priorità **5 (Misurazione)**. Gli esperimenti partono subito, sull’architettu
 
 | Esperimento | Che cosa non va nella richiesta di oggi | Varianti a confronto | Misura | Dove |
 | --- | --- | --- | --- | --- |
-| 1. Tipo dei moduli (`runnable`) | Giusto nel 75–79% delle risposte. Un terzo degli errori è un `workspace` chiamato `app` | A: righe di oggi, senza container. B: righe con i dati del container. C: righe con i moduli figli elencati per i contenitori | Tipo giusto sui moduli appaiati | `benchmarks/step4-value/` |
+| 1. Tipo dei moduli (`runnable`), [misurato](../../benchmarks/step4-value/README.md#in-the-container) | Senza container giusto nel 75–79% delle risposte, con i dati del container nell’87–89%: sopra l’80% della regola, la richiesta resta com’è | A: righe di oggi, senza container. B: righe con i dati del container. C, i moduli figli elencati, non serve: solo 3 dei 25 moduli sbagliati almeno due volte ne hanno | Tipo giusto sui moduli appaiati | `benchmarks/step4-value/` |
 | 2. Indirizzi dei servizi (`hosts`) | Sei campi senza codice. La risposta non si vede in mappa né in App | A: sei campi. B: la chiamata e le righe che dichiarano i nomi interpolati. C: come B, più i valori dei file di configurazione letti dai parser ufficiali | Host esatto e classe della destinazione | `benchmarks/service-hosts/` |
 | 3. Tecnologie per modulo (`stack_review`) | Nessuna domanda nomina una delle 638 tecnologie mancanti | A: domande di oggi. B: domande costruite dalle tecnologie mancanti, con le prove dell’incrocio con l’indice | Tecnologie vere recuperate, false aggiunte | `benchmarks/step4-value/`, con indici completi dal container |
-| 4. Interfacce (`daodan.ui`) | Già forte: da 5 a 33 su 40. In una ripetizione 35 esempi di una libreria sono chiamati interfacce | A: richiesta di oggi. B: variante sul solo caso che sbaglia | Interfacce giuste, spurie | `benchmarks/step4-value/` |
+| 4. Interfacce (`daodan.ui`) | Già forte: da 5 a 33 su 40, con i dati del container da 8 a 33–35. In tre ripetizioni su sei 35 esempi di una libreria sono chiamati interfacce | A: richiesta di oggi. B: variante sul solo caso che sbaglia | Interfacce giuste, spurie | `benchmarks/step4-value/` |
 | 5. Regole dei collegamenti, percorsi d’evento e mappa di sistema (passo 8) | Vedi [§4.3 della specifica](../specs/proposed/ia-revisione-cumulativa.md#43-che-cosa-aggiunge-oggi-la-sintesi) | Varianti di contesto e di formulazione | Collegamenti e parti verificati | `benchmarks/map-synthesis/` |
 
-- [ ] Esperimenti 1 e 2: i primi a partire.
+- [x] Esperimento 1: misurato il 27 dicembre 2026 su 40 progetti, con e senza container.
+- [ ] Esperimento 2: il prossimo.
 - [x] Esperimento 3, [prima misura delle domande](../../benchmarks/step4-value/resoconto-stack-2026-12-27.md).
   Due indici completi su sei. L’incrocio tra dichiarazione e uso rende raggiungibili
   24 omissioni etichettate. La variante con Janura introduce anche contestazioni errate.

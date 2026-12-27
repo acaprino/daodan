@@ -1,0 +1,114 @@
+{
+ "commit": "451a2bc03644c2b70fb28a808313d12989bfa8e3",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 6,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "c",
+    "dependabot",
+    "github.actions",
+    "nix",
+    "zig"
+   ],
+   "tool": "zig",
+   "unit": "libxev"
+  },
+  {
+   "described": false,
+   "libraries": 12,
+   "root": "website",
+   "signal": true,
+   "technologies": [
+    "css",
+    "eslint",
+    "javascript",
+    "jsx",
+    "nextjs",
+    "nodejs",
+    "npm",
+    "react",
+    "react-dom",
+    "typescript"
+   ],
+   "tool": "npm",
+   "unit": "website"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "website": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "website": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "c",
+  "css",
+  "dependabot",
+  "eslint",
+  "github.actions",
+  "javascript",
+  "jsx",
+  "nextjs",
+  "nix",
+  "nodejs",
+  "npm",
+  "react",
+  "react-dom",
+  "typescript",
+  "zig"
+ ]
+}

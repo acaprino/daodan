@@ -1,0 +1,374 @@
+{
+ "commit": "63e9150ca17af4ed05880d4245e486481f73fcb4",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "worker",
+   "signal": true,
+   "technologies": [
+    "csharp",
+    "docker",
+    "dotnet",
+    "json-net",
+    "msbuild",
+    "nuget",
+    "postgresql",
+    "redis"
+   ],
+   "tool": "dotnet",
+   "unit": "Worker"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "postgresql"
+   ],
+   "tool": "docker-compose",
+   "unit": "db"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "postgresql",
+    "python",
+    "redis"
+   ],
+   "tool": null,
+   "unit": "project"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "redis"
+   ],
+   "tool": "docker-compose",
+   "unit": "redis"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "docker",
+    "docker-compose"
+   ],
+   "tool": "docker-compose",
+   "unit": "result@."
+  },
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "result",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "css",
+    "docker",
+    "docker-compose",
+    "express",
+    "javascript",
+    "nodejs",
+    "npm",
+    "postgresql",
+    "redis",
+    "socketio"
+   ],
+   "tool": "npm",
+   "unit": "result@result"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "docker",
+    "docker-compose"
+   ],
+   "tool": "docker-compose",
+   "unit": "seed"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "docker",
+    "docker-compose"
+   ],
+   "tool": "docker-compose",
+   "unit": "vote@."
+  },
+  {
+   "described": false,
+   "libraries": 3,
+   "root": "vote",
+   "signal": false,
+   "technologies": [
+    "css",
+    "docker",
+    "flask",
+    "gunicorn",
+    "pip",
+    "python",
+    "redis"
+   ],
+   "tool": "python",
+   "unit": "vote@vote"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "docker",
+    "docker-compose"
+   ],
+   "tool": "docker-compose",
+   "unit": "worker"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "Worker": [
+    [
+     "json-net",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ]
+   ],
+   "db": [
+    [
+     "postgresql",
+     "scope"
+    ]
+   ],
+   "project": [
+    [
+     "github-actions:dockersamples/.github",
+     "omission"
+    ],
+    [
+     "github-actions:dockersamples/.github/.github/workflows/reusable-docker-build.yaml",
+     "omission"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ]
+   ],
+   "redis": [
+    [
+     "redis",
+     "scope"
+    ]
+   ],
+   "result@result": [
+    [
+     "express",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "socketio",
+     "scope"
+    ]
+   ],
+   "vote@vote": [
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "gunicorn",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "Worker": [
+    [
+     "json-net",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ]
+   ],
+   "db": [
+    [
+     "postgresql",
+     "scope"
+    ]
+   ],
+   "project": [
+    [
+     "github-actions:dockersamples/.github",
+     "omission"
+    ],
+    [
+     "github-actions:dockersamples/.github/.github/workflows/reusable-docker-build.yaml",
+     "omission"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ]
+   ],
+   "redis": [
+    [
+     "redis",
+     "scope"
+    ]
+   ],
+   "result@result": [
+    [
+     "express",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "socketio",
+     "scope"
+    ]
+   ],
+   "vote@vote": [
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "gunicorn",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "csharp",
+  "css",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "dotnet",
+  "express",
+  "flask",
+  "github.actions",
+  "gunicorn",
+  "javascript",
+  "json-net",
+  "msbuild",
+  "nodejs",
+  "npm",
+  "nuget",
+  "pip",
+  "postgresql",
+  "python",
+  "redis",
+  "socketio"
+ ]
+}

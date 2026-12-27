@@ -1,0 +1,734 @@
+{
+ "commit": "ecf2f4df89199e5d9e101484c990a6652bcf9065",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "src/Clean.Architecture.AspireHost",
+   "signal": true,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "dotnet-aspire",
+    "messagepack-dotnet",
+    "microsoft-sql-server",
+    "msbuild",
+    "nuget"
+   ],
+   "tool": "dotnet",
+   "unit": "Clean.Architecture.AspireHost"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "tests/Clean.Architecture.AspireTests",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "dotnet-aspire",
+    "msbuild",
+    "nuget",
+    "xunit"
+   ],
+   "tool": "dotnet",
+   "unit": "Clean.Architecture.AspireTests"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "src/Clean.Architecture.Core",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "nuget"
+   ],
+   "tool": "dotnet",
+   "unit": "Clean.Architecture.Core"
+  },
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "tests/Clean.Architecture.FunctionalTests",
+   "signal": false,
+   "technologies": [
+    "aspnetcore",
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "nuget",
+    "testcontainers",
+    "xunit"
+   ],
+   "tool": "dotnet",
+   "unit": "Clean.Architecture.FunctionalTests"
+  },
+  {
+   "described": false,
+   "libraries": 16,
+   "root": "src/Clean.Architecture.Infrastructure",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "entity-framework-core",
+    "microsoft-sql-server",
+    "msbuild",
+    "nuget",
+    "sqlite"
+   ],
+   "tool": "dotnet",
+   "unit": "Clean.Architecture.Infrastructure"
+  },
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "tests/Clean.Architecture.IntegrationTests",
+   "signal": false,
+   "technologies": [
+    "aspnetcore",
+    "csharp",
+    "dotnet",
+    "entity-framework-core",
+    "msbuild",
+    "nuget",
+    "xunit"
+   ],
+   "tool": "dotnet",
+   "unit": "Clean.Architecture.IntegrationTests"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "src/Clean.Architecture.ServiceDefaults",
+   "signal": false,
+   "technologies": [
+    "aspnetcore",
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "nuget",
+    "opentelemetry"
+   ],
+   "tool": "dotnet",
+   "unit": "Clean.Architecture.ServiceDefaults"
+  },
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "tests/Clean.Architecture.UnitTests",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "nuget",
+    "xunit"
+   ],
+   "tool": "dotnet",
+   "unit": "Clean.Architecture.UnitTests"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "src/Clean.Architecture.UseCases",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "nuget"
+   ],
+   "tool": "dotnet",
+   "unit": "Clean.Architecture.UseCases"
+  },
+  {
+   "described": false,
+   "libraries": 12,
+   "root": "src/Clean.Architecture.Web",
+   "signal": true,
+   "technologies": [
+    "aspnetcore",
+    "csharp",
+    "dotnet",
+    "entity-framework-core",
+    "fastendpoints",
+    "msbuild",
+    "nuget"
+   ],
+   "tool": "dotnet",
+   "unit": "Clean.Architecture.Web"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "MinimalClean",
+   "signal": false,
+   "technologies": [],
+   "tool": "dotnet",
+   "unit": "MinimalClean"
+  },
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "MinimalClean/src/MinimalClean.Architecture.AspireHost",
+   "signal": true,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "dotnet-aspire",
+    "microsoft-sql-server",
+    "msbuild",
+    "nuget",
+    "opentelemetry"
+   ],
+   "tool": "dotnet",
+   "unit": "MinimalClean.Architecture.AspireHost"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults",
+   "signal": false,
+   "technologies": [
+    "aspnetcore",
+    "csharp",
+    "dotnet",
+    "msbuild",
+    "nuget",
+    "opentelemetry"
+   ],
+   "tool": "dotnet",
+   "unit": "MinimalClean.Architecture.ServiceDefaults"
+  },
+  {
+   "described": false,
+   "libraries": 27,
+   "root": "MinimalClean/src/MinimalClean.Architecture.Web",
+   "signal": true,
+   "technologies": [
+    "aspnetcore",
+    "csharp",
+    "dotnet",
+    "entity-framework-core",
+    "fastendpoints",
+    "microsoft-sql-server",
+    "msbuild",
+    "nuget"
+   ],
+   "tool": "dotnet",
+   "unit": "MinimalClean.Architecture.Web"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "sample/src/NimblePros.SampleToDo.AspireHost",
+   "signal": true,
+   "technologies": [],
+   "tool": "dotnet",
+   "unit": "NimblePros.SampleToDo.AspireHost"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "sample/src/NimblePros.SampleToDo.Core",
+   "signal": false,
+   "technologies": [],
+   "tool": "dotnet",
+   "unit": "NimblePros.SampleToDo.Core"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "sample/tests/NimblePros.SampleToDo.FunctionalTests",
+   "signal": false,
+   "technologies": [],
+   "tool": "dotnet",
+   "unit": "NimblePros.SampleToDo.FunctionalTests"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "sample/src/NimblePros.SampleToDo.Infrastructure",
+   "signal": false,
+   "technologies": [],
+   "tool": "dotnet",
+   "unit": "NimblePros.SampleToDo.Infrastructure"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "sample/tests/NimblePros.SampleToDo.IntegrationTests",
+   "signal": false,
+   "technologies": [],
+   "tool": "dotnet",
+   "unit": "NimblePros.SampleToDo.IntegrationTests"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "sample/src/NimblePros.SampleToDo.ServiceDefaults",
+   "signal": false,
+   "technologies": [],
+   "tool": "dotnet",
+   "unit": "NimblePros.SampleToDo.ServiceDefaults"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "sample/tests/NimblePros.SampleToDo.UnitTests",
+   "signal": false,
+   "technologies": [],
+   "tool": "dotnet",
+   "unit": "NimblePros.SampleToDo.UnitTests"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "sample/src/NimblePros.SampleToDo.UseCases",
+   "signal": false,
+   "technologies": [],
+   "tool": "dotnet",
+   "unit": "NimblePros.SampleToDo.UseCases"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "sample/src/NimblePros.SampleToDo.Web",
+   "signal": true,
+   "technologies": [],
+   "tool": "dotnet",
+   "unit": "NimblePros.SampleToDo.Web"
+  },
+  {
+   "described": false,
+   "libraries": 47,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "dependabot",
+    "github.actions",
+    "github.codeql",
+    "github.pages",
+    "hugo",
+    "nodejs"
+   ],
+   "tool": "dotnet",
+   "unit": "project"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "sample",
+   "signal": false,
+   "technologies": [],
+   "tool": "dotnet",
+   "unit": "sample"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "Clean.Architecture.AspireHost": [
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "messagepack-dotnet",
+     "scope"
+    ],
+    [
+     "microsoft-sql-server",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.AspireTests": [
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "xunit",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.FunctionalTests": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "testcontainers",
+     "scope"
+    ],
+    [
+     "xunit",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.Infrastructure": [
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "microsoft-sql-server",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.IntegrationTests": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "xunit",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.ServiceDefaults": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.UnitTests": [
+    [
+     "xunit",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.Web": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "fastendpoints",
+     "scope"
+    ]
+   ],
+   "MinimalClean.Architecture.AspireHost": [
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "microsoft-sql-server",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ]
+   ],
+   "MinimalClean.Architecture.ServiceDefaults": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ]
+   ],
+   "MinimalClean.Architecture.Web": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "fastendpoints",
+     "scope"
+    ],
+    [
+     "microsoft-sql-server",
+     "scope"
+    ]
+   ],
+   "project": [
+    [
+     "github-actions:NuGet/login",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:dotnet-sdk",
+     "omission"
+    ],
+    [
+     "github-actions:nuget/setup-nuget",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "hugo",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "Clean.Architecture.AspireHost": [
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "messagepack-dotnet",
+     "scope"
+    ],
+    [
+     "microsoft-sql-server",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.AspireTests": [
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "xunit",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.FunctionalTests": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "testcontainers",
+     "scope"
+    ],
+    [
+     "xunit",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.Infrastructure": [
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "microsoft-sql-server",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.IntegrationTests": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "xunit",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.ServiceDefaults": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.UnitTests": [
+    [
+     "xunit",
+     "scope"
+    ]
+   ],
+   "Clean.Architecture.Web": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "fastendpoints",
+     "scope"
+    ]
+   ],
+   "MinimalClean.Architecture.AspireHost": [
+    [
+     "dotnet-aspire",
+     "scope"
+    ],
+    [
+     "microsoft-sql-server",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ]
+   ],
+   "MinimalClean.Architecture.ServiceDefaults": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ]
+   ],
+   "MinimalClean.Architecture.Web": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "entity-framework-core",
+     "scope"
+    ],
+    [
+     "fastendpoints",
+     "scope"
+    ],
+    [
+     "microsoft-sql-server",
+     "scope"
+    ]
+   ],
+   "project": [
+    [
+     "github-actions:NuGet/login",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:dotnet-sdk",
+     "omission"
+    ],
+    [
+     "github-actions:nuget/setup-nuget",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "hugo",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "aspnetcore",
+  "csharp",
+  "dependabot",
+  "dotnet",
+  "dotnet-aspire",
+  "entity-framework-core",
+  "fastendpoints",
+  "github.actions",
+  "github.codeql",
+  "github.pages",
+  "hugo",
+  "messagepack-dotnet",
+  "microsoft-sql-server",
+  "msbuild",
+  "nodejs",
+  "nuget",
+  "opentelemetry",
+  "sqlite",
+  "testcontainers",
+  "xunit"
+ ]
+}

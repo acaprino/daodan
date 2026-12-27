@@ -7,11 +7,13 @@
     python benchmarks/step4-value/value.py ceiling
     python benchmarks/step4-value/value.py scopes
     python benchmarks/step4-value/value.py crossing [folder of a record with an index]
+    python benchmarks/step4-value/value.py collect <folder of the downloaded logs> <folder outside the repository>
     pytest --noconftest benchmarks/step4-value/value.py
 
 `capture` fetches a project at its pin and runs steps 1 to 4 on it with no model and no container, so nothing of the project
 runs. It writes `cases/<case>.json` (ids, folders and counts, no text of the project) and keeps the inputs of the two asked
-tasks in the folder. `ask` sends those inputs with the code of step 4, one call at a time. `score` and `ceiling` read files.
+tasks in the folder. `test_container_capture` does the same in Daodan's container, on GitHub Actions, and `collect` reads
+its logs; `--container` scores them. `ask` sends those inputs with the code of step 4, one call at a time. `score` and `ceiling` read files.
 """
 from __future__ import annotations
 
@@ -29,12 +31,15 @@ import tempfile
 import time
 from unittest import mock
 
+import pytest
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 EXAMPLES, CASES = REPO / "examples", HERE / "cases"
 sys.path[:0] = [str(REPO), str(REPO / "tests"), str(REPO / "tests" / "references"), str(REPO / "benchmarks" / "run-review")]
 
 PROFILE, REPEATS, SIZE = "janura-bench", 3, 40
+SMOKE, SHARDS = "DAODAN_STEP4_VALUE_SMOKE", 10
 # The instruction of `runnable` was tuned on these (`benchmarks/box-context`), the rest were read in `run-review`.
 SEEN = frozenset("""actual biff czkawka fiber-go-template healthchecks javapoet linkding mealie otel-demo python-semver
     simplenote-electron tududi zls alacritty robot-shop convertx paperless-ngx normcap""".split())
@@ -72,11 +77,48 @@ def _questions(record: dict, facts: dict, graph: dict, names: dict) -> dict:
         return {"sent": sent, "open": asked(stack_review.build(record, facts, graph, stack_review.ON))}
 
 
-def capture_one(case: str, work: Path) -> str:
-    from daodan.core import llm_orchestrator, modules, pipeline, snapshot, technologies, ui_context
+def facts_of(manifest: Path, commit: str) -> dict:
+    """The record of a case: ids, folders and counts of steps 1 to 4, no text of the project."""
+    from daodan.core import modules, technologies
     from daodan.core.delegated_tasks import commands, hosts, runnable
     from daodan.core.dynamic import app
+    facts, record = commands._premap(manifest), technologies.recorded(manifest)
+    graph = modules.load_graph(modules.graph_name(manifest))
+    units, given = commands._units(graph), runnable.given(manifest)
+    stack = {one["id"]: one for one in record["units"]}
+    shown = app.surfaces(record["units"], shown=True)
+    for start in facts.get("starts") or ():
+        if start.get("surface"):
+            root = app.posixpath.normpath(str(start.get("root") or "."))
+            shown[root] = sorted({*shown.get(root, ()), start["surface"]})
+    rows = [{"unit": row["unit"], "root": app.posixpath.normpath(row["root"]),
+             "tool": commands._tool(next(m for m in graph["modules"] if m["id"] == row["id"])),
+             "technologies": sorted(stack.get(row["id"], {}).get("technologies") or ()),
+             "libraries": len(stack.get(row["id"], {}).get("libraries") or ()),
+             "described": bool(row["says"]), "signal": bool(row["starts"] or row["entries"])}
+            for row in given["modules"]]
+    sites = hosts.given(manifest, record=record)["sites"]
+    return {
+        "commit": commit, "modules": rows, "surfaces": {k: v for k, v in sorted(shown.items()) if v},
+        "stack": _questions(record, facts, graph, units),
+        "technologies": sorted(one["id"] for one in record["technologies"]),
+        "mentioned": sorted(one["id"] for one in record["mentioned"]),
+        "sites": {basis: dict(sorted(Counter(s["tech"] for s in sites if s["basis"] == basis).items()))
+                  for basis in ("literal", "domain", "variable")}}
+
+
+def inputs_of(manifest: Path) -> dict:
+    """What the two asked tasks send for this snapshot. It quotes the project: it stays out of the repository."""
+    from daodan.core import llm_orchestrator, ui_context
+    from daodan.core.delegated_tasks import runnable
     from daodan.ui import packet as ui_packet
+    prompt = ui_packet.masked_prompt(ui_context.build_packet(manifest), llm_orchestrator.mask_prompt)
+    return {"prompt": prompt, "given": runnable.given(manifest)}
+
+
+def capture_one(case: str, work: Path) -> str:
+    from daodan.core import pipeline, snapshot
+    from daodan.core.delegated_tasks import hosts, runnable
     from real_build_tools import checkout_source
 
     for name in list(os.environ):  # no step may ask a model, and no tool of a step has a key to read
@@ -93,33 +135,11 @@ def capture_one(case: str, work: Path) -> str:
         for name in ("ui.json", runnable.FILE, "stack-review-box.json", hosts.FILE):
             if (path := manifest.with_name(name)).is_file() and read(path).get("state") != "stub":
                 raise RuntimeError(f"{name} is not a stub: a model may have answered")
-        facts, record = commands._premap(manifest), technologies.recorded(manifest)
-        graph = modules.load_graph(modules.graph_name(manifest))
-        units, given = commands._units(graph), runnable.given(manifest)
-        stack = {one["id"]: one for one in record["units"]}
-        shown = app.surfaces(record["units"], shown=True)
-        for start in facts.get("starts") or ():
-            if start.get("surface"):
-                root = app.posixpath.normpath(str(start.get("root") or "."))
-                shown[root] = sorted({*shown.get(root, ()), start["surface"]})
-        rows = [{"unit": row["unit"], "root": app.posixpath.normpath(row["root"]),
-                 "tool": commands._tool(next(m for m in graph["modules"] if m["id"] == row["id"])),
-                 "technologies": sorted(stack.get(row["id"], {}).get("technologies") or ()),
-                 "libraries": len(stack.get(row["id"], {}).get("libraries") or ()),
-                 "described": bool(row["says"]), "signal": bool(row["starts"] or row["entries"])}
-                for row in given["modules"]]
-        sites = hosts.given(manifest, record=record)["sites"]
-        write(CASES / f"{case}.json", {
-            "commit": source["commit"], "modules": rows, "surfaces": {k: v for k, v in sorted(shown.items()) if v},
-            "stack": _questions(record, facts, graph, units),
-            "technologies": sorted(one["id"] for one in record["technologies"]),
-            "mentioned": sorted(one["id"] for one in record["mentioned"]),
-            "sites": {basis: dict(sorted(Counter(s["tech"] for s in sites if s["basis"] == basis).items()))
-                      for basis in ("literal", "domain", "variable")}})
+        record = facts_of(manifest, source["commit"])
+        write(CASES / f"{case}.json", record)
         if case in sample():
-            prompt = ui_packet.masked_prompt(ui_context.build_packet(manifest), llm_orchestrator.mask_prompt)
-            write(work / "inputs" / f"{case}.json", {"prompt": prompt, "given": given})
-        return f"{case} {round(time.perf_counter() - started)}s {len(rows)} modules"
+            write(work / "inputs" / f"{case}.json", inputs_of(manifest))
+        return f"{case} {round(time.perf_counter() - started)}s {len(record['modules'])} modules"
     except Exception as error:  # noqa: BLE001 - a case that fails is told and left out, the others go on
         return f"{case} FAILED {type(error).__name__}: {str(error)[:200]}"
     finally:
@@ -136,6 +156,27 @@ def capture(work: Path, cases: list[str], jobs: int) -> None:
         for line in pool.map(capture_one, [c for c in wanted if cases or not (CASES / f"{c}.json").is_file()],
                              [work] * len(wanted)):
             print(line, flush=True)
+
+
+def masked(value):
+    """`value` with the secrets Daodan's rules find masked in each text: the artifacts of a run are public."""
+    from daodan.core import secret_mask
+    if isinstance(value, str):
+        return secret_mask.mask_prompt(value)
+    if isinstance(value, dict):
+        return {key: masked(one) for key, one in value.items()}
+    return [masked(one) for one in value] if isinstance(value, list) else value
+
+
+def collect(downloaded: Path, work: Path) -> None:
+    """The cases of the runs in the container: their records in `container/`, their inputs in the folder `ask` reads."""
+    for path in sorted(downloaded.rglob("*.log")):
+        if path.stem not in sample():
+            continue
+        held = read(path)
+        write(CASES / path.name.replace(".log", ".json"), held["record"])
+        write(work / "inputs" / f"{path.stem}.json", held["inputs"])
+        print(path.stem, len(held["record"]["modules"]), "modules", flush=True)
 
 
 # --- ask -------------------------------------------------------------------------------------------------------------
@@ -424,16 +465,23 @@ def scopes() -> dict:
 
 
 def main(argv: list[str]) -> int:
+    global CASES
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("sample", "capture", "ask", "score", "ceiling", "scopes", "crossing"))
+    parser.add_argument("command", choices=("sample", "capture", "ask", "score", "ceiling", "scopes", "crossing",
+                                            "collect"))
     parser.add_argument("paths", nargs="*")
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--repeat", type=int, action="append", help="ask only this repetition, in a file of its own")
+    parser.add_argument("--container", action="store_true", help="the records of the runs in the container")
     args = parser.parse_args(argv)
+    if args.container or args.command == "collect":
+        CASES = HERE / "container"
     if args.command == "sample":
         print("\n".join(sample()))
     elif args.command == "capture":
         capture(Path(args.paths[0]).resolve(), args.paths[1:], args.jobs)
+    elif args.command == "collect":
+        collect(Path(args.paths[0]), Path(args.paths[1]))
     elif args.command == "ask":
         ask(Path(args.paths[0]), Path(args.paths[1]), args.repeat or list(range(1, REPEATS + 1)))
     elif args.command == "score":
@@ -485,6 +533,35 @@ def test_a_unit_that_holds_a_module_daodan_did_not_split_is_merged():
 
 def test_the_sample_is_fixed_and_unseen():
     assert len(sample()) == len(set(sample())) == SIZE and not SEEN & set(sample())
+
+
+# The capture in Daodan's container (`windows-containers.yml` sets the variable): `-k "container and v1"` is one shard.
+
+@pytest.mark.skipif(not os.environ.get(SMOKE), reason=f"set {SMOKE}=1: it runs the build tools of each case in Kiri")
+@pytest.mark.timeout(8400)  # the workflow's own ends pytest on Windows, and the later cases of the shard with it
+@pytest.mark.parametrize("case", [pytest.param(case, id=f"v{index % SHARDS + 1:02d}-{case}") for index, case in enumerate(sample())])  # `v01` to `v10`
+def test_container_capture(tmp_path, monkeypatch, case):
+    sys.path.insert(0, str(REPO / "benchmarks" / "step4-baseline"))
+    import baseline
+    for name, value in (("COUNT", "1"), ("KEY_0", "core.longpaths"), ("VALUE_0", "true")):
+        monkeypatch.setenv(f"GIT_CONFIG_{name}", value)  # some of these projects have paths longer than Windows takes
+    work = tmp_path / "work"
+    try:
+        with baseline.no_model():
+            run, _ = baseline.run_steps(case, "container", work)
+            manifest = run / "snapshot" / "manifest.sqlite"
+            held = {"record": facts_of(manifest, read(EXAMPLES / case / "source.json")["commit"]),
+                    "inputs": inputs_of(manifest)}
+            text = json.dumps(masked(held), sort_keys=True, ensure_ascii=False)
+        (tmp_path / f"{case}.log").write_text(text, encoding="utf-8", newline="\n")  # the workflow keeps every `.log`
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def test_a_secret_leaves_masked():
+    token = "ghp_" + hashlib.sha256(b"synthetic map fixture").hexdigest()[:36]
+    held = masked({"given": {"modules": [{"says": f"key {token}", "files": 3}]}})
+    assert token not in json.dumps(held) and held["given"]["modules"][0]["files"] == 3
 
 
 if __name__ == "__main__":
