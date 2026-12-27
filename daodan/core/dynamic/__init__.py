@@ -1678,8 +1678,8 @@ def _step_gaps(stepped: list[dict], ran: str = "the tests") -> list[dict]:
             name = f" ({row['name']})" if row.get("name") else ""
             found.setdefault(("ci_step_incomplete", row["declared_in"], None), {
                 "kind": "ci_step_incomplete", "path": row["declared_in"],
-                "detail": f"{row['declared_in']}{name}: it writes {', '.join(row['wrote'])}, which only GitHub's "
-                          f"runner reads: what it sets reaches no later step; {ran} ran without it"})
+                "detail": f"{row['declared_in']}{name}: it writes {', '.join(row['wrote'])}, which only the CI's "
+                          f"own runner reads: what it sets reaches no later step; {ran} ran without it"})
         if row.get("outcome") == "exited" and row.get("exit_code") == 0 or (
                 row.get("outcome") == "not_run" and row["declared_in"] in started):
             continue

@@ -99,6 +99,8 @@ def imaged(item: dict) -> bool:
 
 def nearest_toolchains(stated, root: str, tools) -> list[dict]:
     """Prefer the nearest native runtime declaration; a container file describes its image at that root."""
+    from daodan.core.premap import renovate
+
     nearest: dict[str, tuple[tuple[int, bool], list[dict]]] = {}
     for item in stated:
         tool = item.get("tool")
@@ -107,7 +109,7 @@ def nearest_toolchains(stated, root: str, tools) -> list[dict]:
         source = (item.get("declared_in") or "").partition("#")[0]
         directory = (
             posixpath.normpath(item["root"]) if item.get("root")
-            else "." if source.startswith(".github/workflows/")
+            else "." if renovate.in_workflows(source)
             else folder_of(source) if source else "."
         )
         if not inside(root, directory):

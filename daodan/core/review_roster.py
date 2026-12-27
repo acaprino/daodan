@@ -172,7 +172,7 @@ TECHNOLOGY_IMPORTS = {"stripe": ("stripe", "@stripe")}
 IMPORT_LANGUAGES = {"python", "javascript", "typescript"}
 # Boundary names are repository paths, never regular expressions over source.
 BOUNDARIES = {
-    "build-release": r"(^|/)(\.github/workflows/|\.gitlab-ci\.ya?ml$|Jenkinsfile$|azure-pipelines\.ya?ml$|\.circleci/)",
+    "build-release": r"(^|/)(\.(?:github|forgejo|gitea)/workflows/|\.gitlab-ci\.ya?ml$|Jenkinsfile$|azure-pipelines\.ya?ml$|\.circleci/)",
     "deployment-boundary": r"(^|/)(k8s|kubernetes|helm|deploy(?:ment)?|infra(?:structure)?)(/|\.)|\.tf$|(^|/)Dockerfile(\.|$)",
     "memory-safety": r"\.(c|cc|cpp|cxx|h|hh|hpp|hxx|m|mm|zig)$|(^|/)(ffi|unsafe|native|bindings)(/|\.)",
     "client-context": r"(^|/)(post[-_]?message|client[-_]?context|window[-_]?message|webview|cross[-_]?origin)(/|\.)",
@@ -271,7 +271,7 @@ SIGNAL_PATHS = {
     "accessibility": re.compile(r"\.(?:html?|xhtml|jsx|tsx|vue|svelte|css|scss|less)(?:\.j2)?$", re.IGNORECASE),
     "performance": re.compile(r"\.sql$|(?:^|/)(?:queries|cache|caching|pagination|rate[-_]?limit)(?:/|\.|$)", re.IGNORECASE),
     "operability": re.compile(
-        r"(?:^|/)(?:\.github/workflows|deploy(?:ment)?|infra(?:structure)?|k8s|kubernetes|helm|"
+        r"(?:^|/)(?:\.(?:github|forgejo|gitea)/workflows|deploy(?:ment)?|infra(?:structure)?|k8s|kubernetes|helm|"
         r"migrations?|backup|restore)(?:/|\.|$)|(?:^|/)(?:Dockerfile(?:\.[^/]+)?|"
         r"(?:docker-)?compose[^/]*\.ya?ml)$|\.(?:tf|tfvars)$", re.IGNORECASE),
     "tauri": re.compile(r"(?:^|/)src-tauri/|(?:^|/)tauri(?:\.[^/]+)?\.conf\.json$|(?:^|/)capabilities/[^/]+\.json$"),

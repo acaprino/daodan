@@ -834,15 +834,13 @@ def test_other_ci_detects_hidden_ci_directories(tmp_path):
         ".buildkite/pipeline.yml": "steps: []\n",
         ".woodpecker/ci.yml": "steps: {}\n",
         ".crow/ci.yml": "steps: {}\n",
-        ".gitea/workflows/ci.yml": "on: push\n",
-        ".forgejo/workflows/ci.yml": "on: push\n",
-        ".github/workflows/ci.yml": "on: push\n",
     }
+    read = {f"{folder}/ci.yml": "on: push\n" for folder in renovate.WORKFLOW_FOLDERS}
     with context(tmp_path, {"README.md": "# demo\n"}) as ctx:
-        write(Path(ctx.root), hidden)
+        write(Path(ctx.root), {**hidden, **read})
         found = {gap["path"] for gap in renovate._other_ci(ctx) if gap["kind"] == "ci_not_read"}
-    assert set(hidden) - {".github/workflows/ci.yml"} <= found
-    assert ".github/workflows/ci.yml" not in found
+    assert set(hidden) <= found
+    assert not set(read) & found
 
 
 def test_setup_tools_skips_foreign_and_rejects_escaped_or_multiline_versions():
@@ -928,7 +926,8 @@ def test_runner_filters_jvm_non_tests_and_pytest_targets_skip_flag_values():
     assert junit == ["api/pyproject.toml", "worker/pyproject.toml"]
 
 
-# ------------------------------------------- Lotto 1: 21-service CI visibility & ci_not_read matrix
+# ------------------------------------------- Lotto 1: CI visibility & ci_not_read matrix of the services not read
+# (the numbers are the plan's; 2 and 3, Forgejo and Gitea Actions, are read: tests/test_forgejo_gitea_actions.py)
 
 CI_VISIBILITY_MATRIX: tuple[tuple[str, tuple[str, ...]], ...] = (
     # 1. Jenkins
@@ -936,10 +935,6 @@ CI_VISIBILITY_MATRIX: tuple[tuple[str, tuple[str, ...]], ...] = (
         "Jenkinsfile", ".jenkins/Jenkinsfile", ".jenkins/pipeline.yml", ".jenkins/build.groovy",
         "services/api/Jenkinsfile",
     )),
-    # 2. Forgejo Actions
-    ("forgejo", (".forgejo/workflows/ci.yml", ".forgejo/workflows/release.yaml", "services/api/.forgejo/workflows/ci.yml")),
-    # 3. Gitea Actions
-    ("gitea", (".gitea/workflows/ci.yml", ".gitea/workflows/release.yaml", "services/api/.gitea/workflows/ci.yml")),
     # 4. Travis CI
     ("travis-ci", (".travis.yml", ".travis.yaml", "services/api/.travis.yml")),
     # 5. Google Cloud Build
@@ -982,8 +977,6 @@ CI_VISIBILITY_MATRIX: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 EXPECTED_CI_MANAGERS: dict[str, list[str]] = {
     "jenkins": ["jenkins"],
-    "forgejo": ["github-actions"],
-    "gitea": ["github-actions"],
     "travis-ci": ["travis"],
     "google-cloud-build": ["cloudbuild"],
     "buildkite": ["buildkite"],
@@ -1011,11 +1004,19 @@ NESTED_UNREAD_PIPELINES_OF_READ_SYSTEMS: tuple[tuple[str, list[str]], ...] = (
     ("services/api/.gitlab-ci.yml", ["gitlabci"]),
     (".gitlab-ci.yaml", ["gitlabci"]),
     ("services/api/.github/workflows/ci.yml", ["github-actions"]),
+    ("services/api/.forgejo/workflows/ci.yml", ["github-actions"]),
+    ("services/api/.gitea/workflows/ci.yml", ["github-actions"]),
+    (".forgejo/workflows/nightly/ci.yml", ["github-actions"]),
+    (".gitea/workflows/nightly/ci.yml", ["github-actions"]),
 )
 
 READ_CI_PIPELINES: tuple[str, ...] = (
     ".github/workflows/ci.yml",
     ".github/workflows/release.yaml",
+    ".forgejo/workflows/ci.yml",
+    ".forgejo/workflows/release.yaml",
+    ".gitea/workflows/ci.yml",
+    ".gitea/workflows/release.yaml",
     ".gitlab-ci.yml",
     ".build.yml",
     ".builds/linux.yml",
@@ -1049,6 +1050,8 @@ NON_CI_FILES: dict[str, str] = {
     "charts/shop/templates/deployment.yaml": "apiVersion: apps/v1\nkind: Deployment\n",
     ".teamcity/pom.xml": "<project><modelVersion>4.0.0</modelVersion></project>\n",
     ".github/dependabot.yml": "version: 2\nupdates: []\n",
+    ".forgejo/actions/my-action/action.yml": "name: Local action\nruns:\n  using: composite\n  steps: []\n",
+    ".gitea/ISSUE_TEMPLATE/bug.yml": "name: Bug\nbody: []\n",
 }
 
 EXCLUDED_UNTRACKED_CI_FILES: tuple[str, ...] = (
@@ -1084,7 +1087,7 @@ def _sample_ci_content(rel: str) -> str:
 def _build_ci_checkout(tmp_path: Path, *, with_git: bool) -> tuple[Path, set[str]]:
     import subprocess
 
-    assert len(CI_VISIBILITY_MATRIX) == 21
+    assert len(CI_VISIBILITY_MATRIX) == 19
     project = tmp_path / ("repo-git" if with_git else "repo-nogit")
     tracked_contents = {
         **NON_CI_FILES,
@@ -1141,7 +1144,7 @@ def test_formats_register_and_linguist_catalog_cover_ci_manifests_and_dot_direct
 
 
 @pytest.mark.parametrize("service,paths", CI_VISIBILITY_MATRIX, ids=[s for s, _ in CI_VISIBILITY_MATRIX])
-def test_ci_pipeline_pattern_matrix_matches_each_of_the_21_services(service: str, paths: tuple[str, ...]):
+def test_ci_pipeline_pattern_matrix_matches_each_service_not_read(service: str, paths: tuple[str, ...]):
     assert paths, service
     expected = EXPECTED_CI_MANAGERS[service]
     for rel in paths:
@@ -1312,13 +1315,13 @@ def test_module_commands_exposes_teamcity_and_shared_root_unread_ci_across_monor
         "apps/web/index.ts": "export const ok = 1;\n",
         "Jenkinsfile": _sample_ci_content("Jenkinsfile"),
         ".tekton/pipeline.yaml": _sample_ci_content(".tekton/pipeline.yaml"),
-        ".forgejo/workflows/ci.yml": _sample_ci_content(".forgejo/workflows/ci.yml"),
+        ".circleci/config.yml": _sample_ci_content(".circleci/config.yml"),
         ".azure-pipelines/ci.yml": _sample_ci_content(".azure-pipelines/ci.yml"),
         "concourse-ci/pipeline.yml": _sample_ci_content("concourse-ci/pipeline.yml"),
         ".teamcity/settings.kts": _sample_ci_content(".teamcity/settings.kts"),
     })
     shared_ci = (
-        "Jenkinsfile", ".tekton/pipeline.yaml", ".forgejo/workflows/ci.yml",
+        "Jenkinsfile", ".tekton/pipeline.yaml", ".circleci/config.yml",
         ".azure-pipelines/ci.yml", "concourse-ci/pipeline.yml", ".teamcity/settings.kts",
     )
     with module_commands.prepared(_run_manifest(rootless, "r2")) as (given, _):

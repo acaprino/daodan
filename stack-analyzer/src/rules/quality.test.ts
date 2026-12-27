@@ -334,6 +334,8 @@ const sharedReaderIds = [
   'crates-io',
   'exunit',
   'ffmpeg',
+  'forgejo.actions',
+  'gitea.actions',
   'googlefonts',
   'istio',
   'jsdelivr',

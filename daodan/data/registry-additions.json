@@ -2619,6 +2619,12 @@
    "by": "catalog"
   },
   {
+   "id": "forgejo.actions",
+   "site": "https://forgejo.org/docs/latest/user/actions/",
+   "category": "service",
+   "by": "catalog"
+  },
+  {
    "id": "formbricks",
    "name": "Formbricks",
    "kind": "service",
@@ -2995,6 +3001,13 @@
    "type": "servizio o API",
    "site": "https://about.gitea.com",
    "by": "model"
+  },
+  {
+   "id": "gitea.actions",
+   "site": "https://docs.gitea.com/usage/actions/overview",
+   "category": "service",
+   "simple_icon": "gitea",
+   "by": "catalog"
   },
   {
    "id": "github",

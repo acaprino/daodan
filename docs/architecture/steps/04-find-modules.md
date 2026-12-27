@@ -122,7 +122,8 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    (`dockerfile.VERSION`) and Renovate's local extraction. The command files they list become `command_files`
    ([ADR](../../adr/2026-12-05-take-command-nodes-from-the-build-tool-first-and-read-files-statically-as-a-fallback.md)).
    Each tool's card is in [Build tool cards](../../reference/build-tools/README.md).
-   Renovate's YAML library reads regular GitHub workflows and `.gitlab-ci.yml` in the container.
+   Renovate's YAML library reads the workflows of GitHub, Forgejo and Gitea Actions, `.gitlab-ci.yml` and SourceHut's
+   manifests in the container.
    The Bash grammar identifies commands in the resulting script values. A GitHub step that needs an
    expression records a reason to skip replay. Its commands before the statement with the expression are still read for
    the tests they run. GitLab variable substitution supports a single pass over

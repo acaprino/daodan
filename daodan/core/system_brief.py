@@ -44,9 +44,12 @@ CI = {".gitlab-ci.yml", "azure-pipelines.yml", "azure-pipelines.yaml", "bitbucke
       "cloudbuild.yaml", "cloudbuild.yml", "appveyor.yml", "buildspec.yml", "Jenkinsfile"}
 
 def _runtime_name(rel):
+    from daodan.core.premap import renovate
+
     name = PurePosixPath(rel).name
     return (name == "Dockerfile" or name.endswith((".Dockerfile", ".tf")) or is_compose_file(name)
-            or name in HOSTING or name in CI or rel.startswith(".github/workflows/"))
+            or name in HOSTING or name in CI
+            or renovate.in_workflows(rel))
 
 
 def _yaml_runtime(rel, lines):

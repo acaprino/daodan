@@ -177,7 +177,7 @@ Where no source gives one, the step records a gap.
 |---|---|---|
 | `user` | The person, in the App. The command is kept in the project's `.daodan` file with its author and instant ([Project file](project-file.md)), never in the analysed project. Without a project file (MCP, command line) it holds for the process only | `confermato` (confirmed) |
 | `assistant` | An assistant over MCP (`codebase_map_set_command`), or the delegated task `commands` | `proposto` (proposed) |
-| `ci` | A test step of the project's CI: GitHub Actions and GitLab CI are read | None: the project declares it |
+| `ci` | A test step of the project's CI: GitHub, Forgejo and Gitea Actions, GitLab CI and SourceHut Builds are read | None: the project declares it |
 | `project` | A file of the project: a script of a manifest, a runner's configuration | None: the project declares it |
 | `convention` | The build tool's own command where the project writes none | None |
 

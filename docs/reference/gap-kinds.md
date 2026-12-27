@@ -290,7 +290,7 @@ Emitted by `daodan/core/dynamic/__init__.py`.
 | `runner_not_observed` | a test command no observer takes (also `dynamic/clang.py`, `dynamic/javascript.py`), or a cargo-nextest suite that no `cargo test` command runs (`dynamic/rust.py`) | |
 | `test_selection_widened` | `dynamic/rust.py`: a cargo-nextest suite runs with `cargo test`, which cannot leave out the same tests (`-E`, `--partition`, a profile's `default-filter`), prepare them as its profile does (`scripts`, `run-extra-args`), use its toolchain or tell its profile | |
 | `tests_not_in_ci` | no workflow Daodan reads runs these tests | |
-| `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently; a CI step wrote `GITHUB_ENV`, `GITHUB_PATH` or `GITHUB_OUTPUT`, which only GitHub's runner reads | |
+| `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently; a CI step wrote `GITHUB_ENV`, `GITHUB_PATH` or `GITHUB_OUTPUT`, which only the CI's own runner reads | |
 | `ci_step_not_run` | a CI pre-step does not run before the tests | |
 | `ci_step_failed` | a CI pre-step did not end with code 0 | |
 | `service_unavailable`, `service_incomplete` | a service the tests need did not start, or started in part | |

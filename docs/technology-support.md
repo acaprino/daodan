@@ -127,7 +127,7 @@ while the .NET SDK earns 5/5 for the C# build path. Package advisories are score
 | Compilers and builds | .NET SDK (C#), Go, Cargo, CMake, Meson, Autotools, Bazel | Zig |
 | Native packages | Conan, vcpkg | — |
 | Task runners | Make, Just, Task, mise | — |
-| Containers and deployment | Docker Compose, BuildKit, Helm, Kustomize, Skaffold, GitHub Actions, GitLab CI, SourceHut Builds | — |
+| Containers and deployment | Docker Compose, BuildKit, Helm, Kustomize, Skaffold, GitHub Actions, Forgejo Actions, Gitea Actions, GitLab CI, SourceHut Builds | — |
 
 See [versions checked for each operation](upstream-gaps.md#toolchains-and-build-tools) alongside the
 [tool cards](reference/build-tools/README.md#capability-matrix). The cards explain partial paths, including Bazel targets

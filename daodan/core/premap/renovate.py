@@ -29,6 +29,7 @@ proxy that opens it (`container_runner.reach`).
 
 Of a service container a GitHub Actions job declares, Renovate's github-actions manager keeps the image alone
 (`lib/modules/manager/github-actions/schema.ts`). When a regular YAML workflow exists in `.github/workflows`,
+`.forgejo/workflows` or `.gitea/workflows` (`WORKFLOW_FOLDERS`: Forgejo and Gitea run GitHub's workflow language),
 a second command reads each workflow in the container's
 copy (Git tracks it; the snapshot leaves dot folders out) with Renovate's own YAML library (`YAML`, the `yaml`
 package Renovate pins, beside the Renovate that runs): `services`, each service a job declares (`jobs.<id>.services`)
@@ -58,7 +59,9 @@ scripts, which `npm_tests` reads) and that runs no `tests` entry already stated 
 (`<workflow>#jobs.<id>.steps.<n>`, `<pipeline>#<job>.<key>.<n>`); one per folder and runner (and per package,
 manifest or exclusion target for `cargo test`, and per profile and choice of tests too for `cargo nextest run`), the
 first. Its steps before it and its variables are `ci_steps` like those of any entry. Of a step that holds a GitHub
-expression, only the statements before that one are read (`shell.before_expression`).
+expression, the statements before that one are read (`shell.before_expression`). After the suites written out, the
+whole text declares one where every row of the matrix runs the same (`_in_every_row`), whatever the version of the
+interpreter that starts it.
 
 GitHub's @actions/expressions evaluates Linux guards on Ubuntu setup steps in Kiri. The Bash grammar gives the
 literal APT arguments. Keep their source in `packages` and their order and test association in `ci_steps`.
@@ -108,6 +111,7 @@ CACHE_KEYS = (
     "ci-builds-computed-v1",
     "ci-builds-lookups-v1",
     "composer-scripts-ci-v2",
+    "forgejo-gitea-workflows-v1",
 )
 # The report goes to stdout, the log to stderr: nothing else is printed on stdout.
 ENV = {"LOG_LEVEL": "fatal", "LOG_FILE": "/dev/stderr", "LOG_FILE_LEVEL": "warn", "NO_COLOR": "1",
@@ -146,6 +150,10 @@ CANON = {"nodejs": "node", "golang": "go", "rustc": "rust", "cpython": "python",
          "temurin": "java", "openjdk": "java", "node.js": "node", "gradle-wrapper": "gradle",
          "hashicorp/terraform": "terraform", "dotnet-sdk": "dotnet"}
 WORKFLOWS = ".github/workflows"  # where GitHub reads a repository's workflows
+# Forgejo Actions and Gitea Actions run the same workflow language with a runner built on `act`, each from its own
+# folder (Forgejo's ListWorkflows and Gitea's: `modules/actions/workflows.go`). Each forge runs the first folder it
+# finds, `.github/workflows` last. The checkout does not say which forge runs it, so Daodan reads them all.
+WORKFLOW_FOLDERS = (WORKFLOWS, ".forgejo/workflows", ".gitea/workflows")
 GITLAB = ".gitlab-ci.yml"  # where GitLab reads a project's pipeline, unless the project's settings name another
 SOURCEHUT = ".build.yml"  # where SourceHut Builds reads a root manifest (man.sr.ht/builds.sr.ht)
 SOURCEHUT_DIR = ".builds"  # where SourceHut Builds reads up to four `*.yml` / `*.yaml` manifests
@@ -168,10 +176,11 @@ EACH = (f"cat > {VISITOR} <<'EOF'\n{REFERENCE}\nEOF\n"
         'if [ -n "${DAODAN_WORKFLOW:-}" ]; then mkdir -p "$DAODAN_WORKFLOW/expressions" && '
         'tar --no-same-owner -xzf "$DAODAN_WORKFLOW/expressions.tgz" -C "$DAODAN_WORKFLOW/expressions"'
         ' --strip-components=1 || exit 1; fi\n'
-        f'for f in {WORKFLOWS}/*.yml {WORKFLOWS}/*.yaml {GITLAB} {SOURCEHUT} {SOURCEHUT_DIR}/*.yml {SOURCEHUT_DIR}/*.yaml;'
+        f'for f in {" ".join(f"{folder}/*.yml {folder}/*.yaml" for folder in WORKFLOW_FOLDERS)} '
+        f'{GITLAB} {SOURCEHUT} {SOURCEHUT_DIR}/*.yml {SOURCEHUT_DIR}/*.yaml;'
         ' do [ -f "$f" ] && [ ! -L "$f" ] || continue; '
-        f'case "$f" in {WORKFLOWS}/*) [ ! -L .github ] && [ ! -L {WORKFLOWS} ] || continue;; '
-        f'{SOURCEHUT_DIR}/*) [ ! -L {SOURCEHUT_DIR} ] || continue;; esac; echo "$f"; '
+        # neither the file's folder nor the dot folder that holds it is a link (`.forgejo/workflows`, `.forgejo`)
+        'd="${f%/*}"; [ ! -L "$d" ] && [ ! -L "${d%/*}" ] || continue; echo "$f"; '
         f'{{ node {YAML} --json --single --strict --merge --visit {VISITOR} < "$f" > /tmp/daodan-workflow.json && '
         f'case "$f" in "{GITLAB}"|"{SOURCEHUT}"|{SOURCEHUT_DIR}/*) cat /tmp/daodan-workflow.json;; '
         '*) node "$DAODAN_WORKFLOW/workflow_linux.mjs" < /tmp/daodan-workflow.json;; esac; } 2> /tmp/daodan-yaml.err'
@@ -272,28 +281,26 @@ def _package_tool(manager: str, name: str, dep: dict) -> str | None:
                  and dep_type in (None, dep.get("depType"))), None)
 
 
+def _holds_yaml(context: FactContext, folder: str) -> bool:
+    """Whether the checkout holds a regular YAML file directly in a CI's `folder`, through no link. Hidden directories
+    can be outside the code snapshot. Their direct names suffice to select the prepared YAML reader; only that reader
+    opens their content in the container."""
+    path = context.root / folder
+    return any(_yaml_of(rel, folder) for rel in context.inventory.files) or (
+        not path.parent.is_symlink() and not path.is_symlink() and path.is_dir()
+        and any(_yaml_of(f"{folder}/{one.name}", folder) and not one.is_symlink() and one.is_file()
+                for one in path.iterdir()))
+
+
 def commands(context: FactContext) -> list[NativeCommand] | None:
-    # Hidden directories are normally outside the code snapshot. Their direct workflow names suffice
-    # to select the prepared YAML reader; only that reader opens their content in the container.
-    gh_named = any(
-        PurePosixPath(rel).parent == PurePosixPath(WORKFLOWS) and PurePosixPath(rel).suffix in (".yml", ".yaml")
-        for rel in context.inventory.files
-    )
-    folder = context.root / WORKFLOWS
-    if not gh_named and not folder.parent.is_symlink() and not folder.is_symlink() and folder.is_dir():
-        gh_named = any(p.suffix in (".yml", ".yaml") and not p.is_symlink() and p.is_file() for p in folder.iterdir())
+    actions = any(_holds_yaml(context, folder) for folder in WORKFLOW_FOLDERS)
     from daodan.core.preparation import IN
-    workflow_env = {"DAODAN_WORKFLOW": IN} if gh_named else {}
+    workflow_env = {"DAODAN_WORKFLOW": IN} if actions else {}
     pipeline = context.root / GITLAB
     sh_root = context.root / SOURCEHUT
-    sh_dir = context.root / SOURCEHUT_DIR
-    sh_named = (
-        any(is_sourcehut(rel) for rel in context.inventory.files)
-        or (not sh_root.is_symlink() and sh_root.is_file())
-        or (not sh_dir.is_symlink() and sh_dir.is_dir()
-            and any(p.suffix in (".yml", ".yaml") and not p.is_symlink() and p.is_file() for p in sh_dir.iterdir()))
-    )
-    named = gh_named or GITLAB in context.inventory.files or (not pipeline.is_symlink() and pipeline.is_file()) or sh_named
+    sh_named = (any(is_sourcehut(rel) for rel in context.inventory.files)
+                or (not sh_root.is_symlink() and sh_root.is_file()) or _holds_yaml(context, SOURCEHUT_DIR))
+    named = actions or GITLAB in context.inventory.files or (not pipeline.is_symlink() and pipeline.is_file()) or sh_named
     if not context.inventory.files and not named:
         return None
     workflows = [{"tool": "renovate", "argv": ["sh", "-c", EACH], "cwd": ".", "env": workflow_env, "phase": "execute"}] \
@@ -389,17 +396,30 @@ def _ci_jobs(rel: str, doc) -> list[dict]:
             for job_id, job in (jobs.items() if isinstance(jobs, dict) else ()) if isinstance(job, dict)]
 
 
+def _yaml_of(rel: str, folder: str) -> bool:
+    """Whether `rel` is a YAML file directly in `folder`, not in one of its subfolders."""
+    path = PurePosixPath(rel)
+    return path.parent == PurePosixPath(folder) and path.suffix in (".yml", ".yaml")
+
+
 def is_sourcehut(rel: str) -> bool:
     """Whether SourceHut Builds reads `rel` as a build manifest (`.build.yml` or `.builds/*.{yml,yaml}`)."""
-    path = PurePosixPath(rel)
-    return rel == SOURCEHUT or (path.parent == PurePosixPath(SOURCEHUT_DIR) and path.suffix in (".yml", ".yaml"))
+    return rel == SOURCEHUT or _yaml_of(rel, SOURCEHUT_DIR)
+
+
+def is_workflow(rel: str) -> bool:
+    """Whether GitHub, Forgejo or Gitea Actions reads `rel` as a workflow."""
+    return any(_yaml_of(rel, folder) for folder in WORKFLOW_FOLDERS)
+
+
+def in_workflows(rel: str) -> bool:
+    """Whether `rel` lies in a folder of workflows (`WORKFLOW_FOLDERS`): what it states is of the whole project."""
+    return any(_inside(rel, folder) for folder in WORKFLOW_FOLDERS)
 
 
 def ci_file(rel: str) -> bool:
-    """Whether GitHub, GitLab or SourceHut Builds reads `rel` as a pipeline."""
-    path = PurePosixPath(rel)
-    return (rel == GITLAB or is_sourcehut(rel)
-            or (path.parent == PurePosixPath(WORKFLOWS) and path.suffix in (".yml", ".yaml")))
+    """Whether Daodan reads `rel` as a pipeline: GitHub, Forgejo or Gitea Actions, GitLab CI or SourceHut Builds."""
+    return rel == GITLAB or is_sourcehut(rel) or is_workflow(rel)
 
 
 # Declarative CI pipeline patterns where Renovate's default `managerFilePatterns` (`daodan/data/ci-managers.json`)
@@ -420,8 +440,9 @@ def ci_file(rel: str) -> bool:
 # - concourse: `stack-analyzer/src/rules/ci/concourseci.ts` (`concourse-ci/`) and Concourse YAML pipeline spec
 # - crow: Crow CI workflow syntax (`.crow.yml`, `.crow.yaml`, `.crow/**/*.yml`, `.crow/**/*.yaml`)
 # - droneci: `stack-analyzer/src/rules/ci/droneci.ts` and Drone CI pipeline spec (`.drone.yml`, `.drone.yaml`)
-# - github-actions: workflow directories (`.github/workflows`, `.gitea/workflows`, `.forgejo/workflows`; root
-#   `.github/workflows` is filtered by `ci_file`, excluding `action.{yml,yaml}`, `.github/actions`, `workflow-templates`)
+# - github-actions: workflow directories (`WORKFLOW_FOLDERS`; `ci_file` leaves out what Daodan reads), excluding
+#   `action.{yml,yaml}`, `.github/actions`, `workflow-templates`. Forgejo and Gitea also run the workflows in subfolders
+#   of theirs, which Daodan does not read
 # - gitlabci / gitlabci-include: `stack-analyzer/src/rules/ci/gitlab.ci.ts` (`.gitlab-ci.{yml,yaml}`, deduplicated)
 # - jenkins: `daodan/formats/data/linguist-catalog.json` (`Jenkinsfile`), `stack-analyzer/src/rules/ci/jenkins.ts`
 #   (`Jenkinsfile`, `.jenkins/`), and Jenkins Pipeline SCM spec (replaces Renovate's `plugins.{txt,yml,yaml}`)
@@ -448,7 +469,7 @@ CI_PIPELINE_PATTERNS: dict[str, tuple[str, ...]] = {
     "concourse": ("/(^|/)concourse-ci/.+\\.ya?ml$/",),
     "crow": ("/(^|/)\\.crow(?:/.+)?\\.ya?ml$/",),
     "droneci": ("/(^|/)\\.drone\\.ya?ml$/",),
-    "github-actions": ("/(^|/)\\.(?:github|gitea|forgejo)/workflows/[^/]+\\.ya?ml$/",),
+    "github-actions": ("/(^|/)\\.(?:github/workflows/[^/]+|(?:gitea|forgejo)/workflows/.+)\\.ya?ml$/",),
     "gitlabci": ("/(^|/)\\.gitlab-ci\\.ya?ml$/",),
     "gitlabci-include": (),
     "jenkins": ("/(^|/)Jenkinsfile$/", "/(^|/)\\.jenkins/.+\\.(?:groovy|ya?ml)$/"),
@@ -912,6 +933,61 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
     return found
 
 
+# Stands for a value that changes with the row of the matrix, where a fact names the variable: no row's value is kept.
+MATRIX = "${{ matrix }}"
+
+
+def _in_every_row(step: dict, read) -> list:
+    """What `read(script)` finds in a step's shell text as the evaluator writes it for each row of the matrix
+    (`daodanRuns`), where every row gives the same answer:
+    `php${{ matrix.php }} vendor/bin/phpunit` is one suite on each PHP, and `cargo test ${{ matrix.args }}` is none
+    that Daodan can name without choosing a row. A row's text is only read, never run."""
+    first, *others = [read(script) for script in step["daodanRuns"]]
+    return first if all(other == first for other in others) else []
+
+
+def _plain_tests(step: dict, cwd: str, tests: list[dict], read) -> list[tuple[dict, dict]]:
+    """`_tests_of` of a workflow's step as the project writes it: what stands before its first expression."""
+    return _tests_of(step["run"], shell.folder(step["run"], cwd), tests, read)
+
+
+def _row_tests(step: dict, cwd: str, tests: list[dict], read) -> list[tuple[dict, dict]]:
+    """`_tests_of` of a workflow's step, whose rows count as in `_in_every_row`: they run the same entries, and a
+    variable their command sets to another value in each is `MATRIX`."""
+    rows = [_tests_of(text, shell.folder(text, cwd), tests, read) for text in step.get("daodanRuns") or [step["run"]]]
+    if any([entry for entry, _ in row] != [entry for entry, _ in rows[0]] for row in rows):
+        return _plain_tests(step, cwd, tests, read)
+    return [(runs[0][0], {name: runs[0][1][name] if all(sets.get(name) == runs[0][1].get(name) for _, sets in runs)
+                          else MATRIX for name in dict.fromkeys(name for _, sets in runs for name in sets)})
+            for runs in zip(*rows)]
+
+
+def _literal_suites(docs, tests: list[dict], read) -> set:
+    """The `tests` entries that a workflow's step Daodan runs starts before any expression in its text (`_plain_tests`):
+    their job prepares them, before one whose rows start the same suite (`_ci_steps`)."""
+    found = set()
+    for rel, doc, _ in docs:
+        for job in build_units._table(doc.get("jobs")).values() if is_workflow(rel) and isinstance(doc, dict) else ():
+            for step in job.get("steps") or () if isinstance(job, dict) and _applies(job) else ():
+                if isinstance(step, dict) and _applies(step) and isinstance(step.get("run"), str):
+                    cwd = posixpath.normpath(str(step.get("working-directory") or _directory(job) or _directory(doc) or "."))
+                    if "${{" not in cwd and not cwd.startswith(("/", "..")):  # a folder whose steps Daodan can run
+                        found |= {entry["declared_in"] for entry, _ in _plain_tests(step, cwd, tests, read)}
+    return found
+
+
+def _any_version(entry: dict) -> dict:
+    """A `tests` entry whose command starts an interpreter by its version (`php8.3`, `python3.12`), as any version starts
+    it: the version is the row's, and the suite is the same."""
+    from daodan.core.premap import python_tests
+    program, *arguments = entry["argv"]
+    name = PurePosixPath(program).name
+    for interpreter, known in (("php", composer_scripts._is_php_program), ("python", python_tests._is_python_program)):
+        if known(name):
+            return {**entry, "argv": [interpreter, *arguments]}
+    return entry
+
+
 def _starts(command: list[str], runner: str) -> bool:
     """Whether a command's words start `runner` (`go test`, `pytest`) as its program, the program's folder aside."""
     parts = runner.split()
@@ -984,10 +1060,12 @@ def _declared(here: str, script: str, cwd: str, tests: list[dict], read, runners
     return entries[0] if entries else None
 
 
-def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolved: bool | None = None) -> list[dict]:
+def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolved: bool | None = None,
+              rows: bool = False) -> list[dict]:
     """The `tests` entries the steps of the workflow `doc` declare (`_declared_all`), in the folder GitHub runs each
     step in; none for a computed folder or one outside the checkout. `resolved`: only the steps Daodan runs
-    (`_applies`), or only those whose job or condition is unresolved; None, both."""
+    (`_applies`), or only those whose job or condition is unresolved; None, both. `rows`: what the rows of the matrix
+    alike add to it (`_in_every_row`), numbered after what the step already declares."""
     if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):
         return []
     found, where = [], _directory(doc)
@@ -1002,8 +1080,18 @@ def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolv
                 continue
             if resolved is not None and (_applies(job) and _applies(step)) != resolved:
                 continue
-            found.extend(_declared_all(f"{rel}#jobs.{job_id}.steps.{index}", script, shell.folder(script, cwd),
-                                       [*tests, *found], read, runners))
+            place, held = f"{rel}#jobs.{job_id}.steps.{index}", [*tests, *found]
+
+            def declared(text):
+                entries = _declared_all(place, text, shell.folder(text, cwd), held, read, runners)
+                return entries if text == script else [_any_version(entry) for entry in entries]
+
+            if not rows:
+                found.extend(declared(script))
+            elif step.get("daodanRuns"):
+                used = sum(f"{entry['declared_in']}.".startswith(f"{place}.") for entry in held)
+                found.extend({**entry, "declared_in": f"{place}.{number}" if number else place}
+                             for number, entry in enumerate(_in_every_row(step, declared), used))
     return found
 
 
@@ -1023,6 +1111,16 @@ def _docker_commands(path, script, cwd):
     return found
 
 
+def _action(uses: str) -> str:
+    """The action a step's `uses` names, without its ref. Forgejo and Gitea also take the address of its repository
+    (`https://code.forgejo.org/actions/checkout@v6`): the same `owner/repo`, on the host it names."""
+    try:
+        address = urlsplit(uses)
+    except ValueError:  # no address: a name as GitHub writes it
+        address = None
+    return (address.path.strip("/") if address and address.scheme in ("http", "https") else uses).partition("@")[0]
+
+
 def _setup_tools(rel, doc, gaps):
     """Use literal setup-action inputs when Renovate has no separate toolchain site."""
     for name, job in build_units._table(doc.get("jobs")).items():
@@ -1034,7 +1132,7 @@ def _setup_tools(rel, doc, gaps):
             place = f"{rel}#jobs.{name}.steps.{index}"
             folder = str(step.get("working-directory") or _directory(job) or _directory(doc) or ".")
             norm = posixpath.normpath(folder)
-            uses = str(step.get("uses") or "").partition("@")[0]
+            uses = _action(str(step.get("uses") or ""))
             script = step.get("run")
             if isinstance(script, str) and ("${{" in script or (
                     shell.written("") is not None and shell.folder(script, norm) is None)):
@@ -1077,7 +1175,7 @@ def _ci_builds(rel: str, doc) -> list[dict]:
                 continue
             path, uses, script = f"{rel}#jobs.{job_id}.steps.{index}", step.get("uses"), step.get("run")
             given = step.get("with") if isinstance(step.get("with"), dict) else {}
-            if isinstance(uses, str) and uses.split("@")[0] == BUILD_ACTION[0]:
+            if isinstance(uses, str) and _action(uses) == BUILD_ACTION[0]:
                 options = [word for key, flag in BUILD_ACTION[1].items() for value in _text(given.get(key) or "")
                            .splitlines() if value.strip() for word in (flag, value.strip())]
                 argv = ["docker", "buildx", "build", *options, _text(given.get("context") or ".")]
@@ -1091,7 +1189,7 @@ def _ci_builds(rel: str, doc) -> list[dict]:
     return found
 
 
-COMMANDS = ("run", "before_script", "script", "tasks")  # where a pipeline's document holds shell text, of each CI
+COMMANDS = ("run", "daodanRuns", "before_script", "script", "tasks")  # where a pipeline's document holds shell text, of each CI
 
 
 def _without_nextest(item, command: bool = True):
@@ -1117,10 +1215,11 @@ def _step_fact(path: str, step: dict, cwd: str, env: dict, program: str | None) 
     base = {"declared_in": path, **({"name": str(step["name"])} if step.get("name") else {})}
     uses, script = step.get("uses"), step.get("run")
     if isinstance(uses, str):
-        action = uses.split("@")[0]
+        action = _action(uses)
         if action == CHECKOUT or (not action.startswith(".") and SETUP.search(action.rsplit("/", 1)[-1])):
             return None
-        return {**base, "cause": f"it uses {uses}: Daodan runs no action but the checkout and a toolchain's setup"}
+        said = _safe_include(uses) if "://" in uses else uses  # an address can hold credentials
+        return {**base, "cause": f"it uses {said}: Daodan runs no action but the checkout and a toolchain's setup"}
     if not isinstance(script, str) or shell.nothing(script):
         return None
     commands = compose.simple_commands(script)
@@ -1264,6 +1363,18 @@ def _exports_before(script, entry, cwd, read):
     return shell.exports(script, lambda words: bool(_tests_of(shlex.join(words), cwd, [entry], read)))
 
 
+def _row_exports(step, entry, cwd, read):
+    """`_exports_before` of a workflow's step, from its own folder `cwd`. A variable that not every row of the matrix
+    leaves alike is the CI's to decide (`MATRIX`)."""
+    rows = [_exports_before(text, entry, shell.folder(text, cwd), read)
+            for text in step.get("daodanRuns") or [step["run"]]]
+    found = []
+    for name in dict.fromkeys(name for row in rows for name, _, _ in row):
+        first, *others = [[said for said in row if said[0] == name] for row in rows]
+        found += first if all(other == first for other in others) else [(name, MATRIX, False)]
+    return found
+
+
 def _test_env(given: dict, exported, sets: dict, computed=()) -> dict:
     """`env` and `computed` of a test step's fact: the variables the CI gives it, as what its shell exports before the
     tests (`exported`, `shell.exports`' rows, the last word on a name) and then the tests' own command (`sets`) leave
@@ -1297,10 +1408,11 @@ def _job_settings(values: dict, steps: list[dict], folders: list) -> dict:
     return {"job_env": literals, "env_roots": roots} if literals and roots else {}
 
 
-def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict]:
+def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set, literal=frozenset()) -> list[dict]:
     """The steps a job of the workflow `doc` runs before its tests, as the `ci_steps` facet states them: for each
     `tests` entry not in `claimed`, the first job step that runs it (`_tests_of`) is its test step, and each step
-    before it that runs no entry is a fact (`_step_fact`) with `tests` the entry's `declared_in`. A test step that
+    before it that runs no entry is a fact (`_step_fact`) with `tests` the entry's `declared_in`. A step whose text
+    holds matrix expressions leaves an entry in `literal` (`_literal_suites`) to the step that writes it out. A test step that
     runs the entry inside a Compose service's container (`_composed_tests`) is a fact with its `cause`, and so is
     each step before it, with its own or that one: Daodan runs no step of that job. The test step itself is a fact
     with `test` and, when it gives the tests variables, `env` (the workflow's, the job's, the step's, those its shell
@@ -1324,8 +1436,10 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         # where each step's own `cd`s leave it, None in a folder Daodan cannot tell
         folders = [shell.folder(step["run"], cwd) if isinstance(step.get("run"), str) else None
                    for step, cwd in zip(steps, cwds)]
-        tested = [_tests_of(step["run"], cwd, tests, read) if isinstance(step.get("run"), str) else []
-                  for step, cwd in zip(steps, folders)]
+        tested = [_row_tests(step, cwd, tests, read) if isinstance(step.get("run"), str) else []
+                  for step, cwd in zip(steps, cwds)]
+        plain = [{entry["declared_in"] for entry, _ in _plain_tests(step, cwd, tests, read)}
+                 if isinstance(step.get("run"), str) else set() for step, cwd in zip(steps, cwds)]
         inside = [_composed_tests(step["run"], tests, read) if isinstance(step.get("run"), str) else []
                   for step in steps]
         installs = [_ubuntu(step, cwd, program) for step, cwd in zip(steps, cwds)]
@@ -1388,11 +1502,18 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                                            project=reason is None and index <= first_other and cwd in projects))
             for entry, service, command, sets in [(entry, None, None, sets) for entry, sets in tested[index]] + [
                     (*item, {}) for item in inside[index]]:
-                if entry["declared_in"] in claimed:
+                if entry["declared_in"] in claimed or (
+                        "daodanRuns" in steps[index] and entry["declared_in"] in literal - plain[index]):
                     # The test step's own too. One this job runs for the suite is no offer (`installations`), and what
-                    # is lost of the steps before the suite's first run has its cause there.
+                    # is lost of the steps before the suite's first run has its cause there, also when that run is
+                    # a later step of this job, which writes the command out.
+                    suite = entry["declared_in"]
+                    later = -1 if suite in claimed else next(
+                        (n for n in range(index + 1, len(steps)) if _applies(job) and _applies(steps[n])
+                         and suite in plain[n]), -1)
                     for number in range(index + 1):
-                        offer(number, entry["declared_in"], platform, said=number <= taken.get(entry["declared_in"], -1))
+                        offer(number, suite, platform,
+                              said=number <= taken.get(suite, -1) or number < later and not tested[number])
                     continue
                 if not eligible:
                     # Unresolved is not absent: the job's literal installations up to its test step are offered,
@@ -1457,7 +1578,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                 env = {key: _text(value) for key, value in {**top, **_env(job), **_env(steps[index])}.items()}
                 # the test step, with what it gives the tests, which Daodan's own command for them gets too
                 facts.append({"declared_in": here, "tests": entry["declared_in"], **name, "test": True, **_test_env(
-                    env, _exports_before(steps[index]["run"], entry, folders[index], read), sets)})
+                    env, _row_exports(steps[index], entry, cwds[index], read), sets)})
     return facts
 
 
@@ -2057,12 +2178,12 @@ def _wrapped(jobs: list[dict], prepares: list[dict]) -> list[dict]:
             for job in jobs if (names := [name for name in job["wrapped"] if name not in chosen])]
 
 
-def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[dict]]:
+def _workflows(answer: dict, read, tests: list[dict] = (), where: str = WORKFLOWS) -> tuple[dict, list[dict]]:
     """The services the workflows' jobs declare, the steps that start Docker Compose and each job with Daodan's
     verdict on it (`ci_jobs`; `tests` false on a job Daodan runs whose shell steps run no test it reads, `wrapped`), as
-    facets, and a gap for a workflow the library could not read."""
+    facets, and a gap for a workflow the library could not read. `where`: the folder a failed answer has its gap on."""
     if answer["returncode"] != 0:
-        return {}, [{"kind": "model_failed", "path": WORKFLOWS, "detail": f"yaml: {quoted(answer['stderr'])[-400:]}"}]
+        return {}, [{"kind": "model_failed", "path": where, "detail": f"yaml: {quoted(answer['stderr'])[-400:]}"}]
     lines, errors = answer["stdout"].splitlines(), quoted(answer["stderr"]).splitlines()
     services, steps, triggers, gaps, before, claimed, declared, builds, jobs = [], [], [], [], [], set(), [], [], []
     runners, docs, tools = _runners(), [], []
@@ -2092,6 +2213,11 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
         for rel, doc, _ in docs:
             reader = _gitlab_tests if rel == GITLAB else _sourcehut_tests if is_sourcehut(rel) else _ci_tests
             declared += reader(rel, doc, [*tests, *declared], read, runners, resolved)
+    for resolved in (True, False):  # then what only the rows of a matrix write, never in the place of a written suite
+        for rel, doc, _ in docs:
+            if is_workflow(rel):
+                declared += _ci_tests(rel, doc, [*tests, *declared], read, runners, resolved, rows=True)
+    literal = _literal_suites(docs, [*tests, *declared], read)
     for rel, doc, written in docs:  # a site of `_alternatives` points into what the project wrote
         if rel == GITLAB:
             found, said = _gitlab(rel, doc)
@@ -2133,7 +2259,7 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             triggers.extend(workflow_triggers(rel, doc))
             found, said = _steps(rel, doc, read)
             services, steps, gaps = services + _services(rel, doc), steps + found, gaps + said
-            before += _ci_steps(rel, doc, [*tests, *declared], read, claimed)
+            before += _ci_steps(rel, doc, [*tests, *declared], read, claimed, literal)
             builds += _ci_builds(rel, doc)
             for summary in _ci_jobs(rel, doc):
                 key = summary["declared_in"].removeprefix(f"{rel}#jobs.")
@@ -2248,7 +2374,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     workflows = next((r for c, r in zip(commands, results) if c.get("argv") == ["sh", "-c", EACH]), None)
     yarn = next((r for c, r in zip(commands, results) if (c.get("argv") or [])[2:4] == [YARN_LOCKS, YARN_NAME]), None)
     tests = (getattr(context, "stated", None) or {}).get("tests") or []
-    declared, gaps = _workflows(workflows, compose.Reader(context), tests) if workflows else ({}, [])
+    folder = next((one for one in WORKFLOW_FOLDERS if _holds_yaml(context, one)), WORKFLOWS)
+    declared, gaps = _workflows(workflows, compose.Reader(context), tests, folder) if workflows else ({}, [])
     started, unread = compose.scripts(context)  # and the test scripts that start Docker Compose
     declared = {**declared, "compose": [*declared.get("compose", ()), *started]} if started else declared
     gaps += [*unread, *_other_ci(context), *(_yarn_refused(yarn, declared) if yarn else ())]
@@ -2293,6 +2420,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             path = PurePosixPath(path).as_posix().removeprefix("./")
             for dep in package_file.get("deps") or []:
                 name, current = dep.get("depName") or dep.get("packageName"), dep.get("currentValue")
+                if name and manager == "github-actions":  # its address on GitHub is the same action as its short name
+                    name = (_safe_include(name) if "://" in name else name).removeprefix("https://github.com/")
                 if not name or (manager in WRAPPER_SELF and name in WRAPPER_SELF):
                     continue
                 raw = dep.get("currentRawValue") or current

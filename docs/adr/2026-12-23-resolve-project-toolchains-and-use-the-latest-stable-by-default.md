@@ -77,8 +77,9 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
     or `1.27.4` for `1.27.4`), or when two Java pins denote the same major (`8` and `1.8`), no second-version conflict
     gap is emitted (`preparation._compatible_pin`).
   - Per-folder toolchain lookup (`preparation.base.nearest_toolchains`, used by Node, Go, .NET and other tools) matches
-    each declaration's `root` (or `.` for `.github/workflows/`), ignores unrelated sibling or vendored folders, and
-    prefers native runtime files over container image files (`Dockerfile`, Compose files, `devcontainer.json`;
+    each declaration's `root` (or `.` for the workflow folders of GitHub, Forgejo and Gitea Actions), ignores
+    unrelated sibling or vendored folders, and prefers native runtime files over container
+    image files (`Dockerfile`, Compose files, `devcontainer.json`;
     `preparation.base.imaged`) at the same depth.
 
 **Example.** The shop has `.nvmrc` (`24.22.3`), `package.json` (`>= 12.14.1`) and an old `docker-compose.yml` image
