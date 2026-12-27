@@ -8,6 +8,7 @@ measure of Electron and Tauri on the private one.
 from __future__ import annotations
 
 from collections.abc import Sequence
+import json
 from pathlib import Path
 import shlex
 
@@ -126,19 +127,19 @@ def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
     if any(desktop(one) and one.get("family") == "python" for one in piloted):
         table[libraries.WHEELS.name] = libraries.WHEELS
     if compiled(piloted):
-        native = Path(native_libraries.__file__)
-        table |= {libraries.PKGCONFIG.name: libraries.PKGCONFIG, native.name: native}
+        table |= {file.name: file for file in (libraries.PKGCONFIG, Path(native_libraries.__file__))}
     return {"hosts": ARCHIVES, "keep_root": True, **({"inputs": table} if table else {})}
 
 
-def compiled(apps: Sequence[dict]) -> list[str]:
-    """The commands that print the system libraries the programs with a window are compiled with (`native_libraries.py`)."""
+def compiled(apps: Sequence[dict]) -> list[tuple[str, list[str]]]:
+    """The commands, each with its folder, that say the system libraries the programs with a window are compiled with
+    (`native_libraries.py`)."""
     return [*go.native_libraries(apps), *rust.native_libraries(apps)]
 
 
 def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
     """Install `xvfb`, toolkit system packages, and Electron's binary after package restores finish; then, for a desktop
-    start, the libraries it is compiled with (`libraries.compiled`) and those its shared objects need (`libraries.lines`)."""
+    start, the libraries it is compiled with (`native_libraries.py`) and those its shared objects need (`libraries.lines`)."""
     piloted = [one for one in apps if used(one)]
     if not piloted:
         return []
@@ -162,15 +163,17 @@ def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
         f" && {system_packages.checked_install(pkg_list, recommends=False)} ; }} >&2"
         " || echo 'DAODAN-MISSING xvfb@ubuntu the X server or its libraries did not install (prepare.log)' >&2"
     ]
-    install = f"DEBIAN_FRONTEND=noninteractive {apt} -q install -y --no-install-recommends"
-    table = f"{IN}/{libraries.TABLE.name}"
     find = "node -p \"require.resolve('electron/install.js', { paths: [process.cwd()] })\""
     return lines + [
         f"( cd {folder(one['root'])} && node \"$({find})\" ) >&2"
         " || echo 'DAODAN-MISSING electron@project its binary did not install (prepare.log)' >&2"
         for one in piloted if one.get("pilot") == "electron"
-    ] + ([*libraries.compiled(compiled(piloted), install, table, f"{IN}/{libraries.PKGCONFIG.name}"),
-          *libraries.lines(SCANNED, install, table, interpreters, dotnet.typelibs(piloted))]
+    ] + [
+        f"/usr/bin/python3 -Iu {IN}/{Path(native_libraries.__file__).name} /work {IN} {shlex.quote(json.dumps(asked))} >&2"
+        " || echo 'DAODAN-LIBRARIES the libraries the programs are compiled with were not all read' >&2"
+        for asked in [compiled(piloted)] if asked
+    ] + (libraries.lines(SCANNED, f"DEBIAN_FRONTEND=noninteractive {apt} -q install -y --no-install-recommends",
+                         f"{IN}/{libraries.TABLE.name}", interpreters, dotnet.typelibs(piloted))
          if any(desktop(one) for one in piloted) else [])
 
 

@@ -3,11 +3,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 import posixpath
-import shlex
 
 from daodan.core.paths import inside
 
-from .base import IN, T, folder, invocations
+from .base import IN, T, invocations
 
 # https://doc.rust-lang.org/cargo/commands/cargo-run.html
 PLANNING = {
@@ -105,6 +104,7 @@ def version_lines(one: dict, number: int, own: dict) -> list[str]:
     crates = crates_root(one)
     if crates is None:
         return []
+    from .base import folder
     cwd = folder(crates)
     return [
         f"( cd {cwd} && v=$(rustc -V 2>/dev/null | awk '{{print $2}}')"
@@ -114,12 +114,14 @@ def version_lines(one: dict, number: int, own: dict) -> list[str]:
     ]
 
 
-def native_libraries(apps: Sequence[dict]) -> list[str]:
-    """A command for each program that opens a window, in which Cargo runs the build scripts of its crates and says the
-    libraries they look for (`native_libraries.py`), with the arguments of the program's build where Cargo builds it."""
+def native_libraries(apps: Sequence[dict]) -> list[tuple[str, list[str]]]:
+    """For each program that opens a window, the command in which Cargo runs the build scripts of its crates
+    (`native_libraries.py`), with the options of the program's build, or of a `cargo run` that builds it."""
     found = {}
     for one in apps:
         if one.get("surface") == "desktop" and (crates := crates_root(one)) is not None:
-            argv = (one.get("build") or {}).get("argv") or []
-            found[shlex.join(["cargo", "check", *(argv[2:] if argv[:2] == ["cargo", "build"] else ())]), crates] = None
-    return [f"( cd {folder(crates)} && /usr/bin/python3 -I {IN}/native_libraries.py {command} )" for command, crates in found]
+            words = next((run["argv"] for run in (one.get("build"), one) if run and (run.get("argv") or ())[:2]
+                          in (["cargo", "build"], ["cargo", "run"])), [])
+            options = words[2:words.index("--") if "--" in words else None]
+            found[crates, *options] = ["cargo", "check", *options]
+    return [(root, command) for (root, *_), command in found.items()]

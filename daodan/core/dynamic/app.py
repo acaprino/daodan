@@ -1328,7 +1328,7 @@ def explore(
                  *prep_files,
                  *DRIVERS, runner.WINDOW_PROBE, runner.WINDOW_READER, runner.WINDOW_TK, javascript.RECORDER,
                  javascript.PLAYWRIGHT_PREPARE, python_tests.RECORDER,
-                 runner.preparation.libraries.TABLE):
+                 runner.preparation.libraries.TABLE, runner.preparation.libraries.PKGCONFIG):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     per_app = planned["beside"].get("per_app")
     beside_entries = [planned["beside"], *(per_app.values() if isinstance(per_app, dict) else (per_app or ()))]

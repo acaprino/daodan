@@ -3,9 +3,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 import posixpath
-import shlex
 
-from .base import IN, T, folder, nearest_toolchains, runs
+from .base import IN, T, nearest_toolchains, runs
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
 PLANNING = {
@@ -53,9 +52,14 @@ def toolchains(record: dict, one: dict) -> list[dict]:
 CGO = '{{range .CgoPkgConfig}}{{println (print . ".pc")}}{{end}}{{range .CgoLDFLAGS}}{{println .}}{{end}}'
 
 
-def native_libraries(apps: Sequence[dict]) -> list[str]:
-    """A command for each folder with a program that opens a window, in which the go command says the C libraries of its
-    packages and of those they need (`native_libraries.py`)."""
-    roots = dict.fromkeys(one["root"] for one in apps if used(one) and one.get("surface") == "desktop")
-    command = shlex.join(["go", "list", "-e", "-deps", "-f", CGO, "./..."])
-    return [f"( cd {folder(root)} && /usr/bin/python3 -I {IN}/native_libraries.py {command} )" for root in roots]
+def native_libraries(apps: Sequence[dict]) -> list[tuple[str, list[str]]]:
+    """For each folder with a program that opens a window, the command in which Go says the C libraries of its packages and
+    of those they need (`native_libraries.py`), with the tags of the program's build, or of its start where it has none."""
+    found = {}
+    for one in apps:
+        if used(one) and one.get("surface") == "desktop":
+            words = (one.get("build") or one).get("argv") or []
+            tags = next((words[at:at + 2 - ("=" in word)] for at, word in enumerate(words)
+                         if word.partition("=")[0] in ("-tags", "--tags")), [])
+            found[one["root"], *tags] = ["go", "list", "-e", "-deps", *tags, "-f", CGO, "./..."]
+    return [(root, command) for (root, *_), command in found.items()]

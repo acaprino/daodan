@@ -1,84 +1,125 @@
 """The system libraries a program with a window is compiled with (`preparation/native_libraries.py`): what Go and Cargo
-say of them before the build, and the preparation that installs their packages. The tools are small scripts here; the
-real ones run in Kiri (`benchmarks/window-starts/README.md`)."""
+say of them before the build, and the packages the preparation installs. The tools are small scripts here; the real ones
+run in Kiri (`benchmarks/window-starts/README.md`)."""
 from __future__ import annotations
 
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 
 import pytest
 
 from daodan.core import preparation
-from daodan.core.preparation import display, go, libraries, native_libraries, pkgconfig, rust
+from daodan.core.preparation import display, go, libraries, native_libraries, rust
 
 TILL = {"root": "till", "surface": "desktop", "family": "go", "argv": ["go", "run", "."]}
 LABELS = {"root": "labels", "surface": "desktop", "family": "cargo", "argv": ["cargo", "run", "--bin", "labels"],
           "build": {"runner": "cargo", "argv": ["cargo", "build", "--features", "sound"]}}
+SOUND = ["labels", ["cargo", "check", "--features", "sound"]]
 
 
 @pytest.fixture
-def tools(tmp_path, monkeypatch):
-    """`tools(name=script)` puts scripts first on the PATH. The compiler has OpenGL and glibc's static `libdl.a`,
-    pkg-config has `gl`, and the program does not run as root."""
-    def put(**scripts):
-        for name, text in scripts.items():
-            (tmp_path / name).write_text(f"#!/bin/sh\n{text}\n", encoding="utf-8")
-            (tmp_path / name).chmod(0o755)
-    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
-    monkeypatch.setattr(native_libraries.os, "geteuid", lambda: 1000)
-    monkeypatch.setattr(native_libraries, "PKG_CONFIG", str(tmp_path / "pkg-config"))
-    put(gcc='f=${1#-print-file-name=}; case $f in libGL.so|libdl.a) echo "/usr/lib/$f" ;; *) echo "$f" ;; esac',
-        **{"pkg-config": '[ "$1 $2" = "--exists gl" ]'})
-    return put
+def container(tmp_path, monkeypatch, capfd):
+    """`container(questions, name=script)` runs the program with scripts first on the PATH and gives its output and what
+    the scripts wrote in `$SAID`. The compiler has OpenGL and glibc's static `libdl.a`, and pkg-config has `gl` and what
+    `apt-get` installed; `apt-get` refuses the packages in `REFUSED`. Ubuntu's own tables name the packages."""
+    tools, said = tmp_path / "bin", tmp_path / "said"
+    for folder in (tools, tmp_path / "work/till", tmp_path / "work/labels"):
+        folder.mkdir(parents=True)
+    monkeypatch.setenv("PATH", f"{tools}:{os.environ['PATH']}")
+    monkeypatch.setenv("SAID", str(said))
+    monkeypatch.setattr(native_libraries, "PKG_CONFIG", str(tools / "pkg-config"))
+
+    def program(questions, refused="none", **scripts):
+        monkeypatch.setenv("REFUSED", refused)
+        said.write_text("", encoding="utf-8")
+        for name, text in {
+            "gcc": 'f=${1#-print-file-name=}; case $f in libGL.so|libdl.a) echo "/usr/lib/$f" ;; *) echo "$f" ;; esac',
+            "pkg-config": '[ "$2" = gl ] || { [ "$2" = alsa ] && grep -q "apt-get .*libasound2-dev" "$SAID"; }',
+            "chown": 'echo "chown $*" >> "$SAID"',
+            "setpriv": 'while case $1 in --*) true ;; *) false ;; esac; do o="$o $1"; shift; done\n'
+                       'echo "setpriv$o, $1 $2 $3, $5" >> "$SAID"; exec "$@"',
+            "apt-get": 'shift 6; for one; do case "$one" in $REFUSED) exit 1 ;; esac; done; echo "apt-get $*" >> "$SAID"',
+            **scripts}.items():
+            (tools / name).write_text(f"#!/bin/sh\n{text}\n", encoding="utf-8")
+            (tools / name).chmod(0o755)
+        native_libraries.main(str(tmp_path / "work"), str(libraries.TABLE.parent), questions)
+        return capfd.readouterr().out, said.read_text(encoding="utf-8").splitlines()
+    return program
 
 
-def named(capsys, *argv: str) -> list[str]:
-    assert native_libraries.main(list(argv)) == 0
-    return capsys.readouterr().out.split()
+def installed(said: list[str]) -> list[str]:
+    return [line.removeprefix("apt-get --no-remove ") for line in said if line.startswith("apt-get ")]
 
 
-def test_go_says_the_libraries_of_the_cgo_lines_and_only_those_the_image_lacks_are_printed(tools, capsys):
+def test_go_says_the_libraries_of_the_cgo_lines_and_the_packages_of_those_the_image_lacks_go_in(container):
     """**Example.** The till's package `player` has `#cgo LDFLAGS: -lmpv`: `libmpv.so` is `libmpv-dev`'s."""
-    tools(go="printf '%s\\n' gl.pc alsa.pc -lGL -L/opt/homebrew/lib -lmpv -ldl -lmpv -Wl,-rpath=/x /till/libsum.a")
-    assert named(capsys, "go", "list") == ["alsa.pc", "libmpv.so"]
-    assert libraries.packages(["libmpv.so"]) == {"libmpv.so": ["libmpv-dev"]}
-    assert pkgconfig.table()["alsa"] == ["libasound2-dev"]
+    said, ran = container([["till", ["go", "list"]]], go="""[ "${PWD##*/}" = till ] && echo asked >> "$SAID"
+printf '%s\\n' gl.pc alsa.pc -lGL -L/opt/homebrew/lib -lmpv -ldl -lmpv -Wl,-rpath=/x /till/libsum.a -lwgpu_native""")
+    assert ran == ["asked", "apt-get --no-remove libasound2-dev libmpv-dev"]  # asked once: it answered
+    assert "libwgpu_native.so is in no package" in said and "libdl" not in said and preparation.missing(said) == []
 
 
-def test_a_go_command_that_fails_names_nothing(tools, capsys):
-    tools(go="echo libmpv.pc; exit 1")
-    assert native_libraries.main(["go", "list"]) == 1 and capsys.readouterr().out == ""
+def test_a_name_in_more_than_one_package_is_a_line_of_the_log_and_nothing_goes_in(container):
+    said, ran = container([["till", ["go", "list"]]], go="echo haisrt.pc")
+    assert ran == [] and "haisrt.pc is in more than one package: libsrt-gnutls-dev libsrt-openssl-dev" in said
 
 
+# A build script asks for one module after another and stops at the first that is not there, as that of ffmpeg-sys-next.
 CARGO = """
-[ "$*" = 'check --features sound --offline --keep-going --message-format=json' ] || exit 2
-[ -x "$RUSTC_WRAPPER" ] && [ "$CARGO_TARGET_DIR" != "${CARGO_TARGET_DIR#$TMPDIR/}" ] || exit 3
-echo x11 alsa >> "$DAODAN_PKG_CONFIG_MISSING"
-cat <<'SAID'
-%s
-SAID
-exit %d"""
-SAID = [{"reason": "compiler-artifact", "target": {"name": "serde"}},
-        {"reason": "build-script-executed", "package_id": "libxdo-sys", "linked_libs": ["xdo", "GL"], "linked_paths": []},
-        {"reason": "build-script-executed", "package_id": "skia", "linked_libs": ["static=skia", "dylib=mpv"]},
-        {"reason": "build-finished", "success": False}]
+[ "$*" = 'check --features sound --keep-going --message-format=json' ] && [ "$CARGO_NET_OFFLINE" = true ] || exit 2
+[ -x "$RUSTC_WRAPPER" ] && [ "$CARGO_TARGET_DIR" = "$TMPDIR/target" ] || exit 3
+printf '%s\\n' '{"reason": "compiler-artifact", "target": {"name": "serde"}}' \
+ '{"reason": "build-script-executed", "linked_libs": ["GL", "static=skia", "dylib=xdo"], "linked_paths": []}'
+echo x-none >> "$DAODAN_PKG_CONFIG_MISSING"
+for one in alsa:libasound2-dev libavcodec:libavcodec-dev; do
+  grep -q "apt-get .*${one#*:}" "$SAID" || { echo ${one%:*} >> "$DAODAN_PKG_CONFIG_MISSING"; exit ${STOPS:-101}; }
+done"""
 
 
-def test_cargo_says_what_its_build_scripts_link_and_a_failed_one_what_it_asked_pkg_config_for(tools, capsys):
+def test_cargo_is_asked_again_after_each_installation_until_its_build_scripts_pass(container):
     """**Example.** `alsa-sys` stops because pkg-config has no `alsa`, and `libxdo-sys` links `xdo` without asking."""
-    said = "\n".join(json.dumps(one) for one in SAID)
-    words = ("cargo", "check", "--features", "sound")
-    tools(cargo=CARGO % (said, 101))
-    assert named(capsys, *words) == ["x11.pc", "alsa.pc", "libxdo.so", "libmpv.so"]
-    # every script passed: one that did without a module has another way to its library
-    tools(cargo=CARGO % (said, 0))
-    assert named(capsys, *words) == ["libxdo.so", "libmpv.so"]
+    said, ran = container([SOUND], cargo=CARGO)
+    assert installed(ran) == ["libasound2-dev libxdo-dev", "libavcodec-dev"]
+    assert "x-none.pc is in no package" in said and "skia" not in said
+
+
+def test_a_module_that_a_build_script_did_without_is_not_installed(container, monkeypatch):
+    monkeypatch.setenv("STOPS", "0")  # it passes, and has another way to ALSA
+    said, ran = container([SOUND, ["till", ["cargo", "check"]]], cargo=CARGO)  # the second fails for another reason
+    assert installed(ran) == ["libxdo-dev"] and "alsa" not in said
+
+
+def test_the_build_scripts_have_no_root_s_rights_and_the_copy_is_theirs_for_the_question_alone(container, tmp_path):
+    """They are the project's code, and the preparation of a program with a window is root's, for APT. The time limit is
+    the same user's: root has no `CAP_KILL` there."""
+    _, ran = container([SOUND], cargo="exit 101")
+    work, owner = tmp_path / "work", os.stat(tmp_path / "work")
+    assert ran == [
+        f"chown -Rh 65532:65532 {work}",
+        "setpriv --reuid=65532 --regid=65532 --clear-groups --no-new-privs, timeout -k 30, cargo",
+        f"chown -Rh {owner.st_uid}:{owner.st_gid} {work}"]
+
+
+def test_a_question_that_does_not_end_is_stopped_and_the_others_go_on(container, monkeypatch):
+    monkeypatch.setattr(native_libraries, "LIMIT", 0)
+    _, ran = container([SOUND, ["till", ["go", "list"]]], cargo="exec sleep 60", go="echo -lmpv")
+    assert installed(ran) == ["libmpv-dev"]
+
+
+def test_each_package_that_apt_refuses_is_a_gap_and_keeps_no_other_out(container):
+    said, ran = container([["till", ["go", "list"]]], refused="lib[mx]*", go="printf '%s\\n' alsa.pc -lmpv -lxdo")
+    assert installed(ran) == ["libasound2-dev"]
+    gaps = preparation.missing(said)
+    assert [(gap["kind"], gap["tool"]) for gap in gaps] == [
+        ("toolchain_unavailable", "libmpv-dev"), ("toolchain_unavailable", "libxdo-dev")]
 
 
 def test_the_compiler_works_only_for_what_a_build_script_or_a_macro_needs(tmp_path):
     (tmp_path / "wrapper").write_text(native_libraries.SKIP, encoding="utf-8")
+
     def ran(*words, **env):
         done = subprocess.run(["sh", tmp_path / "wrapper", "echo", "ran", *words], capture_output=True, text=True,
                               env={"PATH": os.environ["PATH"], **env}, timeout=20)
@@ -89,58 +130,27 @@ def test_the_compiler_works_only_for_what_a_build_script_or_a_macro_needs(tmp_pa
     assert ran("-vV") and ran("--emit=dep-info,metadata", CARGO_CFG_TARGET_ARCH="x86_64")  # a script's own trial
 
 
-def test_the_build_scripts_run_without_root_s_rights(monkeypatch):
-    """They are the project's code, and the preparation of a program with a window is root's, for APT."""
-    seen, owned = [], []
-    monkeypatch.setattr(native_libraries.os, "geteuid", lambda: 0)
-    monkeypatch.setattr(native_libraries.os, "chown", lambda path, *user: owned.append(user))
-    monkeypatch.setattr(native_libraries, "run", lambda argv, **_: seen.append(argv) or subprocess.CompletedProcess(argv, 0, ""))
-    assert native_libraries.crates(["cargo", "check"]) == []
-    assert seen[0][:6] == ["setpriv", "--reuid=65532", "--regid=65532", "--clear-groups", "--no-new-privs", "cargo"]
-    assert owned == [(65532, 65532)]
-
-
-def install(tmp_path: Path, asked: list[str], command: str) -> str:
-    """What the preparation's lines say, with `command` in the place of `apt-get install`."""
-    (tmp_path / "libraries.tsv").write_text("libmpv.so\tlibmpv-dev\nlibjack.so\tlibjack-dev libjack-jackd2-dev\n", encoding="utf-8")
-    (tmp_path / "modules.tsv").write_text("alsa.pc\tlibasound2-dev\n", encoding="utf-8")
-    lines = libraries.compiled(asked, command, str(tmp_path / "libraries.tsv"), str(tmp_path / "modules.tsv"))
-    done = subprocess.run(["sh", "-c", "set -u\n" + "\n".join(lines)], capture_output=True, text=True, timeout=60,
-                          env={**os.environ, "TMPDIR": str(tmp_path)})
-    assert done.returncode == 0, done.stderr
-    return done.stderr
-
-
-def test_the_packages_come_from_both_tables_and_a_choice_or_an_unknown_name_is_a_line_of_the_log(tmp_path):
-    said = install(tmp_path, ["printf '%s\\n' libmpv.so libjack.so", "printf '%s\\n' alsa.pc prefix.pc", "false"], "echo GOT")
-    assert "GOT --no-remove libmpv-dev libasound2-dev\n" in said
-    assert "libjack.so is in more than one package" in said and "prefix.pc is in no package" in said
-    assert "the names a program asks for were not read" in said and preparation.missing(said) == []
-    assert "GOT" not in install(tmp_path, ["true"], "echo GOT")
-
-
-def test_a_package_that_apt_refuses_keeps_no_other_out(tmp_path):
-    (tmp_path / "apt").write_text("#!/bin/sh\ncase \"$*\" in *libmpv*) exit 1 ;; esac\necho \"GOT $*\"\n", encoding="utf-8")
-    (tmp_path / "apt").chmod(0o755)
-    said = install(tmp_path, ["printf '%s\\n' libmpv.so alsa.pc"], str(tmp_path / "apt"))
-    assert "GOT --no-remove libasound2-dev\n" in said
-    [gap] = preparation.missing(said)
-    assert (gap["kind"], gap["tool"]) == ("toolchain_unavailable", "libraries") and "libmpv-dev" in gap["detail"]
-
-
 def test_a_program_with_a_window_asks_its_own_tool_in_its_folder_and_no_other_start_does():
-    [asked] = go.native_libraries([TILL, TILL, {**TILL, "root": "api", "surface": "web"}, LABELS])
-    assert asked.startswith("( cd /work/till && ") and " go list -e -deps -f " in asked and asked.endswith(" ./... )")
-    [asked] = rust.native_libraries([LABELS, {**LABELS, "root": "sync", "surface": "web"}, TILL])
-    assert asked.startswith("( cd /work/labels && ") and asked.endswith("native_libraries.py cargo check --features sound )")
-    [plain] = rust.native_libraries([{**LABELS, "build": None}])
-    assert plain.endswith("native_libraries.py cargo check )")
+    [(root, command)] = go.native_libraries([TILL, TILL, {**TILL, "root": "api", "surface": "web"}, LABELS])
+    assert root == "till" and command == ["go", "list", "-e", "-deps", "-f", go.CGO, "./..."]
+    tagged = {**TILL, "build": {"argv": ["go", "build", "-tags", "video", "."]}}
+    assert go.native_libraries([tagged])[0][1][4:6] == ["-tags", "video"]
+    assert go.native_libraries([{**TILL, "argv": ["go", "run", "-tags=video", "."]}])[0][1][4:6] == ["-tags=video", "-f"]
+    assert rust.native_libraries([LABELS, {**LABELS, "root": "sync", "surface": "web"}, TILL]) == [("labels", SOUND[1])]
+    alone = {**LABELS, "build": None, "argv": ["cargo", "run", "--features", "gui", "--", "--window"]}
+    assert rust.native_libraries([alone]) == [("labels", ["cargo", "check", "--features", "gui"])]
+
+
+def test_the_preparation_asks_after_the_toolkit_and_before_what_the_loader_lacks():
     files = {libraries.TABLE.name, libraries.PKGCONFIG.name, "native_libraries.py"}
-    for one in (TILL, LABELS):
+    for one, asked in ((TILL, go), (LABELS, rust)):
         assert set(display.plan(Path("."), {"apps": [one]})["inputs"]) == files
         lines = display.after_prepare([one])
         asks, scans = (next(n for n, line in enumerate(lines) if word in line) for word in ("native_libraries.py", "find /work "))
-        assert 0 < asks < scans  # after the toolkit's own packages, before what the loader lacks
+        assert 0 < asks < scans
+        words = shlex.split(lines[asks])
+        assert words[:5] == ["/usr/bin/python3", "-Iu", "/daodan/state/in/native_libraries.py", "/work", "/daodan/state/in"]
+        assert json.loads(words[5]) == [list(question) for question in asked.native_libraries([one])]
     window = {"root": "app", "surface": "desktop", "family": "dotnet", "argv": ["dotnet", "run"]}
     assert set(display.plan(Path("."), {"apps": [window]})["inputs"]) == {libraries.TABLE.name}
     assert "native_libraries.py" not in "\n".join(display.after_prepare([window]))
