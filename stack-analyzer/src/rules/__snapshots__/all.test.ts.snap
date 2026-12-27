@@ -222,6 +222,7 @@ exports[`all > should match everything 1`] = `
   "capistrano",
   "capybara",
   "cargo",
+  "cargo-nextest",
   "casbin",
   "cats",
   "celery",

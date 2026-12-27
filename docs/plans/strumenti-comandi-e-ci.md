@@ -244,6 +244,20 @@ tracciati separatamente (`foreman-procfile`, `honcho`, `overmind`).
 quali test siano partiti. Un lettore potrebbe collegarlo a `cargo nextest run --profile ci` se il workflow
 dichiara quel comando.
 
+**Stato del Lotto 6 (cargo-nextest, voce 36).** Daodan riconosce `cargo-nextest` nello stack da
+`.config/nextest.toml` e ne legge i profili ([`nextest.py`](../../daodan/core/premap/nextest.py)). Un `cargo nextest run`
+di GitHub Actions, GitLab CI o SourceHut è una suite con le parole del progetto, il profilo e il file che lo contiene
+([`renovate.py`](../../daodan/core/premap/renovate.py), `ci-prerequisites-v15`). Pacchetti APT, passi, servizi e variabili
+del suo job restano legati a lei. Il file da solo, `archive`, `list`, `show-config`, `self` e `run --no-run` non sono
+suite. Kiri non installa nextest: al passo 7 [`rust.py`](../../daodan/core/dynamic/rust.py) esegue gli stessi test con
+`cargo test` sotto Callgrind ([decisione](../adr/2026-12-27-observe-nextest-suites-with-cargo-test-under-callgrind.md)) e una lacuna dice che cosa cambia. Le
+[prove](../../tests/test_cargo_nextest.py) usano i passi di Halloy e Neovide e le forme di Atuin, LLDAP e ratatui. Il passo
+di Halloy che installa i pacchetti ne legge una parte da `.github/linux-deps.txt` con `$(cat …)`: Daodan non ne installa
+nessuno, e la lacuna nomina quelli scritti nel passo (`git`, `mold`, `clang`), non quelli del file. Un'altra dice che ai
+test manca `RUSTFLAGS`, che viene dalla matrice. Restano aperti le suite di GitUI dietro `make test`, le pipeline
+Buildkite di Atuin, `cargo llvm-cov nextest` e gli alias di Cargo. Nessuna suite di nextest è ancora girata in Kiri. La tabella seguente
+conserva la fotografia iniziale del piano.
+
 | # | Strumento | Dove cercare | Che cosa manca |
 | ---: | --- | --- | --- |
 | 36 | cargo-nextest | `.config/nextest.toml`, `cargo nextest run` | Associare runner e profili alle suite Cargo. |

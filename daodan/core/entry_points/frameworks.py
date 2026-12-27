@@ -6,7 +6,7 @@ import posixpath
 from pathlib import PurePosixPath
 
 from daodan.core.analysis_services import memory_gb, quoted
-from daodan.core.paths import inside
+from daodan.core.paths import folder_of, nearest_first  # noqa: F401 - the frameworks take them from here
 
 
 _DEP_SECTIONS = ("dependencies", "devDependencies")
@@ -156,16 +156,6 @@ def stated_versions(context, folders, name: str) -> dict[str, dict]:
             continue
         row["resolved"] = {"version": version, "from": lock}
     return found
-
-
-def nearest_first(folders: list[str]) -> list[str]:
-    """The deepest first, the root last."""
-    return sorted(folders, key=lambda folder: (folder == ".", -len(folder), folder))
-
-
-def folder_of(folders: list[str], file: str) -> str | None:
-    """The first of `folders` that holds `file` (the nearest, when they are `nearest_first`)."""
-    return next((folder for folder in folders if inside(file, folder)), None)
 
 
 def shortened(text: str) -> str:

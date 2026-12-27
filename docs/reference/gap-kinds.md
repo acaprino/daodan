@@ -64,7 +64,7 @@ and `signs_kept` says so. A technology added since then is missing until the che
 | --- | --- | --- | --- |
 | `manifest_unreadable` | `daodan/core/build_units.py` | a build manifest could not be parsed | check the syntax and the parser for that format |
 | `directory_missing` | `daodan/core/build_units.py`, `daodan/core/module_derive.py` | a unit's folder is not in the inventory | include the unit's folder and rescan |
-| `manifest_partial` | `daodan/core/build_units.py`, `daodan/core/premap/jvm_files.py`, `daodan/core/premap/python_build.py`, `daodan/core/premap/dotnet.py`, `daodan/core/premap/requirements.py` | a computed declaration needs evaluation, a manifest lacks a suitable grammar, a `setup.cfg` option takes its requirements from another file, the entry points of a `setup.cfg` (a `file:` reference) or of a `setup()` call (a computed value) are not read (cause `entry points not read`), a NuGet package source names an environment variable (cause `package source not read`), or a requirements file includes (`-r`) one the snapshot does not hold (cause `include not read`) | check the named declaration or file with its build tool; for a Gradle dependency, declare it as a literal coordinate or a `libs` catalog entry; for entry points, declare the programs literally or in `pyproject.toml` (`[project.scripts]`); for a package source, write its URL in the `nuget.config`; for an include, keep the file in the project or correct its path |
+| `manifest_partial` | `daodan/core/build_units.py`, `daodan/core/premap/jvm_files.py`, `daodan/core/premap/python_build.py`, `daodan/core/premap/dotnet.py`, `daodan/core/premap/requirements.py`, `daodan/core/premap/nextest.py` | a computed declaration needs evaluation, a value of `.config/nextest.toml` has a type nextest refuses and is left out (cause `profile not read`), a manifest lacks a suitable grammar, a `setup.cfg` option takes its requirements from another file, the entry points of a `setup.cfg` (a `file:` reference) or of a `setup()` call (a computed value) are not read (cause `entry points not read`), a NuGet package source names an environment variable (cause `package source not read`), or a requirements file includes (`-r`) one the snapshot does not hold (cause `include not read`) | check the named declaration or file with its build tool; for a Gradle dependency, declare it as a literal coordinate or a `libs` catalog entry; for entry points, declare the programs literally or in `pyproject.toml` (`[project.scripts]`); for a package source, write its URL in the `nuget.config`; for an include, keep the file in the project or correct its path |
 | `member_missing` | `daodan/core/module_derive.py` | a workspace member, or a member of a declared module, is not in the inventory, or a model workspace member has no unit of its build tool | check the member path and the build tool's output |
 | `evidence_missing` | `daodan/core/module_derive.py` | a declared or proposed module cites no evidence, or evidence that does not resolve | |
 | `modules_unreadable` | `daodan/core/module_derive.py` | `codebase-modules.json` could not be read | |
@@ -107,7 +107,7 @@ A source's gap that states no remedy takes the one `_REMEDIES` (`premap/__init__
 | `toolchain_undeclared` | `gradle.py`, `jvm_files.py`, `project_files.py`, `renovate.py` | a toolchain version is a property or value the manifest does not define, a Gradle build's Java version with no `gradle/gradle-daemon-jvm.properties` until Gradle's model configures the build, a directive or constraint Daodan cannot read, or an Android SDK version Gradle's model does not give | the source's own: declare the version as a literal, or the property it references, in a field the tool reads (for Swift, the first-line `// swift-tools-version:` directive); declare the daemon JVM version or run the Gradle model in the container; set an Android value to a level or version the SDK manager installs |
 | `profile_mechanism_not_supported` | `profiles.py` | files declare profiles by a mechanism Daodan does not read | |
 | `manifest_unreadable` | `gitmodules.py` | the Git config syntax tree is unavailable or a submodule has no readable literal path | check the grammar and each submodule's `path` in `.gitmodules` |
-| `manifest_unreadable` | `cmake.py`, `jvm_files.py`, `npm_lock.py`, `project_files.py`, `python_build.py`, `python_tests.py`, `requirements.py`, `shell.py` | a file the source reads does not parse (a `CMakePresets.json`, a pom, a lockfile, a script), or, for `requirements.py`, a `.in` file is a link or cannot be read | check the file's syntax; keep the file itself in the project, not a link |
+| `manifest_unreadable` | `cmake.py`, `jvm_files.py`, `nextest.py`, `npm_lock.py`, `project_files.py`, `python_build.py`, `python_tests.py`, `requirements.py`, `shell.py` | a file the source reads does not parse (a `CMakePresets.json`, a pom, a lockfile, a script), or, for `requirements.py`, a `.in` file is a link or cannot be read | check the file's syntax; keep the file itself in the project, not a link |
 | `submodule_absent` | `gitmodules.py` | a Git submodule is missing or empty | check out the submodule and rescan |
 | `submodule_outside_project` | `gitmodules.py` | a submodule points to the project root, outside the project or through a link | use a relative folder inside the project |
 | `no_start_command` | `npm_start.py`, `daodan/core/dynamic/app.py` | a script starts nothing, or no start command was found | `npm_start.py`'s: declare a `dev` or `start` script that starts the app, or state the folder's start command in the App |
@@ -286,8 +286,9 @@ Emitted by `daodan/core/dynamic/__init__.py`.
 | `tests_not_started` | a batch gave a cause instead of running | |
 | `chosen_command_gone` | a command a person chose is not among the ones found | |
 | `chosen_step_gone` | a CI step a person chose is no longer offered (the workflow, or how Daodan names its steps, changed): it does not run | |
-| `not_planned` | a command chosen to run that the observer's plan of the chosen commands together holds no run of: its receipt is `not_planned` | |
-| `runner_not_observed` | a test command no observer takes (also `dynamic/clang.py`, `dynamic/javascript.py`) | |
+| `not_planned` | a command chosen to run that the observer's plan of the chosen commands together holds no run of: its receipt is `not_planned`. Also, in `dynamic/rust.py`, a cargo-nextest suite whose tests another suite runs with the same setup, and a Cargo suite in a folder that the project or no package of the pre-map holds | |
+| `runner_not_observed` | a test command no observer takes (also `dynamic/clang.py`, `dynamic/javascript.py`), or a cargo-nextest suite that no `cargo test` command runs (`dynamic/rust.py`) | |
+| `test_selection_widened` | `dynamic/rust.py`: a cargo-nextest suite runs with `cargo test`, which cannot leave out the same tests (`-E`, `--partition`, a profile's `default-filter`), prepare them as its profile does (`scripts`, `run-extra-args`), use its toolchain or tell its profile | |
 | `tests_not_in_ci` | no workflow Daodan reads runs these tests | |
 | `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently; a CI step wrote `GITHUB_ENV`, `GITHUB_PATH` or `GITHUB_OUTPUT`, which only the CI's own runner reads | |
 | `ci_step_not_run` | a CI pre-step does not run before the tests | |
@@ -298,6 +299,10 @@ Emitted by `daodan/core/dynamic/__init__.py`.
 **Example.** The shop's tests need a database, and the CI works out its version in an expression that Daodan does
 not evaluate. The database does not start, and the tests run without it. When `service_unavailable` stands beside a
 failed test, look at the missing database before the code.
+
+**Example.** The shop's CI runs `cargo nextest run -E 'not test(slow)'`. Daodan runs the same programs with `cargo test`,
+which has no such filter. When `test_selection_widened` stands beside a failed `slow` test, that test is one the CI leaves
+out.
 
 ### Outcome of a test run
 

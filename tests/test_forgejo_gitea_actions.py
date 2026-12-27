@@ -294,6 +294,17 @@ def job_of(*runs: str, **matrix) -> dict:
     return {"runs-on": "ubuntu-latest", "strategy": {"matrix": matrix}, "steps": [{"run": run} for run in runs]}
 
 
+@pytest.mark.parametrize("runs,suites", [
+    (["pytest tests/unit\nvendor/bin/phpunit ${{ matrix.args }}"], [("pytest", ["pytest", "tests/unit"])]),
+    (["cargo install cargo-nextest\ncd api\ncargo nextest run\nmv out ${{ matrix.args }}"],
+     [("cargo nextest", ["cargo", "nextest", "run"])]),
+])
+def test_what_stands_before_the_expression_is_a_suite_though_the_rows_differ(tools, tmp_path, runs, suites):
+    jobs = {"tests": job_of(*runs, args=["--filter=A", "--filter=B"])}
+    facts, _ = read(tools, write(tmp_path / "shop", {FORGEJO: json.dumps({"on": "push", "jobs": jobs})}))
+    assert [(entry["runner"], entry["argv"]) for entry in facts["tests"]] == suites
+
+
 def test_mysql_started_as_a_service_of_the_image_prepares_the_suite_with_its_variable(tools, tmp_path):
     steps = [{"run": "sudo systemctl start mysql"}, {"run": "php${{ matrix.php }} vendor/bin/phpunit",
                                                     "env": {"TEST_DATABASE_URL": DATABASE_URL}}]

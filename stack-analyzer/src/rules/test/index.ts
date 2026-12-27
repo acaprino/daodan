@@ -2,6 +2,7 @@ import './archunit.js';
 import './artillery.js';
 import './ava.js';
 import './capybara.js';
+import './cargoNextest.js';
 import './chai.js';
 import './dartTest.js';
 import './detox.js';

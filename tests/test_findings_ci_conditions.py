@@ -183,6 +183,19 @@ def test_a_job_whose_matrix_or_runner_list_names_ubuntu_latest_is_resolved(evalu
     assert marks(evaluate, {**job, "steps": [APT]}) == (True, [True])
 
 
+def test_a_matrix_of_objects_is_read_by_their_fields(evaluate):
+    """`matrix.target.os`, the form of `examples/halloy`. A field no object has stays unresolved, and `exclude` compares
+    whole objects."""
+    linux, windows = ({"target": "linux", "os": "ubuntu-latest"}, {"target": "windows", "os": "windows-latest"})
+    job = {"runs-on": "${{ matrix.target.os }}", "strategy": {"matrix": {"target": [windows, linux]}}, "steps": [
+        {**APT, "if": "matrix.target.target == 'linux'"}, {**APT, "if": "matrix.target.target == 'windows'"},
+        {**APT, "if": "matrix.target.arch == 'arm64'"}]}
+    assert marks(evaluate, job) == (True, [True, False, None])
+    assert marks(evaluate, {**job, "runs-on": "${{ matrix.target.runner }}"})[0] is None
+    matrix = {"target": [windows, linux], "exclude": [{"target": {"os": "ubuntu-latest", "target": "linux"}}]}
+    assert marks(evaluate, {**job, "strategy": {"matrix": matrix}})[0] is False
+
+
 def test_excluded_rows_and_unknown_events_do_not_authorize_replay(evaluate):
     matrix = {"platform": ["ubuntu-latest", "windows-latest"], "exclude": [{"platform": "ubuntu-latest"}]}
     job = {"runs-on": "${{ matrix.platform }}", "strategy": {"matrix": matrix}, "steps": [APT]}

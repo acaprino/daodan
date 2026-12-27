@@ -131,7 +131,7 @@ while the .NET SDK earns 5/5 for the C# build path. Package advisories are score
 
 See [versions checked for each operation](upstream-gaps.md#toolchains-and-build-tools) alongside the
 [tool cards](reference/build-tools/README.md#capability-matrix). The cards explain partial paths, including Bazel targets
-and Ant classpaths. [Ninja, Vite, Webpack and the Python script runners Poe the Poet, Hatch, PDM, Taskipy and Pipenv](reference/build-tools/README.md#tools-without-a-card) run through
+and Ant classpaths. [Ninja, Vite, Webpack, cargo-nextest and the Python script runners Poe the Poet, Hatch, PDM, Taskipy and Pipenv](reference/build-tools/README.md#tools-without-a-card) run through
 other tools and have no independent rating.
 
 ## Open work
