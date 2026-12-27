@@ -84,7 +84,7 @@ go mod download
 Then, in each module with a program that opens a window. It compiles nothing:
 
 ```sh
-go list -e -deps -f '<CgoPkgConfig and CgoLDFLAGS of each package>' ./...
+go list -e -deps [-tags <those of the build>] -f '<CgoPkgConfig and CgoLDFLAGS of each package>' ./...
 ```
 
 Step 5, scip-go built in the preparation with Daodan's Go, then run in the execution with `CGO_ENABLED=1
@@ -110,9 +110,9 @@ go run .                                       # the start; `go run ./<dir>` for
 
 ## CPU and memory in the container
 
-- **What Go counts.** Daodan sets no `GOMAXPROCS` and passes `go test` and `go build` no `-p`. The step-4 run, the
-  analyzer and the observer start their container with a memory limit and no CPU limit, so the go command sizes its
-  parallelism by the CPUs the container shows. The starts of `dynamic/runner.py` run on the CPUs of the run's shape:
+- **What Go counts.** The analyzer, the observer and the starts get `GOMAXPROCS` from the run's shape (`WORKERS` in
+  `preparation/go.py`), and Daodan passes `go test` and `go build` no `-p`. The step-4 run has a memory limit alone, so the
+  go command sizes its parallelism by the CPUs the container shows. The starts of `dynamic/runner.py` run on the CPUs of the run's shape:
   the script is pinned to them with `taskset` and receives their number as `DAODAN_CPUS`.
 - **Which parameter receives `container.shape`.** One command has a job count: the build of scip-go,
   `go install -p <jobs>`. It is not the shape: `engine_tools.go_jobs` gives one compiler per CPU of the machine that

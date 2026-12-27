@@ -30,6 +30,7 @@ def container(tmp_path, monkeypatch, capfd):
         folder.mkdir(parents=True)
     monkeypatch.setenv("PATH", f"{tools}:{os.environ['PATH']}")
     monkeypatch.setenv("SAID", str(said))
+    monkeypatch.setenv("CARGO_HOME", str(tmp_path / "cargo"))
     monkeypatch.setattr(native_libraries, "PKG_CONFIG", str(tools / "pkg-config"))
 
     def program(questions, refused="none", **scripts):
@@ -69,7 +70,7 @@ def test_a_name_in_more_than_one_package_is_a_line_of_the_log_and_nothing_goes_i
 
 # A build script asks for one module after another and stops at the first that is not there, as that of ffmpeg-sys-next.
 CARGO = """
-[ "$*" = 'check --features sound --keep-going --message-format=json' ] && [ "$CARGO_NET_OFFLINE" = true ] || exit 2
+[ "$*" = 'check --features sound --keep-going --message-format=json-render-diagnostics' ] && [ "$CARGO_NET_OFFLINE" = true ] || exit 2
 [ -x "$RUSTC_WRAPPER" ] && [ "$CARGO_TARGET_DIR" = "$TMPDIR/target" ] || exit 3
 printf '%s\\n' '{"reason": "compiler-artifact", "target": {"name": "serde"}}' \
  '{"reason": "build-script-executed", "linked_libs": ["GL", "static=skia", "dylib=xdo"], "linked_paths": []}'
@@ -101,6 +102,18 @@ def test_the_build_scripts_have_no_root_s_rights_and_the_copy_is_theirs_for_the_
         f"chown -Rh 65532:65532 {work}",
         "setpriv --reuid=65532 --regid=65532 --clear-groups --no-new-privs, timeout -k 30, cargo",
         f"chown -Rh {owner.st_uid}:{owner.st_gid} {work}"]
+
+
+def test_the_build_scripts_user_may_read_every_source_of_a_crate_and_nothing_else_of_cargo_s(container, tmp_path):
+    """**Example.** The `lib.rs` of `fnv` 1.0.7 is `rw-r-----` in its package, and Cargo unpacks it so."""
+    source, login = tmp_path / "cargo/registry/src/index/fnv-1.0.7/lib.rs", tmp_path / "cargo/credentials.toml"
+    source.parent.mkdir(parents=True)
+    for file in (source, login):
+        file.touch()
+        file.chmod(0o640)
+    container([SOUND], cargo=f'[ -n "$(find {source} -perm -004)" ] && echo readable >> "$SAID"')
+    assert "readable" in (tmp_path / "said").read_text(encoding="utf-8")
+    assert [oct(file.stat().st_mode)[-3:] for file in (source, login)] == ["644", "640"]
 
 
 def test_a_question_that_does_not_end_is_stopped_and_the_others_go_on(container, monkeypatch):

@@ -252,7 +252,12 @@ Symbols are in `container.py` unless another module is named.
     App, `Asked.settle` waits what is left of each host’s own ten minutes. A late approval
     normally permits one more run. With `replay_execution=False` only a run that
     ended before entering `execute` can be repeated. Otherwise Daodan keeps the first
-    output and reports `execution_not_repeated`.
+    output and reports `execution_not_repeated`. It does the same where the PC no longer has the memory
+    for a second run (`goes_again`).
+
+**Example.** A late approval without memory. The till showed its window while a request for the shop's prices still
+waited, and you allowed the host. By then another program has the PC's memory. Daodan keeps the window it saw and says
+that it did not repeat the run.
 
 **Example.** The time limit of step 12. A run may last ten minutes. After two it asks for a host that nobody has
 decided about, and you answer in the App five minutes later. The five minutes of waiting do not count, so the run

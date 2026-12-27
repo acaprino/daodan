@@ -2894,6 +2894,34 @@ def _sized(project: Path, options: dict, least: int) -> dict:
     return options
 
 
+def enough_memory(memory: int) -> None:
+    """Raises the gap that says the memory that is free, where the host has not `memory` for a container."""
+    free = free_memory()
+    if free is not None and free < memory:
+        raise Gap(f"{free / 2**30:.1f} GB of memory free; the container's limit is {memory / 2**30:.1f} GB",
+                  "close programs or lower the memory limit")
+
+
+def goes_again(result: dict, memory: int) -> bool:
+    """Whether the run of `result` goes once more (`again`). A host without `memory` for the second run keeps the result
+    of the first, with a gap that says so.
+
+    **Example.** The till showed its window while a request for the shop's prices waited, and you allowed the host. By then
+    another program has the PC's memory: Daodan keeps the window it saw."""
+    if not result.pop("again", False):
+        return False
+    try:
+        enough_memory(memory)
+    except Gap as gap:
+        result.setdefault("gaps", []).append({
+            "kind": "execution_not_repeated",
+            "detail": "Network access was approved after a request stopped waiting. "
+                      f"There was no room for a second run ({gap.cause}), so the first result was kept.",
+        })
+        return False
+    return True
+
+
 def declared(record: Path, image: str, command: list[str], gap: Gap,
              hide: Callable[[str], str] | None = None) -> dict:
     """The result of a run that cannot happen, recorded."""
@@ -2920,7 +2948,7 @@ def run_in_container(project: Path, command: list[str], **options) -> dict:
     stopped = False
     try:
         result = run_once(project, command, **first_options)
-        if result.pop("again", False):
+        if goes_again(result, options["memory"]):
             out_dir = Path(options["out_dir"]).resolve()
             for folder in ([out_dir, out_dir / "checks"] if options.get("before_start") else [out_dir]):
                 for path in options.get("outputs") or ():
@@ -3082,10 +3110,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
         for key, value in merged_secrets.items():
             if value is None:
                 raise Gap(f"missing selected value for {key}", "supply the value or change the selection")
-        free = free_memory()
-        if free is not None and free < memory:
-            raise Gap(f"{free / 2**30:.1f} GB of memory free; the container's limit is {memory / 2**30:.1f} GB",
-                      "close programs or lower the memory limit")
+        enough_memory(memory)
         found = engine if isinstance(engine, Engine) else find_engine()
     except Gap as gap:
         return declared(record, image, command, gap, hide)
@@ -3705,10 +3730,7 @@ def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engin
             return {"state": "failed", "dockerfile": df_posix, "line": None,
                     "cause": f"{label} path escapes the project: {rel}", "gaps": []}
     try:
-        free = free_memory()
-        if free is not None and free < memory:
-            raise Gap(f"{free / 2**30:.1f} GB of memory free; the container's limit is {memory / 2**30:.1f} GB",
-                      "close programs or lower the memory limit")
+        enough_memory(memory)
         found = engine if isinstance(engine, Engine) else find_engine()
     except Gap as gap:
         append_record(record, {**build_row, "outcome": "gap",
@@ -3987,7 +4009,7 @@ def build_image(project: Path, spec: dict, **options) -> dict:
     stopped = False
     try:
         result = _build_image_once(project, spec, **first_options)
-        if result.pop("again", False):
+        if goes_again(result, options["memory"]):
             stopped = True
             result = _build_image_once(project, spec, **options)
             result.pop("again", None)

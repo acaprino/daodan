@@ -192,8 +192,8 @@ Limits (point 2):
 the build, and only those the program needs
 ([decision](../../docs/adr/2026-12-27-ask-go-and-cargo-which-system-libraries-a-program-with-a-window-is-compiled-with.md))?
 
-**Go.** [go_libraries.py](go_libraries.py) runs Daodan's own command for ten real programs, nine in Fyne or Gio and portal_patterns in FLTK,
-each at one commit, in Daodan's image with the packages of the toolkit. It needs Docker and compiles nothing. The programs were chosen by name, before any
+**Go.** [go_libraries.py](go_libraries.py) runs Daodan's own program for ten real ones, nine in Fyne or Gio and portal_patterns in FLTK,
+each at one commit, in Daodan's image with the packages of the toolkit. It needs Docker, installs the packages and compiles nothing. The programs were chosen by name, before any
 answer. Beside each is what its CI installs for the compilation, over the toolkit's packages. 27 December 2026, Go 1.27.3, one minute for the ten:
 
 | Program | Lacks | Package | Its CI adds |
@@ -202,11 +202,12 @@ answer. Beside each is what its CI installs for the compilation, over the toolki
 | FyneDesk | `libpam.so` | `libpam0g-dev` | `libpam-dev`, a name of the same package |
 | portal_patterns | GLU, Pango, HarfBuzz, D-Bus, libdecor | `libglu1-mesa-dev`, `libpango1.0-dev`, `libharfbuzz-dev`, `libdbus-1-dev`, `libdecor-0-dev` | `libglu1-mesa-dev`, `libpango1.0-dev`, which bring some of the others |
 | chapar | `libwgpu_native.so` | none: the library is inside the module, and only the log says it | nothing more |
-| cryptopower, evebuddy, gotraceui, rymdport, slydes, terminal | nothing | | nothing more |
+| cryptopower, evebuddy, rymdport, slydes, terminal | nothing | | nothing more |
+| gotraceui | nothing | | it has no CI |
 
 Go names every library that those CIs add for the compilation and the image lacks (it has `libffi-dev` and `libpng-dev`, which two
-of them also install). Of the packages it gives, only `libdbus-1-dev` and `libdecor-0-dev` are in no list of the CIs: the FLTK
-library of portal_patterns gives both to the linker.
+of them also install). Of the packages it gives, `libharfbuzz-dev`, `libdbus-1-dev` and `libdecor-0-dev` are in no list of the CIs:
+`libpango1.0-dev` brings the first, and the FLTK library of portal_patterns gives the other two to the linker.
 
 **Cargo.** Its build scripts are code of the project, so they run in Kiri alone. The rule for those runs, written before them:
 

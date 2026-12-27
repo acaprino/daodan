@@ -12,7 +12,7 @@ system-deps, Meson, CMake's FindPkgConfig.
 Evaluated and not used: the build tools' own messages (`The file dbus-1.pc needs to be installed`), which differ from
 tool to tool; the `system-deps` tables of the crates' manifests, which only the gtk-rs crates declare (not `libdbus-sys`,
 `alsa-sys`, `libgpg-error-sys`), and which a program with a window has installed before its build
-(`premap.cargo._system_packages`), with what its build scripts then ask for in vain (`native_libraries.py`); `links` of a `-sys` crate, a library's name, not its module's (`dbus`, `asound`).
+(`premap.cargo._system_packages`), with what its build scripts then ask for in vain (`native_libraries.py`); `links` of a `-sys` crate, a word of its author's (`dbus` for the module `dbus-1`).
 
 CPUs and memory: pkg-config starts no workers and takes no shape. A wrapper killed for memory records less, and the
 build's error then names the module it lacked.
@@ -29,7 +29,7 @@ IMAGE_PKG_CONFIG = "/usr/bin/pkg-config"  # the image's own (pkgconf in buildpac
 RECORD = "pkg-config-missing"  # in the execution's outputs: one module per line
 # The wrapper, written where the PATH looks first (`preparation.PATH`, `T/bin`). No globbing: a word of the arguments
 # is split on white space (`gpg-error >= 1.12`) and each part asked of pkg-config as it is. It records in the
-# execution's outputs; in the preparation, which has no such folder, it records nothing and says nothing.
+# execution's outputs; in the preparation, which has no such folder, only where `DAODAN_PKG_CONFIG_MISSING` names a file.
 WRAPPER = f"""#!/bin/sh
 {IMAGE_PKG_CONFIG} "$@" && exit 0
 code=$?

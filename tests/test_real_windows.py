@@ -19,7 +19,7 @@ import time
 
 import pytest
 
-from daodan.core import container_runner, egress, premap, snapshot
+from daodan.core import container_runner, egress, node_preparation, premap, snapshot
 from daodan.core.dynamic import app
 from real_build_tools import checkout_source
 
@@ -42,7 +42,8 @@ def test_the_window_of_a_real_program_opens(tmp_path, monkeypatch, name):
                        cwd=project, check=True, timeout=900, env={**os.environ, "GIT_LFS_SKIP_SMUDGE": "1", "GIT_TERMINAL_PROMPT": "0"})
     began = time.monotonic()
     snapshot.read_project(project, target)
-    with egress.analysis(asked := egress.name(project), allow_all_hosts=True):
+    # one engine for the analysis, as in the App: a second run counts the memory that its machine holds and does not use
+    with egress.analysis(asked := egress.name(project), allow_all_hosts=True), node_preparation.analysis():
         record = premap.write(target, runner=container_runner.runner(target))
         read = time.monotonic()
         starts = {one["declared_in"]: one for one in record.get("starts", ())}

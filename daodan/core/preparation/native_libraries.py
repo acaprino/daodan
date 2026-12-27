@@ -31,7 +31,8 @@ shortcut: a crate that names its library only in its source (`#[link(name = "xdo
 names what it lacks.
 
 The build scripts are the project's code, so they run as `USER`, without root's rights. They may write beside their
-sources: the copy is `USER`'s for the question, then its owner's again.
+sources: the copy is `USER`'s for the question, then its owner's again. The sources of the crates stay root's, and `USER`
+may read them: Cargo unpacks a file with the permissions of its package (the `lib.rs` of `fnv` 1.0.7 is `rw-r-----`).
 
 CPUs and memory: the go command and Cargo have the shape of the preparation (`GOMAXPROCS`; Cargo counts the CPUs it is
 given). A question killed for memory, or past the `LIMIT` of them all, names less, and the build then says what it lacked.
@@ -79,10 +80,11 @@ def cargo(argv: list[str], cwd: Path, left: int, copy: str, room: Path) -> tuple
     asked for in vain: a crate whose script passed without a module has another way to its library."""
     missing, owner = room / "own/missing", os.stat(copy)
     missing.unlink(missing_ok=True)
+    run(["chmod", "-R", "o+rX", str(Path(os.environ["CARGO_HOME"], "registry/src"))])
     run(["chown", "-Rh", f"{USER}:{USER}", copy])
     try:  # `timeout` is `USER`'s as well: root has no right here to stop another user's process
         done = run(["setpriv", f"--reuid={USER}", f"--regid={USER}", "--clear-groups", "--no-new-privs",
-                    "timeout", "-k", "30", str(left), *argv, "--keep-going", "--message-format=json"],
+                    "timeout", "-k", "30", str(left), *argv, "--keep-going", "--message-format=json-render-diagnostics"],
                    cwd=cwd, stdout=subprocess.PIPE, env={
                        **os.environ, "CARGO_NET_OFFLINE": "true", "CARGO_TARGET_DIR": str(room / "own/target"),
                        "TMPDIR": str(room / "own"), "RUSTC_WRAPPER": str(room / "rustc"),

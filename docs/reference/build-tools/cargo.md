@@ -146,11 +146,11 @@ Cargo's resolved graph gives the crates. The surface is inferred: a `ui.json` of
   only a menu entry of the project declares. A crate used on another platform alone counts as the others do.
 - A crate that asks pkg-config by itself, such as `alsa-sys`, declares nothing. Before the build Daodan has Cargo run the
   build scripts of the program's crates, with a `cargo check` whose compiler answers at once for the crates that no script
-  or procedural macro needs. The libraries they link and the modules they ask for in vain give the other packages
+  or procedural macro needs. The libraries they link and the modules they ask for in vain give the other packages. A
+  script stops at the first module it lacks, so Daodan asks again after each installation
   ([decision](../../adr/2026-12-27-ask-go-and-cargo-which-system-libraries-a-program-with-a-window-is-compiled-with.md)).
-- A library that a crate names only in its source (`#[link(name = "xdo")]`), or in a build script that runs only after one
-  that failed, is not read. Where the build stops for one that pkg-config knows, the gap `system_package_unavailable`
-  names the package.
+  The tests of step 7 do not get these packages: their gap `system_package_unavailable` names each.
+- A library that a crate names only in its source (`#[link(name = "xdo")]`) is not read. The build's error names it.
 
 **Example.** The shop's package has two binaries, `till` and `stock-sync`. `till` begins with `use iced::widget::button`,
 and iced's own crates depend on `winit`: Daodan waits for its window. `stock-sync` names no such crate, so Daodan waits
@@ -161,7 +161,7 @@ Daodan installs `libgtk-4-dev` before it builds the program. The inventory shows
 `labels/Cargo.toml`.
 
 **Example.** `till` plays a sound when a sale ends, with the crate `alsa-sys`. Its build script asks pkg-config for
-`alsa` and stops, because the image has no `alsa.pc`. Daodan installs `libasound2-dev` and then builds the till.
+`alsa` and stops, because the image has no `alsa.pc`. Daodan installs `libasound2-dev`, asks again and builds the till.
 
 ## CPU and memory in the container
 

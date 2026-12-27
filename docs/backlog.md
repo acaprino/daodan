@@ -59,11 +59,13 @@ consenso) resta la lacuna dichiarata, con la causa.
   [lettori desktop](architecture/services/desktop-windows.md#readers).
 - **Avvii Linux che si fermano** nella [misura sui progetti veri](../benchmarks/window-starts/README.md#real-projects-from-the-source-to-the-window),
   con una causa che vale per altri progetti. Ognuno chiede prima una regola di decisione e una misura:
-  - le librerie di sistema di un programma Tauri: Daodan le chiede a Cargo prima della build
-    [solo per una finestra nativa](adr/2026-12-27-ask-go-and-cargo-which-system-libraries-a-program-with-a-window-is-compiled-with.md);
   - l'ordine di compilazione scritto solo nella soluzione .NET (DevToys): si potrebbe compilare la soluzione e non il progetto;
   - PowerShell nel container per le build .NET che lo chiamano (ILSpy);
   - un sistema più recente di Ubuntu 24.04 per chi chiede GTK 4.17 (Dialect): lo decide il proprietario.
+- **Librerie di sistema di un programma Tauri**: Daodan le chiede a Cargo prima della build
+  [solo per una finestra nativa](adr/2026-12-27-ask-go-and-cargo-which-system-libraries-a-program-with-a-window-is-compiled-with.md).
+  Le build Tauri sono tra quelle che si fermano per più librerie
+  ([misura](../benchmarks/module-runtime/README.md)).
 - **GUI Python** (Tkinter, PyQt, PySide, Kivy, Flet): osservazione dinamica con un caso reale per toolkit.
 - **Android** (`surface: "android"`: Android SDK, React Native, Expo, Flutter, MAUI):
   - Priorità ai target `web` o `desktop` Linux quando il modulo multipiattaforma (Flutter, Expo, Compose) li

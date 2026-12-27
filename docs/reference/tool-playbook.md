@@ -579,7 +579,10 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   Supersonic at `mpv/client.h` after minutes of build. Each tool knew before: `go list` prints the `#cgo` lines of every
   package, and Cargo's build scripts link or ask pkg-config. Ask the tool first (`preparation/native_libraries.py`), and
   try a rule for Go with [`go_libraries.py`](../../benchmarks/window-starts/go_libraries.py) on ten real programs.
-  `links` of a crate is a word of its author's (`dbus`), not a library's name.
+  The tool runs as another user than the preparation's root, which has no `CAP_KILL`: put `timeout` after `setpriv`, or it
+  stops nothing and the whole preparation is lost. That user must also read the crates: Cargo unpacks each file with the
+  permissions of its package, and the `lib.rs` of `fnv` 1.0.7 is `rw-r-----`. Lapce's question failed there twice, and
+  the log had no reason until Cargo printed the compiler's messages (`--message-format=json-render-diagnostics`).
 - **Go and .NET SemVer ranges (`601849ce`).** `11.0.x`, `9.0.x`, `1.24.x` and `^1` failed with `no resolver wired`
   (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
   `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing
