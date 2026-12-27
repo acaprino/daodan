@@ -159,6 +159,9 @@ PATH = ":".join([
     # Where `go install`, `cargo install`, `pip install --user` and `dotnet tool install -g` put a program in the
     # state volume, which a CI step may install for the tests: after the system's, as the project writes them.
     f"{STATE}/go/bin", f"{STATE}/cargo/bin", f"{HOME}/.local/bin", f"{HOME}/.dotnet/tools",
+    # Qt 6's own programs in Ubuntu: a project that looks for `qmake` or `moc` by that name finds Qt 5's alone in
+    # /usr/bin, `qtchooser`'s, and only where Qt 5 is there.
+    "/usr/lib/qt6/bin",
 ])
 ENV = {
     "PATH": PATH,
@@ -305,6 +308,7 @@ RESOLVERS = {
     "python": python.newest,
 }
 MINIMUMS = {"go": go.MINIMUMS}
+CHANNELS = {"go": go.CHANNELS, "node": node.NVM}  # the names that mise does not take, as its own
 
 RESTORES = {
     **jvm.RESTORES,
@@ -386,8 +390,7 @@ def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tup
         minimum = posixpath.basename(str(item.get("declared_in") or "").split("#")[0]) in MINIMUMS.get(tool, ())
         if minimum and tool == "go":
             version = version.removeprefix("go")
-        if tool == "node":
-            version = node.NVM.get(version, version)
+        version = version if _imaged(item) else CHANNELS.get(tool, {}).get(version, version)
         # Native publishers use calendar tags or Arm release identifiers. Their installer checks
         # the complete identifier against the upstream format before using it in a URL.
         kind = "pin" if tool in NATIVE_HOSTS and version[:1].isdigit() else versions.tool_request(version)

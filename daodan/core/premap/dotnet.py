@@ -25,8 +25,10 @@ is evaluated outside them, MSBuild's outer build (`IsCrossTargetingBuild`), wher
 no `Compile` item: the same command evaluates the `FrameworkReference` items of each inner build, with that
 `TargetFramework`, as MSBuild dispatches them (`EVALUATE`). An evaluation that failed is a `model_failed` gap, the
 inner build's naming its target framework. A project whose evaluated `OutputType` is `Exe` is a start,
-`dotnet run --project <file>` in its folder, declared by its project file; no port, no build first (`dotnet run`
-builds), its `program` the `AssemblyName` the SDK names the executable by. One whose `OutputType` is `WinExe`, the type
+`dotnet run --project <file>` in its folder, declared by its project file; no port, its `program` the
+`AssemblyName` the SDK names the executable by. One this container runs has a build of its own first, a `builds` entry
+of the same project and framework (`dotnet build <file>`): `dotnet run` then finds it built, and the seconds that step 7
+waits for its window or its port are not the compiler's. One whose `OutputType` is `WinExe`, the type
 of a program with windows and no console, is a start on the `desktop` surface (Avalonia's template writes it for Linux
 too), and so is one for the platform `Desktop` of Uno's SDK (`RUNS`). So is an `Exe` whose project file references a
 package of `WINDOWS`: a program can reference it and open no window, so `reaches` says the surface is inferred
@@ -171,7 +173,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     for file in sorted(context.inventory.files):
         if PurePosixPath(file).suffix.lower() in SOLUTIONS:
             solutions.setdefault(_folder(file), []).append(file)
-    units, central, shared, starts, tests = [], {}, {}, [], {}
+    units, central, shared, starts, builds, tests = [], {}, {}, [], [], {}
     for manifest, data in evaluated.items():
         properties, items = data["Properties"], data.get("Items", {})
         if any(item["Identity"].casefold() == TEST_SDK for item in items.get("PackageReference", [])):
@@ -183,6 +185,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if (start := _start(manifest, names[manifest], properties, data.get("inner", ()),
                             [item["Identity"] for item in items.get("PackageReference", [])])) is not None:
             starts.append(start)
+            if start["needs_build"]:
+                builds.append({"root": start["root"], "runner": "dotnet",
+                               "argv": ["dotnet", "build", *start["argv"][3:]], "declared_in": manifest})
         sources = {p for item in items.get("Compile", []) for p in [rel(item["FullPath"])] if p}
         edges = set()
         for item in items.get("ProjectReference", []):
@@ -224,7 +229,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     fact["used_in"].append(user)
     packages = [*shared.values(), *({**fact, "used_in": sorted(fact["used_in"])} for fact in central.values())]
     facts = {**({"workspace": workspaces} if workspaces else {}), **({"units": units} if units else {}), **({"packages": packages} if packages else {}),
-             **({"starts": starts} if starts else {}),
+             **({"starts": starts} if starts else {}), **({"builds": builds} if builds else {}),
              **({"tests": sorted(tests.values(), key=lambda t: (t["root"], t["declared_in"]))} if tests else {})}
     return {"facts": facts, "gaps": gaps}
 
@@ -254,7 +259,8 @@ def _start(manifest: str, program: str, properties: dict, inner: list[dict], pac
     return {"root": _folder(manifest), "mode": "run", "runner": "dotnet",
             "argv": ["dotnet", "run", "--project", PurePosixPath(manifest).name,
                      *(("--framework", one["TargetFramework"]) if inner else ())],
-            "declared_in": manifest, "program": program, "port": None, "needs_build": False, **shown}
+            "declared_in": manifest, "program": program, "port": None,
+            "needs_build": not windows, **shown}
 
 
 def _feeds(folder: str, result: CommandResult, gaps: list[dict]) -> list[str]:

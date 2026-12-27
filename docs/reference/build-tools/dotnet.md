@@ -55,7 +55,7 @@ and
 console. Avalonia's template writes `WinExe` for Linux too, so its start is on the `desktop` surface
 ([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)). So is a program
 for `net10.0-desktop`, the platform that [Uno's SDK adds](https://platform.uno/docs/articles/features/using-skia-desktop.html)
-for Windows, macOS and Linux. The preparation installs the X11 and font libraries that Avalonia and Uno load.
+for Windows, macOS and Linux. The preparation installs the X11, font, OpenGL and EGL libraries that Avalonia and Uno load.
 
 [GirCore](https://gircore.github.io/docs/get-started.html) binds GTK 4 and the other GNOME libraries, and its programs are
 `Exe`. A project that references `GirCore.Gtk-4.0`, or its package for libadwaita, GtkSourceView or WebKitGTK, is on the `desktop` surface too. Its packages bring no
@@ -69,13 +69,19 @@ library it binds: for `GirCore.WebKit-6.0` Daodan installs Ubuntu's `gir1.2-webk
   Framework) is on the `windows` surface. Daodan's container is Linux, so step 7 does not start it and names it in the gap
   `ui_execution_deferred:windows`. Step 7 starts one program for each folder, so in a folder with another one the gap may
   not be there.
+- A program is built before it starts (`dotnet build <file>`, for the framework of the start). `dotnet run` would compile it
+  too, but in the 90 seconds in which Daodan waits for its window or its port, and a large program needs more.
+- The build of one project does not see an order that only the solution states (`ProjectDependencies` in the `.sln`, with no
+  `ProjectReference`): where that order makes another project first, the build fails.
+- A build can run a program that the container does not have, such as PowerShell (`pwsh`). It then fails, and the message of the
+  gap `build_failed` names the command, with its code 127.
 - `dotnet run` refuses a project with several target frameworks unless one is named. Daodan names the first one the
   container can run (`--framework`), or the first one for Windows where all its programs are for Windows.
 - For .NET Core 3.1 and earlier, out of support, MSBuild answers `Windows` for every project. A `WinExe` there has no
   start, and nothing says that it is for Windows.
 
 **Example.** The shop's `Till` targets `net10.0` with `OutputType` `WinExe`, and `TillAdmin` targets `net10.0-windows`
-with WPF. Daodan starts `Till` on a private screen and waits for its window. It does not start `TillAdmin`: a gap names
+with WPF. Daodan builds `Till`, starts it on a private screen and waits for its window. It does not start `TillAdmin`: a gap names
 `TillAdmin.csproj` and says that it is for Windows alone. `Kiosk`, an Uno project, targets `net10.0-windows10.0.26100` and
 `net10.0-desktop`: Daodan starts the second. `Stock` is an `Exe` that references `GirCore.Gtk-4.0`: Daodan installs GTK 4 and
 waits for its window.
@@ -134,6 +140,7 @@ dotnet build /daodan/state/dotnet-progress -nologo                      # prepar
 dotnet Daodan.Rewrite.dll "$WORK" /daodan/out/table.tsv "$WORK"         # execution
 DOTNET_STARTUP_HOOKS=<Daodan.Record.dll> dotnet test <test project> --no-build --list-tests    # how many there are
 DOTNET_STARTUP_HOOKS=<Daodan.Record.dll> dotnet test [--project] <test project> --no-build
+dotnet build <project file> [--framework <framework>]                   # before the start
 dotnet run --project <project file> [--framework <framework>]           # the start
 ```
 

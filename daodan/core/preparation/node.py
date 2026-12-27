@@ -129,8 +129,9 @@ NEWEST = (
 # nvm's names mise does not take as a version request, as mise's (nvm v0.40.4 README, «Usage»: `node` is the newest
 # release, `stable` an alias of it, `lts/*` the newest LTS line). mise turns `lts/*` into `lts` only in an `.nvmrc` it
 # reads itself (mise v2026.11.8, `src/plugins/core/node.rs:737`, `_parse_idiomatic_file`) and takes `lts` and
-# `lts/<line>` as aliases (`get_aliases`, node.rs:695); it has no `node` alias.
-NVM = {"node": "latest", "stable": "latest", "lts/*": "lts"}
+# `lts/<line>` as aliases (`get_aliases`, node.rs:695); it has no `node` alias. `current` is actions/setup-node's name for
+# the newest release (its README, «Supported version syntax»).
+NVM = {"node": "latest", "stable": "latest", "current": "latest", "lts/*": "lts"}
 
 TOOLCHAINS = ("node", "bun", "npm")
 NODE_PROGRAMS = ("node", "npm", "npx")

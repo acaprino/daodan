@@ -75,6 +75,10 @@ Meson writes no log a program can read. It does not look for libraries (`find_li
 (`find_installation`). A setup that still fails is `model_partial`, with the packages in `installed`: the targets of the
 source tree stay.
 
+A setup that passes runs again where a menu entry opens a program that Meson neither builds nor installs: a feature at
+`auto` can have left it out. It gets only the window toolkits that it looked for in vain, and what it lacks with them, as
+CMake's does.
+
 **Example.** The shop's catalogue is written in Vala with GTK 4. Its `meson.build` asks for `gtk4` and a Vala compiler.
 The first setup stops at the compiler. Daodan installs `valac`, then `libgtk-4-dev`, and the third setup passes.
 

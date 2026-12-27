@@ -53,7 +53,7 @@ def test_the_window_of_a_real_program_opens(tmp_path, monkeypatch, name):
         windows = [starts[key] for key in titles if starts[key].get("surface") == "desktop"]
         seen = app.observe(project, app.plan({**record, "starts": windows}, project=project), tmp_path / "runs")
         hosts = sorted({row["host"] for row in egress.answered(asked) if row["answer"] == "once"})
-    keys = ("root", "declared_in", "state", "seconds", "exit", "window", "read", "controls")
+    keys = ("root", "declared_in", "state", "seconds", "exit", "window", "read", "controls", "versions")
     print("EVIDENCE", json.dumps({
         "case": name, "run": os.environ.get("GITHUB_RUN_ID"), "commit": os.environ.get("GITHUB_SHA"),
         "starts": {key: [one["argv"], one.get("surface"), key in chosen] for key, one in starts.items()},
@@ -62,7 +62,7 @@ def test_the_window_of_a_real_program_opens(tmp_path, monkeypatch, name):
         "gaps": [{key: gap[key] for key in ("kind", "path", "detail") if key in gap} for gap in [*record["gaps"], *seen["gaps"]]],
         "logs": {log.name: log.read_text(encoding="utf-8", errors="replace")[-600:]
                  for log in sorted((tmp_path / "runs").rglob("app-*.log"))},
-        "minutes": [round((read - began) / 60), round((time.monotonic() - read) / 60)], "toolchains": seen.get("toolchains"),
+        "minutes": [round((read - began) / 60), round((time.monotonic() - read) / 60)],
         "hosts_once": hosts}, ensure_ascii=False, default=str), flush=True)
     assert len(windows) == len(CASES[name]), "Daodan knows no start with a window for a program of the case"
     seen_titles = {one["declared_in"]: (one["state"], (one.get("window") or {}).get("title") or "") for one in seen["apps"]}

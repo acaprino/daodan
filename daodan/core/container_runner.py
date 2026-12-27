@@ -14,10 +14,10 @@ a setup that installs a package from a registry (TypeScript, Renovate) runs in t
 that reads what the project's packages hold (`restores`: tsc, whose tsconfigs extend installed and generated
 files; next, whose command is one of them) has them restored by the setup, the project's own way
 (`preparation.node_prepare`); a restore or a generation that fails, and a package folder no restore installs, is a
-gap on the first answer, and the commands run. A configure of CMake or Meson that fails runs again with the system
-packages its tool did not find (`configures`). The hosts the project declares for its build (the repositories of
-Gradle's settings, where a `pluginManagement` plugin comes from) open only once the user approved them (`egress`): a
-command that fails reaching one has the `approval_required` gap of the run. The hosts an answer names that its run did
+gap on the first answer, and the commands run. A configure of CMake or Meson that fails, or that leaves out a program of
+the project's menu, runs again with the system packages its tool did not find (`configures`). The hosts the project
+declares for its build (the repositories of Gradle's settings, where a `pluginManagement` plugin comes from) open only
+once the user approved them (`egress`): a command that fails reaching one has the `approval_required` gap of the run. The hosts an answer names that its run did
 not reach (`TOOLS`' `named`: the repositories a Gradle build declares, `gradle.retry`; a preset the project's Renovate
 config extends, `renovate.asked`) are requests with a gap on the answer, its result standing, until the user decides
 (`reach`); an approved one the proxy opens in the run itself. A host of the tool
@@ -179,8 +179,9 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
                            f"cp {IN}/skaffold {T}/bin/skaffold && chmod 755 {T}/bin/skaffold",
                            f"tar -xzf {IN}/helm.tar.gz -C {T} linux-amd64/helm"
                            f" && cp {T}/linux-amd64/helm {T}/bin/helm && chmod 755 {T}/bin/helm"]},
-    # `configures`: the script of a configure, which stops at the first system package it lacks (`configure_packages`)
-    "cmake": {"files": [], "setup": [], "configures": cmake.SCRIPT},
+    # `configures`: the script of a configure, which stops at the first system package it lacks (`configure_packages`);
+    # `presets`: the one that configures each preset
+    "cmake": {"files": [], "setup": [], "configures": cmake.SCRIPT, "presets": cmake.LISTED},
     "meson": {"files": [], "setup": [], "configures": meson.SETUP},
     "make": {"files": [], "setup": []},  # the image's GNU Make
     "autotools-model": {"files": [], "setup": []},  # the image's autoconf, automake, libtool and GNU Make
@@ -402,16 +403,26 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
         # A configure that failed (`configures`) runs again, its folder's commands with it, on an image where the
         # preparation installed what the build tool did not find (`configure_packages`). One whose restore, the command
         # before it, failed has its cause there: Ubuntu's packages do not take the place of the declared ones, nor where
-        # it fails in the second run alone.
-        lost = [command for before, command, restored, answer in zip([{}, *commands], commands, answers, answers[1:])
-                if spec.get("configures") in command["argv"] and answer["returncode"] not in (0, 137, None)
+        # it fails in the second run alone. One that passed runs again where no configure builds a program that its menu
+        # entries open (`opens`): it can have left it out, for want of a window toolkit.
+        made = [configure_packages.programs(answer["stdout"]) if answer["returncode"] == 0
+                and {spec.get("configures"), spec.get("presets")} & {*command["argv"]} else set()
+                for command, answer in zip(commands, answers[1:])]
+        built = set().union(*made)
+        lost = [(command, own) for before, command, restored, answer, own in zip(
+                    [{}, *commands], commands, answers, answers[1:], made)
+                if spec.get("configures") in command["argv"] and answer["returncode"] not in (137, None)
+                and (answer["returncode"] != 0 or not built.issuperset(command.get("opens", ())))
                 and not (before.get("phase") == "prepare" and restored["returncode"] != 0)]
-        stopped = {command["cwd"] for command in lost}
+        stopped = {command["cwd"] for command, _ in lost}
         if stopped:
             chosen = [n for n, command in enumerate(commands, start=1) if command["cwd"] in stopped]
             taken = [{**commands[n - 1], "needs": [*commands[n - 1].get("needs", ()), "configure-packages"]} for n in chosen]
+            # each is told the menu's programs but those that another configure builds: a round never trades its own away
             rounds = [{**command, "phase": "prepare", "argv": [
-                "python3", "-I", f"{IN}/configure_packages.py", container.WORKDIR, IN, *command["argv"]]} for command in lost]
+                "python3", "-I", f"{IN}/configure_packages.py", container.WORKDIR, IN,
+                "/".join(name for name in command.get("opens", ()) if name not in built - own), *command["argv"]]}
+                for command, own in lost]
             carried, ran, files, hosts, more, tools, _ = prepared(project, [*taken, *rounds], toolchains, refused)
             again = contained(ran, hosts, f"{tool}-packages", carried, files, tools, keep_root=True)
             said = again.get("results") or []
@@ -427,19 +438,16 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
                 gaps.append({"kind": "system_packages_failed", "detail": f"{tool}: the run that installs the system "
                              f"packages of {', '.join(sorted(stopped))} did not end: {cause}"})
             else:
-                installed, found, short = [], {}, set()
+                installed = []  # the execution has them all, and each folder is configured with those of the others too
                 for command, answer in zip(rounds, tried):
                     one = configure_packages.answer(answer["stdout"])
-                    installed = [*installed, *one["packages"]]  # the folders after it are configured with them too
-                    found[command["cwd"]] = installed
-                    if not one["configured"]:
-                        short.add(command["cwd"])
+                    installed += one["packages"]
                     gaps += [gap for gap in configure_packages.gaps(tool, command["cwd"], one) if gap not in gaps]
-                # the execution has them all: a folder its own rounds left short can pass with those of a later one
-                found.update(dict.fromkeys(short, installed))
                 for n, answer in zip(chosen, said[1:]):
                     if answers[n]["returncode"] != 0 or answer["returncode"] == 0:  # never a good answer for a worse one
-                        answers[n], runs[n] = {**answer, "packages": found[commands[n - 1]["cwd"]]}, again
+                        if spec.get("presets") in commands[n - 1]["argv"]:
+                            answer = {**answer, "stdout": cmake.kept(answers[n]["stdout"], answer["stdout"])}
+                        answers[n], runs[n] = {**answer, "packages": installed}, again
         # the limit of its run on each answer: what the gap of a killed command says
         return [{**answer, "root": runs[n + 1]["root"],
                  **({"memory": runs[n + 1]["memory"]} if runs[n + 1].get("memory") else {}),

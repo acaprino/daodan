@@ -59,14 +59,14 @@ def test_a_real_window_opens_for_the_programs_whose_tool_states_one(tmp_path, na
         windows = [one for one in starts.values() if one.get("surface") == "desktop"]
         seen = app.observe(project, app.plan({**record, "starts": windows}, project=project), tmp_path / "runs")
         hosts = sorted({row["host"] for row in egress.answered(asked) if row["answer"] == "once"})
-    keys = ("root", "declared_in", "state", "seconds", "window", "read", "controls")
+    keys = ("root", "declared_in", "state", "seconds", "window", "read", "controls", "versions")
     rows = {one["declared_in"]: {key: one[key] for key in keys if key in one} for one in seen["apps"]}
     print("EVIDENCE", json.dumps({
         "case": name, "run": os.environ.get("GITHUB_RUN_ID"), "commit": os.environ.get("GITHUB_SHA"),
         "starts": {key: [one["argv"], one.get("surface"), one.get("surface_declared_in")] for key, one in starts.items()},
         "apps": list(rows.values()), "gaps": [{key: gap[key] for key in ("kind", "path", "detail") if key in gap}
                                              for gap in [*record["gaps"], *seen["gaps"]]],
-        "toolchains": seen.get("toolchains"), "hosts_once": hosts}, ensure_ascii=False, default=str), flush=True)
+        "hosts_once": hosts}, ensure_ascii=False, default=str), flush=True)
     assert {one["declared_in"] for one in windows} == set(titles) and others <= set(starts)
     assert {key: (row["state"], (row.get("window") or {}).get("title")) for key, row in rows.items()} == {
         key: ("ready", title) for key, title in titles.items()}

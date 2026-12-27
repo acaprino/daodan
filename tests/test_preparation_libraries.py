@@ -284,6 +284,7 @@ def test_a_desktop_start_gets_the_libraries_its_family_s_toolkits_name_where_the
     for family, line in asked.items():
         assert all((name in line) == (name == named[family]) for name in set(named.values())), family
         assert " python3-tk" in line and " xvfb" in line  # the window reader's and the screen, for every family
+    assert "libegl1" in asked["dotnet"].split()  # the only way to draw of an Avalonia program without `Software`
     assert display.after_prepare([{**DESKTOP, "family": "go", "surface": "web"}]) == []
 
 

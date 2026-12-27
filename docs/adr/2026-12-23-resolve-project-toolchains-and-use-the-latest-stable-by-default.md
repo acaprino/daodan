@@ -50,8 +50,8 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
   - mise resolves channel names (`lts`, `lts/hydrogen`, `latest`, `stable`, `nightly`). A refusal produces a
     `DAODAN-MISSING` line and a `toolchain_unavailable` gap. nvm's `node`,
     `stable` and `lts/*`, which mise does not take as requests (`lts/*` only in an `.nvmrc` it reads itself),
-    become mise's `latest` and `lts`
-    (`preparation.node.NVM`, with nvm's README and mise's source cited beside it). An image's tag that holds no
+    become mise's `latest` and `lts`. So do `current` of `actions/setup-node` and, for Go, `stable` of `actions/setup-go`
+    (`preparation.CHANNELS`, `node.NVM`, with nvm's README and mise's source cited beside it). An image's tag that holds no
     version (`alpine`, `lts-alpine`, in a Dockerfile, a Compose file or a dev container) names a variant, not a
     release: a `toolchain_unavailable` gap (`preparation._imaged`).
   - A range (`>=20`, `^20.1`, `20.x`, `1.24.x`, `9.0.x`, `>=3.10,<3.13`) is installed as the newest release that satisfies it, found in

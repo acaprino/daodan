@@ -139,7 +139,7 @@ Every project toolchain follows the [23 December 2026 decision](../adr/2026-12-2
 1. **Nearest declaration wins (`nearest_toolchains`):** per folder, the closest declaration at or above it applies; at the same depth, a native file (`.nvmrc`, `.python-version`, `rust-toolchain.toml`, `global.json`, `go.mod`) beats a `Dockerfile`.
 2. **Specificity order (`pin > name > range > minimum > default`):**
    - **Exact or partial pin (`24.3.1`, `24`, `24.3`):** wins over names and ranges. Two compatible pins (`24` and `24.21.0`) merge to the narrower one (`_fuzzy`). Two incompatible pins or names in one run fail with `toolchain_unavailable` (*one version per tool per run*).
-   - **Channel name (`lts`, `lts/iron`, `latest`, `stable`, `nightly`):** passed to `mise` (`2026.11.8`, SHA-256 verified), translating nvm aliases `mise` does not accept on the CLI (`node`/`stable` -> `latest`, `lts/*` -> `lts`, `preparation.node.NVM`).
+   - **Channel name (`lts`, `lts/iron`, `latest`, `stable`, `nightly`):** passed to `mise` (`2026.11.8`, SHA-256 verified), translating the aliases of nvm and of GitHub's setup actions that `mise` does not accept on the CLI (`preparation.CHANNELS`): `node`/`stable`/`current` -> `latest` and `lts/*` -> `lts` for Node, `stable` -> `latest` for Go. The same word is not the same alias for each tool: `rust@stable` goes as it is. On 27 December 2026 the word `stable` in a CI left Fyne and Supersonic without a Go, and so without a build and a window, and Fyne without a model too.
    - **Docker image variant tag (`alpine`, `lts-alpine`, `bullseye`):** names a variant, not a release -> `toolchain_unavailable`, never silently rewritten to `latest`.
    - **Range (`>=20`, `^1.1`, `20.x`, `1.24.x`, `11.0.x`, `>=3.10,<3.13`):** resolved inside Kiri by the ecosystem's own resolver (`preparation.RESOLVERS`): npm's `semver` over `mise ls-remote <tool>` for `node`, `npm`, `bun`, `deno`, `go` and `dotnet` (`SEMVER_TOOLS`, `601849ce`), and pinned `uv python list --only-downloads --offline` for `python`. A pin alongside a range must satisfy it (`versions.constrain_tool`).
    - **Minimum (`MINIMUMS`):** `go.mod` / `go.work` specify a minimum Go release; Daodan's bundled Go (`1.27.3`) satisfies it if already `>=`, or it composes with a CI range (e.g. `1.24.x`) as `>=<min>` (`601849ce`).
@@ -665,7 +665,8 @@ only in the environment.
 **Problems met.** A target that links a library by its plain name (`target_link_libraries(till m)`) has a
 `linkLibraries` entry with `fragment` and no `id` in the file API since CMake 4.2 (codemodel 2.9). Daodan read `id` alone,
 and the whole CMake model of such a project was lost (corrected 27 December 2026). A recording made only of projects that
-link targets does not show it. Malformed `CMakePresets.json` previously aborted CMake; multi-executable CMake/Meson/Autotools files
+link targets does not show it. The first call of a backtrace can be in a file of the tool: Qt's `qt_add_executable` calls `add_executable` in
+`Qt6CoreMacros.cmake`. Follow `parent` to the first file of the project (corrected 27 December 2026). Malformed `CMakePresets.json` previously aborted CMake; multi-executable CMake/Meson/Autotools files
 dropped every binary after the first (W2 C4); `scip-clang` pinned to 1 CPU (W2 A15); parallel compilers killed together
 by the kernel surface as `tests_killed`.
 
@@ -685,6 +686,9 @@ by the kernel surface as `tests_killed`.
 - Two packages can ship the same file. Ubuntu's own dependencies tell which one its programs are built with
   (`qtbase5-dev` over `qtbase5-gles-dev`). `valac-bin` ships the program `valac` without its bindings: a package with the
   program's own name that depends on it is the whole one.
+- A configure that passes can have left the window out: Transmission builds its GTK and Qt programs only where it finds
+  the toolkits, and says nothing of it. Compare the programs it builds with those that the project's menu entries open.
+  Install only toolkits for such a program: every other optional library would change the build for no reason.
 - Steps 5 and 7 configure again in containers of their own. What step 4 installed has to reach them as a fact. A suite and
   a start with no saved variables take other paths there: check both (`dynamic._test_context`, `recipe.Needs.of`)
   ([decision](../adr/2026-12-27-install-the-ubuntu-packages-the-configure-of-a-c-or-cpp-project-lacks.md)).
@@ -1014,7 +1018,10 @@ Page: [desktop windows](../architecture/services/desktop-windows.md)
     - The scan with `ldd` reads neither the libraries inside a jar nor those a program loads by name: the family's
       packages (`display.DESKTOP`) name them. One wrong name fails the whole installation, so check it with
       `apt-get install -s` on the image.
-    - The first `go run` of Fyne or Gio compiles C code past the 90 s of a start: it is built before.
+    - The first `go run` of Fyne or Gio compiles C code past the 90 s of a start: it is built before. So is a .NET start.
+    - Avalonia draws with GLX, EGL or its own software renderer, in the order the program gives. GLX refuses Mesa's `llvmpipe`,
+      the only one in the container. A program that leaves the software one out, as Subtitle Edit does, ended with code 1 and
+      no word until `libegl1` was there. EGL works on the private screen (`eglinfo -B -p x11`: OpenGL 4.5, `llvmpipe`).
     - In a real container five windows of eight opened at the first try: Fyne, Gio, egui, and JavaFX with Gradle and with
       Maven ([run 52081712394](https://github.com/acaprino/daodan/actions/runs/52081712394)). The other three
       stopped before the program, at the version of .NET, of CMake and of the JDK, and opened after
