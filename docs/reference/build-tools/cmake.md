@@ -90,8 +90,8 @@ the program `shop-till` with its window.
 `freerdp2-dev` and in `freerdp3-dev`. Daodan installs neither, and the gap `system_package_unavailable` names both.
 
 A configure that passes runs again too, where a [menu entry](#programs-with-a-window) of its folder opens a program that
-no configure builds. The project may have left it out because it found no window toolkit. Then Daodan installs only the
-toolkits that CMake looked for in vain, and what the configure lacks with them. If the program does not come, those
+no configure of CMake builds. The project may have left it out because it found no window toolkit. Then Daodan installs only the
+toolkits that CMake looked for in vain, the libraries made with one, and what the configure lacks with them. If the program does not come, those
 packages go away. A preset that configured in the first run and fails in the second keeps its first answer.
 
 **Example.** The shop's print server builds `labels` only if `find_package(Qt6 COMPONENTS Widgets)` finds Qt. The

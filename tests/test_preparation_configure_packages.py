@@ -69,6 +69,21 @@ def test_a_name_has_the_package_ubuntu_ships_it_in(ubuntu):
     assert ubuntu.of("awk") == ["gawk", "mawk"] and ubuntu.of("nothing") == ubuntu.of("NopeConfig.cmake") == []
 
 
+def test_a_package_is_a_toolkit_s_where_it_brings_one_or_a_library_made_with_one(monkeypatch):
+    """What `apt-cache depends --important` of Ubuntu 24.04 says of four packages, shortened. Qt keeps its SVG images in
+    packages that name no other of its development packages: the library of its widgets says whose they are."""
+    said = {"libgtk-4-dev": "  Depends: libgtk-4-1\n  Depends: pkgconf\n",
+            "libgtkmm-4.0-dev": "  Depends: libgtk-4-dev\n  Depends: libpangomm-2.48-dev\n",
+            "qt6-svg-dev": "  Depends: libqt6svgwidgets6\n",
+            "libqt6svgwidgets6": " |Depends: <libqt6gui6>\n    libqt6gui6t64\n  Depends: <qt6-base-abi>\n    libqt6core6t64\n",
+            "libcups2-dev": "  Depends: libcups2t64\n", "libcups2t64": "  Depends: libgnutls30t64\n"}
+    monkeypatch.setattr(configure_packages, "run", lambda argv, **_: SimpleNamespace(
+        stdout="".join(f"{name}\n{said.get(name, '')}" for name in argv[4:])))
+    assert configure_packages.needs("libqt6svgwidgets6") == {"libqt6gui6t64", "libqt6core6t64"}
+    assert [name for name in said if configure_packages.toolkit(name)] == [
+        "libgtk-4-dev", "libgtkmm-4.0-dev", "qt6-svg-dev", "libqt6svgwidgets6"]
+
+
 def test_the_packages_of_the_program_are_gone_before_the_first_configure(tmp_path, monkeypatch):
     """A configure that asks for `lsb_release`, which comes with `command-not-found`, does not find it by chance: steps 5
     and 7, where nobody installs it, would stop."""
@@ -148,7 +163,7 @@ def rounds(monkeypatch, needs, *, refused=(), killed=False, brings={}, opened=()
     monkeypatch.setattr(configure_packages, "apt", apt)
     monkeypatch.setattr(configure_packages, "on_image", lambda: set(has))
     monkeypatch.setattr(configure_packages, "run", lambda argv, **_: SimpleNamespace(
-        stdout="libgtkmm-4.0-dev\n  Depends: libgtk-4-dev\n" if argv[-1] == "libgtkmm-4.0-dev" else argv[-1]))
+        stdout="x\n  Depends: libgtk-4-1\n" if {*argv} & {"libgtk-4-dev", "libgtkmm-4.0-dev"} else ""))
     monkeypatch.setattr(configure_packages, "private", lambda: sorted(set(apart) - has))
     monkeypatch.setattr(configure_packages, "present", lambda package: package == "there-dev" or package in has)
     monkeypatch.setattr(configure_packages, "install", install)

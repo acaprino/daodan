@@ -55,9 +55,9 @@ configures again (`container_runner`, `TOOLS[<tool>]["configures"]`; `preparatio
    its toolkit (`auto` features in Meson, a `find_package` that is not `REQUIRED`), and on an image without Qt and GTK
    that program is silently left out. The project itself says that it has one: a
    [menu entry](2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md) opens it by name
-   (`desktop_entries.programs`, the commands' `opens`). When no configure of step 4 builds a program of that name, the
-   configures in the folder of its entry run again. While the program is missing, a configure that passes gets only the
-   packages of the window toolkits it looked for in vain, and those that need one, such as gtkmm. A configure that then
+   (`desktop_entries.programs`, the commands' `opens`). When no configure of the same tool builds a program of that
+   name, the configures in the folder of its entry run again. While the program is missing, a configure that passes gets only
+   the packages of the window toolkits it looked for in vain, and those whose libraries need one, such as gtkmm or Qt's SVG. A configure that then
    fails gets what it lacks, by points 1 to 3. What stays is the first configure that built the most of these programs,
    with its packages: the ones that came after it go away. A preset of CMake that configured in the first run and fails
    in the second keeps its first answer.

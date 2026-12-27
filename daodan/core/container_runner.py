@@ -405,20 +405,24 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
         # before it, failed has its cause there: Ubuntu's packages do not take the place of the declared ones, nor where
         # it fails in the second run alone. One that passed runs again where no configure builds a program that its menu
         # entries open (`opens`): it can have left it out, for want of a window toolkit.
-        built = {name for command, answer in zip(commands, answers[1:]) if answer["returncode"] == 0
-                 and {spec.get("configures"), spec.get("presets")} & {*command["argv"]}
-                 for name in configure_packages.programs(answer["stdout"])}
-        lost = [command for before, command, restored, answer in zip([{}, *commands], commands, answers, answers[1:])
+        made = [configure_packages.programs(answer["stdout"]) if answer["returncode"] == 0
+                and {spec.get("configures"), spec.get("presets")} & {*command["argv"]} else set()
+                for command, answer in zip(commands, answers[1:])]
+        built = set().union(*made)
+        lost = [(command, own) for before, command, restored, answer, own in zip(
+                    [{}, *commands], commands, answers, answers[1:], made)
                 if spec.get("configures") in command["argv"] and answer["returncode"] not in (137, None)
                 and (answer["returncode"] != 0 or not built.issuperset(command.get("opens", ())))
                 and not (before.get("phase") == "prepare" and restored["returncode"] != 0)]
-        stopped = {command["cwd"] for command in lost}
+        stopped = {command["cwd"] for command, _ in lost}
         if stopped:
             chosen = [n for n, command in enumerate(commands, start=1) if command["cwd"] in stopped]
             taken = [{**commands[n - 1], "needs": [*commands[n - 1].get("needs", ()), "configure-packages"]} for n in chosen]
+            # each is told the menu's programs but those that another configure builds: a round never trades its own away
             rounds = [{**command, "phase": "prepare", "argv": [
                 "python3", "-I", f"{IN}/configure_packages.py", container.WORKDIR, IN,
-                "/".join(name for name in command.get("opens", ()) if name not in built), *command["argv"]]} for command in lost]
+                "/".join(name for name in command.get("opens", ()) if name not in built - own), *command["argv"]]}
+                for command, own in lost]
             carried, ran, files, hosts, more, tools, _ = prepared(project, [*taken, *rounds], toolchains, refused)
             again = contained(ran, hosts, f"{tool}-packages", carried, files, tools, keep_root=True)
             said = again.get("results") or []

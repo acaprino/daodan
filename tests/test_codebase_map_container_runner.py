@@ -896,14 +896,15 @@ def test_a_configure_that_passes_runs_once(tmp_path, no_download):
 
 def test_a_configure_that_leaves_out_a_program_of_the_menu_runs_again_with_its_toolkit(tmp_path, no_download):
     """**Example.** The shop builds `till` only where it finds GTK, and its menu entry opens it: the configure passes
-    without it, so the rounds look for a toolkit. The other folder, with no entry, does not run again."""
+    without it, so the rounds look for a toolkit. The other folder, with no entry, does not run again. The rounds know
+    the server that this configure builds too, and `labels`, which the other one builds, is not theirs to look for."""
     _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n", "lib/CMakeLists.txt": "\n"})
-    first = {"results": [said(0), said(0, "presets"), built("server"), built()]}
+    first = {"results": [said(0), said(0, "presets"), built("server"), built("labels")]}
     again = {"results": [said(0), said(0, "presets"), built("server", "till"), rounds_said(True, "libgtk-4-dev")]}
-    answers, calls = configures(manifest, [first, again], ["till", "server"])
+    answers, calls = configures(manifest, [first, again], ["till", "server", "labels"])
     assert [a.get("packages") for a in answers] == [["libgtk-4-dev"], ["libgtk-4-dev"], None]
     assert answers[1]["stdout"] == built("server", "till")["stdout"]
-    assert [one["argv"][5] for one in calls[1]["commands"] if "python3" in one["argv"]] == ["till"]
+    assert [one["argv"][5] for one in calls[1]["commands"] if "python3" in one["argv"]] == ["till/server"]
 
 
 def test_a_run_its_time_limit_ended_is_the_source_s_gap_that_names_the_limit(tmp_path, no_download):

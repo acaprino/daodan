@@ -61,9 +61,9 @@ APT = ("/usr/bin/apt-get", "-o", "Acquire::Languages=none", "-qq")
 COMMANDS = Path("/var/lib/command-not-found/commands.db")
 PROGRAMS = "/usr/bin"  # `premap.meson.PROGRAMS`, which the container does not have
 TABLES = {".pc": "system-pkgconfig.tsv", ".cmake": "system-cmake.tsv", ".cps": "system-cmake.tsv"}
-# The packages of the libraries that a program's window comes from (`premap.linked_windows.WINDOWS`), in Ubuntu.
-TOOLKITS = {"qtbase5-dev", "qtdeclarative5-dev", "qt6-base-dev", "qt6-declarative-dev", "libgtk-3-dev", "libgtk-4-dev",
-            "libwxgtk3.2-dev", "libsdl2-dev", "libglfw3-dev"}
+# The libraries that a window comes from, as Ubuntu's packages (`premap.linked_windows.WINDOWS`; of Qt, the one that its
+# Widgets and its Quick need).
+TOOLKITS = {"libqt5gui5t64", "libqt6gui6t64", "libgtk-3-0t64", "libgtk-4-1", "libwxgtk3.2-1t64", "libsdl2-2.0-0", "libglfw3"}
 MESON_PROGRAM = re.compile(r"^Program (.+?) found: NO", re.M)
 MESON_COMPILER = re.compile(r"ERROR: Could not execute \w+ compiler: (\S+)")
 
@@ -152,15 +152,21 @@ class Owners:
         owners = [package for package, in self.commands.execute(
             "select distinct packages.name from commands join packages using (pkgID) where command = ?"
             " order by packages.name", (name,))]
-        whole = run(["apt-cache", "depends", "--important", "--", name], stdout=subprocess.PIPE,
-                    stderr=subprocess.DEVNULL).stdout.split() if owners else ()
-        return [name] if set(owners) & set(whole) - {name} else owners
+        return [name] if owners and needs(name) & set(owners) else owners
+
+
+def needs(*packages: str) -> set[str]:
+    """The packages that `packages` depend on, those that provide a virtual one with them."""
+    said = run(["apt-cache", "depends", "--important", "--", *packages], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    return {word for line in said.stdout.splitlines() if line.startswith(" ")
+            for word in line.split()[-1:] if word[0] != "<"}
 
 
 def toolkit(package: str) -> bool:
-    """Whether `package` is a window toolkit's, or needs one: `libgtkmm-4.0-dev`, `libayatana-appindicator3-dev`."""
-    needs = run(["apt-cache", "depends", "--important", "--", package], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-    return package in TOOLKITS or bool(TOOLKITS & set(needs.stdout.split()))
+    """Whether `package` brings a window toolkit, or a library made with one: `libgtkmm-4.0-dev`, `qt6-svg-dev`, whose
+    `libqt6svgwidgets6` needs `libqt6gui6t64`."""
+    first = needs(package)
+    return bool(TOOLKITS & (first | needs(*first)))
 
 
 def run(argv, **options) -> subprocess.CompletedProcess:
