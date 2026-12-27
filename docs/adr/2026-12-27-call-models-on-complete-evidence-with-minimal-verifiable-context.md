@@ -59,9 +59,15 @@ The remaining points below are proposed and, once implemented, replace the modul
   - `ui_context.build_packet` includes `premap.json` start facts, recognized window and desktop-entry
     surfaces, condensed module edges and per-folder route/page counts, adding file slices only for
     candidate modules that still lack a start.
-  - `stack_review.ensure` runs only on modules that still hold at least one verifiable `can_change`
-    question after the deterministic index cross-check; `delegated_tasks/hosts.py` (six fields without
-    code context) is turned off in favour of AST dynamic address sites paired with constant slices.
+  - `stack_review` and `delegated_tasks/hosts.py` do not run: the owner turned both off on 27 December
+    2026, after the measure of the four calls made at module discovery. The host review has no reader
+    in the map or the App and adds no service. The questions of the stack review hold none of the
+    technologies the tools miss. Asking `stack_review` again, only on modules with a verifiable
+    `can_change` question after the deterministic index cross-check, is a new proposal to the owner,
+    once the cross-check is measured on projects with a complete index. AST dynamic address sites
+    paired with constant slices stay the proposal of the addresses plan.
+  - The selection of `runnable` stays. The kind it gives a module is redesigned: it is right in 75% to
+    79% of the answers, under the 80% the rule asks, and a third of the errors call a workspace an app.
 - **Gate operational planning and never re-ask static classifications after Kiri.** In `RunAndObserve`,
   `module_commands.ensure` skips the initial call for modules whose declared goals already have verified
   `ready` recipes, orders remaining operational subgraphs with `graph_algorithms.least_cost` (0-1 BFS),
@@ -110,8 +116,9 @@ The remaining points below are proposed and, once implemented, replace the modul
 - `FindModules` becomes as mechanical and deterministic as `ListFiles`, `ReadCode`, `RecognizeStack`,
   `LinkCalls` and `CheckDependencies`; runs stopping before `FindEntryPoints` make zero model calls, while
   `discovery_only` runs still receive static classifications at `FindEntryPoints`.
-- `runnable` and `classify_entry_shapes` execute at most once per snapshot and profile, `stack_review` and
-  `module_commands` make zero calls when deterministic evidence already settles a module, and
+- `runnable` and `classify_entry_shapes` execute at most once per snapshot and profile, `module_commands`
+  makes zero calls when deterministic evidence already settles a module, `stack_review` and `hosts` make
+  none, and
   `AssembleGraph` flow reviews collapse from up to 16 sequential turns into grouped batches with higher cache reuse.
 - `daodan/core/graph_algorithms.py` and `docs/architecture/algorithms.md` gain one shared implementation
   of `budgeted_maximum_coverage`.
@@ -123,6 +130,7 @@ The remaining points below are proposed and, once implemented, replace the modul
 - [Proposed specification and acceptance cases](../specs/proposed/ia-revisione-cumulativa.md) ·
   [Implementation plan](../plans/ia-revisione-cumulativa.md)
 - [Zero-AI baseline across the reference corpus](../../benchmarks/step4-baseline/README.md)
+- [What the four model calls at module discovery are worth](../../benchmarks/step4-value/README.md#result)
 - [What a run leaves to a model](../../benchmarks/run-review/README.md#result)
 - [Which stack errors reached the model](../../benchmarks/stack-review/README.md#which-errors-reach-the-model)
 - [Literature surveys](../research/README.md): [graphs for context](../research/context-graph-literature.md)
