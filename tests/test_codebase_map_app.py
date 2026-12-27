@@ -1540,7 +1540,7 @@ def test_a_pass_that_failed_starts_again_when_asked_and_when_its_commit_is_selec
     asked = []
 
     class Service:
-        def __init__(self, root):
+        def __init__(self, root, **_):
             asked.append(("root", Path(root).name))
 
         def runs(self):
@@ -1576,7 +1576,7 @@ def test_an_analysis_runs_the_project_s_commands_unless_the_person_turned_that_o
     asked, there = [], []
 
     class Service:
-        def __init__(self, root):
+        def __init__(self, root, **_):
             pass
 
         def runs(self):
@@ -1930,7 +1930,7 @@ class Doing:
 
 def selecting(tmp_path, monkeypatch, service):
     """An app that selects a commit whose run's service is `service`, reading the pass and the work at short turns."""
-    monkeypatch.setattr(launcher, "MapService", lambda root: service)
+    monkeypatch.setattr(launcher, "MapService", lambda root, **_: service)
     monkeypatch.setattr(repository, "checkout", lambda address, branch, work: {
         "repository": {}, "branch": branch, "commit": "a" * 40, "path": str(tmp_path / "commit" / "source")})
     monkeypatch.setattr(launcher.App, "_warm", lambda self: None)
@@ -1991,6 +1991,22 @@ def test_with_the_rules_and_a_map_recorded_for_the_snapshot_no_engine_is_asked_a
     assert ended(app, "mapped") == {"state": "done", "cause": None, "nodes": {"accepted": 1}, "flows": {}, "left": LEFT}
     assert app.linked["state"] == "done" and engine.started == []
     assert service.asked == [None, "system_map"]  # what is recorded is read, nothing is written
+
+
+def test_links_the_person_asks_for_reach_the_project_file_when_the_engine_ends(tmp_path, monkeypatch):
+    """The chain of a pass records once, at its end; a request of the person after it records again."""
+    service = Passing(("fresh",))
+    app = selecting(tmp_path, monkeypatch, service)
+    engine = Doing(app, cause="the model is not reached")
+    monkeypatch.setattr(engines, "configured", lambda chosen, *_: engine)
+    recorded = []
+    monkeypatch.setattr(launcher.App, "_record", lambda self, context: recorded.append(self.linked["state"]))
+    app._prepare("https://github.com/o/n", "main")
+    assert recorded == ["failed"]
+    engine.cause = None
+    app.link({})
+    assert settled(app)["state"] == "done"
+    assert recorded == ["failed", "running"]  # recorded before the page reads that the links are done
 
 
 CI = {"kind": "tests", "root": ".", "runner": "pytest", "source": "ci", "declared_in": ".github/workflows/ci.yml",

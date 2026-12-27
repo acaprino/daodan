@@ -1109,6 +1109,13 @@ class App:
             with self._lock:
                 self.recorded = {"state": "failed", "rev": None, "cause": _cause(error)}
 
+    def _keep(self, context: dict, result: dict) -> dict:
+        """Record the graph with what the person asked the engine for, before `result` says it ended: the page reads the
+        graph again at a new revision. While a pass is followed, its end records it."""
+        if result["state"] in ("done", "incomplete") and self.context is context and self._following is None:
+            self._record(context)
+        return result
+
     def _opened(self, path: Path, write: bool = False):
         """The project file at `path` (`project_file.open_project`), closed when the block ends."""
         return closing(project_file.open_project(path, write=write, key=self._key))
@@ -1934,7 +1941,7 @@ class App:
         the service answers and writes the rules through the flows tool; at its end the service says what they link.
         Rules recorded before are the service's already: no engine is asked again."""
         service, run = self._active()
-        refused = []
+        context, refused = self.context, []
         unfinished = self.linked["cause"] if self.linked["state"] == "done" else None
 
         def start():
@@ -1951,7 +1958,7 @@ class App:
             task = {"prompt": LINKS.format(run=run, rounds=ROUNDS, format=needs["format"],
                                            technologies=json.dumps(technologies, ensure_ascii=False),
                                            shapes=json.dumps(needs.get("shapes", {}), ensure_ascii=False))}
-            return task, _refusals(refused), ended
+            return task, _refusals(refused), lambda outcome: self._keep(context, ended(outcome))
 
         def ended(outcome):
             why = _why(outcome, refused, "rules")
@@ -1968,7 +1975,7 @@ class App:
         the link rules first when the run has none; at its end the service says the recorded map's nodes and flows
         and what its coverage leaves out. Reuse fresh maps and revisit stale or incomplete records once per call."""
         service, run = self._active()
-        refused = []
+        context, refused = self.context, []
         running = {"state": "running", "cause": None}
 
         from daodan.core.flow_questions import Review
@@ -1991,11 +1998,14 @@ class App:
                 with self._lock:
                     running["discovery"] = review.counts
             if prompt:
-                return {"prompt": prompt}, _refusals(refused), finish
+                return {"prompt": prompt}, _refusals(refused), kept
             if (not needs_review and not needs_structure(recorded)
                     and (review.counts.get("count") or recorded.get("status") == "ok")):
                 return finish({"state": "done", "cause": None}, recorded)
-            return {"prompt": structural_prompt(recorded)}, _refusals(refused), finish
+            return {"prompt": structural_prompt(recorded)}, _refusals(refused), kept
+
+        def kept(outcome):
+            return self._keep(context, finish(outcome))
 
         def structural_prompt(recorded):
             needs_review = recorded.get("needs_review")
