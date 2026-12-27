@@ -40,7 +40,7 @@ def test_all_directed_pairs_of_the_reference_recover_all_flows(case, saves, read
 
 
 def test_only_captured_files_count_when_scoring_a_run():
-    node = {"name": "help", "members": ["manual"]}
+    node = {"name": "help", "type": "applicazione", "members": ["manual"]}
     reference = {"commit": "pin", "nodes": [node], "flows": [],
                  "packages": [{"manifest": "manual/package.json"}]}
     session = {"model": "one", "links": {"state": "done"}, "mapped": {"state": "done"}, "map": reference}
