@@ -1,11 +1,11 @@
-"""Tests for `daodan.core.ui_context`, deterministic UI visual nodes, `no_ui` Chromium guard, and `dynamic.runner`.
+"""Tests for `daodan.core.ui_context`, deterministic UI visual nodes, the starts a UI answer decides, and `dynamic.runner`.
 
 Covers:
 1. Pre-Step-7 `ContextPacket` extraction and cached `ui.json` (< 5 ms read, zero secrets, zero host execution).
 2. `FindModules` pipeline wiring and freshness tracking for `ui.json`.
 3. Deterministic `dispositivo`, `applicazione`, and `schermata` nodes in `visual.build_envelope` (without `controllo`).
-4. `no_ui` Chromium/Playwright guard in `dynamic.app` and `pipeline.plan` when `ui.json` has `state == "ran"`,
-   preserving 100% backward compatibility in `state == "stub"`.
+4. What a `ui.json` with `state == "ran"` decides in `dynamic.app` and `pipeline.plan`: the surface of the folders it
+   names, nothing of the others.
 5. Extracted Playwright-free generic container runner in `daodan.core.dynamic.runner`.
 """
 from __future__ import annotations
@@ -360,6 +360,41 @@ def test_visual_envelope_materializes_deterministic_ui_nodes_without_controllo(t
     assert not any(n["kind"] in ("dispositivo", "applicazione", "schermata") for n in code_graph["nodes"])
 
 
+def test_the_map_shows_the_explored_apps_the_ui_model_does_not_name(tmp_path: Path) -> None:
+    """The pages of a folder no target names are an application of the run. Those of the folder a target's command runs
+    in are screens of that target, not a second application."""
+    from daodan.core import observed_entries
+    project = tmp_path / "shop"
+    write(project, {f"{one}/package.json": json.dumps({"name": one}) for one in ("web", "admin")})
+    _git_commit(project)
+    service = mcp_service.MapService(project)
+    service.create_run(".", "n1", engine=False)
+    run_dir = project / ".daodan/map/runs/n1"
+    manifest = resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
+
+    def model(_stack, *, context=None, root=None):
+        return (ui.UITarget(name="Shop", technology="react", kind="app", surface="web", root=".",
+                            command=ui.StartCommand(argv=("npm", "start"), cwd="web")),), ()
+
+    ui_context.ensure(manifest, model=model)
+    assert ui_context.recorded(manifest)["targets"][0]["command"]["cwd"] == "web"
+    with open_snapshot(manifest) as store:
+        explored_on = logical_digest(store)
+    observed_entries.write(manifest, [{
+        "root": one, "declared_in": f"{one}/package.json#scripts.start", "digest": explored_on,
+        "pages": [{"url": f"http://localhost:5173/{one}-page", "title": f"{one} page", "controls": []}],
+    } for one in ("admin", "web")])
+
+    envelope = visual.build_envelope(run_dir, symbols=False)
+    visual.validate_envelope(envelope)
+    refs = {e["ref"]: e for e in envelope["entities"]}
+    shown = {(refs[r["source"]]["name"], refs[r["target"]]["name"]) for r in envelope["relations"]
+             if r["kind"] == "contains" and r["target"].startswith("schermata:")}
+    assert shown == {("Shop", "web page"), ("admin", "admin page")}
+    producers = {e["name"]: e["version_producer"]["producer"] for e in envelope["entities"] if e["type"] == "applicazione"}
+    assert producers == {"Shop": "daodan.ui", "admin": "observed_entries"}
+
+
 def test_an_explored_screen_and_its_relations_use_the_project_file_grades(tmp_path: Path) -> None:
     """An observed page must survive serialization. Only relations can carry the observed grade."""
     from daodan.core import observed_entries, project_rows
@@ -398,51 +433,26 @@ def test_an_explored_screen_and_its_relations_use_the_project_file_grades(tmp_pa
 
 
 # ---------------------------------------------------------------------------
-# 3. no_ui Chromium guard in dynamic.app and pipeline.plan
+# 3. What a `ui.json` that ran decides in dynamic.app and pipeline.plan
 # ---------------------------------------------------------------------------
 
-def test_no_ui_modules_skip_browser_exploration_and_chromium_installation(tmp_path: Path) -> None:
-    record = {"starts": [_start("api", "start", port=8000)]}
-    ran_other_ui = {
+@pytest.mark.parametrize("explore", [True, False])
+def test_a_start_the_ui_model_does_not_name_is_planned_as_with_no_model(explore: bool) -> None:
+    """DR-D23: an answer that names one app says nothing of the others. `apps/admin` is planned, and explored where
+    asked, exactly as when no model ran."""
+    record = {"starts": [_start("apps/admin", "dev", port=5174), _start("apps/shop", "dev", port=5173)]}
+    only_shop = {
         "schema": ui.SCHEMA,
         "state": "ran",
-        "targets": [{"root": "web", "surface": "web", "kind": "app", "technology": "react"}],
+        "targets": [{"root": "apps/shop", "surface": "web", "kind": "app", "technology": "react"}],
         "gaps": [],
     }
-
-    # Browser explore=True skips no_ui starts completely (zero 4 GiB browser container).
-    planned_explore = app.plan(record, explore=True, ui_record=ran_other_ui)
-    assert planned_explore["apps"] == []
-    assert planned_explore["no_ui"] == ["api"]
-
-    # Non-browser explore=False still plans api as a non-UI service without Playwright/Chromium.
-    planned_service = app.plan(record, explore=False, ui_record=ran_other_ui)
-    assert len(planned_service["apps"]) == 1
-    assert planned_service["apps"][0]["surface"] is None
-    assert planned_service["apps"][0]["ui_status"] == "no_ui"
-    assert planned_service["apps"][0]["explore"] is False
-
-    prepare, execute = app.scripts(planned_service, [])
-    assert "playwright" not in prepare
-    assert "chrome-headless-shell" not in prepare
-    assert "explore.cjs" not in execute
-    assert "app.cjs" in execute
-
-    # Even if a caller passes explore=True on a plan whose apps all have explore=False, no browser is carried.
-    played = Played({"app-0.json": _ready_app_json(8000)}, {"execute.log": "DAODAN-APP 0 exit 0 3\n"})
-    project = write(tmp_path / "proj", {"api/package.json": '{"name":"api"}\n'})
-    forced = {**planned_service, "explore": True}
-    with mock.patch.object(container, "run_in_container", played), \
-            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
-            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
-        seen = app.observe(project, forced, tmp_path / "runs")
-        inputs = played.given["inputs"]()
-    assert seen["state"] == "ran" and seen["apps"][0]["state"] == "ready"
-    assert seen["gaps"] == []
-    assert f"{app.IN}/{app.BROWSER[2]}" not in inputs
-    assert f"{app.IN}/explore.cjs" not in inputs
-    assert "PLAYWRIGHT_BROWSERS_PATH" not in played.given["env"]
-    assert played.given["keep_root"] is False
+    planned = app.plan(record, explore=explore, ui_record=only_shop)
+    without = app.plan(record, explore=explore, ui_record=None)
+    assert [one["root"] for one in planned["apps"]] == ["apps/admin", "apps/shop"]
+    assert planned["apps"][0] == without["apps"][0] and planned["apps"][0]["surface"] == "web"
+    assert [app._app_explore(planned, one) for one in planned["apps"]] == [explore, explore]
+    assert planned["gaps"] == without["gaps"]
 
 
 @pytest.mark.parametrize(
@@ -451,40 +461,20 @@ def test_no_ui_modules_skip_browser_exploration_and_chromium_installation(tmp_pa
     ids=["empty-targets", "no-valid-surface"],
 )
 def test_empty_ran_ui_record_decides_nothing_and_emits_gap(targets: list[dict]) -> None:
-    """DR-D23: a `ran` `ui.json` with zero valid targets never marks folders `no_ui` and records `ui_no_targets`."""
+    """DR-D23: a `ran` `ui.json` with zero valid targets keeps the starts as declared and records `ui_no_targets`."""
     record = {"starts": [_start("api", "start", port=8000)]}
     ran_empty = {"schema": ui.SCHEMA, "state": "ran", "targets": targets, "gaps": []}
 
     assert app.ui_targets_by_root(ran_empty) is None
-    assert app.ui_roots(ran_empty) is None
 
     for explore in (True, False):
         planned = app.plan(record, explore=explore, ui_record=ran_empty)
-        assert "no_ui" not in planned
         assert [a["root"] for a in planned["apps"]] == ["api"]
         assert planned["apps"][0]["surface"] == "web"
-        assert "ui_status" not in planned["apps"][0]
         assert any(g["kind"] == app.UI_NO_TARGETS_GAP for g in planned["gaps"])
 
 
-def test_mixed_monorepo_explores_only_app_ui_and_preserves_stub_behavior(tmp_path: Path) -> None:
-    record = {"starts": [_start("api", "start", port=8000), _start("web", "dev", port=5173)]}
-    ran_mixed = {
-        "schema": ui.SCHEMA,
-        "state": "ran",
-        "targets": [{"root": "web", "surface": "web", "kind": "app", "technology": "react"}],
-        "gaps": [],
-    }
-    stub_rec = {"schema": ui.SCHEMA, "state": "stub", "targets": [], "gaps": [{"kind": ui.STUB_GAP_KIND, "detail": "stub"}]}
-
-    # Ran: only web is planned for browser exploration; api is recorded in no_ui.
-    planned_ran = app.plan(record, explore=True, ui_record=ran_mixed)
-    assert [a["root"] for a in planned_ran["apps"]] == ["web"]
-    assert planned_ran["apps"][0]["ui_status"] == "app_ui"
-    assert planned_ran["apps"][0]["explore"] is True
-    assert planned_ran["no_ui"] == ["api"]
-
-    # Mixed script plan (one no_ui service + one app_ui): api runs app.cjs, web runs explore.cjs.
+def test_a_plan_runs_a_start_whose_exploration_is_not_asked_without_a_browser() -> None:
     mixed_scripts_plan = {
         "apps": [
             {**_start("api", "start", port=8000), "family": "node", "surface": None, "explore": False},
@@ -504,13 +494,8 @@ def test_mixed_monorepo_explores_only_app_ui_and_preserves_stub_behavior(tmp_pat
     assert "app.cjs" in driver_lines[0] and "/work/api" in driver_lines[0]
     assert "explore.cjs" in driver_lines[1] and "/work/web" in driver_lines[1]
 
-    # Stub: both api and web remain planned identically to legacy behavior.
-    planned_stub = app.plan(record, explore=True, ui_record=stub_rec)
-    assert [a["root"] for a in planned_stub["apps"]] == ["api", "web"]
-    assert "no_ui" not in planned_stub
 
-
-def test_plan_shows_the_non_ui_start_alongside_the_explored_web_app(tmp_path: Path) -> None:
+def test_plan_shows_the_start_the_ui_model_does_not_name_on_its_surface(tmp_path: Path) -> None:
     project = tmp_path / "mono"
     write(project, {
         "api/package.json": json.dumps({"name": "api", "scripts": {"start": "node server.js"}}),
@@ -532,7 +517,7 @@ def test_plan_shows_the_non_ui_start_alongside_the_explored_web_app(tmp_path: Pa
     ui_context.ensure(manifest, model=only_web)
     found = pipeline_plan._found(manifest, {}, {}, [], lambda *_: None)
     api, web = found["explore"]
-    assert (api["target"]["root"], api["target"]["surface"]) == ("api", None)
+    assert (api["target"]["root"], api["target"]["surface"]) == ("api", "web")
     assert (web["target"]["root"], web["target"]["surface"]) == ("web", "web")
     assert [one["root"] for action in (api, web) for one in action["alternatives"] if one["preselected"]] == ["api", "web"]
 
@@ -618,19 +603,6 @@ def test_app_reexports_runner_surface_for_backward_compatibility() -> None:
     assert app._command is runner.command_text
     assert app._image_service is runner.image_service
     assert app._merge_services is runner.merge_services
-
-
-def test_record_drops_stale_controls_for_folders_classified_no_ui(tmp_path: Path) -> None:
-    from daodan.core import observed_entries
-    manifest = tmp_path / "manifest.sqlite"
-    observed_entries.write(manifest, [
-        {"root": "api", "digest": "d1", "declared_in": "api/package.json#scripts.start", "pages": [{"url": "/"}]},
-        {"root": "web", "digest": "d1", "declared_in": "web/package.json#scripts.dev", "pages": [{"url": "/"}]},
-    ])
-    kept = app.record(manifest, {"apps": [], "no_ui": ["api"]}, tmp_path / "out", "d1")
-    assert kept == 0
-    saved = json.loads(manifest.with_name(observed_entries.FILE).read_text(encoding="utf-8"))["apps"]
-    assert [item["root"] for item in saved] == ["web"]
 
 
 def test_runner_handles_process_entry_without_port_key(tmp_path: Path) -> None:

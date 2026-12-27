@@ -272,28 +272,27 @@ def test_a_start_whose_program_reaches_a_desktop_toolkit_is_on_the_desktop_with_
 
 
 def test_a_surface_a_start_reaches_yields_to_the_ui_detector_s_targets_for_its_folder_and_a_stated_one_does_not(tmp_path):
-    """The run and the plan's alternatives share the rule (`app.stated`): no-UI or another surface for the folder
-    wins over a reach, a desktop target or no `ui.json` keeps it, a stated surface always holds."""
+    """The run and the plan's alternatives share the rule (`app.stated`): another surface for the folder wins
+    over a reach; a desktop target, no target for the folder or no `ui.json` keeps it; a stated surface always holds."""
     from daodan.core.dynamic import app
     from daodan.core.pipeline import plan
     from daodan.core.script_discovery import launchers
     manifest, record = _porcu(tmp_path)
     found = launchers.surfaces(manifest, record)
-    no_ui = {"state": "ran", "targets": [{"root": "elsewhere", "surface": "web"}]}
+    unnamed = {"state": "ran", "targets": [{"root": "elsewhere", "surface": "web"}]}
     web, desktop = ({"state": "ran", "targets": [{"root": ".", "surface": on}]} for on in ("web", "desktop"))
     [porcu] = [start for start in found["starts"] if start["runner"] == "porcu"]
     [offer] = [one for one in dynamic.offered(None, found) if one["argv"] == ["porcu"]]
     assert offer["reaches"] == porcu["reaches"]
     units = [{"id": "m", "name": "porcu", "paths": ["."], "technologies": ["tkinter"]}]
-    planned = app.plan(found, picked=[offer], ui_record=no_ui, units=units)
-    assert planned["no_ui"] == ["."] and "ui_execution_deferred:desktop" in {gap["kind"] for gap in planned["gaps"]}
-    for ui, on in ((no_ui, None), (web, "web"), (desktop, "desktop"), (None, "desktop")):
+    planned = app.plan(found, picked=[offer], ui_record=unnamed, units=units)
+    assert planned["gaps"] == app.plan(found, picked=[offer], units=units)["gaps"]
+    for ui, on in ((unnamed, "desktop"), (web, "web"), (desktop, "desktop"), (None, "desktop")):
         [shown] = [one for one in plan._alternatives(dynamic.offered(None, found), [], None, ui_record=ui)
                    if one["argv"] == ["porcu"]]
         assert shown["surface"] == on
-        if on:
-            [app_] = app.plan(found, picked=[offer], ui_record=ui)["apps"]
-            assert app_["surface"] == on
+        [app_] = app.plan(found, picked=[offer], ui_record=ui)["apps"]
+        assert app_["surface"] == on
     tui = {"state": "ran", "targets": [{"root": ".", "surface": "tui", "technology": "textual"}]}
     [deferred] = [gap for gap in app.plan(found, picked=[offer], ui_record=tui)["gaps"]
                   if gap["kind"] == "ui_execution_deferred:tui"]
@@ -306,9 +305,9 @@ def test_a_surface_a_start_reaches_yields_to_the_ui_detector_s_targets_for_its_f
     [proposed] = [one for one in commands.merged(found, box)["starts"] if one.get("by") == "assistant"]
     assert proposed["reaches"] == porcu["reaches"] and app.stated(proposed, app.ui_targets_by_root(web)) is None
     stated = {key: value for key, value in porcu.items() if key != "reaches"}  # a file or a person states it
-    for ui in (no_ui, web):
+    for ui in (unnamed, web):
         [app_] = app.plan({**found, "starts": [stated]}, picked=[offer], ui_record=ui)["apps"]
-        assert app_["surface"] == "desktop" and app_.get("ui_status") != "no_ui"
+        assert app_["surface"] == "desktop"
 
 
 def test_launchers_surfaces_handles_polyglot_starts_uncertain_reads_cross_file_calls_and_prefix_toolkits(tmp_path):

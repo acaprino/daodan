@@ -180,7 +180,7 @@ no engine: the assistant that drives them is the model.
 of three is set (`_runtime_engine`): `DAODAN_UI_ENGINE` (any engine setting as JSON), `DAODAN_UI_MODEL_URL` (a
 loopback OpenAI-compatible server), or a managed `llama-server` with a GGUF file the person supplies
 (`ui_runtime.py`, llama.cpp release `b12924`, verified by SHA-256). With none, the record is a stub
-([decision](../../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
+([decision](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)).
 
 - **In:** `compact_prompt(packet)`, masked by `llm_orchestrator.mask_prompt`; the task carries no tools.
 - **Out:** `ui.json` with `state` `ran` or `stub`. A target that ran gives proposed starts (`by: assistant`,
@@ -302,7 +302,8 @@ through a rule says `rule: true`; the counts and the gap do not say that rules t
    surface, a kind and a technology, an `applicazione` node (provenance `ui`, status `inferred`) and a `dispositivo`
    node for its surface, joined by `contains` and `on` relations. When a module owns the target's `root`
    (`_module_for_root`), it also emits `uses` from the application to that module. The target and its root are the
-   model's answer: the three relations are `inferred` with `generators: ["model"]`.
+   model's answer: the three relations are `inferred` with `generators: ["model"]`. A folder the browser explored and
+   no target covers gets its `applicazione` from the run (`generators: ["run"]`), with no device.
 
 Both follow the
 [decision](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)

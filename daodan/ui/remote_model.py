@@ -30,6 +30,7 @@ import urllib.request
 
 from .context import ContextPacket
 from .packet import masked_prompt
+from .validate import COMMAND_REJECTED_GAP_KIND, COMMAND_REJECTED_REMEDY
 
 ENV_URL = "DAODAN_UI_MODEL_URL"
 ENV_MODEL = "DAODAN_UI_MODEL_NAME"
@@ -100,7 +101,8 @@ def parse_content(
     command_cls: type[Any],
     gap_cls: type[Any],
 ) -> tuple[tuple[Any, ...], tuple[Any, ...]]:
-    """Parse the JSON text returned by the UI detection model into validated `(targets, gaps)`."""
+    """Parse the JSON text returned by the UI detection model into validated `(targets, gaps)`. A command that
+    cannot be built is refused alone: its target stays, with no command."""
     if not isinstance(content, str) or not content.strip():
         return (), (gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail="UI model response missing content"),)
     try:
@@ -116,10 +118,10 @@ def parse_content(
         if not isinstance(item, Mapping):
             gaps.append(gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail=f"target[{idx}] is not an object"))
             continue
-        try:
-            raw_cmd = item.get("command")
-            cmd = None
-            if raw_cmd is not None:
+        raw_cmd = item.get("command")
+        cmd = refused = None
+        if raw_cmd is not None:
+            try:
                 if not isinstance(raw_cmd, Mapping):
                     raise ValueError("command must be an object or null")
                 cmd = command_cls(
@@ -127,6 +129,10 @@ def parse_content(
                     cwd=raw_cmd.get("cwd", "."),
                     port=raw_cmd.get("port"),
                 )
+            except ValueError as error:
+                refused = gap_cls(kind=COMMAND_REJECTED_GAP_KIND, remedy=COMMAND_REJECTED_REMEDY,
+                                  detail=f"target[{idx}]: rejected start command: {error}")
+        try:
             targets.append(
                 target_cls(
                     name=item.get("name"),
@@ -139,6 +145,9 @@ def parse_content(
             )
         except ValueError as error:
             gaps.append(gap_cls(kind=MODEL_MALFORMED_GAP_KIND, detail=f"target[{idx}] rejected: {error}"))
+            continue
+        if refused is not None:
+            gaps.append(refused)
 
     raw_gaps = parsed.get("gaps") or ()
     if isinstance(raw_gaps, Sequence) and not isinstance(raw_gaps, (str, bytes)):

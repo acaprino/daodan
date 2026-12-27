@@ -289,8 +289,7 @@ def test_a_malformed_ui_answer_is_no_fact_and_is_asked_again(tmp_path, monkeypat
                           "declared_in": "package.json#scripts.dev", "port": 5173, "needs_build": False}]}
     with_answer = app.plan(record, explore=True, verify=True, ui_record=first)
     without = app.plan(record, explore=True, verify=True, ui_record=None)
-    seen = {"ui": first["state"], "gaps": [(g["kind"], g["detail"][:80]) for g in first["gaps"]], "calls": engine.calls,
-            "no_ui": with_answer.get("no_ui")}
+    seen = {"ui": first["state"], "gaps": [(g["kind"], g["detail"][:80]) for g in first["gaps"]], "calls": engine.calls}
     assert first["state"] == "stub", seen
     assert engine.calls == 2, seen
     assert [app._explore_asked(with_answer, a) for a in with_answer["apps"]] == \

@@ -6937,7 +6937,7 @@
    "wave": "W7",
    "blocca": [],
    "stato": "decisa",
-   "risposta": "Una risposta del modello senza bersagli validi non decide no_ui e lascia la lacuna esplicita ui_no_targets (daodan/core/dynamic/app.py, ADR 2026-12-11); la misura della rilevazione resta lavoro di W7. (scelta del proprietario, 25 dicembre 2026)"
+   "risposta": "La risposta del modello decide solo per le cartelle che nomina: un'app non nominata si avvia e si esplora come senza modello, e no_ui non esiste più. Una risposta senza bersagli validi lascia anche la lacuna esplicita ui_no_targets (daodan/core/dynamic/app.py, ADR 2026-12-27); la misura della rilevazione resta lavoro di W7. (scelta del proprietario, 25 dicembre 2026, estesa il 27 dicembre 2026)"
   },
   {
    "sigla": "DR-D24",

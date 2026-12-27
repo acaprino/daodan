@@ -83,7 +83,7 @@ Distinguere nel journal ciò che ha prodotto lo strumento da ciò che ha rispost
 
 La direzione delle dipendenze è compatibile con [`Registry` e `daodan/analysis/v1`](../pipeline-contract.md). Non si aggiungono passaggi all’indietro, input futuri, comandi del chiamante o dati del progetto ai messaggi di controllo. La disponibilità delle prove è limitata a quanto il proprietario ha pubblicato per quell’analisi.
 
-L’[ADR sui profili](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) vieta chiamate ai passi 1, 2, 3, 5 e 9 e colloca i classificatori in `FindModules.run`. Il [contratto UI](../../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md) descrive un pacchetto 1–4. La proposta lascia intatte entrambe le decisioni. Il passo 7 chiama già il modello per il compito `commands` e per `module_commands.revise`. Il riesame dopo l’osservazione si aggiunge lì. La [nuova decisione](../../adr/2026-12-27-review-new-evidence-in-one-forward-analysis.md) è proposta. Gli ADR accettati restano in vigore.
+L’[ADR sui profili](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) vieta chiamate ai passi 1, 2, 3, 5 e 9 e colloca i classificatori in `FindModules.run`. Il [contratto UI](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) descrive un pacchetto 1–4. La proposta lascia intatte entrambe le decisioni. Il passo 7 chiama già il modello per il compito `commands` e per `module_commands.revise`. Il riesame dopo l’osservazione si aggiunge lì. La [nuova decisione](../../adr/2026-12-27-review-new-evidence-in-one-forward-analysis.md) è proposta. Gli ADR accettati restano in vigore.
 
 ## 2. Quali domande si riaprono
 
@@ -163,7 +163,7 @@ Il passo 7 conserva la politica di esecuzione, `run_commands=none`, le scelte de
 
 **Esempio.** Un verdetto `kind: cli` e `runnable: false` può oggi produrre `box_module_inconsistent` in `runnable.check`, mentre `runnable.units` esclude il modulo comunque. La proposta conserva il candidato e il motivo del conflitto. I test per il modulo restano una decisione distinta.
 
-Questa protezione richiede una modifica a `runnable.units` e ai suoi consumatori. Un’esclusione richiede una classificazione coerente e completa. Una risposta UI vuota o parziale non basta ad applicare `no_ui` a un avvio omesso. Una menzione di host non prova una connessione né autorizza il traffico. Nessuna risposta può cambiare una versione scelta dagli strumenti.
+Questa protezione richiede una modifica a `runnable.units` e ai suoi consumatori. Un’esclusione richiede una classificazione coerente e completa. Una risposta UI vuota o parziale non toglie un avvio omesso ([già così](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)). Una menzione di host non prova una connessione né autorizza il traffico. Nessuna risposta può cambiare una versione scelta dagli strumenti.
 
 ## 5. Grafo, sintesi e sicurezza
 

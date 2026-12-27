@@ -1,13 +1,17 @@
-# Leave UI detection a stub with a declared gap until a person configures an engine
+# Let a UI model speak only for the interfaces it names, and keep detection a stub until a person configures one
 
 - **Status:** Accepted
-- **Date:** 2026-12-11 (recorded; the sources state no decision date)
+- **Date:** 2026-12-27
 
 ## Context
 
 The module step (`find_modules`) needs to know which user interfaces a project has (app, docs, workbench), on which surface,
 and how each one starts. The intended model is a small dedicated LLM that is not yet trained or published. Daodan stays
 default-off for models, and an unconfigured model must not become a silent empty answer.
+
+A configured model can also leave something out, or get one field wrong. The schema of the answer has no way to say «this
+folder has no interface», so a folder it does not name is one it said nothing about. A model that names the wrong folder for
+a command can still be right about the interface.
 
 ## Decision
 
@@ -24,30 +28,42 @@ default-off for models, and an unconfigured model must not become a silent empty
 - **Failure is a stub with its cause:** `ui_runtime_error` or `ui_model_error`; a step warning, not a failure.
 - **Starts are proposals.** Validated start commands enter the starts as `proposto`, not preselected, and never replace
   a person's own start for the same root (`ui_context.merge_proposed_starts`, [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)).
+- **A command that fails its checks takes only itself away.** The target stays with `command: null` and the gap
+  `ui_command_rejected`, whether the command cannot be built (`remote_model.parse_content`: a folder outside the project,
+  no words, a port out of range) or is refused afterwards (`validate.check_command`).
+- **An answer decides only for the folders it names** (`DR-D23`). A target gives its folder the surface it runs on. A
+  start in any other folder is planned, run and explored as when no model ran (`dynamic.app.plan`,
+  `plan._alternatives`): no folder is ever taken for one with no interface because the model left it out. An answer with
+  no valid target also records the gap `ui_no_targets`.
+- **The map shows what was explored.** The pages of a folder no target covers are an application of their own, given by
+  the run (`visual._ui_nodes`). A target covers its folder, and the one its command runs in where no other target names it.
 
-- **An empty model answer decides nothing (`DR-D23`, 25 December 2026).** When `ui.json` has `state: "ran"` and zero
-  valid targets, `dynamic.app.ui_targets_by_root` returns `None`: no folder is classified `no_ui`, starts stay planned
-  as declared, and `dynamic.app.plan` emits an explicit `ui_no_targets` gap. Measuring the detector's accuracy remains
-  W7 work.
-
-**Example.** Ada configures a model for her shop and the detector returns `state: "ran"` with an empty target list.
-Daodan does not drop the shop's web start or mark its folders `no_ui`; it plans the start as declared and shows a
-`ui_no_targets` gap explaining that the model found no UI target.
+**Example.** Ada's shop has two sites, `apps/shop` and `apps/admin`, and she configures a model. It answers with `apps/shop`
+alone, to start from `/app`, the folder of the shop's Dockerfile. Daodan keeps the shop without that command, says why in
+`ui_command_rejected`, and starts and explores both sites with the commands their files declare. On the map the shop comes
+from the model and the admin site from the run.
 
 ## Alternatives considered
 
-None recorded.
+- Take a folder the model does not name for one with no interface, and skip its exploration. One omission then removed an app
+  from the run and from the map with no gap to say so.
+- Drop the whole target when its command cannot be built. The interface was right, and `ui.json` said that nothing was found.
+- Read a container's folder (`/app`) as the project's. The `WORKDIR` of an image is no folder of the repository, and the
+  declared starts already cover it.
 
 ## Consequences
 
 - Out of the box no UI target is detected. The dynamic step, the plan and the map read a stub, and the gap says why.
 - When the dedicated model is published, a pinned `GGUF_ASSET` turns detection on with no change to the contract.
-- When a configured model returns `state: "ran"` with zero valid targets (`DR-D23`), `dynamic.app.plan` no longer
-  suppresses starts as `no_ui`: it keeps declared starts and records a `ui_no_targets` gap. Only when the model names
-  at least one valid target in the project are the remaining unstated folders treated as `no_ui`.
+- With a configured model a service with no page is opened in the browser too, as it already was without one. The run takes
+  longer, and what the browser opened there is an application on the map.
+- A model cannot spare an exploration. That would take an explicit «no interface» in the schema, and a measure of how often
+  it is right.
 
 ## Evidence
 
+- [What a model says of an interface's type](../../benchmarks/run-review/README.md), stage 2: 42 right of 45, and the 2 answers
+  nobody could read were a wrong command folder
 - [04 · `find_modules`](../architecture/steps/04-find-modules.md), «The `ui.json` record»
 - [AI touchpoints](../architecture/services/ai-touchpoints.md), «UI detection model»
 - [`daodan/ui/README.md`](../../daodan/ui/README.md), [`daodan/core/ui_runtime.py`](../../daodan/core/ui_runtime.py)

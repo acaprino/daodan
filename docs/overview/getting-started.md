@@ -188,7 +188,7 @@ terms in the [glossary](../concepts/glossary.md).
 Daodan's own model engines are off by default. Without an engine, UI detection in step 4 writes a
 stub `ui.json` with the gap `ui_model_unavailable`. Delegated tasks such as stack review and command
 discovery also record stubs. The analysis can continue using evidence from source and tools
-([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
+([ADR](../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)).
 
 Every model call goes through the Mukade command-line tool. Vago finds the coding-agent harnesses installed on the
 machine ([ADR](../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)). The Windows zip

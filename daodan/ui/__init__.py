@@ -61,7 +61,7 @@ from .server import (
     validate_sha256,
     verify_sha256,
 )
-from .validate import COMMAND_REJECTED_GAP_KIND, check_command
+from .validate import COMMAND_REJECTED_GAP_KIND, COMMAND_REJECTED_REMEDY, check_command
 
 SCHEMA = "daodan/ui/v1"
 SURFACES = ("web", "webview", "desktop", "tui", "android", "ios", "windows")
@@ -494,7 +494,7 @@ def validate_targets(
             Gap(
                 kind=COMMAND_REJECTED_GAP_KIND,
                 detail=f"{target.root}: rejected start command {list(target.command.argv)!r}: {reason}",
-                remedy="verify or enter the start command manually in the App",
+                remedy=COMMAND_REJECTED_REMEDY,
             )
         )
     return tuple(kept), tuple(gaps)
