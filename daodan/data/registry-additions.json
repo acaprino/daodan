@@ -1399,6 +1399,12 @@
    "site": "https://github.com/teamcapybara/capybara"
   },
   {
+   "id": "cargo-nextest",
+   "site": "https://nexte.st",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "casbin",
    "by": "catalog",
    "name": "Casbin",

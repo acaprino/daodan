@@ -11,6 +11,7 @@ FAILURES = {"source_failed", "source_unavailable", "model_not_run", "model_faile
             "model_unit_missing", "restore_failed", "toolchain_unavailable", "approval_required", "host_denied"}
 INVENTORY_GAPS = {"manifest_unreadable", "compose_not_read", "malicious_dependency_refused", "dependency_check_unavailable",
                   "local_dependency_refused", "restore_failed", "dependency_unresolved"}
+DECLARE_NONE = {"nextest"}  # readers of files that can declare no dependency
 
 
 def _ci_partial(reader: str, kind: str, path: str) -> bool:
@@ -25,6 +26,8 @@ def coverage_gaps(stack, facts):
         for gap in owner.get("gaps", ()):
             kind = gap.get("kind")
             reader = (gap.get("source") or "").partition("@")[0]
+            if reader in DECLARE_NONE:
+                continue
             if kind in INVENTORY_GAPS:
                 reason = kind
             elif reader in PACKAGE_READERS and kind in FAILURES and not _ci_partial(reader, kind, gap.get("path") or ""):

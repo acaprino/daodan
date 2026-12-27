@@ -46,6 +46,7 @@ def test_every_id_has_one_destination_and_every_integration_its_owner(result):
     assert by_id["pdm"]["operations"]["read-commands"] == ["_pyproject"]
     assert by_id["taskipy"]["operations"]["read-commands"] == ["_pyproject"]
     assert by_id["pipenv"]["operations"]["read-commands"] == ["_pipenv"]
+    assert by_id["cargo-nextest"]["operations"]["read-model"] == ["nextest"]
     assert by_id["phpcomposer"]["operations"]["read-commands"] == ["_composer"]
     assert by_id["phpcomposer"]["operations"]["read-model"] == ["composer-scripts"]
     for proc_id in ("foreman-procfile", "honcho", "overmind"):

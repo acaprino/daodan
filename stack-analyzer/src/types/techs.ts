@@ -260,6 +260,7 @@ export type AllowedKeys =
   | 'capacitorjs'
   | 'capistrano'
   | 'capybara'
+  | 'cargo-nextest'
   | 'cargo'
   | 'casbin'
   | 'cats'

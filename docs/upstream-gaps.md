@@ -103,6 +103,7 @@ This case leaves execution with Go `1.22` unverified.
 | Rust and Cargo | Both 1.100.1 | **Benchmark.** [Alacritty on Daodan `fa44b825f`](../benchmarks/minimum-product/results/pilot-2026-12-24-candidate.jsonl) passed 267 workspace tests in release mode. |
 | Go | 1.27.3 | **Reader test.** [Nested modules](../tests/fixtures/premap/outputs/go_nested.json), local dependency and ignored file in the [module reader](../tests/test_codebase_map_premap.py). |
 | Cargo | 1.99.1 | **Reader test.** [Binary targets](../tests/fixtures/premap/outputs/rust_bin.json) become two start commands in the [reader](../tests/test_codebase_map_premap.py). Test tracing has separate requirements. |
+| cargo-nextest | `.config/nextest.toml` and the command line of 0.9.154, read in its source; the project's release **unverified** | **Source + unit test** (27 December 2026, from Daodan `011d10b7`). [Profiles, CI suites with the packages, steps, services and variables of their job, and the `cargo test` command that runs the same tests](../tests/test_cargo_nextest.py), on the steps of Halloy and Neovide and the shapes of Atuin, LLDAP and ratatui (`premap/nextest.py`, `premap/renovate.py`, `dynamic/rust.py`). Daodan never starts nextest. A run of such a suite in Kiri, and what a profile's settings change, remain **unverified**. |
 | npm | 11.19.1 | **Reader test.** [Workspace members and entry files](../tests/fixtures/premap/outputs/npm_workspace.json) in the [module reader](../tests/test_codebase_map_premap.py). |
 | pnpm | 11.15.1, 11.28.0 | **Benchmark.** [Reuse the install under CI](../benchmarks/minimum-product/pilot.md#why-pnpm-installed-again) with matching `CI` settings. The [upstream defect](#register-of-forks-and-gaps) spans 11.5.3 through 11.28.0. |
 | pnpm with a lockfile in format 6.0 | 9.15.9, 12.31.0 | **Benchmark · supported with 9.15.9.** Next Subscriptions declares no pnpm: Daodan `72b719cdd` chooses 9.15.9 and [restores it](../benchmarks/tool-coverage/results/next-versions.jsonl). 12.31.0, chosen before by `476c4f3db`, **refuses the file** with `ERR_PNPM_BROKEN_LOCKFILE`. Both on Node.js 26.15.1, 26 December 2026. |
@@ -199,8 +200,8 @@ needed to confirm them on the new revision.
 
 ## Daodan's stack recognizer
 
-Checked in this repository on **26 December 2026**. Daodan maintains
-[`stack-analyzer-daodan` version `1.27.6-daodan.28`](../stack-analyzer/package.json)
+Checked in this repository on **27 December 2026**. Daodan maintains
+[`stack-analyzer-daodan` version `1.27.6-daodan.30`](../stack-analyzer/package.json)
 as an internal package under the [14 December decision](adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md).
 The Specfy rows below record differences measured against the original 1.27.6 release.
 They do not enumerate the internal package's changes or promise convergence with

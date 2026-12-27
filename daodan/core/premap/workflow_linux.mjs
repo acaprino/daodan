@@ -1,6 +1,7 @@
 // Kiri only. Keep the replay verdict separate from evidence of compatible matrix rows.
 // An unknown input cannot become true through null coercion or negation.
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import { Lexer, Parser, Evaluator, data } from './expressions/dist/index.js';
 
 const doc = JSON.parse(readFileSync(0, 'utf8'));
@@ -19,21 +20,28 @@ const status = new Map(['always', 'success', 'failure', 'cancelled'].map(name =>
 const events = typeof doc?.on === 'string' ? [doc.on] : Array.isArray(doc?.on) ? doc.on : Object.keys(doc?.on ?? {});
 const github = events.length === 1 && typeof events[0] === 'string' ? {event_name: events[0]} : {};
 
+// The value of a context as the evaluator takes it: an object by its fields (`matrix.target.os`), as a matrix can list
+// objects. Undefined for any other: an expression that reads it is then unresolved.
+function known(value) {
+  if (typeof value === 'string') return new data.StringData(value);
+  if (typeof value === 'boolean') return new data.BooleanData(value);
+  if (typeof value === 'number') return new data.NumberData(value);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+  const fields = new Context();
+  for (const [key, one] of Object.entries(value)) {
+    const field = known(one);
+    if (field) fields.add(key, field);
+  }
+  return fields;
+}
+
 function expression(source, inputs) {
   const text = source.trim();
   const body = text.startsWith('${{') && text.endsWith('}}') ? text.slice(3, -2) : text;
   const tokens = new Lexer(body).lex().tokens;
   const tree = new Parser(tokens, Object.keys(inputs), [...status.values()]).parse();
   const context = new Context();
-  for (const [name, value] of Object.entries(inputs)) {
-    const fields = value === null ? new data.Dictionary() : new Context();
-    for (const [key, word] of Object.entries(value ?? {})) {
-      if (typeof word === 'string') fields.add(key, new data.StringData(word));
-      else if (typeof word === 'boolean') fields.add(key, new data.BooleanData(word));
-      else if (typeof word === 'number') fields.add(key, new data.NumberData(word));
-    }
-    context.add(name, fields);
-  }
+  for (const [name, value] of Object.entries(inputs)) context.add(name, known(value) ?? new data.Dictionary());
   return new Evaluator(tree, context, status).evaluate().value;
 }
 
@@ -59,10 +67,10 @@ function rows(matrix) {
     if (!Array.isArray(values) || !values.length || values.length * result.length > 256) return [];
     result = result.flatMap(row => values.map(value => ({...row, [key]: value})));
   }
-  result = result.filter(row => !exclude.some(rule => Object.entries(rule).every(([k, v]) => row[k] === v)));
+  result = result.filter(row => !exclude.some(rule => Object.entries(rule).every(([k, v]) => isDeepStrictEqual(row[k], v))));
   const extra = [];
   for (const rule of include) {
-    const matches = result.filter(row => Object.keys(axes).every(k => !Object.hasOwn(rule, k) || row[k] === rule[k]));
+    const matches = result.filter(row => Object.keys(axes).every(k => !Object.hasOwn(rule, k) || isDeepStrictEqual(row[k], rule[k])));
     if (!matches.length) extra.push(rule);
     for (const row of matches) Object.defineProperties(row, Object.getOwnPropertyDescriptors(rule));
   }

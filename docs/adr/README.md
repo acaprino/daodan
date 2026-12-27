@@ -91,6 +91,7 @@ reasons live here.
 | 2026-12-25 | [Let a person turn Daodan's Linux machine on and off by hand](2026-12-25-let-a-person-turn-the-linux-machine-on-and-off-by-hand.md) | Accepted |
 | 2026-12-25 | [Say how a long step goes with the figures of its container](2026-12-25-say-how-a-long-step-goes-with-the-figures-of-its-container.md) | Accepted |
 | 2026-12-26 | [Run a test that timed out under Callgrind once more at normal speed, and keep both outcomes](2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md) | Accepted |
+| 2026-12-27 | [Observe nextest suites with cargo test under Callgrind](2026-12-27-observe-nextest-suites-with-cargo-test-under-callgrind.md) | Accepted |
 
 ### Pipeline and tools
 
