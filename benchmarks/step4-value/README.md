@@ -167,6 +167,10 @@ tooling.
 
 #### Which technology questions does the evidence support?
 
+The [Windows results of 27 December 2026](resoconto-stack-2026-12-27.md) separate
+question reach, corrections from the join alone and Janura's decisions. The
+[proposal](../../docs/specs/proposed/stack-review-indice.md) describes the next request.
+
 **Example.** A shop declares a translation package. The index links it to an import in
 the checkout module. Ask whether checkout uses the package and in what role, with the
 declaration and import as numbered evidence. The admin module needs its own evidence.
