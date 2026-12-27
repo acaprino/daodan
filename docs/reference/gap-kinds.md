@@ -160,7 +160,7 @@ Steps 6 and 8, with the request's name first (`flow_cards: …`).
 | --- | --- | --- | --- |
 | `box_engine_unavailable` | `__init__.py` | no engine is set for the task | set `DAODAN_TASK_<NAME>` or `DAODAN_TASK` ([Configuration](configuration.md)) |
 | `box_setting_invalid` | `__init__.py` | the task's setting is not a JSON object with its engine | |
-| `box_engine_failed` | `__init__.py` | the engine failed or the run was cancelled | after two failures: retry later |
+| `box_engine_failed` | `__init__.py` | the engine failed, Mukade said the answer was cut (`truncated`), or the run was cancelled | after two failures: retry later |
 | `box_input_malformed` | `__init__.py` | what Daodan prepared for the task does not fit its schema, so nothing was asked | |
 | `box_prompt_withheld` | `__init__.py` | the prompt could not be masked, so it was not sent | |
 | `box_answer_malformed` | `__init__.py` | the answer is not the JSON object of the schema | |
@@ -192,7 +192,7 @@ commands whose citation holds stay in the list.
 | --- | --- | --- | --- |
 | `ui_model_unavailable` | `daodan/ui/__init__.py` | no UI model is configured: detection is a stub | set start commands in the project's commands list |
 | `ui_runtime_error` | `daodan/core/ui_context.py` | the configured model or `llama-server` could not be prepared | verify the `DAODAN_UI_*` settings |
-| `ui_model_error` | `daodan/ui/remote_model.py`, `daodan/core/ui_context.py` | the model did not answer, or the prompt could not be masked | by cause: run `daodan secrets check` and `daodan secrets build` for the masking, or check Mukade and the model's server |
+| `ui_model_error` | `daodan/ui/remote_model.py`, `daodan/core/ui_context.py` | the model did not answer, its answer was cut, or the prompt could not be masked | by cause: run `daodan secrets check` and `daodan secrets build` for the masking, or check Mukade and the model's server |
 | `ui_model_malformed` | `daodan/ui/remote_model.py` | the answer, a target or a gap of the answer is not valid | |
 | `ui_command_rejected` | `daodan/ui/__init__.py`, `daodan/ui/remote_model.py` | a start command the model proposed cannot be built or fails the checks; its interface stays | verify or enter the start command in the App |
 

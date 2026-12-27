@@ -185,7 +185,7 @@ La proposta mantiene `ask(system, schema, text)` per testo semplice. Quando il c
 
 **Esempio.** Mukade restituisce un testo che comincia con `{"ok":true}` e indica `truncated=true`. Daodan scarta l’intero turno anche se il primo oggetto è leggibile. Nessun elemento di quel turno diventa un risultato o alimenta la cache.
 
-Oggi `_ask_outcome` può già segnalare `truncated`. La proposta rende il blocco obbligatorio per `delegated_tasks.run` e la sua `invoke`, `graph_consolidation._ask_json` e `ui_context._EngineUIModel`. Conserva le segnalazioni specifiche già emesse e uniforma la causa del turno. Anche l’adattatore UI riceve `cancelled` e `retry_on_transient`.
+Lo scarto è già attivo: `_ask_outcome` segnala `truncated` e `delegated_tasks.run`, `graph_consolidation._ask_json` e `ui_context._EngineUIModel` rifiutano il turno prima di leggere il JSON, come `daodan ui detect` e le domande della mappa (`flow_questions`). La proposta lo porta nel turno condiviso. Conserva le segnalazioni specifiche già emesse e uniforma la causa del turno. Anche l’adattatore UI riceve `cancelled` e `retry_on_transient`.
 
 ### 5.2 Domande successive e misure
 

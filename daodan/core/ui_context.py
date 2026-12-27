@@ -395,6 +395,8 @@ class _EngineUIModel:
                 detail=str(outcome.get("cause") or f"UI model {outcome.get('state', 'failed')}"),
                 remedy="check Mukade CLI and the configured UI model endpoint or harness",
             ),)
+        if outcome.get("truncated"):
+            return (), (ui.Gap(kind=ui.MODEL_ERROR_GAP_KIND, detail=delegated_tasks.CUT),)
         text = outcome.get("text") or ""
         if isinstance(text, str) and text.strip():
             try:

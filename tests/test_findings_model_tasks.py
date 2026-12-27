@@ -19,7 +19,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from daodan.core import delegated_tasks, dynamic, pipeline, snapshot  # noqa: E402
+from daodan.core import delegated_tasks, dynamic, engines, pipeline, snapshot  # noqa: E402
 from daodan.core.delegated_tasks import commands as box  # noqa: E402
 from daodan.core.delegated_tasks import hosts, module_commands  # noqa: E402
 from daodan.core.dynamic import app  # noqa: E402
@@ -294,6 +294,114 @@ def test_a_malformed_ui_answer_is_no_fact_and_is_asked_again(tmp_path, monkeypat
     assert engine.calls == 2, seen
     assert [app._explore_asked(with_answer, a) for a in with_answer["apps"]] == \
         [app._explore_asked(without, a) for a in without["apps"]], seen
+
+
+# ------------------------------------------------------------------- an answer Mukade cut before its end
+
+CUT_REPLY = {"schema": "mukade.ask/1", "ok": True, "truncated": True}
+
+
+class Cut:
+    """An engine whose Mukade gives `text` and says it is cut, read by Daodan's own reader of the reply."""
+    NAME = "cut"
+
+    def __init__(self, text):
+        self.text, self.calls = text, 0
+
+    def run(self, task, say=lambda kind, **data: None, cancelled=lambda: False):
+        self.calls += 1
+        return engines._ask_outcome("done", 0, {**CUT_REPLY, "text": self.text}, "", 1, say)
+
+
+OK = {"type": "object", "additionalProperties": False, "required": ["ok"], "properties": {"ok": {"type": "boolean"}}}
+UI_ANSWER = json.dumps({"targets": [{"name": "web", "technology": "vite", "kind": "app", "surface": "web", "root": ".",
+                                     "command": None}], "gaps": []})
+
+
+def test_a_cut_answer_with_a_valid_prefix_is_no_result_of_a_delegated_task(tmp_path, monkeypatch):
+    """Mukade cuts `{"ok":true} {"ok":` after its first object. Correct: the call gives nothing, the cause says the
+    answer was cut, no second call is made, and the record is not fresh, so no later analysis reuses it."""
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
+    task = delegated_tasks.Task("cut", 1, OK, lambda given, ask, project: ask("s", OK, "p"),
+                                lambda given, answer, project: (answer, []))
+    engine, record = Cut('{"ok":true} {"ok":'), tmp_path / "cut.json"
+    made = delegated_tasks.ensure(task, record, "sources", dict, environment={}, engine=engine)
+    assert (made["state"], made["output"], engine.calls) == ("failed", None, 1), made
+    assert [(g["kind"], g["detail"]) for g in made["gaps"]] == [("box_engine_failed", delegated_tasks.CUT)]
+    assert delegated_tasks.state(task, record, "sources", {}) == "stale"
+
+
+def test_one_cut_call_of_a_task_leaves_its_record_to_be_asked_again(tmp_path, monkeypatch):
+    """Two modules, one answer whole and one cut. Correct: the whole one is kept, and the record is not fresh."""
+    monkeypatch.setattr(delegated_tasks, "_masked", lambda text: text)
+    whole = Cut('{"ok":true}')
+
+    class Second(Cut):
+        def run(self, task, *args, **kwargs):
+            outcome = super().run(task, *args, **kwargs)
+            return outcome if self.calls == 2 else {k: v for k, v in outcome.items() if k != "truncated"}
+
+    task = delegated_tasks.Task("cut", 1, OK, lambda given, ask, project: [ask("s", OK, "p") for _ in range(2)],
+                                lambda given, answer, project: ({"answers": answer}, []))
+    record = tmp_path / "cut.json"
+    made = delegated_tasks.ensure(task, record, "sources", dict, environment={}, engine=Second(whole.text))
+    assert made["state"] == "ran" and made["output"] == {"answers": [{"ok": True}, None]}
+    assert delegated_tasks.state(task, record, "sources", {}) == "stale"
+
+
+def test_a_cut_answer_with_a_valid_prefix_is_no_answer_of_the_consolidation(monkeypatch):
+    from daodan.core import graph_consolidation, llm_orchestrator
+    monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda prompt, name=None: prompt)
+    engine, gaps = Cut('{"ok":true} {"ok":'), []
+    assert graph_consolidation._ask_json(engine, "s", OK, "p", gaps=gaps, schema_name="entry_shapes") is None
+    assert engine.calls == 1 and gaps == [
+        {"kind": "box_engine_failed", "detail": f"entry_shapes: {delegated_tasks.CUT}"}]
+
+
+def test_a_cut_ui_answer_names_no_interface_and_is_asked_again(tmp_path, monkeypatch):
+    from daodan.core import llm_orchestrator, ui_context
+    project = files(tmp_path / "proj", {"package.json": '{"name":"web","scripts":{"dev":"vite"}}\n'})
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda prompt, name=None: prompt)
+    monkeypatch.setenv(ui_context.ENV_ENGINE, '{"engine":"remote","endpoint":"analysis"}')
+    engine = Cut(UI_ANSWER)
+    monkeypatch.setattr(delegated_tasks, "engine_of", lambda *_args, **_kwargs: engine)
+    record = ui_context.ensure(manifest)
+    assert (record["state"], record["targets"]) == ("stub", []), record
+    assert [(g["kind"], g["detail"]) for g in record["gaps"]] == [("ui_model_error", delegated_tasks.CUT)]
+    assert ui_context.state(manifest) == "stale" and engine.calls == 1
+
+
+@pytest.mark.parametrize("truncated", [False, True])
+def test_a_cut_answer_to_daodan_ui_detect_names_no_interface(tmp_path, monkeypatch, truncated):
+    """`daodan.ui` alone reads Mukade's reply itself. The same whole text is an answer only when it is not cut."""
+    from daodan import ui
+    from test_ui_module import _make_fake_llama_bin
+    reply = json.dumps({**CUT_REPLY, "truncated": truncated, "text": UI_ANSWER})
+    monkeypatch.setenv("DAODAN_MUKADE", str(_make_fake_llama_bin(
+        tmp_path / "bin", "mukade", f"import sys\nsys.stdin.read()\nprint({reply!r})\n")))
+    model = ui.RemoteModel("http://127.0.0.1:9", mask=lambda text, name=None: text)
+    targets, gaps = model(ui.normalize_stack(["vite"]))
+    assert [target.name for target in targets] == ([] if truncated else ["web"]), gaps
+    assert [gap.kind for gap in gaps] == (["ui_model_error"] if truncated else [])
+
+
+def test_a_cut_answer_to_a_question_of_the_map_is_refused_with_its_cause():
+    """The whole text is a valid decision and Mukade says it is cut. Correct: nothing is recorded for the question."""
+    from daodan.core.flow_questions import Review
+    recorded = []
+
+    class Service:
+        def flows(self, run, **given):
+            recorded.extend(given.get("trace_decision", {}))
+            return {"question": {"card_id": "card"}, "status": "excluded"}
+
+    review = Review(Service(), "map")
+    review.current = "card"
+    review.prompt = lambda **_given: review.refused
+    outcome = Cut('{"disposition":"excluded","reason":"it starts nothing"}').run({})
+    assert review.advance(outcome) == delegated_tasks.CUT and recorded == []
 
 
 # ------------------------------------------------------------------- what the commands task's answer becomes
