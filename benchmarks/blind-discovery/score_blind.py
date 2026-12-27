@@ -397,11 +397,45 @@ def score_system(proposed: dict[str, Any], expected: dict[str, Any], files: list
     }
 
 
+def score_run(run: dict, expected: dict) -> dict:
+    """Re-score the recorded sessions together, with the same snapshot and independent edge judgements."""
+    if run["source"]["commit"] != expected["commit"] or not run.get("files"):
+        raise ValueError("the reference needs the same source commit and the captured file list")
+    results = {}
+    for session in run["models"]:
+        profile = session["model"]
+        if profile in results:
+            raise ValueError(f"duplicate profile: {profile}")
+        if any(not session.get(step) or session[step].get("timed_out")
+               or (session[step].get("last_answer") or {}).get("state", "done") != "done"
+               or session[step].get("state") not in allowed
+               for step, allowed in (("links", {"done"}), ("mapped", {"done", "incomplete"}))):
+            results[profile] = {"gap": "missing or interrupted session"}
+            continue
+        score = score_system(session["map"], expected, run["files"])
+        score["map_state"] = session["mapped"]["state"]
+        score["model_edges"] = None
+        if session.get("model_edges") is not None:
+            totals = {"correct": 0, "wrong": 0, "pending": 0}
+            for edge in session["model_edges"]:
+                verdict = edge.get("verdict")
+                judged = verdict in ("correct", "wrong") and str(edge.get("citation") or "").strip()
+                totals[verdict if judged else "pending"] += 1
+            score["model_edges"] = totals
+        results[profile] = score
+    return results
+
+
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if len(args) != 3:
-        sys.stderr.write("Usage: python score_blind.py MAP.json EXPECTED_SYSTEM.json FILES.txt\n")
+        sys.stderr.write("Usage: python score_blind.py MAP.json EXPECTED_SYSTEM.json FILES.txt\n"
+                         "       python score_blind.py --run RESULT.json EXPECTED_SYSTEM.json\n")
         return 2
+    if args[0] == "--run":
+        run, expected = (json.loads(Path(arg).read_text(encoding="utf-8")) for arg in args[1:])
+        print(json.dumps(score_run(run, expected), indent=2, ensure_ascii=False))
+        return 0
     proposed = json.loads(Path(args[0]).read_text(encoding="utf-8"))
     expected = json.loads(Path(args[1]).read_text(encoding="utf-8"))
     files = [line.strip().replace("\\", "/") for line in Path(args[2]).read_text(encoding="utf-8").splitlines() if line.strip()]

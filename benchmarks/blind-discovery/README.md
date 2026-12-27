@@ -90,6 +90,15 @@ the benchmark counts no path back to the page and credits no displayed result.
 
 The [22 December scores](#two-references-on-one-day) predate this rule. They remain historical results.
 
+**Review and replay.** For every session the driver retains the links where
+[`edge_view.generators`](../../daodan/core/edge_view.py) includes `model`, even outside the final map.
+On a review copy of the output, check each `model_edges` item against the pinned source. Add `verdict`
+(`correct` or `wrong`) and a `citation` with the file and line that confirm or contradict the link.
+An unreviewed link stays pending even if Daodan marked it confirmed. No edge list means no measurement.
+Score both sessions with the original file list and the frozen reference, for example
+`python benchmarks/blind-discovery/score_blind.py --run reviewed.json examples/linkding/system.json`.
+Keep incomplete maps visible with their state. A timeout or failed final engine call is a gap.
+
 ### Store reads beside a directed path
 
 The separate offline check uses the flows in `examples/*/system.json`. Count a candidate only when the entries

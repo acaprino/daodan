@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "benchmarks/blind-discovery")]
 from project_files import existing_tree  # noqa: E402
-from score_blind import score_system  # noqa: E402
+from score_blind import score_run, score_system  # noqa: E402
 
 
 @pytest.mark.parametrize("case", ["bank-of-anthos", "linkding"])
@@ -87,3 +87,21 @@ def test_missing_saves_stay_in_the_write_denominator_and_only_a_proved_write_cou
         assert both["found"] == 2
         assert both["with_write"] == both["without_write"] == {"found": 1, "of": 1}
         assert both["proved_store_writes"] == (["save"] if status == "proved" else [])
+
+
+def test_link_judgements_need_a_citation_and_interrupted_sessions_never_score_zero():
+    expected = {"commit": "pin", "nodes": [], "flows": []}
+    complete = {"links": {"state": "done"}, "mapped": {"state": "done"}, "map": expected}
+    run = {"source": {"commit": "pin"}, "files": ["app.py"], "models": [
+        {**complete, "model": "one", "model_edges": [
+            {"verdict": "correct", "citation": "app.py:3"}, {"verdict": "wrong", "citation": "app.py:9"},
+            {"verdict": "correct"}, {"confidence": "confirmed"}]},
+        {**complete, "model": "two", "mapped": {"state": "done", "timed_out": True}},
+        {**complete, "model": "old"},
+    ]}
+    results = score_run(run, expected)
+    assert results["one"]["model_edges"] == {"correct": 1, "wrong": 1, "pending": 2}
+    assert "gap" in results["two"] and "flows" not in results["two"]
+    assert results["old"]["model_edges"] is None
+    with pytest.raises(ValueError, match="commit"):
+        score_run(run, {**expected, "commit": "other"})
