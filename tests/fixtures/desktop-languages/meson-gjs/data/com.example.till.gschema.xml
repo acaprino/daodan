@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="com.example.till" path="/com/example/till/">
+    <key name="title" type="s">
+      <default>'Till'</default>
+    </key>
+  </schema>
+</schemalist>

@@ -108,7 +108,7 @@ the manager. In a project where no folder does, each folder another requirements
   one (`SOURCE_BUILDS`, `source_builds`). The names are the declared ones, not those a dependency brings.
 - An environment that declares PyGObject also gets the package of each typelib its sources ask: the calls
   `gi.require_version("Gtk", "3.0")`, or the bare `require_version("Gtk", "3.0")`, are read from the syntax tree
-  (`typelibs`), and the table of
+  (`preparation/typelibs.py`), and the table of
   [system libraries](c-cpp.md#system-libraries-from-ubuntus-indexes) gives the package of `Gtk-3.0.typelib`. A
   typelib the table holds in no single package is a `DAODAN-LIBRARIES` line of `prepare.log`. A failed install is the
   missing tool `<distribution>@ubuntu`.

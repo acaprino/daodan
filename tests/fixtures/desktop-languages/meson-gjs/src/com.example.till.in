@@ -1,0 +1,7 @@
+#!@GJS@ -m
+import Gio from 'gi://Gio';
+import System from 'system';
+
+Gio.Resource.load('@folder@/shop.gresource')._register();
+const { main } = await import('resource:///com/example/till/till.js');
+System.exit(await main());

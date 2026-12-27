@@ -51,13 +51,20 @@ pressed control. Sharing its recording interval does not establish which functio
 
    **Example.** The shop's till is a program that Autotools builds. Its `shop-till.desktop` has `Exec=shop-till %U`, so
    Daodan waits for its window. For the shop's `stock-top`, whose entry has `Terminal=true`, nothing changes.
+
+   A GNOME program in Python or JavaScript is only a script that
+   [Meson installs](../../reference/build-tools/meson.md#programs-that-are-not-targets): the entry says which one it is. A
+   program for Windows alone gets no window here, and
+   [the gap](../../reference/build-tools/dotnet.md#programs-with-a-window) `ui_execution_deferred:windows` names it.
 2. **What the start needs.** The display specialist (`preparation/display.py`) gives it a screen and a session bus
    of its own (`PRIVATE_SCREEN`: `dbus-run-session` around `xvfb-run`) and the packages of the probe and the
    readers (`WINDOW`). The Python specialist adds the extra that installs the toolkit, the APT packages of the CI
    jobs that install the project, and for PyGObject the packages of its source build and the typelibs the code asks
-   (`preparation/python.py`, `SOURCE_BUILDS`, `typelibs`). For Rust, .NET, Go, Gradle and Maven the display specialist
+   (`preparation/python.py`, `SOURCE_BUILDS`; `preparation/typelibs.py`). For Rust, .NET, Go, Gradle and Maven the display specialist
    adds the packages their toolkits name (`DESKTOP`). A C or C++ program needs its toolkit's development packages to
-   build, and they bring the rest. A Go program with a window is compiled before its start.
+   build, and they bring the rest. A Go program with a window is compiled before its start. One that Meson or CMake builds
+   is also [installed before its start](../../adr/2026-12-27-install-a-program-with-a-window-before-it-starts.md), where it
+   looks for its settings and data.
 3. **The start.** The driver (`dynamic/app.cjs`) runs the declared command unchanged. The app is ready when a
    window is viewable on its screen (`window_probe.py`, python-xlib): any window, a splash screen too.
 4. **The calls of the start.** A Python start runs under the call recorder (`python_record.py`, `sys.monitoring`,
@@ -65,7 +72,9 @@ pressed control. Sharing its recording interval does not establish which functio
    driver signals it (`SIGUSR2`, a *mark*) only if the registered process still belongs to
    the session and Linux reports a handler in `SigCgt`. A missing marker reply leaves
    an evidence gap. The recorder writes the calls made since the last mark. The first
-   mark holds the calls made until the window showed: observed edges of the run `app` (`edge_store.RUNS`).
+   mark holds the calls made until the window showed: observed edges of the run `app` (`edge_store.RUNS`). A Python
+   program that Meson installs is started by its build tool and runs without the recorder: its controls are read and
+   none is pressed.
 5. **The controls.** A reader says what the window shows: each control with its role, its name and how it is
    pressed. Which reader answers depends on the toolkit ([Readers](#readers)).
 6. **The presses.** Where the exploration is asked (`app.plan`'s `explore`), the driver presses each control a
@@ -177,7 +186,9 @@ They report classes, roles and texts of a window: no dependency of the analysed 
 field enters the inventory. Their packages (`preparation.display.WINDOW`: `xauth`, `python3-tk`, `python3-gi`,
 `gir1.2-atspi-2.0`, `at-spi2-core`, `dbus-daemon`, `python3-xlib`) are Daodan's own tools in the container, in no
 fact of the project, so they are not components of its inventory. Nor are the system packages Daodan chooses for a
-toolkit (`DESKTOP`). The toolkit itself is a package of NuGet, Go or Maven, already in the inventory. The registry of ecosystems, `versions.py`, the
+toolkit (`DESKTOP`), those of an installation (`preparation.meson.POST_INSTALL`, `gjs`) and of the libraries that a
+Python or JavaScript program names (`preparation.typelibs`): they come from Ubuntu's archive for this run, and the project
+declares no version of them. The toolkit itself is a package of NuGet, Go or Maven, already in the inventory. The registry of ecosystems, `versions.py`, the
 advisory sources and the catalogue are untouched.
 
 ## A reader for another toolkit

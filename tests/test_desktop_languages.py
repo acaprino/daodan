@@ -7,6 +7,9 @@ written before the run (docs/adr/2026-12-27-read-the-window-of-a-start-from-its-
 shows on the private screen, with its title, and the other program stays off the `desktop` surface. Every run prints `EVIDENCE` and
 one JSON line, with what the window's reader read.
 
+`qt`, `gtk`, `meson-python` and `meson-gjs` read what only their build tool's installation puts in place (a title, a GSettings
+schema), so a window there also says that Daodan installed the program before it started it.
+
 **Example.** `go/till` opens a Fyne window «Till» and `go/api` is a server. Daodan compiles and starts the first and sees «Till».
 """
 import json
@@ -24,6 +27,8 @@ WINDOWS = {  # the title of each program with a window, by the file that declare
     "go": ({"till/go.mod#example.com/till": "Till", "counter/go.mod#example.com/counter": "Counter"},
            {"api/go.mod#example.com/api"}),
     "dotnet": ({"Till/Till.csproj": "Till"}, {"Api/Api.csproj"}),
+    # one project with a head for Windows and one for Uno's own platform, `desktop`: the second opens on Linux
+    "uno": ({"Till/Till.csproj": "Till"}, set()),
     # egui, which names winit nowhere in the program: only Cargo's resolved graph does
     "cargo": ({"src/bin/till.rs": "Till"}, {"src/bin/stock-sync.rs"}),
     "gradle": ({"till/build.gradle.kts#plugins.org.jetbrains.compose": "Till",
@@ -33,6 +38,10 @@ WINDOWS = {  # the title of each program with a window, by the file that declare
     # their toolkits are not in Daodan's image: the configure asks for them, and Daodan installs Ubuntu's packages
     "qt": ({"CMakeLists.txt#shop-till": "Till"}, {"CMakeLists.txt#stock-top"}),
     "gtk": ({"meson.build#shop-till": "Till"}, {"meson.build#stock-top"}),
+    # GNOME programs that are no target of their build: Meson installs the script, and a desktop entry opens it. `stock-top`,
+    # which none opens, is installed beside it and is no start
+    "meson-python": ({"meson.build#shop-till": "Till"}, set()),
+    "meson-gjs": ({"meson.build#shop-till": "Till"}, set()),
 }
 
 

@@ -24,7 +24,7 @@ that another tool, Make or Ninja, then runs. Family: [C and C++](families/c-cpp.
 | 4 `find_modules` | container (`premap/cmake.py`) | configures each top folder, each folder below it that calls `project()`, each configure preset CMake lists for it and each Conan profile; reads the file API and CTest's listing | `cmake-project` units, `workspace` membership, `units` (`cmake-target`: type, sources, include folders, definitions, links, `presets`, `conan_profiles`), `toolchains` (`cmake`, `c`, `c++`), `command_files`, `builds`, `starts`, `tests` (runner `ctest`, with `count`), `package_graphs` |
 | 5 `link_calls` | container | as the [family](families/c-cpp.md#the-index-in-step-5); a dependency FetchContent asks for is recorded and not downloaded | `compile_commands.json`, then the SCIP index |
 | 7 `run_and_observe` | container (`dynamic/clang.py`) | a Debug build with `BUILD_TESTING=ON`, then CTest under Callgrind; a root where CTest registers no test is skipped | call sites of observer `dynamic-callgrind-clang` |
-| 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/cmake.py`) | starts an executable: configure in the preparation, build and artifact in the execution | the outcome of the start |
+| 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/cmake.py`) | starts an executable: configure in the preparation, build and artifact in the execution, with `cmake --install` between the two where it has a window | the outcome of the start |
 
 What the model of step 4 states to run:
 
@@ -49,6 +49,11 @@ same rule.
 
 Daodan's image has no Qt and no GTK. A project that requires one gets it from Ubuntu
 ([below](#system-packages-the-configure-lacks)), or from [vcpkg](vcpkg.md) or [Conan](conan.md) where it declares them.
+
+Daodan installs a program with a window before it starts it, with `cmake --install <build>`
+([decision](../../adr/2026-12-27-install-a-program-with-a-window-before-it-starts.md)): its icons and data are then at
+the paths the configure gave it. The program still runs from the build folder: data that it looks for beside itself
+(`applicationDirPath() + "/../share"`) is not there. A script that `install(PROGRAMS)` installs adds no start, because CMake's file API does not list it.
 
 **Example.** The shop's `CMakeLists.txt` builds `shop-till`, which links the project's static library `desk`, and
 `stock-sync`. `desk` uses GTK 4, so `-lgtk-4` is on `shop-till`'s link line and Daodan waits for its window. `stock-sync`
@@ -131,6 +136,7 @@ Step 7, start of an executable:
 ```sh
 cmake [-C <init>] -S . -B /daodan/state/build/cmake-<key> -DCMAKE_BUILD_TYPE=Debug   # preparation
 cmake --build /daodan/state/build/cmake-<key>                                       # execution
+cmake --install /daodan/state/build/cmake-<key>                                     # with a window
 /daodan/state/build/cmake-<key>/<artifact>
 ```
 

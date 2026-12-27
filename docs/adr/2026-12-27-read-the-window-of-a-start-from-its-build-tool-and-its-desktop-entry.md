@@ -27,7 +27,7 @@ name, folder or README is read for it.
 
 | Source | The start is on `desktop` when | Declared or inferred |
 |---|---|---|
-| MSBuild ([.NET](../reference/build-tools/dotnet.md#programs-with-a-window)) | `OutputType` is `WinExe` and the target framework is not for Windows alone | declared |
+| MSBuild ([.NET](../reference/build-tools/dotnet.md#programs-with-a-window)) | `OutputType` is `WinExe`, or the platform is Uno's `desktop`. Where every program of the project is for Windows the surface is `windows` | declared |
 | Gradle ([Gradle](../reference/build-tools/gradle.md#programs-with-a-window)) | the project applies Compose and has its `run` task | declared |
 | Gradle | it applies `application` and the JavaFX plugin | inferred |
 | Maven ([Maven](../reference/build-tools/maven.md#programs-with-a-window)) | the effective POM configures `javafx-maven-plugin` with a `mainClass` | declared |
@@ -42,8 +42,9 @@ the same module, has no such dependency: Daodan waits for its port, as before.
 
 - A declared surface always holds. An inferred one gives way to `ui.json` (`dynamic.app.stated`), because a program can
   import a toolkit and open no window.
-- A desktop entry never adds a start. It says how one that a build tool states shows itself
-  (`premap.desktop_entries`). An entry with an option or a subcommand after the program says nothing: the program could
+- A desktop entry never adds a command of its own. It says how a start that a build tool states shows itself
+  (`premap.desktop_entries`), and which of the scripts that Meson installs is the program with a window
+  ([decision](2026-12-27-install-a-program-with-a-window-before-it-starts.md)). An entry with an option or a subcommand after the program says nothing: the program could
   do something else than the start does. An entry with `Terminal=true` says nothing either.
 - For Cargo, the graph of `cargo metadata` says which crates lead to a window, and tree-sitter's Rust grammar says which
   ones the entry file names (`premap.cargo._window_crates` and `_display`). A dependency for one platform, a test or a
@@ -74,10 +75,13 @@ The measure ran on 27 December 2026 ([run 52081712394](https://github.com/acapri
 | MSBuild | 0 of 1 (Avalonia) | the SDK had no runtime for the program's version of .NET |
 | CMake, with a desktop entry | 0 of 1 (X11) | the CMake that Daodan installed was the project's oldest one |
 
-Each program with no window stayed off `desktop`. The three that did not open have one correction, the same for all: how
+Each program with no window stayed off `desktop`. The three that did not open had one correction, the same for all: how
 Daodan [chooses the version of a tool](2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md).
-They run again after it. A row whose window does not show then goes away. The
-[register of versions](../upstream-gaps.md#toolchains-and-build-tools) says which ones are still «unverified».
+After it all three opened, with their titles ([run 52098371828](https://github.com/acaprino/daodan/actions/runs/52098371828)).
+Qt with CMake and GTK with Meson, whose toolkits Daodan installs, joined them ([run 52098754985](https://github.com/acaprino/daodan/actions/runs/52098754985)).
+So all the rows stay: ten windows of ten, in eight small projects. Uno's `desktop` platform is read from recorded answers
+of its SDK, and its window has not been measured yet. The
+[register of versions](../upstream-gaps.md#toolchains-and-build-tools) has the versions.
 
 ## Alternatives considered
 
@@ -90,9 +94,10 @@ They run again after it. A row whose window does not show then goes away. The
 - Prepare a screen for every Rust package that depends on a toolkit: its command line tools would wait for a window.
 - A list of Rust toolkits (iced, Slint, egui, floem): each new one would need a row. They all lead to the same few crates.
 - Read `find_package` and `dependency()` calls: they say what a project looks for, not which program uses it.
-- Take the start itself from the desktop entry: its command is the installed program's. How to build and run it from the
-  project is the build tool's to say.
-- Start WPF and Windows Forms: they need Windows, and Daodan's container is Linux.
+- Take the start itself from the desktop entry: its command is the installed program's. How to build, install and run it
+  from the project is the build tool's to say.
+- Start WPF and Windows Forms: they need Windows, and Daodan's container is Linux. The owner chose to complete Linux first
+  (27 December 2026): no Wine and no Windows Sandbox for now.
 - `wails dev` for Wails: it needs its own command, which no source of the project declares as a start.
 - Wait longer for a Go window instead of compiling first: a window that never comes would take over 16 minutes to say so.
 
@@ -103,7 +108,8 @@ They run again after it. A row whose window does not show then goes away. The
   ([limits](../architecture/services/desktop-windows.md#limits-and-gaps)).
 - A project with several target frameworks, which `dotnet run` refuses without a choice, starts on the first one the
   container can run.
-- A program for Windows alone has no start. Its technology is still recognized.
+- A program for Windows alone is a start on the `windows` surface, which step 7 does not run. The gap
+  `ui_execution_deferred:windows` names its project file and says why. In its folder a start that can run goes first.
 - A window that neither a build tool nor an entry states still counts as a web server: a Java program with Swing through
   `application`, a Rust one whose toolkit is declared for one platform only, or a C++ one whose toolkit only a shared
   library of the project links. No project of the corpus starts a Swing window.
@@ -124,7 +130,7 @@ They run again after it. A row whose window does not show then goes away. The
   of `tests/test_codebase_map_premap.py` (`test_cargo_desktop_reads_the_toolkit_whose_own_dependencies_open_windows`).
   [What two Rust windows needed](../../benchmarks/minimum-product/pilot.md#rust-window-evidence) to open in the container
 - [`tests/test_codebase_map_premap_linked_windows.py`](../../tests/test_codebase_map_premap_linked_windows.py), on
-  recorded answers of CMake 4.4.5 and Meson 1.12.1
+  recorded answers of CMake 4.4.5 and Meson 1.13.1
 - [`tests/test_codebase_map_premap_desktop_entries.py`](../../tests/test_codebase_map_premap_desktop_entries.py)
 - [`tests/test_preparation_libraries.py`](../../tests/test_preparation_libraries.py) and
   [`tests/test_codebase_map_dynamic_app.py`](../../tests/test_codebase_map_dynamic_app.py): the packages and the
@@ -134,6 +140,7 @@ They run again after it. A row whose window does not show then goes away. The
 
 ## Related
 
+- [Install a program with a window before it starts](2026-12-27-install-a-program-with-a-window-before-it-starts.md)
 - [Install the Ubuntu packages the configure of a C or C++ project lacks](2026-12-27-install-the-ubuntu-packages-the-configure-of-a-c-or-cpp-project-lacks.md)
 - [Meet a project's minimum with the latest release and the tool's own switch](2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md)
 - [Take programmatic commands from four sources, and give launch files to the model as command nodes](2026-12-18-take-programmatic-commands-from-four-sources.md)

@@ -30,12 +30,13 @@ Autotools configure first, into a build folder outside the project's copy:
 | Build | What answers | Unit kind |
 | --- | --- | --- |
 | CMake | the file API (`codemodel-v2`, `cache-v2`) and `ctest --show-only=json-v1` | `cmake-target` |
-| Meson | `meson introspect --targets --projectinfo --tests --buildsystem-files` | `meson-target` |
+| Meson | `meson introspect --targets --projectinfo --tests --buildsystem-files --installed` | `meson-target` |
 | Autotools | `autoconf --trace`, the project's `configure`, `make -pnk` | `autotools-project` |
 | Make | `make -pnk` (see [GNU Make](../make.md)) | `make-target` |
 
 - Each model source also states what the build declares to run: command nodes (`command_files`), `builds`, `starts`
-  (an executable the build produces, `needs_build: true`, no port) and `tests`
+  (an executable the build produces, or a [script that Meson installs](../meson.md#programs-that-are-not-targets),
+  `needs_build: true`, no port) and `tests`
   ([data model](../../../concepts/data-model.md)).
 - The commands run through `container_runner.py`, behind the run's proxy, which opens the package registries and the
   hosts the person approved.
@@ -99,7 +100,8 @@ Daodan never reads a `build.ninja` file and Ninja has no card.
   `multiverse`). More than one package is a choice Daodan does not make.
 - The table also holds each typelib a package puts in the `girepository-1.0` folder of one of the loader's folders,
   where GObject Introspection looks for it. The [Python family](python.md#restore-restores) reads those rows on the
-  host for a PyGObject project (`libraries.packages`).
+  host for a PyGObject project, and the [Meson specialist](../meson.md#programs-that-are-not-targets) for the scripts Meson
+  installs (`preparation/typelibs.py`).
 - Two more tables from the same indexes name the package of each pkg-config module (`system-pkgconfig.tsv`) and of each
   CMake package's configuration file (`system-cmake.tsv`). A configure that fails uses these two to install
   [what it lacks](../cmake.md#system-packages-the-configure-lacks).
@@ -180,7 +182,8 @@ If the shop's CI installs `gcc-multilib`, the C library changes and its symbols 
 function, and the person reads in `recorder_messages` how many calls are like it.
 
 A module's executable is started by `dynamic/runner.py` (families `cmake`, `meson`, `autotools`): the configure runs
-in the preparation, the build and the artifact in the execution.
+in the preparation, the build and the artifact in the execution. A program with a window that CMake or Meson builds is
+[installed](../../../adr/2026-12-27-install-a-program-with-a-window-before-it-starts.md) between the two.
 
 ## CPU and memory in the container
 

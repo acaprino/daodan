@@ -1401,7 +1401,7 @@ def merged(record: dict, task_record: dict | None, base: dict | None) -> dict:
     folder in its unit's plan needs the build of the nearest one (`needs_build`) and names it (`built_by`): the
     `declared_in` of the record's build of the same words, else of the one added; none where the person set the
     folder's build or that `declared_in` names another build of the folder too (the project file's), and
-    `app.builds_of` gives it. `app.plan` runs the build a chosen start names; a start with no command before it names
+    `app.build_of` gives it. `app.plan` runs the build a chosen start names; a start with no command before it names
     none and needs what the record's start of its words in its folder needs (`commands._proposed`), else no build.
     Restores, CI steps, services and environment names add no entries. Toolchains come from the project."""
     output = task_record.get("output") if isinstance(task_record, dict) and task_record.get("state") == "ran" else None

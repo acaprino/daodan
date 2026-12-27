@@ -10,6 +10,8 @@ import json
 from pathlib import Path
 import shutil
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 from daodan.core import premap  # noqa: E402
@@ -59,18 +61,53 @@ def test_a_project_msbuild_evaluates_as_an_executable_is_a_start_and_a_library_i
     assert record["starts"][0]["sources"] == [LABEL] and "builds" not in record
 
 
-def test_a_program_with_windows_starts_on_the_desktop_unless_its_framework_is_for_windows_alone(tmp_path):
+def test_a_program_with_windows_is_on_the_desktop_or_on_windows_where_its_framework_is_for_windows_alone(tmp_path):
     """`WinExe` as MSBuild evaluates it. `Desk` (net8.0) opens its window on Linux; `Wpf` (net8.0-windows) and `Forms`
-    (net48) run on Windows alone and start nothing here. `Multi` and `Tool` target several frameworks: `dotnet run`
+    (net48) run on Windows alone, which their surface says. `Multi` and `Tool` target several frameworks: `dotnet run`
     refuses them without `--framework`, so each names the first its inner builds make a program of for no platform
     (`Multi`'s netstandard2.0 is a library). `Tool`, a console program, states no surface."""
     record = build(tmp_path, "desktop-programs")
     assert [(s["root"], s["argv"][2:], s["program"], s.get("surface")) for s in record["starts"]] == [
         ("src/Desk", ["--project", "Desk.csproj"], "shop-desk", "desktop"),
+        ("src/Forms", ["--project", "Forms.csproj"], "Forms", "windows"),
         ("src/Multi", ["--project", "Multi.csproj", "--framework", "net8.0"], "Multi", "desktop"),
-        ("src/Tool", ["--project", "Tool.csproj", "--framework", "net8.0"], "Tool", None)]
+        ("src/Tool", ["--project", "Tool.csproj", "--framework", "net8.0"], "Tool", None),
+        ("src/Wpf", ["--project", "Wpf.csproj"], "Wpf", "windows")]
     assert not any("reaches" in start for start in record["starts"])  # the project file states it
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
+
+
+def test_the_desktop_platform_of_uno_is_a_program_that_opens_here_and_an_old_framework_s_default_says_nothing(tmp_path):
+    """**Example.** `Shop` is an Uno project with a head for Windows and one for `net10.0-desktop`, which Uno runs on Linux
+    too: Daodan starts the second. `Kiosk` has that one alone. Their `OutputType` is `Exe`: the platform says they have a
+    window. `Old` is an Avalonia program on .NET Core 3.1, where MSBuild answers `Windows` for every project: it is no
+    start, and nothing says that it is for Windows alone."""
+    record = build(tmp_path, "program-heads")
+    assert [(s["root"], s["argv"][2:], s.get("surface")) for s in record["starts"]] == [
+        ("Kiosk", ["--project", "Kiosk.csproj"], "desktop"),
+        ("Shop", ["--project", "Shop.csproj", "--framework", "net10.0-desktop"], "desktop")]
+    assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
+
+
+@pytest.mark.parametrize("inner, said", [
+    ([("Library", ""), ("WinExe", "Windows"), ("WinExe", "Windows")], ("windows", "net-1")),  # Windows alone, twice
+    ([("WinExe", "Windows"), ("WinExe", "")], ("desktop", "net-1")),
+    ([("Exe", "Windows"), ("Exe", "")], (None, "net-1")),
+    ([("Exe", "Android"), ("WinExe", "Windows")], None),  # .NET MAUI: not for Windows alone, and none runs here
+    ([("WinExe", "macos")], None),
+    ([("Library", "")], None),  # no inner build is a program
+])
+def test_a_program_of_several_frameworks_names_one_that_runs_here_else_says_it_is_for_windows(inner, said):
+    """`dotnet run` needs `--framework` there. `windows` is said only where every program of the project is for Windows."""
+    builds = [{"TargetFramework": f"net-{n}", "OutputType": kind, "TargetPlatformIdentifier": platform}
+              for n, (kind, platform) in enumerate(inner)]
+    start = dotnet._start("src/Till/Till.csproj", "Till", {"OutputType": "WinExe"}, builds)
+    assert (start and (start.get("surface"), start["argv"][-1])) == said
+
+
+def test_a_program_with_windows_for_a_platform_daodan_does_not_run_is_no_start():
+    """`net10.0-macos`: the closed list of surfaces has no name for it."""
+    assert dotnet._start("Till.csproj", "Till", {"OutputType": "WinExe", "TargetPlatformIdentifier": "macos"}, []) is None
 
 
 def test_only_msbuild_states_the_project_and_its_references(tmp_path):

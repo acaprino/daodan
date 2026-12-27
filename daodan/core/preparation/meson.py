@@ -1,11 +1,15 @@
-"""Meson in a container run: its pin, with Ninja, and the configure of a project."""
+"""Meson in a container run: its pin, with Ninja, the configure of a project, and the installation a program with a
+window starts from."""
 from __future__ import annotations
 
 from pathlib import Path
 import posixpath
 import shlex
 
-from .base import IN, T, failure_marker, guarded, runs
+from daodan.core.paths import inside
+
+from . import display, system_packages, typelibs
+from .base import PreparationPlan, IN, T, failure_marker, guarded, perimeter_files, runs
 
 # Guidance for the experimental planner, keyed by the program its commands start with.
 PLANNING = {
@@ -33,6 +37,23 @@ ENV = None
 # memory limit. callgrind.stopped reports tests_killed.
 WORKERS = ("MESON_TESTTHREADS",)
 COMPILE = 'meson compile -j "$DAODAN_CPUS"'
+# Where Ubuntu itself installs. With Meson's own default, /usr/local, Ubuntu's Python does not look for the modules of
+# a project where Meson puts them (https://mesonbuild.com/Builtin-options.html#python-module).
+PREFIX = "/usr"
+SETUP = f"meson setup --prefix={PREFIX} --wrap-mode nodownload"
+# The programs of `gnome.post_install` (https://mesonbuild.com/Gnome-module.html#gnomepost_install). The configure passes
+# without one of them, and `meson install` then runs none of the project's scripts, not even the one that compiles its
+# settings (`run_install_script`, mesonbuild/minstall.py 1.12.1).
+POST_INSTALL = ["desktop-file-utils", "gtk-update-icon-cache", "libglib2.0-bin", "libglib2.0-dev-bin", "shared-mime-info"]
+# The Python of a script that opens a window: Ubuntu's, whose modules are Ubuntu's packages (`gi`). Without this entry
+# `find_installation()` takes the one Meson runs on, which is Meson's alone where mise installed it
+# (`lookup_binary_entry`, mesonbuild/modules/python.py 1.12.1; https://mesonbuild.com/Machine-files.html#binaries).
+NATIVE = f"{T}/meson-python.ini"
+PYTHON = f"printf '%s\\n' '[binaries]' \"python = '/usr/bin/python3'\" > {NATIVE}"
+# The interpreter gjs-1.0's own file names (`gjs_console`), which its development package does not bring.
+GJS = ("p=$(/usr/bin/pkg-config --variable=gjs_console gjs-1.0 2>/dev/null); "
+       f"[ -z \"$p\" ] || [ -x \"$p\" ] || {system_packages.checked_install(['gjs'], recommends=False)} >&2"
+       " || echo 'DAODAN-MISSING gjs@ubuntu the interpreter did not install (prepare.log)' >&2")
 
 
 def command_argv(entry: dict) -> list[str] | None:
@@ -41,6 +62,8 @@ def command_argv(entry: dict) -> list[str] | None:
     argv = entry.get("argv") or []
     if argv[:2] == ["meson", "compile"]:
         return ["sh", "-c", f'exec {COMPILE} "$@"', "meson", *argv[2:]]
+    if entry.get("runner") == "meson" and (target := _build_target(entry)) is not None:
+        return display.installed(entry, ["meson", "install", "--no-rebuild", "-C", target[1]])
     return None
 
 
@@ -60,8 +83,9 @@ def used(one: dict) -> bool:
     return runs(one, "meson")
 
 
-def restores(project: Path, apps: list[dict]) -> list[str]:
-    """`meson setup` once for each folder that declares a build, into the build folder its command names."""
+def restores(project: Path, apps: list[dict], scripts=()) -> list[str]:
+    """`meson setup` once for each folder that declares a build, into the build folder its command names. A program of
+    those in `scripts` runs on Ubuntu's Python (`NATIVE`)."""
     scoped_tops = {target[0] for one in apps if "verify" in one and (target := _build_target(one)) is not None}
     configured: dict[str, str] = {}
     for one in apps:
@@ -69,10 +93,35 @@ def restores(project: Path, apps: list[dict]) -> list[str]:
             top, into = target
             configured.setdefault(
                 top,
-                guarded("meson", top, f"meson setup --buildtype=debug --wrap-mode nodownload {shlex.quote(into)}",
+                guarded("meson", top, f"{SETUP} --buildtype=debug "
+                                      f"{f'--native-file {NATIVE} ' if top in scripts else ''}{shlex.quote(into)}",
                         scoped=top in scoped_tops),
             )
     return list(configured.values())
+
+
+def plan(project: Path, planned: dict, *, mised=(), **_kwargs) -> PreparationPlan:
+    """Configure each Meson root in preparation. A program with a window is installed before it starts
+    (`command_argv`): what its installation runs comes first, and for a script, which no linker checked, the
+    interpreter and the typelibs its sources name."""
+    apps = [one for one in planned.get("apps") or () if used(one)]
+    if not apps:
+        return {}
+    windows = [((one.get("argv") or [""])[0], target[0]) for one in apps
+               if display.desktop(one) and (target := _build_target(one)) is not None]
+    scripts = {top for program, top in windows if program.startswith(f"{PREFIX}/")}
+    part = {"needs": [] if "meson" in mised else ["meson"], "lines": restores(project, apps, scripts)}
+    if not windows:
+        return part
+    asked, unknown = typelibs.packages(project, [
+        rel for rel in perimeter_files(project) if any(inside(rel, top) for top in scripts)]) if scripts else ([], [])
+    names = [*POST_INSTALL, *asked]
+    return {**part, "keep_root": True, "hosts": system_packages.ARCHIVES, "setup": [
+        *unknown,
+        f"{{ export DEBIAN_FRONTEND=noninteractive && {system_packages.UPDATE}"
+        f" && {system_packages.checked_install(names, recommends=False)} ; }} >&2"
+        " || echo 'DAODAN-MISSING meson-install@ubuntu what the installation runs did not install (prepare.log)' >&2",
+    ], "lines": [*([PYTHON, GJS] if scripts else []), *part["lines"]]}
 
 
 def checks(one: dict) -> list[str]:

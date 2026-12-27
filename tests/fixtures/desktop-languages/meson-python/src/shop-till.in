@@ -1,0 +1,14 @@
+#!@PYTHON@
+import os
+import sys
+
+FOLDER = '@folder@'
+sys.path.insert(1, FOLDER)
+
+from gi.repository import Gio
+
+Gio.Resource.load(os.path.join(FOLDER, 'shop.gresource'))._register()
+
+from shop import till
+
+sys.exit(till.main())
