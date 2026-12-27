@@ -25,7 +25,7 @@ Every `dotnet` command runs in Daodan's container: evaluating a project runs its
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (XML declarations), then container (`dotnet msbuild`, `dotnet sln <solution> list`, `dotnet nuget list source`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference`, central package versions and `FrameworkReference`, with each inner build's `FrameworkReference` for a project that sets `TargetFrameworks`; the enabled package sources NuGet lists in each project folder | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions and for the shared frameworks a project references, itself or through its SDK, each used in the projects whose evaluation holds it where a file they import, a `Directory.Build.props`, references it), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe`, a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (XML declarations), then container (`dotnet msbuild`, `dotnet sln <solution> list`, `dotnet nuget list source`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference`, central package versions and `FrameworkReference`, with each inner build's `FrameworkReference`, `OutputType` and `TargetPlatformIdentifier` for a project that sets `TargetFrameworks`; the enabled package sources NuGet lists in each project folder | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions and for the shared frameworks a project references, itself or through its SDK, each used in the projects whose evaluation holds it where a file they import, a `Directory.Build.props`, references it), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe` or `WinExe` ([programs with a window](#programs-with-a-window)), a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
 | [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-dotnet`, `NEEDS_CONTAINER = True`) | scip-dotnet is built in the preparation from the fork's source, the project is restored, then one run indexes each solution file and each `.csproj` or `.vbproj` no solution lists | One SCIP index per run |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-dotnet`; `dynamic/runner.py` for starts) | The preparation builds Daodan's recorder and each C# test project; the execution rewrites the built assemblies with Mono.Cecil and runs `dotnet test --no-build` with the recorder as a startup hook; `dotnet run` for a start | One record file per process, read as observed call sites; the start of an executable project |
 
@@ -43,6 +43,20 @@ The reasons for the fork and for the recorder are in
 and
 [Record .NET calls with Daodan's own IL rewriter and startup hook](../../adr/2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md).
 
+## Programs with a window
+
+`OutputType` says what MSBuild makes: `Exe` is a console program or a server, `WinExe` a program with a window and no
+console. Avalonia's and Uno's templates write `WinExe` for Linux too, so its start is on the `desktop` surface
+([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)). Its preparation installs the X11 and font libraries that Avalonia and Uno load.
+
+- A `WinExe` whose target framework is for Windows alone (`TargetPlatformIdentifier`: WPF, Windows Forms, .NET
+  Framework, .NET Core 3.1 and earlier) has no start: Daodan's container is Linux.
+- `dotnet run` refuses a project with several target frameworks unless one is named. Daodan names the first one the
+  container can run (`--framework`).
+
+**Example.** The shop's `Till` targets `net10.0` with `OutputType` `WinExe`, and `TillAdmin` targets `net10.0-windows`
+with WPF. Daodan starts `Till` on a private screen and waits for its window. `TillAdmin` has no start.
+
 ## Commands Daodan runs
 
 Step 4, in the execution, in the folder of each project file, with `DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
@@ -53,10 +67,12 @@ MSBUILDDISABLENODEREUSE=1`:
 dotnet msbuild <project file> -nologo \
   -getProperty:AssemblyName -getProperty:OutputType -getProperty:TargetFramework \
   -getProperty:TargetFrameworks -getProperty:ManagePackageVersionsCentrally -getProperty:IsCrossTargetingBuild \
+  -getProperty:TargetPlatformIdentifier \
   -getItem:ProjectReference -getItem:Compile -getItem:PackageReference -getItem:PackageVersion \
   -getItem:FrameworkReference
 # in the same command, where IsCrossTargetingBuild is true (MSBuild's outer build), for each of TargetFrameworks:
-dotnet msbuild <project file> -nologo -property:TargetFramework=<framework> -getItem:FrameworkReference
+dotnet msbuild <project file> -nologo -property:TargetFramework=<framework> \
+  -getProperty:OutputType -getProperty:TargetPlatformIdentifier -getItem:FrameworkReference
 dotnet sln <solution> list                    # in the folder of each solution
 dotnet nuget list source --format short       # once per project folder
 ```
@@ -89,7 +105,7 @@ dotnet build /daodan/state/dotnet-progress -nologo                      # prepar
 dotnet Daodan.Rewrite.dll "$WORK" /daodan/out/table.tsv "$WORK"         # execution
 DOTNET_STARTUP_HOOKS=<Daodan.Record.dll> dotnet test <test project> --no-build --list-tests    # how many there are
 DOTNET_STARTUP_HOOKS=<Daodan.Record.dll> dotnet test [--project] <test project> --no-build
-dotnet run --project <project file>                                     # the start
+dotnet run --project <project file> [--framework <framework>]           # the start
 ```
 
 `--project` is added where `global.json` states Microsoft.Testing.Platform as the test runner. There the logger is not

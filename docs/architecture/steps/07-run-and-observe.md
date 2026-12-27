@@ -270,6 +270,9 @@ ones in `ACTIVE` and records a gap for the others.
 - **Rust desktop starts.** A [Cargo binary with a direct window import](../../adr/2026-12-22-request-a-private-display-from-cargo-and-event-loop-evidence.md)
   uses a private X11 display unless an explicit UI assessment rules out that surface.
   A visible window, test completion and an observed interaction are separate facts.
+- **Other desktop starts.** Those that [the build tool or a desktop entry](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)
+  puts on `desktop` (.NET, Go, Gradle, Maven, or any program a menu entry runs) use the same private display. A Go one
+  is compiled first, in the time of a build. Their controls are read and not pressed.
 - **Verified HTTP starts.** `app.cjs` matches listening sockets in procfs to descriptors
   of the processes it started (the members of the start's session). It checks declared and printed ports as well as ports
   discovered at runtime. An unverified listener gets no HTTP probe. The runner reports

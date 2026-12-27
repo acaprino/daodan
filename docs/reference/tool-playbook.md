@@ -837,7 +837,9 @@ while its `go-gateway/` subfolder has a `Taskfile.yml`. In CI, `pdm run test` bi
 Page: [desktop windows](../architecture/services/desktop-windows.md)
 
 - **Recognized by** reachable toolkit imports on the step 5 SCIP call graph (Tk, PyQt, PySide, wxPython, GTK — never by
-  script filename, #48, #49) or by Electron/Tauri packages.
+  script filename, #48, #49), by Electron/Tauri packages, or in step 4 by what the build tool states (MSBuild `WinExe`,
+  Fyne and Gio among Go's `Deps`, Compose, JavaFX) and by the project's `.desktop` entries
+  ([decision](../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)).
 - **Started with** a private X11 screen (`xvfb-run`), private D-Bus session (`dbus-run-session`), and `ldd` +
   `desktop_wheels.py` system library resolution (`daodan/data/system-libraries.tsv`).
 - **Control readers (`app.cjs` `readWindow`):**
@@ -862,6 +864,15 @@ Page: [desktop windows](../architecture/services/desktop-windows.md)
     Kiri without `--no-sandbox` and then had no port to wait for (`caprine`, `beekeeper-studio`). Electron modules now
     export `ELECTRON_DISABLE_SANDBOX=1` (read in `electron_main_delegate.cc` before the `getuid() == 0` check), install
     `python3-xlib` and confirm readiness on `DISPLAY=:99` via `window_probe.py`.
+  - **Windows of the other languages (27 December 2026).**
+    - A `.desktop` file was not in the snapshot: a new kind of file enters `file-formats.json` first.
+    - The tree-sitter reader of shell commands fails on a template's `Exec=@bindir@/shop`; `shlex.split` reads it.
+    - `dotnet run` refuses a project with several target frameworks: name one the container can run.
+    - .NET Core 3.1 and earlier evaluate as `Windows` (`TargetPlatformIdentifier`), by MSBuild's default.
+    - The scan with `ldd` reads neither the libraries inside a jar nor those a program loads by name: the family's
+      packages (`display.DESKTOP`) name them. One wrong name fails the whole installation, so check it with
+      `apt-get install -s` on the image.
+    - The first `go run` of Fyne or Gio compiles C code past the 90 s of a start: it is built before.
   - **Still open** for windows and terminals: the
     [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -872,7 +883,7 @@ a private screen, presses *Print receipt* via Tk `send`, and links the button to
 names (GTK 3 reports `button` where others report `push button`).
 
 **Reference tests.** `test_real_kiri_starts_a_tkinter_script_without_a_manifest` in `tests/test_codebase_map_dynamic_app.py`
-(gate `MODULE_RUNTIME`), `tests/test_w3_high_fixes.py`, [`gui-python`](../../benchmarks/gui-python/README.md) and
+(gate `MODULE_RUNTIME`), `tests/test_codebase_map_premap_desktop_entries.py`, `tests/test_w3_high_fixes.py`, [`gui-python`](../../benchmarks/gui-python/README.md) and
 [`gui-atspi`](../../benchmarks/gui-atspi/README.md) (gate `SEQUENCE`).
 
 ---
