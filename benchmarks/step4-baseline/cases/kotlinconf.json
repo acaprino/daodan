@@ -1,0 +1,986 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "kotlinconf",
+  "commit": "146e891c150cd1062c6f6c78847ea0aa17fb379d",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "c003347109fa2cf777378157731ed675c41d201167806c85c7769e4d58dc5585",
+   "premap": "bb3e4ab035ceff0a77aa790eb36730238417c0ef93da2c4fc828b40838dbc8d4",
+   "stack": "2c8ea42f1a8045de923afd8078cec6850ef728aae553862a9e52373ae91331fa",
+   "technologies": "8ce31ba1c4b2323ba46fe2313a0c0753be77e3844f1febc5ed941308b8c67179"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_partial": 1,
+    "model_not_run": 2,
+    "model_unit_missing": 10,
+    "toolchain_undeclared": 1
+   },
+   "premap": {
+    "code_outside_units": 4,
+    "manifest_partial": 1,
+    "model_not_run": 2,
+    "model_unit_missing": 10,
+    "no_analyzer": 4,
+    "toolchain_undeclared": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.049,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.027,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.015,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.01,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.013,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/JetBrains/kotlinconf-app",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.0,
+   "snapshot": 7.7
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "kotlinmultiplatformlinkedpackage",
+   "kind": "swift-package",
+   "languages": [
+    "c"
+   ],
+   "manifest": "app/iosApp/KotlinMultiplatformLinkedPackage/Package.swift",
+   "provenance": "build",
+   "root": "app/iosApp/KotlinMultiplatformLinkedPackage",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "KotlinMultiplatformLinkedPackage",
+   "used_by": [],
+   "uses": [
+    "io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "io-github-mirzemehdi-kmpnotifier-push-firebase-2-0-2",
+   "kind": "swift-package",
+   "languages": [
+    "c"
+   ],
+   "manifest": "app/iosApp/KotlinMultiplatformLinkedPackage/subpackages/io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2/Package.swift",
+   "provenance": "build",
+   "root": "app/iosApp/KotlinMultiplatformLinkedPackage/subpackages/io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2",
+   "used_by": [
+    "KotlinMultiplatformLinkedPackage"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "android",
+    "compose-multiplatform",
+    "kotlin-multiplatform",
+    "ktor",
+    "metro-kotlin",
+    "swiftui"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "html",
+    "javascript",
+    "kotlin",
+    "sql"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 278,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "io-github-mirzemehdi-kmpnotifier-push-firebase-2-0-2",
+    "libraries": [
+     {
+      "ecosystem": "swiftpm",
+      "name": "firebase-ios-sdk"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "firebase": {
+      "package/declared": 1
+     },
+     "swift": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "kotlinmultiplatformlinkedpackage",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "c": {
+      "extension/declared": 1
+     },
+     "swift": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.application:com.android.application.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "coil",
+      "name": "io.coil-kt.coil3:coil-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "coil",
+      "name": "io.coil-kt.coil3:coil-network-ktor3"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "compose-multiplatform",
+      "name": "org.jetbrains.compose:org.jetbrains.compose.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "exposed",
+      "name": "org.jetbrains.exposed:exposed-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "exposed",
+      "name": "org.jetbrains.exposed:exposed-dao"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "exposed",
+      "name": "org.jetbrains.exposed:exposed-jdbc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "firebase",
+      "name": "io.github.mirzemehdi:kmpnotifier-push-firebase"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "h2",
+      "name": "com.h2database:h2"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "koin",
+      "name": "io.insert-koin:koin-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "koin",
+      "name": "io.insert-koin:koin-ktor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "koin",
+      "name": "io.insert-koin:koin-logger-slf4j"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlin-multiplatform",
+      "name": "org.jetbrains.kotlin.multiplatform:org.jetbrains.kotlin.multiplatform.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlin-test",
+      "name": "org.jetbrains.kotlin:kotlin-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlinx-serialization",
+      "name": "org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlinx-serialization",
+      "name": "org.jetbrains.kotlinx:kotlinx-serialization-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "kotlinx-serialization",
+      "name": "org.jetbrains.kotlinx:kotlinx-serialization-json"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-cio"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-content-negotiation"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-darwin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-js"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-logging"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-client-okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-serialization-kotlinx-json"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-auth"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-auto-head-response"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-call-logging"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-compression"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-conditional-headers"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-config-yaml"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-content-negotiation"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-cors"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-default-headers"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-forwarded-header"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-netty"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-partial-content"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-status-pages"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-swagger"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-server-test-host"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "ktor",
+      "name": "io.ktor:ktor-utils"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "metro-kotlin",
+      "name": "dev.zacsweers.metro:dev.zacsweers.metro.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "metro-kotlin",
+      "name": "dev.zacsweers.metro:metrox-android"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "metro-kotlin",
+      "name": "dev.zacsweers.metro:metrox-viewmodel-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "postgresql",
+      "name": "org.postgresql:postgresql"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.activity:activity-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core-splashscreen"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.preference:preference-ktx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "ch.qos.logback:logback-classic"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.application"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.kotlin.multiplatform.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.kotlin.multiplatform.library:com.android.kotlin.multiplatform.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.caverock:androidsvg-aar"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.doist.x:normalize"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.terrakok:navigation3-browser"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.cloud.tools.jib"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.gms.google-services"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.gms.google-services:com.google.gms.google-services.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.mikepenz.aboutlibraries.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.mikepenz.aboutlibraries.plugin:com.mikepenz.aboutlibraries.plugin.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.mikepenz:aboutlibraries-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.mikepenz:multiplatform-markdown-renderer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.russhwolf:multiplatform-settings"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.russhwolf:multiplatform-settings-coroutines"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.russhwolf:multiplatform-settings-make-observable"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.russhwolf:multiplatform-settings-serialization"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.russhwolf:multiplatform-settings-test"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okio:okio"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.zaxxer:HikariCP"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "dev.zacsweers.metro"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.coil-kt.coil3:coil-svg"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.github.mirzemehdi:kmpnotifier-local"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.ktor.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.ktor.plugin:io.ktor.plugin.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.androidx.navigation3:navigation3-ui"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.compose.animation:animation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.compose.components:components-resources"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.compose.foundation:foundation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.compose.html:html-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.compose.material:material-ripple"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.compose.runtime:runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.compose.ui:ui-tooling"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.compose.ui:ui-tooling-preview"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin-wrappers:kotlin-browser"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.multiplatform"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.parcelize"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.power-assert"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.power-assert:org.jetbrains.kotlin.plugin.power-assert.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.plugin.serialization"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-swing"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-coroutines-test"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlinx:kotlinx-datetime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-nop"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "android": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "coil": {
+      "package/declared": 3
+     },
+     "compose-multiplatform": {
+      "package/declared": 6
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "exposed": {
+      "package/declared": 3
+     },
+     "firebase": {
+      "package/declared": 1,
+      "source/declared": 2
+     },
+     "firebase.messaging": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "gradle": {
+      "file/declared": 9
+     },
+     "h2": {
+      "package/declared": 1
+     },
+     "ios": {
+      "file/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "junit": {
+      "package/declared": 1
+     },
+     "junit-jupiter": {
+      "file/declared": 1
+     },
+     "koin": {
+      "package/declared": 3
+     },
+     "kotlin": {
+      "extension/declared": 66
+     },
+     "kotlin-multiplatform": {
+      "package/declared": 5
+     },
+     "kotlin-test": {
+      "package/declared": 2
+     },
+     "kotlinx-serialization": {
+      "package/declared": 9
+     },
+     "ktor": {
+      "package/declared": 33
+     },
+     "metro-kotlin": {
+      "package/declared": 8
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "swift": {
+      "extension/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 2
+     },
+     "xcode": {
+      "file/declared": 1
+     },
+     "yarn": {
+      "file/declared": 2
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 27,
+   "scope": 20
+  },
+  "technologies": [
+   "android",
+   "bash",
+   "c",
+   "coil",
+   "compose-multiplatform",
+   "devcontainers",
+   "exposed",
+   "firebase",
+   "firebase.messaging",
+   "github.actions",
+   "github.pages",
+   "gradle",
+   "h2",
+   "ios",
+   "javascript",
+   "junit",
+   "junit-jupiter",
+   "koin",
+   "kotlin",
+   "kotlin-multiplatform",
+   "kotlin-test",
+   "kotlinx-serialization",
+   "ktor",
+   "metro-kotlin",
+   "postgresql",
+   "swift",
+   "swiftpm",
+   "swiftui",
+   "xcode",
+   "yarn"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "77556459506f7b6bb15205777a2130b474cbb678212d9e05e94d3e204c9bac75",
+    "declared_in": "Procfile:1",
+    "image": false,
+    "line": 1,
+    "mode": "start",
+    "program": "sh",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "android"
+   ]
+  }
+ }
+}

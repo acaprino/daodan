@@ -1,0 +1,1052 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "litestar-fullstack",
+  "commit": "1e88da3c6709c2290831f8a4657b9cb012bd72c3",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "ab40e914d20dc9390cf700281f079553799d404612d042c7595eb4db9f15188f",
+   "premap": "343eb36007c94072ff724b167935a465171bee5a08872f25284a25aef772d029",
+   "stack": "1e324baca6463e6a6d6bf5de3db79314f790992d4d99cb1b70cedfdaf9a511db",
+   "technologies": "0680fa55d0c2ffd7b41108f066ab4ac99106f53f4f5cdb3e44cff01b6633b13f"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 8,
+    "model_unit_missing": 3
+   },
+   "premap": {
+    "code_outside_units": 3,
+    "model_not_run": 8,
+    "model_unit_missing": 3,
+    "no_analyzer": 4
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.011,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.045,
+    "state": "not_run"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.012,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.032,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.123,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.031,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.01,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/litestar-org/litestar-fullstack",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.2,
+   "snapshot": 8.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 69,
+   "declared_starts_count": 1,
+   "ecosystems": [],
+   "entries_or_images_count": 15,
+   "frameworks": [
+    "react",
+    "sphinx"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "css",
+    "html",
+    "python",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 386,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "bunsh",
+      "name": "oven-sh/setup-bun"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "JamesIves/github-pages-deploy-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "amannn/action-semantic-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-avatar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-collapsible"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-dialog"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-dropdown-menu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-label"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-select"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-separator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-slot"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-tabs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-tooltip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-hook-form",
+      "name": "react-hook-form"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactemail",
+      "name": "@react-email/components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "@tailwindcss/vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackquery",
+      "name": "@tanstack/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackrouter",
+      "name": "@tanstack/react-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zustand",
+      "name": "zustand"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hookform/resolvers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-email/render"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@simplewebauthn/browser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-query-devtools"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-router-devtools"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-table"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "class-variance-authority"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "framer-motion"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "litestar-vite-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "qrcode.react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sonner"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwind-merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "biomejs",
+      "name": "@biomejs/biome"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/user-event"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@hey-api/openapi-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tanstack/router-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/bun"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tw-animate-css"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "uv_build"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "id": "sphinx",
+      "name": "sphinx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "shibuya"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinx-autobuild"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinx-click"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinx-copybutton"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinx-design"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinx-toolbox"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.docs",
+      "name": "sphinxcontrib-mermaid"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.linting",
+      "id": "mypy",
+      "name": "mypy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.linting",
+      "id": "pre-commit",
+      "name": "pre-commit"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.linting",
+      "id": "ruff",
+      "name": "ruff"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.linting",
+      "name": "codespell"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.linting",
+      "name": "pyright"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.linting",
+      "name": "slotscheck"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.linting",
+      "name": "types-click"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.linting",
+      "name": "types-pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.linting",
+      "name": "zizmor"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "aiosqlite"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "anyio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "bump-my-version"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "coverage"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "polyfactory"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-anyio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-databases"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-mock"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-sugar"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.test",
+      "name": "pytest-xdist"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "advanced-alchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "asyncpg"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "litestar"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "litestar-asyncapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "litestar-autowire"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "litestar-email"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "litestar-granian"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "litestar-mcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "litestar-queues"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "litestar-security"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "litestar-vite"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "python-dotenv"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "biomejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "bunsh": {
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 4
+     },
+     "docker-compose": {
+      "file/declared": 3
+     },
+     "github.actions": {
+      "file/declared": 3
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "github.pages": {
+      "package/declared": 1
+     },
+     "googlefonts": {
+      "source/declared": 1
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 42
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "mailpit": {
+      "package/declared": 2
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "mypy": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 2
+     },
+     "pre-commit": {
+      "package/declared": 1
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 64,
+      "package/declared": 2
+     },
+     "radixui": {
+      "package/declared": 10
+     },
+     "react": {
+      "package/declared": 2
+     },
+     "react-dom": {
+      "package/declared": 2
+     },
+     "react-hook-form": {
+      "package/declared": 1
+     },
+     "reactemail": {
+      "package/declared": 1
+     },
+     "ruff": {
+      "package/declared": 1
+     },
+     "shadcn": {
+      "file/declared": 1
+     },
+     "sphinx": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 2
+     },
+     "tanstackquery": {
+      "package/declared": 1
+     },
+     "tanstackrouter": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 4
+     },
+     "typescript": {
+      "extension/declared": 46,
+      "file/declared": 2,
+      "package/declared": 2
+     },
+     "uv": {
+      "file/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     },
+     "zustand": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 4,
+   "scope": 31
+  },
+  "technologies": [
+   "bash",
+   "biomejs",
+   "bunsh",
+   "css",
+   "dependabot",
+   "docker",
+   "docker-compose",
+   "github.actions",
+   "github.codeql",
+   "github.pages",
+   "googlefonts",
+   "jsdom",
+   "jsx",
+   "lucideicons",
+   "mailpit",
+   "make",
+   "mypy",
+   "nodejs",
+   "postgresql",
+   "pre-commit",
+   "pypi",
+   "pytest",
+   "pytest-cov",
+   "python",
+   "radixui",
+   "react",
+   "react-dom",
+   "react-hook-form",
+   "reactemail",
+   "ruff",
+   "shadcn",
+   "sphinx",
+   "tailwind",
+   "tanstackquery",
+   "tanstackrouter",
+   "testinglibrary",
+   "typescript",
+   "uv",
+   "vite",
+   "vitest",
+   "zod",
+   "zustand"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "0b8c9b5617ae3852726ffaa87e4b6b014097bc971a2eb83c11f372b7e62d34c7",
+    "declared_in": "pyproject.toml#project.scripts.app",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "app",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "330ebfa7d6c85f83ebdc4a659fa3dbb4433aeb0579f4b95495da362182029aa9",
+    "declared_in": "src/js/templates/package.json#scripts.dev",
+    "image": false,
+    "line": 8,
+    "mode": "dev",
+    "program": "bun",
+    "root": "src/js/templates",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "330ebfa7d6c85f83ebdc4a659fa3dbb4433aeb0579f4b95495da362182029aa9",
+    "declared_in": "src/js/web/package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "bun",
+    "root": "src/js/web",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

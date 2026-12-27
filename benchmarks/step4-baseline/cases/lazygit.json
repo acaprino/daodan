@@ -1,0 +1,541 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 415,
+    "path": "pkg/commands/git_commands/github.go",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 65,
+    "path": "pkg/commands/git_commands/github_test.go",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 66,
+    "path": "pkg/commands/git_commands/github_test.go",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 67,
+    "path": "pkg/commands/git_commands/github_test.go",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "lazygit",
+  "commit": "509975043a0ac3965d1e72235a569063033e5703",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "6a3832a40069d5caf6e202ed4ae21a64eb0d9fef208efb8d67c865ec8a3cb479",
+   "premap": "ae4118125ac19b585534cb46f7a03fe1365507c977106f3387ea66c51091e621",
+   "stack": "f136b10fb6a8a9b7a6aca885d411a0c9636cdd2855e6060f693dce44ecc9ad60",
+   "technologies": "7f0d13f9aff6f6fcd6bed72ccab1b425acdbe8638ff4f2f0cb5fa3cf160d551e"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 5,
+    "model_unit_missing": 1
+   },
+   "premap": {
+    "code_outside_units": 1,
+    "model_not_run": 5,
+    "model_unit_missing": 1,
+    "no_analyzer": 8
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.03,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.122,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.316,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.008,
+    "state": "not_run"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.009,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.026,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.03,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.044,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/jesseduffield/lazygit",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 2.7,
+   "snapshot": 73.2
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 76,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "go"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 2244,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/common-utils"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/git"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "golangcilint",
+      "name": "golangci/golangci-lint-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "JamesIves/github-sponsors-readme-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/save"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "goreleaser/goreleaser-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mheap/github-action-required-labels"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-pull-request"
+     },
+     {
+      "ecosystem": "go",
+      "id": "testify",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "dario.cat/mergo"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/adrg/xdg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/atotto/clipboard"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/aybabtme/humanlog"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cli/go-gh/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/cloudfoundry/jibber_jabber"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/creack/pty"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-errors/errors"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gookit/color"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/integrii/flaggy"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jesseduffield/generics"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jesseduffield/lazycore"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/kardianos/osext"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/karimkhaleel/jsonschema"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/kyokomi/emoji/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lucasb-eyer/go-colorful"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mgutz/str"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mitchellh/go-ps"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/petermattis/goid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rivo/uniseg"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sahilm/fuzzy"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/samber/lo"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sanity-io/litter"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sasha-s/go-deadlock"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sirupsen/logrus"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/spf13/afero"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/spkg/bom"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stefanhaller/git-todo-parser"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/stefanhaller/tcell/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/xo/terminfo"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/exp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sync"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/sys"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/ozeidan/fuzzy-patricia.v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/yaml.v3"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "appveyor": {
+      "file/declared": 1
+     },
+     "bash": {
+      "extension/declared": 8
+     },
+     "c": {
+      "extension/declared": 2
+     },
+     "codecov": {
+      "file/declared": 2
+     },
+     "deepsource": {
+      "file/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 4
+     },
+     "github.actions": {
+      "file/declared": 5
+     },
+     "golang": {
+      "extension/declared": 183,
+      "file/declared": 6,
+      "package/declared": 4
+     },
+     "golangcilint": {
+      "file/declared": 7,
+      "package/declared": 1
+     },
+     "jsdelivr": {
+      "source/declared": 2
+     },
+     "just": {
+      "file/declared": 1
+     },
+     "make": {
+      "file/declared": 5
+     },
+     "nix": {
+      "file/declared": 1
+     },
+     "testify": {
+      "package/declared": 1
+     },
+     "travisci": {
+      "file/declared": 9
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 2,
+   "scope": 4
+  },
+  "technologies": [
+   "appveyor",
+   "bash",
+   "c",
+   "codecov",
+   "deepsource",
+   "dependabot",
+   "devcontainers",
+   "docker",
+   "github.actions",
+   "golang",
+   "golangcilint",
+   "jsdelivr",
+   "just",
+   "make",
+   "nix",
+   "testify",
+   "travisci"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

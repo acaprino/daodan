@@ -1,0 +1,1531 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 1,
+    "path": "static/web/_next/static/chunks/09jd0cku1boeu.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1,
+    "path": "static/web/_next/static/chunks/13_skl1wl_3mv.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1,
+    "path": "static/web/_next/static/chunks/1q4al-dkam2an.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1,
+    "path": "static/web/_next/static/chunks/1qx3qbz8-82f3.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1,
+    "path": "static/web/_next/static/chunks/1ukb2iog8fua7.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1,
+    "path": "static/web/_next/static/chunks/2m6ud3wkkm1bq.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1,
+    "path": "static/web/_next/static/chunks/3pdahgzxqm8ih.js",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 146,
+    "path": "web/utils/apis.ts",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "owncast",
+  "commit": "b2c4e69553f87884c856a1a71147fe8138d21cc3",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "9cdea48e6a88c57b7db8715433e8fcf77c4b6606cd84ea15851ac504bb76e228",
+   "premap": "94ffb5859878224ebfac36adfaaf0d290115c843e9a402aa898ef0060c6fd703",
+   "stack": "a1bef5cedcb20c23952d7090c238d0c3bbaa7464d7d3e51e8e7da6a7bd01f0ce",
+   "technologies": "c4dd57afb2aecbe6e7dfe18ce41ead474646a13d67031a6baa2228a6b0c15f3d"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 8,
+    "model_unit_missing": 13
+   },
+   "premap": {
+    "code_outside_units": 66,
+    "model_not_run": 8,
+    "model_unit_missing": 13,
+    "no_analyzer": 6,
+    "not_executed": 6,
+    "test_script_placeholder": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.02,
+    "state": "not_run"
+   },
+   "cargo@1.99.1": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.065,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.019,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.006,
+    "state": "not_run"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.006,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.021,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.091,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.02,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.02,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/owncast/owncast",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 3.2,
+   "snapshot": 234.5
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 49,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "chi",
+    "nextjs",
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "css",
+    "go",
+    "javascript",
+    "rust",
+    "sql",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 1588,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "extism-pdk"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "golangcilint",
+      "name": "golangci/golangci-lint-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "EndBug/add-and-commit"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "chromaui/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "crowdin/github-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dacbd/create-issue-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "earthly/actions-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "fkirc/skip-duplicate-actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/autobuild"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "nick-fields/retry"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-or-update-comment"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/repository-dispatch"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "tj-actions/changed-files"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vmactions/freebsd-vm"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vmactions/openbsd-vm"
+     },
+     {
+      "ecosystem": "go",
+      "id": "aws",
+      "name": "github.com/aws/aws-sdk-go-v2"
+     },
+     {
+      "ecosystem": "go",
+      "id": "aws",
+      "name": "github.com/aws/aws-sdk-go-v2/credentials"
+     },
+     {
+      "ecosystem": "go",
+      "id": "aws",
+      "name": "github.com/aws/aws-sdk-go-v2/service/s3"
+     },
+     {
+      "ecosystem": "go",
+      "id": "chi",
+      "name": "github.com/go-chi/chi/v5"
+     },
+     {
+      "ecosystem": "go",
+      "id": "golangcilint",
+      "name": "github.com/golangci/golangci-lint/v2"
+     },
+     {
+      "ecosystem": "go",
+      "id": "oapi-codegen",
+      "name": "github.com/oapi-codegen/oapi-codegen/v2"
+     },
+     {
+      "ecosystem": "go",
+      "id": "sqlc",
+      "name": "github.com/sqlc-dev/sqlc"
+     },
+     {
+      "ecosystem": "go",
+      "id": "sqlite",
+      "name": "github.com/mattn/go-sqlite3"
+     },
+     {
+      "ecosystem": "go",
+      "id": "testify",
+      "name": "github.com/stretchr/testify"
+     },
+     {
+      "ecosystem": "go",
+      "name": "code.superseriousbusiness.org/activity"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/CAFxX/httpcompression"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/SherClockHolmes/webpush-go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/TwiN/go-away"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/andybalholm/cascadia"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/aws/smithy-go"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/evilmartians/lefthook/v2"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/extism/go-sdk"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-fed/httpsig"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gobwas/glob"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/websocket"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/grafov/m3u8"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/hashicorp/go-retryablehttp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/jellydator/ttlcache/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/lestrrat-go/file-rotatelogs"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/microcosm-cc/bluemonday"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/mssola/user_agent"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/nakabonne/tstorage"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/nareix/joy5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/oapi-codegen/runtime"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/oschwald/geoip2-golang"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pkg/errors"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pressly/goose/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/prometheus/client_golang"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/rifflock/lfshook"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/schollz/sqlite3dump"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/shirou/gopsutil/v4"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sirupsen/logrus"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/teris-io/shortid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/tetratelabs/wazero"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/wasilibs/go-shellcheck"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/yuin/goldmark"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/yuin/goldmark-emoji"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/crypto"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/mod"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/net"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/time"
+     },
+     {
+      "ecosystem": "go",
+      "name": "gopkg.in/evanphx/json-patch.v5"
+     },
+     {
+      "ecosystem": "go",
+      "name": "mvdan.cc/gofumpt"
+     },
+     {
+      "ecosystem": "go",
+      "name": "mvdan.cc/xurls/v2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "antd",
+      "name": "antd"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "antdicons",
+      "name": "@ant-design/icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "artillery",
+      "name": "artillery"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "browserstack",
+      "name": "browserstack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "chartjs",
+      "name": "chart.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-css"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-javascript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/language-data"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "jsonschema",
+      "name": "ajv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lodash",
+      "name": "lodash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "xstate",
+      "name": "xstate"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@babel/traverse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emoji-mart/data"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emoji-mart/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/inter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/poppins"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@next/bundle-analyzer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@owncast/plugin-sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@uiw/codemirror-theme-bbedit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@uiw/react-codemirror"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@xstate/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ajv-draft-04"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "autoprefixer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "babel-plugin-dynamic-import-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "bcrypt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "bowser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "classnames"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "crypto-random"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "date-fns"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "emoji-mart"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "glob"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphemer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "i18next-scanner"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "interweave"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "interweave-autolink"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jotai"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jsonfile"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "m3u8-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-export-i18n"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "node-fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "postcss-flexbugs-fixes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-chartjs-2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-error-boundary"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-hotkeys-hook"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-linkify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-virtuoso"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sanitize-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sha.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sharp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "supertest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "video.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "websocket"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "chromatic",
+      "name": "chromatic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "commitlint",
+      "name": "@commitlint/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "commitlint",
+      "name": "@commitlint/config-conventional"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "cypressci",
+      "name": "cypress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "handlebars",
+      "name": "handlebars"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "puppeteer",
+      "name": "puppeteer-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "storybook",
+      "name": "storybook"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "stylelint",
+      "name": "stylelint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@babel/preset-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/compat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@mdx-js/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/addon-a11y"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/addon-docs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/addon-links"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@storybook/nextjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@svgr/webpack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/markdown-it"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/prop-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-linkify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/sanitize-html"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/video.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "css-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-storybook"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "html-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "install"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-environment-jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-jasmine2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "js-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "knip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "mdx-mermaid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "mermaid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "msw"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "msw-storybook-addon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "npm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "oidc-provider"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "style-dictionary"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "style-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylelint-config-standard-scss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "workbox-build"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ws"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 125,
+    "technologies": {
+     "antd": {
+      "package/declared": 1
+     },
+     "antdicons": {
+      "package/declared": 1
+     },
+     "artillery": {
+      "package/declared": 1
+     },
+     "aws": {
+      "package/declared": 3
+     },
+     "aws.s3": {
+      "package/declared": 1
+     },
+     "babel": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 14
+     },
+     "browserstack": {
+      "package/declared": 1
+     },
+     "cargo": {
+      "file/declared": 1
+     },
+     "chartjs": {
+      "package/declared": 1
+     },
+     "chi": {
+      "package/declared": 1
+     },
+     "chromatic": {
+      "package/declared": 1
+     },
+     "codemirror": {
+      "package/declared": 5
+     },
+     "commitlint": {
+      "package/declared": 2
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "crowdin": {
+      "file/declared": 1
+     },
+     "css": {
+      "extension/declared": 9
+     },
+     "cypressci": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "docker": {
+      "file/declared": 2
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "ffmpeg": {
+      "source/declared": 2
+     },
+     "github.actions": {
+      "file/declared": 28
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "golang": {
+      "extension/declared": 63,
+      "file/declared": 3,
+      "package/declared": 2
+     },
+     "golangcilint": {
+      "file/declared": 1,
+      "package/declared": 2
+     },
+     "handlebars": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 33
+     },
+     "jest": {
+      "file/declared": 1,
+      "package/declared": 4
+     },
+     "jsonschema": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 82
+     },
+     "lodash": {
+      "package/declared": 1
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 10,
+      "package/declared": 9
+     },
+     "npm": {
+      "file/declared": 9
+     },
+     "oapi-codegen": {
+      "package/declared": 1
+     },
+     "openapi": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "puppeteer": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "renovate": {
+      "file/declared": 2
+     },
+     "rust": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 53
+     },
+     "sqlc": {
+      "package/declared": 1
+     },
+     "sqlite": {
+      "package/declared": 1
+     },
+     "storybook": {
+      "package/declared": 1
+     },
+     "stylelint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "testify": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 2
+     },
+     "typescript": {
+      "extension/declared": 86,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "xstate": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 14,
+   "scope": 39
+  },
+  "technologies": [
+   "antd",
+   "antdicons",
+   "artillery",
+   "aws",
+   "aws.s3",
+   "babel",
+   "bash",
+   "browserstack",
+   "cargo",
+   "chartjs",
+   "chi",
+   "chromatic",
+   "codemirror",
+   "commitlint",
+   "crates-io",
+   "crowdin",
+   "css",
+   "cypressci",
+   "docker",
+   "eslint",
+   "ffmpeg",
+   "github.actions",
+   "github.codeql",
+   "golang",
+   "golangcilint",
+   "handlebars",
+   "javascript",
+   "jest",
+   "jsonschema",
+   "jsx",
+   "lodash",
+   "make",
+   "nextjs",
+   "nodejs",
+   "npm",
+   "oapi-codegen",
+   "openapi",
+   "postcss",
+   "prettier",
+   "puppeteer",
+   "react",
+   "react-dom",
+   "renovate",
+   "rust",
+   "sass",
+   "scss",
+   "sqlc",
+   "sqlite",
+   "storybook",
+   "stylelint",
+   "testify",
+   "testinglibrary",
+   "typescript",
+   "xstate"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "web/package.json#scripts.start",
+    "image": false,
+    "line": 15,
+    "mode": "start",
+    "program": "npm",
+    "root": "web",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "web/package.json#scripts.dev",
+    "image": false,
+    "line": 12,
+    "mode": "dev",
+    "program": "npm",
+    "root": "web",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

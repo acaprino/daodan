@@ -1,0 +1,862 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 11,
+    "path": "tools/release-data.mjs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 136,
+    "path": "packages/app/src/main/crash/scrub.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 24,
+    "path": "packages/app/src/shared/endpoints.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 279,
+    "path": "packages/app/src/fiddle/github.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 3,
+    "path": "packages/app/static/contributors.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 304,
+    "path": "packages/app/src/fiddle/github.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 387,
+    "path": "packages/app/src/fiddle/github.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 452,
+    "path": "packages/app/src/fiddle/github.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 550,
+    "path": "packages/app/src/fiddle/github.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 584,
+    "path": "packages/app/src/fiddle/github.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 593,
+    "path": "packages/app/src/fiddle/github.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 626,
+    "path": "packages/app/src/fiddle/github.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 88,
+    "path": "packages/app/src/fiddle/github.test.ts",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "electron-fiddle",
+  "commit": "3d6d12b2ee55b8e61a108d731adf25cde013d54f",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "f788e3cbd04610abdb237b3594c63b6fb6aa232a2bf51be4528e781e3764b1cf",
+   "premap": "80e0ba52be5937a78aa68ba16ae45d281e8f4ffff057c69323cb94aa5dac882d",
+   "stack": "61e26dd92c62c31ce94ae31d7b3d7e9b637d4b9ed3197e2c54c69a229a5a088e",
+   "technologies": "c78e721240981d59288e87b81a8660d3896e3f8b558f698650ba896114ebac8f"
+  },
+  "gaps": {
+   "modules": {
+    "build_command_missing": 1,
+    "dependency_unresolved": 1,
+    "model_not_run": 5,
+    "model_unit_missing": 4
+   },
+   "premap": {
+    "build_command_missing": 1,
+    "code_outside_units": 3,
+    "dependency_unresolved": 1,
+    "model_not_run": 5,
+    "model_unit_missing": 4,
+    "no_analyzer": 1,
+    "not_executed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.046,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.014,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.01,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.014,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.017,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/electron/fiddle",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.4,
+   "snapshot": 22.3
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 24,
+   "declared_starts_count": 1,
+   "ecosystems": [],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "electron",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "c",
+    "css",
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 823,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "azure",
+      "name": "azure/login"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "sentry",
+      "name": "getsentry/action-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/attest-build-provenance"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "amannn/action-semantic-pull-request"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dsanders11/project-actions/add-item"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "electron/github-app-auth-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "electron/secret-service-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-pull-request"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "i18next",
+      "name": "i18next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "monacoeditor",
+      "name": "monaco-editor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sentry",
+      "name": "@sentry/electron"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@electron-internal/extract-zip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@electron/asar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@electron/get"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "debug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-aria-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-i18next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sfw"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "update-electron-app"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "electron",
+      "name": "electron"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron-forge/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron-forge/maker-deb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron-forge/maker-msix"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron-forge/maker-rpm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron-forge/maker-squirrel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron-forge/maker-zip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron-forge/plugin-fuses"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron-forge/plugin-vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron-forge/publisher-github"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron-forge/shared-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@electron/fuses"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@marshallofsound/ipc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@reforged/maker-appimage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/debug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/semver"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/coverage-v8"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "env-paths"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-i18next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jiti"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "azure": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 2
+     },
+     "c": {
+      "extension/declared": 1
+     },
+     "css": {
+      "extension/declared": 15
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "electron": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 6
+     },
+     "i18next": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 35
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 18
+     },
+     "monacoeditor": {
+      "package/declared": 1
+     },
+     "node-test": {
+      "source/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 4,
+      "package/declared": 3
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "prettier": {
+      "package/declared": 2
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "sentry": {
+      "package/declared": 2
+     },
+     "testinglibrary": {
+      "package/declared": 2
+     },
+     "typescript": {
+      "extension/declared": 76,
+      "file/declared": 4,
+      "package/declared": 2
+     },
+     "vite": {
+      "package/declared": 3
+     },
+     "vitest": {
+      "file/declared": 3,
+      "package/declared": 2
+     },
+     "yarn": {
+      "file/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 6,
+   "scope": 17
+  },
+  "technologies": [
+   "azure",
+   "bash",
+   "c",
+   "css",
+   "dependabot",
+   "electron",
+   "eslint",
+   "github.actions",
+   "i18next",
+   "javascript",
+   "jsdom",
+   "jsx",
+   "monacoeditor",
+   "node-test",
+   "nodejs",
+   "nvm",
+   "prettier",
+   "python",
+   "react",
+   "react-dom",
+   "sentry",
+   "testinglibrary",
+   "typescript",
+   "vite",
+   "vitest",
+   "yarn",
+   "zod"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "dba63006b58b6dfd4fc53a8fc71d8d6db0d895fae483388f68191ca88b1712d8",
+    "declared_in": "packages/app/package.json#main",
+    "image": false,
+    "line": 11,
+    "mode": "start",
+    "program": "yarn",
+    "root": "packages/app",
+    "service": null,
+    "surface": "webview"
+   },
+   {
+    "argv_sha256": "f65ae32f42121a9b2278142c7aa1b11f9cca34e59b912bb79cff192ab0c3effb",
+    "declared_in": "package.json#scripts.start",
+    "image": false,
+    "line": 13,
+    "mode": "start",
+    "program": "yarn",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "f65ae32f42121a9b2278142c7aa1b11f9cca34e59b912bb79cff192ab0c3effb",
+    "declared_in": "packages/app/package.json#scripts.start",
+    "image": false,
+    "line": 18,
+    "mode": "start",
+    "program": "yarn",
+    "root": "packages/app",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "webview"
+   ]
+  }
+ }
+}

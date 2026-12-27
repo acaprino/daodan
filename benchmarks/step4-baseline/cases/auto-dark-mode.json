@@ -1,0 +1,508 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "auto-dark-mode",
+  "commit": "a199a26bdb9c4a2ad0c957248ccd3761909cf5e9",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "65a6993f044e90408c88c5191f826509108e1869a476f5edb4fe208f3e9985d6",
+   "premap": "bdc988a1a1b4831eda8445733f31ee3ea1a92a79e45d89335a0497c2287dd489",
+   "stack": "f2a9c201b103ba6deb86ce4850e744ba00d9cc385aba253599174d4d21b92c51",
+   "technologies": "8ec5a238a2a6c69108599923689066f4764b847cad6ffba50d7887c2fac2af8e"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 3,
+    "model_unit_missing": 9
+   },
+   "premap": {
+    "code_outside_units": 8,
+    "model_not_run": 3,
+    "model_unit_missing": 9,
+    "no_analyzer": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "cargo@1.99.1": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.004,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/AutoDarkMode/Windows-Auto-Night-Mode",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.6,
+   "snapshot": 5.8
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "winforms",
+    "winui"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "csharp",
+    "html",
+    "rust"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 201,
+   "surfaces": [
+    "windows"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "static_vcruntime"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "winres"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fern"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "lazy_static"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "named_pipe"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "platform-dirs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sha2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sysinfo"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "walkdir"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "whoami"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "windows"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "windows-permissions"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "windows-strings"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "winreg"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.Mvvm"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Controls.RangeSelector"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Controls.Segmented"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Controls.SettingsControls"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Controls.TokenizingTextBox"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "CommunityToolkit.WinUI.Converters"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Hosting"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Toolkit.Uwp.Notifications"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.VisualStudio.VsixColorCompiler"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Win32.Registry"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.WindowsAppSDK"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Xaml.Behaviors.WinUI.Managed"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NLog"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NetTopologySuite"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NetTopologySuite.Features"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "NetTopologySuite.IO.GeoJSON4STJ"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Sharprompt"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Drawing.Common"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Management"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Runtime.InteropServices"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Text.Encoding.CodePages"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "System.Text.Json"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "TaskScheduler"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "YamlDotNet"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cargo": {
+      "file/declared": 2
+     },
+     "crates-io": {
+      "file/declared": 2
+     },
+     "crowdin": {
+      "file/declared": 1
+     },
+     "csharp": {
+      "extension/declared": 36
+     },
+     "dotnet": {
+      "file/declared": 6
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 6
+     },
+     "nuget": {
+      "file/declared": 6
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 2,
+      "file/declared": 2
+     },
+     "winforms": {
+      "file/declared": 1
+     },
+     "winui": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 5,
+   "scope": 1
+  },
+  "technologies": [
+   "cargo",
+   "crates-io",
+   "crowdin",
+   "csharp",
+   "dotnet",
+   "github.actions",
+   "msbuild",
+   "nuget",
+   "reqwest",
+   "rust",
+   "winforms",
+   "winui"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {
+   ".": [
+    "windows"
+   ]
+  }
+ }
+}

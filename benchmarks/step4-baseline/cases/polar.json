@@ -1,0 +1,6907 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 109,
+    "path": "clients/packages/cli/src/services/pull-request-comment.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 12,
+    "path": "clients/packages/cli/src/services/agent-setup/skills.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 12,
+    "path": "clients/packages/cli/src/services/update-check.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 37,
+    "path": "clients/packages/cli/src/services/github-releases.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 41,
+    "path": "clients/packages/cli/src/commands/update.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 9,
+    "path": "clients/packages/cli/src/services/github-releases.test.ts",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "polar",
+  "commit": "ee8e1c01492eeeb6bd773d35a51a01ed53e613dc",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "8d7053856cbc842e82c9bdfc8b07cc9ab8f74252fb521057f6b2f43fb320f673",
+   "premap": "89845dcae9e38a6a0076acfd034bb6cc3a9f35094b5e1cc7875c7b60fd03346d",
+   "stack": "9024a8fd93424b06a7eb8201b9daa64b4d03cacf4a00fed242fb39a076b134cf",
+   "technologies": "a582944b2828e17315b698c666c824618ca52305707fe10636fd88f8a8830867"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_unreadable": 1,
+    "member_missing": 21,
+    "model_not_run": 9,
+    "model_unit_missing": 40,
+    "no_start_command": 3
+   },
+   "premap": {
+    "code_outside_units": 75,
+    "manifest_unreadable": 1,
+    "model_not_run": 9,
+    "model_unit_missing": 40,
+    "no_analyzer": 10,
+    "no_start_command": 3,
+    "not_executed": 5,
+    "test_script_placeholder": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.017,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.037,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.091,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.379,
+    "state": "not_run"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.105,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.031,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.027,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.489,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.683,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.005,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.005,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.004,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.066,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.041,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.027,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.151,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.057,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.088,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.069,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.014,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.017,
+    "state": "not_run"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/polarsource/polar",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 7.9,
+   "snapshot": 140.8
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "adapter-utils",
+   "kind": "workspace-member",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/adapters/adapter-utils",
+   "source_files": 8,
+   "surfaces": [],
+   "unit": "adapter-utils",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 19,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "expojs",
+    "react",
+    "react-native",
+    "swiftui"
+   ],
+   "has_tool_start": true,
+   "id": "app",
+   "kind": "workspace-member",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/apps/app",
+   "source_files": 160,
+   "surfaces": [
+    "android"
+   ],
+   "unit": "app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "application-access",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/application_access/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/application_access",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "application_access",
+   "used_by": [
+    "organization"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "athena-spans",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/athena_spans/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/athena_spans",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "athena_spans",
+   "used_by": [
+    "organization"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "aws-redis",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/aws_redis/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/aws_redis",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "aws_redis",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "aws-task-worker",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/aws_task_worker/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/aws_task_worker",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "aws_task_worker",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "backend-environment",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/backend_environment/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/backend_environment",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "backend_environment",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "backoffice",
+   "kind": "pnpm-workspace",
+   "languages": [
+    "css",
+    "javascript",
+    "python"
+   ],
+   "manifest": "server/polar/backoffice/pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": "server/polar/backoffice",
+   "source_files": 118,
+   "surfaces": [],
+   "unit": "backoffice",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "backups",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/backups/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/backups",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "backups",
+   "used_by": [
+    "organization"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 3,
+   "frameworks": [
+    "nextjs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "better-auth",
+   "kind": "workspace-member",
+   "languages": [
+    "css",
+    "javascript",
+    "sql",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/adapters/better-auth",
+   "source_files": 48,
+   "surfaces": [],
+   "unit": "better-auth",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "box-codemod",
+   "kind": "workspace-member",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/scripts/box-codemod",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "box-codemod",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "checkout",
+   "kind": "workspace-member",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/packages/checkout",
+   "source_files": 104,
+   "surfaces": [],
+   "unit": "checkout",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 20,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cli",
+   "kind": "workspace-member",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/packages/cli",
+   "source_files": 208,
+   "surfaces": [],
+   "unit": "cli",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "client",
+   "kind": "workspace-member",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/packages/client",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "client",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 18,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "clients",
+   "kind": "pnpm-workspace",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "clients/pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": "clients",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "clients",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cloudflare-ips",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/cloudflare_ips/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/cloudflare_ips",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "cloudflare_ips",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "cloudfront-distribution",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/cloudfront_distribution/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/cloudfront_distribution",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "cloudfront_distribution",
+   "used_by": [
+    "organization"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "compliance-auditor",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/compliance_auditor/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/compliance_auditor",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "compliance_auditor",
+   "used_by": [
+    "organization"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "currency",
+   "kind": "workspace-member",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/packages/currency",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "currency",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "nextjs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "demo-app",
+   "kind": "workspace-member",
+   "languages": [
+    "css",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/apps/demo-app",
+   "source_files": 13,
+   "surfaces": [],
+   "unit": "demo-app",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "docs",
+   "kind": "pnpm-workspace",
+   "languages": [],
+   "manifest": "docs/pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": "docs",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "docs",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 11,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "starlette"
+   ],
+   "has_tool_start": false,
+   "id": "e2e",
+   "kind": "pnpm-workspace",
+   "languages": [
+    "python",
+    "typescript"
+   ],
+   "manifest": "sdk/e2e/pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": "sdk/e2e",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "e2e",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ec2-tailscale",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/ec2_tailscale/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/ec2_tailscale",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ec2_tailscale",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ecr-repository",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/ecr_repository/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/ecr_repository",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ecr_repository",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ecs-cluster",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/ecs_cluster/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/ecs_cluster",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ecs_cluster",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "ecs-service",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/ecs_service/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/ecs_service",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "ecs_service",
+   "used_by": [
+    "planetscale_metrics"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 7,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "emails",
+   "kind": "pnpm-workspace",
+   "languages": [
+    "javascript",
+    "typescript"
+   ],
+   "manifest": "server/emails/pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": "server/emails",
+   "source_files": 79,
+   "surfaces": [],
+   "unit": "emails",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "github-oidc",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/github_oidc/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/github_oidc",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "github_oidc",
+   "used_by": [
+    "organization",
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "global",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/global/aws.tf",
+   "provenance": "build",
+   "root": "terraform/global",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "global",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "grafana-cloudwatch-role",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/grafana_cloudwatch_role/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/grafana_cloudwatch_role",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "grafana_cloudwatch_role",
+   "used_by": [
+    "organization",
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "guardduty-scan-events",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/guardduty_scan_events/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/guardduty_scan_events",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "guardduty_scan_events",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "guardduty-scan-forwarding",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/guardduty_scan_forwarding/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/guardduty_scan_forwarding",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "guardduty_scan_forwarding",
+   "used_by": [
+    "organization"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "handbook",
+   "kind": "pnpm-workspace",
+   "languages": [
+    "javascript"
+   ],
+   "manifest": "handbook/pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": "handbook",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "handbook",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "hash-secret",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/hash_secret/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/hash_secret",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "hash_secret",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "i18n",
+   "kind": "workspace-member",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/packages/i18n",
+   "source_files": 29,
+   "surfaces": [],
+   "unit": "i18n",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "identity",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/identity/main.tf",
+   "provenance": "build",
+   "root": "terraform/identity",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "identity",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "inspector",
+   "kind": "terraform-root",
+   "languages": [
+    "python"
+   ],
+   "manifest": "terraform/modules/inspector/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/inspector",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "inspector",
+   "used_by": [
+    "security"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "jwks-signing-key",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/jwks_signing_key/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/jwks_signing_key",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "jwks_signing_key",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lambda-edge-resizer",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/lambda_edge_resizer/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/lambda_edge_resizer",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "lambda_edge_resizer",
+   "used_by": [
+    "organization"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "malware-protection",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/malware_protection/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/malware_protection",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "malware_protection",
+   "used_by": [
+    "organization"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [],
+   "has_tool_start": true,
+   "id": "mcp",
+   "kind": "workspace-member",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/apps/mcp",
+   "source_files": 29,
+   "surfaces": [],
+   "unit": "mcp",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "nextjs"
+   ],
+   "has_tool_start": false,
+   "id": "nextjs",
+   "kind": "workspace-member",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/adapters/nextjs",
+   "source_files": 11,
+   "surfaces": [],
+   "unit": "nextjs",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 12,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "nuxtjs"
+   ],
+   "has_tool_start": true,
+   "id": "nuxt",
+   "kind": "workspace-member",
+   "languages": [
+    "typescript",
+    "vue"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/adapters/nuxt",
+   "source_files": 15,
+   "surfaces": [],
+   "unit": "nuxt",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 8,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "nextjs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "orbit@clients/apps/orbit",
+   "kind": "workspace-member",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/apps/orbit",
+   "source_files": 59,
+   "surfaces": [],
+   "unit": "orbit@clients/apps/orbit",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "orbit@clients/packages/orbit",
+   "kind": "workspace-member",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/packages/orbit",
+   "source_files": 55,
+   "surfaces": [],
+   "unit": "orbit@clients/packages/orbit",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "organization",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/organization/backups.tf",
+   "provenance": "build",
+   "root": "terraform/organization",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "organization",
+   "used_by": [],
+   "uses": [
+    "application_access",
+    "athena_spans",
+    "backups",
+    "cloudfront_distribution",
+    "compliance_auditor",
+    "github_oidc",
+    "grafana_cloudwatch_role",
+    "guardduty_scan_forwarding",
+    "lambda_edge_resizer",
+    "malware_protection",
+    "permission_boundary",
+    "s3_buckets",
+    "terraform_cloud_run_role"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "oxlint-config",
+   "kind": "workspace-member",
+   "languages": [],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/packages/oxlint-config",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "oxlint-config",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "permission-boundary",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/permission_boundary/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/permission_boundary",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "permission_boundary",
+   "used_by": [
+    "organization"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "planetscale-metrics",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/planetscale_metrics/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/planetscale_metrics",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "planetscale_metrics",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": [
+    "ecs_service"
+   ]
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "planetscale-migration",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/planetscale_migration/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/planetscale_migration",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "planetscale_migration",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "planetscale-postgres",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/planetscale_postgres/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/planetscale_postgres",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "planetscale_postgres",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "planetscale-private-link",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/planetscale_private_link/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/planetscale_private_link",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "planetscale_private_link",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 5,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "polar",
+   "kind": "workspace-member",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/packages/polar",
+   "source_files": 61,
+   "surfaces": [],
+   "unit": "polar",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "polar-sdk",
+   "kind": "python-package",
+   "languages": [
+    "html",
+    "python"
+   ],
+   "manifest": "sdk/generator/python/template/pyproject.toml",
+   "provenance": "build",
+   "root": "sdk/generator/python/template",
+   "source_files": 48,
+   "surfaces": [],
+   "unit": "polar-sdk",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "production",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/production/aws.tf",
+   "provenance": "build",
+   "root": "terraform/production",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "production",
+   "used_by": [],
+   "uses": [
+    "aws_redis",
+    "aws_task_worker",
+    "backend_environment",
+    "cloudflare_ips",
+    "ec2_tailscale",
+    "ecr_repository",
+    "ecs_cluster",
+    "github_oidc",
+    "grafana_cloudwatch_role",
+    "guardduty_scan_events",
+    "hash_secret",
+    "jwks_signing_key",
+    "planetscale_metrics",
+    "planetscale_postgres",
+    "planetscale_private_link",
+    "redis_private_link",
+    "render_secrets_kms",
+    "render_service",
+    "static_egress_ip",
+    "tailscale_router",
+    "vercel",
+    "vpc"
+   ]
+  },
+  {
+   "command_nodes_count": 159,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 18,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "javascript",
+    "python",
+    "sql",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 2415,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "redis-private-link",
+   "kind": "terraform-root",
+   "languages": [
+    "python"
+   ],
+   "manifest": "terraform/modules/redis_private_link/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/redis_private_link",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "redis_private_link",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "render-secrets-kms",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/render_secrets_kms/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/render_secrets_kms",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "render_secrets_kms",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "render-service",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/render_service/backoffice.tf",
+   "provenance": "build",
+   "root": "terraform/modules/render_service",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "render_service",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "s3-buckets",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/s3_buckets/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/s3_buckets",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "s3_buckets",
+   "used_by": [
+    "organization"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "sandbox",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/sandbox/aws.tf",
+   "provenance": "build",
+   "root": "terraform/sandbox",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "sandbox",
+   "used_by": [],
+   "uses": [
+    "aws_redis",
+    "aws_task_worker",
+    "backend_environment",
+    "cloudflare_ips",
+    "ec2_tailscale",
+    "ecr_repository",
+    "ecs_cluster",
+    "github_oidc",
+    "grafana_cloudwatch_role",
+    "guardduty_scan_events",
+    "hash_secret",
+    "jwks_signing_key",
+    "planetscale_metrics",
+    "planetscale_postgres",
+    "planetscale_private_link",
+    "redis_private_link",
+    "render_secrets_kms",
+    "render_service",
+    "static_egress_ip",
+    "vercel",
+    "vpc"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "security",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/security/alerting.tf",
+   "provenance": "build",
+   "root": "terraform/security",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "security",
+   "used_by": [],
+   "uses": [
+    "inspector"
+   ]
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "static-egress-ip",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/static_egress_ip/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/static_egress_ip",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "static_egress_ip",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "tailscale-router",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/tailscale_router/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/tailscale_router",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tailscale_router",
+   "used_by": [
+    "production"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "tanstackstart"
+   ],
+   "has_tool_start": false,
+   "id": "tanstack-start",
+   "kind": "workspace-member",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/adapters/tanstack-start",
+   "source_files": 9,
+   "surfaces": [],
+   "unit": "tanstack-start",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 6,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "template",
+   "kind": "pnpm-workspace",
+   "languages": [
+    "html",
+    "typescript"
+   ],
+   "manifest": "sdk/generator/typescript/template/pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": "sdk/generator/typescript/template",
+   "source_files": 44,
+   "surfaces": [],
+   "unit": "template",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "terraform-cloud-run-role",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/terraform_cloud_run_role/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/terraform_cloud_run_role",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "terraform_cloud_run_role",
+   "used_by": [
+    "organization"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "test",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/test/aws.tf",
+   "provenance": "build",
+   "root": "terraform/test",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "test",
+   "used_by": [],
+   "uses": [
+    "aws_redis",
+    "aws_task_worker",
+    "backend_environment",
+    "cloudflare_ips",
+    "ec2_tailscale",
+    "ecr_repository",
+    "ecs_cluster",
+    "github_oidc",
+    "grafana_cloudwatch_role",
+    "guardduty_scan_events",
+    "hash_secret",
+    "jwks_signing_key",
+    "planetscale_metrics",
+    "planetscale_postgres",
+    "planetscale_private_link",
+    "redis_private_link",
+    "render_secrets_kms",
+    "render_service",
+    "static_egress_ip",
+    "vercel",
+    "vercel_services",
+    "vpc"
+   ]
+  },
+  {
+   "command_nodes_count": 11,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "typescript",
+   "kind": "pnpm-workspace",
+   "languages": [],
+   "manifest": "sdk/typescript/pnpm-workspace.yaml",
+   "provenance": "build",
+   "root": "sdk/typescript",
+   "source_files": 175,
+   "surfaces": [],
+   "unit": "typescript",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "typescript-config",
+   "kind": "workspace-member",
+   "languages": [],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/packages/typescript-config",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "typescript-config",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "react"
+   ],
+   "has_tool_start": false,
+   "id": "ui",
+   "kind": "workspace-member",
+   "languages": [
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/packages/ui",
+   "source_files": 42,
+   "surfaces": [],
+   "unit": "ui",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "vercel",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/vercel/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/vercel",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "vercel",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "vercel-services",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/vercel_services/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/vercel_services",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "vercel_services",
+   "used_by": [
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "vpc",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/modules/vpc/main.tf",
+   "provenance": "build",
+   "root": "terraform/modules/vpc",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "vpc",
+   "used_by": [
+    "production",
+    "sandbox",
+    "test"
+   ],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 12,
+   "declared_starts_count": 2,
+   "ecosystems": [
+    "pnpm"
+   ],
+   "entries_or_images_count": 2,
+   "frameworks": [
+    "nextjs",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "web",
+   "kind": "workspace-member",
+   "languages": [
+    "css",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "clients/apps/web",
+   "source_files": 1467,
+   "surfaces": [],
+   "unit": "web",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "cloudflare.turnstile",
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "adapter-utils",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "polarsh",
+      "name": "@polar-sh/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "polarsh": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 4,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "app",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "expo-router",
+      "name": "expo-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "expojs",
+      "name": "expo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-hook-form",
+      "name": "react-hook-form"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-native",
+      "name": "react-native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-navigation",
+      "name": "@react-navigation/native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sentry",
+      "name": "@sentry/react-native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackquery",
+      "name": "@tanstack/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@bacons/apple-targets"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@dev-plugins/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@expo/metro-runtime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@expo/ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@expo/vector-icons"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@gorhom/bottom-sheet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-async-storage/async-storage"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-community/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@react-native-community/netinfo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@shopify/flash-list"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@shopify/react-native-skia"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@shopify/restyle"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "date-fns"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-asset"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-auth-session"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-clipboard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-constants"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-crypto"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-dev-client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-device"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-font"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-haptics"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-image"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-insights"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-linking"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-notifications"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-secure-store"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-splash-screen"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-store-review"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-symbols"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-system-ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-updates"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "expo-web-browser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-error-boundary"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-gesture-handler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-reanimated"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-safe-area-context"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-screens"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-svg"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-web"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-webview"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-native-worklets"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "slugify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "victory-native"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "babel",
+      "name": "@babel/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@sentry/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-expo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-test-renderer"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "babel": {
+      "package/declared": 1
+     },
+     "expo-router": {
+      "package/declared": 1
+     },
+     "expojs": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 5
+     },
+     "jest": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 44
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "react-hook-form": {
+      "package/declared": 1
+     },
+     "react-native": {
+      "package/declared": 1
+     },
+     "react-navigation": {
+      "package/declared": 1
+     },
+     "sentry": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "swift": {
+      "extension/declared": 1
+     },
+     "swiftui": {
+      "source/declared": 2
+     },
+     "tanstackquery": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 50,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "application-access",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "athena-spans",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 6
+     },
+     "aws.athena": {
+      "package/declared": 1
+     },
+     "aws.glue": {
+      "package/declared": 2
+     },
+     "aws.s3": {
+      "package/declared": 3
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "aws-redis",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 4
+     },
+     "aws.cloudwatch": {
+      "package/declared": 1
+     },
+     "aws.elasticache": {
+      "package/declared": 3
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "aws-task-worker",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 5
+     },
+     "aws.cloudwatch": {
+      "package/declared": 1
+     },
+     "aws.lambda": {
+      "package/declared": 3
+     },
+     "aws.sqs": {
+      "package/declared": 1
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "backend-environment",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "backoffice",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "daisyui",
+      "name": "daisyui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "htmx",
+      "name": "htmx.org"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "hyperscript",
+      "name": "hyperscript.org"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/typography"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "event-source-plus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lucide-static"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "daisyui": {
+      "package/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "htmx": {
+      "package/declared": 1
+     },
+     "hyperscript": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 25
+     },
+     "tailwind": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "backups",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 15
+     },
+     "aws.s3": {
+      "package/declared": 15
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "better-auth",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "betterauth",
+      "name": "better-auth"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "polarsh",
+      "name": "@polar-sh/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sqlite",
+      "name": "better-sqlite3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "betterauth",
+      "name": "better-auth"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "polarsh",
+      "name": "@polar-sh/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/better-sqlite3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "betterauth",
+      "name": "better-auth"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "polarsh",
+      "name": "@polar-sh/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "zod",
+      "name": "zod"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "betterauth": {
+      "env/mentioned": 1,
+      "package/declared": 2
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 2
+     },
+     "nextjs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 2
+     },
+     "oxlint": {
+      "file/declared": 2
+     },
+     "polarsh": {
+      "package/declared": 2
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "sqlite": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 13,
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "box-codemod",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jscodeshift"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jscodeshift"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "checkout",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "date-fns"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-checkbox"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-select"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-hook-form",
+      "name": "react-hook-form"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@stripe/react-stripe-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@stripe/stripe-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/coverage-v8"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-react-compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "event-source-plus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eventemitter3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "markdown-to-jsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@stripe/react-stripe-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "@stripe/stripe-js"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 6
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "radixui": {
+      "package/declared": 2
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-hook-form": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 2
+     },
+     "typescript": {
+      "extension/declared": 9,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cli",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "effectjs",
+      "name": "effect"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "polarsh",
+      "name": "@polar-sh/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@effect/platform-bun"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@napi-rs/keyring"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@polar-sh/cli-commands"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jsonc-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "open"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "picocolors"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "yocto-spinner"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@effect/tsgo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@opentelemetry/otlp-transformer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@opentelemetry/resources"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@opentelemetry/sdk-metrics"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@opentelemetry/sdk-trace"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@sindresorhus/tsconfig"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/bun"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/coverage-istanbul"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "effectjs": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "polarsh": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 15,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "client",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "date-fns"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "openapi-fetch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "openapi-typescript-helpers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "openapi",
+      "name": "openapi-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "openapi": {
+      "package/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "clients",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "oxlint",
+      "name": "oxlint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "turborepo",
+      "name": "turbo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@changesets/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@manypkg/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "knip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "only-allow"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "oxfmt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "oxlint-tsgolint"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "esbuild": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "turborepo": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "typescript": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cloudflare-ips",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "cloudfront-distribution",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 3
+     },
+     "aws.cloudfront": {
+      "package/declared": 3
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "compliance-auditor",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "currency",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "demo-app",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "shiki"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 1
+     },
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "docs",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "e2e",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "redis",
+      "name": "ioredis"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@polar-sh/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "oxlint",
+      "name": "oxlint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "oxfmt"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "ruff",
+      "name": "ruff"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "ty"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "redis",
+      "name": "redis"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "starlette",
+      "name": "starlette"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "uvicorn",
+      "name": "uvicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "anyio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "polar-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "pytest-xdist"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "httpx": {
+      "package/declared": 1
+     },
+     "just": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "package/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "redis": {
+      "package/declared": 2
+     },
+     "ruff": {
+      "package/declared": 1
+     },
+     "starlette": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "uv": {
+      "file/declared": 1
+     },
+     "uvicorn": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ec2-tailscale",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ecr-repository",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 2
+     },
+     "aws.ecr": {
+      "package/declared": 2
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ecs-cluster",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 2
+     },
+     "aws.ecs": {
+      "package/declared": 2
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ecs-service",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 5
+     },
+     "aws.cloudwatch": {
+      "package/declared": 1
+     },
+     "aws.ecs": {
+      "package/declared": 2
+     },
+     "aws.secretsmanager": {
+      "package/declared": 2
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "emails",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactemail",
+      "name": "react-email"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "commander"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "openapi",
+      "name": "openapi-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "oxlint",
+      "name": "oxlint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@react-email/ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@yao-pkg/pkg"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "oxfmt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "javascript": {
+      "extension/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 4
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "openapi": {
+      "package/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reactemail": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 6,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "github-oidc",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "global",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "grafana-cloudwatch-role",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "guardduty-scan-events",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 5
+     },
+     "aws.cloudwatch": {
+      "package/declared": 4
+     },
+     "aws.sqs": {
+      "package/declared": 1
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "guardduty-scan-forwarding",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 2
+     },
+     "aws.cloudwatch": {
+      "package/declared": 2
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "handbook",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mintlify",
+      "name": "mintlify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 1
+     },
+     "mintlify": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "hash-secret",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 1
+     },
+     "aws.secretsmanager": {
+      "package/declared": 1
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "i18n",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "anthropic",
+      "name": "@anthropic-ai/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "anthropic": {
+      "package/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 4,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "identity",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 2
+     },
+     "aws.secretsmanager": {
+      "package/declared": 2
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "inspector",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 5
+     },
+     "aws.cloudwatch": {
+      "package/declared": 2
+     },
+     "aws.dynamodb": {
+      "package/declared": 1
+     },
+     "aws.lambda": {
+      "package/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "jwks-signing-key",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 2
+     },
+     "aws.kms": {
+      "package/declared": 2
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "lambda-edge-resizer",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 1
+     },
+     "aws.lambda": {
+      "package/declared": 1
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "malware-protection",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "mcp",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "effectjs",
+      "name": "effect"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mcp",
+      "name": "@modelcontextprotocol/server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "cloudflare",
+      "name": "@cloudflare/vite-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cf"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cloudflare": {
+      "package/declared": 1
+     },
+     "effectjs": {
+      "package/declared": 1
+     },
+     "mcp": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 4,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "nextjs",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "polarsh",
+      "name": "@polar-sh/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "nextjs",
+      "name": "next"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nextjs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "polarsh": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 4,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "nuxt",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nuxtjs",
+      "name": "nuxt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "polarsh",
+      "name": "@polar-sh/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nuxt/kit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "nuxtjs",
+      "name": "nuxt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nuxt/devtools"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nuxt/module-builder"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nuxt/schema"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nuxt/test-utils"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vue-tsc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "zod",
+      "name": "zod"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 3
+     },
+     "nuxtjs": {
+      "file/declared": 2,
+      "package/declared": 2
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "polarsh": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 5,
+      "file/declared": 4,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vuejs": {
+      "extension/declared": 2
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "orbit@clients/apps/orbit",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@stylexjs/stylex"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-themes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "shiki"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@stylexjs/babel-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@stylexjs/postcss-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/forms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-react-compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-morph"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "jsx": {
+      "extension/declared": 32
+     },
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 34,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "orbit@clients/packages/orbit",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "materialui",
+      "name": "@mui/material"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "muiicons",
+      "name": "@mui/icons-material"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-checkbox"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-select"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-slot"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-switch"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-tabs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-tooltip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/styled"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@stylexjs/stylex"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-table"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "class-variance-authority"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "motion"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-focus-lock"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwind-merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 4
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "materialui": {
+      "package/declared": 1
+     },
+     "muiicons": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "radixui": {
+      "package/declared": 6
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "shadcn": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 9,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "organization",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 8
+     },
+     "aws.cloudwatch": {
+      "package/declared": 2
+     },
+     "aws.s3": {
+      "package/declared": 3
+     },
+     "aws.sns": {
+      "package/declared": 3
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "oxlint-config",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "permission-boundary",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "planetscale-metrics",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 2
+     },
+     "aws.secretsmanager": {
+      "package/declared": 2
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "planetscale-migration",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "planetscale-postgres",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "planetscale-private-link",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "polar",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "effectjs",
+      "name": "effect"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "polarsh",
+      "name": "@polar-sh/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@standard-schema/spec"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "effectjs": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "polarsh": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 9,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "polar-sdk",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "hatchling",
+      "name": "hatchling"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "id": "ruff",
+      "name": "ruff"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "fakeredis"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "pytest-codspeed"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "standardwebhooks"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "dependency-groups.dev",
+      "name": "ty"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "adaptix"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.outpost",
+      "id": "redis",
+      "name": "redis"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.outpost",
+      "name": "anyio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.outpost",
+      "name": "opentelemetry-exporter-otlp-proto-common"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.outpost",
+      "name": "opentelemetry-sdk"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "hatch": {
+      "file/declared": 1
+     },
+     "hatchling": {
+      "package/declared": 1
+     },
+     "httpx": {
+      "package/declared": 1
+     },
+     "just": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 9
+     },
+     "redis": {
+      "package/declared": 1
+     },
+     "ruff": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "production",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 4
+     },
+     "aws.secretsmanager": {
+      "package/declared": 4
+     },
+     "cloudflare": {
+      "package/declared": 1
+     },
+     "cloudflare.workers": {
+      "package/declared": 1
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "aws",
+      "name": "aws-actions/amazon-ecr-login"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "aws",
+      "name": "aws-actions/configure-aws-credentials"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "bunsh",
+      "name": "oven-sh/setup-bun"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "expodev",
+      "name": "expo/expo-github-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "pnpm",
+      "name": "pnpm/action-setup"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "sentry",
+      "name": "getsentry/action-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "slack",
+      "name": "slackapi/slack-github-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "terraform",
+      "name": "hashicorp/setup-terraform"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "CodSpeedHQ/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/save"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/create-github-app-token"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "anthropics/claude-code-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "apple-actions/import-codesign-certs"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/setup-uv"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "calibreapp/image-actions"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "changesets/action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dorny/paths-filter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "expo/expo-github-action/preview"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "extractions/setup-just"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/create-or-update-comment"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "peter-evans/find-comment"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "shogo82148/actions-setup-redis"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "terraform-linters/setup-tflint"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "useblacksmith/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "useblacksmith/setup-docker-builder"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "effectjs",
+      "name": "effect"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "polarsh",
+      "name": "@polar-sh/sdk"
+     }
+    ],
+    "mentioned": [
+     "cloudflare.turnstile"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 3
+     },
+     "aws.ecr": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 5
+     },
+     "bunsh": {
+      "package/declared": 3
+     },
+     "caddy": {
+      "package/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 5,
+      "package/declared": 2
+     },
+     "docker-compose": {
+      "file/declared": 3
+     },
+     "effectjs": {
+      "package/declared": 2
+     },
+     "expodev": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 39
+     },
+     "grafana": {
+      "package/declared": 2
+     },
+     "javascript": {
+      "extension/declared": 1
+     },
+     "just": {
+      "file/declared": 1
+     },
+     "nix": {
+      "file/declared": 1
+     },
+     "node-test": {
+      "source/declared": 5
+     },
+     "nodejs": {
+      "file/declared": 3,
+      "package/declared": 17
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "pnpm": {
+      "file/declared": 1,
+      "package/declared": 15
+     },
+     "polarsh": {
+      "package/declared": 2
+     },
+     "postgresql": {
+      "package/declared": 4
+     },
+     "prometheus": {
+      "package/declared": 2
+     },
+     "python": {
+      "extension/declared": 291,
+      "package/declared": 8
+     },
+     "redis": {
+      "package/declared": 4
+     },
+     "render": {
+      "file/declared": 1
+     },
+     "sentry": {
+      "package/declared": 1
+     },
+     "slack": {
+      "package/declared": 5
+     },
+     "terraform": {
+      "package/declared": 2
+     },
+     "typescript": {
+      "extension/declared": 25,
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "redis-private-link",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 4
+     },
+     "aws.cloudwatch": {
+      "package/declared": 2
+     },
+     "aws.lambda": {
+      "package/declared": 2
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "render-secrets-kms",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 2
+     },
+     "aws.kms": {
+      "package/declared": 2
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "render-service",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "s3-buckets",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 8
+     },
+     "aws.s3": {
+      "package/declared": 8
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "sandbox",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 4
+     },
+     "aws.secretsmanager": {
+      "package/declared": 4
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "security",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 5
+     },
+     "aws.cloudwatch": {
+      "package/declared": 2
+     },
+     "aws.sns": {
+      "package/declared": 3
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "static-egress-ip",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tailscale-router",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tanstack-start",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "polarsh",
+      "name": "@polar-sh/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tanstackstart",
+      "name": "@tanstack/react-start"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "tanstackstart",
+      "name": "@tanstack/react-start"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "polarsh": {
+      "package/declared": 1
+     },
+     "tanstackstart": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 4,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "template",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "just": {
+      "file/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 5,
+      "file/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "terraform-cloud-run-role",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "test",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aws": {
+      "package/declared": 4
+     },
+     "aws.secretsmanager": {
+      "package/declared": 4
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "typescript",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {}
+   },
+   {
+    "id": "typescript-config",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "nodejs": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "ui",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-accordion"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-alert-dialog"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-dialog"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-dropdown-menu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-label"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-popover"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-radio-group"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-separator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-slot"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-hook-form",
+      "name": "react-hook-form"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "class-variance-authority"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cmdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "date-fns"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "input-otp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-day-picker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-timeago"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "recharts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwind-merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@stripe/stripe-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "jsx": {
+      "extension/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "radixui": {
+      "package/declared": 9
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "react-hook-form": {
+      "package/declared": 1
+     },
+     "shadcn": {
+      "file/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 5,
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "vercel",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "vercel-services",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "vpc",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "web",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "anthropic",
+      "name": "@ai-sdk/anthropic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "cloudflare",
+      "name": "@cloudflare/stream-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mcp",
+      "name": "@modelcontextprotocol/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "nextjs",
+      "name": "next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "openai",
+      "name": "@ai-sdk/openai"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "posthog",
+      "name": "posthog-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "posthog",
+      "name": "posthog-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-dialog"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-direction"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-toast"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-hook-form",
+      "name": "react-hook-form"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sentry",
+      "name": "@sentry/nextjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackquery",
+      "name": "@tanstack/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ai-sdk/google"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ai-sdk/mcp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ai-sdk/otel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ai-sdk/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@date-fns/utc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@dnd-kit/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@dnd-kit/sortable"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@dnd-kit/utilities"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mdx-js/loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mdx-js/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@next/mdx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@next/third-parties"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/exporter-trace-otlp-http"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/sdk-trace-base"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@posthog/ai"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@posthog/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@shikijs/rehype"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@stripe/react-stripe-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@stripe/stripe-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@stylexjs/stylex"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/forms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tailwindcss/typography"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-table"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ai"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "big.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "class-variance-authority"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "date-fns"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "dom-to-image"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "event-source-plus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "eventemitter3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "gsap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "hash-wasm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "import-in-the-middle"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "markdown-to-jsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "motion"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nanoid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "next-themes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nuqs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-dropzone"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-qr-code"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "recharts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rehype-slug"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remark-frontmatter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remark-gfm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "require-in-the-middle"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "shiki"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "slugify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwind-merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwindcss-radix"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tw-animate-css"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsdom",
+      "name": "jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "playwright"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/jest-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@stylexjs/babel-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@stylexjs/postcss-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/big.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/dom-to-image"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/mdx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript/typescript6"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitest/coverage-v8"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-react-compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "msw"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-tsconfig-paths"
+     }
+    ],
+    "mentioned": [
+     "cloudflare.turnstile"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "anthropic": {
+      "package/declared": 1
+     },
+     "cloudflare": {
+      "env/mentioned": 1,
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 4
+     },
+     "jsdom": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 264
+     },
+     "mcp": {
+      "package/declared": 1
+     },
+     "nextjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "openai": {
+      "package/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1
+     },
+     "playwright": {
+      "package/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "posthog": {
+      "package/declared": 2
+     },
+     "radixui": {
+      "package/declared": 3
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "react-hook-form": {
+      "package/declared": 1
+     },
+     "sentry": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "tanstackquery": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 2
+     },
+     "typescript": {
+      "extension/declared": 280,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "vercel": {
+      "file/declared": 1
+     },
+     "vitest": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 18,
+   "scope": 229
+  },
+  "technologies": [
+   "alembic",
+   "anthropic",
+   "aws",
+   "aws.athena",
+   "aws.cloudfront",
+   "aws.cloudwatch",
+   "aws.dynamodb",
+   "aws.ecr",
+   "aws.ecs",
+   "aws.elasticache",
+   "aws.glue",
+   "aws.kms",
+   "aws.lambda",
+   "aws.s3",
+   "aws.secretsmanager",
+   "aws.sns",
+   "aws.sqs",
+   "babel",
+   "bash",
+   "betterauth",
+   "boto3",
+   "bunsh",
+   "caddy",
+   "clickhouse",
+   "cloudflare",
+   "cloudflare.workers",
+   "css",
+   "daisyui",
+   "dependabot",
+   "docker",
+   "docker-compose",
+   "dotenv",
+   "effectjs",
+   "esbuild",
+   "expo-router",
+   "expodev",
+   "expojs",
+   "fastapi",
+   "firecrawl",
+   "github.actions",
+   "grafana",
+   "hatch",
+   "hatchling",
+   "htmx",
+   "httpx",
+   "hyperscript",
+   "javascript",
+   "jest",
+   "jinja",
+   "jsdom",
+   "jsx",
+   "just",
+   "locust",
+   "lucideicons",
+   "materialui",
+   "mcp",
+   "mintlify",
+   "muiicons",
+   "mypy",
+   "nextjs",
+   "nix",
+   "node-test",
+   "nodejs",
+   "nuxtjs",
+   "nvm",
+   "openai",
+   "openapi",
+   "oxlint",
+   "pillow",
+   "playwright",
+   "pnpm",
+   "polarsh",
+   "postcss",
+   "postgresql",
+   "posthog",
+   "prometheus",
+   "pydantic",
+   "pypi",
+   "pytest",
+   "pytest-cov",
+   "python",
+   "radixui",
+   "react",
+   "react-dom",
+   "react-hook-form",
+   "react-native",
+   "react-navigation",
+   "reactemail",
+   "redis",
+   "render",
+   "ruff",
+   "sentry",
+   "shadcn",
+   "slack",
+   "sqlalchemy",
+   "sqlite",
+   "starlette",
+   "stripe",
+   "swift",
+   "swiftui",
+   "tailwind",
+   "tanstackquery",
+   "tanstackstart",
+   "taskipy",
+   "terraform",
+   "testinglibrary",
+   "turborepo",
+   "typer",
+   "typescript",
+   "uv",
+   "uvicorn",
+   "vercel",
+   "vite",
+   "vitest",
+   "vuejs",
+   "zod"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "clients/adapters/better-auth/example/package.json#scripts.start",
+    "image": false,
+    "line": 8,
+    "mode": "start",
+    "program": "pnpm",
+    "root": "clients/adapters/better-auth/example",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "clients/apps/app/package.json#scripts.start",
+    "image": false,
+    "line": 6,
+    "mode": "start",
+    "program": "pnpm",
+    "root": "clients/apps/app",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "clients/apps/orbit/package.json#scripts.start",
+    "image": false,
+    "line": 8,
+    "mode": "start",
+    "program": "pnpm",
+    "root": "clients/apps/orbit",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "8aed1d11d1929e904867b2cba5a08da191078eff0cc7333a08e0586dccb94ecc",
+    "declared_in": "clients/apps/web/package.json#scripts.start",
+    "image": false,
+    "line": 10,
+    "mode": "start",
+    "program": "pnpm",
+    "root": "clients/apps/web",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "clients/adapters/better-auth/example/package.json#scripts.dev",
+    "image": false,
+    "line": 6,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "clients/adapters/better-auth/example",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "clients/adapters/better-auth/package.json#scripts.dev",
+    "image": false,
+    "line": 44,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "clients/adapters/better-auth",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "clients/adapters/nuxt/package.json#scripts.dev",
+    "image": false,
+    "line": 38,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "clients/adapters/nuxt",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "clients/adapters/nuxt/playground/package.json#scripts.dev",
+    "image": false,
+    "line": 6,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "clients/adapters/nuxt/playground",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "clients/apps/demo-app/package.json#scripts.dev",
+    "image": false,
+    "line": 5,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "clients/apps/demo-app",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "clients/apps/mcp/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "clients/apps/mcp",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "clients/apps/orbit/package.json#scripts.dev",
+    "image": false,
+    "line": 6,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "clients/apps/orbit",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "clients/apps/web/package.json#scripts.dev",
+    "image": false,
+    "line": 8,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "clients/apps/web",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "clients/package.json#scripts.dev",
+    "image": false,
+    "line": 6,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "clients",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "docs/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "docs",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "handbook/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "handbook",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "d723ace6ec61c9b93c61c22683970c85a86f94309d20e634c065b5e4b955bf95",
+    "declared_in": "server/emails/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "pnpm",
+    "root": "server/emails",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   "clients/apps/app": [
+    "android"
+   ]
+  }
+ }
+}

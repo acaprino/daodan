@@ -1,0 +1,2011 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "microservices-demo",
+  "commit": "097f332bca595d1fa12c1550cf993467bbf5dab3",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "4a1c08398d19c0c339343e3f0a7b698f9545d46eeba285881fe09b6f273bdab3",
+   "premap": "697c159c41011d62a0fba3963a2b110c0ff4c855596afd0f4834164d78712bc9",
+   "stack": "3cb2d2b94af9a567a429826092e5e895adbddb6fd7e18521b7dcf25a5313872b",
+   "technologies": "785ef45e7c0fb22fa8c9cd7ba047272da68e64521985a44e96ab20b29af05a65"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_unreadable": 1,
+    "model_not_run": 9,
+    "model_unit_missing": 10,
+    "toolchain_undeclared": 1
+   },
+   "premap": {
+    "code_outside_units": 10,
+    "manifest_unreadable": 1,
+    "model_not_run": 9,
+    "model_unit_missing": 10,
+    "no_analyzer": 4,
+    "not_executed": 2,
+    "profile_mechanism_not_supported": 1,
+    "test_script_placeholder": 2,
+    "toolchain_undeclared": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 13
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 13
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.005,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.049,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.012,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.019,
+    "state": "ran"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "not_run"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.044,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.005,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.062,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.043,
+    "state": "not_run"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/GoogleCloudPlatform/microservices-demo",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.0,
+   "snapshot": 4.7
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "emailservice",
+   "kind": "python-project",
+   "languages": [
+    "html",
+    "python"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "src/emailservice",
+   "source_files": 6,
+   "surfaces": [],
+   "unit": "emailservice",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "flask"
+   ],
+   "has_tool_start": false,
+   "id": "loadgenerator",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "src/loadgenerator",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "loadgenerator",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "aspnetcore"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "csharp",
+    "css",
+    "go",
+    "html",
+    "java",
+    "javascript",
+    "python"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 61,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "recommendationservice",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "src/recommendationservice",
+   "source_files": 5,
+   "surfaces": [],
+   "unit": "recommendationservice",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "flask"
+   ],
+   "has_tool_start": false,
+   "id": "shoppingassistantservice",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": null,
+   "provenance": "build",
+   "root": "src/shoppingassistantservice",
+   "source_files": 1,
+   "surfaces": [],
+   "unit": "shoppingassistantservice",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "terraform@.github/terraform",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": ".github/terraform/main.tf",
+   "provenance": "build",
+   "root": ".github/terraform",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "terraform@.github/terraform",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "terraform"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "terraform@terraform",
+   "kind": "terraform-root",
+   "languages": [],
+   "manifest": "terraform/main.tf",
+   "provenance": "build",
+   "root": "terraform",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "terraform@terraform",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "emailservice",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "grpc",
+      "name": "grpcio"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "opentelemetry",
+      "name": "opentelemetry-distro"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "protobuf",
+      "name": "protobuf"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-api-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-auth"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-cloud-trace"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "googleapis-common-protos"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "grpcio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "grpcio-health-checking"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "grpcio-status"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-api"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-distro"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-common"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-common"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-proto"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-semantic-conventions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "proto-plus"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyasn1"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyasn1-modules"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pycparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-json-logger"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wrapt"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "googlefonts": {
+      "source/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 1
+     },
+     "pip": {
+      "source/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "python": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "loadgenerator",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "flask",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "locust",
+      "name": "locust"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "socketio",
+      "name": "python-socketio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "bidict"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "blinker"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "brotli"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "configargparse"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "faker"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flask-cors"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flask-login"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "gevent"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "geventhttpclient"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "greenlet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "h11"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "iniconfig"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "itsdangerous"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "locust"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "msgpack"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pluggy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "psutil"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-engineio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyzmq"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "simple-websocket"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tzdata"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "websocket-client"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "werkzeug"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wsproto"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "zope-event"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "zope-interface"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "flask": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "locust": {
+      "package/declared": 1
+     },
+     "pip": {
+      "source/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "socketio": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "gcp",
+      "name": "google-github-actions/auth"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "gcp",
+      "name": "google-github-actions/get-gke-credentials"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "gcp",
+      "name": "google-github-actions/setup-gcloud"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "terraform",
+      "name": "hashicorp/setup-terraform"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-dotnet"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-go"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "kubevious/cli"
+     },
+     {
+      "ecosystem": "go",
+      "id": "gcp",
+      "name": "cloud.google.com/go/compute/metadata"
+     },
+     {
+      "ecosystem": "go",
+      "id": "gcp",
+      "name": "cloud.google.com/go/secretmanager"
+     },
+     {
+      "ecosystem": "go",
+      "id": "grpc",
+      "name": "google.golang.org/grpc"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
+     },
+     {
+      "ecosystem": "go",
+      "id": "opentelemetry",
+      "name": "go.opentelemetry.io/otel/sdk"
+     },
+     {
+      "ecosystem": "go",
+      "id": "postgresql",
+      "name": "github.com/jackc/pgx/v5"
+     },
+     {
+      "ecosystem": "go",
+      "id": "protobuf",
+      "name": "google.golang.org/protobuf"
+     },
+     {
+      "ecosystem": "go",
+      "name": "cloud.google.com/go/alloydbconn"
+     },
+     {
+      "ecosystem": "go",
+      "name": "cloud.google.com/go/profiler"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/go-playground/validator/v10"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/golang/protobuf"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/google/uuid"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/mux"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/pkg/errors"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/sirupsen/logrus"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
+     },
+     {
+      "ecosystem": "go",
+      "name": "go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/net"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "grpc",
+      "name": "io.grpc:grpc-netty"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "grpc",
+      "name": "io.grpc:grpc-stub"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jackson",
+      "name": "com.fasterxml.jackson.core:jackson-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jackson",
+      "name": "com.fasterxml.jackson.core:jackson-databind"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "protobuf",
+      "name": "com.google.protobuf:com.google.protobuf.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "protobuf",
+      "name": "com.google.protobuf:protobuf-java"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.diffplug.spotless:com.diffplug.spotless.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.api.grpc:proto-google-common-protos"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.grpc:grpc-census"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.grpc:grpc-protobuf"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.grpc:grpc-services"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.netty:netty-tcnative-boringssl-static"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "javax.annotation:javax.annotation-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.logging.log4j:log4j-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "gcp",
+      "name": "@google-cloud/profiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "grpc",
+      "name": "@grpc/grpc-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "grpc",
+      "name": "@grpc/proto-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/sdk-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/semantic-conventions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "pino",
+      "name": "pino"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/exporter-trace-otlp-grpc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/instrumentation-grpc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@opentelemetry/resources"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "async"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "google-protobuf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "simple-card-validator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "xml2js"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.TestHost"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "grpc",
+      "name": "Grpc.AspNetCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "grpc",
+      "name": "Grpc.Net.Client"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "postgresql",
+      "name": "Npgsql"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit.v3"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Google.Cloud.SecretManager.V1"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Google.Cloud.Spanner.Data"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Grpc.HealthCheck"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Caching.StackExchangeRedis"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "xunit.runner.visualstudio"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 25,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 2
+     },
+     "bash": {
+      "extension/declared": 8
+     },
+     "csharp": {
+      "extension/declared": 4
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 8,
+      "package/declared": 2
+     },
+     "dotnet": {
+      "file/declared": 2
+     },
+     "gcp": {
+      "package/declared": 12
+     },
+     "gcp.gce": {
+      "package/declared": 1
+     },
+     "gcp.gke": {
+      "package/declared": 2
+     },
+     "gcp.secretmanager": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 10
+     },
+     "golang": {
+      "extension/declared": 7,
+      "file/declared": 7,
+      "package/declared": 4
+     },
+     "googlefonts": {
+      "source/declared": 2
+     },
+     "gradle": {
+      "file/declared": 1
+     },
+     "grpc": {
+      "package/declared": 12
+     },
+     "helm": {
+      "file/declared": 1
+     },
+     "istio": {
+      "source/declared": 1
+     },
+     "jackson": {
+      "package/declared": 2
+     },
+     "java": {
+      "extension/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "kubernetes": {
+      "file/declared": 21
+     },
+     "msbuild": {
+      "file/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 2,
+      "package/declared": 2
+     },
+     "npm": {
+      "file/declared": 2
+     },
+     "nuget": {
+      "file/declared": 2
+     },
+     "opentelemetry": {
+      "package/declared": 15
+     },
+     "pino": {
+      "package/declared": 2
+     },
+     "postgresql": {
+      "package/declared": 2
+     },
+     "protobuf": {
+      "package/declared": 6
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "terraform": {
+      "package/declared": 1
+     },
+     "xunit": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "recommendationservice",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "grpc",
+      "name": "grpcio"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "opentelemetry",
+      "name": "opentelemetry-distro"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "protobuf",
+      "name": "protobuf"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-api-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-auth"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "googleapis-common-protos"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "grpcio-health-checking"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-api"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-distro"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-common"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-common"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-exporter-otlp-proto-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-instrumentation-grpc"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-proto"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-semantic-conventions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "proto-plus"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyasn1"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyasn1-modules"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pycparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-json-logger"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "rsa"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "wrapt"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 1
+     },
+     "pip": {
+      "source/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "python": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "shoppingassistantservice",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "flask",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "gcp",
+      "name": "google-cloud-secret-manager"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "gcp",
+      "name": "google-cloud-storage"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "geminiai",
+      "name": "langchain-google-genai"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "grpc",
+      "name": "grpcio"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "langchain",
+      "name": "langchain"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "langchain-corporate",
+      "name": "langsmith"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pillow",
+      "name": "pillow"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "postgresql",
+      "name": "psycopg"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "postgresql",
+      "name": "psycopg-pool"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "protobuf",
+      "name": "protobuf"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pydantic",
+      "name": "pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "sqlalchemy",
+      "name": "sqlalchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "aiofiles"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "annotated-types"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "anyio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "asyncpg"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "blinker"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cffi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "distro"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "filetype"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "flask"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-api-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-auth"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-cloud-alloydb"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-cloud-alloydb-connector"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-cloud-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-cloud-monitoring"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-cloud-secret-manager"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-crc32c"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-genai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "google-resumable-media"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "googleapis-common-protos"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "greenlet"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "grpc-google-iam-v1"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "grpcio-status"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "h11"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpcore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpcore2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpx2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "itsdangerous"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jsonpatch"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jsonpointer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain-google-alloydb-pg"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain-google-genai"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain-postgres"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain-protocol"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langgraph"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langgraph-checkpoint"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langgraph-prebuilt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langgraph-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "meteorjson"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-api"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "opentelemetry-semantic-conventions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "ormsgpack"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pgvector"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pillow"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "proto-plus"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "psycopg-binary"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyasn1"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pyasn1-modules"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pycparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pydantic-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "requests-toolbelt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "sniffio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tenacity"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "truststore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-inspection"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "uuid-utils"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "websockets"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "werkzeug"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "xxhash"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "zstandard"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "flask": {
+      "package/declared": 1
+     },
+     "gcp": {
+      "package/declared": 2
+     },
+     "gcp.gcs": {
+      "package/declared": 1
+     },
+     "gcp.secretmanager": {
+      "package/declared": 1
+     },
+     "geminiai": {
+      "package/declared": 1
+     },
+     "grpc": {
+      "package/declared": 1
+     },
+     "httpx": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "langchain": {
+      "package/declared": 1
+     },
+     "langchain-corporate": {
+      "package/declared": 1
+     },
+     "numpy": {
+      "package/declared": 1
+     },
+     "pillow": {
+      "package/declared": 1
+     },
+     "pip": {
+      "source/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 2
+     },
+     "protobuf": {
+      "package/declared": 1
+     },
+     "pydantic": {
+      "package/declared": 1
+     },
+     "python": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "pyyaml": {
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "sqlalchemy": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "terraform@.github/terraform",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gcp": {
+      "package/declared": 2
+     },
+     "gcp.gcs": {
+      "package/declared": 1
+     },
+     "gcp.gke": {
+      "package/declared": 1
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "terraform@terraform",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "gcp": {
+      "package/declared": 2
+     },
+     "gcp.gke": {
+      "package/declared": 1
+     },
+     "gcp.memorystore": {
+      "package/declared": 1
+     },
+     "terraform": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 26,
+   "scope": 68
+  },
+  "technologies": [
+   "aspnetcore",
+   "bash",
+   "click",
+   "csharp",
+   "css",
+   "docker",
+   "dotnet",
+   "flask",
+   "gcp",
+   "gcp.gce",
+   "gcp.gcs",
+   "gcp.gke",
+   "gcp.memorystore",
+   "gcp.secretmanager",
+   "geminiai",
+   "github.actions",
+   "golang",
+   "googlefonts",
+   "gradle",
+   "grpc",
+   "helm",
+   "httpx",
+   "istio",
+   "jackson",
+   "java",
+   "javascript",
+   "jinja",
+   "kubernetes",
+   "langchain",
+   "langchain-corporate",
+   "locust",
+   "msbuild",
+   "nodejs",
+   "npm",
+   "nuget",
+   "numpy",
+   "opentelemetry",
+   "pillow",
+   "pino",
+   "pip",
+   "postgresql",
+   "protobuf",
+   "pydantic",
+   "pytest",
+   "python",
+   "pyyaml",
+   "requests",
+   "socketio",
+   "sqlalchemy",
+   "terraform",
+   "xunit"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

@@ -1,0 +1,394 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "streamlit-llm-examples",
+  "commit": "7cf260745675e41f92e7436d3777aafdab9dad9f",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "974b6c9079ac01282f4c623053b6ab50ced416b630951154ba02fd729388bdf5",
+   "premap": "14bdb1929f8cac08fbcf04ba2aa7595a9f05484572c5c6601c3aaa87504af07b",
+   "stack": "c3257ab4d6b6cd126e561cf0f9ae1ce26f56b8de8505cbb6b8bc56b79d2f4515",
+   "technologies": "5c4c3c111c22a793c756defa4281e16388acee51a176064456fce1ae4f1576b5"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 2
+   },
+   "premap": {
+    "model_not_run": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "ran"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.004,
+    "state": "not_run"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/streamlit/llm-examples",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.4,
+   "snapshot": 0.9
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 3,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "streamlit"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "requirements.txt",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 7,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pmeier/pytest-results-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "streamlit/streamlit-app-action"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "anthropic",
+      "name": "anthropic"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "langchain",
+      "name": "langchain"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "mypy",
+      "name": "mypy"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "openai",
+      "name": "openai"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pre-commit",
+      "name": "pre-commit"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "streamlit",
+      "name": "streamlit"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "black"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "duckduckgo-search"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "langchain-community"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "streamlit-feedback"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "trubrics"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "watchdog"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "anthropic": {
+      "package/declared": 1
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 1
+     },
+     "langchain": {
+      "package/declared": 1
+     },
+     "mypy": {
+      "package/declared": 1
+     },
+     "openai": {
+      "package/declared": 1
+     },
+     "pre-commit": {
+      "package/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "streamlit": {
+      "package/declared": 1,
+      "source/declared": 7
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 8
+  },
+  "technologies": [
+   "anthropic",
+   "devcontainers",
+   "github.actions",
+   "langchain",
+   "mypy",
+   "openai",
+   "pre-commit",
+   "pytest",
+   "python",
+   "streamlit"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "a55adb72acc18813e4ef10c67896019c96cde15e15d114202b8bd23f1cc5f66c",
+    "declared_in": ".devcontainer/devcontainer.json:30",
+    "image": false,
+    "line": 30,
+    "mode": "dev",
+    "program": "streamlit",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

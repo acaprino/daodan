@@ -1,0 +1,929 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "eshop-support",
+  "commit": "1a772ff84f750167c020fc8b678b7433290ba783",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "5041bc42b424540c26715bd9d03d74540df75ba4779bf3a12d0e3dab4b69f8fb",
+   "premap": "400a0e2f94e55fbb31ce440566746fbb98ea036c435ae1cb7cb1f8b3ab045d67",
+   "stack": "690bcf3d727765c8367dd85763dec02ec6da18178687d3022a891c9f6a49359c",
+   "technologies": "f27094a631042b1e5a3e11897796b3b66dc23c1289f8fedcc7c25d78d44d9131"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 3,
+    "model_unit_missing": 12
+   },
+   "premap": {
+    "code_outside_units": 14,
+    "model_not_run": 3,
+    "model_unit_missing": 12
+   },
+   "stack": {
+    "host_values_unreadable": 6
+   },
+   "technologies": {
+    "host_values_unreadable": 6
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.011,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.014,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.011,
+    "state": "not_run"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/dotnet/eShopSupport",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 4.3,
+   "snapshot": 12.7
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "fastapi",
+    "starlette"
+   ],
+   "has_tool_start": false,
+   "id": "pythoninference",
+   "kind": "python-project",
+   "languages": [
+    "python"
+   ],
+   "manifest": "src/PythonInference/requirements.txt",
+   "provenance": "build",
+   "root": "src/PythonInference",
+   "source_files": 3,
+   "surfaces": [],
+   "unit": "PythonInference",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "aspnetcore",
+    "dotnet-aspire",
+    "duende-identityserver"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "csharp",
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 224,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.App"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Authentication.JwtBearer"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Authentication.OpenIdConnect"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.Components.QuickGrid"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Azure.Storage.Blobs"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.AppHost"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.Azure.Storage"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.Qdrant"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.Redis"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Hosting.Testing"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.Npgsql.EntityFrameworkCore.PostgreSQL"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "dotnet-aspire",
+      "name": "Aspire.StackExchange.Redis"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "duende-identityserver",
+      "name": "Duende.IdentityServer"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Exporter.OpenTelemetryProtocol"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Extensions.Hosting"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Instrumentation.AspNetCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Instrumentation.Http"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "opentelemetry",
+      "name": "OpenTelemetry.Instrumentation.Runtime"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "playwright",
+      "name": "Microsoft.Playwright"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "xunit",
+      "name": "xunit"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Azure.AI.OpenAI"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "IdentityModel"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Markdown2Pdf"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.AI"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.AI.Evaluation"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.AI.Evaluation.Quality"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.AI.Evaluation.Reporting"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.AI.Ollama"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.AI.OpenAI"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Configuration.Json"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Hosting"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.Http.Resilience"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.ServiceDiscovery"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.FluentUI.AspNetCore.Components"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.FluentUI.AspNetCore.Components.DataGrid.EntityFrameworkAdapter"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.FluentUI.AspNetCore.Components.Icons"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.ML.Tokenizers"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.ML.Tokenizers.Data.O200kBase"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.NET.Test.Sdk"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.SemanticKernel.Connectors.Qdrant"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.SemanticKernel.Core"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "PdfPig"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Serilog.AspNetCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SmartComponents.AspNetCore"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SmartComponents.LocalEmbeddings"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "SmartComponents.LocalEmbeddings.SemanticKernel"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "StatefulReconnection"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "xunit.runner.visualstudio"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "aspnetcore": {
+      "package/declared": 9
+     },
+     "csharp": {
+      "extension/declared": 39
+     },
+     "css": {
+      "extension/declared": 11
+     },
+     "dotnet": {
+      "file/declared": 11
+     },
+     "dotnet-aspire": {
+      "package/declared": 11
+     },
+     "duende-identityserver": {
+      "package/declared": 1
+     },
+     "entity-framework-core": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 5
+     },
+     "msbuild": {
+      "file/declared": 11
+     },
+     "nuget": {
+      "file/declared": 11
+     },
+     "opentelemetry": {
+      "package/declared": 5
+     },
+     "playwright": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 2
+     },
+     "redis": {
+      "package/declared": 3
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "xunit": {
+      "package/declared": 2
+     }
+    }
+   },
+   {
+    "id": "pythoninference",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "id": "click",
+      "name": "click"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "fastapi",
+      "name": "fastapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "huggingface",
+      "name": "huggingface-hub"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "networkx",
+      "name": "networkx"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pillow",
+      "name": "pillow"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pydantic",
+      "name": "pydantic"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "rich",
+      "name": "rich"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "scikitlearn",
+      "name": "scikit-learn"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "scipy",
+      "name": "scipy"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "starlette",
+      "name": "starlette"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "typer",
+      "name": "typer"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "uvicorn",
+      "name": "uvicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "annotated-types"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "anyio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "certifi"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "charset-normalizer"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dnspython"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "email-validator"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "exceptiongroup"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fastapi-cli"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "filelock"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "fsspec"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "h11"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpcore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httptools"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "idna"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "intel-openmp"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "joblib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markdown-it-py"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markupsafe"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mdurl"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkl"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mpmath"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "orjson"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pydantic-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pygments"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-dotenv"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python-multipart"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "safetensors"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "sentence-transformers"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "shellingham"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "sniffio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "sympy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tbb"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "threadpoolctl"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tokenizers"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "torch"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "torchaudio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "torchvision"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tqdm"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "transformers"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "typing-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "ujson"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "urllib3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "watchfiles"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "websockets"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "click": {
+      "package/declared": 1
+     },
+     "fastapi": {
+      "package/declared": 1
+     },
+     "httpx": {
+      "package/declared": 1
+     },
+     "huggingface": {
+      "package/declared": 1
+     },
+     "jinja": {
+      "package/declared": 1
+     },
+     "networkx": {
+      "package/declared": 1
+     },
+     "numpy": {
+      "package/declared": 1
+     },
+     "pillow": {
+      "package/declared": 1
+     },
+     "pydantic": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 1,
+      "file/declared": 1
+     },
+     "pyyaml": {
+      "package/declared": 1
+     },
+     "requests": {
+      "package/declared": 1
+     },
+     "rich": {
+      "package/declared": 1
+     },
+     "scikitlearn": {
+      "package/declared": 1
+     },
+     "scipy": {
+      "package/declared": 1
+     },
+     "starlette": {
+      "package/declared": 1
+     },
+     "typer": {
+      "package/declared": 1
+     },
+     "uvicorn": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 7,
+   "scope": 26
+  },
+  "technologies": [
+   "aspnetcore",
+   "click",
+   "csharp",
+   "css",
+   "dotnet",
+   "dotnet-aspire",
+   "duende-identityserver",
+   "entity-framework-core",
+   "fastapi",
+   "httpx",
+   "huggingface",
+   "javascript",
+   "jinja",
+   "msbuild",
+   "networkx",
+   "nuget",
+   "numpy",
+   "opentelemetry",
+   "pillow",
+   "playwright",
+   "postgresql",
+   "pydantic",
+   "python",
+   "pyyaml",
+   "redis",
+   "requests",
+   "rich",
+   "scikitlearn",
+   "scipy",
+   "scss",
+   "starlette",
+   "typer",
+   "uvicorn",
+   "xunit"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

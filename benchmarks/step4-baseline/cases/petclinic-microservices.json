@@ -1,0 +1,686 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "petclinic-microservices",
+  "commit": "e8b747ab522721076cacb5cf688eb8a54ba8c5c9",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "2bd62b6af4a413247bb60c85051d6788ac328f1581d1f168ddb118c9a91df299",
+   "premap": "c1a269741de83761715d59ef41253305f20ad2a3d81de8f8c4bb78441c391286",
+   "stack": "aa7c1673fcae18b37ca29c499821dbd0fedbe4439f3176123882ca8304d4e7bc",
+   "technologies": "2ce38fc782526f434afa8bbde3e66c07b2c0f55a43e9e6e10d97bf2ed6a3b54d"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 4,
+    "model_unit_missing": 9
+   },
+   "premap": {
+    "code_outside_units": 15,
+    "model_not_run": 4,
+    "model_unit_missing": 9,
+    "no_analyzer": 3,
+    "profile_mechanism_not_supported": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.004,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.016,
+    "state": "not_run"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.005,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.004,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/spring-petclinic/spring-petclinic-microservices",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.6,
+   "snapshot": 2.8
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 17,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 11,
+   "frameworks": [
+    "spring-ai",
+    "spring-boot",
+    "spring-boot-admin",
+    "spring-cloud-config",
+    "spring-cloud-gateway",
+    "spring-cloud-netflix",
+    "spring-data-jpa",
+    "spring-mvc",
+    "vue"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "css",
+    "html",
+    "java",
+    "javascript",
+    "sql"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 106,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/azure-cli"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/docker-in-docker"
+     },
+     {
+      "ecosystem": "devcontainer-feature",
+      "name": "ghcr.io/devcontainers/features/java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "bootstrap",
+      "name": "org.webjars:bootstrap"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "dompurify",
+      "name": "org.webjars.npm:dompurify"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "fontawesome",
+      "name": "org.webjars.npm:font-awesome"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "hibernate",
+      "name": "org.springframework.boot:spring-boot-starter-data-jpa"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "hsqldb",
+      "name": "org.hsqldb:hsqldb"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-api"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "marked",
+      "name": "org.webjars.npm:marked"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.springframework.boot:spring-boot-starter-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.springframework.boot:spring-boot-starter-webflux-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc-test"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mysql",
+      "name": "com.mysql:mysql-connector-j"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "resilience4j",
+      "name": "io.github.resilience4j:resilience4j-micrometer"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "resilience4j",
+      "name": "org.springframework.cloud:spring-cloud-starter-circuitbreaker-reactor-resilience4j"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-ai",
+      "name": "org.springframework.ai:spring-ai-starter-model-openai"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-ai",
+      "name": "org.springframework.ai:spring-ai-vector-store"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-configuration-processor"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-devtools"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-actuator"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-cache"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-parent"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-restclient"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-webmvc"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot",
+      "name": "org.springframework.boot:spring-boot-starter-zipkin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-boot-admin",
+      "name": "de.codecentric:spring-boot-admin-starter-server"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-config",
+      "name": "org.springframework.cloud:spring-cloud-config-server"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-config",
+      "name": "org.springframework.cloud:spring-cloud-starter-config"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-gateway",
+      "name": "org.springframework.cloud:spring-cloud-starter-gateway-server-webflux"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-netflix",
+      "name": "org.springframework.cloud:spring-cloud-starter-netflix-eureka-client"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "spring-cloud-netflix",
+      "name": "org.springframework.cloud:spring-cloud-starter-netflix-eureka-server"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "vue",
+      "name": "org.webjars.npm:vue"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "vue-router",
+      "name": "org.webjars.npm:vue-router"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.github.ben-manes.caffeine:caffeine"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.gitlab.haynes:libsass-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:mockwebserver3-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.squareup.okhttp3:okhttp"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:chaos-monkey-spring-boot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "de.codecentric:spring-boot-admin-server-ui"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.github.git-commit-id:git-commit-id-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:context-propagation"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "io.micrometer:micrometer-registry-prometheus"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.xml.bind:jakarta.xml.bind-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "javax.cache:cache-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "net.ttddyy.observation:datasource-micrometer-spring-boot"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-dependency-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-enforcer-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.glassfish.jaxb:jaxb-runtime"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jolokia:jolokia-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.ai:spring-ai-bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.cloud:spring-cloud-dependencies"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.springframework.samples:spring-petclinic-microservices"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.webjars:webjars-locator-lite"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "bootstrap": {
+      "package/declared": 1
+     },
+     "devcontainers": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 4
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "dompurify": {
+      "package/declared": 1
+     },
+     "fontawesome": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "grafana": {
+      "package/declared": 1
+     },
+     "hibernate": {
+      "package/declared": 4
+     },
+     "hsqldb": {
+      "package/declared": 4
+     },
+     "java": {
+      "extension/declared": 30
+     },
+     "javascript": {
+      "extension/declared": 6
+     },
+     "junit-jupiter": {
+      "package/declared": 19
+     },
+     "marked": {
+      "package/declared": 1
+     },
+     "maven": {
+      "file/declared": 9
+     },
+     "maven-central": {
+      "file/declared": 1
+     },
+     "mockito": {
+      "package/declared": 11
+     },
+     "mysql": {
+      "package/declared": 4
+     },
+     "prometheus": {
+      "package/declared": 1
+     },
+     "resilience4j": {
+      "package/declared": 3
+     },
+     "scss": {
+      "extension/declared": 1
+     },
+     "spring-ai": {
+      "package/declared": 2
+     },
+     "spring-boot": {
+      "package/declared": 44
+     },
+     "spring-boot-admin": {
+      "package/declared": 1
+     },
+     "spring-cloud-config": {
+      "package/declared": 8
+     },
+     "spring-cloud-gateway": {
+      "package/declared": 2
+     },
+     "spring-cloud-netflix": {
+      "package/declared": 7
+     },
+     "spring-data-jpa": {
+      "package/declared": 4
+     },
+     "spring-mvc": {
+      "package/declared": 4
+     },
+     "vue": {
+      "package/declared": 1
+     },
+     "vue-router": {
+      "package/declared": 1
+     },
+     "zipkin": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 9,
+   "scope": 23
+  },
+  "technologies": [
+   "bash",
+   "bootstrap",
+   "devcontainers",
+   "docker",
+   "docker-compose",
+   "dompurify",
+   "fontawesome",
+   "github.actions",
+   "grafana",
+   "hibernate",
+   "hsqldb",
+   "java",
+   "javascript",
+   "junit-jupiter",
+   "marked",
+   "maven",
+   "maven-central",
+   "mockito",
+   "mysql",
+   "prometheus",
+   "resilience4j",
+   "scss",
+   "spring-ai",
+   "spring-boot",
+   "spring-boot-admin",
+   "spring-cloud-config",
+   "spring-cloud-gateway",
+   "spring-cloud-netflix",
+   "spring-data-jpa",
+   "spring-mvc",
+   "vue",
+   "vue-router",
+   "zipkin"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

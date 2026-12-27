@@ -1,0 +1,572 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "notepad-next",
+  "commit": "594670bc397a7319cded5e95114105576b095af3",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "606b5eb549dc4db787737e384d694ac449610efc4110373fbdb8846f6efc4a90",
+   "premap": "cac41dfa50dae32e264e5e3c4235beb189cfe5163764222ac2054513642a9bae",
+   "stack": "a52fd8a9617bad345a2165a0792660a0b90df25b7126cf44229e1d9697c94e96",
+   "technologies": "968c52ca2e1e4751f155ba3e80ec227ecaf2476608ae4f35cb7a1325f8b5274b"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 2,
+    "model_unit_missing": 11
+   },
+   "premap": {
+    "code_outside_units": 3,
+    "model_not_run": 2,
+    "model_unit_missing": 11,
+    "no_analyzer": 41
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 6
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 6
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.022,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.016,
+    "state": "not_run"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.069,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.021,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.025,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.022,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/dail8859/NotepadNext",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.6,
+   "snapshot": 53.0
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "lexilla",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "thirdparty/lexilla/src/Lexilla.vcxproj",
+   "provenance": "build",
+   "root": "thirdparty/lexilla/src",
+   "source_files": 2,
+   "surfaces": [],
+   "unit": "Lexilla",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "scintilla",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "thirdparty/scintilla/win32/Scintilla.vcxproj",
+   "provenance": "build",
+   "root": "thirdparty/scintilla/win32",
+   "source_files": 15,
+   "surfaces": [],
+   "unit": "Scintilla",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "testlexers",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "thirdparty/lexilla/test/TestLexers.vcxproj",
+   "provenance": "build",
+   "root": "thirdparty/lexilla/test",
+   "source_files": 43,
+   "surfaces": [],
+   "unit": "TestLexers",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "unittester@thirdparty/lexilla/test/unit",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "thirdparty/lexilla/test/unit/UnitTester.vcxproj",
+   "provenance": "build",
+   "root": "thirdparty/lexilla/test/unit",
+   "source_files": 10,
+   "surfaces": [],
+   "unit": "UnitTester@thirdparty/lexilla/test/unit",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "msbuild"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "unittester@thirdparty/scintilla/test/unit",
+   "kind": "msbuild-project",
+   "languages": [],
+   "manifest": "thirdparty/scintilla/test/unit/UnitTester.vcxproj",
+   "provenance": "build",
+   "root": "thirdparty/scintilla/test/unit",
+   "source_files": 18,
+   "surfaces": [],
+   "unit": "UnitTester@thirdparty/scintilla/test/unit",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 22,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "gtk"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "c",
+    "cpp",
+    "css",
+    "python"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 672,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "lexilla",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     },
+     "xcode": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/labeler"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "codespell-project/actions-codespell"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "egor-tensin/vs-shell"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jdpurcell/install-qt-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "jurplel/install-qt-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "repolevedavaj/install-nsis"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "stefanzweifel/git-auto-commit-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal2009/winget-releaser"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 4
+     },
+     "c": {
+      "extension/declared": 8
+     },
+     "cmake": {
+      "file/declared": 11
+     },
+     "cplusplus": {
+      "extension/declared": 12
+     },
+     "crowdin": {
+      "file/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 6
+     },
+     "gitlab.ci": {
+      "file/declared": 1
+     },
+     "gtk": {
+      "source/declared": 1
+     },
+     "lua": {
+      "extension/declared": 1
+     },
+     "objectivec": {
+      "source/declared": 2
+     },
+     "python": {
+      "extension/declared": 11
+     },
+     "travisci": {
+      "file/declared": 1
+     },
+     "xcode": {
+      "file/declared": 2
+     }
+    }
+   },
+   {
+    "id": "scintilla",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "msbuild": {
+      "file/declared": 1
+     },
+     "python": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "testlexers",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "css": {
+      "extension/declared": 1
+     },
+     "dart": {
+      "extension/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "php": {
+      "extension/declared": 1
+     },
+     "python": {
+      "extension/declared": 3
+     },
+     "ruby": {
+      "extension/declared": 1
+     },
+     "rust": {
+      "extension/declared": 1
+     }
+    }
+   },
+   {
+    "id": "unittester@thirdparty/lexilla/test/unit",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cplusplus": {
+      "extension/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "unittester@thirdparty/scintilla/test/unit",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "cplusplus": {
+      "extension/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 2,
+   "scope": 2
+  },
+  "technologies": [
+   "bash",
+   "c",
+   "cmake",
+   "cplusplus",
+   "crowdin",
+   "css",
+   "dart",
+   "dependabot",
+   "github.actions",
+   "gitlab.ci",
+   "gtk",
+   "lua",
+   "msbuild",
+   "objectivec",
+   "php",
+   "python",
+   "ruby",
+   "rust",
+   "travisci",
+   "xcode"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {
+   ".": [
+    "desktop"
+   ]
+  }
+ }
+}
