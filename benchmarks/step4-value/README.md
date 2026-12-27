@@ -2,11 +2,11 @@
 
 ## Status
 
-Measured on 27 December 2026 with no container. The owner accepted the [outcome](#result) the same day: `daodan.ui` and the
-selection of `runnable` stay, `hosts` and `stack_review` are
-[off in the analysis](../../docs/adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
-The redesign of the kind of `runnable`, also accepted, waits: [a later count](#runnable) shows that this measure does not
-settle it.
+Measured on 27 December 2026 with no container. The owner then set the direction: **the four calls stay**, and what is
+measured is what to give the model and how to ask
+([ADR](../../docs/adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)). The outcomes below
+are no longer keep or remove. They say which call gives too little as it asks today, and so where to try other facts and
+another question first. `hosts` and `stack_review` are out of the analysis until their new request is measured.
 
 ## Question
 

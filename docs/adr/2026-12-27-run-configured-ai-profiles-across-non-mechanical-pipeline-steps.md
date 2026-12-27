@@ -41,11 +41,17 @@ was about one of the 638 technologies the tools leave out.
   targets, with `provenance: "model"`, while leaving `technologies.json` untouched on disk.
 - **`hosts` and `stack_review` run only on request** (`daodan delegate hosts`, `daodan delegate stack_review`). No step asks
   them, whatever the settings, and no view reads `hosts-box.json` or `stack-review-box.json`: a record that an earlier
-  version left has no effect. Asking `stack_review` again in a pass is a new decision of the owner, after the crossing of
-  declared packages with the index is measured on projects with a complete index.
+  version left has no effect.
+- **The four calls of step 4 stay, and what is measured is how to ask** (the owner, 27 December 2026): «Non dobbiamo
+  concentrarci sul dire sì no, ma sul capire cosa dare e come porre la richiesta all'AI per avere il miglior risultato
+  possibile.» A call that gives too little gets other facts or another question, each variant measured against the one
+  before, and no measure removes a call. `hosts` and `stack_review` come back into the analysis with the request their
+  experiments choose: for the hosts the code of the call, its configuration and what a run contacts, for the stack the
+  missing technologies with the evidence of the index.
 
-  **Example.** The shop was analysed with an earlier version, which suggested Redis for its API. After the update the map
-  shows only the technologies its files declare, and the next analysis asks the model for the modules and the interfaces.
+  **Example.** The shop's code builds an address from two settings, and the host review saw only the file and the line:
+  its answer added no service. Until a variant that gives the model the call and the two settings is measured, the
+  analysis does not ask the review, and the map shows only what the shop's files declare.
 - **Step 7 (`run_and_observe`) indexes every non-source operational file for bounded reading**
   (`daodan/core/delegated_tasks/module_commands.py`, `_operational_files`). `FILES:` lists unparsed
   scripts (`.bat`, `.cmd`, `.ps1`, extensionless launchers), editor launch/task configs (`.vscode/tasks.json`,
@@ -65,9 +71,11 @@ was about one of the 638 technologies the tools leave out.
 
 ## Alternatives considered
 
-- **Keep `hosts` and `stack_review` in every pass:** rejected on the measure. Up to 64 calls a project corrected nothing.
-- **Delete the two tasks:** the benchmarks replay their questions, and the crossing with the index may give `stack_review`
-  evidence worth a judgement.
+- **Keep `hosts` and `stack_review` in every pass as they ask today:** rejected on the measure. Up to 64 calls a project
+  corrected nothing.
+- **Remove the two calls:** rejected by the owner. A weak answer says the request is wrong, not that the question is
+  useless.
+- **Ask them again at once, as before:** the owner chose to wait for the new request.
 - **Overwrite `technologies.json` with a model's suggestions:** rejected because Step 9 dependency security must never
   evaluate unverified model guesses as declared packages.
 - **Keep link rules, system map and cards only in `App._follow` or external MCP plugins:** rejected because CLI and MCP
