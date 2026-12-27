@@ -125,6 +125,9 @@ def _ask_json(
         else:
             missed("box_engine_failed", cause)
         return None
+    if outcome.get("truncated"):
+        missed("box_engine_failed", delegated_tasks.CUT)
+        return None
     try:
         parsed = delegated_tasks.answer_of(outcome.get("text") or "")
     except (ValueError, RecursionError):

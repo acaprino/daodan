@@ -34,9 +34,13 @@ States:
 **Example.** Cedar has no stack questions for its modules. With an engine configured,
 `stack_review` returns `ran` with an empty list of proposals and makes zero calls.
 
-Gaps of every task: `box_engine_failed` (a call failed, or the run was cancelled; after a provider fails a call as
-unreachable no further call is sent), `box_prompt_withheld` (masking could not run), `box_answer_malformed` (no JSON
-object, or one that breaks the schema) and `box_item_malformed` (one item of a list breaks the schema and is dropped).
+Gaps of every task: `box_engine_failed` (a call failed, its answer was cut before its end, or the run was cancelled;
+after a provider fails a call as unreachable no further call is sent), `box_prompt_withheld` (masking could not run),
+`box_answer_malformed` (no JSON object, or one that breaks the schema) and `box_item_malformed` (one item of a list
+breaks the schema and is dropped).
+
+**Example.** The model answers `{"commands": []} {"comm` and Mukade marks the reply `truncated`. The first object is
+whole, but the call gives nothing, its gap says the answer was cut, and the next analysis asks the task again.
 
 A registered task exposes `TASK`, `given(manifest)` and the functions that manage its record beside the
 manifest. Only tasks accepting a project root need `project(root)`. Private tasks require verified records.

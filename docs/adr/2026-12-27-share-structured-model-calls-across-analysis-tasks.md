@@ -11,6 +11,9 @@ failed secret check produces a `box_prompt_withheld` gap in a delegated task and
 `ui_model_error` gap in UI detection.
 The callers also have different reasons to ask again and different records to publish.
 
+Every reader of a reply already discards one that Mukade marks `truncated`, each with its own check. The rest of
+this proposal is not built.
+
 ## Decision
 
 Share the implementation behind the existing `ask(system, schema, text)` callback in

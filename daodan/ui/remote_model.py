@@ -507,6 +507,12 @@ class RemoteModel:
                 detail=f"mukade remote error at {self.endpoint}: {detail}",
                 remedy="check that the local server is running and serving the configured UI model",
             ),)
+        if payload.get("truncated"):
+            return (), (Gap(
+                kind=MODEL_ERROR_GAP_KIND,
+                detail=f"mukade says the answer from {self.endpoint} was cut before its end: nothing of it is used",
+                remedy="raise max_tokens or use a model with a longer output",
+            ),)
         text = payload.get("text")
         if not isinstance(text, str):
             return (), (Gap(kind=MODEL_MALFORMED_GAP_KIND, detail="mukade response missing text"),)

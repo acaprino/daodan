@@ -326,14 +326,14 @@ No text leaves the machine and no secret check runs.
 |---|---|
 | `box_engine_unavailable`, `box_setting_invalid` | no engine is set for a delegated task (the record is a stub); its setting cannot be read |
 | `box_prompt_withheld` | The secret check could not read the text; the call is not sent |
-| `box_engine_failed` | the engine failed, was cancelled, or was unreachable twice (no further call of the task, or of the Step 6 or 8 consolidation, is sent) |
+| `box_engine_failed` | the engine failed, was cancelled, gave an answer Mukade says is cut (`truncated`: nothing of it is used, even when its first object is whole), or was unreachable twice (no further call of the task, or of the Step 6 or 8 consolidation, is sent) |
 | `box_answer_malformed`, `box_item_malformed` | the answer, or one item of it, breaks the schema |
 | `box_commands_dropped` | `commands.check` did not find the command in the project |
 | `box_places_unchecked`, `box_evidence_partial` | no project was given to check against; Git could not list the files outside the snapshot |
 | `box_module_inconsistent` | a `runnable` answer contradicts the module taxonomy; the model's words are kept |
 | `box_modules_unanswered` | a unit or module no call answered; the record is asked again on the next run |
 | `ui_model_unavailable`, `ui_runtime_error` | no UI engine is configured; the configured one could not be built |
-| `ui_model_error` | the UI model call failed or its prompt could not be masked |
+| `ui_model_error` | the UI model call failed, its answer was cut, or its prompt could not be masked |
 | `ui_execution_deferred:<surface>` | a detected surface that the dynamic step does not run |
 | `routes-not-joined`, `routes-unavailable` | HTTP calls no single route answers; the links could not be computed |
 
