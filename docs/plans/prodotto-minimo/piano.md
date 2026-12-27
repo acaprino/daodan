@@ -388,11 +388,11 @@ Le quattro righe con il numero a lettera (41a, 50a, 59a e 69a) sono le attività
 | 67 | D19.2 Piano nativo, piano IA e correzioni a confronto | W7 | misura | D19.1, D07.3, D07.2 |  | Fatta · tre piani incompleti |
 | 68 | D19.3 Decidere se estendere la prova del piano IA | W7 | decisione | D19.2 |  | Fatta · prova estesa rinviata |
 | 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Sì | Fatta · 11/47 e 0/55 nodi, su riferimenti poi rivisti |
-| 69a | D20.4 Rifare le due mappe con una regola di decisione (nuova) | W7 | misura | D20.3 | Su richiesta | Da fare · accettata il 25 dicembre |
+| 69a | D20.4 Rifare le due mappe con una regola di decisione (nuova) | W7 | misura | D20.3 | Su richiesta | In corso · punteggio e regola |
 | 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna |  | Fatta · PR #162 |
-| 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 | Su richiesta | Da fare |
+| 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 | Su richiesta | In corso · controllo degli ingressi |
 | 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna |  | Fatta · PR #163 |
-| 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 | Su richiesta | Da fare |
+| 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 | Su richiesta | In corso · consegna dei gesti |
 | 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | W7 | decisione | D22.2, D16.2 |  | Da fare |
 | 75 | D09.4 Cancelli del motore prima di un nuovo feed | W8 | correzione | D09.2 | Su richiesta |  |
 | 76 | D09.3 Avvisi per Go, Maven e NuGet | W8 | estensione | D09.2, D09.4 | Su richiesta |  |
@@ -673,7 +673,7 @@ Stato dell'area nel foglio: In prova. Attività: 4, di cui 2 nel prodotto minimo
 | 47 | D20.1 Riprodurre le risposte rifiutate dalla mappa | W4 | misura | Nessuna | Fatta · PR #160 |
 | 48 | D20.2 Recuperare una risposta non valida | W4 | correzione | D20.1 | Fatta · PR #160 |
 | 69 | D20.3 Mappa generata contro due riferimenti indipendenti | W7 | misura | D20.2, D08.2 | Fatta · 11/47 e 0/55 nodi, su riferimenti poi rivisti |
-| 69a | D20.4 Rifare le due mappe con una regola di decisione (nuova) | W7 | misura | D20.3 | Da fare · accettata il 25 dicembre |
+| 69a | D20.4 Rifare le due mappe con una regola di decisione (nuova) | W7 | misura | D20.3 | In corso · punteggio e regola |
 
 ### 21 Revisione dello stack con IA · `daodan-verifica-stack-ia`
 
@@ -682,7 +682,7 @@ Stato dell'area nel foglio: In prova. Attività: 2, di cui 0 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 70 | D21.1 Quali errori arrivano al modello | W7 | misura | Nessuna | Fatta · PR #162 |
-| 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 | Da fare |
+| 71 | D21.2 Varianti di revisione dello stack | W7 | misura | D21.1 | In corso · controllo degli ingressi |
 
 ### 22 Navigazione guidata da IA · `daodan-guida-ui-ia`
 
@@ -691,7 +691,7 @@ Stato dell'area nel foglio: In prova. Attività: 5, di cui 0 nel prodotto minimo
 | N. | Attività | Wave | Funzione | Viene dopo | Stato |
 | --- | --- | --- | --- | --- | --- |
 | 72 | D22.1 Condizioni di un gesto autorizzato | W7 | misura | Nessuna | Fatta · PR #163 |
-| 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 | Da fare |
+| 73 | D22.2 Navigazione scritta e assistita su app reali | W7 | misura | D22.1, D11.2, D12.2 | In corso · consegna dei gesti |
 | 74 | D22.3 Decidere l’uso della guida IA nell’analisi ordinaria | W7 | decisione | D22.2, D16.2 | Da fare |
 | 92 | D22.4 Esplorazione guidata nel passo 7, spenta di default (nuova) | W9 | correzione | D22.3 | Da fare |
 | 93 | D22.5 Intake di Cua Driver e Playwright MCP (nuova) | W9 | misura | D22.2 | Da fare |
@@ -4953,9 +4953,12 @@ I [due casi di D17.1](../../../benchmarks/review-recall/README.md) hanno chiavi 
 
 ### W7 · Funzioni con il modello
 
-Le quattro funzioni che usano un modello restano spente di default nel prodotto minimo. W7 decide per ciascuna se entra, resta sperimentale o si ferma.
+**27 dicembre 2026 · giro 124.** Sei attività chiuse su dieci. Sono in corso D20.4, D21.2 e D22.2.
+D22.3 aspetta il confronto di navigazione su app reali. Con un profilo configurato restano attive la mappa,
+la revisione dello stack e la pianificazione dei comandi. La navigazione guidata rimane sperimentale.
+Per le nuove misure servono le [verifiche su GitHub Actions](../../backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
-**Revisione del 24 dicembre.** La premessa qui sopra non descrive più `develop`. Con un profilo IA scelto per l’analisi il modello lavora in ogni passo non meccanico ([ADR del 23 dicembre](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)): host, revisione dello stack, `runnable` e rilevazione dell’interfaccia nel passo 4, classificazione degli ingressi nel passo 6, piano dei comandi nel passo 7, regole di link, mappa del sistema e schede nel passo 8. Senza profilo nessun modello viene chiamato. Resta rinviata la navigazione UI guidata. Sono scelte tue: la revisione dello stack è predefinita dal 18 dicembre, il piano dei comandi segue la tua direzione del 13 dicembre. Le misure fatte non mostrano un guadagno. Il piano dei comandi non ha recuperato né perso obiettivi in tre coppie ([D19.3](../../../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026)), e la sua promozione era legata al cancello F5 del [piano dell’avvio](../avvio-guidato-dal-modello.md), ancora aperto. Nessun braccio della revisione dello stack avanza ([18 dicembre](../../../benchmarks/stack-review/README.md#result)). La mappa ha trovato 11 nodi su 47 su Bank of Anthos; lo 0 su 55 di Linkding viene da un difetto di Daodan poi corretto, e le mappe non sono state rifatte ([D20.3](../../../benchmarks/blind-discovery/README.md#two-references-on-one-day)). `runnable` ha una misura che passa con Sonnet, 68 unità su 72 ([box-context](../../../benchmarks/box-context/README.md)). Host, rilevazione dell’interfaccia, classificazione degli ingressi e schede non hanno né una misura né un’attività.
+**Revisione del 24 dicembre.** Con un profilo IA scelto per l’analisi il modello lavora in ogni passo non meccanico ([ADR del 23 dicembre](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)). Senza profilo nessun modello viene chiamato. Il piano dei comandi non ha recuperato né perso obiettivi in tre coppie ([D19.3](../../../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026)). La sua promozione era legata al cancello F5 del [piano dell’avvio](../avvio-guidato-dal-modello.md), ancora aperto. Nessuna variante della revisione dello stack avanza ([18 dicembre](../../../benchmarks/stack-review/README.md#result)). La mappa ha trovato 11 nodi su 47 su Bank of Anthos. Lo 0 su 55 di Linkding viene da un difetto di Daodan poi corretto ([D20.3](../../../benchmarks/blind-discovery/README.md#two-references-on-one-day)). `runnable` ha una misura che passa con Sonnet, 68 unità su 72 ([box-context](../../../benchmarks/box-context/README.md)). Host, rilevazione dell’interfaccia, classificazione degli ingressi e schede non hanno né una misura né un’attività.
 
 **Cancello di uscita.** Ogni funzione ha una decisione scritta con la misura che la sostiene: entra nell'analisi ordinaria, resta su richiesta, oppure si chiude.
 
@@ -5174,18 +5177,20 @@ del sistema preservando il [criterio delle schede evento](../../adr/2026-12-23-k
 | Wave | W7 · Funzioni con il modello |
 | Area | 20 Mappa automatica con IA |
 | Funzione | Misura: produce numeri e non cambia il prodotto |
-| Etichette | `daodan-mappa-ia`, `w7`, `misura`, `modal` |
+| Etichette | `daodan-mappa-ia`, `w7`, `misura`, `github-actions` |
 | Viene dopo | D20.3 Mappa generata contro due riferimenti indipendenti |
 | Sblocca | D31.2. Serve anche a DR-D11 |
 | Corsa a pagamento | Su richiesta: quattro mappe, due modelli per due progetti. Il costo con Sonnet non è misurato |
-| Stato | Da fare. Accettata il 25 dicembre 2026; la corsa parte solo quando la chiedi |
+| Stato al 27 dicembre | In corso. [Regola e riferimenti fissati](../../../benchmarks/blind-discovery/README.md#decision-rule) prima delle quattro mappe, che partono su richiesta |
 | Origine | Rilievo R-0009 del registro, nato dalla revisione del 24 dicembre. Una scheda nata da un rilievo non ha un prompt |
 
 **Obiettivo.** Rifare la misura di D20.3 con una regola scritta prima, un punteggio dei flussi che funziona e i riferimenti di oggi, così che la mappa del sistema abbia un numero su cui decidere.
 
 **Che cosa c’è già.** D20.3 ha misurato il 22 dicembre senza una regola di decisione. Contro i riferimenti di quel giorno la mappa aveva 11 nodi su 47 su Bank of Anthos e 0 su 55 su Linkding, per un difetto di Daodan poi corretto, e 0 flussi su 26 in tutti e due. Il punteggio dei flussi ha un difetto suo: il riferimento confrontato con sé stesso dà 18 e 13 su 26, non 26. In quei riferimenti 13 e 11 flussi su 26 non raggiungevano un archivio. Il 23 dicembre i riferimenti sono stati rivisti: 63 nodi e 41 flussi per Bank of Anthos, 28 flussi per Linkding.
 
-**Esempio.** Il riferimento di Linkding dice che «salva un segnalibro» va dalla pagina al database. Se la mappa generata disegna lo stesso percorso con un nome diverso per il servizio, oggi il punteggio conta zero. Con il punteggio corretto, il riferimento contro sé stesso dà il pieno e la mappa generata prende il punto.
+**Esempio.** Il negozio Cedar offre una ricerca semplice e una ricerca che salva la cronologia.
+Se la mappa trova soltanto la prima, il totale è 1 su 2, con 0 su 1 tra le azioni che salvano dati e 1 su 1 tra le altre.
+Anche se la mappa omette il salvataggio, la seconda ricerca rimane nel gruppo delle azioni che salvano.
 
 **Lavoro.**
 
@@ -5194,12 +5199,20 @@ del sistema preservando il [criterio delle schede evento](../../adr/2026-12-23-k
 3. Rifai le due mappe con il modello Janura e con Sonnet, con la stessa cattura per ogni coppia.
 4. Conta gli archi corretti e sbagliati creati dalle regole di link del modello: è il numero che serve a DR-D11.
 
-**Fuori perimetro.** Come contare i flussi che non raggiungono un archivio: è una decisione tua nuova, e l’attività la aspetta solo per quel criterio. L’[ADR del 23 dicembre](../../adr/2026-12-23-keep-store-reads-beside-the-directed-flow.md) tiene fermo il criterio delle schede evento. D31.2 aspetta questa misura per tua scelta del 25 dicembre, scritta nel [blocco di W10](#w10--metagrafo-e-mappa-del-flusso).
+**Decisione del 27 dicembre.** Hai chiesto un totale e due dettagli separati per le azioni che salvano dati
+e quelle che non li salvano. Il gruppo dipende dal riferimento, anche quando il salvataggio è intermedio.
+Resta fermo il criterio delle [schede evento](../../adr/2026-12-23-keep-store-reads-beside-the-directed-flow.md).
+Il confronto distingue la struttura completa dal percorso fino all’effetto. Il driver conserva anche i collegamenti
+generati dalle regole del modello, da giudicare uno per uno. D31.2 aspetta la misura.
+
+**Verifica del punteggio.** Nel [controllo sui riferimenti](../../../tests/references/test_blind_score.py)
+la proposta riproduce le frecce con nomi diversi. Il confronto riconosce 41 azioni su 41 di Bank of Anthos
+(21 con salvataggi, 20 senza) e 28 su 28 di Linkding (19 e 9). Il totale di 69 su 69 riguarda solo questa prova.
 
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
-- [ ] La regola di decisione è scritta nel README del benchmark prima della prima corsa
-- [ ] Il riferimento confrontato con sé stesso dà il punteggio pieno sui flussi, con un test
+- [x] La regola di decisione è scritta nel README del benchmark prima della prima corsa
+- [x] Il riferimento confrontato con sé stesso dà il punteggio pieno sui flussi, con un test
 - [ ] Le due mappe sono rifatte con il modello Janura e con Sonnet sui riferimenti di oggi, con la data della corsa
 - [ ] Gli archi creati da regole del modello sono contati come corretti o sbagliati su tutti e due i progetti
 
@@ -5242,9 +5255,14 @@ del sistema preservando il [criterio delle schede evento](../../adr/2026-12-23-k
 | Etichette | `daodan-verifica-stack-ia`, `w7`, `misura`, `dopo-mvp` |
 | Viene dopo | D21.1 Quali errori arrivano al modello: serve «errori effettivamente presentati al modello» |
 | Sblocca | Nessuna |
-| Corsa a pagamento | Sì, su richiesta: ricongelare gli ingressi sono sei corse su Modal con Kiri, senza modello |
-| Stato al 20 dicembre | Da fare. |
+| Nuove prove | Sei acquisizioni con Kiri su GitHub Actions, su richiesta, senza chiamare il modello |
+| Stato al 27 dicembre | In corso. [Controllo prima della spesa](../../../benchmarks/stack-review/README.md#d212--before-spending-on-another-comparison) sui sei progetti |
 | Nel foglio Jira | Sì: livello 2, priorità Low |
+
+**27 dicembre.** Sui 18 log storici le due varianti hanno corretto zero errori e la mediana è zero in ogni
+progetto. Una contestazione infondata su NormCap esclude la variante B. Nei dati di allora nessun progetto
+offre abbastanza errori correggibili per superare la base. Prima di interpellare il modello, servono nuovi
+ingressi dopo W2 e almeno due progetti su cui sia possibile migliorare. La configurazione resta invariata.
 
 **Revisione del 24 dicembre.** La [misura del 18 dicembre](../../../benchmarks/stack-review/README.md#result) non fa avanzare nessun braccio, e la revisione dello stack è predefinita dallo stesso giorno per tua scelta. Ciò che resta è una decisione più che una misura: propongo di rinominare l’attività «Decidere il default della revisione dello stack». Il titolo resta quello di oggi finché non accetti. Numeri di partenza: al modello sono arrivati 1 errore su 132 e 0 assenze corrette su 52; gli ingressi sono congelati a `b0399769`, prima delle correzioni di W2. Lavoro: scrivere la soglia prima di ogni corsa; ricongelare gli ingressi dopo W2, su richiesta; ricontare senza costo con `python benchmarks/stack-review/received.py`. La [specifica](../../specs/proposed/stack-review.md) lascia aperto il default.
 
@@ -5253,7 +5271,7 @@ del sistema preservando il [criterio delle schede evento](../../adr/2026-12-23-k
 **Fatto quando** (i punti diventano i passi dell'attività in Ethel):
 
 - [ ] La decisione per variante riporta errori corretti, nuove contestazioni infondate e mediana per progetto
-- [ ] Un controllo alterato per errore impedisce la promozione
+- [x] Un controllo alterato per errore impedisce la promozione
 
 **Scheda originale del foglio Jira.** Titolo: Valutare le varianti di revisione dello stack. Bloccata da: D21.1. Sblocca: Nessuna.
 
@@ -5300,14 +5318,19 @@ del sistema preservando il [criterio delle schede evento](../../adr/2026-12-23-k
 | Etichette | `daodan-guida-ui-ia`, `w7`, `misura`, `dopo-mvp` |
 | Viene dopo | D11.2 Controlli di Chromium, Electron e Tauri: serve «controlli web di riferimento»; D12.2 Finestre cambiate e controlli assenti: serve «gestione dei cambi di finestra»; D22.1 Condizioni di un gesto autorizzato: serve «protocollo di consenso» |
 | Sblocca | D22.3, D22.5 |
-| Corsa a pagamento | Su richiesta: `modal run benchmarks/ui-vision/modal_generalize.py --live openrouter-sonnet` |
-| Stato al 20 dicembre | Da fare. |
+| Corsa a pagamento | Su richiesta, dopo il passaggio a GitHub Actions |
+| Stato al 27 dicembre | In corso. [Prove con controlli simulati](../../../tests/ui_gestures.test.cjs) per il web e le finestre desktop |
 | Nel foglio Jira | Sì: livello 3, priorità Low |
 
 **Revisione del 24 dicembre.** Numeri di partenza. Nei tre avvii l’ibrido ha chiesto zero prestiti al modello e zero token. Sui due progetti misurabili, Healthchecks e CTk Theme Builder, ha premuto gli stessi controlli di Frontier; TAP ADQL Sandbox non aveva un lettore utilizzabile. Lo script ha raggiunto ogni funzione raggiunta dalle corse guidate. Quelle corse non dicono nulla sulle scelte di un modello. Prima del confronto: impronta rivista del ritaglio di ConvertX, causa giusta di `ui_buttons.cjs` e `ui_window.cjs` quando la schermata cambia, ripresa dopo `stale`. La sessione di sola lettura dipende dalla tua decisione 4 sugli effetti remoti ([piano](../esplorazione-ui-guidata-dall-ai.md#decisioni-per-alfio)): finché è aperta, il confronto salta le azioni a rischio e ne scrive la causa. Il bilancio del confronto R1–R3 (9 applicazioni, 117 corse, circa 10 milioni di token in ingresso) appartiene a questa attività. Criteri che propongo di aggiungere:
 
 - `stale` e `blocked` hanno zero eventi contati; `unknown` non basta
 - Ogni applicazione ha almeno un prestito al modello
+
+**27 dicembre.** Se il bersaglio cambia durante la preparazione, il gesto si ferma (`stale`).
+Se il lettore conferma che il gesto non è partito, l’esito è `blocked`. Se manca la ricevuta dopo l’invio,
+l’esito rimane `unknown` e il gesto non si ripete. Restano da verificare la ripresa dopo `stale`, il ritaglio di
+ConvertX e il confronto sulle app reali con i vincoli di consenso.
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
 

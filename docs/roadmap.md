@@ -12,6 +12,10 @@ Il [collaudo della 0.0.7](../benchmarks/minimum-product/w0.md) chiude W0 per il 
 I cancelli di W0, W1, W2, W3 ([D07.9](../benchmarks/minimum-product/pilot.md#d079--classification-of-the-21-pilot-targets-and-candidate-run-profile)), W4 e W5 sono tutti **passati** (W2–W4 al giro 121 `b01b7dc80`, W5 al giro 123 dopo la verifica dello zip `v0.1.0`): `5/5` progetti del pilota completati senza timeout (`3/15` suite passate e `1/6` avvio verificato `ready`, `lldap` `170/5` Callgrind (dal 26 dicembre i 5 falliti, tutti timeout dovuti a Callgrind, [passano nel rilancio a velocità normale](../benchmarks/recording-time/README.md#result); il totale registrato resta `170/5`), `paperless-ngx` `3.996` pytest su Python `3.14.6`), `45/45` mappe dei moduli (`319/329` unità, `588/786` legami), `9/10` chiamate dirette, `8/20` osservate, `13/20` unione W4 con `0/20` false certezze, e `2/2` flussi web guidati con controlli negativi.
 La [revisione del 24 dicembre](plans/prodotto-minimo/piano.md#15-revisione-del-24-dicembre-2026) descrive la strada che resta, le sette [decisioni](plans/prodotto-minimo/piano.md#2-decisioni-tue) DR-D24–DR-D30 (tutte decise il 24 dicembre) e la corsa unica di candidatura [D28.6](plans/prodotto-minimo/piano.md#59a--d286--misurare-la-candidata-al-rilascio).
 
+**[W7 · Funzionalità con IA](plans/prodotto-minimo/piano.md#w7--funzioni-con-il-modello), 27 dicembre.**
+Sei attività chiuse su dieci. Sono in corso il confronto delle mappe, la verifica dello stack e la navigazione
+assistita. Per decidere se usare la guida IA nell’analisi ordinaria serve la prova sulle app reali.
+
 Per gli altri filoni lo stato si legge nella tabella qui sotto: ogni riga rimanda alla specifica, al piano e
 alla decisione del filone, che non ripetono lo stato. Ciò che è differito o ritirato sta nel
 [backlog](backlog.md). La [documentazione tecnica](architecture/README.md) descrive i passi in uso.

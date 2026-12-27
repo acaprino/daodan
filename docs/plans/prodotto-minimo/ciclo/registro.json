@@ -5138,19 +5138,19 @@
    ],
    "decisioni": [],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "25 dicembre 2026. Accettata dal proprietario: D31.2 la aspetta. Nasce dal rilievo R-0009 e serve anche a DR-D11. La corsa parte solo su sua richiesta. Come contare i flussi che non raggiungono un archivio è una decisione nuova del proprietario, che l'attività aspetta solo per quel criterio.",
+   "nota": "27 dicembre 2026. Regola scritta e riferimenti fissati a 677d76cc7. Nel confronto con sé stessi si ritrovano 41 flussi su 41 e 28 su 28. Dei 69 flussi, 40 salvano dati e 29 no. Mancano le quattro mappe Janura e Sonnet su richiesta e il giudizio indipendente sui collegamenti di DR-D11. D31.2 aspetta la misura.",
    "criteri": [
     {
      "testo": "La regola di decisione è scritta nel README del benchmark prima della prima corsa",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "9851c6cf7, benchmarks/blind-discovery/README.md#decision-rule"
     },
     {
      "testo": "Il riferimento confrontato con sé stesso dà il punteggio pieno sui flussi, con un test",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "tests/references/test_blind_score.py::test_all_directed_pairs_of_the_reference_recover_all_flows, entrambi i casi superati su b21033db4. Bank of Anthos 21 con salvataggi e 20 senza, Linkding 19 e 9."
     },
     {
      "testo": "Le due mappe sono rifatte con il modello Janura e con Sonnet sui riferimenti di oggi, con la data della corsa",
@@ -5163,7 +5163,13 @@
      "prova": null
     }
    ],
-   "prove": [],
+   "prove": [
+    "benchmarks/blind-discovery/README.md#decision-rule",
+    "tests/references/test_blind_score.py",
+    "9ceacd619",
+    "a6488e819",
+    "af8636adc"
+   ],
    "madre": "D20.3",
    "storia": [
     {
@@ -5171,6 +5177,18 @@
      "data": "2026-12-25",
      "stato": "da-fare",
      "riga": "25 dicembre 2026. Accettata dal proprietario: D31.2 la aspetta. Nasce dal rilievo R-0009 e serve anche a DR-D11. La corsa parte solo su sua richiesta. Come contare i flussi che non raggiungono un archivio è una decisione nuova del proprietario, che l'attività aspetta solo per quel criterio."
+    },
+    {
+     "giro": 124,
+     "data": "2026-12-27",
+     "stato": "in-corso",
+     "riga": "27 dicembre 2026. Regola scritta e riferimenti fissati a 677d76cc7. Nel confronto con sé stessi si ritrovano 41 flussi su 41 e 28 su 28. Dei 69 flussi, 40 salvano dati e 29 no. Mancano le quattro mappe Janura e Sonnet su richiesta e il giudizio indipendente sui collegamenti di DR-D11. D31.2 aspetta la misura."
+    },
+    {
+     "giro": 124,
+     "data": "2026-12-27",
+     "stato": "in-corso",
+     "riga": "Risposta del proprietario: Un totale e due dettagli separati per le azioni che salvano dati e quelle che non li salvano (proprietario, 27 dicembre 2026)"
     }
    ]
   },
@@ -5228,9 +5246,9 @@
    ],
    "decisioni": [],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
+   "nota": "27 dicembre 2026. Nei 18 log del 18 dicembre le due varianti hanno mediana zero su tutti e sei i progetti. Una contestazione infondata su NormCap esclude B. Nessun progetto offre abbastanza errori correggibili per superare la base. Servono nuovi ingressi dopo W2, acquisiti con Kiri su richiesta, prima di concludere sul profilo attuale.",
    "criteri": [
     {
      "testo": "La decisione per variante riporta errori corretti, nuove contestazioni infondate e mediana per progetto",
@@ -5239,12 +5257,24 @@
     },
     {
      "testo": "Un controllo alterato per errore impedisce la promozione",
-     "stato": "aperto",
-     "prova": null
+     "stato": "provato",
+     "prova": "benchmarks/stack-review/score.py, test_the_decision_rule e test_replay_the_six_saved_projects_before_refreshing_inputs su b21033db4."
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "benchmarks/stack-review/received.py",
+    "benchmarks/stack-review/score.py",
+    "a3257421c"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 124,
+     "data": "2026-12-27",
+     "stato": "in-corso",
+     "riga": "27 dicembre 2026. Nei 18 log del 18 dicembre le due varianti hanno mediana zero su tutti e sei i progetti. Una contestazione infondata su NormCap esclude B. Nessun progetto offre abbastanza errori correggibili per superare la base. Servono nuovi ingressi dopo W2, acquisiti con Kiri su richiesta, prima di concludere sul profilo attuale."
+    }
+   ]
   },
   {
    "codice": "D22.1",
@@ -5303,9 +5333,9 @@
    ],
    "decisioni": [],
    "corsa": "su-richiesta",
-   "stato": "da-fare",
+   "stato": "in-corso",
    "attende": null,
-   "nota": "24 dicembre 2026. Revisione dopo W0–W4: l'attività può chiedere una corsa a pagamento, su richiesta del proprietario. Vedi la scheda.",
+   "nota": "27 dicembre 2026. Su bersagli simulati web e desktop si distinguono i gesti fermati prima dell’invio da quelli senza ricevuta. Restano la ripresa dopo stale, il ritaglio di ConvertX e il confronto sulle app reali con i vincoli di consenso.",
    "criteri": [
     {
      "testo": "Il confronto ripetibile indica gesti riusciti, passaggi falsamente considerati conclusi, tempi e costo",
@@ -5318,8 +5348,21 @@
      "prova": null
     }
    ],
-   "prove": [],
-   "madre": null
+   "prove": [
+    "d7b6e2b1b",
+    "tests/ui_gestures.test.cjs",
+    "fbd1a29ad",
+    "benchmarks/ui-vision/generalize.test.cjs"
+   ],
+   "madre": null,
+   "storia": [
+    {
+     "giro": 124,
+     "data": "2026-12-27",
+     "stato": "in-corso",
+     "riga": "27 dicembre 2026. Su bersagli simulati web e desktop si distinguono i gesti fermati prima dell’invio da quelli senza ricevuta. Restano la ripresa dopo stale, il ritaglio di ConvertX e il confronto sulle app reali con i vincoli di consenso."
+    }
+   ]
   },
   {
    "codice": "D22.3",
@@ -8701,6 +8744,19 @@
    "chiuse": [],
    "riparazione": false,
    "nota": "Chiusi D28.5 e il cancello di W5 dopo la pubblicazione di v0.1.0 su main (a66b122b1, corsa di release 51794072977 verde con wheel e zip Windows) e la verifica di avvio di Daodan.exe dallo zip pubblicato il 26 dicembre; aggiornata in AGENTS.md la regola sul principio generale estraibile anche da un solo caso."
+  },
+  {
+   "n": 124,
+   "data": "2026-12-27",
+   "testa": "fbd1a29adbbf5adc9b35c87c861858f289238187",
+   "eseguite": [
+    "D20.4",
+    "D21.2",
+    "D22.2"
+   ],
+   "chiuse": [],
+   "riparazione": false,
+   "nota": "W7 ripresa. Confronto delle mappe con totale e due gruppi per salvataggio, verifica dei log storici dello stack e controlli sui gesti simulati. Nessuna nuova prova con modelli reali."
   }
  ]
 }
