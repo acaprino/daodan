@@ -101,13 +101,23 @@ def test_a_program_of_several_frameworks_names_one_that_runs_here_else_says_it_i
     """`dotnet run` needs `--framework` there. `windows` is said only where every program of the project is for Windows."""
     builds = [{"TargetFramework": f"net-{n}", "OutputType": kind, "TargetPlatformIdentifier": platform}
               for n, (kind, platform) in enumerate(inner)]
-    start = dotnet._start("src/Till/Till.csproj", "Till", {"OutputType": "WinExe"}, builds)
+    start = dotnet._start("src/Till/Till.csproj", "Till", {"OutputType": "WinExe"}, builds, [])
     assert (start and (start.get("surface"), start["argv"][-1])) == said
+
+
+def test_a_program_that_references_gircore_s_gtk_has_a_window_and_says_what_it_was_read_from(tmp_path):
+    """GirCore's programs are `Exe`, as a console one is. `Till` references GTK 4's package and `Admin` libadwaita's, whose
+    name NuGet reads in any case. `Sync` references the package of files and networks alone: it states no surface."""
+    record = build(tmp_path, "window-packages")
+    assert [(s["root"], s.get("surface"), s.get("reaches")) for s in record["starts"]] == [
+        ("Admin", "desktop", {"chain": ["Admin/Admin.csproj"], "tech": "gtk", "import": "gircore.adw-1"}),
+        ("Sync", None, None),
+        ("Till", "desktop", {"chain": ["Till/Till.csproj"], "tech": "gtk", "import": "GirCore.Gtk-4.0"})]
 
 
 def test_a_program_with_windows_for_a_platform_daodan_does_not_run_is_no_start():
     """`net10.0-macos`: the closed list of surfaces has no name for it."""
-    assert dotnet._start("Till.csproj", "Till", {"OutputType": "WinExe", "TargetPlatformIdentifier": "macos"}, []) is None
+    assert dotnet._start("Till.csproj", "Till", {"OutputType": "WinExe", "TargetPlatformIdentifier": "macos"}, [], []) is None
 
 
 def test_only_msbuild_states_the_project_and_its_references(tmp_path):

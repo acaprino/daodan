@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 import shlex
 
-from . import libraries
+from . import dotnet, libraries
 from .base import PreparationPlan, HOME, IN, OUT, folder
 from .python import VENVS
 from .system_packages import ARCHIVES
@@ -158,7 +158,8 @@ def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
         " || echo 'DAODAN-MISSING electron@project its binary did not install (prepare.log)' >&2"
         for one in piloted if one.get("pilot") == "electron"
     ] + (libraries.lines(SCANNED, f"DEBIAN_FRONTEND=noninteractive {apt} -q install -y --no-install-recommends",
-                         f"{IN}/{libraries.TABLE.name}", interpreters) if any(desktop(one) for one in piloted) else [])
+                         f"{IN}/{libraries.TABLE.name}", interpreters, dotnet.typelibs(piloted))
+         if any(desktop(one) for one in piloted) else [])
 
 
 def module_lines(one: dict) -> list[str]:

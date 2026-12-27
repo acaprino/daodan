@@ -29,6 +29,8 @@ WINDOWS = {  # the title of each program with a window, by the file that declare
     "dotnet": ({"Till/Till.csproj": "Till"}, {"Api/Api.csproj"}),
     # one project with a head for Windows and one for Uno's own platform, `desktop`: the second opens on Linux
     "uno": ({"Till/Till.csproj": "Till"}, set()),
+    # GTK 4 through GirCore, an `Exe` whose packages bring no library: Daodan installs the ones NuGet's list names
+    "gircore": ({"Till/Till.csproj": "Till"}, set()),
     # egui, which names winit nowhere in the program: only Cargo's resolved graph does
     "cargo": ({"src/bin/till.rs": "Till"}, {"src/bin/stock-sync.rs"}),
     "gradle": ({"till/build.gradle.kts#plugins.org.jetbrains.compose": "Till",

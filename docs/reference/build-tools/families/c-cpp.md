@@ -101,7 +101,8 @@ Daodan never reads a `build.ninja` file and Ninja has no card.
 - The table also holds each typelib a package puts in the `girepository-1.0` folder of one of the loader's folders,
   where GObject Introspection looks for it. The [Python family](python.md#restore-restores) reads those rows on the
   host for a PyGObject project, and the [Meson specialist](../meson.md#programs-that-are-not-targets) for the scripts Meson
-  installs (`preparation/typelibs.py`).
+  installs (`preparation/typelibs.py`). The [.NET specialist](../dotnet.md#programs-with-a-window) reads them in the
+  container, for GirCore's packages.
 - Two more tables from the same indexes name the package of each pkg-config module (`system-pkgconfig.tsv`) and of each
   CMake package's configuration file (`system-cmake.tsv`). A configure that fails uses these two to install
   [what it lacks](../cmake.md#system-packages-the-configure-lacks).

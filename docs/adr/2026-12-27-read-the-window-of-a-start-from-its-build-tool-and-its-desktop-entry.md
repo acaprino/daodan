@@ -28,6 +28,7 @@ name, folder or README is read for it.
 | Source | The start is on `desktop` when | Declared or inferred |
 |---|---|---|
 | MSBuild ([.NET](../reference/build-tools/dotnet.md#programs-with-a-window)) | `OutputType` is `WinExe`, or the platform is Uno's `desktop`. Where every program of the project is for Windows the surface is `windows` | declared |
+| MSBuild | an `Exe` project references GirCore's package for GTK 4 or libadwaita | inferred |
 | Gradle ([Gradle](../reference/build-tools/gradle.md#programs-with-a-window)) | the project applies Compose and has its `run` task | declared |
 | Gradle | it applies `application` and the JavaFX plugin | inferred |
 | Maven ([Maven](../reference/build-tools/maven.md#programs-with-a-window)) | the effective POM configures `javafx-maven-plugin` with a `mainClass` | declared |
@@ -56,7 +57,8 @@ the same module, has no such dependency: Daodan waits for its port, as before.
   them too.
 - The snapshot records `.desktop` files and their templates (`.desktop.in`), as it records `.service` files.
 - The preparation installs the system packages that each toolkit's documentation or its published binaries name
-  (`preparation.display.DESKTOP`), only for a start with a window.
+  (`preparation.display.DESKTOP`), only for a start with a window. GirCore names each package after the library it binds,
+  so for its programs the list is the one NuGet restored (`preparation.dotnet.typelibs`).
 - A Go program with a window is compiled before its start (`go build -o /dev/null`, which writes no program). The first
   compilation of Fyne's or Gio's C code can take minutes, and the wait for a window is 90 seconds.
 

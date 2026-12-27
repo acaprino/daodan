@@ -1,0 +1,124 @@
+{
+  "alacritty": {
+    "alacritty/src/main.rs": {
+      "title": "Alacritty|\\S+@\\S+: .+",
+      "source": "alacritty/src/config/window.rs:17; a shell can set its own"
+    }
+  },
+  "czkawka": {
+    "czkawka_gui/src/main.rs": {
+      "title": "Czkawka \\(Hiccup\\)|Deprecation Notice",
+      "source": "czkawka_gui/i18n/en/czkawka_gui.ftl:3, :12"
+    },
+    "krokiet/src/main.rs": {
+      "title": "Krokiet \\(Croquette\\) - Data Cleaner",
+      "source": "krokiet/i18n/en/krokiet.ftl:133"
+    }
+  },
+  "devtoys": {
+    "src/app/dev/platforms/desktop/DevToys.Linux/DevToys.Linux.csproj": {
+      "title": "DevToys( - .+)?",
+      "source": "src/app/dev/platforms/desktop/DevToys.Linux/MainWindow.cs:55"
+    }
+  },
+  "dialect": {
+    "meson.build#dialect": {
+      "title": "Dialect",
+      "source": "dialect/main.py:78"
+    }
+  },
+  "fyne-lib": {
+    "go.mod#fyne.io/fyne/v2/cmd/hello": {
+      "title": "Hello",
+      "source": "cmd/hello/main.go:12"
+    }
+  },
+  "halloy": {
+    "src/main.rs": {
+      "title": "Welcome – Halloy",
+      "source": "src/main.rs:636, :639"
+    }
+  },
+  "iced-lib": {
+    "examples/counter/src/main.rs": {
+      "title": "Counter - Iced",
+      "source": "program/src/lib.rs:60-87"
+    }
+  },
+  "ilspy": {
+    "ILSpy/ILSpy.csproj": {
+      "title": "ILSpy( \\d.+)?",
+      "source": "ILSpy/ViewModels/MainWindowViewModel.cs:47-52"
+    }
+  },
+  "kotlinconf": {
+    "app/desktopApp/build.gradle.kts": {
+      "title": "KotlinConf",
+      "source": "app/desktopApp/src/main/kotlin/org/jetbrains/kotlinconf/main.kt:37"
+    }
+  },
+  "lapce": {
+    "lapce-app/src/bin/lapce.rs": {
+      "title": "Lapce",
+      "source": "lapce-app/src/app.rs:209, :3755"
+    }
+  },
+  "neovide": {
+    "src/main.rs": {
+      "title": "\\[No Name\\]",
+      "source": "lua/init.lua:34, the name Neovim gives a buffer with no file; the window of its errors is «Neovide» (src/window/error_window.rs:516)"
+    }
+  },
+  "notepad-next": {
+    "src/CMakeLists.txt": {
+      "title": "(New 1 — )?Notepad Next",
+      "source": "src/dialogs/MainWindow.ui:17, src/dialogs/MainWindow.cpp:1698"
+    }
+  },
+  "pdfsam": {
+    "pdfsam-basic/pom.xml": {
+      "title": "PDFsam Basic( - .+)?",
+      "source": "pdfsam-gui/src/main/java/org/pdfsam/gui/ApplicationTitleController.java:38-41"
+    }
+  },
+  "peopleinspace": {
+    "compose-desktop/build.gradle.kts": {
+      "title": "People In Space",
+      "source": "compose-desktop/src/main/kotlin/main.kt:89"
+    }
+  },
+  "sharex": {
+    "ShareX.ImageEditor.App/ShareX.ImageEditor.App.csproj": {
+      "title": "ShareX - Image Editor( - .+)?",
+      "source": "ShareX.ImageEditor/Presentation/ViewModels/MainViewModel.cs:977-982"
+    }
+  },
+  "subtitleedit": {
+    "src/ui/UI.csproj": {
+      "title": "(\\*?Untitled - )?Subtitle Edit.*",
+      "source": "src/ui/Features/Main/Layout/MainWindowFactory.cs:21, src/ui/Features/Main/MainViewModel.cs:38039-38095"
+    }
+  },
+  "supersonic": {
+    "go.mod#github.com/supersonic-app/supersonic": {
+      "title": "Supersonic",
+      "source": "ui/mainwindow.go:61, main.go:115"
+    }
+  },
+  "transmission": {
+    "gtk/CMakeLists.txt": {
+      "title": "Transmission",
+      "source": "gtk/MainWindow.cc:678, gtk/main.cc:82"
+    },
+    "qt/CMakeLists.txt": {
+      "title": "Transmission|Change Session",
+      "source": "qt/MainWindow.cc:747, qt/SessionDialog.ui:14"
+    }
+  },
+  "youtube-downloader": {
+    "YoutubeDownloader/YoutubeDownloader.csproj": {
+      "title": "YoutubeDownloader v.+",
+      "source": "YoutubeDownloader/ViewModels/MainViewModel.cs:23"
+    }
+  }
+}

@@ -72,11 +72,53 @@ others is.
 | qBittorrent 4.6.3 | CMake | none: its configure asks for Qt 5, and the package installs Qt 6 | not known |
 | FeatherPad 1.4.1 | CMake | none: it declares a CMake older than 3.5, which CMake 4 refuses | not known |
 
+## Real projects, from the source to the window
+
+**Question.** On a real project, does Daodan find by itself the program with a window, build it, start it and see the
+window that the project's own code opens? The table above stops before the build, and
+[`tests/test_desktop_languages.py`](../../tests/test_desktop_languages.py) opens small invented programs.
+
+**Method.** [real.json](real.json) has nineteen projects of `examples/` with a program that opens a native window on Linux. For
+each program it holds the file that declares it and the title of its first window, as a regular expression where part of it
+changes. `source` says where the project's code gives that title. They were read before any run.
+[`tests/test_real_windows.py`](../../tests/test_real_windows.py) takes the project at the commit of its `source.json`, with its
+submodules. It reads it, prepares it, builds it and starts it as the App does, and answers «allow once» to every host. One project
+is one run on GitHub Actions ([command](../../docs/development.md#real-proofs)), so a lost one is run again alone.
+
+**Rule.** A project passes when the first window opens with its title. A window with another title does not pass: it can be an
+error. The measure says what to do next, and in this order:
+
+1. A cause that the project's tool, or its documentation, answers for every project is a defect of Daodan. It is corrected, and only
+   the projects it stopped run again.
+2. A cause that needs something the container does not have (a graphics card, another program, an account) is a limit, written
+   where the tool is documented.
+3. No rule is written for one project.
+
+**Left out**, and why:
+
+- Python projects ([gui-python](../gui-python/README.md)), and web pages in a window of Electron or Tauri, which another part of
+  Daodan drives.
+- Flameshot: with no word on its command line it stays in the system tray and opens no window.
+- Workbench: outside Flatpak it writes «Flatpak required» and ends.
+- LocalSend: Daodan does not know the start of a Flutter program yet.
+- ShareX's own program, for Windows alone. Its image editor is in.
+
+**Result.** Step 4 was tried first, without a build, with Docker in the place of Kiri (27 December 2026, on `82a46845`). It missed
+the window of three projects:
+
+| Project | What step 4 found | What follows |
+|---|---|---|
+| DevToys | The start of `DevToys.Linux`, but not its window, which it makes with GTK 4 through the NuGet package `GirCore.Gtk-4.0` | Corrected: [.NET](../../docs/reference/build-tools/dotnet.md#programs-with-a-window) |
+| Dialect | No start: its configure asks for GTK 4.17.5, and Ubuntu 24.04, the system of Daodan's image, has 4.14.5 | A limit of the image. The gap `model_partial` says it with Meson's own words |
+| PDFsam | No start: no Maven plugin of the project starts it. Its own script, `pdfsam.sh`, starts the packaged program | The commands that only a script writes are the [model's](../../docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md) |
+
+DevToys and the other sixteen have not run yet.
+
 ## Limits
 
 - The packages are installed before the measure. On that revision step 4 had none of them, and a project that requires Qt
   or GTK stopped at its configure. Step 4 now [installs what a configure lacks](../configure-packages/README.md).
-- No program was built or started. `tests/test_desktop_languages.py` does that, in Kiri, on small invented programs: all
+- The first two tables built and started no program. `tests/test_desktop_languages.py` does that, in Kiri, on small invented programs: all
   ten windows of its first eight projects opened ([result](../../docs/adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md#decision)).
 - SDL 3 and GLFW are only in the unit tests, by the name of their library.
 - KeePassXC and Chocolate Doom are not in the table: they need vcpkg, whose address the machine of the measure refused.

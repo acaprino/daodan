@@ -28,7 +28,9 @@ inner build's naming its target framework. A project whose evaluated `OutputType
 `dotnet run --project <file>` in its folder, declared by its project file; no port, no build first (`dotnet run`
 builds), its `program` the `AssemblyName` the SDK names the executable by. One whose `OutputType` is `WinExe`, the type
 of a program with windows and no console, is a start on the `desktop` surface (Avalonia's template writes it for Linux
-too), and so is one for the platform `Desktop` of Uno's SDK (`RUNS`). It is on the `windows` surface where its target
+too), and so is one for the platform `Desktop` of Uno's SDK (`RUNS`). So is an `Exe` whose project file references a
+package of `WINDOWS`: a program can reference it and open no window, so `reaches` says the surface is inferred
+(`dynamic.app.stated`). It is on the `windows` surface where its target
 framework is for Windows alone (`TargetPlatformIdentifier`: WPF, Windows Forms, the .NET Framework): the container
 cannot run that one, and step 7 names it with the reason. For .NET Core 3.1 and earlier, out of support, MSBuild
 answers Windows whatever the program opens its windows with: a `WinExe` there is no start. A project with several
@@ -54,7 +56,7 @@ from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v1")
+CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2")
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
@@ -64,6 +66,9 @@ PROPERTIES = ("AssemblyName", "OutputType", "TargetFramework", "TargetFrameworks
 # The platforms of a build that runs on Linux: none, and Uno's, for Windows, macOS and Linux (`TargetPlatformIdentifier` in
 # targets/Uno.Common.Desktop.targets, Uno.Sdk 7.0.22; https://platform.uno/docs/articles/features/using-skia-desktop.html).
 RUNS = ("", "desktop")
+# GirCore's packages a program makes its windows with, GTK 4's and libadwaita's, case folded. Its programs are `Exe`
+# (https://github.com/gircore/gir.core/tree/main/src/Samples).
+WINDOWS = ("gircore.gtk-4.0", "gircore.adw-1")
 SOLUTIONS = (".sln", ".slnx")  # what `dotnet sln list` reads, and `dotnet test` runs where a folder holds one
 TEST_SDK = "microsoft.net.test.sdk"  # the package that makes a project one `dotnet test` runs (VSTest), case folded
 ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion", "FrameworkReference")
@@ -175,7 +180,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             held = next((solutions[one] for one in above if len(solutions.get(one, ())) == 1), [manifest])
             tests.setdefault(held[0], {"root": _folder(held[0]), "runner": DOTNET_RUNNER,
                                        "declared_in": held[0]})
-        if (start := _start(manifest, names[manifest], properties, data.get("inner", ()))) is not None:
+        if (start := _start(manifest, names[manifest], properties, data.get("inner", ()),
+                            [item["Identity"] for item in items.get("PackageReference", [])])) is not None:
             starts.append(start)
         sources = {p for item in items.get("Compile", []) for p in [rel(item["FullPath"])] if p}
         edges = set()
@@ -223,10 +229,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     return {"facts": facts, "gaps": gaps}
 
 
-def _start(manifest: str, program: str, properties: dict, inner: list[dict]) -> dict | None:
+def _start(manifest: str, program: str, properties: dict, inner: list[dict], packages: list[str]) -> dict | None:
     """The start of a project MSBuild makes an executable of, None for any other. One with windows is on the `desktop`
     surface, or on `windows` where every program it makes is for Windows. `inner` holds its inner builds, in
-    `TargetFrameworks`' order."""
+    `TargetFrameworks`' order, and `packages` the names of the packages its evaluation references."""
     def said(one: dict) -> tuple[dict, str, str | None]:
         kind, platform = (one.get("OutputType") or "").casefold(), (one.get("TargetPlatformIdentifier") or "").casefold()
         if (one.get("TargetFramework") or "").startswith("netcoreapp"):  # before .NET 5: MSBuild's default, no statement
@@ -242,11 +248,13 @@ def _start(manifest: str, program: str, properties: dict, inner: list[dict]) -> 
         return None
     one, kind, platform = chosen
     surface = "windows" if windows else "desktop" if kind == "winexe" or platform == "desktop" else None
+    shown = {"surface": surface} if surface else next(
+        ({"surface": "desktop", "reaches": {"chain": [manifest], "tech": "gtk", "import": name}}
+         for name in packages if name.casefold() in WINDOWS), {})
     return {"root": _folder(manifest), "mode": "run", "runner": "dotnet",
             "argv": ["dotnet", "run", "--project", PurePosixPath(manifest).name,
                      *(("--framework", one["TargetFramework"]) if inner else ())],
-            "declared_in": manifest, "program": program, "port": None, "needs_build": False,
-            **({"surface": surface} if surface else {})}
+            "declared_in": manifest, "program": program, "port": None, "needs_build": False, **shown}
 
 
 def _feeds(folder: str, result: CommandResult, gaps: list[dict]) -> list[str]:
