@@ -573,7 +573,8 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
 - **Cargo tables read by hand (#38)** mislabeled two local crates as external; replaced by Stack Analyzer `.17+`.
 - **Missing `pkg-config` libraries (#80).** Auto-reinstalling `-dev` packages in retries failed its decision rule and
   was reverted; `system_package_unavailable` names the Ubuntu `-dev` package (seen on 6 Rust/Go repos: `alsa`, `gtk-3`,
-  `pango`, `gl`, X11).
+  `pango`, `gl`, X11). A Rust program with a window gets the libraries its crates declare before the build, with no retry
+  (`cargo._system_packages`).
 - **Go and .NET SemVer ranges (`601849ce`).** `11.0.x`, `9.0.x`, `1.24.x` and `^1` failed with `no resolver wired`
   (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
   `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing

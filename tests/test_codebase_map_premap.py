@@ -1045,6 +1045,36 @@ def test_cargo_desktop_reads_the_toolkit_whose_own_dependencies_open_windows(sou
         assert starts["src/main.rs"]["reaches"] == {"chain": ["src/main.rs"], "tech": "winit", "import": seen, "line": 1}
 
 
+def test_a_cargo_program_with_a_window_gets_the_libraries_its_crates_declare():
+    """**Example.** The shop's till is written in Rust with GTK 4. `gdk4-sys` declares `gtk4` for system-deps, so Daodan
+    installs `libgtk-4-dev` before it builds the till. `stock`, which has no window, gets nothing."""
+    system = {"gdk4-sys": {"gtk4": {"name": "gtk4", "version": "4.0.0", "v4_10": {"version": "4.10"}}},
+              "cairo-sys-rs": {"cairo": "1.14", "gobject": {"name": "gtk+-3.0", "feature": "use_glib"},
+                               "extra": {"name": "alsa", "optional": True}, "cfg(target_os = \"macos\")": {"alsa": "1"}},
+              "colors": {"alsa": {"feature": "sound"}, "unknown-module": "1"},
+              "tester": {"alsa": "1"}, "odd": ["alsa"]}
+    edges = {"till": [("gtk4", ALWAYS), ("colors", ALWAYS), ("tester", {**ALWAYS, "kind": "dev"}), ("odd", ALWAYS)],
+             "stock": [("cairo-sys-rs", ALWAYS)], "gtk4": [("gtk4-sys", ALWAYS)], "gtk4-sys": [("gdk4-sys", ALWAYS)],
+             "gdk4-sys": [("cairo-sys-rs", ALWAYS)], **dict.fromkeys(("cairo-sys-rs", "colors", "tester", "odd"), [])}
+    sources = {"till/src/main.rs": "use gtk4::prelude::*;\nfn main() {}", "stock/src/main.rs": "fn main() {}"}
+    data = {"workspace_members": ["till", "stock"], "workspace_root": "/work", "packages": [
+        {"id": name, "name": name, "version": "1.0.0", "manifest_path": f"/work/{name}/Cargo.toml", "dependencies": [],
+         "source": None if name in ("till", "stock") else "registry+https://example.org",
+         "metadata": {"system-deps": system[name]} if name in system else None,
+         "targets": [{"kind": ["bin"], "name": name, "src_path": f"/work/{name}/src/main.rs"}]} for name in edges],
+        "resolve": {"nodes": [{"id": name, "features": ["use_glib"] if name == "cairo-sys-rs" else [], "deps": [
+            {"name": to.replace("-", "_"), "pkg": to, "dep_kinds": [held]} for to, held in deps]}
+            for name, deps in edges.items()]}}
+    facts = cargo.read(SimpleNamespace(inventory=SimpleNamespace(headers=sources, text=sources.__getitem__)),
+                       [{"cwd": ".", "argv": ["cargo", "metadata", "--locked"]}],
+                       [{"returncode": 0, "root": "/work", "stdout": json.dumps(data)}])["facts"]
+    assert {one["root"]: one.get("surface") for one in facts["starts"]} == {"till": "desktop", "stock": None}
+    [step] = facts["ci_steps"]
+    assert (step["cwd"], step["needed"], step["packages"]) == (
+        "till", True, ["libcairo2-dev", "libgtk-3-dev", "libgtk-4-dev"])
+    assert {one["root"] for one in facts["packages"]} == {"till"} and step["site"] == "till/Cargo.toml"
+
+
 def test_a_package_the_go_command_names_main_is_a_start_of_its_module_and_another_package_is_none(tmp_path):
     """`Name` and `Dir` of `go list`: the root's `package main` runs as `go run .` there, declared by its go.mod and its
     import path; the nested module's package `demo` is no start."""

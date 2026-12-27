@@ -139,10 +139,19 @@ Cargo's resolved graph gives the crates. The surface is inferred: a `ui.json` of
 - Tauri's programs do not count here. Tauri's own command starts them.
 - The preparation installs the X11, keyboard and software rendering libraries that `winit` opens while it runs
   (`DESKTOP` in `daodan/core/preparation/display.py`). The linker cannot name them.
+- It also installs, before the build, the development packages of the libraries that the crates of the program declare for
+  [system-deps](https://docs.rs/system-deps) (`[package.metadata.system-deps]`), as those of GTK do. `cargo metadata` has
+  the tables, and Ubuntu's index gives the package of each name (`_system_packages` in `daodan/core/premap/cargo.py`).
+- A crate that asks pkg-config by itself, such as `alsa-sys`, declares nothing. Where the build stops for its library, the
+  gap `system_package_unavailable` names the package.
 
 **Example.** The shop's package has two binaries, `till` and `stock-sync`. `till` begins with `use iced::widget::button`,
 and iced's own crates depend on `winit`: Daodan waits for its window. `stock-sync` names no such crate, so Daodan waits
 for its port, as before.
+
+**Example.** The shop's `labels` is a Rust program with GTK 4. Its dependency `gdk4-sys` declares the library `gtk4`, so
+Daodan installs `libgtk-4-dev` before it builds the program. The inventory shows that package, declared by
+`labels/Cargo.toml`.
 
 ## CPU and memory in the container
 

@@ -18,8 +18,9 @@ wait for its port is no compile). Cargo knows no program's arguments: where the 
 binary with a subcommand, a second start has it, declared by the service (`_service_words`). A binary whose entry file
 names a crate that leads to one of `WINDOWS` in the resolved graph is on the `desktop` surface (`_window_crates`,
 `_display`). Naming a crate is not opening a window: `reaches` says the surface is inferred (`dynamic.app.stated`), and
-the window probe says whether one showed. A window drawn by a web view (Tauri, wry) is not read here: Tauri's own
-command starts it (`npm_start`).
+the window probe says whether one showed. A program with a window gets the development packages of the libraries that the
+crates it is built with declare (`_system_packages`): a program in GTK does not compile without them. A window drawn by a
+web view (Tauri, wry) is not read here: Tauri's own command starts it (`npm_start`).
 Each workspace's tests are `cargo test` in its root, declared by its manifest, with `--workspace` where it has more
 than one member: Cargo's own command for the tests of every member, the binaries' included.
 """
@@ -39,11 +40,12 @@ from daodan.core.languages.semantic import rust_attributes, rust_bindings, rust_
 from daodan.core.manifest_syntax import tree
 from daodan.core.premap import shell
 from daodan.core.premap.origins import CRATES_INDEX, LOCAL, public, registries, source, stated, whole
+from daodan.core.preparation import pkgconfig, system_packages
 from daodan.core.test_runners import RUST_RUNNER
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
 CACHE_KEYS = ("cargo-descriptions-v1", "cargo-package-graph-v1", "cargo-starts-v4", "cargo-workspace-roots-v1",
-              "cargo-package-origins-v3")
+              "cargo-package-origins-v3", "cargo-system-deps-v1")
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
 # The crates the windows of a program come from, at the bottom of its toolkit's dependencies: winit (iced, Slint, egui's
 # eframe, floem, Bevy) and the bindings of GTK 4.
@@ -127,6 +129,29 @@ def _window_crates(data, packages) -> dict[str, dict[str, tuple[str, str]]]:
                         if {"lib", "rlib"} & set(target["kind"])), None)
         found[member] = {**crates, **(one(library, "", next(iter(crates.values()))[1]) if library and crates else {})}
     return found
+
+
+def _system_packages(data, packages, member: str) -> list[str]:
+    """The Ubuntu packages of the libraries that the crates `member` is built with declare for system-deps
+    (`[package.metadata.system-deps]`, https://docs.rs/system-deps: a library of pkg-config, or a table with its `name`
+    and the `feature` that asks for it). The gtk-rs crates do, GTK's first. A library in several packages is left out.
+
+    shortcut: a table for one platform (`cfg(...)`) and a name that a version changes are not read, until a crate of a
+    window toolkit uses one. A crate that asks pkg-config by itself (`alsa-sys`) declares nothing: the build's gap names
+    its package (`preparation.pkgconfig`)."""
+    nodes = {node["id"]: node for node in (data.get("resolve") or {}).get("nodes", ())}
+    built = graph_algorithms.reachable([member], lambda ident: [
+        dep["pkg"] for dep in nodes[ident]["deps"] if any(kind["kind"] != "dev" for kind in dep["dep_kinds"])]) if nodes else ()
+    known, found = pkgconfig.table(), set()
+    for ident in built:
+        declared = (packages[ident].get("metadata") or {}).get("system-deps")
+        for name, one in declared.items() if isinstance(declared, dict) else ():  # Cargo does not check a metadata table
+            one = one if isinstance(one, dict) else {}
+            if name.startswith("cfg(") or one.get("optional") or one.get("feature", "") not in ("", *nodes[ident]["features"]):
+                continue
+            owners = known.get(str(one.get("name", name)), ())
+            found.update(owners if len(owners) == 1 else ())
+    return sorted(found)
 
 
 def _display(inventory, path: str, crates: dict[str, tuple[str, str]], gaps: list) -> dict:
@@ -214,7 +239,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         else:
             by_folder.setdefault(command["cwd"], {})[command["argv"][-1]] = result
     gaps, units, workspaces, toolchains = [], [], [], []
-    starts, builds, tests, graphs, statements = [], [], [], [], []
+    starts, builds, tests, graphs, statements, system = [], [], [], [], [], {}
     service_words = _service_words(context.inventory)
 
     for folder, answers in sorted(by_folder.items(), key=lambda item: (len(PurePosixPath(item[0]).parts), item[0])):
@@ -300,6 +325,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 if t["name"] in service_words and "surface" not in start:  # a window opens without the service's word
                     word, place = service_words[t["name"]]
                     starts.append({**start, "mode": "start", "argv": [*start["argv"], "--", word], "declared_in": place})
+            if any(start.get("surface") == "desktop" for start in starts if start["root"] == unit_root) and (
+                    names := _system_packages(data, packages, package["id"])):
+                for facet, items in system_packages.lacked(unit_root, names, manifest, "Cargo", {}).items():
+                    system.setdefault(facet, []).extend(items)
             if bins:
                 builds.append({"root": unit_root, "runner": "cargo", "argv": ["cargo", "build"], "declared_in": manifest})
             declared = (tomllib.loads(context.inventory.text(manifest)).get("package", {})
@@ -324,4 +353,4 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                       **({"package_origins": statements} if statements else {}),
                       **({"starts": sorted(starts, key=lambda e: (e["root"], e["declared_in"])), "builds": builds}
                          if starts else {}),
-                      **({"tests": sorted(tests, key=lambda e: e["root"])} if tests else {})}, "gaps": gaps}
+                      **({"tests": sorted(tests, key=lambda e: e["root"])} if tests else {}), **system}, "gaps": gaps}
