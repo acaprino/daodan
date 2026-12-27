@@ -25,6 +25,17 @@ def questions(given):
     return {(c["module"], q["candidate"], q["issue"]) for c in given["calls"] for q in c["questions"]}
 
 
+def test_failed_turn_preserves_only_the_guard_diagnostics():
+    call = {"call": 0, "ms": 219000, "state": "done", "code": 1, "failure": "http_504",
+            "message": "provider text", "text": "source"}
+    assert diagnostics([call]) == [{"call": 0, "ms": 219000, "state": "done", "code": 1, "failure": "http_504"}]
+
+
+def diagnostics(calls):
+    return [{k: c[k] for k in ("call", "ms", "state", "code", "failure", "truncated") if k in c}
+            for c in calls]
+
+
 def measure(data, labels, arms):
     base = score.baseline(data, labels)
     stats = {"case": data["case"], "index": data["index"], "unscored": base["unscored_labels"],
@@ -112,7 +123,9 @@ def test_live_index(replay, trial, arm, monkeypatch, tmp_path):
               any(kind in ("box_engine_failed", "box_answer_malformed", "box_prompt_withheld") for kind in gaps))
     stats = {"case": data["case"], "index": data["index"], "trial": trial, "arm": arm, "calls": len(calls),
              "gaps": sorted(set(gaps)), "failed": failed}
-    if not failed:
+    if failed:
+        stats["attempts"] = diagnostics(calls)
+    else:
         stats.update(score.run_score(data, labels, base, {**result, "calls": calls, "ms": elapsed}))
         if not all("cost_usd" in c for c in calls):
             stats["cost_usd"] = None
