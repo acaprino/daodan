@@ -252,13 +252,14 @@ across App, CLI and MCP):
    by `card_store.validate_card` and bound to snapshot digests by `semantic_store.upsert_meta_cards`).
 
 A call that gives no usable answer leaves a [`box_*` gap](#gaps) that names the request and its cause, as a `gap`
-event of the step and in the consolidation's `gaps`. A consolidation whose calls all failed ends `failed`. One with
-some answers ends `ran` and keeps them. The verdict on the static graph does not change. A provider that is down
-twice stops the other calls of that consolidation, and the next one tries it again.
+event of the step and in the consolidation's `gaps`. The map and the cards end `failed` when no call was answered,
+else `ran` with what the answers gave. The link rules stay open (`project_rules: false`) after any such gap, so the
+next analysis asks again, and the rules an earlier pass kept stay. The verdict on the static graph does not change. A
+provider that is down twice stops the other calls of that consolidation, and the next one tries it again.
 
 **Example.** The shop's provider answers HTTP 503 while Daodan writes the cards. Daodan tries once more, then sends no
-other card request. The person sees the graph without cards and the gap `flow_cards: HTTP 503, twice: no further call
-was sent`.
+other card request. The person sees the graph without cards and this gap:
+`flow_cards: the provider answered HTTP 503, twice: no further call was sent`.
 
 **Example.** A payment handler and a retry job both touch the same payment store. Once Daodan verifies the
 rules, the map request can show both entries next to that resource. The shared store alone establishes

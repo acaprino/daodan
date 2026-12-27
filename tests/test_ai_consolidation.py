@@ -635,7 +635,7 @@ class _FailingEngine(_SchemaRouterEngine):
     def __init__(self, down=None, handler=None, **outcome):
         super().__init__(handler)
         self.down = down
-        self.outcome = {"state": "failed", "text": "", "session": None, "cause": "HTTP 503", **outcome}
+        self.outcome = {"state": "failed", "text": "", "session": None, "cause": "the provider answered HTTP 503", **outcome}
 
     def run(self, task: dict, say=None, cancelled=lambda: False) -> dict:
         if self.down is None or task["schema_name"] in self.down:
@@ -667,7 +667,7 @@ def test_step_8_says_why_no_card_was_written_and_stops_at_an_unreachable_provide
     assert (result["state"], result["flow_cards"], result["meta_cards"]) == ("failed", 0, 0)
     assert len([c for c in failing.calls if c["schema_name"] == "meta_cards"]) >= 2  # one refused call stops no other
     assert [(g["kind"], g["detail"]) for g in result["gaps"]] == [  # one cause said once
-        ("box_engine_failed", "flow_cards: HTTP 503"), ("box_engine_failed", "meta_cards: HTTP 503")]
+        ("box_engine_failed", "flow_cards: the provider answered HTTP 503"), ("box_engine_failed", "meta_cards: the provider answered HTTP 503")]
 
     down = _FailingEngine(unreachable=True)
     result = graph_consolidation.consolidate_cards(flow_manifest, engine=down)
@@ -684,14 +684,14 @@ def test_step_8_keeps_the_cards_it_wrote_beside_the_failed_call(flow_manifest) -
 
     result = graph_consolidation.consolidate_cards(flow_manifest, engine=_FailingEngine({"flow_cards"}, cards))
     assert result["state"] == "ran" and result["meta_cards"] >= 1
-    assert [g["detail"] for g in result["gaps"]] == ["flow_cards: HTTP 503"]
+    assert [g["detail"] for g in result["gaps"]] == ["flow_cards: the provider answered HTTP 503"]
 
 
 def test_step_8_map_says_why_it_was_not_drawn(flow_manifest) -> None:
     failing = _FailingEngine()
     result = graph_consolidation.consolidate_system_map(flow_manifest, engine=failing)
     assert result["state"] == "failed" and result["mapped"] is False
-    assert {g["detail"] for g in result["gaps"]} == {"flow_review: HTTP 503", "system_map: HTTP 503"}
+    assert {g["detail"] for g in result["gaps"]} == {"flow_review: the provider answered HTTP 503", "system_map: the provider answered HTTP 503"}
 
     down = _FailingEngine(unreachable=True)
     assert graph_consolidation.consolidate_system_map(flow_manifest, engine=down)["state"] == "failed"
@@ -740,6 +740,51 @@ def test_step_6_names_the_no_entry_answer_the_schema_accepts(flow_manifest) -> N
     result = graph_consolidation.classify_entry_shapes(flow_manifest, engine=engine)
     assert result["state"] == "ran" and "gaps" not in result
     assert entries.NO_ENTRY in engine.calls[0]["system"]
+
+
+@pytest.mark.parametrize("answer", [{"answers": []}, {"answers": [{"row": 99999, "kind": entries.NO_ENTRY}]},
+                                    {"answers": [{"row": 0.0, "kind": entries.NO_ENTRY}]}])
+def test_step_6_says_why_an_answer_classified_no_shape(flow_manifest, answer) -> None:
+    result = graph_consolidation.classify_entry_shapes(flow_manifest, engine=_SchemaRouterEngine(lambda _task: answer))
+    assert result["state"] == "failed" and [g["kind"] for g in result["gaps"]] == ["box_answer_malformed"]
+
+
+@pytest.mark.parametrize("shapes_fail,rules", [(True, []), (False, ["x"])])
+def test_step_8_leaves_the_link_rules_open_after_a_failed_or_dropped_answer(flow_manifest, shapes_fail, rules) -> None:
+    rules_path = flow_manifest.with_name("flow-rules.json")
+    rules_path.unlink()
+
+    def handler(task):
+        if task["schema_name"] == "entry_shapes":
+            return {"answers": [{"row": r["row"], "kind": entries.NO_ENTRY}
+                                for r in json.loads(task["prompt"].splitlines()[1])]}
+        return {"rules": rules, "read": []}
+
+    engine = _FailingEngine({"entry_shapes"} if shapes_fail else set(), handler)
+    assert graph_consolidation.consolidate_links(flow_manifest, engine=engine)["project_rules"] is False
+    healthy = _FailingEngine(set(), lambda task: {"rules": [], "read": []} if task["schema_name"] == "flow_rules"
+                             else handler(task))
+    assert graph_consolidation.consolidate_links(flow_manifest, engine=healthy)["project_rules"] is True
+    assert healthy.calls
+
+
+def test_step_8_keeps_the_link_rules_of_an_earlier_pass_when_a_call_fails(flow_manifest) -> None:
+    rules_path = flow_manifest.with_name("flow-rules.json")
+    stored = json.loads(rules_path.read_text(encoding="utf-8"))
+    rules_path.write_text(json.dumps({**stored, "project_rules": False}), encoding="utf-8")
+    asked = []
+
+    def handler(task):
+        if task["schema_name"] == "entry_shapes":
+            return {"answers": [{"row": r["row"], "kind": entries.NO_ENTRY}
+                                for r in json.loads(task["prompt"].splitlines()[1])]}
+        asked.append(task)
+        return {"rules": [], "read": ["web/api.ts"]} if len(asked) == 1 else "no object"
+
+    result = graph_consolidation.consolidate_links(flow_manifest, engine=_SchemaRouterEngine(handler))
+    after = json.loads(rules_path.read_text(encoding="utf-8"))
+    links = [r for r in flows.validate_rules(stored["rules"], recorded=True) if "shape" not in r]
+    assert result["project_rules"] is False and links and all(rule in after["rules"] for rule in links)
 
 
 def test_step_8_links_send_nothing_after_the_entry_shapes_found_the_provider_down(flow_manifest) -> None:

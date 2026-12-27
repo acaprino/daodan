@@ -215,9 +215,14 @@ def classify_entry_shapes(
     answer = _ask_json(
         resolved_engine, SHAPE_SYSTEM, schema, prompt, gaps=gaps, schema_name="entry_shapes", cancelled=cancelled
     )
-    said = {"gaps": gaps} if gaps else {}
+
+    def unusable(cause: str) -> dict:
+        if answer is not None and not gaps:
+            gaps.append(delegated_tasks.gap("box_answer_malformed", f"entry_shapes: {cause}"[:delegated_tasks.GAP_TEXT]))
+        return {"state": "failed", "classified": 0, **({"gaps": gaps} if gaps else {})}
+
     if not answer or not answer.get("answers"):
-        return {"state": "failed", "classified": 0, **said}
+        return unusable("the answer classifies no shape")
 
     valid_rows = {int(item["row"]) for item in question["questions"]}
     by_row = {
@@ -226,17 +231,17 @@ def classify_entry_shapes(
         if isinstance(item, dict) and item.get("row") in valid_rows and item.get("kind") in allowed
     }
     if not by_row:
-        return {"state": "failed", "classified": 0, **said}
+        return unusable("no answer is for a shape that was asked")
     try:
         classified = flow_questions.answered(manifest, saved_rules, {"id": question["id"], "answers": by_row})
         merged = flows.validate_rules([*saved_rules, *classified], recorded=True)
-    except ValueError:
-        return {"state": "failed", "classified": 0, **said}
+    except ValueError as error:
+        return unusable(str(error))
 
     proposed = {"schema": flows.RULES_SCHEMA, "rules": merged, "project_rules": project_rules}
     if proposed != stored:
         _write_json_atomic(recorded, proposed)
-    return {"state": "ran", "classified": len(classified), **said}
+    return {"state": "ran", "classified": len(classified), **({"gaps": gaps} if gaps else {})}
 
 
 def _read_sources(store, spans: dict[str, tuple[str, int, int]]) -> dict[str, str]:
@@ -346,7 +351,6 @@ def consolidate_links(
     if answer is None:
         return {"state": "failed", "rules": len(saved_rules), **({"gaps": gaps} if gaps else {})}
 
-    revised_ok = True
     if answer.get("read"):
         excerpts = _read_excerpts(manifest, answer["read"])
         if excerpts:
@@ -361,10 +365,9 @@ def consolidate_links(
             )
             if second is not None:
                 answer = second
-            else:
-                revised_ok = False  # rules written before the files it asked for are no final answer
 
     shape_rules = [r for r in saved_rules if "shape" in r]
+    kept_rules = [r for r in saved_rules if "shape" not in r]
     accepted_rules: list[dict] = []
     feedback: list[str] = []
     unmet: list[dict] = []
@@ -401,14 +404,21 @@ def consolidate_links(
             gaps=gaps, schema_name="flow_rules", cancelled=cancelled,
         )
         if revised is None:
-            revised_ok = False
             saved_rules = candidate
             break
         answer = revised
 
-    # Only mark `project_rules: True` when consolidation converged without refusal/cancellation;
+    if gaps:  # a call that failed removes no link rule an earlier pass kept
+        for rule in kept_rules:
+            if rule not in saved_rules:
+                try:
+                    saved_rules = flows.validate_rules([*saved_rules, rule], recorded=True)
+                except ValueError:
+                    continue  # it contradicts a rule of this answer
+
+    # Only mark `project_rules: True` when consolidation converged without refusal, cancellation or a call that failed;
     # otherwise persist any valid rules while leaving project consolidation open for retry.
-    converged = revised_ok and not cancelled() and not feedback and not unmet
+    converged = not gaps and not cancelled() and not feedback and not unmet
     proposed = {"schema": flows.RULES_SCHEMA, "rules": saved_rules, "project_rules": converged}
     if proposed != stored:
         _write_json_atomic(recorded, proposed)
