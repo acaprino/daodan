@@ -326,10 +326,12 @@ def scripted(record: dict, roots) -> list[dict]:
     its units, by exact folder as a start belongs to its module (`app.unit_root`): `{root, runner, argv, declared_in,
     script}`, the root as the observer names it. The runner is the entry's, so the run fills the entry's own slot: the
     tool's convention stays beside a command Daodan does not read."""
+    from daodan.core import test_runners
     held = {posixpath.normpath(root or "."): root for root in roots}
     return [{"root": held[slot(test)[0]], "runner": test["runner"], "argv": list(test["argv"]),
              "declared_in": test.get("declared_in"), "script": True}
-            for test in arbitrary(record) if slot(test)[0] in held]
+            for test in arbitrary(record)
+            if slot(test)[0] in held and test["runner"] not in test_runners.UNOBSERVED_RUNNERS]
 
 
 def offered(module, record: dict, files: list[str] = (), read=None, *, planner=None) -> list[dict]:

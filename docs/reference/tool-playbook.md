@@ -653,7 +653,10 @@ only in the environment.
 | [vcpkg](build-tools/vcpkg.md#commands-daodan-runs) (5/5) | `vcpkg.json` | a host JSON reader (`premap/vcpkg.py`); the CMake preparation runs `vcpkg install` for the `x64-linux` triplet, `vcpkg list` and `x-package-info` | Restores **only beside `CMakeLists.txt`** (`VCPKG_MANIFEST_INSTALL=OFF`). `vcpkg-glibc` SHA-256 verified from GitHub release (`native_tools.py`); registry baseline is not the program version. Needs GitHub host approval |
 | [Bazel](build-tools/bazel.md#commands-daodan-runs) (5/5 C/C++) | top `MODULE.bazel`, `WORKSPACE(.bazel)` | `bazel query` of the library, binary and test rules as streamed JSON, going on past errors; `bazel mod graph` as JSON (min 3 GB, `USER=daodan`, one output root for preparation and execution) | `package_graphs` schema & `@@//` confinement fixed (W2 C3). Step 5 uses `aquery` for C/C++ compdb; non-C/C++ targets stop at step 4. BCR/GitHub hosts require approval |
 
-**Problems met.** Malformed `CMakePresets.json` previously aborted CMake; multi-executable CMake/Meson/Autotools files
+**Problems met.** A target that links a library by its plain name (`target_link_libraries(till m)`) has a
+`linkLibraries` entry with `fragment` and no `id` in the file API since CMake 4.2 (codemodel 2.9). Daodan read `id` alone,
+and the whole CMake model of such a project was lost (corrected 27 December 2026). A recording made only of projects that
+link targets does not show it. Malformed `CMakePresets.json` previously aborted CMake; multi-executable CMake/Meson/Autotools files
 dropped every binary after the first (W2 C4); `scip-clang` pinned to 1 CPU (W2 A15); parallel compilers killed together
 by the kernel surface as `tests_killed`.
 
@@ -804,6 +807,10 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
 - **A GitHub expression later in the step (Neovide).** Of a step that holds `${{ }}`, Daodan reads the statements before
   the one with the expression (`shell.before_expression`), for every runner. The expression's text can change how the
   shell reads what follows it, never what came before.
+- **npm script wrappers (`premap/npm_wrappers.py`), Composer scripts (`premap/composer_scripts.py`) & Procfiles (`premap/procfile.py`):**
+  - `package.json` `"wireit"` (`command`, `dependencies`, `service`), `npm-run-all`/`run-s`/`run-p` (`:`-segment globs and forwarded flags) and `concurrently` (`<pm>:<pattern>` with `(!...)` exclusions and shell strings) are expanded statically across `command_nodes`, `npm_tests`, `npm_start` and CI matching so served dev servers (e.g. `vite` beside `yarn watch:openapi`) and test suites behind wrappers are distinguished from watchers and checkers.
+  - `composer.json` `"scripts"` are parsed on the host via tree-sitter JSON and Bash (`@php`, `@composer`, `@putenv`, `@<script>` chains), linking `composer test` / `./vendor/bin/phpunit` / `php artisan test` / `vendor/bin/pest` to PHPUnit/Pest suites and CI setup while excluding all 26 Composer installer/lifecycle hooks (`post-autoload-dump`, `post-install-cmd`, etc.), plugin maps (`auto-scripts`) and PHP static callbacks (`Vendor\Class::method`, `Composer\Config::disableProcessTimeout`); `"phpunit"` and `"pest"` stay in `test_runners.UNOBSERVED_RUNNERS` so polyglot roots with `package.json` or `pyproject.toml` never hijack PHP suites or starts.
+  - `Procfile` and `Procfile.dev` enter the snapshot as manifests (`MANIFEST_LANGUAGES = {"Procfile"}` suppresses a false Linguist `no_analyzer` gap): only `web:` becomes a `starts` entry (literal port from Bash AST, `None` when `$PORT` is platform-supplied), while `release:` and asset/background processes (`worker:`, `webpack:`, `js:`, `css:`) remain distinct `command_nodes`.
 - **APT installs (#39, #166):** literal Ubuntu `apt-get` installs (`sudo -E`, `DEBIAN_FRONTEND=...`, `-qqy`, `g++`,
   recommended packages, plus top-level SourceHut `packages:` on `ubuntu/24.04`, `ubuntu/noble` and `ubuntu/lts`) are
   verified on the image and attached to the suite they precede, one step at a time. A refused package fails only
@@ -874,7 +881,9 @@ Daodan takes the Linux row, and the suite of that job gets `libasound2-dev`.
 Page: [desktop windows](../architecture/services/desktop-windows.md)
 
 - **Recognized by** reachable toolkit imports on the step 5 SCIP call graph (Tk, PyQt, PySide, wxPython, GTK — never by
-  script filename, #48, #49) or by Electron/Tauri packages.
+  script filename, #48, #49), by Electron/Tauri packages, or in step 4 by what the build tool states (MSBuild `WinExe`,
+  Fyne and Gio among Go's `Deps`, Compose, JavaFX) and by the project's `.desktop` entries
+  ([decision](../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)).
 - **Started with** a private X11 screen (`xvfb-run`), private D-Bus session (`dbus-run-session`), and `ldd` +
   `desktop_wheels.py` system library resolution (`daodan/data/system-libraries.tsv`).
 - **Control readers (`app.cjs` `readWindow`):**
@@ -899,6 +908,15 @@ Page: [desktop windows](../architecture/services/desktop-windows.md)
     Kiri without `--no-sandbox` and then had no port to wait for (`caprine`, `beekeeper-studio`). Electron modules now
     export `ELECTRON_DISABLE_SANDBOX=1` (read in `electron_main_delegate.cc` before the `getuid() == 0` check), install
     `python3-xlib` and confirm readiness on `DISPLAY=:99` via `window_probe.py`.
+  - **Windows of the other languages (27 December 2026).**
+    - A `.desktop` file was not in the snapshot: a new kind of file enters `file-formats.json` first.
+    - The tree-sitter reader of shell commands fails on a template's `Exec=@bindir@/shop`; `shlex.split` reads it.
+    - `dotnet run` refuses a project with several target frameworks: name one the container can run.
+    - .NET Core 3.1 and earlier evaluate as `Windows` (`TargetPlatformIdentifier`), by MSBuild's default.
+    - The scan with `ldd` reads neither the libraries inside a jar nor those a program loads by name: the family's
+      packages (`display.DESKTOP`) name them. One wrong name fails the whole installation, so check it with
+      `apt-get install -s` on the image.
+    - The first `go run` of Fyne or Gio compiles C code past the 90 s of a start: it is built before.
   - **Still open** for windows and terminals: the
     [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -909,7 +927,7 @@ a private screen, presses *Print receipt* via Tk `send`, and links the button to
 names (GTK 3 reports `button` where others report `push button`).
 
 **Reference tests.** `test_real_kiri_starts_a_tkinter_script_without_a_manifest` in `tests/test_codebase_map_dynamic_app.py`
-(gate `MODULE_RUNTIME`), `tests/test_w3_high_fixes.py`, [`gui-python`](../../benchmarks/gui-python/README.md) and
+(gate `MODULE_RUNTIME`), `tests/test_codebase_map_premap_desktop_entries.py`, `tests/test_w3_high_fixes.py`, [`gui-python`](../../benchmarks/gui-python/README.md) and
 [`gui-atspi`](../../benchmarks/gui-atspi/README.md) (gate `SEQUENCE`).
 
 ---

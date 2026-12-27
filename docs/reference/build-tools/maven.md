@@ -24,10 +24,19 @@ POM and MSBuild XML share one Expat reader for element locations. A comment that
 | 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | the `maven` source is enabled |
 | 4 `find_modules` | host (`jvm-files`), container (`maven`, phase `prepare`) | the effective POM of each top folder that holds a `pom.xml`: inheritance and interpolation resolved, profiles activated as their `activation` says | `units` of kind `maven-module` named `groupId:artifactId` (source folders, reactor dependencies, repositories' origins, `compile_excludes`), a `maven` `workspace`, `packages`, `starts` |
 | 5 `link_calls` | container | as the [family](families/jvm.md#step-5-analyzers); Maven's Kotlin is indexed after the build by the Kotlin Analysis API indexer scip-java ships, module by module | `index.scip`, `index-forward.scip`, `javap.json`, `kotlin-answers.jsonl` |
-| 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the `test` phase under the agent; a start by `spring-boot:run` or `exec:java` | observed call sites, test counts, running apps |
+| 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the `test` phase under the agent; a start by `spring-boot:run`, `javafx:run` or `exec:java` | observed call sites, test counts, running apps |
 
-A module is a start when its effective POM holds `spring-boot-maven-plugin`, or `exec-maven-plugin` with a
-`mainClass` in its configuration (`STARTS`; the first wins). The entry has no port and needs no build first.
+A module is a start when its effective POM holds `spring-boot-maven-plugin`, or `javafx-maven-plugin` or
+`exec-maven-plugin` with a `mainClass` (`STARTS`; the first wins). The `mainClass` is the one a command line uses: the
+plugin's own configuration, or that of its execution `default-cli`. The entry has no port and needs no build first.
+
+## Programs with a window
+
+`javafx-maven-plugin` runs a JavaFX application, so its start is on the `desktop` surface
+([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)). The preparation installs the GTK, OpenGL, X11 and font libraries JavaFX needs.
+
+**Example.** The shop's `till` configures the plugin with `mainClass` `shop.till.Main`. Daodan runs
+`mvn -pl com.shop:till javafx:run` on a private screen and waits for its window.
 
 ## Fast scan
 
@@ -82,6 +91,7 @@ Step 7, starts (`argv` of the `starts` entry; `-f` only when the reactor is not 
 ```sh
 mvn -B -DskipTests install
 mvn [-f <reactor>] -pl <groupId:artifactId> spring-boot:run
+mvn [-f <reactor>] -pl <groupId:artifactId> javafx:run
 mvn [-f <reactor>] -pl <groupId:artifactId> compile exec:java
 ```
 

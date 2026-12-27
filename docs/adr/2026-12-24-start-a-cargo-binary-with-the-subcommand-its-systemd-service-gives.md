@@ -82,8 +82,8 @@ no start. The reader stays.
 - A service that starts the program through another one (`env`, `sh -c`) is not seen, whatever its word.
 - A service is matched by the program's name alone. A binary installed under another name gets no word, and two
   packages with a binary of the same name get the same one.
-- `_display` sees only `winit`. A window opened with another toolkit has the service's start first, and the person
-  can choose the other.
+- A window Daodan does not see ([the limits](2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md#consequences))
+  has the service's start first, and the person can choose the other.
 - A program that needs two words (`server start`) gets the first. No `.service` file of the corpus has two.
 
 ## Evidence

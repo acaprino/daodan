@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.30",
+  "stack-analyser": "1.27.6-daodan.29",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -5181,20 +5181,6 @@
    "card": "preparation/rust.py"
   },
   {
-   "id": "cargo-nextest",
-   "name": "cargo-nextest",
-   "kind": "project",
-   "type": "altro",
-   "site": "https://nexte.st",
-   "mark": null,
-   "from": [
-    "additions",
-    "stack-analyser"
-   ],
-   "category": "tool",
-   "support": "full"
-  },
-  {
    "id": "carina",
    "name": "Carina",
    "kind": "project",
@@ -6963,6 +6949,20 @@
     "stack-analyser"
    ],
    "category": "service",
+   "support": "full"
+  },
+  {
+   "id": "concurrently",
+   "name": "Concurrently",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/open-cli-tools/concurrently",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
    "support": "full"
   },
   {
@@ -11142,6 +11142,20 @@
    "support": "none"
   },
   {
+   "id": "foreman-procfile",
+   "name": "Foreman (Procfile)",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/ddollar/foreman",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "foresight",
    "name": "Foresight",
    "kind": "project",
@@ -14020,6 +14034,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "honcho",
+   "name": "Honcho",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://honcho.readthedocs.io",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "honeybadger",
@@ -22028,6 +22056,20 @@
    "card": "preparation/node.py"
   },
   {
+   "id": "npm-run-all",
+   "name": "npm-run-all",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/bcomnes/npm-run-all2",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "nscale-managed-kubernetes",
    "name": "Nscale Managed Kubernetes",
    "kind": "service",
@@ -23672,6 +23714,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "overmind",
+   "name": "Overmind",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/DarthSim/overmind",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "overops",
@@ -35490,6 +35546,20 @@
    "category": "framework",
    "surface": "windows",
    "support": "partial"
+  },
+  {
+   "id": "wireit",
+   "name": "Wireit",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/google/wireit",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "wiremock-java",

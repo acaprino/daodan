@@ -24,7 +24,7 @@ Every `go` command runs in Daodan's container
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Container (`go`) | The modules, nested ones too, their packages, ignored files, cgo packages, `replace` lines, the workspace of a `go.work`, `GOPROXY`, and the packages named `main` | `units` (`go-module`), `workspace`, `toolchains`, and one `starts` entry (`go run .` or `go run ./<dir>`) per `main` package |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Container (`go`) | The modules, nested ones too, their packages, ignored files, cgo packages, `replace` lines, the workspace of a `go.work`, `GOPROXY`, and the packages named `main` | `units` (`go-module`), `workspace`, `toolchains`, one `starts` entry (`go run .` or `go run ./<dir>`) per `main` package, and one `builds` entry for the module's [programs with a window](#programs-with-a-window) |
 | [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-go`, `NEEDS_CONTAINER = True`; `scip-clang` for cgo) | scip-go in each module that holds a Go file; up to 8 further runs for files the first build leaves out (another GOOS, GOARCH, cgo or tags); a Go file that only a Dockerfile's build stage copies in is indexed in that stage; a module's cgo packages are built under Bear for scip-clang ([C and C++](families/c-cpp.md)) | One SCIP index per run; a compilation database for the cgo C files |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-go`; `dynamic/runner.py` for starts) | Daodan's recorder `go_record.go` rewrites the copy's sources, then `go test` runs in each module that holds a `_test.go` file; `go run` for a start | `calls.tsv` and the recorder's table, read as observed call sites; the start of a `main` package |
 
@@ -39,6 +39,19 @@ With no declaration mise installs the current stable Go release. A version in `g
 A bundled Go that satisfies the minimum can run these commands. A separate exact request takes precedence
 ([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
 Every command has `GOTOOLCHAIN=local`, so a `toolchain` line downloads no Go by itself, and `GOTELEMETRY=off`.
+
+## Programs with a window
+
+`go list` names every package a program depends on (`Deps`). One that depends on the package where Fyne
+(`fyne.io/fyne/v2/app`) or Gio (`gioui.org/app`) creates its windows starts on the `desktop` surface
+([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)). The surface is inferred: a `ui.json` of the project can state another.
+
+- The preparation installs the development packages both toolkits ask for on Linux, and their C code is compiled by a
+  `go build` of its own before the start.
+- Wails is not read: its programs need the `wails` command and build tags.
+
+**Example.** The shop's module holds `cmd/till`, with a Fyne window, and `cmd/api`, a server. Daodan compiles `cmd/till`,
+starts it on a private screen and waits for its window. It starts `cmd/api` as before and waits for its port.
 
 ## Commands Daodan runs
 
@@ -76,6 +89,7 @@ go build -o daodan-go-record go_record.go      # Daodan's Go, GOTOOLCHAIN=local 
 daodan-go-record /work $OUT/table.json <module roots>
 go list -e -f '{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}' ./...     # how many packages have tests
 DAODAN_GO_RECORD=$OUT/calls.tsv go test -vet=off ./...     # or the command a `tests` entry declares
+go build -o /dev/null ./<dir> ...              # first, for the module's programs with a window
 go run .                                       # the start; `go run ./<dir>` for a package below the module
 ```
 

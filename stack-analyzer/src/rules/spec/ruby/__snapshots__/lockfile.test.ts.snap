@@ -91,6 +91,7 @@ exports[`ruby (component) > should match everything 1`] = `
   "fastlane",
   "fastly",
   "firebase",
+  "foreman-procfile",
   "freshdesk",
   "fusionauth",
   "gcp",
@@ -785,6 +786,11 @@ exports[`ruby (component) > should match everything 2`] = `
   [
     "ruby",
     "fluent-plugin-prometheus",
+    "1.0.0",
+  ],
+  [
+    "ruby",
+    "foreman",
     "1.0.0",
   ],
   [

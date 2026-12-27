@@ -1669,6 +1669,12 @@
    "by": "catalog"
   },
   {
+   "id": "concurrently",
+   "site": "https://github.com/open-cli-tools/concurrently",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "conekta",
    "name": "Conekta",
    "kind": "service",
@@ -2596,6 +2602,14 @@
    "by": "catalog"
   },
   {
+   "id": "foreman-procfile",
+   "site": "https://github.com/ddollar/foreman",
+   "category": "tool",
+   "simple_icon": false,
+   "rune": false,
+   "by": "catalog"
+  },
+  {
    "id": "formbricks",
    "name": "Formbricks",
    "kind": "service",
@@ -3427,6 +3441,12 @@
    "id": "hibernate-reactive",
    "by": "model",
    "type": "database"
+  },
+  {
+   "id": "honcho",
+   "site": "https://honcho.readthedocs.io",
+   "category": "tool",
+   "by": "catalog"
   },
   {
    "id": "honeycomb",
@@ -4977,6 +4997,12 @@
    "by": "catalog"
   },
   {
+   "id": "npm-run-all",
+   "site": "https://github.com/bcomnes/npm-run-all2",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "nuget",
    "category": "service",
    "by": "catalog"
@@ -5211,6 +5237,12 @@
    "kind": "service",
    "type": "servizio o API",
    "category": "service",
+   "by": "catalog"
+  },
+  {
+   "id": "overmind",
+   "site": "https://github.com/DarthSim/overmind",
+   "category": "tool",
    "by": "catalog"
   },
   {
@@ -8158,6 +8190,12 @@
    "id": "winui",
    "by": "model",
    "type": "schermata"
+  },
+  {
+   "id": "wireit",
+   "site": "https://github.com/google/wireit",
+   "category": "tool",
+   "by": "catalog"
   },
   {
    "id": "wiremock-java",

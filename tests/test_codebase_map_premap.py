@@ -106,7 +106,7 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
     assert {s["source"].split("@")[0]: s["state"] for s in record["sources"]} == {
         "documented-setup": "not_needed",
         "modules.py": "ran", "python-build": "not_needed", "requirements": "not_needed", "npm-files": "ran", "jvm-files": "not_needed",
-        "gitmodules": "not_needed", "python-tests": "not_needed", "npm-tests": "not_needed", "npm-start": "not_needed", "autotools": "not_needed",
+        "gitmodules": "not_needed", "python-tests": "not_needed", "npm-tests": "not_needed", "npm-start": "not_needed", "composer-scripts": "not_needed", "procfile": "not_needed", "autotools": "not_needed",
         "vcpkg": "not_needed", "renovate": "not_run", "compose": "not_needed", "profiles": "not_needed", "profiles-files": "not_needed",
         "buildkit": "not_needed", "stack-analyser": "not_needed",
         "go": "not_needed", "cargo": "not_needed", "nextest": "not_needed",
@@ -990,8 +990,51 @@ def test_cargo_desktop_requires_a_runtime_dependency_and_the_binarys_own_event_l
         assert not any(one.get("surface") for one in launches({**dep, **change})["starts"])
     sources["main.rs"] += "\nfn broken("
     gaps = []
-    assert not cargo._display(inventory, "main.rs", dep, gaps)
+    assert not cargo._display(inventory, "main.rs", {"screen": ("screen::event_loop", "winit")}, gaps)
     assert gaps[0]["path"] == "main.rs" and gaps[0]["kind"] == "model_partial"
+
+
+ALWAYS, ON_WINDOWS = {"kind": None, "target": None}, {"kind": None, "target": "cfg(windows)"}
+
+
+@pytest.mark.parametrize("source, kinds, seen", [
+    ("use iced::widget::text;\nfn main() {}", ALWAYS, "iced::widget::text"),
+    ("fn main() { iced::run(update, view) }", ALWAYS, "iced::run"),
+    ("iced::include_views!();\nfn main() {}", ALWAYS, "iced::include_views"),
+    ("fn main() { till::open() }", ALWAYS, "till::open"),  # the package's own library, which the toolkit is in
+    ("fn main() { colors::print() }", ALWAYS, None),  # a crate with no window below it
+    ("fn main() { println!(\"iced::run\") }", ALWAYS, None),
+    ("mod iced;\nfn main() { iced::run() }", ALWAYS, None),  # the program's own module of that name
+    ("use other as iced;\nfn main() { iced::run() }", ALWAYS, None),
+    ("#[cfg(test)]\nuse iced::widget::text;\nfn main() {}", ALWAYS, None),
+    ("fn main() { #[cfg(windows)] iced::run(); }", ALWAYS, None),
+    ("fn main() { iced::run() }", ON_WINDOWS, None),
+    ("fn main() { iced::run() }", {**ALWAYS, "kind": "dev"}, None),
+])
+def test_cargo_desktop_reads_the_toolkit_whose_own_dependencies_open_windows(source, kinds, seen):
+    """`iced` leads to winit through a crate that needs it on every platform but the web, as eframe does. The server of
+    the same package names none of them, so it stays on its port."""
+    sources = {"src/main.rs": source, "src/bin/api.rs": "fn main() { println!(\"open\") }"}
+    inventory = SimpleNamespace(headers=sources, text=sources.__getitem__)
+    edges = {"till": [("iced", [kinds]), ("colors", [ALWAYS])], "colors": [], "winit": [],
+             "iced": [("iced_winit", [ALWAYS]), ("colors", [ALWAYS])],
+             "iced_winit": [("winit", [{"kind": None, "target": "cfg(not(target_arch = \"wasm32\"))"}])]}
+    targets = [{"kind": ["lib"], "name": "till", "src_path": "/work/src/lib.rs"},
+               *({"kind": ["bin"], "name": path[4:-3], "src_path": "/work/" + path} for path in sources)]
+    data = {"workspace_members": ["till"], "workspace_root": "/work",
+            "packages": [{"id": name, "name": name, "version": "1.0.0", "manifest_path": f"/work/{name}.toml",
+                          "source": None if name == "till" else "registry+https://example.org", "dependencies": [],
+                          "targets": targets if name == "till" else []} for name in edges],
+            "resolve": {"nodes": [{"id": name, "deps": [{"name": to, "pkg": to, "dep_kinds": held} for to, held in deps]}
+                                  for name, deps in edges.items()]}}
+    facts = cargo.read(SimpleNamespace(inventory=inventory), [{"cwd": ".", "argv": ["cargo", "metadata", "--locked"]}],
+                       [{"returncode": 0, "root": "/work", "stdout": json.dumps(data)}])["facts"]
+    starts = {one["declared_in"]: one for one in facts["starts"]}
+    assert "surface" not in starts["src/bin/api.rs"]
+    assert (starts["src/main.rs"].get("reaches") or {}).get("import") == seen
+    if seen:
+        assert starts["src/main.rs"]["surface"] == "desktop"
+        assert starts["src/main.rs"]["reaches"] == {"chain": ["src/main.rs"], "tech": "winit", "import": seen, "line": 1}
 
 
 def test_a_package_the_go_command_names_main_is_a_start_of_its_module_and_another_package_is_none(tmp_path):
@@ -999,10 +1042,43 @@ def test_a_package_the_go_command_names_main_is_a_start_of_its_module_and_anothe
     import path; the nested module's package `demo` is no start."""
     _, _, record = build(tmp_path, "go_nested", runner=replay("go_nested"))
     assert plain(record["starts"]) == [{"root": ".", "mode": "run", "runner": "go", "argv": ["go", "run", "."],
-                                        "declared_in": "go.mod#example.com/app", "port": None, "needs_build": False}]
+                                        "declared_in": "go.mod#example.com/app", "program": "app", "port": None,
+                                        "needs_build": False}]
     assert record["starts"][0]["sources"] == [premap.label(go)] and "builds" not in record
     _, _, published = build(tmp_path / "published", "go_published", runner=replay("go_published"))
     assert "starts" not in published  # packages `app` and `use`
+
+
+def test_a_go_program_that_depends_on_a_toolkit_s_application_package_is_on_the_desktop_surface():
+    """`Deps` of `go list`: the Fyne and the Gio program open their windows there; the command of the same module that
+    uses neither keeps no surface. `reaches` names the import, so the UI detector can say otherwise. The records are
+    those Go 1.27.5 printed for such a module, cut to the fields the source reads."""
+    def package(folder, *deps):
+        path = f"/work/{folder}"
+        return {"ImportPath": f"example.com/shop/{folder}", "Name": "main", "Dir": path, "GoFiles": ["main.go"],
+                "Target": f"/go/bin/{Path(folder).name}", "Deps": ["fmt", *deps]}
+
+    said = {"go mod edit -json": {"Module": {"Path": "example.com/shop"}},
+            "go list -m -json": {"Path": "example.com/shop", "Dir": "/work", "GoMod": "/work/go.mod"}}
+    listed = [package("cmd/desk", "fyne.io/fyne/v2", "fyne.io/fyne/v2/app"), package("cmd/gio", "gioui.org/app"),
+              package("cmd/stock", "fyne.io/fyne/v2")]
+    said["go list -e -json ./..."] = listed
+    context = SimpleNamespace(inventory=SimpleNamespace(files=["go.mod"]))
+    commands = go.commands(context)
+    results = [{"returncode": 0, "stderr": "", "root": "/work", "stdout": "\n".join(
+        json.dumps(one) for one in (held if isinstance(held, list) else [held]))}
+        for held in (said.get(" ".join(command["argv"]), {}) for command in commands)]
+    facts = go.read(context, commands, results)["facts"]
+    starts = {start["program"]: start for start in facts["starts"]}
+    assert starts["desk"]["surface"] == starts["gio"]["surface"] == "desktop"
+    assert starts["desk"]["reaches"] == {"chain": ["cmd/desk"], "tech": "fyne", "import": "fyne.io/fyne/v2/app"}
+    # the toolkits' C code is compiled before the start, whose wait is for a window, and no program is left behind
+    assert starts["desk"]["needs_build"] and facts["builds"] == [
+        {"root": ".", "runner": "go", "argv": ["go", "build", "-o", "/dev/null", "./cmd/desk", "./cmd/gio"],
+         "declared_in": "go.mod"}]
+    assert starts["stock"] == {"root": ".", "mode": "run", "runner": "go", "argv": ["go", "run", "./cmd/stock"],
+                               "declared_in": "go.mod#example.com/shop/cmd/stock", "program": "stock", "port": None,
+                               "needs_build": False}
 
 
 @pytest.mark.parametrize("cut", [1, 4, 20])
@@ -1867,6 +1943,27 @@ def test_a_gradle_project_that_applies_spring_boot_or_application_starts_by_the_
         {**start, "root": "tools", "argv": ["gradle", ":run"], "declared_in": "tools/build.gradle.kts#plugins.application"}]
     failed = gradle.read(None, [{"cwd": "."}], [{"root": "/w", "returncode": 1, "stdout": stdout, "stderr": "x"}])
     assert "starts" not in failed["facts"]
+
+
+def test_a_gradle_project_that_starts_a_window_is_on_the_desktop_surface():
+    """Compose's plugin gives `run` to a project with a desktop application, whose window the plugin's own model states;
+    `application` beside JavaFX's plugin is inferred (`reaches`); JavaFX's plugin alone, in a library, starts nothing."""
+    from daodan.core.premap import gradle
+
+    folders = {":desk": ["org.jetbrains.compose"], ":fx": ["application", gradle.JAVAFX], ":ui": [gradle.JAVAFX]}
+    tree = {"kind": "build", "root": "/w", "name": "shop", "nested": False, "gradle": "9.9.1", "projects": [
+        {"path": path, "dir": f"/w/{path[1:]}", "buildFile": f"/w/{path[1:]}/build.gradle", "buildFileExists": True}
+        for path in folders]}
+    projects = [{"kind": "project", "build": None, "path": path, "buildFile": f"/w/{path[1:]}/build.gradle", "uses": [],
+                 "facts": {}, "applies": applies} for path, applies in folders.items()]
+    stdout = "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in [tree, *projects])
+    read = gradle.read(None, [{"cwd": "."}], [{"root": "/w", "returncode": 0, "stdout": stdout, "stderr": ""}])
+    start = {"mode": "start", "runner": "gradle", "port": None, "needs_build": False, "surface": "desktop"}
+    assert read["facts"]["starts"] == [
+        {**start, "root": "desk", "argv": ["gradle", ":desk:run"],
+         "declared_in": "desk/build.gradle#plugins.org.jetbrains.compose"},
+        {**start, "root": "fx", "argv": ["gradle", ":fx:run"], "declared_in": "fx/build.gradle#plugins.application",
+         "reaches": {"chain": ["fx/build.gradle"], "tech": "javafx", "import": gradle.JAVAFX}}]
 
 
 # The sources with model commands that no build tool of the registry names, each with why.

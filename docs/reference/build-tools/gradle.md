@@ -22,12 +22,28 @@ Gradle is the programmable JVM and Android build tool whose builds are Groovy or
 | 3 `recognize_stack` | host | as the [family](families/jvm.md#recognition) | the `gradle` source is enabled |
 | 4 `find_modules` | host (`jvm-files`), container (`gradle`, phase `prepare`) | `gradle help` with the init script `gradle_model.gradle` in each folder with a settings script (each is a build's root) and each top folder with only a build script: Gradle's own model of every build it loads (root, included builds, `buildSrc`); a folder whose build an earlier command configured, a project of a build it printed and a build among a configured project's resources run no Gradle of their own | `units` of kind `gradle-project` named by path, a `gradle` `workspace` per build, `toolchains` (`java`, `android-sdk`, `android-build-tools`), `packages` with `role` `bom` for each platform, `starts` |
 | 5 `link_calls` | container | as the [family](families/jvm.md#step-5-analyzers): scip-java's own Gradle tasks with Daodan's init script; with an Android SDK installed, each project's debug compile tasks too | `index.scip`, `index-forward.scip`, `javap.json`, `kotlin-configs/`, `kotlin-answers.jsonl` |
-| 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the Test tasks an init script names, run offline under the agent; a start by `bootRun` or `run` | observed call sites, test counts, running apps |
+| 7 `run_and_observe` | container | as the [family](families/jvm.md#step-7-tests-and-starts): the Test tasks an init script names, run offline under the agent; a start by `bootRun` or `run`, on a private screen for a [program with a window](#programs-with-a-window) | observed call sites, test counts, running apps |
 
 The init script reports only the Java and Kotlin targets the build sets, never a default: the toolchain's
 `languageVersion`, `sourceCompatibility`, `targetCompatibility`, `options.release`, Kotlin's `jvmTarget`; with the
 Android plugin, `compileSdk` and `buildToolsVersion`. A project is a start when it applies
-`org.springframework.boot` (`bootRun`) or `application` (`run`); the first wins, and the entry has no port.
+`org.springframework.boot` (`bootRun`), `application` (`run`) or `org.jetbrains.compose` with its `run` task; the first
+wins, and the entry has no port.
+
+## Programs with a window
+
+Two plugins put a start on the `desktop` surface ([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)):
+
+- `org.jetbrains.compose`, where the project has the `run` task that Compose adds for a desktop application;
+- `org.openjfx.javafxplugin` beside `application`. The surface is inferred, because the plugin only adds JavaFX's
+  modules: a `ui.json` of the project can state another.
+
+The preparation installs the GTK, OpenGL, X11 and font libraries that JavaFX, Compose and the JDK's own windows need. A
+Swing program that applies only `application` is not seen, unless a [desktop entry](../../architecture/services/desktop-windows.md#the-path-of-one-app)
+of the project runs it.
+
+**Example.** The shop's `:till` applies Compose and has the task `run`. Daodan runs `gradle :till:run` on a private screen
+and waits for its window.
 
 ## Fast scan
 

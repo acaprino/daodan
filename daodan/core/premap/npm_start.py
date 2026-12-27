@@ -24,9 +24,8 @@ not hold (built output is no part of the checkout); a build the package does not
 `build_command_missing` gap. A script that only runs a test runner or a checker, or names a CLI that wants a
 subcommand and has none (`tauri`), is no start: a `no_start_command` gap says which.
 
-shortcut: only `node`'s file is checked, its first argument that is no flag; a script that runs another one (`npm run serve`) is not followed, and a wrapper (`cross-env NODE_ENV=x
-next start`) hides the table's command and its port, and `cross-env X=1 jest --watch` counts as a start (the
-exploration's failure gaps carry the log); the executor ignores the module's `toolchains`. Upgrade when a project needs it.
+shortcut: only `node`'s file is checked, its first argument that is no flag; the executor ignores the module's
+`toolchains`. Upgrade when a project needs it.
 """
 from __future__ import annotations
 
@@ -36,9 +35,9 @@ from pathlib import Path, PurePosixPath
 from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.module_inventory import _join
 
-from daodan.core.premap import npm_lock, shell
+from daodan.core.premap import npm_lock, npm_wrappers, shell
 
-NAME, VERSION, RANK = "npm-start", "daodan/premap/v8", "reader"
+NAME, VERSION, RANK = "npm-start", "daodan/premap/v9", "reader"
 MODES = ("dev", "start")
 LOCKFILES = (("pnpm-lock.yaml", "pnpm"), ("yarn.lock", "yarn"), ("bun.lock", "bun"), ("bun.lockb", "bun"),
              ("package-lock.json", "npm"), ("npm-shrinkwrap.json", "npm"))
@@ -62,6 +61,143 @@ def _commands(script: str, path: str, gaps: list[dict]) -> list[tuple[dict, str,
     folder; None where the bash grammar is not available."""
     found = shell.package_script(script, path, gaps)
     return None if found is None else [(assigned, PurePosixPath(words[0]).name, words[1:]) for assigned, words in found]
+
+
+def _with_forwarded(
+    commands: list[tuple[dict, str, list[str]]],
+    inherited_env: dict[str, str],
+    extra_args: list[str],
+) -> list[tuple[dict, str, list[str]]]:
+    if not commands:
+        return []
+    merged = [({**inherited_env, **env}, name, list(args)) for env, name, args in commands]
+    if extra_args:
+        last_env, last_name, last_args = merged[-1]
+        merged[-1] = (last_env, last_name, [*last_args, *extra_args])
+    return merged
+
+
+def _expanded_commands(
+    mode: str,
+    rel: str,
+    scripts: dict,
+    wireit: dict | None,
+    gaps: list[dict],
+) -> list[tuple[dict, str, list[str]]] | None:
+    """Expand local script dispatches, Wireit, npm-run-all (`run-s`/`run-p`) and Concurrently from `scripts[mode]`."""
+    script_cache: dict[str, list[tuple[dict, list[str]]] | None] = {}
+    wireit_cache: dict[str, list[tuple[dict, list[str]]] | None] = {}
+
+    def _parse_script(name: str) -> list[tuple[dict, list[str]]] | None:
+        if name not in script_cache:
+            raw = scripts.get(name)
+            script_cache[name] = (
+                shell.package_script(raw, f"{rel}#scripts.{name}", gaps)
+                if isinstance(raw, str) and raw.strip()
+                else []
+            )
+        return script_cache[name]
+
+    def _parse_wireit_cmd(name: str, cmd: str) -> list[tuple[dict, list[str]]] | None:
+        if name not in wireit_cache:
+            wireit_cache[name] = shell.package_script(cmd, f"{rel}#wireit.{name}.command", gaps)
+        return wireit_cache[name]
+
+    def _walk_steps(
+        steps: list[tuple[dict, list[str]]],
+        current: str | None,
+        seen: frozenset[str],
+        depth: int,
+    ) -> list[tuple[dict, str, list[str]]] | None:
+        out: list[tuple[dict, str, list[str]]] = []
+        for assigned, words in steps:
+            env, argv = npm_wrappers.unwrap_env(assigned, words)
+            if not argv:
+                continue
+            if depth < npm_wrappers.DEPTH and (extra := npm_wrappers.wireit_invocation(argv)) is not None:
+                entry = npm_wrappers.wireit_entry(wireit, current) if current else None
+                if entry is None:
+                    out.append((env, "wireit", extra))
+                    continue
+                before = len(out)
+                for dep in entry["local_dependencies"]:
+                    if dep in seen:
+                        continue
+                    dep_entry = npm_wrappers.wireit_entry(wireit, dep)
+                    # When `wireit.<mode>` has its own command, non-service dependencies are build prerequisites;
+                    # when `wireit.<mode>` is an aggregator without a command, all local dependencies are followed.
+                    if entry["command"] is not None and not (dep_entry and dep_entry["service"]):
+                        continue
+                    sub = _walk_script(dep, seen | {dep}, depth + 1)
+                    if sub is None:
+                        return None
+                    out.extend(_with_forwarded(sub, env, []))
+                if entry["command"] is not None:
+                    cmd_steps = _parse_wireit_cmd(current, entry["command"])
+                    if cmd_steps is None:
+                        return None
+                    sub = _walk_steps(cmd_steps, None, seen, depth + 1)
+                    if sub is None:
+                        return None
+                    out.extend(_with_forwarded(sub, env, extra))
+                elif len(out) == before and len(entry["dependencies"]) > len(entry["local_dependencies"]):
+                    # Cross-package-only Wireit target (`dependencies: ["./packages/app:dev"]`): keep as a valid start.
+                    out.append((env, "wireit", extra))
+                continue
+            if depth < npm_wrappers.DEPTH and (groups := npm_wrappers.parse_npm_run_all(argv, scripts)) is not None:
+                for group in groups:
+                    for target, passed in group["tasks"]:
+                        if target in seen or target not in scripts:
+                            continue
+                        sub = _walk_script(target, seen | {target}, depth + 1)
+                        if sub is None:
+                            return None
+                        out.extend(_with_forwarded(sub, env, passed))
+                continue
+            if depth < npm_wrappers.DEPTH and (items := npm_wrappers.parse_concurrently(argv, scripts)) is not None:
+                for item in items:
+                    if item["kind"] == "script":
+                        target, passed = item["script"], item["args"]
+                        if target in seen or target not in scripts:
+                            continue
+                        sub = _walk_script(target, seen | {target}, depth + 1)
+                        if sub is None:
+                            return None
+                        out.extend(_with_forwarded(sub, env, passed))
+                    else:
+                        site = f"{rel}#scripts.{current or mode}"
+                        sub_steps = shell.package_script(item["command"], site, gaps)
+                        if sub_steps is None:
+                            return None
+                        sub = _walk_steps(sub_steps, None, seen, depth + 1)
+                        if sub is None:
+                            return None
+                        out.extend(_with_forwarded(sub, env, []))
+                continue
+            target, passed = npm_wrappers.dispatched(argv, scripts)
+            if target and target in scripts:
+                if depth < npm_wrappers.DEPTH and target not in seen:
+                    sub = _walk_script(target, seen | {target}, depth + 1)
+                    if sub is None:
+                        return None
+                    out.extend(_with_forwarded(sub, env, passed))
+                continue
+            out.append((env, PurePosixPath(argv[0]).name, argv[1:]))
+        return out
+
+    def _walk_script(name: str, seen: frozenset[str], depth: int) -> list[tuple[dict, str, list[str]]] | None:
+        if name in scripts:
+            steps = _parse_script(name)
+            if steps is None:
+                return None
+            return _walk_steps(steps, name, seen, depth)
+        entry = npm_wrappers.wireit_entry(wireit, name)
+        if entry is None:
+            return []
+        steps = [({}, ["wireit"])]
+        return _walk_steps(steps, name, seen, depth)
+
+    return _walk_script(mode, frozenset({mode}), 0)
 
 
 def _subcommand(arguments: list[str]) -> str | None:
@@ -139,7 +275,9 @@ def _tauri_targets(context) -> list[dict]:
 
 
 def _port(commands) -> int | None:
-    for assigned, _, arguments in commands:
+    for assigned, name, arguments in commands:
+        if not _is_start(name, arguments):
+            continue
         if assigned.get("PORT", "").isdigit():
             return int(assigned["PORT"])
         for index, text in enumerate(arguments):
@@ -207,11 +345,12 @@ def run(context: FactContext) -> FactResult | None:
         if isinstance(scripts.get("build"), str):
             builds.append({"root": root, "runner": manager, "argv": [manager, "run", "build"],
                            "declared_in": f"{rel}#scripts.build"})
+        wireit = manifest.get("wireit") if isinstance(manifest.get("wireit"), dict) else None
         for mode in MODES:
             script = scripts.get(mode)
             if not isinstance(script, str) or not script.strip():
                 continue
-            commands = _commands(script, f"{rel}#scripts.{mode}", gaps)
+            commands = _expanded_commands(mode, rel, scripts, wireit, gaps)
             if commands is None:
                 continue
             if not any(_is_start(name, arguments) for _, name, arguments in commands):

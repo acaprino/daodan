@@ -786,6 +786,20 @@ def test_each_family_of_the_restores_is_prepared_and_a_runner_of_none_is_a_gap_w
     assert planned["roots"] == []  # no Node start: the project's Node restore does not run, Node is only the driver's
 
 
+def test_a_go_program_with_a_window_is_built_before_its_start_and_waited_for_by_its_window():
+    """As `premap/go.py` writes it: the toolkit's C code compiles in the build's time, not in the start's wait."""
+    window = {**GO, "needs_build": True, "surface": "desktop", "reaches": {"chain": ["cmd/api"], "tech": "fyne"}}
+    build_of_it = {"root": ".", "runner": "go", "argv": ["go", "build", "-o", "/dev/null", "./cmd/api"],
+                   "declared_in": "go.mod"}
+    planned = app.plan({"starts": [window], "builds": [build_of_it]})
+    [one] = planned["apps"]
+    assert (one["family"], one["surface"], one["build"]) == ("go", "desktop", build_of_it) and app.runner.by_window(one)
+    prepare, execute = app.scripts(planned, [], app._restored(Path("/nowhere"), planned))
+    assert " xorg-dev" in prepare and "xvfb-run" in execute
+    assert execute.index("timeout -k 30 900 go build -o /dev/null ./cmd/api") < execute.index("go run ./cmd/api")
+    assert app.plan({"starts": [GO], "builds": [build_of_it]})["apps"][0].get("build") is None  # a start with no window
+
+
 def test_a_family_runs_on_the_toolchain_the_pre_map_states_for_its_folder():
     """As the observers: the rustup file of the crate's folder (a `rust-version` is a minimum, never installed), Go's go.mod, the
     .NET SDK of global.json."""

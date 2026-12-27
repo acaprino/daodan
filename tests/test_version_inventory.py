@@ -47,6 +47,11 @@ def test_every_id_has_one_destination_and_every_integration_its_owner(result):
     assert by_id["taskipy"]["operations"]["read-commands"] == ["_pyproject"]
     assert by_id["pipenv"]["operations"]["read-commands"] == ["_pipenv"]
     assert by_id["cargo-nextest"]["operations"]["read-model"] == ["nextest"]
+    assert by_id["phpcomposer"]["operations"]["read-commands"] == ["_composer"]
+    assert by_id["phpcomposer"]["operations"]["read-model"] == ["composer-scripts"]
+    for proc_id in ("foreman-procfile", "honcho", "overmind"):
+        assert by_id[proc_id]["operations"]["read-commands"] == ["_procfile"]
+        assert by_id[proc_id]["operations"]["read-model"] == ["procfile"]
     assert "buildkite" not in by_id  # a service recognized by a file: no package, no version in the project
     assert {"vcpkg", "conan", "lerna"} <= {row["name"] for row in result["additional"]}
 

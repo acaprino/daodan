@@ -127,6 +127,23 @@ crates in `src-tauri`, runs `cargo test` there as for any package, and runs the 
 of its job. A suite in a folder that the project does not hold, or that no package of the pre-map holds, gives the gap
 `not_planned`.
 
+## Programs with a window
+
+A binary starts on the `desktop` surface when its entry file names a crate whose own dependencies lead to `winit` or
+`gtk4-sys` ([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)).
+Cargo's resolved graph gives the crates. The surface is inferred: a `ui.json` of the project can state another.
+
+- A dependency for one platform, a test or a build says nothing. Nor does code under `cfg`.
+- The package's own library counts too, when the package has such a crate.
+- Without a `Cargo.lock` only a direct dependency on `winit` counts, because the toolkits' own dependencies are unknown.
+- Tauri's programs do not count here. Tauri's own command starts them.
+- The preparation installs the X11, keyboard and software rendering libraries that `winit` opens while it runs
+  (`DESKTOP` in `daodan/core/preparation/display.py`). The linker cannot name them.
+
+**Example.** The shop's package has two binaries, `till` and `stock-sync`. `till` begins with `use iced::widget::button`,
+and iced's own crates depend on `winit`: Daodan waits for its window. `stock-sync` names no such crate, so Daodan waits
+for its port, as before.
+
 ## CPU and memory in the container
 
 - **What Cargo counts.** Daodan passes Cargo no job count and no memory setting. Every run has the CPUs of its shape.

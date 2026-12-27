@@ -25,6 +25,11 @@ PYTHON_RUNNERS = ("pytest", "unittest", "tox", DJANGO_RUNNER)
 RUST_RUNNER = "cargo test"
 NEXTEST_RUNNER = "cargo nextest"  # the Rust observer runs its suites with `cargo test` (`as_cargo_test`)
 NEXTEST_PROFILE = "NEXTEST_PROFILE"  # the variable that names nextest's profile where no option does
+PHPUNIT_RUNNER = "phpunit"
+PEST_RUNNER = "pest"
+PHP_RUNNERS = (PHPUNIT_RUNNER, PEST_RUNNER)
+# Known runners with no dynamic call observer yet: never hijack into another language's observer via `dynamic.scripted`.
+UNOBSERVED_RUNNERS = PHP_RUNNERS
 
 ALL_OBSERVED_RUNNERS = (
     *CLANG_RUNNERS,
