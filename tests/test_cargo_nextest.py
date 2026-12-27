@@ -199,6 +199,8 @@ def test_neovide_s_own_job_gives_its_suite_the_packages_and_variables(tmp_path):
     [installed] = [step["packages"] for step in before["steps"] if step.get("packages")]
     assert len(installed) == 19 and {"cmake", "g++-multilib", "libfontconfig1-dev"} <= set(installed)
     assert [step["run"] for step in before["steps"] if not step.get("packages")] == ["cargo --version --verbose"]
+    [neovim] = [gap for gap in before["gaps"] if gap["path"] == f"{WORKFLOW}#jobs.test.steps.3"]
+    assert neovim["kind"] == "ci_step_not_run" and "rhysd/action-setup-vim@v1" in neovim["detail"]
     [variable] = [gap["detail"] for gap in before["gaps"] if gap["path"] == f"{WORKFLOW}#jobs.test.steps.8"]
     assert "the tests do not get RUSTUP_TOOLCHAIN" in variable
     assert not [gap for gap in before["gaps"] if "binstall -y" in gap["detail"] or "APT" in gap["detail"]]
@@ -1005,3 +1007,7 @@ def test_a_real_suite_of_nextest_runs_in_kiri_and_its_calls_are_observed(tmp_pat
     if case == "shop":
         assert (run["exit_code"], run["tests"]) == (0, {"passed": 5, "failed": 0})
         assert not {"ci_step_not_run", "ci_step_incomplete"} & {gap["kind"] for gap in gaps}
+    else:
+        neovim = {gap["path"] for gap in gaps  # told for the tests and again for the window
+                  if gap["kind"] == "ci_step_not_run" and "action-setup-vim" in gap["detail"]}
+        assert neovim == {".github/workflows/build.yml#jobs.test.steps.3"}

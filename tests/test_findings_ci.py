@@ -1407,7 +1407,7 @@ def test_renovate_cache_key_bump_invalidates_stale_premap_and_recomputes_ci_not_
         return [{"returncode": 0, "stdout": report if i == 0 else "", "stderr": ""} for i in range(len(cmds))]
 
     ci_key = next((key for key in renovate.CACHE_KEYS if key.startswith("ci-prerequisites-v")), "")
-    assert int(ci_key.removeprefix("ci-prerequisites-v") or 0) >= 14
+    assert int(ci_key.removeprefix("ci-prerequisites-v") or 0) >= 16
     old_keys = tuple("ci-prerequisites-v12" if key == ci_key else key for key in renovate.CACHE_KEYS)
     assert old_keys != renovate.CACHE_KEYS
 

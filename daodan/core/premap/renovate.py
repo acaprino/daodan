@@ -91,14 +91,14 @@ from jsonpointer import JsonPointer, resolve_pointer
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import build_units, python_manifests, test_runners
-from daodan.core.preparation import system_packages
+from daodan.core.preparation import PROJECT_HOSTS, system_packages
 from daodan.core.premap import compose, composer_scripts, npm_lock, npm_tests, poe, python_scripts, shell
 from daodan.core.premap.module_graph import declared_image
 
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 CACHE_KEYS = (
     "npm-registry-aliases-v3",
-    "ci-prerequisites-v15",
+    "ci-prerequisites-v16",
     "workflow-triggers-v4",
     "yarn-origins-v5",
     "cargo-renamed-crates-v1",
@@ -220,8 +220,10 @@ YARN_LOCKS = (f"cat > {YARN_SCRIPT} <<'EOF'\n{YARN_READ}\nEOF\n"
 YARN_NAME = "daodan-yarn-locks"  # the `$0` of the command: what `read` tells its answer by
 NESTING = 10  # the references GitLab resolves within one another
 CHECKOUT = "actions/checkout"  # the checkout of a job: Daodan's copy of the project
-# Setup is one component of an extracted action identifier, which has no expression syntax.
-SETUP = re.compile(r"(?:^|[-_])setup(?:$|[-_])")  # a toolchain's setup action (`setup-node`, `action-setup`)
+# The tools Daodan prepares for a suite, by the names an action gives them, the Android SDK (`preparation.android`) too.
+# mise can install Deno, Helm, Ruby and Swift, but no container of a suite asks for them.
+PREPARED = {*PROJECT_HOSTS, *(name for name, tool in CANON.items() if tool in PROJECT_HOSTS),
+            "android", "bazelisk"} - {"deno", "helm", "ruby", "swift"}
 PACKAGE_MANAGERS = ("npm", "yarn", "pnpm", "bun", "npx")  # programs that run a package's scripts, not tests
 # the action's inputs (github.com/docker/build-push-action, action.yml) as the `docker buildx build` options it passes
 BUILD_ACTION = ("docker/build-push-action", {"file": "--file", "target": "--target", "build-args": "--build-arg"})
@@ -1121,6 +1123,17 @@ def _action(uses: str) -> str:
     return (address.path.strip("/") if address and address.scheme in ("http", "https") else uses).partition("@")[0]
 
 
+def _sets_up_toolchain(action: str) -> bool:
+    """Whether `action` (`_action`) sets up a tool Daodan prepares itself (`PREPARED`). The tool is in its name
+    (`actions/setup-node`, `seanmiddleditch/gha-setup-ninja`) or, where that says only `setup`, in its owner's
+    (`pnpm/action-setup`). Whether the container of the job's suite gets that tool is not asked. Renovate's table of known actions maps some of them to a package: it leaves most out and
+    does not say what Daodan prepares."""
+    owner, _, name = action.lower().replace("_", "-").rpartition("/")
+    words = set(name.split("-"))
+    said = owner.replace("/", "-") if words <= {"setup", "action", "actions"} else name
+    return "setup" in words and any(f"-{tool}-" in f"-{said}-" for tool in PREPARED)
+
+
 def _setup_tools(rel, doc, gaps):
     """Use literal setup-action inputs when Renovate has no separate toolchain site."""
     for name, job in build_units._table(doc.get("jobs")).items():
@@ -1209,17 +1222,18 @@ def _without_nextest(item, command: bool = True):
 def _step_fact(path: str, step: dict, cwd: str, env: dict, program: str | None) -> dict | None:
     """A step before a job's tests as the `ci_steps` facet states it: `{declared_in, name, cwd, run, env, shell}`
     as GitHub's runner runs it, or `{declared_in, name, cause}` for one Daodan does not run; None for one that is
-    not a step of Daodan's: the checkout (its copy), a toolchain's setup action (a toolchain the pre-map reads),
+    not a step of Daodan's: the checkout (its copy), the setup of a tool Daodan prepares (`_sets_up_toolchain`),
     Docker Compose's `up`, `down` and the like (its services are the `compose` facet's) and one that does nothing
     (`shell.nothing`), as where `_without_nextest` left no command."""
     base = {"declared_in": path, **({"name": str(step["name"])} if step.get("name") else {})}
     uses, script = step.get("uses"), step.get("run")
     if isinstance(uses, str):
         action = _action(uses)
-        if action == CHECKOUT or (not action.startswith(".") and SETUP.search(action.rsplit("/", 1)[-1])):
+        if action == CHECKOUT or (not action.startswith(".") and _sets_up_toolchain(action)):
             return None
         said = _safe_include(uses) if "://" in uses else uses  # an address can hold credentials
-        return {**base, "cause": f"it uses {said}: Daodan runs no action but the checkout and a toolchain's setup"}
+        return {**base, "cause": f"it uses {said}: Daodan runs no action, and the name of this one does "
+                                 "not say that it sets up a tool Daodan prepares"}
     if not isinstance(script, str) or shell.nothing(script):
         return None
     commands = compose.simple_commands(script)
