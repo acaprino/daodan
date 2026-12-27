@@ -305,6 +305,31 @@ def test_what_stands_before_the_expression_is_a_suite_though_the_rows_differ(too
     assert [(entry["runner"], entry["argv"]) for entry in facts["tests"]] == suites
 
 
+def test_a_suite_only_the_rows_write_never_takes_the_place_of_a_written_one(tools, tmp_path):
+    jobs = {"shards": {**job_of("RUST_LOG=${{ matrix.x }} cargo nextest run", x=["info", "debug"]),
+                       "defaults": {"run": {"working-directory": "crates/core"}}},
+            "full": job_of("sudo apt-get install -y cmake", "cargo nextest run")}
+    facts, _ = read(tools, write(tmp_path / "shop", {".github/workflows/ci.yml": json.dumps({"on": "push", "jobs": jobs})}))
+    assert (".", ".github/workflows/ci.yml#jobs.full.steps.1") in [
+        (entry["root"], entry["declared_in"]) for entry in facts["tests"]]
+
+
+def test_a_written_suite_stays_where_the_rows_add_only_a_stated_one(tools, tmp_path):
+    stated = {"root": ".", "runner": "pytest", "argv": ["pytest"], "declared_in": "pyproject.toml#pytest"}
+    jobs = {"tests": job_of("go test ./...\npytest ${{ matrix.x }}", x=["-x", "-v"])}
+    project = write(tmp_path / "shop", {GITEA: json.dumps({"on": "push", "jobs": jobs})})
+    facts, _ = read(tools, project, tests=[stated])
+    assert [entry["argv"] for entry in facts["tests"]] == [["go", "test", "./..."]]
+
+
+def test_a_subcommand_the_matrix_writes_leaves_the_suite_to_the_job_that_writes_it_out(tools, tmp_path):
+    jobs = {"rows": job_of("cargo nextest ${{ matrix.args }}", args=["run", "run --retries 2"]),
+            "full": {**job_of("sudo apt-get install -y cmake", "cargo nextest run"), "env": {"Z": "1"}}}
+    facts, _ = read(tools, write(tmp_path / "shop", {".github/workflows/ci.yml": json.dumps({"on": "push", "jobs": jobs})}))
+    [step] = [step for step in facts["ci_steps"] if step.get("test")]
+    assert step["declared_in"].endswith("#jobs.full.steps.1") and step["env"] == {"Z": "1"}
+
+
 def test_mysql_started_as_a_service_of_the_image_prepares_the_suite_with_its_variable(tools, tmp_path):
     steps = [{"run": "sudo systemctl start mysql"}, {"run": "php${{ matrix.php }} vendor/bin/phpunit",
                                                     "env": {"TEST_DATABASE_URL": DATABASE_URL}}]

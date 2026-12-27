@@ -59,10 +59,9 @@ scripts, which `npm_tests` reads) and that runs no `tests` entry already stated 
 (`<workflow>#jobs.<id>.steps.<n>`, `<pipeline>#<job>.<key>.<n>`); one per folder and runner (and per package,
 manifest or exclusion target for `cargo test`, and per profile and choice of tests too for `cargo nextest run`), the
 first. Its steps before it and its variables are `ci_steps` like those of any entry. Of a step that holds a GitHub
-expression, only the statements before that one are read (`shell.before_expression`).
-
-A step whose text holds matrix expressions declares a suite only where every row of the matrix runs the same one
-(`_in_every_row`), whatever the version of the interpreter that starts it.
+expression, the statements before that one are read (`shell.before_expression`). After the suites written out, the
+whole text declares one where every row of the matrix runs the same (`_in_every_row`), whatever the version of the
+interpreter that starts it.
 
 GitHub's @actions/expressions evaluates Linux guards on Ubuntu setup steps in Kiri. The Bash grammar gives the
 literal APT arguments. Keep their source in `packages` and their order and test association in `ci_steps`.
@@ -939,13 +938,12 @@ MATRIX = "${{ matrix }}"
 
 
 def _in_every_row(step: dict, read) -> list:
-    """What `read(script)` finds in a step's shell text. A text with matrix expressions is read as the evaluator
-    writes it for each row of the matrix (`daodanRuns`), and counts whole only where every row gives the same answer:
+    """What `read(script)` finds in a step's shell text as the evaluator writes it for each row of the matrix
+    (`daodanRuns`), where every row gives the same answer:
     `php${{ matrix.php }} vendor/bin/phpunit` is one suite on each PHP, and `cargo test ${{ matrix.args }}` is none
-    that Daodan can name without choosing a row. Of a text whose rows differ, the statements before the expression
-    count (`shell.before_expression`). A row's text is only read, never run."""
-    first, *others = [read(script) for script in step.get("daodanRuns") or [step["run"]]]
-    return first if all(other == first for other in others) else read(step["run"])
+    that Daodan can name without choosing a row. A row's text is only read, never run."""
+    first, *others = [read(script) for script in step["daodanRuns"]]
+    return first if all(other == first for other in others) else []
 
 
 def _plain_tests(step: dict, cwd: str, tests: list[dict], read) -> list[tuple[dict, dict]]:
@@ -1062,10 +1060,12 @@ def _declared(here: str, script: str, cwd: str, tests: list[dict], read, runners
     return entries[0] if entries else None
 
 
-def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolved: bool | None = None) -> list[dict]:
+def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolved: bool | None = None,
+              rows: bool = False) -> list[dict]:
     """The `tests` entries the steps of the workflow `doc` declare (`_declared_all`), in the folder GitHub runs each
     step in; none for a computed folder or one outside the checkout. `resolved`: only the steps Daodan runs
-    (`_applies`), or only those whose job or condition is unresolved; None, both."""
+    (`_applies`), or only those whose job or condition is unresolved; None, both. `rows`: what the rows of the matrix
+    alike add to it (`_in_every_row`), numbered after what the step already declares."""
     if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):
         return []
     found, where = [], _directory(doc)
@@ -1086,7 +1086,12 @@ def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str], resolv
                 entries = _declared_all(place, text, shell.folder(text, cwd), held, read, runners)
                 return entries if text == script else [_any_version(entry) for entry in entries]
 
-            found.extend(_in_every_row(step, declared))
+            if not rows:
+                found.extend(declared(script))
+            elif step.get("daodanRuns"):
+                used = sum(f"{entry['declared_in']}.".startswith(f"{place}.") for entry in held)
+                found.extend({**entry, "declared_in": f"{place}.{number}" if number else place}
+                             for number, entry in enumerate(_in_every_row(step, declared), used))
     return found
 
 
@@ -1498,7 +1503,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set, literal=froz
             for entry, service, command, sets in [(entry, None, None, sets) for entry, sets in tested[index]] + [
                     (*item, {}) for item in inside[index]]:
                 if entry["declared_in"] in claimed or (
-                        "${{" in steps[index]["run"] and entry["declared_in"] in literal - plain[index]):
+                        "daodanRuns" in steps[index] and entry["declared_in"] in literal - plain[index]):
                     # The test step's own too. One this job runs for the suite is no offer (`installations`), and what
                     # is lost of the steps before the suite's first run has its cause there, also when that run is
                     # a later step of this job, which writes the command out.
@@ -2208,6 +2213,10 @@ def _workflows(answer: dict, read, tests: list[dict] = (), where: str = WORKFLOW
         for rel, doc, _ in docs:
             reader = _gitlab_tests if rel == GITLAB else _sourcehut_tests if is_sourcehut(rel) else _ci_tests
             declared += reader(rel, doc, [*tests, *declared], read, runners, resolved)
+    for resolved in (True, False):  # then what only the rows of a matrix write, never in the place of a written suite
+        for rel, doc, _ in docs:
+            if is_workflow(rel):
+                declared += _ci_tests(rel, doc, [*tests, *declared], read, runners, resolved, rows=True)
     literal = _literal_suites(docs, [*tests, *declared], read)
     for rel, doc, written in docs:  # a site of `_alternatives` points into what the project wrote
         if rel == GITLAB:

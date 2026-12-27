@@ -42,8 +42,9 @@ label counts as Ubuntu. Any other label a runner's administrator defines (`docke
 `self-hosted`, one that carries its image after `:`) leaves the job unresolved: its
 suites, services and Compose commands stay declared and none of its steps is replayed.
 
-A step whose text holds a matrix expression declares a suite only where every row of
-the matrix gives the same one. No row's value is chosen or kept: the interpreter's
+Of a step whose text holds a matrix expression, the statements before it declare their
+suites as written. The rest declares one only where every row of the matrix gives the
+same, and after the suites that any job writes out. No row's value is chosen or kept: the interpreter's
 version leaves the recorded command, and a variable that changes with the row is
 `computed`. Where another job runs the same suite with no expression in its command,
 that job prepares it.

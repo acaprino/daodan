@@ -824,7 +824,11 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   Only the sites of `ci_jobs` come from the text as the project wrote it, as they are places in that text.
 - **A GitHub expression later in the step (Neovide).** Of a step that holds `${{ }}`, Daodan reads the statements before
   the one with the expression (`shell.before_expression`), for every runner. The expression's text can change how the
-  shell reads what follows it, never what came before.
+  shell reads what follows it, never what came before. What follows counts only where every row of a matrix runs the
+  same suites («Matrix in the interpreter's name», above).
+- **Suites written out come first (cargo-nextest beside a matrix, 27 December 2026).** The suites of the rows are
+  declared after those of every job's plain text. Read together, a matrix job in `crates/core` took the place of the
+  workspace suite that a later job writes out, and that suite was lost without a gap.
 - **npm script wrappers (`premap/npm_wrappers.py`), Composer scripts (`premap/composer_scripts.py`) & Procfiles (`premap/procfile.py`):**
   - `package.json` `"wireit"` (`command`, `dependencies`, `service`), `npm-run-all`/`run-s`/`run-p` (`:`-segment globs and forwarded flags) and `concurrently` (`<pm>:<pattern>` with `(!...)` exclusions and shell strings) are expanded statically across `command_nodes`, `npm_tests`, `npm_start` and CI matching so served dev servers (e.g. `vite` beside `yarn watch:openapi`) and test suites behind wrappers are distinguished from watchers and checkers.
   - `composer.json` `"scripts"` are parsed on the host via tree-sitter JSON and Bash (`@php`, `@composer`, `@putenv`, `@<script>` chains), linking `composer test` / `./vendor/bin/phpunit` / `php artisan test` / `vendor/bin/pest` to PHPUnit/Pest suites and CI setup while excluding all 26 Composer installer/lifecycle hooks (`post-autoload-dump`, `post-install-cmd`, etc.), plugin maps (`auto-scripts`) and PHP static callbacks (`Vendor\Class::method`, `Composer\Config::disableProcessTimeout`); `"phpunit"` and `"pest"` stay in `test_runners.UNOBSERVED_RUNNERS` so polyglot roots with `package.json` or `pyproject.toml` never hijack PHP suites or starts.
