@@ -965,7 +965,7 @@ def test_cargo_desktop_requires_a_runtime_dependency_and_the_binarys_own_event_l
         "other.rs": "mod screen {}\nuse screen::event_loop::EventLoop;\nfn main() {}",
         "note.rs": "// use screen::event_loop::EventLoop;\nfn main() {}",
     }
-    inventory = SimpleNamespace(headers=sources, text=sources.__getitem__)
+    inventory = SimpleNamespace(files=sources, headers=sources, text=sources.__getitem__)
     context = SimpleNamespace(inventory=inventory)
     dep = {"name": "winit", "source": "registry+https://example.org", "rename": "screen"}
     targets = [{"kind": ["bin"], "name": path[:-3], "src_path": "/work/" + path} for path in sources]
@@ -1023,7 +1023,7 @@ def test_cargo_desktop_reads_the_toolkit_whose_own_dependencies_open_windows(sou
     """`iced` leads to winit through a crate that needs it on every platform but the web, as eframe does. The server of
     the same package names none of them, so it stays on its port."""
     sources = {"src/main.rs": source, "src/bin/api.rs": "fn main() { println!(\"open\") }"}
-    inventory = SimpleNamespace(headers=sources, text=sources.__getitem__)
+    inventory = SimpleNamespace(files=sources, headers=sources, text=sources.__getitem__)
     edges = {"till": [("iced", [kinds]), ("colors", [ALWAYS])], "colors": [], "winit": [],
              "iced": [("iced_winit", [ALWAYS]), ("colors", [ALWAYS])],
              "iced_winit": [("winit", [{"kind": None, "target": "cfg(not(target_arch = \"wasm32\"))"}])]}
@@ -1043,6 +1043,43 @@ def test_cargo_desktop_reads_the_toolkit_whose_own_dependencies_open_windows(sou
     if seen:
         assert starts["src/main.rs"]["surface"] == "desktop"
         assert starts["src/main.rs"]["reaches"] == {"chain": ["src/main.rs"], "tech": "winit", "import": seen, "line": 1}
+
+
+def test_a_cargo_program_with_a_window_gets_the_libraries_its_crates_declare():
+    """**Example.** The shop's till is written in Rust with GTK 4. `gdk4-sys` declares `gtk4` for system-deps, so Daodan
+    installs `libgtk-4-dev` before it builds the till and before the workspace's tests, which build it too. `labels` has
+    its window in a module of its own, and the menu's entry tells. `stock`, which has no window, gets nothing."""
+    system = {"gdk4-sys": {"gtk4": {"name": "gtk4", "version": "4.0.0", "v4_10": {"version": "4.10"}}},
+              "cairo-sys-rs": {"cairo": "1.14", "gobject": {"name": "gtk+-3.0", "feature": "use_glib"},
+                               "extra": {"name": "alsa", "optional": True}, "cfg(target_os = \"macos\")": {"alsa": "1"}},
+              "colors": {"alsa": {"feature": "sound"}, "unknown-module": "1"},
+              "tester": {"alsa": "1"}, "odd": ["alsa"]}  # and `loose`, whose whole metadata is no table
+    edges = {"till": [("gtk4", ALWAYS), ("colors", ALWAYS), ("tester", {**ALWAYS, "kind": "dev"}), ("odd", ALWAYS),
+                      ("loose", ALWAYS)], "stock": [("cairo-sys-rs", ALWAYS)], "labels": [("cairo-sys-rs", ALWAYS)], "gtk4": [("gtk4-sys", ALWAYS)], "gtk4-sys": [("gdk4-sys", ALWAYS)],
+             "gdk4-sys": [("cairo-sys-rs", ALWAYS)], **dict.fromkeys(("cairo-sys-rs", "colors", "tester", "odd", "loose"), [])}
+    sources = {"till/src/main.rs": "use gtk4::prelude::*;\nfn main() {}", "stock/src/main.rs": "fn main() {}",
+               "labels/src/main.rs": "mod app;\nfn main() { app::run() }",
+               "labels/labels.desktop": "[Desktop Entry]\nType=Application\nName=Labels\nExec=labels %U\n"}
+    members = ["till", "stock", "labels"]
+    data = {"workspace_members": members, "workspace_root": "/work", "packages": [
+        {"id": name, "name": name, "version": "1.0.0", "manifest_path": f"/work/{name}/Cargo.toml", "dependencies": [],
+         "source": None if name in members else "registry+https://example.org",
+         "metadata": {"system-deps": system[name]} if name in system else "x" if name == "loose" else None,
+         "targets": [{"kind": ["bin"], "name": name, "src_path": f"/work/{name}/src/main.rs"}]} for name in edges],
+        "resolve": {"nodes": [{"id": name, "features": ["use_glib"] if name == "cairo-sys-rs" else [], "deps": [
+            {"name": to.replace("-", "_"), "pkg": to, "dep_kinds": [held]} for to, held in deps]}
+            for name, deps in edges.items()]}}
+    facts = cargo.read(SimpleNamespace(inventory=SimpleNamespace(files=sources, headers=sources, text=sources.__getitem__)),
+                       [{"cwd": ".", "argv": ["cargo", "metadata", "--locked"]}],
+                       [{"returncode": 0, "root": "/work", "stdout": json.dumps(data)}])["facts"]
+    # the entry's window comes after the join (`desktop_entries.attach`)
+    assert {one["root"]: one.get("surface") for one in facts["starts"]} == {"till": "desktop", "stock": None, "labels": None}
+    till, labels = ["libcairo2-dev", "libgtk-3-dev", "libgtk-4-dev"], ["libcairo2-dev", "libgtk-3-dev"]
+    assert all(step["needed"] for step in facts["ci_steps"]) and [test["root"] for test in facts["tests"]] == ["."]
+    assert sorted((step["cwd"], step["site"], step["packages"]) for step in facts["ci_steps"]) == [
+        (".", "labels/Cargo.toml", labels), (".", "till/Cargo.toml", till),
+        ("labels", "labels/Cargo.toml", labels), ("till", "till/Cargo.toml", till)]
+    assert {one["root"] for one in facts["packages"]} == {"till", "labels"}
 
 
 def test_a_package_the_go_command_names_main_is_a_start_of_its_module_and_another_package_is_none(tmp_path):

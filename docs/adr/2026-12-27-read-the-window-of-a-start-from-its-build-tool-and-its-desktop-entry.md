@@ -58,7 +58,10 @@ the same module, has no such dependency: Daodan waits for its port, as before.
 - The snapshot records `.desktop` files and their templates (`.desktop.in`), as it records `.service` files.
 - The preparation installs the system packages that each toolkit's documentation or its published binaries name
   (`preparation.display.DESKTOP`), only for a start with a window. GirCore names each package after the library it binds,
-  so for its programs the list is the one NuGet restored (`preparation.dotnet.typelibs`).
+  so for its programs the list is the one NuGet restored (`preparation.dotnet.typelibs`). A Rust program gets the
+  development packages of the libraries that its crates declare for system-deps, whose purpose is that «other tools can
+  read them» (`premap.cargo._system_packages`). They are facts of the project, like
+  [those a configure lacks](2026-12-27-install-the-ubuntu-packages-the-configure-of-a-c-or-cpp-project-lacks.md).
 - A Go program with a window is compiled before its start (`go build -o /dev/null`, which writes no program). The first
   compilation of Fyne's or Gio's C code can take minutes, and the wait for a window is 90 seconds.
 
@@ -102,6 +105,8 @@ answers of the SDK, and no window of theirs has been measured yet. The
 - Start WPF and Windows Forms: they need Windows, and Daodan's container is Linux. The owner chose to complete Linux first
   (27 December 2026): no Wine and no Windows Sandbox for now.
 - `wails dev` for Wails: it needs its own command, which no source of the project declares as a start.
+- Build a Rust program again after installing what pkg-config did not find: tried for every Rust and Go build, and it did not
+  [pass its rule](../../benchmarks/module-runtime/README.md). The declared libraries need no second build.
 - Wait longer for a Go window instead of compiling first: a window that never comes would take over 16 minutes to say so.
 
 ## Consequences

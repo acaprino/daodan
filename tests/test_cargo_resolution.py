@@ -16,7 +16,7 @@ def workspace_answers():
 
 
 def read(runs):
-    context = SimpleNamespace(inventory=SimpleNamespace(headers={}))
+    context = SimpleNamespace(inventory=SimpleNamespace(files=(), headers={}))
     return cargo.read(context, [r["command"] for r in runs], [r["result"] for r in runs])
 
 
@@ -189,7 +189,7 @@ def test_a_workspace_s_tests_are_cargo_test_in_its_root_with_workspace_for_sever
              "workspace_members": ["tool 0.1.0"], "workspace_root": "/work/tool", "resolve": None}
     answer = {"returncode": 0, "stdout": json.dumps(alone), "stderr": "", "root": "/work"}
     command = {"tool": "cargo", "argv": ["sh", "-c", cargo.GUARD, "cargo", "--no-deps"], "cwd": "tool"}
-    facts = cargo.read(SimpleNamespace(inventory=SimpleNamespace(headers={})), [command], [answer])["facts"]
+    facts = cargo.read(SimpleNamespace(inventory=SimpleNamespace(files=(), headers={})), [command], [answer])["facts"]
     assert facts["tests"] == [{"root": "tool", "runner": "cargo test", "declared_in": "tool/Cargo.toml", "args": []}]
 
 

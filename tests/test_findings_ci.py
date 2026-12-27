@@ -332,10 +332,12 @@ def test_a_model_that_failed_where_the_ci_installs_system_packages_names_them():
 
 
 def test_an_offered_installation_and_a_source_s_own_cause_stay_as_they_are():
-    """An APT install only offered (`optional`, the folder's choice) is no job's for the folder, and a cause the
-    source gave stays: the packages are added beside it."""
+    """An APT install only offered (`optional`, the folder's choice) is no job's for the folder, nor are the libraries
+    the crates of a program declare, and a cause the source gave stays: the packages are added beside it."""
     record = {"packages": [{"ecosystem": "apt", "name": "lcov", "root": ".", "declared_in": f"{CI}#jobs.w",
                             "optional": True},
+                           {"ecosystem": "apt", "name": "libgtk-4-dev", "root": ".", "declared_in": "Cargo.toml",
+                            "sources": [premap.label(premap.cargo)]},
                            {"ecosystem": "apt", "name": "libgtk-3-dev", "root": "gtk", "declared_in": f"{CI}#jobs.g"}]}
     gaps = [{"kind": "model_failed", "path": "gtk", "source": "cmake@4.4.5", "detail": "configure failed.",
              "cause": "out of memory"}]

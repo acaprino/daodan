@@ -62,12 +62,19 @@ pressed control. Sharing its recording interval does not establish which functio
    jobs that install the project, and for PyGObject the packages of its source build and the typelibs the code asks
    (`preparation/python.py`, `SOURCE_BUILDS`; `preparation/typelibs.py`). For Rust, .NET, Go, Gradle and Maven the display specialist
    adds the packages their toolkits name (`DESKTOP`), and for a .NET program the libraries of the GirCore packages it is
-   restored with (`preparation.dotnet.typelibs`). A C or C++ program needs its toolkit's development packages to
-   build, and they bring the rest. A Go program with a window is compiled before its start. One that Meson or CMake builds
+   restored with (`preparation.dotnet.typelibs`). A Rust program in GTK builds with the libraries
+   [its crates declare](../../reference/build-tools/cargo.md#programs-with-a-window). A C or C++ program needs its
+   toolkit's development packages to build, and they bring the rest. A Go program with a window is compiled before its start. One that Meson or CMake builds
    is also [installed before its start](../../adr/2026-12-27-install-a-program-with-a-window-before-it-starts.md), where it
    looks for its settings and data.
 3. **The start.** The driver (`dynamic/app.cjs`) runs the declared command unchanged. The app is ready when a
-   window is viewable on its screen (`window_probe.py`, python-xlib): any window, a splash screen too.
+   window is viewable on its screen (`window_probe.py`, python-xlib): any window, a splash screen too. A command that
+   ends well before its window can leave it to a process it started: the start ends with the last of its processes.
+   A process with a session of its own (`setsid`) is not followed.
+
+   **Example.** The shop's editor starts itself again with `--wait` and ends, to give the terminal back. Daodan keeps
+   waiting for the window of the second process, and stops that one at the end. An editor that ends with an error is
+   not started at once, whatever it left running.
 4. **The calls of the start.** A Python start runs under the call recorder (`python_record.py`, `sys.monitoring`,
    Python 3.12 or later), loaded by a `sitecustomize.py` beside the project, which changes none of its files. The
    driver signals it (`SIGUSR2`, a *mark*) only if the registered process still belongs to

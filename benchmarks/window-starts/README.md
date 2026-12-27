@@ -126,8 +126,11 @@ What the misses say:
 - **Transmission** builds its GTK and Qt programs only where the toolkit is there (`ENABLE_GTK`, `ENABLE_QT`, both `AUTO`). Its
   configure passes without them, and Daodan installs what a configure *fails* for lack of: neither program is built.
 
-Lapce will not pass either: with no word on its command line it starts itself again with `--wait` and ends
-(`lapce-app/src/app.rs:3833`), and Daodan takes the end of the command for the end of the program.
+Lapce needed one more thing. With no word on its command line it starts itself again with `--wait` and ends
+(`lapce-app/src/app.rs:3833`), and Daodan took the end of the command for the end of the program. A start with a window now
+ends with [the last of its processes](../../docs/architecture/services/desktop-windows.md#the-path-of-one-app).
+Czkawka's program in GTK 4 does not compile without `libgtk-4-dev`, which Daodan's image does not have. Daodan now installs
+[what its crates declare](../../docs/reference/build-tools/cargo.md#programs-with-a-window).
 
 No window has been opened yet.
 
