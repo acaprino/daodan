@@ -690,7 +690,7 @@ def test_the_steps_a_job_runs_before_its_tests_are_facts_with_where_and_how_gith
 
 
 def test_a_step_before_the_tests_that_daodan_does_not_run_is_a_fact_with_its_cause(tmp_path):
-    """An action other than the checkout and a toolchain's setup, a condition, an expression of the CI (its
+    """An action other than the checkout and the setup of a tool Daodan prepares, a condition, an expression of the CI (its
     secrets among them), a shell other than bash and sh, Docker Compose run against its own services: a fact with
     its `cause`. A job whose steps run no `tests` entry states nothing."""
     workflow = {"jobs": {"lint": {"steps": [{"run": "npm run lint"}]}, "unit": {
@@ -720,6 +720,29 @@ def test_a_step_before_the_tests_that_daodan_does_not_run_is_a_fact_with_its_cau
                          ("4", "CI expression"), ("5", "pwsh"), ("6", "docker compose exec")):
         assert said in facts[number]["cause"] and "run" not in facts[number], (number, facts[number])
     assert facts["3"]["name"] == "Seed"
+
+
+@pytest.mark.parametrize("uses", [
+    "actions/setup-node@v4", "actions/setup-java@v4", "astral-sh/setup-uv@v6", "oven-sh/setup-bun@v2",
+    "denoland/setup-deno@v2", "gradle/actions/setup-gradle@v4", "seanmiddleditch/gha-setup-ninja@v6",
+    "jwlawson/actions-setup-cmake@v2", "actions-rust-lang/setup-rust-toolchain@v1", "ruby/setup-ruby@v1",
+    "android-actions/setup-android@v3", "actions/setup-golang@v1", "carlosperate/setup-arm-none-eabi@v1",
+    "Org/Setup_Python@v1", "pnpm/action-setup@v4", "https://code.forgejo.org/actions/setup-node@v4"])
+def test_the_setup_of_a_tool_daodan_prepares_is_no_step_of_the_job(uses):
+    assert renovate._step_fact("w#s", {"uses": uses}, ".", {}, None) is None
+
+
+@pytest.mark.parametrize("uses", [
+    "rhysd/action-setup-vim@v1", "shivammathur/setup-php@v2", "rui314/setup-mold@v1", "docker/setup-buildx-action@v3",
+    "ankane/setup-mariadb@v1", "https://github.com/shivammathur/setup-php@v2",
+    "example/setup-gopher@v1",  # it holds the letters of a tool, not its name
+    "swift-actions/setup-swiftlint@v1", "helm/setup-kind@v1",  # the tool is its owner's, not what it sets up
+    "example/action-setup@v1", "example/node-cache@v1", "./.github/actions/setup-node"])
+def test_the_setup_of_a_tool_daodan_does_not_prepare_is_a_fact_with_its_cause(uses):
+    """Before, any action with `setup` in its name was silent: Neovide's tests failed for the missing `nvim`, and no
+    gap named the step that installs it."""
+    fact = renovate._step_fact("w#s", {"name": "Install", "uses": uses}, ".", {}, None)
+    assert fact["name"] == "Install" and uses in fact["cause"] and "run" not in fact
 
 
 def test_a_ci_step_that_starts_a_runner_an_observer_declares_is_a_tests_entry_with_its_steps(tmp_path):
