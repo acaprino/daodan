@@ -209,7 +209,8 @@ Whether each tool tells a program how far it is, in the
 [five states](../architecture/analysis-playbook.md#report-the-progress-of-a-tool) of every integration. The build tools
 have theirs [on their cards](build-tools/README.md#capability-matrix). Of these, the eight marked `returned` have a
 reader, tried on the tools themselves. All were checked on the official documentation on 25 December 2026, and again the
-day after the JUnit Platform, unittest, Django, Vitest, Jest, Playwright and Node's test runner.
+day after the JUnit Platform, unittest, Django, Vitest, Jest, Playwright and Node's test runner. cargo-nextest has no
+row: Daodan does not start it, and counts its suites as [`cargo test`](build-tools/cargo.md#a-suite-of-cargo-nextest).
 
 | Tool | State | What it gives, and the limit |
 |---|---|---|

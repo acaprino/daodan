@@ -1,6 +1,6 @@
 # Roadmap della copertura delle dipendenze
 
-Stato del codice al **26 dicembre 2026** · [Roadmap generale](../roadmap.md) · [Schede degli strumenti](../reference/build-tools/README.md) · [Linguaggi](../reference/languages.md)
+Stato del codice al **27 dicembre 2026** · [Roadmap generale](../roadmap.md) · [Schede degli strumenti](../reference/build-tools/README.md) · [Linguaggi](../reference/languages.md)
 
 Questa pagina raccoglie le lacune note per le famiglie considerate. Un gestore assente dalla tabella resta
 da valutare. La copertura effettiva di un progetto si legge nel suo rapporto e dipende anche da piattaforma,
@@ -34,7 +34,7 @@ correzioni corrisponda il port prima di associare un avviso.
 | Node.js · npm | Manifesti, lock, workspaces, installato | npm | JS/TS | JS/TS | Sì, npm | Copie senza origine verificabile, registri privati e richieste senza risoluzione |
 | pnpm · Yarn · Bun | Alcuni dati passano per il modello npm | Gestore del progetto | JS/TS | JS/TS secondo il runner | Sì, pacchetti npm identificati | Installazioni senza `node_modules` leggibile, inclusa Yarn Plug’n’Play |
 | Python · pip, uv, Poetry, tox, Poe the Poet, Hatch, PDM, Taskipy, Pipenv | Requisiti, grafi e ambienti secondo lo strumento; task e script Poe (`[tool.poe.tasks]`, `poe_tasks.*`), Hatch (`[tool.hatch.envs.*.scripts]`, `hatch.toml`), PDM (`[tool.pdm.scripts]`), Taskipy (`[tool.taskipy.tasks]`) e Pipenv (`Pipfile` `[scripts]`) letti staticamente ed espansi in CI | uv, Poetry e ambienti di test | Python | pytest, unittest, tox | Sì, PyPI | Varianti per piattaforma, risoluzione nativa di `pdm.lock`/`Pipfile.lock`, ambienti non ripristinati e sorgenti private |
-| Rust · Cargo | Metadati e grafo Cargo | Cargo | Rust | Callgrind | Sì, crates.io | Identità dei fork, dipendenze Git e registri alternativi |
+| Rust · Cargo, cargo-nextest | Metadati e grafo Cargo; profili di `.config/nextest.toml` e suite `cargo nextest run` della CI | Cargo; nextest non si installa | Rust | Callgrind su `cargo test`, anche per le suite di nextest | Sì, crates.io | Identità dei fork, dipendenze Git e registri alternativi |
 | Java/Kotlin · Maven e Gradle | Modello JVM, proprietà, cataloghi e coordinate | Sì, anche wrapper supportati | Java/Kotlin | Agente JVM | No | Versioni transitive selezionate per configurazione e confronto Maven |
 | JVM · Ant e sbt | Modello e comandi | Ant senza ripristino generale, sbt con ripristino | Nessun indice dedicato ai due strumenti | Test JVM compatibili | No | Scala senza osservatore dedicato, classpath e indice incompleti |
 | Clojure CLI · Zig | Modello nativo | Sì | No per questi linguaggi | Avvii/build, senza registratore dedicato | No | Indice, registratore e identità delle dipendenze |
@@ -58,6 +58,14 @@ Alcuni casi richiedono di distinguere lo strumento dai file che produce.
   Taskipy (`[tool.taskipy.*]`). Restano da verificare la risoluzione nativa dei lockfile `pdm.lock` e `Pipfile.lock`, il
   ripristino nativo in Kiri e la corrispondenza tra i loro ambienti e quello osservato. Conda e Mamba richiedono un
   percorso dedicato per canale, build e piattaforma.
+- **cargo-nextest** è di solito un programma della CI, che lo installa con `taiki-e/install-action`, `cargo binstall` o
+  `cargo install`: nessun manifesto lo dichiara. Il file `.config/nextest.toml` lo fa riconoscere nello stack e non dà
+  una versione installata, quindi non entra nell'inventario e non riceve avvisi. Un crate `cargo-nextest` scritto in un
+  `Cargo.toml` è invece una dipendenza come le altre: ecosistema `crates`, schema di versione di Cargo e avvisi OSV di
+  crates.io, già presenti in `ecosystems.py`, `versions.py` e nel catalogo. Il passo 9 non cambia.
+
+  **Esempio.** La CI del negozio installa nextest con `taiki-e/install-action@v2`. Il rapporto mostra `cargo-nextest`
+  tra le tecnologie e nessun avviso su di lui, anche se la versione installata dalla CI ne avesse uno.
 - Per **Vue, Svelte e Astro** la lettura dei componenti e l'indice degli script o degli stili dipendono dal formato. Manca un osservatore specifico per ciascuno, anche quando il gestore Node ha installato le dipendenze.
 - **SQL e PL/SQL** sono leggibili al passo 2. Mancano indice semantico e osservatore delle chiamate. Per fogli di stile e markup esistono lettori e un indice degli stili con limiti per formato. Manca un osservatore dedicato.
 

@@ -556,7 +556,7 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
 
 | Tool | Recognized by | Started with | Correct today |
 | --- | --- | --- | --- |
-| [Cargo](build-tools/cargo.md#commands-daodan-runs) (5/5) | `Cargo.toml`, `Cargo.lock`, `rust-toolchain(.toml)`, `*.service` (gate `cargo`) | `cargo locate-project` for the workspace root; one locked `cargo metadata` per workspace; `cargo fetch`; `cargo test`; `cargo run` of the named binary, with the subcommand a `.service` file gives | Dep tables come from Stack Analyzer (#38). Refused lock keeps `--no-deps` with cause. Agreed systemd `.service` adds higher-priority subcommand start (#219). `scip-rust` needs **8 GB** min. Cargo's runner variable is removed before a test program starts, and a test runs once more at normal speed when the error it ended with holds a timeout's words ([ADR 26/12](../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). `WORKERS=("RUST_TEST_THREADS",)`, `WORKER_OVERRIDES=("CARGO_BUILD_JOBS",)` |
+| [Cargo](build-tools/cargo.md#commands-daodan-runs) (5/5) | `Cargo.toml`, `Cargo.lock`, `rust-toolchain(.toml)`, `*.service` (gate `cargo`); `.config/nextest.toml` for the profiles of cargo-nextest | `cargo locate-project` for the workspace root; one locked `cargo metadata` per workspace; `cargo fetch`; `cargo test`, also in place of a `cargo nextest run` suite; `cargo run` of the named binary, with the subcommand a `.service` file gives | Dep tables come from Stack Analyzer (#38). Refused lock keeps `--no-deps` with cause. Agreed systemd `.service` adds higher-priority subcommand start (#219). `scip-rust` needs **8 GB** min. Cargo's runner variable is removed before a test program starts, and a test runs once more at normal speed when the error it ended with holds a timeout's words ([ADR 26/12](../adr/2026-12-26-run-a-test-that-timed-out-under-callgrind-once-at-normal-speed.md)). `WORKERS=("RUST_TEST_THREADS",)`, `WORKER_OVERRIDES=("CARGO_BUILD_JOBS",)` |
 | [Go](build-tools/go.md#commands-daodan-runs) (5/5) | `go.mod` (nested too), `go.work` (gate `golang`) | `go env`; `go work edit` and `go mod edit` as JSON; `go list` of modules and packages; `go mod download`; `go test` with vet off; `go run` | `GOFLAGS=-mod=readonly GOTOOLCHAIN=local GOTELEMETRY=off`. `go` line is a minimum (`MINIMUMS`). `scip-go` runs up to 8 `GOOS`/`GOARCH`/tag configs + Bear for cgo (`go↔c` `not-joined`). AST rewriter (`go_record.go`) streams TSV so partial calls survive OOM. `WORKERS=("GOMAXPROCS",)` |
 | [.NET](build-tools/dotnet.md#commands-daodan-runs) (5/5 C#) | `.sln`, `.slnx`, `.csproj`, `.fsproj`, `.vbproj`, `nuget.config`, `global.json` | `dotnet msbuild` property and item queries (plus **inner builds** per `TargetFrameworks`, #111); `dotnet sln list`; `dotnet nuget list source`; `dotnet restore`; `dotnet test` without a rebuild; `dotnet run` | `scip-dotnet 0.2.16` builds from owner's fork `daodan-0.2.16` (`35d118a0e6d3`: PRs `#138` + `#140`, raising eShop resolution 84.7% -> 92.1%). IL rewriter uses `Mono.Cecil 0.11.6` + `DOTNET_STARTUP_HOOKS` (`PIDS=4096`). Aspire/Testcontainers skipped (`tests_need_container_engine`). `WORKERS=("DOTNET_PROCESSOR_COUNT",)` |
 | [Zig](build-tools/zig.md#commands-daodan-runs) (4/5) | `build.zig`, `build.zig.zon` | `zig version`; the step list of `zig build` (min 4 GB); `zig build` of a step | Parses 28-column step table (`model_partial` on ambiguous row). No step 5 indexer, no step 7 call observer. No `-j`/`--maxrss` passed: Zig `0.16.0` reads host RAM via `sysinfo` (documented shortcut) |
@@ -598,6 +598,13 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   take a quarter to two fifths less on LLDAP, ripgrep and Bottom. On Axum they take over half as long again, on
   Indicatif more than twice as long, and some calls change package
   ([measures](../../benchmarks/recording-time/README.md#result)).
+- **`--profile` means two things (Halloy).** In `cargo nextest run` it names a profile of `.config/nextest.toml`, in
+  `cargo test` one of `Cargo.toml`. Halloy has a `ci` in both, and Cargo's has `debug = false`: passed on, the tests
+  would have no line tables and Callgrind no call site. `test_runners.as_cargo_test` leaves nextest's profile out and
+  gives Cargo only `--cargo-profile`.
+- **nextest writes no `test result:` line** and starts one process for each test. Started as it is, the container answers
+  `no such command: nextest`, or the observer would read `0 passed`. Daodan runs `cargo test` in its place
+  ([decision](../adr/2026-12-27-observe-nextest-suites-with-cargo-test-under-callgrind.md)).
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -609,7 +616,8 @@ binary and stopping at its usage text.
 .NET, check upstream PRs `#138` and `#140` on `sourcegraph/scip-dotnet` ([register](../upstream-gaps.md#scip-dotnet)).
 For Zig, check whether `--maxrss` now reads cgroup memory.
 
-**Reference tests.** `tests/test_cargo_resolution.py`, `tests/test_codebase_map_dynamic_rust.py` (gate `CARGO_RUNNER`),
+**Reference tests.** `tests/test_cargo_resolution.py`, `tests/test_cargo_nextest.py`,
+`tests/test_codebase_map_dynamic_rust.py` (gate `CARGO_RUNNER`),
 `tests/test_callgrind_run.py`, `tests/test_recording_time.py` (gate `RECORDING_TIME`),
 `tests/test_codebase_map_indexers_rust.py`, `tests/test_codebase_map_indexers_go.py`,
 `tests/test_codebase_map_dynamic_go.py`, `tests/test_codebase_map_premap_dotnet.py`,
@@ -776,6 +784,13 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   `coverage run` commands (including inside `uv run`, `poetry run`, `pdm run` and `pipenv run`). Unresolved CI matrix
   expressions (such as `${{ matrix.env }}` on `locust`) keep `model_partial` and `computed` alternatives instead of
   fabricating an unconditional test binding.
+- **cargo-nextest (`premap/renovate.py`, `premap/nextest.py`):** `cargo nextest run` in a job is a suite with the words
+  the project wrote, so what the job installs before it, its services and its variables bind to it. `archive`, `list`,
+  `show-config`, `self` and `run --no-run` run no test and are no suite. A step that only installs nextest is left out:
+  Daodan does not start it, and `cargo install cargo-nextest` compiles it for minutes.
+- **A GitHub expression later in the step (Neovide).** Of a step that holds `${{ }}`, Daodan reads the statements before
+  the one with the expression (`shell.before_expression`), for every runner. The expression's text can change how the
+  shell reads what follows it, never what came before.
 - **APT installs (#39, #166):** literal Ubuntu `apt-get` installs (`sudo -E`, `DEBIAN_FRONTEND=...`, `-qqy`, `g++`,
   recommended packages, plus top-level SourceHut `packages:` on `ubuntu/24.04`, `ubuntu/noble` and `ubuntu/lts`) are
   verified on the image and attached to the suite they precede, one step at a time. A refused package fails only
@@ -824,10 +839,15 @@ while its `go-gateway/` subfolder has a `Taskfile.yml`. In CI, `pdm run test` bi
 `_` `env` variables to `pytest`, `pdm run complete` stays a Python callable node rather than a shell command, and
 `task test` inside `go-gateway/` stays with Go Task instead of matching a root `[tool.taskipy.tasks]`.
 
+**Example.** The shop's job installs `libasound2-dev`, runs `cargo binstall cargo-nextest` and then
+`cargo nextest run --locked --profile ci`, and its last line renames the report with `${{ matrix.os }}`. The App shows
+the nextest command as the suite. Daodan installs `libasound2-dev`, skips the installation of nextest and runs
+`cargo test --locked --tests --no-fail-fast` under Callgrind.
+
 **Reference tests.** `tests/test_findings_system_packages.py`, `tests/test_findings_ci.py` (gate `MODULE_RUNTIME`),
 `tests/test_ci_prerequisites.py` (gates `CI_PACKAGES`, `NORMCAP`, `NORMCAP_DBUS`),
 `tests/test_findings_ci_conditions.py`, `tests/test_command_nodes.py`, `tests/test_poe_and_sourcehut.py`,
-`tests/test_python_script_runners.py`, `tests/test_native_command_nodes.py` and
+`tests/test_python_script_runners.py`, `tests/test_cargo_nextest.py`, `tests/test_native_command_nodes.py` and
 `tests/test_real_native_task_tools.py` (gate `BUILD_TOOLS`).
 
 ---
@@ -906,7 +926,7 @@ provenance, without a container CLI or preparation specialist:
 | OWASP ZAP | Active scan would mutate app data | Passive only, over gateway port 3128; version verified in report | `tests/test_codebase_map_zap.py`, `tests/test_zap_launcher_pairs.py` (gate `MODULE_RUNTIME`), [`zap-proxy`](../../benchmarks/zap-proxy/README.md) |
 | OWASP Noir (`1.5.0`) | Express mount prefixes via external router factories lost (`anything-llm`) | Sole route source for Express/Hono/Django/FastAPI/Flask ([ADR 09/12](../adr/2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md)); prefix gap left to upstream; `flows._read_once` deduplicates pathless hits (#188) | `tests/test_codebase_map_premap_noir.py`, `tests/test_codebase_map_flows_noir_binding.py` |
 | SCIP indexers | Fixed Node heaps; upstream defects (`scip-dotnet`, `scip-clang`); OOM ignored on exit 0 | Node heap `4/5` of container RAM (`node.heap_mb`, #181); lightest-first stop on OOM; fork only at pinned commit with register row | `tests/test_codebase_map_indexers_*.py` (gates `INDEXER`, `JVM`, `CLANG`) |
-| Stack Analyzer (`1.27.6-daodan.28`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds | Internal MIT package (`daodan/data/stack-analyzer.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py` |
+| Stack Analyzer (`1.27.6-daodan.30`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds | Internal MIT package (`daodan/data/stack-analyzer.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py` |
 | Secrets engine (`daodan/secrets/`) | External Secretlint CLI slow (206 s) and disabled by repo `secretlint-disable`; missing base64/UTF-16; short secrets broke JSON | In-process `google-re2` + `pyahocorasick` (70 s on 80 repos), unifies Secretlint `14.1.0`, Betterleaks `2.0.3`, Kingfisher `2.22.0`, Titus `1.3.1`, MS `security-utilities 1.21.0`; updated via [secret-catalog agent](../../.claude/agents/secret-catalog.md) | `tests/test_secrets_*.py`, `tests/test_secrets_channels.py` |
 | Vago & Mukade CLI | Pin drifted across 3 files (#117, #164); disappeared release broke desktop build (#154); direct HTTP bypassed Mukade | Every outgoing AI call (including local `llama-server`/Ollama) goes through Mukade CLI; `MUKADE_VERSION` (`engines.py`), `MUKADE_TAG` (`tests/llm_gateway.py`) and `MUKADE_REF` (`tests/modal_live_llm.py`) move together | `tests/test_llm_gateway.py` |
 | GitHub's hosted Windows (`windows-2025`) | The list `wsl --install` reads answered 503; `upload-artifact` left out the hidden folder `.daodan`; an empty input of a run started by hand became its default, and no test was selected | WSL is tried five times; `include-hidden-files: true`; one input that is pytest's own command line | [Real proofs](../development.md#real-proofs) (`windows-containers.yml`, `windows-app.yml`) |

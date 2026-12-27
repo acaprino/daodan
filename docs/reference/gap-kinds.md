@@ -284,8 +284,9 @@ Emitted by `daodan/core/dynamic/__init__.py`.
 | `tests_not_started` | a batch gave a cause instead of running | |
 | `chosen_command_gone` | a command a person chose is not among the ones found | |
 | `chosen_step_gone` | a CI step a person chose is no longer offered (the workflow, or how Daodan names its steps, changed): it does not run | |
-| `not_planned` | a command chosen to run that the observer's plan of the chosen commands together holds no run of: its receipt is `not_planned` | |
-| `runner_not_observed` | a test command no observer takes (also `dynamic/clang.py`, `dynamic/javascript.py`) | |
+| `not_planned` | a command chosen to run that the observer's plan of the chosen commands together holds no run of: its receipt is `not_planned`. Also a cargo-nextest suite whose tests another suite runs (`dynamic/rust.py`) | |
+| `runner_not_observed` | a test command no observer takes (also `dynamic/clang.py`, `dynamic/javascript.py`), or a cargo-nextest suite that no `cargo test` command runs (`dynamic/rust.py`) | |
+| `test_selection_widened` | `dynamic/rust.py`: a cargo-nextest suite runs with `cargo test`, which cannot leave out the same tests (`-E`, `--partition`, a profile's `default-filter`) or use its toolchain | |
 | `tests_not_in_ci` | no workflow Daodan reads runs these tests | |
 | `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently; a CI step wrote `GITHUB_ENV`, `GITHUB_PATH` or `GITHUB_OUTPUT`, which only GitHub's runner reads | |
 | `ci_step_not_run` | a CI pre-step does not run before the tests | |
@@ -296,6 +297,10 @@ Emitted by `daodan/core/dynamic/__init__.py`.
 **Example.** The shop's tests need a database, and the CI works out its version in an expression that Daodan does
 not evaluate. The database does not start, and the tests run without it. When `service_unavailable` stands beside a
 failed test, look at the missing database before the code.
+
+**Example.** The shop's CI runs `cargo nextest run -E 'not test(slow)'`. Daodan runs the same programs with `cargo test`,
+which has no such filter. When `test_selection_widened` stands beside a failed `slow` test, that test is one the CI leaves
+out.
 
 ### Outcome of a test run
 

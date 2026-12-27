@@ -124,14 +124,15 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    Each tool's card is in [Build tool cards](../../reference/build-tools/README.md).
    Renovate's YAML library reads regular GitHub workflows and `.gitlab-ci.yml` in the container.
    The Bash grammar identifies commands in the resulting script values. A GitHub step that needs an
-   expression records a reason to skip replay. GitLab variable substitution supports a single pass over
+   expression records a reason to skip replay. Its commands before the statement with the expression are still read for
+   the tests they run. GitLab variable substitution supports a single pass over
    `$NAME`, `${NAME}` and `$$`. Other forms and unknown variables remain marked as computed. A service image that
    names an unknown variable gives a `model_partial` gap and no service.
    For constraints inferred by Renovate, the JSON, TOML or YAML parser must confirm the same value in a
    toolchain declaration field. Mentions in comments and descriptions supply no version. An unsupported
    format or unreadable file produces a `toolchain_undeclared` gap.
 5. **Join.** `premap.join` keeps one entry per fact, keyed by `IDENTITY` per facet (`excluded`, `units`, `workspace`,
-   `toolchains`, `tests`, `starts`, `builds`, `command_files`, `targets`, `services`, `configured_services`,
+   `toolchains`, `tests`, `test_profiles`, `starts`, `builds`, `command_files`, `targets`, `services`, `configured_services`,
    `workflow_triggers`, `compose`, `ci_builds`, `ci_jobs`, `ci_steps`, `docker_builds`, `profiles`, `node_declarations`, `packages`,
    `package_graphs`), with the sources that state it. Where two sources disagree on a field, the value of the higher
    rank stays (`RANKS`: `model`, `reader`, `scanner`; between equals, the earlier in `SOURCES`) and the other goes to

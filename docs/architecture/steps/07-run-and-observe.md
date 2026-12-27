@@ -84,7 +84,7 @@ the container). The resolver of its rows is `NAME@VERSION`.
 | `dynamic-record-jvm` | Java, Kotlin | Gradle, Maven, Ant, sbt (`jvm.RUNNERS`) | a Java agent |
 | `dynamic-record-go` | Go | `go test` on an instrumented, disposable copy of the sources | source instrumentation |
 | `dynamic-record-dotnet` | C# | `dotnet test` | [Daodan's IL rewriter and a startup hook](../../adr/2026-12-11-record-dotnet-calls-with-daodans-own-il-rewriter-and-startup-hook.md) |
-| `dynamic-callgrind-rust` | Rust | `cargo test` | Valgrind Callgrind |
+| `dynamic-callgrind-rust` | Rust | `cargo test`, also for a suite of [cargo-nextest](../../reference/build-tools/cargo.md#a-suite-of-cargo-nextest) | Valgrind Callgrind |
 | `dynamic-callgrind-clang` | C, C++ | `ctest`, `meson test`, `bazel test`, a makefile's `check` or `test` goal | Valgrind Callgrind |
 
 Every recorder is exact: a site is `{file, line, column, name, role, callees}`, never a stack sample, which names
