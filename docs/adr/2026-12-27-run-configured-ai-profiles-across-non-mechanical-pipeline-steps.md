@@ -80,7 +80,8 @@ was about one of the 638 technologies the tools leave out.
 
 - With a model the modules keep their kind and the map its interfaces. The review marks and the suggested technologies are
   gone from the map, the App and `codebase_map_stack`.
-- The kind that `runnable` gives stays as it is until it is redesigned: 75 to 79% right, under the 80% of the rule.
+- The kind that `runnable` gives stays as it is: 75 to 79% right with no container, under the 80% of the rule, and 86 to
+  90% on the rows that hold one module. A run in the container has to settle it before a redesign.
 - App, CLI and MCP runs share the same multi-profile engine catalog and produce consolidated module metadata, joined
   route links, `system-map.json`, `flow-cards.json` and `cards.sqlite` in one full pass whenever a profile is selected.
 - `App._follow` reuses fresh `flow-rules.json`, `system-map.json` and cards written by Step 8 without duplicate model
