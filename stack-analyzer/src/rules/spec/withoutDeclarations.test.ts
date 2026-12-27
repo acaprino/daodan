@@ -64,6 +64,14 @@ describe('build tools', () => {
     );
   });
 
+  it('should name Dev Containers inside the folder of the configuration', async () => {
+    const named = await scan({ '.devcontainer/api/devcontainer.json': '{}\n' });
+    const near = await scan({ '.devcontainer/devcontainer-lock.json': '{}\n' });
+
+    expect(named.techs.has('devcontainers')).toBe(true);
+    expect(near.techs.has('devcontainers')).toBe(false);
+  });
+
   it('should name cargo-nextest from its configuration in .config, never from a file of that name elsewhere', async () => {
     const declared = await scan({
       'Cargo.toml': '[package]\nname = "cart"\nversion = "0.1.0"\n',

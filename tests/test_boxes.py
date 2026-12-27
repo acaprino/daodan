@@ -691,7 +691,7 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     mark = f"#!/bin/sh\ntouch {marks}/\"$(basename \"$0\")\"\ncat\n"
     write(project, {"package.json": PACKAGE, "src/main.js": "console.log(1)\n",
                     "setup.py": f"open({str(marker)!r}, 'w').write('ran')\n",
-                    "justfile": "dev:\n    node src/main.js\n", ".devcontainer/devcontainer.json": '{"postCreateCommand": "npm ci"}\n',
+                    "justfile": "dev:\n    node src/main.js\n", ".vscode/tasks.json": '{"version": "2.0.0"}\n',
                     "docker/app.Dockerfile": "FROM node:22\n", ".env": f"TOKEN={SECRET}\n", "node_modules/a/run": "x\n",
                     "tools/mark": mark, **{f"tools/hooks/{hook}": mark for hook in ("post-index-change", "pre-commit")}})
     (project / "logo.bin").write_bytes(b"\x00\x01\x02 not text")
@@ -715,7 +715,7 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     asked = box.given(manifest)
     files = {rel for found in asked["evidence"].values() for rel in found}
     # `.env`: a tracked file as any other (the owner's rule of 10 December 2026); Secretlint masks each text of a call
-    assert {"package.json", "justfile", ".devcontainer/devcontainer.json", "docker/app.Dockerfile", ".env"} <= files
+    assert {"package.json", "justfile", ".vscode/tasks.json", "docker/app.Dockerfile", ".env"} <= files
     assert not files & {"logo.bin", "node_modules/a/run", "src/main.js", "setup.py"} and asked["evidence_partial"] is None
 
     proposed = command(source="proposal", declared_in=None, has=None, rests_on=["src/main.js:1"], why="Node runs it.",
@@ -746,7 +746,7 @@ def test_the_pipeline_keeps_the_box_s_record_fresh_and_asks_again_when_its_setti
     # the line of a file outside the snapshot is read where it stands and checked as any other
     assert [one["argv"] for one in record["output"]["commands"]] == [["node", "src/main.js"], ["just", "dev"]], record["gaps"]
     assert box.state(manifest, environment=setting) == "fresh" and box.ensure(manifest, environment=setting) == record
-    (project / ".devcontainer/devcontainer.json").write_text('{"postCreateCommand": "npm ci && npm test"}\n', encoding="utf-8")
+    (project / ".vscode/tasks.json").write_text('{"version": "2.0.0", "tasks": []}\n', encoding="utf-8")
     assert box.state(manifest, environment=setting) == "stale"  # a file of the evidence outside the snapshot changed
     assert not marker.exists() and list(marks.iterdir()) == []
     offered = script_discovery.proposed(manifest, {})

@@ -1887,6 +1887,15 @@
    "site": "https://wix.github.io/Detox/"
   },
   {
+   "id": "devcontainers",
+   "by": "catalog",
+   "name": "Dev Containers",
+   "kind": "project",
+   "type": "altro",
+   "category": "tool",
+   "site": "https://containers.dev"
+  },
+  {
    "id": "develocity",
    "by": "catalog",
    "category": "service"

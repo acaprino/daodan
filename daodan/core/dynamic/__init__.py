@@ -102,6 +102,7 @@ from pathlib import Path
 
 from daodan.core import confinement, script_discovery, test_runners
 from daodan.core.analysis_services import ControlObserver, Observer, check_apps, check_stages, checked_plan, observer_registry
+from daodan.core.paths import is_dev_container_config
 
 STEP = "run_and_observe"
 APP = "app"  # the exploration of the started app, apart from the observers: its record is `RUNS/APP`
@@ -384,8 +385,11 @@ def offered(module, record: dict, files: list[str] = (), read=None, *, planner=N
 
 def _start_priority(entry: dict) -> tuple:
     """Ordering among `starts` of the same source: `start` before `dev`/`run`, native starts before container `image`
-    starts, and among `image` starts those with a declared port and Compose service first."""
+    starts, and among `image` starts those with a declared port and Compose service first. A Dev Container's command
+    comes last: it is written for the environment that file builds, which Daodan does not bring up."""
     mode = entry.get("mode")
+    if is_dev_container_config(str(entry.get("declared_in") or "").rpartition(":")[0]):
+        return (3, False, False)
     tier = 0 if mode in (None, "start") else 2 if mode == "image" else 1
     if tier != 2:
         return (tier, False, False)

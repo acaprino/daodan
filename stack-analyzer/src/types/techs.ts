@@ -371,6 +371,7 @@ export type AllowedKeys =
   | 'dependabot'
   | 'depotdev'
   | 'detox'
+  | 'devcontainers'
   | 'diagrams-net'
   | 'dieselrs'
   | 'digitalocean'

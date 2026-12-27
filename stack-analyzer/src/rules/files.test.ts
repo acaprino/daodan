@@ -62,6 +62,14 @@ describe('all', () => {
       ['.builds', 'dir', 'sourcehut', true],
       ['examples/.builds', 'dir', 'sourcehut', false],
       ['.build', 'dir', 'sourcehut', false],
+      ['.devcontainer/devcontainer.json', 'file', 'devcontainers', true],
+      ['web/.devcontainer/api/devcontainer.json', 'file', 'devcontainers', true],
+      ['.devcontainer.json', 'file', 'devcontainers', true],
+      ['devcontainer.json', 'file', 'devcontainers', false],
+      ['.devcontainer/a/b/devcontainer.json', 'file', 'devcontainers', false],
+      ['.devcontainer/devcontainer-lock.json', 'file', 'devcontainers', false],
+      ['my.devcontainer.json', 'file', 'devcontainers', false],
+      ['.devcontainer/.devcontainer.json', 'file', 'devcontainers', false],
     ];
     for (const [relative, type, tech, expected] of cases) {
       const name = relative.split('/').pop()!;
