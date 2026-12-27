@@ -10,10 +10,11 @@ The rule of decision, written before the cases:
 - the container has no nextest: the observer runs the `cargo test` command of the same test programs, and a gap says
   what `cargo test` cannot do as nextest does. A suite that no such command runs is a gap, never `0 passed`.
 
-The projects of the cases are the corpus's (`examples/`), whose files are written here as they are upstream."""
+The cases have the forms of the corpus's projects (`examples/`). Those that hold a project's own steps say so."""
 from __future__ import annotations
 
 import json
+import shlex
 from types import SimpleNamespace
 
 import pytest
@@ -95,8 +96,9 @@ def record_of(*argvs, **more) -> dict:
 
 # ------------------------------------------------------------------ the corpus: Halloy and Neovide
 
-def test_halloy_s_suite_keeps_its_profile_packages_and_variables(tmp_path):
-    """`examples/halloy`: APT packages, the action that installs nextest, then the suite of the whole workspace."""
+def test_a_suite_like_halloy_s_keeps_its_profile_packages_and_variables(tmp_path):
+    """`examples/halloy` with the names of its packages and its variables written in the workflow: APT packages, the
+    action that installs nextest, then the suite of the whole workspace."""
     files = {**CRATE, CONFIG: HALLOY_CONFIG}
     document = {**workflow(**{"build-clippy-test": job(
         {"uses": "actions/checkout@v7"},
@@ -125,16 +127,54 @@ def test_halloy_s_suite_keeps_its_profile_packages_and_variables(tmp_path):
     assert job_steps["env"] == {"CARGO_TERM_COLOR": "always", "RUSTFLAGS": "-C linker=clang -C link-arg=-fuse-ld=mold"}
 
 
-def test_neovide_s_suite_is_read_before_the_expression_of_its_step(tmp_path):
-    """`examples/neovide`: nextest installed by a command, a variable of the step, and a second line of the script that
-    holds an expression of GitHub."""
-    document = workflow(test=job(
-        {"name": "Install dependencies (Linux)", "run": "sudo apt-get update\nsudo apt-get -qq install -y \\\n"
-                                                        "  cmake libssl-dev"},
+def test_halloy_s_own_job_runs_its_suite_and_says_what_it_does_not_get(tmp_path):
+    """The steps of `examples/halloy` as its workflow writes them, annotated as `workflow_linux.mjs` does
+    (`test_findings_ci_conditions.py`). The shell reads some packages from a file and the matrix holds a variable: each
+    is a gap with its name, and the suite runs."""
+    document = {**workflow(**{"build-clippy-test": job(
+        {"uses": "actions/checkout@v7"},
+        {"name": "Install dependencies", "if": "matrix.target.target == 'linux'",
+         "run": "sudo apt update\nsudo apt install $(cat .github/linux-deps.txt) git mold clang\n"},
+        {"uses": "dtolnay/rust-toolchain@master", "with": {"toolchain": "stable minus 3 releases"}},
+        {"uses": "Swatinem/rust-cache@v2"}, "cargo version",
+        "cargo clippy --locked --profile ci --workspace --all-targets -- -D warnings",
+        {"uses": "taiki-e/install-action@v2", "with": {"tool": "cargo-nextest"}}, {"name": "Test", "run": " ".join(HALLOY)},
+        env={"RUSTFLAGS": "${{ matrix.target.rustflags }}"})}), "env": {"CARGO_TERM_COLOR": "always"}}
+    files = {**CRATE, CONFIG: HALLOY_CONFIG}
+    record = pre_map(tmp_path, files, (WORKFLOW, document))
+    here = f"{WORKFLOW}#jobs.build-clippy-test.steps"
+    assert suites(record) == [HALLOY] and record["tests"][0]["nextest_config"] == CONFIG
+    [said] = [gap["detail"] for gap in record["gaps"] if gap["path"] == f"{here}.1"]
+    assert "Cannot prepare APT packages git mold clang" in said
+    picks, plan = planned(record, files)
+    assert [run["argv"] for run in plan["runs"]] == [
+        ["cargo", "test", "--locked", "--workspace", "--all-targets", "--no-fail-fast"]]
+    before = dynamic.ci_steps(record, picks)
+    assert before["env"] == {"CARGO_TERM_COLOR": "always"}
+    [variable] = [gap["detail"] for gap in before["gaps"] if gap["path"] == f"{here}.7"]
+    assert "the tests do not get RUSTFLAGS" in variable
+
+
+def test_neovide_s_own_job_gives_its_suite_the_packages_and_variables(tmp_path):
+    """The steps of `examples/neovide` as its workflow writes them: a program asked for its version before APT, nextest
+    installed by a command, and a second line of the test step that holds an expression of GitHub."""
+    apt = ("sudo apt-get update\nsudo apt-get -qq install -y \\\n  curl gnupg ca-certificates git gcc-multilib g++-multilib "
+           "cmake \\\n  libssl-dev pkg-config libfreetype6-dev libasound2-dev \\\n  libexpat1-dev libxcb-composite0-dev "
+           "libbz2-dev freeglut3-dev \\\n  libxi-dev libfuse2 appstream libfontconfig1-dev\n")
+    document = {**workflow(test=job(
+        {"uses": "actions/checkout@v4"},
+        {"name": "Setup toolchain", "uses": "dtolnay/rust-toolchain@master", "with": {"toolchain": "${{ matrix.toolchain }}"}},
+        {"name": "Show toolchain info", "run": "cargo --version --verbose"},
+        {"name": "Install neovim", "uses": "rhysd/action-setup-vim@v1", "with": {"neovim": True, "version": "v0.12.0"}},
+        {"name": "Install dependencies (Linux)", "if": "matrix.os == 'ubuntu-latest'", "run": apt},
+        {"name": "Install Cargo Binstall", "uses": "cargo-bins/cargo-binstall@main"},
         {"name": "Install cargo-nextest", "run": "cargo binstall -y --locked cargo-nextest"},
+        {"uses": "Swatinem/rust-cache@v2"},
         {"name": "Test", "env": {"RUST_BACKTRACE": "full"}, "run": (
             "cargo nextest run --profile ci\n"
-            "mv target/nextest/ci/results.xml target/nextest/ci/results-${{ matrix.os }}.xml\n")}))
+            "mv target/nextest/ci/results.xml target/nextest/ci/results-${{ matrix.os }}.xml\n")},
+        env={"RUSTUP_TOOLCHAIN": "${{ matrix.toolchain }}"})),
+        "env": {"CARGO_TERM_COLOR": "always", "MACOSX_DEPLOYMENT_TARGET": "12.0"}}
     files = {**CRATE, CONFIG: NEOVIDE_CONFIG}
     record = pre_map(tmp_path, files, (WORKFLOW, document))
     [suite] = record["tests"]
@@ -142,9 +182,13 @@ def test_neovide_s_suite_is_read_before_the_expression_of_its_step(tmp_path):
     picks, plan = planned(record, files)
     assert [run["argv"] for run in plan["runs"]] == [["cargo", "test", "--tests", "--no-fail-fast"]]
     before = dynamic.ci_steps(record, picks)
-    assert before["env"] == {"RUST_BACKTRACE": "full"}
-    assert [step.get("packages") for step in before["steps"]] == [["cmake", "libssl-dev"]]  # and no `cargo binstall`
-    assert not [gap for gap in before["gaps"] if "binstall" in gap["detail"]]
+    assert before["env"] == {"CARGO_TERM_COLOR": "always", "MACOSX_DEPLOYMENT_TARGET": "12.0", "RUST_BACKTRACE": "full"}
+    [installed] = [step["packages"] for step in before["steps"] if step.get("packages")]
+    assert len(installed) == 19 and {"cmake", "g++-multilib", "libfontconfig1-dev"} <= set(installed)
+    assert [step["run"] for step in before["steps"] if not step.get("packages")] == ["cargo --version --verbose"]
+    [variable] = [gap["detail"] for gap in before["gaps"] if gap["path"] == f"{WORKFLOW}#jobs.test.steps.8"]
+    assert "the tests do not get RUSTUP_TOOLCHAIN" in variable
+    assert not [gap for gap in before["gaps"] if "binstall -y" in gap["detail"] or "APT" in gap["detail"]]
 
 
 @pytest.mark.parametrize("step, top, found", [
@@ -230,6 +274,50 @@ def test_a_suite_of_a_feature_in_a_member_s_folder_is_that_member_s():
     assert test_runners.cargo_target([*argv, "--workspace"], "cart") is None
 
 
+def test_a_group_of_letters_can_end_with_an_option_that_has_a_value():
+    argv = "cargo nextest run -rp cart -vj4".split()
+    assert test_runners.as_cargo_test(argv) == (["cargo", "test", "-r", "-p", "cart", "--tests", "--no-fail-fast"], [])
+
+
+@pytest.mark.parametrize("one, other", [
+    ("--workspace", "--workspace --all-features"), ("--no-default-features", "--all-features"), ("--features a", "-F b"),
+    ("", "--release"), ("", "--cargo-profile ci"), ("", "--target x86_64-unknown-linux-musl"), ("", "--workspace"),
+    ("", "--archive-file a.tar.zst"), ("", "--target-dir $OUT"), ("-E 'test(a)'", "-E 'test(b)'"),
+])
+def test_suites_with_other_programs_or_tests_are_two(one, other):
+    """The second is declared too, and a suite `cargo test` cannot run never takes the place of one it can."""
+    facts, _ = read_ci((WORKFLOW, workflow(a=job(f"cargo nextest run {one}"), b=job(f"cargo nextest run {other}"))))
+    assert len(suites(facts)) == 2
+
+
+@pytest.mark.parametrize("one, other", [
+    ("--partition hash:1/2", "--partition hash:2/2"), ("--all", "--workspace"), ("-r", "--release"), ("", "--retries 2"),
+    ("-E 'test(a)'", "--filter-expr 'test(a)'")])
+def test_two_names_or_parts_of_one_suite_are_one(one, other):
+    facts, _ = read_ci((WORKFLOW, workflow(a=job(f"cargo nextest run {one}"), b=job(f"cargo nextest run {other}"))))
+    assert len(suites(facts)) == 1
+
+
+@pytest.mark.parametrize("words", ["--test-threads=1", "--test-threads 1", "-j 1", "-j1", "--jobs 1"])
+def test_a_suite_of_one_test_at_a_time_stays_so(words):
+    """Its tests share something, a database or a port. A number above 1 is the CI machine's: the container has its own."""
+    argv = f"cargo nextest run {words} parse".split()
+    assert test_runners.as_cargo_test(argv) == (
+        ["cargo", "test", "--tests", "--no-fail-fast", "--", "parse", "--test-threads=1"], [])
+
+
+@pytest.mark.parametrize("words, env, serial", [
+    ("", {}, True), ("-j 4", {}, False), ("", {"NEXTEST_TEST_THREADS": "4"}, False), ("-P fast", {}, False),
+    ("-P fast", {"NEXTEST_TEST_THREADS": "1"}, True),
+])
+def test_the_threads_are_the_ones_nextest_chooses(tmp_path, words, env, serial):
+    """The command's, else the variable's, else the profile's."""
+    files = {**CRATE, CONFIG: "[profile.default]\ntest-threads = 1\n[profile.fast]\ntest-threads = 8\n"}
+    record = pre_map(tmp_path, files, (WORKFLOW, workflow(test=job({"run": f"cargo nextest run {words}", "env": env}))))
+    _, plan = planned(record, files)
+    assert [run["argv"][-2:] == ["--", "--test-threads=1"] for run in plan["runs"]] == [serial]
+
+
 @pytest.mark.parametrize("argv, words, lost", [
     (["cargo", "nextest", "run", "-E", "test(parse)"], ["--tests"], ["`-E test(parse)`"]),
     (["cargo", "nextest", "run", "--partition", "hash:1/2"], ["--tests"], ["`--partition hash:1/2`"]),
@@ -265,6 +353,23 @@ def test_the_default_filter_of_a_profile_is_said_and_so_is_the_one_it_inherits()
     assert whole["gaps"] == []
 
 
+def test_a_filter_that_leaves_no_test_out_is_none():
+    """`all()`, nextest's own default, in the command or in the profile."""
+    profiles = [{"tool": "cargo-nextest", "profile": name, "declared_in": f"{CONFIG}#profile.{name}",
+                 "settings": {"default-filter": text}} for name, text in (("default", "not test(slow)"), ("ci", "all()"))]
+    for argv in (NEOVIDE, [*NEOVIDE, "-E", "all()"]):
+        assert rust.plan(record_of(argv, test_profiles=profiles), sorted(CRATE), CRATE.get)["gaps"] == []
+
+
+def test_what_a_profile_does_around_the_tests_is_said():
+    found = profiles({CONFIG: ('experimental = ["setup-scripts"]\n[scripts.setup.db]\ncommand = "./ci/seed.sh"\n'
+                               '[profile.ci]\nrun-extra-args = ["--mute"]\n[[profile.ci.scripts]]\nfilter = "all()"\n'
+                               'setup = "db"\n')})
+    plan = rust.plan(record_of(NEOVIDE, test_profiles=found["facts"]["test_profiles"]), sorted(CRATE), CRATE.get)
+    [gap] = plan["gaps"]
+    assert "without the `run-extra-args` of its profile, the `scripts` of its profile" in gap["detail"]
+
+
 # ------------------------------------------------------------------ what is no suite
 
 NO_SUITE = ["cargo nextest archive --archive-file target/nextest.tar.zst",  # examples/atuin
@@ -282,7 +387,8 @@ def test_a_command_that_runs_no_test_is_no_suite(line):
 
 
 def test_a_configuration_without_a_command_gives_its_profiles_and_no_suite(tmp_path):
-    """`examples/ratatui-lib`: a file that names nextest while no command runs it."""
+    """`examples/lldap` has the file and no CI command that runs nextest, and in `examples/ratatui-lib` only the settings
+    of an editor's tool name it."""
     files = {**CRATE, CONFIG: HALLOY_CONFIG}
     record = pre_map(tmp_path, files, (WORKFLOW, workflow(test=job("cargo xtask test"))))
     assert "tests" not in record
@@ -338,6 +444,20 @@ def test_the_profiles_have_their_line_and_settings():
                               "test-threads": 4, "fail-fast": False, "junit": {"path": "junit.xml"}}
 
 
+def test_a_suite_behind_a_program_daodan_does_not_read_is_a_gap_and_never_starts_nextest():
+    for line in ("cross-env RUST_LOG=1 cargo nextest run", "env --chdir=cart cargo nextest run"):
+        facts, _ = read_ci((WORKFLOW, workflow(test=job(line))))
+        assert suites(facts) == [line.split()]
+        plan = rust.plan(record_of(*suites(facts)), sorted(CRATE), CRATE.get)
+        assert [run["argv"] for run in plan["runs"]] == [rust.ARGV]
+        [gap] = plan["gaps"]
+        assert gap["kind"] == "runner_not_observed" and "the words before `nextest`" in gap["detail"]
+    facts, _ = read_ci((WORKFLOW, workflow(test=job("/usr/bin/env RUST_LOG=info cargo nextest run"))))
+    plan = rust.plan(record_of(*suites(facts)), sorted(CRATE), CRATE.get)
+    assert [run["argv"] for run in plan["runs"]] == [
+        ["env", "RUST_LOG=info", "cargo", "test", "--tests", "--no-fail-fast"]] and plan["gaps"] == []
+
+
 @pytest.mark.parametrize("text, kind", [
     ("[profile.ci\nretries = 2\n", "manifest_unreadable"),
     ("[profile]\nci = 3\n", "manifest_partial"),
@@ -354,7 +474,30 @@ def test_a_file_nextest_refuses_is_a_gap_and_no_other_reader_s(tmp_path, text, k
     assert told["kind"] == kind and told["source"] == premap.label(nextest)
     # A file that can declare no dependency hides none from the check of step 9.
     assert list(coverage_gaps({}, {"gaps": [told]})) == []
-    assert coverage_gaps({}, {"gaps": [{**told, "source": "cargo@1", "kind": "manifest_unreadable"}]})
+    assert list(coverage_gaps({}, {"gaps": [{**told, "source": "cargo@1", "kind": "manifest_unreadable"}]}))
+
+
+@pytest.mark.parametrize("text", [
+    "nextest-version = { required = 2024-01-01 }\n", "nextest-version = 1\n", '[profile.""]\nretries = 2\n',
+    '[profile.ci]\ninherits = ["default"]\n', "[profile.ci]\ndefault-filter = 3\n",
+], ids=["a date", "a number", "no name", "inherits", "filter"])
+@pytest.mark.parametrize("config", [CONFIG, "ci/nextest.toml"])
+def test_a_value_of_another_type_is_a_gap_and_the_suite_still_runs(tmp_path, text, config):
+    """Valid TOML that nextest refuses never stops the pre-map or the plan, in either way a file is read."""
+    files = {**CRATE, config: text}
+    named = [] if config == CONFIG else ["--config-file", config]
+    record = pre_map(tmp_path, files, (WORKFLOW, workflow(test=job(" ".join([*NEOVIDE, *named])))))
+    assert [gap["kind"] for gap in record["gaps"] if gap["path"] == config] == ["manifest_partial"]
+    assert all(row["profile"] for row in record["test_profiles"])
+    _, plan = planned(record, files)
+    assert [run["argv"] for run in plan["runs"]] == [["cargo", "test", "--tests", "--no-fail-fast"]] and not plan["gaps"]
+
+
+@pytest.mark.parametrize("config", [CONFIG, "ci/nextest.toml"])
+def test_a_file_that_two_suites_name_gives_its_gap_once(tmp_path, config):
+    record = pre_map(tmp_path, {**CRATE, config: "[profile.ci\n"}, (WORKFLOW, workflow(
+        a=job(f"cargo nextest run --config-file {config} -P a"), b=job(f"cargo nextest run --config-file {config} -P b"))))
+    assert len([gap for gap in record["gaps"] if gap["path"] == config]) == 1
 
 
 def test_only_the_file_of_a_project_is_read():
@@ -393,6 +536,21 @@ def test_two_suites_of_the_same_programs_run_once():
     assert [run["declared_in"] for run in plan["runs"]] == [f"{WORKFLOW}#jobs.test.steps.0"]
     [gap] = plan["gaps"]
     assert gap["kind"] == "not_planned" and gap["path"].endswith("steps.1") and "steps.0" in gap["detail"]
+
+
+def test_two_suites_of_the_same_programs_keep_the_setup_of_each_job(tmp_path):
+    """Their filters are lost, so each runs the same tests, but only one job prepares the database."""
+    record = pre_map(tmp_path, CRATE, (WORKFLOW, workflow(
+        unit=job("cargo nextest run -E 'not test(db)'"),
+        db=job("sudo apt-get install -y libpq-dev", "cargo nextest run -E 'test(db)'",
+               env={"DATABASE_URL": "postgres://localhost/shop"}))))
+    _, plan = planned(record, CRATE)
+    unit, db = plan["runs"]
+    assert unit["argv"] == db["argv"] and [gap["kind"] for gap in plan["gaps"]] == ["test_selection_widened"] * 2
+    assert dynamic.ci_steps(record, [unit]) == {"steps": [], "gaps": [], "env": {}}
+    before = dynamic.ci_steps(record, [db])
+    assert [step["packages"] for step in before["steps"]] == [["libpq-dev"]]
+    assert before["env"] == {"DATABASE_URL": "postgres://localhost/shop"}
 
 
 def test_a_suite_and_the_doctests_beside_it_both_run(tmp_path):
@@ -457,15 +615,48 @@ def test_a_sourcehut_task_gives_the_suite_its_packages():
     assert before["env"] == {"NEXTEST_PROFILE": "ci"} and [step.get("packages") for step in before["steps"]] == [["cmake"]]
 
 
-@pytest.mark.parametrize("line, setup", [
-    ("cargo install --locked cargo-nextest", True), ("cargo binstall -y cargo-nextest@0.9.154", True),
-    ("cargo +stable install cargo-nextest --version 0.9.154", True), ("cargo nextest --version", True),
-    ("cargo nextest run --no-run", True),
-    ("cargo install cargo-nextest cargo-hack", False), ("cargo install --path .", False), ("cargo build", False),
-    ("cargo nextest run", False), ("cargo install cargo-nextest && make fixtures", False), ("", False),
+@pytest.mark.parametrize("line, left", [
+    ("cargo install --locked cargo-nextest", ":"), ("cargo binstall -y cargo-nextest@0.9.154", ":"),
+    ("cargo +stable install cargo-nextest --version 0.9.154", ":"), ("cargo nextest --version", ":"),
+    ("cargo nextest run --no-run", ":"), ("# nextest\nsudo cargo install cargo-nextest && cargo nextest list", ":"),
+    ("cargo install cargo-nextest cargo-hack", None), ("cargo install --path nextest", None), ("cargo build", None),
+    ("cargo nextest run", None), ("", None),
+    ("cargo install cargo-nextest && make fixtures", ": && make fixtures"),
+    ("export A=1\ncargo install cargo-nextest", "export A=1\n:"),
+    ("if ! cargo nextest --version; then\n  cargo install cargo-nextest\nfi", "if ! :; then\n  :\nfi"),
+    ("cargo nextest list > a-${{ matrix.os }}\nmake b", ": > a-${{ matrix.os }}\nmake b"),
 ])
-def test_only_what_prepares_nextest_alone_is_left_out_of_the_steps(line, setup):
-    assert renovate._nextest_setup(line) is setup
+def test_only_what_prepares_nextest_leaves_a_step(line, left):
+    assert renovate._without_nextest(line) == (line if left is None else left)
+
+
+def test_a_step_that_holds_more_than_nextest_runs_without_it():
+    """The container has no nextest: as written, the step would stop at its second line."""
+    facts, _ = read_ci((WORKFLOW, workflow(test=job(
+        "cargo build --workspace\ncargo nextest run --no-run --workspace\n./scripts/prepare-db.sh", "cargo nextest run"))))
+    [step] = [step for step in facts["ci_steps"] if not step.get("test")]
+    assert step["run"] == "cargo build --workspace\n:\n./scripts/prepare-db.sh"
+
+
+@pytest.mark.parametrize("before", ["cargo install --locked cargo-nextest", "cargo --version --verbose", "rustc --version"])
+def test_what_changes_nothing_for_the_packages_leaves_them_to_the_suite(before):
+    """Neither the installation of nextest, which does not run, nor a program that prints its version changes the
+    archives of APT. Any other command before the packages can."""
+    def packages(*steps):
+        facts, _ = read_ci((WORKFLOW, workflow(test=job(*steps, "cargo nextest run"))))
+        return [step["packages"] for step in facts["ci_steps"] if step.get("packages")]
+
+    install = "sudo apt-get install -y cmake"
+    assert packages(before, install) == packages(f"{before}\n{install}") == [["cmake"]]
+    assert packages("./add-archive.sh", install) == []
+
+
+def test_a_gitlab_line_that_exports_and_installs_nextest_keeps_the_variable():
+    """GitLab runs the lines of a job in one shell."""
+    facts, _ = read_ci((".gitlab-ci.yml", {"test": {"image": "rust:1.92", "script": [
+        "export DATABASE_URL=postgres://postgres/shop\ncargo install --locked cargo-nextest", "cargo nextest run"]}}))
+    [step] = [step for step in facts["ci_steps"] if step.get("test")]
+    assert step["env"] == {"DATABASE_URL": "postgres://postgres/shop"}
 
 
 @pytest.mark.parametrize("script, read", [
@@ -503,6 +694,33 @@ def test_a_suite_of_a_member_runs_in_its_folder_beside_the_workspace():
         (".", rust.ARGV), ("cart", ["cargo", "test", "--tests", "--no-fail-fast"])]
 
 
+@pytest.mark.parametrize("root, line", [
+    (".", "cargo nextest run --manifest-path src-tauri/Cargo.toml"), ("src-tauri/src", "cargo nextest run"),
+    (".", "cargo test --manifest-path src-tauri/Cargo.toml")])
+def test_a_suite_outside_the_folder_of_its_package_keeps_its_job(root, line):
+    """It runs where the CI runs it, and Cargo fetches where the manifest is."""
+    files = {"src-tauri/Cargo.toml": "", "src-tauri/src/lib.rs": "#[test]\nfn a() {}\n"}
+    argv, place = line.split(), f"{WORKFLOW}#jobs.test.steps.0"
+    record = {**record_of(argv), "units": [{"kind": "cargo-crate", "root": "src-tauri", "name": "app"}]}
+    record["tests"][0].update(root=root, runner=" ".join(argv[:2]))
+    plan = rust.plan(record, sorted(files), files.get)
+    [own] = [run for run in plan["runs"] if run.get("declared_in") == place]
+    assert own["root"] == root and own["argv"][:2] == ["cargo", "test"] and plan["gaps"] == []
+    prepare, execute, _ = rust.scripts({**plan, "runs": [own]})
+    fetched = "src-tauri" if root == "." else root
+    assert f"for f in {fetched};" in prepare.replace("'", "") and shlex.join(own["argv"]) in execute
+
+
+def test_a_suite_of_no_package_daodan_knows_is_a_gap():
+    record = {**record_of("cargo nextest run --manifest-path fuzz/Cargo.toml".split()),
+              "units": [{"kind": "cargo-crate", "root": "cart", "name": "cart"}]}
+    files = {"cart/Cargo.toml": "", "cart/src/lib.rs": "#[test]\nfn a() {}\n"}
+    plan = rust.plan(record, sorted(files), files.get)
+    assert [run["root"] for run in plan["runs"]] == ["cart"]
+    [gap] = plan["gaps"]
+    assert gap["kind"] == "not_planned" and gap["path"].endswith("steps.0") and "holds fuzz" in gap["detail"]
+
+
 def test_the_plan_a_person_sees_has_the_project_s_own_command():
     """The base plan names the CI's words; the command the observer runs in their place is the alternative's."""
     record = record_of(HALLOY)
@@ -519,6 +737,16 @@ def test_the_checks_before_a_start_run_the_suite_the_person_chose():
     [row] = module_runtime.tests(record, module, choices=[choice])
     assert (row["runner"], row["argv"]) == ("cargo test", choice["argv"])
     assert module_runtime.tests(record_of(["cargo", "nextest", "run", "--archive-file", "a.tar.zst"]), module) == []
+
+
+def test_the_checks_of_a_module_hold_no_row_without_a_command_beside_the_suite(tmp_path):
+    for rel, text in CRATE.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text, encoding="utf-8")
+    record = record_of(["cargo", "nextest", "run", "-j", "1"])
+    record["tests"].insert(0, {"root": ".", "runner": "cargo test", "declared_in": "Cargo.toml"})
+    rows = module_runtime.tests(record, {"root": ".", "family": "cargo"}, tmp_path)
+    assert [row["argv"] for row in rows] == [["cargo", "test", "--tests", "--no-fail-fast", "--", "--test-threads=1"]]
 
 
 @pytest.mark.parametrize("line, runner", [
