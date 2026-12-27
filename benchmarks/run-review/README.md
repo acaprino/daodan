@@ -2,8 +2,10 @@
 
 ## Status
 
-Stage 1 measured on 27 December 2026: one question of the four tasks goes on, the type of an interface. Stage 2 has not
-started. The rule was committed before the counts (`fc6db4f1`).
+Stages 1 and 2 measured on 27 December 2026. Stage 1 left one question of the four tasks, the type of an interface. On it
+stage 2 is suspended by its own rule, with 37 readable answers where 38 were needed, and even the worst reading of the
+other two cannot reach the two projects a prototype asks for. No prototype is built. Each rule was committed before its
+measure (`fc6db4f1`, `d90e0e71`).
 
 ## Question
 
@@ -75,7 +77,43 @@ at least two distinct projects, and in no repetition turns a right answer into a
 The two projects and the two repetitions of three are those of [stack-review](../stack-review/README.md) and
 [gui-python](../gui-python/README.md). The zero on right answers is the rule of `stack-review` on its controls.
 
+### Stage 2, fixed before the calls
+
+27 December 2026, on Daodan `25eca61d`. [ui_type.json](ui_type.json) has the 15 open questions of stage 1 in 13 projects,
+each with the type expected and where it comes from: the references of `examples/`, or the declared start for the three
+projects of `gui-python`. For `cart`, `mongo` and `mysql` of Robot Shop the right answer is no interface.
+
+[ui_type.py](ui_type.py) builds the input with Daodan's steps 1 to 4 at the pin of each project, then sends it with the
+code of step 4 (`ui_context._EngineUIModel`): one call per project, three repetitions, 39 calls, one at a time, to the
+Janura model through Mukade 0.1.22 (`janura-bench`). It keeps every answer as it came.
+
+- An answer is **wrong** on a question if an interface it names there has another type, or if it names one where there is
+  none. The interface is found by its folder in Linkding and Robot Shop, by its surface in the other projects, which have
+  one product.
+- An answer that does not name the interface is **missing**, and does not count as wrong: presence is the question the
+  run already settles. The score also says what would change if it counted.
+- A cut or malformed answer is not readable. 95% of 39 is 38 readable answers. A failed call is asked once
+  more. If a minimal request fails too, the model is down and the run stops without writing an answer.
+
+The first attempt of 27 December measured nothing: 39 calls, 39 HTTP 500, because the gateway could not reach the server of
+the model. No answer was read. The minimal request was added after it, and nothing else changed.
+
+**Example.** For Linkding the model names the bookmarks app and, under `docs`, a site of type `docs`: right. If it called
+the site `app`, wrong. If it named only the bookmarks app, missing.
+
+The input is not exactly the product's: this ran with no Kiri, so the build tools' own models are missing and Alacritty,
+Linkding and Robot Shop have fewer modules than Daodan would list. The manifests and README files that name the
+interfaces are in the prompt all the same.
+
+```sh
+python benchmarks/run-review/ui_type.py freeze <folder outside the repository>
+DAODAN_MUKADE=<mukade> python benchmarks/run-review/ui_type.py ask <that folder> benchmarks/run-review/results/2026-12-27.jsonl
+python benchmarks/run-review/ui_type.py score benchmarks/run-review/results/2026-12-27.jsonl
+```
+
 ## Result
+
+### Stage 1
 
 27 December 2026, on the records at `6f5750b9`. No model was called and no project was run. 210 starts of 18 projects,
 in 32 folders ([counts.json](counts.json)).
@@ -110,11 +148,44 @@ answer is shown («Ruolo UI» in the map and in the App) and no later step reads
 reference, one of the observed interfaces is documentation (Linkding), three are the services of Robot Shop and the others
 are the product. How often step 4 gets the type wrong has never been measured.
 
+### Stage 2
+
+27 December 2026, 14:50 to 15:00 UTC, the Janura model: 39 calls in 10 minutes, the longest 45 seconds
+([every answer](results/2026-12-27.jsonl)).
+
+| Answers on the type | Count |
+| --- | --- |
+| Questions asked, 15 for 3 repetitions | 45 |
+| Right | 42 |
+| Wrong | 1 |
+| Missing | 0 |
+| Not readable | 2 |
+
+**The rule suspends it.** 37 of the 39 calls are readable, 94.9%, and the rule asks for 95%. The threshold stays as it was
+written.
+
+**More calls would not change the outcome.** This was worked out after reading the answers. Both unreadable answers are of
+ConvertX. Counted as wrong they give one project wrong twice, and a prototype asks for two. No other project has more than
+one wrong answer.
+
+- **The wrong one.** CTk Theme Builder, one repetition of three: next to the editor, typed right, the model named the
+  checking tool in `ctk_tb/utils` as a `workbench`. The score takes every desktop window there for the product.
+- **Documentation.** For Linkding the model said `docs` for the documentation and `app` for the product, 3 times of 3. It
+  named none of the three services of Robot Shop as an interface.
+- **What made two answers unreadable is a defect of Daodan.** For ConvertX the model wrote the right type, `app`, and a
+  command with the folder `/app`, the `WORKDIR` of the Dockerfile. Daodan refuses an absolute folder while it builds the
+  command (`remote_model.parse_content`), so it drops the whole interface and `ui.json` has none. An absolute program in the
+  same command loses only the command, as the [contract](../../daodan/ui/README.md#contract) says.
+
+**Example.** The model says «ConvertX, a web app, start it from `/app`». The start is unusable, the rest is right. Today
+`ui.json` says that nothing was found.
+
 ## Next
 
-Stage 2 on the type: one call of `daodan.ui` for each of the 13 projects, three repetitions, 39 calls. It is also the first
-measure of what `daodan.ui` answers at step 4. It waits for the owner's word. Stage 3 needs a prototype and is not
-planned until stage 2 passes.
+Nothing on the review: with these records no task of step 4 earns a prototype. A new measure needs new evidence, such as runs
+that keep calls or contacts with their file, or projects with several interfaces.
+
+The defect above is worth a fix on its own, whatever happens to the review: keep the interface and drop the command.
 
 Any comparison that goes through step 7 comes after one defect: an answer that names one interface removes the
 exploration of the ones it does not name. On `6f5750b9`, `dynamic.app.plan` given two starts, `apps/shop` and
@@ -123,6 +194,8 @@ and is not touched by it.
 
 ## Limits
 
+- Stage 2 is one model on one day, on an input built with no Kiri. Only one of the 15 questions is about documentation, and
+  none about a `workbench`.
 - The projects are not a sample. Most have a single interface, the case where the type is easiest.
 - `not_verified` was not in the rule. It counts as come up because the runner writes it for a start that came up and
   failed a later check.
