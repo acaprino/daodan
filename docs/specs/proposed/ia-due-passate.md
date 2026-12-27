@@ -366,9 +366,9 @@ L’adattatore separa i controlli pendenti dalla decisione per `flow_paths.recor
 
 ### 8.1 Tenere distinta la proposta dall’effetto
 
-**Esempio.** Il modello restituisce `kind: cli` e `runnable: false`. Oggi `runnable.check` può segnalare `box_module_inconsistent`, ma `runnable.units` esclude comunque il modulo se il valore è `false`. Anche un `false` privo di classificazione può escluderlo.
+**Esempio.** Il modello restituisce `kind: cli` e `runnable: false`. `runnable.check` segnala `box_module_inconsistent` e `runnable.units` tiene il modulo nel piano. Vale anche per un `false` privo di classificazione.
 
-La variante da provare richiede una **modifica esplicita a `runnable.units`** e ai consumatori che pianificano o rivedono i comandi. Applicare l’esclusione solo se la classificazione è completa, coerente e ammessa dal contratto. Altrimenti conservare la risposta, segnalare il conflitto e tenere il modulo fra i candidati. La scelta dei test resta separata dall’avvio autonomo. La permanenza nel piano non autorizza l’esecuzione.
+Questa parte è [già nel codice](ia-revisione-cumulativa.md#3-prima-e-dopo-kiri) e vale anche per la variante. Applicare l’esclusione solo se la classificazione è completa, coerente e ammessa dal contratto. Altrimenti conservare la risposta, segnalare il conflitto e tenere il modulo fra i candidati. La scelta dei test resta separata dall’avvio autonomo. La permanenza nel piano non autorizza l’esecuzione.
 
 Per ogni elemento conservare domanda, modalità, revisione, soggetto, valore iniziale, proposta, fonti, esito e motivazione. Verificare che gli identificativi citati appartengano alla domanda e che gli originali siano ancora validi al momento della pubblicazione.
 
@@ -412,7 +412,7 @@ Questi casi descrivono verifiche da implementare. Non sono risultati di una cors
 | Stessi sorgenti e diverso profilo, prompt, schema o servizio remoto senza revisione stabile | Invalidare i riusi interessati secondo il §8.2, comprese regole e viste derivate. |
 | Attribuzione del 4 contraddetta al 7, oppure semplice rettifica descrittiva | Nel primo caso esporre i dipendenti da riverificare. Nel secondo mantenere il piano valido. |
 | Percorso discontinuo, numero assente, arco suggerito, richiesta osservata senza esecuzione server | Nessun arco o effetto inventato. Il gestore rimane da verificare. |
-| `runnable: false` incoerente e comando di test valido | La variante conserva il candidato e il test. Confrontare con l’esclusione attuale. |
+| `runnable: false` incoerente e comando di test valido | Il candidato resta, [come già oggi](ia-revisione-cumulativa.md#3-prima-e-dopo-kiri). La variante conserva anche il test. |
 | Proiezione finale con CVE e identità di modulo incerta | Zero chiamate dopo l’8. Conservare il verdetto senza attribuire l’esposizione a un percorso incerto. |
 
 ### 9.2 Misurare il valore del riesame

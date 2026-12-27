@@ -220,7 +220,9 @@ incompatible file as a gap.
 
 - **Selected** by default whenever an engine is configured for `commands` and `variant` is not `"commands"` (`module_commands.enabled`).
   `script_discovery.assist` then calls `module_commands.ensure` in place of `commands.ensure`.
-- **In:** for each unit `runnable.units` keeps, and the system unit, its masked evidence and Daodan's base plan,
+- **In:** for each unit `runnable.units` keeps (every module but those whose `runnable: false` comes with a complete
+  classification that agrees, [example](../../../daodan/core/delegated_tasks/README.md#the-runnable-task)), and the
+  system unit, its masked evidence and Daodan's base plan,
   at most `CALL_CHARS = 60_000` characters a call.
 - **Guidance** is registered, reviewed text only. Nothing of the checkout supplies it. `skills` chooses it:
 
@@ -332,7 +334,7 @@ No text leaves the machine and no secret check runs.
 | `box_answer_malformed`, `box_item_malformed` | the answer, or one item of it, breaks the schema |
 | `box_commands_dropped` | `commands.check` did not find the command in the project |
 | `box_places_unchecked`, `box_evidence_partial` | no project was given to check against; Git could not list the files outside the snapshot |
-| `box_module_inconsistent` | a `runnable` answer contradicts the module taxonomy; the model's words are kept |
+| `box_module_inconsistent` | a `runnable` answer contradicts the module taxonomy, or says `false` with no classification; the model's words are kept, and its `false` does not take the module out of the plan |
 | `box_modules_unanswered` | a unit or module no call answered; the record is asked again on the next run |
 | `ui_model_unavailable`, `ui_runtime_error` | no UI engine is configured; the configured one could not be built |
 | `ui_model_error` | the UI model call failed, its answer was cut, or its prompt could not be masked |
