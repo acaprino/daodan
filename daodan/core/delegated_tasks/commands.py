@@ -523,6 +523,16 @@ def _numbered(body: str) -> str:
     return "".join(f"{number}| {line}\n" for number, line in enumerate(_lines(body), 1))
 
 
+def _safe(rel: str, body: str | None) -> str | None:
+    """The whole text of the file `rel`, its secrets masked under its own path, before any of it is numbered, cut or
+    quoted in a prompt: a rule can read a file for its name, and a cut or a line's number can hide a secret from the
+    check of the whole prompt. Where the check cannot read it, the words that say so stand in its place."""
+    try:
+        return None if body is None else secret_mask.mask_prompt(body, rel)
+    except ValueError:
+        return secret_mask.UNAVAILABLE
+
+
 def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_only=False,
                unread: list[str] | None = None, unit_name: str = "") -> list[dict]:
     """Read the files of a unit, choosing from the index if they exceed the read budget."""
@@ -541,7 +551,7 @@ def _read_unit(files, head, ask, text, *, system=SYSTEM, schema=OUTPUT, facts_on
         if body is None or (size := len(body.encode("utf-8"))) > left:  # a file changed since the index
             continue
         left -= size
-        blocks += [f"=== {rel} ===\n{part}" for part in _pieces(_numbered(body), room - len(rel) - 9)]
+        blocks += [f"=== {rel} ===\n{part}" for part in _pieces(_numbered(_safe(rel, body)), room - len(rel) - 9)]
     if unread is not None and chosen and not blocks and not facts_only:
         unread.append(unit_name or WHOLE)
     answers, texts = [], _packed(blocks, room)

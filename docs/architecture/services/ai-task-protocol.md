@@ -53,7 +53,7 @@ python -B -m daodan analysis
 | Caller ↔ [step](../../../daodan/core/pipeline/contracts.py) | `daodan/analysis/v1` with `step` and `inputs`. The caller returns the current session request unchanged. | Daodan returns `schema`, `step`, `state` and `outputs`. Each product has a session reference and a checked summary. The session keeps paths, execution options and records local. |
 | Step → [delegated task](../../../daodan/core/delegated_tasks/__init__.py) | `given` contains the local evidence accepted by `Task.input_schema`. The task can retain provenance and data it never sends. | `Task.asked` combines zero or more replies. `Task.check` returns the checked output and gaps against the original evidence. |
 | Task ↔ model | `ask(system, schema, text)` receives trusted instructions, the answer schema for this turn and the selected untrusted data. | A schema-checked JSON object or `None`. The runner collects call failures separately. |
-| [Engine](../../../daodan/core/engines.py) ↔ Mukade | `engine.run(task, say, cancelled)` passes masked text to `mukade ask --json`. Remote engines get the schema separately. Local harnesses read it in the instructions. | The engine reads `mukade.ask/1` and returns `state` (`done`, `failed`, `cancelled`), `text`, `session` and `cause`, with flags such as `unreachable` or `truncated` when applicable. |
+| [Engine](../../../daodan/core/engines.py) ↔ Mukade | `engine.run(task, say, cancelled)` passes masked text to `mukade ask --json`. Remote engines get the schema separately. Local harnesses read it in the instructions. | The engine reads `mukade.ask/1` and returns `state` (`done`, `failed`, `cancelled`), `text`, `session` and `cause`, with flags such as `unreachable`, `timeout` or `truncated` when applicable, and `attempts` (time and usage of each Mukade process). |
 | Task → local consumer | `ensure` publishes a [`daodan/box/v1` record](../../../daodan/core/delegated_tasks/README.md#the-record) for a registered task. | Read `state`, `output` and `gaps` together. The checked output can contain locally joined evidence, such as `proposals` derived from `reviews`. The step alone publishes its products. |
 
 The full catalog gives `steps.<id>.tasks` and `tasks.<name>` with `version`, `private`, `input`, `output`
@@ -165,18 +165,21 @@ stub. A scan with a configured engine and no eligible stack questions can finish
   is stale. Use [the runner's freshness rules](../../../daodan/core/delegated_tasks/README.md#freshness)
   for partial results.
 
-## What remains to share
+## One turn for every caller
 
-Steps 4 and 7 use the registered runner for delegated tasks. Step 4's UI detector has its own
-[`_EngineUIModel`](../../../daodan/core/ui_context.py). Steps 6 and 8 use
-[`graph_consolidation._ask_json`](../../../daodan/core/graph_consolidation.py), which reports a failed call with the
-same gap kinds and also stops at an unreachable engine.
+Delegated tasks, UI detection ([`_EngineUIModel`](../../../daodan/core/ui_context.py)) and Steps 6 and 8
+([`graph_consolidation._ask_json`](../../../daodan/core/graph_consolidation.py)) send each call through
+[`delegated_tasks.turn`](../../../daodan/core/delegated_tasks/__init__.py)
+([decision](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md)). It gives `ended` and the
+JSON object or the cause. The caller keeps its schema check, gaps, storage and follow-ups. The standalone UI package
+and the App's interactive [`run_task`](../../../daodan/core/llm_orchestrator.py) loop stay separate.
 An empty `Step.TASKS` alone cannot establish that a step makes zero model calls.
 
-The [proposal](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md) is to reuse the
-implementation of one `ask` turn across these paths. Keep each task's checks, storage and control over
-follow-ups. This would leave the standalone UI package independent and the App's interactive
-[`run_task`](../../../daodan/core/llm_orchestrator.py) loop separate.
+**Example.** The provider answers HTTP 503, then gives a whole answer. `model-calls.jsonl` beside the snapshot gets two
+lines: `{"attempt": 1, "ended": "http_503", "ms": 210, …}` and `{"attempt": 2, "ended": "done", "input_tokens": 1109,
+"output_tokens": 8281, "ms": 45233, …}`. The first has no tokens because the provider gave none, which is not zero.
+
+Mask a file you put in a prompt whole and under its own path (`commands._safe`) before you cut or quote it.
 
 ## Document a new question
 

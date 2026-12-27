@@ -80,8 +80,8 @@ class Kept:
     def __init__(self, engine):
         self.engine, self.outcome = engine, {}
 
-    def run(self, task: dict) -> dict:
-        self.outcome = self.engine.run(task)
+    def run(self, task: dict, *listeners) -> dict:
+        self.outcome = self.engine.run(task, *listeners)
         return self.outcome
 
 
@@ -232,7 +232,7 @@ def test_the_call_is_the_one_of_step_4():
     sent = []
 
     class Fake:
-        def run(self, task):
+        def run(self, task, *_):
             sent.append(task)
             return {"state": "done", "text": json.dumps({"targets": [
                 {"name": "a", "technology": "t", "kind": "docs", "surface": "web", "root": "docs", "command": None}],
@@ -246,7 +246,7 @@ def test_a_model_that_is_down_writes_no_answer(tmp_path, monkeypatch):
     import llm_gateway
 
     class Down:
-        def run(self, task):
+        def run(self, task, *_):
             return {"state": "failed", "cause": "the provider answered HTTP 500"}
     monkeypatch.setattr(llm_gateway, "remote_engine", lambda *_, **__: Down())
     try:

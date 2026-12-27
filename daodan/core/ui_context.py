@@ -355,8 +355,8 @@ def state(
 class _EngineUIModel:
     """`daodan.ui.Model` adapter backed by `daodan.core.engines` (Mukade CLI) and fail-closed secret masking."""
 
-    def __init__(self, engine: object) -> None:
-        self.engine = engine
+    def __init__(self, engine: object, *, log: Path | None = None, cancelled=lambda: False) -> None:
+        self.engine, self.log, self.cancelled = engine, log, cancelled
         self.model_name = getattr(engine, "model", None)
 
     def __call__(
@@ -370,39 +370,23 @@ class _EngineUIModel:
         from daodan.ui import remote_model as ui_remote_model
 
         active_packet = context if context is not None else ui.ContextPacket(stack=tuple(stack))
-        try:
-            masked = ui_packet.masked_prompt(active_packet, llm_orchestrator.mask_prompt)
-        except ValueError as error:
+        made = delegated_tasks.turn(
+            self.engine, "daodan_ui_detection", ui_remote_model.SYSTEM_PROMPT, ui.RESPONSE_SCHEMA, active_packet,
+            mask=lambda packet: ui_packet.masked_prompt(packet, llm_orchestrator.mask_prompt),
+            log=self.log, cancelled=self.cancelled)
+        if made["ended"] == "withheld":
             return (), (ui.Gap(
                 kind=ui.MODEL_ERROR_GAP_KIND,
-                detail=str(error),
+                detail=made["cause"],
                 remedy="run `daodan secrets check` before sending project context to the UI model",
             ),)
-        decodes = bool(getattr(self.engine, "DECODES", False))
-        system = ui_remote_model.SYSTEM_PROMPT
-        if not decodes:
-            system = f"{system}\n\n{delegated_tasks.ANSWER}{json.dumps(ui.RESPONSE_SCHEMA, ensure_ascii=False)}"
-        task: dict[str, object] = {
-            "prompt": masked,
-            "system": system,
-            "schema": ui.RESPONSE_SCHEMA,
-            "schema_name": "daodan_ui_detection",
-        }
-        outcome = self.engine.run(task)  # type: ignore[attr-defined]
-        if outcome.get("state") != "done":
+        if made["ended"] not in ("done", "malformed"):  # what is no JSON object, `parse_content` says
             return (), (ui.Gap(
                 kind=ui.MODEL_ERROR_GAP_KIND,
-                detail=str(outcome.get("cause") or f"UI model {outcome.get('state', 'failed')}"),
+                detail=made["cause"],
                 remedy="check Mukade CLI and the configured UI model endpoint or harness",
             ),)
-        if outcome.get("truncated"):
-            return (), (ui.Gap(kind=ui.MODEL_ERROR_GAP_KIND, detail=delegated_tasks.CUT),)
-        text = outcome.get("text") or ""
-        if isinstance(text, str) and text.strip():
-            try:
-                text = json.dumps(delegated_tasks.answer_of(text), ensure_ascii=False)
-            except ValueError:
-                pass
+        text = made["text"] if made["answer"] is None else json.dumps(made["answer"], ensure_ascii=False)
         return ui_remote_model.parse_content(
             text,
             target_cls=ui.UITarget,
@@ -458,6 +442,7 @@ def ensure(
     stack_record: Mapping[str, object] | None = None,
     model: ui.Model | None = None,
     environment: Mapping[str, str] = os.environ,
+    cancelled=lambda: False,
 ) -> dict[str, object]:
     """Derive and atomically cache `ui.json` beside `manifest` when missing, stale, or when `model` is given."""
     manifest = Path(manifest).resolve()
@@ -482,10 +467,11 @@ def ensure(
     runtime_error: str | None = None
     active_model = model
     if active_model is None and has_runtime:
+        from daodan.core import delegated_tasks
         try:
             engine = _runtime_engine(environment)
             if engine is not None:
-                active_model = _EngineUIModel(engine)
+                active_model = _EngineUIModel(engine, log=path(manifest).with_name(delegated_tasks.CALLS), cancelled=cancelled)
         except (OSError, RuntimeError, ValueError) as error:
             runtime_error = str(error)
 

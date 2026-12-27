@@ -275,7 +275,7 @@ extension of a store, so MCP and the prompts Daodan writes have no source of one
 | Boundary | Guard | Where |
 |---|---|---|
 | App prompts and follow-up prompts | masked, fail-closed | `llm_orchestrator.mask_prompt` in `App._engage` and `run_task` |
-| Delegated task calls | masked, else gap `box_prompt_withheld` | `delegated_tasks._masked` |
+| Delegated task calls | each file checked whole under its own path before it is numbered, cut or quoted, then the prompt whole; else gap `box_prompt_withheld` | `commands._safe`, `delegated_tasks._masked` |
 | UI detection prompt in the pipeline | each file checked whole under its own path before the packet cuts it, each snippet again under its path, then the prompt whole (`daodan.ui.masked_prompt`); else gap `ui_model_error` | `ui_context._EngineUIModel` |
 | UI detection prompt of `daodan ui detect` | each snippet under its own path, then the prompt whole (`masked_prompt`), by the check `daodan ui` gives `daodan.ui` (`llm_orchestrator.mask_prompt`); without one (`python -m daodan.ui`) or when it fails, nothing is sent and the gap is `ui_model_error` | `RemoteModel.prompt` |
 | MCP tool results, errors, `daodan://project/live` | masked, else `{status: withheld}` | `mcp_server._invoke` |
