@@ -151,7 +151,9 @@ folder into the project and correct the path. A folder missing inside the projec
 
 ### Delegated tasks
 
-Emitted through `delegated_tasks.gap` (`daodan/core/delegated_tasks/`).
+Emitted through `delegated_tasks.gap` (`daodan/core/delegated_tasks/`). `graph_consolidation.py` uses
+`box_engine_failed`, `box_prompt_withheld`, `box_answer_malformed` and `box_item_malformed` for the model calls of
+Steps 6 and 8, with the request's name first (`flow_cards: …`).
 
 | Kind | Emitted by | Cause | Remedy |
 | --- | --- | --- | --- |

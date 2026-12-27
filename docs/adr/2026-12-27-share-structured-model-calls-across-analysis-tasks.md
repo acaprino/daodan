@@ -6,8 +6,9 @@
 ## Context
 
 Daodan already sends language-model requests through Mukade. Delegated tasks, graph consolidation and UI
-detection each prepare and decode a structured call. Their failure handling differs. For example, a failed
-secret check produces a gap in a delegated task and can raise an exception in graph consolidation.
+detection each prepare and decode a structured call. Their failure handling is written three times. For example, a
+failed secret check produces a `box_prompt_withheld` gap in a delegated task and in graph consolidation, and a
+`ui_model_error` gap in UI detection.
 The callers also have different reasons to ask again and different records to publish.
 
 ## Decision

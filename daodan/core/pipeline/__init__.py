@@ -383,7 +383,8 @@ class FindEntryPoints(Step[Context]):
         if not context.fast_scan:
             from daodan.core import graph_consolidation
             try:
-                graph_consolidation.classify_entry_shapes(manifest)
+                for gap in graph_consolidation.classify_entry_shapes(manifest).get("gaps") or ():
+                    bus.emit("gap", gap["detail"], step=FindEntryPoints.NAME, gap=gap)
             except Exception as error:  # noqa: BLE001 - model shape classification never blocks entry discovery
                 bus.emit("log", "entry classification unavailable", step=FindEntryPoints.NAME, level="warning",
                          cause=type(error).__name__, remedy="check the configured profile and retry entry discovery")
@@ -703,6 +704,9 @@ class AssembleGraph(Step[Context]):
         def consolidate(name, operation):
             try:
                 consolidation[name] = operation(context.manifest)
+                # Events only: a call the model left unanswered makes no hole in the static graph's verdict.
+                for gap in consolidation[name].get("gaps") or ():
+                    context.bus.emit("gap", gap["detail"], step=AssembleGraph.NAME, gap=gap)
             except Exception as error:  # noqa: BLE001 - optional enrichment must not block static assembly
                 context.bus.emit("log", f"{name} consolidation unavailable", step=AssembleGraph.NAME,
                                  level="warning", cause=type(error).__name__,
