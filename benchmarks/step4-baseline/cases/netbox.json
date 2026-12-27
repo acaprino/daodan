@@ -1,0 +1,1136 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "census.netbox.oss.netboxlabs.com",
+    "line": 724,
+    "path": "netbox/netbox/settings.py",
+    "tech": "netbox-census"
+   },
+   {
+    "host": "static.copilot.netboxlabs.ai",
+    "line": 731,
+    "path": "netbox/netbox/settings.py",
+    "tech": "netbox-copilot"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "netbox",
+  "commit": "836c1e43a0e812984d54bc6ccf59e869e4aaed6b",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "906f090221760c76eaaa57d4e9c07e9f7be480d6541d1f56953e9033991056ce",
+   "premap": "d1c1ea0fa2663514760bfcc6e7520a0cde432d4d79415c31a3eaf20b08846fe5",
+   "stack": "8aaad752513e1876ab5348ccb45937091a221673511e1874397e4188430170c8",
+   "technologies": "318c52701f185eaa2fae8d95593da147fc770a84414059530c08d1e6ef08cfcd"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 5,
+    "model_unit_missing": 2,
+    "not_executed": 1
+   },
+   "premap": {
+    "code_outside_units": 2,
+    "model_not_run": 5,
+    "model_unit_missing": 2,
+    "no_analyzer": 2,
+    "not_executed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 3
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.043,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.136,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.042,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.016,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.03,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.02,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.013,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.009,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.048,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.044,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.056,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.007,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.023,
+    "state": "not_run"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/netbox-community/netbox",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 11.6,
+   "snapshot": 51.8
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 29,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "django",
+    "django-rest-framework",
+    "mkdocs",
+    "react",
+    "strawberry-graphql",
+    "zensical"
+   ],
+   "has_tool_start": true,
+   "id": "netbox",
+   "kind": "python-package",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "python",
+    "typescript"
+   ],
+   "manifest": "pyproject.toml",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 1785,
+   "surfaces": [],
+   "unit": "netbox",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "netbox-census",
+   "netbox-copilot"
+  ],
+  "modules": [
+   {
+    "id": "netbox",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "github.codeql",
+      "name": "github/codeql-action/analyze"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "EndBug/add-and-commit"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/restore"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache/save"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/create-github-app-token"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/stale"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "anthropics/claude-code-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "astral-sh/ruff-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dessant/lock-threads"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dorny/paths-filter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "github/codeql-action/init"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mitchellh/vouch/action/check-pr"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "mitchellh/vouch/action/manage-by-discussion"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "bootstrap",
+      "name": "bootstrap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "graphiql",
+      "name": "graphiql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "htmx",
+      "name": "htmx.org"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "sass",
+      "name": "sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tabler",
+      "name": "@tabler/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@graphiql/plugin-explorer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mdi/font"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@popperjs/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clipboard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "flatpickr"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "gridstack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "js-cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "query-string"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tom-select"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "typeface-inter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "typeface-roboto-mono"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/compat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/eslintrc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/bootstrap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/cookie"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@typescript-eslint/parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "esbuild-sass-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-import-resolver-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-import"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "globals"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "hatchling",
+      "name": "hatchling"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.branching",
+      "name": "netboxlabs-netbox-branching"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.custom-objects",
+      "name": "netboxlabs-netbox-custom-objects"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "pre-commit",
+      "name": "pre-commit"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "ruff",
+      "name": "ruff"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "uv",
+      "name": "uv"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "build"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "coverage"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "tblib"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "twine"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.git",
+      "name": "dulwich"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.ldap",
+      "name": "django-auth-ldap"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.recommended-plugins",
+      "name": "netboxlabs-netbox-branching"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.recommended-plugins",
+      "name": "netboxlabs-netbox-custom-objects"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.remote-auth",
+      "name": "django-auth-ldap"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.remote-auth",
+      "name": "python3-saml"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.s3",
+      "id": "boto3",
+      "name": "boto3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.saml2",
+      "name": "python3-saml"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.sentry",
+      "id": "sentry",
+      "name": "sentry-sdk"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.swift",
+      "id": "openstack.swift",
+      "name": "django-storage-swift"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "django",
+      "name": "django"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "django-rest-framework",
+      "name": "djangorestframework"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "gunicorn",
+      "name": "gunicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jinja",
+      "name": "jinja2"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "jsonschema",
+      "name": "jsonschema"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "mkdocs",
+      "name": "mkdocs"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pillow",
+      "name": "pillow"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "postgresql",
+      "name": "psycopg"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "prometheus",
+      "name": "django-prometheus"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "pyyaml",
+      "name": "pyyaml"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "redis",
+      "name": "django-redis"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "redis",
+      "name": "redis"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "requests",
+      "name": "requests"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "rq",
+      "name": "rq"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "strawberry-graphql",
+      "name": "strawberry-graphql"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "strawberry-graphql",
+      "name": "strawberry-graphql-django"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "zensical",
+      "name": "zensical"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "colorama"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "coverage"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "django-auth-ldap"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "django-cors-headers"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "django-debug-toolbar"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "django-filter"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "django-htmx"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "django-mptt"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "django-pgware"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "django-rich"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "django-rq"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "django-storages"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "django-tables2"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "django-taggit"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "django-timezone-field"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "drf-spectacular"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "drf-spectacular-sidecar"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "dulwich"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "feedparser"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "markdown"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocstrings"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocstrings-python"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "netaddr"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "netboxlabs-netbox-branching"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "netboxlabs-netbox-custom-objects"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "nh3"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "packaging"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "pymdown-extensions"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "python3-saml"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "social-auth-app-django"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "social-auth-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "sorl-thumbnail"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "svgwrite"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tablib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tblib"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "tzdata"
+     }
+    ],
+    "mentioned": [
+     "netbox-census",
+     "netbox-copilot"
+    ],
+    "resolved_libraries": 0,
+    "technologies": {
+     "bash": {
+      "extension/declared": 2
+     },
+     "bootstrap": {
+      "package/declared": 1
+     },
+     "boto3": {
+      "package/declared": 1
+     },
+     "django": {
+      "package/declared": 2
+     },
+     "django-rest-framework": {
+      "package/declared": 2
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 13
+     },
+     "github.codeql": {
+      "package/declared": 1
+     },
+     "graphiql": {
+      "package/declared": 1
+     },
+     "gunicorn": {
+      "package/declared": 2
+     },
+     "hatch": {
+      "file/declared": 1
+     },
+     "hatchling": {
+      "package/declared": 1
+     },
+     "htmx": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "jinja": {
+      "package/declared": 2
+     },
+     "jsonschema": {
+      "package/declared": 2
+     },
+     "mkdocs": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "openapi": {
+      "file/declared": 1
+     },
+     "openstack.swift": {
+      "package/declared": 1
+     },
+     "pillow": {
+      "package/declared": 2
+     },
+     "pip": {
+      "source/declared": 5
+     },
+     "postgresql": {
+      "package/declared": 4
+     },
+     "pre-commit": {
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "prometheus": {
+      "package/declared": 2
+     },
+     "python": {
+      "extension/declared": 152,
+      "file/declared": 1,
+      "package/declared": 3
+     },
+     "pyyaml": {
+      "package/declared": 2
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "redis": {
+      "package/declared": 6
+     },
+     "requests": {
+      "package/declared": 2
+     },
+     "rq": {
+      "package/declared": 2
+     },
+     "ruff": {
+      "package/declared": 1
+     },
+     "sass": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 5
+     },
+     "sentry": {
+      "package/declared": 1
+     },
+     "strawberry-graphql": {
+      "package/declared": 4
+     },
+     "tabler": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 7,
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "uv": {
+      "package/declared": 1
+     },
+     "yarn": {
+      "file/declared": 1
+     },
+     "zensical": {
+      "package/declared": 2
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 34,
+   "scope": 37
+  },
+  "technologies": [
+   "bash",
+   "bootstrap",
+   "boto3",
+   "django",
+   "django-rest-framework",
+   "esbuild",
+   "eslint",
+   "github.actions",
+   "github.codeql",
+   "graphiql",
+   "gunicorn",
+   "hatch",
+   "hatchling",
+   "htmx",
+   "javascript",
+   "jinja",
+   "jsonschema",
+   "mkdocs",
+   "nodejs",
+   "openapi",
+   "openstack.swift",
+   "pillow",
+   "pip",
+   "postgresql",
+   "pre-commit",
+   "prettier",
+   "prometheus",
+   "python",
+   "pyyaml",
+   "react",
+   "react-dom",
+   "redis",
+   "requests",
+   "rq",
+   "ruff",
+   "sass",
+   "scss",
+   "sentry",
+   "strawberry-graphql",
+   "tabler",
+   "typescript",
+   "uv",
+   "yarn",
+   "zensical"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "8d6d176216d59d3d79f0855c1b9dd21ee770ee534499e3117128e618c7d82a2d",
+    "declared_in": "pyproject.toml#project.scripts.netbox",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "netbox",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

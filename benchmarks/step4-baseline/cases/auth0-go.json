@@ -1,0 +1,364 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "auth0-go",
+  "commit": "c497850bb91f05f452572aac022945ba9d5ab857",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "7d6955fee8cf671f808b6ff977b7b461bea190af205c554681a940ec8249b9ca",
+   "premap": "e939d8fea76e270c8630c56b27c4b4b58b74025d15ffcfd7037c86641a754ec2",
+   "stack": "b263bccffdee476385017addb1ac4f4b83ef2f5de335a92642dadff390ef6f48",
+   "technologies": "6218c67d576d74958311fce965f850845ecf03fd435d63b3e557febe3f400a63"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 5,
+    "model_unit_missing": 3
+   },
+   "premap": {
+    "code_outside_units": 4,
+    "model_not_run": 5,
+    "model_unit_missing": 3,
+    "no_analyzer": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/auth0-samples/auth0-golang-web-app",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.5,
+   "snapshot": 1.2
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 2,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "gin"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "css",
+    "go",
+    "html",
+    "javascript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 21,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "go",
+      "id": "auth0",
+      "name": "github.com/auth0/go-auth0/v2"
+     },
+     {
+      "ecosystem": "go",
+      "id": "gin",
+      "name": "github.com/gin-gonic/gin"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/coreos/go-oidc/v3"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gin-contrib/sessions"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/gorilla/sessions"
+     },
+     {
+      "ecosystem": "go",
+      "name": "github.com/joho/godotenv"
+     },
+     {
+      "ecosystem": "go",
+      "name": "golang.org/x/oauth2"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "auth0": {
+      "env/mentioned": 2,
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 2
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 2
+     },
+     "gin": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "golang": {
+      "extension/declared": 8,
+      "file/declared": 4,
+      "package/declared": 2
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "jquery": {
+      "package/declared": 2
+     },
+     "nodejs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "playwright": {
+      "file/declared": 1,
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 2,
+   "scope": 6
+  },
+  "technologies": [
+   "auth0",
+   "bash",
+   "css",
+   "dependabot",
+   "docker",
+   "gin",
+   "github.actions",
+   "golang",
+   "javascript",
+   "jquery",
+   "nodejs",
+   "playwright"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {}
+ }
+}

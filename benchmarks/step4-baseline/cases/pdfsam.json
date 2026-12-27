@@ -1,0 +1,695 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "pdfsam",
+  "commit": "a47cd53637eb8e7cfecd4b86a6e755b5fbad4a88",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "ed5cdf245b833c10f3064ed520ebc7401f9bc9e335f40624f2588de4118e68c5",
+   "premap": "e5a12b2650ee76843ec3429f42a0785b93db26ff1e0a4b71e1e9a766eee7f4ad",
+   "stack": "8407885548e7aa9fd28e2b7e29436dbda2d69f6f6650e54ee4498f84b4e119dc",
+   "technologies": "2f7e0246f652514f99b359b22c26db388f56b15b738289e168d1a6887ed9ed21"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 3,
+    "model_unit_missing": 23
+   },
+   "premap": {
+    "code_outside_units": 37,
+    "model_not_run": 3,
+    "model_unit_missing": 23,
+    "no_analyzer": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.038,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.008,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.008,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.013,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/torakiki/pdfsam",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.0,
+   "snapshot": 11.2
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 0,
+   "ecosystems": [],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "javafx"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "csharp",
+    "css",
+    "html",
+    "java"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 647,
+   "surfaces": [
+    "desktop"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "name": "MinoruSekine/setup-scoop"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "apple-actions/import-codesign-certs"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "crazy-max/ghaction-import-gpg"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "softprops/action-gh-release"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "archunit",
+      "name": "com.tngtech.archunit:archunit-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "jackson",
+      "name": "com.fasterxml.jackson.core:jackson-databind"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-base"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-controls"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-media"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "javafx",
+      "name": "org.openjfx:javafx-swing"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit-jupiter",
+      "name": "org.junit.jupiter:junit-jupiter-engine"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "mockito",
+      "name": "org.mockito:mockito-core"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "sonatype",
+      "name": "org.sonatype.central:central-publishing-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.fasterxml.jackson.datatype:jackson-datatype-jdk8"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.fasterxml.jackson.datatype:jackson-datatype-jsr310"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.googlecode.gettext-commons:gettext-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.soberlemur:soberlemur-parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "commons-io:commons-io"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.inject:jakarta.inject-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "jakarta.validation:jakarta.validation-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.commons:commons-lang3"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-antrun-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-assembly-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-compiler-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-dependency-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-gpg-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-jar-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-javadoc-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-release-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-resources-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-source-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-surefire-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.apache.maven.plugins:maven-toolchains-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.assertj:assertj-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.awaitility:awaitility"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.bouncycastle:bcmail-jdk18on"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.bouncycastle:bcprov-jdk18on"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.brotli:dec"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:build-helper-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.codehaus.mojo:exec-maven-plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.glassfish:jakarta.el"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hamcrest:hamcrest-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.hibernate.validator:hibernate-validator"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.junit-pioneer:junit-pioneer"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-bom"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-boxicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-javafx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.kordamp.ikonli:ikonli-unicons-pack"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.openjfx:javafx-base"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.openjfx:javafx-controls"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.openjfx:javafx-graphics"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.openjfx:javafx-media"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.openjfx:javafx-swing"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:eventstudio"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:javafx-monocle"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-alternate-mix"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-backpages"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-extract"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-fonts"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-gui"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-i18n"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-injector"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-merge"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-parent"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-persistence"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-rotate"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-service"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-simple-split"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-split-by-bookmarks"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-split-by-size"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-test"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-themes"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.pdfsam:pdfsam-ui-components"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-commons"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-conversion"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-model"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-sambox"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.sejda:sejda-tests"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:jcl-over-slf4j"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.slf4j:slf4j-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.testfx:testfx-junit5"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:slf4j-tinylog"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-api"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.tinylog:tinylog-impl"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.vafer:jdeb"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "archunit": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 4
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "css": {
+      "extension/declared": 3
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 2
+     },
+     "jackson": {
+      "package/declared": 2
+     },
+     "java": {
+      "extension/declared": 145
+     },
+     "javafx": {
+      "package/declared": 15
+     },
+     "junit-jupiter": {
+      "package/declared": 2
+     },
+     "maven": {
+      "file/declared": 21
+     },
+     "mockito": {
+      "package/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "sonatype": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 32,
+   "scope": 6
+  },
+  "technologies": [
+   "archunit",
+   "bash",
+   "csharp",
+   "css",
+   "dependabot",
+   "dotnet",
+   "github.actions",
+   "jackson",
+   "java",
+   "javafx",
+   "junit-jupiter",
+   "maven",
+   "mockito",
+   "msbuild",
+   "nuget",
+   "sonatype"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [],
+  "surfaces_by_root": {
+   ".": [
+    "desktop"
+   ]
+  }
+ }
+}

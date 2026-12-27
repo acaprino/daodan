@@ -1,0 +1,919 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": []
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "nx-examples",
+  "commit": "5be502c280a451cf73b790da688442cf755cd372",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "0bcb3389e7288e43b0151c0d2705332f71c9c7cbfbbe5783f0d5ed0823a348fa",
+   "premap": "c43f100c98e7510d2a7b66aaff19d47d71f3daf5eece2e077fcae72a6eb4f4a7",
+   "stack": "01efc08abf487016f1cdb54404aad782c4fbd6c6875d6a34656b8bb0613183e4",
+   "technologies": "f8bc4fc035d5bd68b7be54b3d993b773a7a3e7eeda8b7e22059a3e19f8c5ea19"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 7,
+    "model_unit_missing": 36
+   },
+   "premap": {
+    "code_outside_units": 3,
+    "model_not_run": 7,
+    "model_unit_missing": 36
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.014,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.007,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.004,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.01,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/nrwl/nx-examples",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 0.6,
+   "snapshot": 1.6
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 22,
+   "declared_starts_count": 1,
+   "ecosystems": [],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "angular",
+    "aspnetcore",
+    "react"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "csharp",
+    "css",
+    "html",
+    "javascript",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 120,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/animations"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/common"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/forms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/platform-browser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/platform-browser-dynamic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "angular",
+      "name": "@angular/router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "reactrouterdom",
+      "name": "react-router-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@emotion/styled"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ngrx/component-store"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ngrx/effects"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ngrx/entity"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ngrx/operators"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ngrx/router-store"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@ngrx/store"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@nx/angular"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "document-register-element"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "normalize.css"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-is"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-test-renderer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rxjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tslib"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "webpack-dev-server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "zone.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/compiler-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "angular",
+      "name": "@angular/language-service"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "cypressci",
+      "name": "cypress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "dotenv",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jest",
+      "name": "jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "netlify",
+      "name": "netlify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "nxjs",
+      "name": "nx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "prettier",
+      "name": "prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "stylus",
+      "name": "stylus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "swc",
+      "name": "@swc/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tsnode",
+      "name": "ts-node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "webpack",
+      "name": "webpack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@angular-devkit/build-angular"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@angular-devkit/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@angular-devkit/schematics"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@eslint/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@hey-api/openapi-ts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@ngrx/store-devtools"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nx/cypress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nx/devkit"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nx/dotnet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nx/eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nx/eslint-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nx/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nx/js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nx/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nx/rsbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nx/web"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nx/webpack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@nx/workspace"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@pmmmwh/react-refresh-webpack-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rsbuild/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rsbuild/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rsbuild/plugin-sass"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@schematics/angular"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@svgr/webpack"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@swc-node/register"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@swc/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@swc/helpers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@swc/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-router-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "angular-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "css-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-config-prettier"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-cypress"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-import-x"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "fuzzy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "inquirer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "inquirer-autocomplete-prompt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-environment-jsdom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-preset-angular"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "jest-util"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "react-refresh"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "style-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "stylus-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "ts-jest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "url-loader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "webpack-merge"
+     },
+     {
+      "ecosystem": "nuget",
+      "id": "aspnetcore",
+      "name": "Microsoft.AspNetCore.OpenApi"
+     },
+     {
+      "ecosystem": "nuget",
+      "name": "Microsoft.Extensions.ApiDescription.Server"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "angular": {
+      "package/declared": 11
+     },
+     "aspnetcore": {
+      "package/declared": 2
+     },
+     "csharp": {
+      "extension/declared": 1
+     },
+     "cypressci": {
+      "file/declared": 2,
+      "package/declared": 1
+     },
+     "dotenv": {
+      "package/declared": 1
+     },
+     "dotnet": {
+      "file/declared": 1
+     },
+     "eslint": {
+      "file/declared": 16,
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 16
+     },
+     "jest": {
+      "file/declared": 10,
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 3
+     },
+     "mise": {
+      "file/declared": 1
+     },
+     "msbuild": {
+      "file/declared": 1
+     },
+     "netlify": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 18
+     },
+     "nuget": {
+      "file/declared": 1
+     },
+     "nxjs": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "prettier": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 1
+     },
+     "react-dom": {
+      "package/declared": 1
+     },
+     "reactrouterdom": {
+      "package/declared": 1
+     },
+     "scss": {
+      "extension/declared": 7
+     },
+     "stylus": {
+      "package/declared": 1
+     },
+     "swc": {
+      "package/declared": 1
+     },
+     "testinglibrary": {
+      "package/declared": 1
+     },
+     "tsnode": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 36,
+      "file/declared": 17,
+      "package/declared": 1
+     },
+     "webpack": {
+      "package/declared": 1
+     },
+     "yarn": {
+      "file/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 0,
+   "scope": 18
+  },
+  "technologies": [
+   "angular",
+   "aspnetcore",
+   "csharp",
+   "cypressci",
+   "dotenv",
+   "dotnet",
+   "eslint",
+   "javascript",
+   "jest",
+   "jsx",
+   "mise",
+   "msbuild",
+   "netlify",
+   "nodejs",
+   "nuget",
+   "nxjs",
+   "prettier",
+   "react",
+   "react-dom",
+   "reactrouterdom",
+   "scss",
+   "stylus",
+   "swc",
+   "testinglibrary",
+   "tsnode",
+   "typescript",
+   "webpack",
+   "yarn"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "f65ae32f42121a9b2278142c7aa1b11f9cca34e59b912bb79cff192ab0c3effb",
+    "declared_in": "package.json#scripts.start",
+    "image": false,
+    "line": 12,
+    "mode": "start",
+    "program": "yarn",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

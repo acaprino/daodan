@@ -1,0 +1,3282 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 12,
+    "path": "apps/geolibre-desktop/src/lib/updates.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 156,
+    "path": "apps/geolibre-desktop/src/lib/assistant/model-discovery.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 17,
+    "path": "apps/geolibre-desktop/src/lib/assistant/chatgpt.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 188,
+    "path": "tests/assistant-chatgpt.test.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 196,
+    "path": "tests/assistant-chatgpt.test.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 203,
+    "path": "tests/assistant-chatgpt.test.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 211,
+    "path": "tests/assistant-chatgpt.test.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 227,
+    "path": "tests/assistant-chatgpt.test.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 239,
+    "path": "tests/assistant-chatgpt.test.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 24,
+    "path": "tests/assistant-chatgpt.test.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 25,
+    "path": "tests/assistant-chatgpt.test.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 26,
+    "path": "tests/assistant-chatgpt.test.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 27,
+    "path": "tests/assistant-chatgpt.test.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 286,
+    "path": "tests/assistant-model-discovery.test.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 29,
+    "path": "tests/assistant-chatgpt.test.ts",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 55,
+    "path": "apps/geolibre-desktop/src-tauri/src/chatgpt_auth.rs",
+    "tech": "openai"
+   },
+   {
+    "host": "generativelanguage.googleapis.com",
+    "line": 182,
+    "path": "apps/geolibre-desktop/src/lib/assistant/model-discovery.ts",
+    "tech": "geminiai"
+   },
+   {
+    "host": "ll.thespacedevs.com",
+    "line": 17,
+    "path": "workers/tiles/src/routes/live-feeds.ts",
+    "tech": "space-devs"
+   },
+   {
+    "host": "ll.thespacedevs.com",
+    "line": 27,
+    "path": "apps/geolibre-desktop/vite-proxy-guard.ts",
+    "tech": "space-devs"
+   },
+   {
+    "host": "ll.thespacedevs.com",
+    "line": 32,
+    "path": "tests/launch-library-proxy.test.ts",
+    "tech": "space-devs"
+   },
+   {
+    "host": "ll.thespacedevs.com",
+    "line": 91,
+    "path": "workers/tiles/src/allowlisted-fetch.ts",
+    "tech": "space-devs"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "geolibre",
+  "commit": "70348afb6b27bf8a1fb7f5d634d7ff1d6d389b7b",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "3129e51d270bd1a22cc5fd618be6a21997c14746d17033fe8eba11620affbfd7",
+   "premap": "d41ef47b9172b720bf99c30215489f4113e8b9bbeff23faee4050ad858f67d43",
+   "stack": "b19ca03d73f261e183c4609bf863050bc5163f1812b7f18ae9487a09d2a49029",
+   "technologies": "582cbbf5fc30aed4f16f96357528a8bd4c9937adffd054dd27226bf40dd9b8f5"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 10,
+    "model_unit_missing": 32,
+    "no_start_command": 1,
+    "toolchain_undeclared": 3
+   },
+   "premap": {
+    "code_outside_units": 7,
+    "dependency_unresolved": 2,
+    "model_not_run": 10,
+    "model_unit_missing": 32,
+    "no_analyzer": 6,
+    "no_start_command": 1,
+    "not_executed": 1,
+    "toolchain_undeclared": 3
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.018,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.05,
+    "state": "not_run"
+   },
+   "cargo@1.99.1": {
+    "seconds": 0.007,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.184,
+    "state": "not_run"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.063,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.015,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "gradle@9.9.1": {
+    "seconds": 0.007,
+    "state": "not_run"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.023,
+    "state": "ran"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.017,
+    "state": "not_needed"
+   },
+   "maven@3.10.0": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.096,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.066,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.004,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.003,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.002,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "poetry@2.5.0": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.043,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.021,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.029,
+    "state": "ran"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.136,
+    "state": "ran"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.039,
+    "state": "ran"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.058,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.07,
+    "state": "ran"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.007,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.01,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/opengeos/GeoLibre",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 4.5,
+   "snapshot": 198.8
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 4,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "dash"
+   ],
+   "has_tool_start": true,
+   "id": "geolibre",
+   "kind": "python-package",
+   "languages": [
+    "javascript",
+    "python"
+   ],
+   "manifest": "python/pyproject.toml",
+   "provenance": "build",
+   "root": "python",
+   "source_files": 85,
+   "surfaces": [],
+   "unit": "geolibre",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 1,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 1,
+   "frameworks": [
+    "fastapi"
+   ],
+   "has_tool_start": true,
+   "id": "geolibre-server-api",
+   "kind": "python-package",
+   "languages": [
+    "python"
+   ],
+   "manifest": "backend/geolibre_server_api/pyproject.toml",
+   "provenance": "build",
+   "root": "backend/geolibre_server_api",
+   "source_files": 52,
+   "surfaces": [],
+   "unit": "geolibre-server-api",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 114,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "python"
+   ],
+   "entries_or_images_count": 9,
+   "frameworks": [
+    "android",
+    "fastapi",
+    "react",
+    "tauri",
+    "zensical"
+   ],
+   "has_tool_start": false,
+   "id": "project",
+   "kind": "python-project",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "kotlin",
+    "python",
+    "rust",
+    "typescript"
+   ],
+   "manifest": "requirements-docs.txt",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 3518,
+   "surfaces": [
+    "webview",
+    "android"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "tauri-plugin-dialog",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/ios/Package.swift",
+   "provenance": "build",
+   "root": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/ios",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tauri-plugin-dialog",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "swiftpm"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [
+    "uikit"
+   ],
+   "has_tool_start": false,
+   "id": "tauri-plugin-geolocation",
+   "kind": "swift-package",
+   "languages": [],
+   "manifest": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation/ios/Package.swift",
+   "provenance": "build",
+   "root": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation/ios",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "tauri-plugin-geolocation",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github",
+   "space-devs"
+  ],
+  "modules": [
+   {
+    "id": "geolibre",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "hatchling",
+      "name": "hatchling"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "anywidget"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "jupyter-ui-poll"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "traitlets"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.all",
+      "name": "geopandas"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.all",
+      "name": "rasterio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.all",
+      "name": "rio-tiler"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.all",
+      "name": "rioxarray"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.all",
+      "name": "shapely"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.all",
+      "name": "xarray"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dash",
+      "id": "dash",
+      "name": "dash"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "dash",
+      "name": "dash"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "mcp",
+      "name": "mcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "anywidget"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "build"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "h5py"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "httpcore"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "name": "jupyter-server"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.mcp",
+      "id": "mcp",
+      "name": "mcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.mcp",
+      "name": "httpcore"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.pointcloud",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.pointcloud",
+      "name": "laspy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.pointcloud",
+      "name": "whitebox-workflows"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.raster",
+      "name": "rasterio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.raster",
+      "name": "rio-tiler"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.raster",
+      "name": "rioxarray"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.raster",
+      "name": "xarray"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.spaceborne",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.spaceborne",
+      "name": "h5py"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.vector",
+      "name": "geopandas"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.vector",
+      "name": "shapely"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "dash",
+      "name": "dash"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "mcp",
+      "name": "mcp"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "geopandas"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "h5py"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "httpcore"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "rasterio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "rio-tiler"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "rioxarray"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "shapely"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "xarray"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "dash": {
+      "package/declared": 1,
+      "source/declared": 2
+     },
+     "hatch": {
+      "file/declared": 1
+     },
+     "hatchling": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 2
+     },
+     "mcp": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "numpy": {
+      "package/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 6
+     }
+    }
+   },
+   {
+    "id": "geolibre-server-api",
+    "libraries": [
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "hatchling",
+      "name": "hatchling"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "fastapi",
+      "name": "fastapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "sqlalchemy",
+      "name": "sqlalchemy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "uvicorn",
+      "name": "uvicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "cryptography"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "name": "joserfc"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.migrations",
+      "id": "alembic",
+      "name": "alembic"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.postgres",
+      "id": "postgresql",
+      "name": "psycopg"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.s3",
+      "id": "boto3",
+      "name": "boto3"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "id": "alembic",
+      "name": "alembic"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "alembic",
+      "name": "alembic"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "httpx",
+      "name": "httpx"
+     }
+    ],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "alembic": {
+      "package/declared": 1
+     },
+     "boto3": {
+      "package/declared": 1
+     },
+     "docker": {
+      "file/declared": 1
+     },
+     "fastapi": {
+      "package/declared": 1
+     },
+     "hatch": {
+      "file/declared": 1
+     },
+     "hatchling": {
+      "package/declared": 1
+     },
+     "httpx": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 4,
+      "package/declared": 1
+     },
+     "sqlalchemy": {
+      "package/declared": 1
+     },
+     "uvicorn": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "id": "tauri",
+      "name": "tauri-build"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "tauri-plugin"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "rustls",
+      "name": "rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sqlite",
+      "name": "rusqlite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "tauri"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "windows-rs",
+      "name": "windows-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bincode"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "deadpool-postgres"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "duckdb"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "flate2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "getrandom"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hmac"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "keyring"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "laz"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "percent-encoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "raw-window-handle"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rfd"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ring"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustls-native-certs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sha1"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sha2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "specta"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tar"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-deep-link"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-fs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-opener"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-persisted-scope"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-single-instance"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-updater"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-postgres"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-postgres-rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "wasm-bindgen"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "webkit2gtk-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "webpki-roots"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "windows-registry"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zip"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tauri",
+      "name": "tauri"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "sha2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "cloudflare",
+      "name": "cloudflare/wrangler-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/deploy-pages"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "actions/upload-pages-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "EndBug/label-sync"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "KSXGitHub/github-actions-deploy-aur"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "Swatinem/rust-cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/setup-java"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "android-actions/setup-android"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "anthropics/claude-code-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-qemu-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dorny/paths-filter"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "openjournals/openjournals-draft-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "pypa/gh-action-pypi-publish"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "rossjrw/pr-preview-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "tauri-apps/tauri-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "vedantmgoyal9/winget-releaser"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "android",
+      "name": "com.android.library:com.android.library.gradle.plugin"
+     },
+     {
+      "ecosystem": "maven",
+      "id": "junit",
+      "name": "junit:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.appcompat:appcompat"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.core:core-ktx"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.espresso:espresso-core"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "androidx.test.ext:junit"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.android.library"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.gms:play-services-location"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "com.google.android.material:material"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android"
+     },
+     {
+      "ecosystem": "maven",
+      "name": "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "anthropic",
+      "name": "@anthropic-ai/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "auth0",
+      "name": "@auth0/auth0-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "aws",
+      "name": "@aws-sdk/client-bedrock"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "cloudflare",
+      "name": "@cfworker/json-schema"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "dompurify",
+      "name": "dompurify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "geminiai",
+      "name": "@google/genai"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "i18next",
+      "name": "i18next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mapbox",
+      "name": "mapbox-gl"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mcp",
+      "name": "@modelcontextprotocol/client"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mcp",
+      "name": "@modelcontextprotocol/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "openai",
+      "name": "openai"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "opentelemetry",
+      "name": "@opentelemetry/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-dialog"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-direction"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-dropdown-menu"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-label"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-scroll-area"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-separator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-slider"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-slot"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-tabs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "radixui",
+      "name": "@radix-ui/react-tooltip"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-deep-link"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-dialog"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-fs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-geolocation"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-http"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-opener"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zustand",
+      "name": "zustand"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@bjorn3/browser_wasi_shim"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@carbonplan/zarr-layer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@cereusdb/standard"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@cesium/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@cesium/engine"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@cesium/widgets"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@clerk/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@deck.gl/aggregation-layers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@deck.gl/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@deck.gl/geo-layers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@deck.gl/layers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@deck.gl/mapbox"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@deck.gl/maplibre"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@deck.gl/mesh-layers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@developmentseed/deck.gl-geotiff"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@developmentseed/deck.gl-raster"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@developmentseed/morecantile"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@duckdb/duckdb-wasm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@dvt3d/maplibre-three-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@e965/xlsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@electric-sql/pglite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@electric-sql/pglite-postgis"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@esri/maplibre-arcgis"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource-variable/ibm-plex-sans"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource-variable/vazirmatn"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@fontsource/ibm-plex-mono"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@geolibre/collab-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@geolibre/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@geolibre/embed"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@geolibre/map"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@geolibre/plugins"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@geolibre/processing"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@geolibre/ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@geoman-io/maplibre-geoman-free"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@loaders.gl/i3s"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@loaders.gl/tiles"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@luma.gl/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@luma.gl/engine"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@luma.gl/gltf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@luma.gl/webgl"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mapbox/vector-tile"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@maplibre/geojson-vt"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@maplibre/maplibre-gl-directions"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@maplibre/maplibre-gl-style-spec"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@maplibre/vt-pbf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@math.gl/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@math.gl/geospatial"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@modelcontextprotocol/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@modelcontextprotocol/ext-apps"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@osmix/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@osmix/geojson"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@osmix/pbf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@protomaps/basemaps"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@strands-agents/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-virtual"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/bbox"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/bbox-polygon"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/bearing"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/boolean-contains"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/boolean-intersects"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/boolean-within"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/buffer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/centroid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/circle"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/convex"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/destination"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/difference"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/dissolve"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/distance"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/envelope"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/flatten"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/helpers"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/intersect"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/mask"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/sector"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/simplify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/tin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/union"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@turf/voronoi"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "a5-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "apache-arrow"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cesium"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "class-variance-authority"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "clsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cog-tiler-wasm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "copc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "dggal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "earcut"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "exifr"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fast-xml-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fflate"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "gdal3.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "geographiclib-geodesic"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "geolibre-wasm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "geotiff"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "geotiff-geokeys-to-proj4"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "h3-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "h5wasm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "html2canvas-pro"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "hyparquet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "hyparquet-compressors"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "icechunk-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jspdf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "laz-perf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lerc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "lucide"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mapillary-js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-3d-tiles"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-basemap-control"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-components"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-duckdb"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-earth-engine"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-enviroatlas"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-esri-wayback"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-fema-wms"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-geo-editor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-geoagent"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-layer-control"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-lidar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-nasa-earthdata"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-national-map"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-overture-maps"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-planetary-computer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-raster"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-splat"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-streetview"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-swipe"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-time-slider"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-usgs-lidar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-gl-vector"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "maplibre-tilepackage-protocol"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mgrs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "netcdfjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ngeohash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "onnxruntime-web"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "open-location-code-typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "patch-package"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pbf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pdfjs-dist"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "pmtiles"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "proj4"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "qrcode.react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-i18next"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "s2js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "satellite.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "shpjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "sql.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "svgcanvas"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tailwind-merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "three"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tw-animate-css"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "webdggrid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "whitebox-wasm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "yjs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "zarr-cesium"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "zarrita"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "zundo"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "cloudflare",
+      "name": "@cloudflare/workers-types"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "cloudflare",
+      "name": "wrangler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "eslint",
+      "name": "eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "jsonschema",
+      "name": "ajv"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "oxlint",
+      "name": "oxlint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "playwright",
+      "name": "@playwright/test"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "testinglibrary",
+      "name": "@testing-library/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite",
+      "name": "vite"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@axe-core/playwright"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/geojson"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/ngeohash"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/sql.js"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-jsx-a11y"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "eslint-plugin-react-hooks"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "fflate"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "happy-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "linkedom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "osmix"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "oxlint-tsgolint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tsx"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "typescript-eslint"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "undici"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-pwa"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-singlefile"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "build-system.requires",
+      "id": "hatchling",
+      "name": "hatchling"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "fastapi",
+      "name": "fastapi"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.dependencies",
+      "id": "uvicorn",
+      "name": "uvicorn"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.conversion",
+      "id": "duckdb",
+      "name": "duckdb"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.conversion",
+      "name": "freestiler"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.conversion",
+      "name": "rio-cogeo"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "pytest",
+      "name": "pytest"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.dev",
+      "id": "pytest-cov",
+      "name": "pytest-cov"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.ml",
+      "id": "httpx",
+      "name": "httpx"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.mssql",
+      "id": "azure",
+      "name": "azure-identity"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.mssql",
+      "name": "pyodbc"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.mssql",
+      "name": "pyproj"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.mssql",
+      "name": "shapely"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.notebook",
+      "id": "pip",
+      "name": "pip"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.notebook",
+      "name": "jupyter-server"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.notebook",
+      "name": "jupyterlab"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.obia",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.obia",
+      "id": "scipy",
+      "name": "scipy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.obia",
+      "name": "rasterio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.obia",
+      "name": "scikit-image"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.pointcloud",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.pointcloud",
+      "name": "laspy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.postgis",
+      "id": "postgresql",
+      "name": "psycopg"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.raster",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.raster",
+      "name": "contourpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.raster",
+      "name": "rasterio"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.sedona",
+      "name": "apache-sedona"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.sedona",
+      "name": "geopandas"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.sedona",
+      "name": "shapely"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.test",
+      "name": "geolibre-server"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.vector",
+      "name": "geopandas"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.vector",
+      "name": "pyarrow"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.vector",
+      "name": "shapely"
+     },
+     {
+      "ecosystem": "pypi",
+      "group": "project.optional-dependencies.whitebox",
+      "name": "whitebox-workflows"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "numpy",
+      "name": "numpy"
+     },
+     {
+      "ecosystem": "pypi",
+      "id": "zensical",
+      "name": "zensical"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "geopandas"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jupyterlab"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jupyterlite-core"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "jupyterlite-pyodide-kernel"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "mkdocstrings-python"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "notebook"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "rasterio"
+     },
+     {
+      "ecosystem": "pypi",
+      "name": "shapely"
+     }
+    ],
+    "mentioned": [
+     "github",
+     "space-devs"
+    ],
+    "resolved_libraries": 89,
+    "technologies": {
+     "android": {
+      "package/declared": 3
+     },
+     "anthropic": {
+      "package/declared": 1
+     },
+     "auth0": {
+      "package/declared": 1
+     },
+     "aws": {
+      "package/declared": 1
+     },
+     "aws.bedrock": {
+      "package/declared": 1
+     },
+     "azure": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 3
+     },
+     "cargo": {
+      "file/declared": 6
+     },
+     "cloudflare": {
+      "file/declared": 3,
+      "package/declared": 12
+     },
+     "cloudflare.workers": {
+      "file/declared": 3,
+      "package/declared": 9
+     },
+     "crates-io": {
+      "file/declared": 5
+     },
+     "css": {
+      "extension/declared": 8
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "file/declared": 3,
+      "package/declared": 1
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "dompurify": {
+      "package/declared": 1
+     },
+     "duckdb": {
+      "package/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 4
+     },
+     "eslint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "fastapi": {
+      "package/declared": 1
+     },
+     "geminiai": {
+      "host/mentioned": 1,
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 29
+     },
+     "github.pages": {
+      "package/declared": 2
+     },
+     "gradle": {
+      "file/declared": 3
+     },
+     "hatch": {
+      "file/declared": 1
+     },
+     "hatchling": {
+      "package/declared": 1
+     },
+     "httpx": {
+      "package/declared": 1
+     },
+     "i18next": {
+      "package/declared": 2
+     },
+     "javascript": {
+      "extension/declared": 16
+     },
+     "jsonschema": {
+      "package/declared": 1
+     },
+     "jsx": {
+      "extension/declared": 31
+     },
+     "junit": {
+      "package/declared": 3
+     },
+     "kotlin": {
+      "extension/declared": 12
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "mapbox": {
+      "package/declared": 1
+     },
+     "mcp": {
+      "package/declared": 3
+     },
+     "node-test": {
+      "source/declared": 1172
+     },
+     "nodejs": {
+      "file/declared": 18,
+      "package/declared": 21
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "numpy": {
+      "package/declared": 1
+     },
+     "nvm": {
+      "file/declared": 1
+     },
+     "openai": {
+      "host/mentioned": 15,
+      "package/declared": 1
+     },
+     "opentelemetry": {
+      "package/declared": 1
+     },
+     "oxlint": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "pip": {
+      "package/declared": 1,
+      "source/declared": 8
+     },
+     "playwright": {
+      "file/declared": 3,
+      "package/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 3
+     },
+     "pypi": {
+      "file/declared": 1
+     },
+     "pytest": {
+      "package/declared": 1
+     },
+     "pytest-cov": {
+      "package/declared": 1
+     },
+     "python": {
+      "extension/declared": 10,
+      "file/declared": 1,
+      "package/declared": 9
+     },
+     "radixui": {
+      "package/declared": 10
+     },
+     "react": {
+      "package/declared": 3
+     },
+     "react-dom": {
+      "package/declared": 3
+     },
+     "reqwest": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 5,
+      "file/declared": 6
+     },
+     "rustls": {
+      "package/declared": 1
+     },
+     "scipy": {
+      "package/declared": 1
+     },
+     "serde": {
+      "package/declared": 3
+     },
+     "serde-json": {
+      "package/declared": 4
+     },
+     "sqlite": {
+      "package/declared": 1
+     },
+     "tailwind": {
+      "file/declared": 1,
+      "package/declared": 1
+     },
+     "tauri": {
+      "file/declared": 1,
+      "package/declared": 16
+     },
+     "testinglibrary": {
+      "package/declared": 2
+     },
+     "tokio": {
+      "package/declared": 1
+     },
+     "typescript": {
+      "extension/declared": 81,
+      "file/declared": 18,
+      "package/declared": 9
+     },
+     "uv": {
+      "file/declared": 1
+     },
+     "uvicorn": {
+      "package/declared": 1
+     },
+     "vite": {
+      "file/declared": 2,
+      "package/declared": 2
+     },
+     "windows-rs": {
+      "package/declared": 1
+     },
+     "zensical": {
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 2
+     },
+     "zustand": {
+      "package/declared": 1
+     }
+    }
+   },
+   {
+    "id": "tauri-plugin-dialog",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 4,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "uikit": {
+      "source/declared": 2
+     }
+    }
+   },
+   {
+    "id": "tauri-plugin-geolocation",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "swift": {
+      "extension/declared": 3,
+      "file/declared": 1
+     },
+     "swiftpm": {
+      "source/declared": 1
+     },
+     "uikit": {
+      "source/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 93,
+   "scope": 78
+  },
+  "technologies": [
+   "alembic",
+   "android",
+   "anthropic",
+   "auth0",
+   "aws",
+   "aws.bedrock",
+   "azure",
+   "bash",
+   "boto3",
+   "cargo",
+   "cloudflare",
+   "cloudflare.workers",
+   "crates-io",
+   "css",
+   "dash",
+   "dependabot",
+   "docker",
+   "docker-compose",
+   "dompurify",
+   "duckdb",
+   "esbuild",
+   "eslint",
+   "fastapi",
+   "geminiai",
+   "github.actions",
+   "github.pages",
+   "gradle",
+   "hatch",
+   "hatchling",
+   "httpx",
+   "i18next",
+   "javascript",
+   "jsonschema",
+   "jsx",
+   "junit",
+   "kotlin",
+   "lucideicons",
+   "mapbox",
+   "mcp",
+   "node-test",
+   "nodejs",
+   "npm",
+   "numpy",
+   "nvm",
+   "openai",
+   "opentelemetry",
+   "oxlint",
+   "pip",
+   "playwright",
+   "postcss",
+   "postgresql",
+   "pypi",
+   "pytest",
+   "pytest-cov",
+   "python",
+   "radixui",
+   "react",
+   "react-dom",
+   "reqwest",
+   "rust",
+   "rustls",
+   "scipy",
+   "serde",
+   "serde-json",
+   "sqlalchemy",
+   "sqlite",
+   "swift",
+   "swiftpm",
+   "tailwind",
+   "tauri",
+   "testinglibrary",
+   "tokio",
+   "typescript",
+   "uikit",
+   "uv",
+   "uvicorn",
+   "vite",
+   "windows-rs",
+   "zensical",
+   "zod",
+   "zustand"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "1c4cc1cebd7b0f1d3082831e34a93607ae74d4fd38698f73b935c2dae44bb80a",
+    "declared_in": "backend/geolibre_server_api/pyproject.toml#project.scripts.geolibre-server-api",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "geolibre-server-api",
+    "root": "backend/geolibre_server_api",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "workers/collab-node/package.json#scripts.start",
+    "image": false,
+    "line": 10,
+    "mode": "start",
+    "program": "npm",
+    "root": "workers/collab-node",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "5703698180e4a4de37bac59e66a3412e8ced8f2a15373e10cbee5c71b402f105",
+    "declared_in": "backend/geolibre_server/pyproject.toml#project.scripts.geolibre-server",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "geolibre-server",
+    "root": "backend/geolibre_server",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "b52aab75681a41b49810e9169125293bbfde336bc1f54f24c0f9f052adbc5aad",
+    "declared_in": "apps/geolibre-desktop/package.json#scripts.tauri",
+    "image": false,
+    "line": 12,
+    "mode": "dev",
+    "program": "npm",
+    "root": "apps/geolibre-desktop",
+    "service": null,
+    "surface": "webview"
+   },
+   {
+    "argv_sha256": "bdf1909ad8f8735d06760111cdec9e1590c299e42d716286c70869684a5cc2e7",
+    "declared_in": "python/pyproject.toml#project.scripts.geolibre-mcp",
+    "image": false,
+    "line": null,
+    "mode": "run",
+    "program": "geolibre-mcp",
+    "root": "python",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "apps/geolibre-desktop/package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "npm",
+    "root": "apps/geolibre-desktop",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "workers/collab/package.json#scripts.dev",
+    "image": false,
+    "line": 8,
+    "mode": "dev",
+    "program": "npm",
+    "root": "workers/collab",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "workers/tiles/package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "npm",
+    "root": "workers/tiles",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "webview",
+    "android"
+   ]
+  }
+ }
+}

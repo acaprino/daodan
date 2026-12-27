@@ -1,0 +1,1237 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 24,
+    "path": "spec/data_fixtures/services/github.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 26,
+    "path": "spec/data_fixtures/services/github.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 27,
+    "path": "spec/data_fixtures/services/github.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 28,
+    "path": "spec/data_fixtures/services/github.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 29,
+    "path": "spec/data_fixtures/services/github.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 30,
+    "path": "spec/data_fixtures/services/github.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 31,
+    "path": "spec/data_fixtures/services/github.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 32,
+    "path": "spec/data_fixtures/services/github.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 33,
+    "path": "spec/data_fixtures/services/github.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 34,
+    "path": "spec/data_fixtures/services/github.json",
+    "tech": "github"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 104,
+    "path": "spec/models/agents/openai_llm_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 110,
+    "path": "spec/models/agents/openai_image_generation_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 113,
+    "path": "spec/models/agents/openai_llm_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 115,
+    "path": "spec/models/agents/openai_image_generation_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 119,
+    "path": "spec/models/agents/openai_video_generation_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 129,
+    "path": "spec/models/agents/openai_speech_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 157,
+    "path": "spec/models/agents/openai_speech_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 158,
+    "path": "spec/models/agents/openai_llm_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 159,
+    "path": "spec/models/agents/openai_image_generation_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 174,
+    "path": "spec/models/agents/openai_llm_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 184,
+    "path": "spec/models/agents/openai_image_generation_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 192,
+    "path": "spec/models/agents/openai_llm_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 209,
+    "path": "spec/models/agents/openai_image_generation_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 210,
+    "path": "spec/models/agents/openai_llm_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 231,
+    "path": "spec/models/agents/openai_llm_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 25,
+    "path": "spec/models/agents/openai_llm_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 278,
+    "path": "spec/models/agents/openai_video_generation_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 28,
+    "path": "spec/models/agents/openai_image_generation_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 281,
+    "path": "spec/models/agents/openai_llm_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 29,
+    "path": "spec/models/agents/openai_video_generation_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 32,
+    "path": "spec/models/agents/openai_video_generation_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 322,
+    "path": "spec/models/agents/openai_video_generation_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 39,
+    "path": "spec/models/agents/openai_speech_agent_spec.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.openai.com",
+    "line": 8,
+    "path": "app/concerns/openai_concern.rb",
+    "tech": "openai"
+   },
+   {
+    "host": "api.pushbullet.com",
+    "line": 102,
+    "path": "spec/models/agents/pushbullet_agent_spec.rb",
+    "tech": "pushbullet"
+   },
+   {
+    "host": "api.pushbullet.com",
+    "line": 11,
+    "path": "app/models/agents/pushbullet_agent.rb",
+    "tech": "pushbullet"
+   },
+   {
+    "host": "api.pushbullet.com",
+    "line": 111,
+    "path": "spec/models/agents/pushbullet_agent_spec.rb",
+    "tech": "pushbullet"
+   },
+   {
+    "host": "api.pushbullet.com",
+    "line": 130,
+    "path": "spec/models/agents/pushbullet_agent_spec.rb",
+    "tech": "pushbullet"
+   },
+   {
+    "host": "api.pushbullet.com",
+    "line": 146,
+    "path": "spec/models/agents/pushbullet_agent_spec.rb",
+    "tech": "pushbullet"
+   },
+   {
+    "host": "api.pushover.net",
+    "line": 8,
+    "path": "app/models/agents/pushover_agent.rb",
+    "tech": "pushover"
+   },
+   {
+    "host": "api.telegram.org",
+    "line": 165,
+    "path": "spec/models/agents/telegram_agent_spec.rb",
+    "tech": "telegram"
+   },
+   {
+    "host": "api.telegram.org",
+    "line": 178,
+    "path": "app/models/agents/telegram_agent.rb",
+    "tech": "telegram"
+   },
+   {
+    "host": "api.telegram.org",
+    "line": 187,
+    "path": "spec/models/agents/telegram_agent_spec.rb",
+    "tech": "telegram"
+   },
+   {
+    "host": "api.telegram.org",
+    "line": 198,
+    "path": "spec/models/agents/telegram_agent_spec.rb",
+    "tech": "telegram"
+   },
+   {
+    "host": "api.telegram.org",
+    "line": 205,
+    "path": "spec/models/agents/telegram_agent_spec.rb",
+    "tech": "telegram"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "huginn",
+  "commit": "c769b539642887c6d7b4ac13e474a402d0a925f5",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "56ad7670cb941dd3a2d0ea146ade895b1dd976531e7624d786232d94477913de",
+   "premap": "094e3b8f9c7c7f9dd50b0ca9b2b33c861e58a99f0f39fbff3d71971a5ed471d0",
+   "stack": "a5145b08313ae8192b4b0ae3b4d486ba12ab7fa85c208b509200a09ad7822982",
+   "technologies": "416f26634f00985b143ae47526bd5753e514bd393f5b1e61cf74a702de7d0028"
+  },
+  "gaps": {
+   "modules": {
+    "manifest_partial": 3,
+    "model_not_run": 7,
+    "model_unit_missing": 1
+   },
+   "premap": {
+    "code_outside_units": 3,
+    "manifest_partial": 3,
+    "model_not_run": 7,
+    "model_unit_missing": 1,
+    "no_analyzer": 4,
+    "not_executed": 1
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1,
+    "host_values_unreadable": 2
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.01,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.044,
+    "state": "not_run"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.016,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "go@1.27.3": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.003,
+    "state": "not_run"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_run"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.026,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.006,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.006,
+    "state": "not_needed"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.006,
+    "state": "ran"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.009,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.003,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.012,
+    "state": "not_run"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.0,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.002,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/huginn/huginn",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.7,
+   "snapshot": 5.7
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 0,
+   "declared_starts_count": 0,
+   "ecosystems": [
+    "rubygems"
+   ],
+   "entries_or_images_count": 0,
+   "frameworks": [],
+   "has_tool_start": false,
+   "id": "dotenv-3-2-0",
+   "kind": "ruby-gem",
+   "languages": [],
+   "manifest": "vendor/gems/dotenv-3.2.0/dotenv.gemspec",
+   "provenance": "build",
+   "root": "vendor/gems/dotenv-3.2.0",
+   "source_files": 0,
+   "surfaces": [],
+   "unit": "dotenv-3.2.0",
+   "used_by": [],
+   "uses": []
+  },
+  {
+   "command_nodes_count": 9,
+   "declared_starts_count": 1,
+   "ecosystems": [
+    "bundler"
+   ],
+   "entries_or_images_count": 5,
+   "frameworks": [
+    "rails"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "ruby-bundle",
+   "languages": [
+    "css",
+    "html",
+    "javascript"
+   ],
+   "manifest": "Gemfile",
+   "provenance": "build",
+   "root": ".",
+   "source_files": 166,
+   "surfaces": [],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "dropbox",
+   "github",
+   "openai",
+   "pushbullet",
+   "pushover",
+   "telegram",
+   "twitter"
+  ],
+  "modules": [
+   {
+    "id": "dotenv-3-2-0",
+    "libraries": [],
+    "mentioned": [],
+    "resolved_libraries": 0,
+    "technologies": {
+     "ruby": {
+      "extension/declared": 3,
+      "file/declared": 1
+     }
+    }
+   },
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "ruby",
+      "name": "ruby/setup-ruby"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "k1LoW/octocov-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "knu/lockfile-maintenance-action/.github/workflows/maintenance.yml"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "step-security/harden-runner"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "fontawesome",
+      "name": "@fortawesome/fontawesome-free"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "leaflet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vanilla-jsoneditor"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "whatwg-url-without-unicode"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "aws",
+      "name": "aws-sdk-s3"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "capistrano",
+      "name": "capistrano"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "capybara",
+      "name": "capybara"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "foreman-procfile",
+      "name": "foreman"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "gcp",
+      "name": "google-cloud-translate-v2"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "google",
+      "name": "google-apis-calendar_v3"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "mysql",
+      "name": "mysql2"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "postgresql",
+      "name": "pg"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "rails",
+      "name": "rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "rspec",
+      "name": "rspec"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "rspec",
+      "name": "rspec-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "selenium",
+      "name": "selenium-webdriver"
+     },
+     {
+      "ecosystem": "rubygems",
+      "id": "twilio",
+      "name": "twilio-ruby"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "ace-rails-ap"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "bootsnap"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "bootstrap-kaminari-views"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "capistrano-bundler"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "capistrano-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "capybara-select-2"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "daemons"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "debug"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "delayed_job"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "delayed_job_active_record"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "delayed_job_master"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "devise"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "dotenv"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "em-http-request"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "evernote_oauth"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "faraday"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "faraday-follow_redirects"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "faraday-gzip"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "faraday-multipart"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "faraday-typhoeus"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "feedjira"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "geokit"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "geokit-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "gmail_xoauth"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "haversine"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "hipchat"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "httmultiparty"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "httparty"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "huginn_agent"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "janeway-jsonpath"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "jquery-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "json"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "jsonpath"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "kaminari"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "kramdown"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "letter_opener_web"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "liquid"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "listen"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "logger"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "loofah"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "mail"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "mime-types"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "mini_magick"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "mini_racer"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "mqtt"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "multi_xml"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "net-ftp"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "net-ftp-list"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "nokogiri"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth-dropbox2"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth-evernote"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth-google-oauth2"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth-oauth"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth-rails_csrf_protection"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "omniauth-twitter"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "ostruct"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "pdf-reader"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "pirate_weather_forecast_ruby"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "puma"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rails-controller-testing"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rails-html-sanitizer"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rb-kqueue"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rr"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rspec-collection_matchers"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rspec-html-matchers"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rspec-mocks"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rspec-retry"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rubocop"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rubocop-performance"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rubocop-rspec"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "rufus-scheduler"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "sassc-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "select2-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "simple_oauth"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "simplecov"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "simplecov-lcov"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "slack-notifier"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "spectrum-rails"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "spring"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "spring-commands-rspec"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "spring-watcher-listen"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "sprockets"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "terser"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "twitter"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "typhoeus"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "tzinfo-data"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "vcr"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "webmock"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "with_advisory_lock"
+     },
+     {
+      "ecosystem": "rubygems",
+      "name": "xmpp4r"
+     }
+    ],
+    "mentioned": [
+     "dropbox",
+     "github",
+     "openai",
+     "pushbullet",
+     "pushover",
+     "telegram",
+     "twitter"
+    ],
+    "resolved_libraries": 5,
+    "technologies": {
+     "aws": {
+      "package/declared": 1
+     },
+     "aws.s3": {
+      "package/declared": 1
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "bundler": {
+      "file/declared": 1
+     },
+     "capistrano": {
+      "package/declared": 1
+     },
+     "capybara": {
+      "package/declared": 1
+     },
+     "css": {
+      "extension/declared": 1
+     },
+     "docker": {
+      "file/declared": 4,
+      "package/declared": 2
+     },
+     "docker-compose": {
+      "file/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "fontawesome": {
+      "package/declared": 1
+     },
+     "foreman-procfile": {
+      "package/declared": 1
+     },
+     "gcp": {
+      "package/declared": 1
+     },
+     "gcp.translate": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 6
+     },
+     "golang": {
+      "package/declared": 2
+     },
+     "google": {
+      "package/declared": 1
+     },
+     "google.calendar": {
+      "package/declared": 1
+     },
+     "javascript": {
+      "extension/declared": 7
+     },
+     "make": {
+      "file/declared": 1
+     },
+     "mergify": {
+      "source/declared": 1
+     },
+     "mise": {
+      "file/declared": 1
+     },
+     "mysql": {
+      "package/declared": 3
+     },
+     "nodejs": {
+      "file/declared": 1
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "postgresql": {
+      "package/declared": 2
+     },
+     "rails": {
+      "package/declared": 1
+     },
+     "renovate": {
+      "file/declared": 1
+     },
+     "rspec": {
+      "package/declared": 2
+     },
+     "ruby": {
+      "extension/declared": 56,
+      "file/declared": 1,
+      "package/declared": 4
+     },
+     "scss": {
+      "extension/declared": 4
+     },
+     "selenium": {
+      "package/declared": 1
+     },
+     "twilio": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 3,
+   "scope": 21
+  },
+  "technologies": [
+   "aws",
+   "aws.s3",
+   "bash",
+   "bundler",
+   "capistrano",
+   "capybara",
+   "css",
+   "docker",
+   "docker-compose",
+   "esbuild",
+   "fontawesome",
+   "foreman-procfile",
+   "gcp",
+   "gcp.translate",
+   "github.actions",
+   "golang",
+   "google",
+   "google.calendar",
+   "javascript",
+   "make",
+   "mergify",
+   "mise",
+   "mysql",
+   "nodejs",
+   "npm",
+   "postgresql",
+   "rails",
+   "renovate",
+   "rspec",
+   "ruby",
+   "scss",
+   "selenium",
+   "twilio"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "658c4e0d3bb982bd34925bdbb25107d26b08721c82cd740628982e11efa19d23",
+    "declared_in": "Procfile:6",
+    "image": false,
+    "line": 6,
+    "mode": "start",
+    "program": "bundle",
+    "root": ".",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {}
+ }
+}

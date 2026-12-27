@@ -1,0 +1,2853 @@
+{
+ "hosts_baseline": {
+  "hinted": [],
+  "hints": {},
+  "sites": [
+   {
+    "host": "api.github.com",
+    "line": 10,
+    "path": "apps/yaak-proxy/lib/curl.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1242,
+    "path": "crates-proxy/yaak-proxy-lib/src/flows.rs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1251,
+    "path": "crates-proxy/yaak-proxy-lib/src/flows.rs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 132,
+    "path": "apps/yaak-proxy/lib/sidebarTree.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 145,
+    "path": "apps/yaak-proxy/harness/httpsFixtures.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 1824,
+    "path": "crates-proxy/yaak-proxy-lib/src/flows.rs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 229,
+    "path": "apps/yaak-proxy/harness/fixtures.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 229,
+    "path": "apps/yaak-proxy/lib/navigation.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 258,
+    "path": "crates-proxy/yaak-proxy-lib/src/convert.rs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 272,
+    "path": "crates-proxy/yaak-proxy-lib/src/convert.rs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 327,
+    "path": "crates-proxy/yaak-proxy-lib/src/convert.rs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 348,
+    "path": "crates-proxy/yaak-proxy-lib/src/har.rs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 36,
+    "path": "apps/yaak-proxy/lib/sidebarTree.test.ts",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 584,
+    "path": "crates-proxy/yaak-proxy-lib/src/query/tests.rs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 615,
+    "path": "crates/yaak-query/src/eval.rs",
+    "tech": "github"
+   },
+   {
+    "host": "api.github.com",
+    "line": 96,
+    "path": "crates-proxy/yaak-proxy-lib/src/query/tests.rs",
+    "tech": "github"
+   }
+  ]
+ },
+ "meta": {
+  "ai_records_verified_stub": true,
+  "case": "yaak",
+  "commit": "6196bf2a21ecac4f8ba3e3c8d4a2d1e7496ab452",
+  "container": null,
+  "daodan_commit": "b07288813b909b54e58c9feda6ecd4e177e194de",
+  "digests": {
+   "modules": "791c13784c2fd52e1e515b9a8dcba41d038f57cb709ec4936a4b997a5c1a1739",
+   "premap": "a55b94a24b6fd3ba381fe75ab835fd99e8fe00b5b33516d618c70b50522cbd32",
+   "stack": "521bc5d570829d4ba2e5393c8423436bbe78e6b530715bdb7f818d631b5ae357",
+   "technologies": "24a867e5067ddbc2f0664d5ab229d742f0aba91e81f3479eb1308d2b3e7de049"
+  },
+  "gaps": {
+   "modules": {
+    "model_not_run": 5,
+    "model_unit_missing": 118
+   },
+   "premap": {
+    "code_outside_units": 59,
+    "model_not_run": 5,
+    "model_unit_missing": 118,
+    "no_analyzer": 1,
+    "not_executed": 2
+   },
+   "stack": {
+    "evidence_outside_snapshot": 1
+   },
+   "technologies": {
+    "evidence_outside_snapshot": 1
+   }
+  },
+  "network_answers": [],
+  "premap_sources": {
+   "angular-workspace@daodan/premap/v3": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "ant@1.10.18": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "autotools-model@daodan/premap/v4": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "autotools@daodan/premap/v3": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "bazel@9.3.1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "buildkit@v0.35.1": {
+    "seconds": 0.026,
+    "state": "not_needed"
+   },
+   "cargo@1.99.1": {
+    "seconds": 0.004,
+    "state": "not_run"
+   },
+   "clojure@1.12.8.1686": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "cmake@4.4.5": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "compose@5.6.1": {
+    "seconds": 0.083,
+    "state": "not_needed"
+   },
+   "composer-scripts@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "devcontainer@daodan/premap/v1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "documented-setup@daodan/premap/v1": {
+    "seconds": 0.033,
+    "state": "not_needed"
+   },
+   "dotnet@10.0.404": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "gitmodules@daodan/premap/v2": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "just@1.59.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "jvm-files@daodan/premap/v10": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "lerna@daodan/premap/v2": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "make@4.3": {
+    "seconds": 0.007,
+    "state": "not_needed"
+   },
+   "meson@1.12.1": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "mise@2026.11.8": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.5.unit-resolution.35.image.3.sdk.1": {
+    "seconds": 0.022,
+    "state": "ran"
+   },
+   "nextest@daodan/nextest/v1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "npm-files@daodan/premap/v17": {
+    "seconds": 0.043,
+    "state": "ran"
+   },
+   "npm-installed@daodan/premap/v4": {
+    "seconds": 0.0,
+    "state": "not_run"
+   },
+   "npm-start@daodan/premap/v9": {
+    "seconds": 0.012,
+    "state": "ran"
+   },
+   "npm-tests@daodan/premap/v10": {
+    "seconds": 0.005,
+    "state": "ran"
+   },
+   "npm@bundled with Node": {
+    "seconds": 0.011,
+    "state": "not_run"
+   },
+   "nx@daodan/premap/v5": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "procfile@daodan/premap/v3": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "profiles-files@daodan/premap/v3": {
+    "seconds": 0.019,
+    "state": "not_needed"
+   },
+   "profiles@daodan/premap/v3": {
+    "seconds": 0.011,
+    "state": "not_needed"
+   },
+   "project-files@daodan/premap/v8": {
+    "seconds": 0.008,
+    "state": "not_needed"
+   },
+   "python-build@daodan/premap/v20": {
+    "seconds": 0.005,
+    "state": "not_needed"
+   },
+   "python-tests@daodan/premap/v9": {
+    "seconds": 0.012,
+    "state": "not_needed"
+   },
+   "renovate@44.239.1": {
+    "seconds": 0.027,
+    "state": "not_run"
+   },
+   "requirements@daodan/premap/v13": {
+    "seconds": 0.02,
+    "state": "not_needed"
+   },
+   "sbt@1.13.1": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "stack-analyser@1.27.6-daodan.32": {
+    "seconds": 0.001,
+    "state": "ran"
+   },
+   "task@3.55.0": {
+    "seconds": 0.001,
+    "state": "not_needed"
+   },
+   "tox@4.67.21": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "tsc@6.0.3": {
+    "seconds": 0.004,
+    "state": "not_run"
+   },
+   "turbo@daodan/premap/v6": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "uv-pip@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "uv@0.11.28": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   },
+   "vcpkg@daodan/premap/v1": {
+    "seconds": 0.004,
+    "state": "not_needed"
+   },
+   "zig@0.16.0": {
+    "seconds": 0.0,
+    "state": "not_needed"
+   }
+  },
+  "repo": "https://github.com/mountain-loop/yaak",
+  "scan_mode": "fast",
+  "schema": "daodan/step4-baseline/v1",
+  "seconds": {
+   "find_modules": 1.9,
+   "snapshot": 37.4
+  }
+ },
+ "runnable_baseline": [
+  {
+   "command_nodes_count": 54,
+   "declared_starts_count": 1,
+   "ecosystems": [],
+   "entries_or_images_count": 41,
+   "frameworks": [
+    "axum",
+    "honojs",
+    "react",
+    "tauri"
+   ],
+   "has_tool_start": true,
+   "id": "project",
+   "kind": "source-tree",
+   "languages": [
+    "css",
+    "html",
+    "javascript",
+    "rust",
+    "sql",
+    "typescript"
+   ],
+   "manifest": null,
+   "provenance": "virtual",
+   "root": ".",
+   "source_files": 1526,
+   "surfaces": [
+    "webview"
+   ],
+   "unit": "project",
+   "used_by": [],
+   "uses": []
+  }
+ ],
+ "stack_baseline": {
+  "mentioned": [
+   "github"
+  ],
+  "modules": [
+   {
+    "id": "project",
+    "libraries": [
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "id": "tauri",
+      "name": "tauri-build"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "build-dependencies",
+      "name": "tauri-plugin"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "axum",
+      "name": "axum"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "clap",
+      "name": "clap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "grpc",
+      "name": "tonic"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "hyper-rust",
+      "name": "hyper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "protobuf",
+      "name": "prost"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "protobuf",
+      "name": "prost-types"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "rolldown",
+      "name": "rolldown"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "rustls",
+      "name": "rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "sqlite",
+      "name": "rusqlite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "tauri"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "anyhow"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "arboard"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-compression"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-recursion"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "async-trait"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base32"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "block2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "brotli"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chacha20poly1305"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "charset"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "cocoa"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "console"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "console_error_panic_hook"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "cookie"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "core-foundation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "csscolorparser"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dark-light"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dbus-secret-service"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dirs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dispatch2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "dunce"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "encoding_rs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "env_logger"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "eventsource-client"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "fancy-regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "flate2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "font-loader"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "futures-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "getrandom"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "git2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http-body"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "http-body-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hyper-rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "hyper-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "include_dir"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "indexmap"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "inquire"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "js-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "keyring"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "libc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "md5"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "mime_guess"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "nanoid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "native-tls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "notify"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-app-kit"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-foundation"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "objc2-service-management"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "openssl-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "oxc_resolver"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "p12"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "path-slash"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pem"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "plist"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "pretty_graphql"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "prost-reflect"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "r2d2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "r2d2_sqlite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rand"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rcgen"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "regex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rlimit"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rmcp"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustls-native-certs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustls-pemfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "rustls-platform-verifier"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "schemars"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sea-query"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sea-query-rusqlite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "security-framework"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde-wasm-bindgen"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_path_to_error"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "serde_yaml"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sha1"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sha2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sqlite-wasm-rs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sqlite-wasm-vfs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sxd-document"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sxd-xpath"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "sysproxy"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "system-configuration"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-clipboard-manager"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-deep-link"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-dialog"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-fs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-opener"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-os"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-shell"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-single-instance"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tauri-plugin-updater"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "time"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-stream"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-tungstenite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tokio-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tonic-reflection"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower-http"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "tower-service"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "ts-rs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "url"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "urlencoding"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "walkdir"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "wasm-bindgen"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "wasm-bindgen-futures"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "web-sys"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "webbrowser"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "yasna"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zip"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dependencies",
+      "name": "zstd"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "grpc",
+      "name": "tonic"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "hyper-rust",
+      "name": "hyper"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "reqwest",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "rustls",
+      "name": "rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "serde-json",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "sqlite",
+      "name": "rusqlite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tauri",
+      "name": "tauri"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tempfile-rust",
+      "name": "tempfile"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "id": "tokio",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "assert_cmd"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "base64"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "bytes"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "flate2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "futures-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "http-body-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "hyper-util"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "predicates"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "protoc-bin-vendored"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "rmcp"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tokio-rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tokio-tungstenite"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tonic-reflection"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "tower"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "dev-dependencies",
+      "name": "ts-rs"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "chrono"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "hex"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "keyring"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "log"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "reqwest"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "rustls"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "rustls-platform-verifier"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "schemars"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "serde"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "serde_json"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "sha2"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tauri"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tauri-plugin"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tauri-plugin-dialog"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tauri-plugin-shell"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "thiserror"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "tokio"
+     },
+     {
+      "ecosystem": "crates",
+      "group": "workspace.dependencies",
+      "name": "ts-rs"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "docker",
+      "name": "docker/login-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "github.pages",
+      "name": "JamesIves/github-pages-deploy-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "nodejs",
+      "name": "actions/setup-node"
+     },
+     {
+      "ecosystem": "github-actions",
+      "id": "python",
+      "name": "actions/setup-python"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "JamesIves/github-sponsors-readme-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "Swatinem/rust-cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/cache"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/checkout"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/download-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/github-script"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "actions/upload-artifact"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "arduino/setup-protoc"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/build-push-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/metadata-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "docker/setup-buildx-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "dtolnay/rust-toolchain"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "tauri-apps/tauri-action"
+     },
+     {
+      "ecosystem": "github-actions",
+      "name": "voidzero-dev/setup-vp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "1password",
+      "name": "@1password/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/commands"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-go"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-java"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-javascript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-json"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-php"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-python"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-xml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/lang-yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/language"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/legacy-modes"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/merge"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "codemirror",
+      "name": "@codemirror/search"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "honojs",
+      "name": "hono"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "lucideicons",
+      "name": "lucide-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "mcp",
+      "name": "@modelcontextprotocol/sdk"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react",
+      "name": "react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "react-dom",
+      "name": "react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "replit",
+      "name": "@replit/codemirror-emacs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "replit",
+      "name": "@replit/codemirror-vim"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "replit",
+      "name": "@replit/codemirror-vscode-keymap"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackquery",
+      "name": "@tanstack/react-query"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tanstackrouter",
+      "name": "@tanstack/react-router"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/api"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-clipboard-manager"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-dialog"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-fs"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-log"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-opener"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-os"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/plugin-shell"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "id": "zod",
+      "name": "zod"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@date-fns/tz"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@dnd-kit/core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@faker-js/faker"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@gilbarbara/deep-equal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hono/mcp"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@hono/node-server"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lezer/highlight"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@lezer/lr"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@mjackson/multipart-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@readme/httpsnippet"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@shopify/lang-jsonc"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@tanstack/react-virtual"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@usebruno/filestore"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@xmldom/xmldom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@yaak/template-function-xml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@yaakapp-internal/models"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@yaakapp-internal/plugins"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@yaakapp-internal/proxy-lib"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@yaakapp-internal/rpc-schema"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@yaakapp-internal/theme"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@yaakapp-internal/ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@yaakapp-internal/wasm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "@yaakapp-internal/web"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "aws4"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "buffer"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "classnames"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "cm6-graphql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "codemirror-json-schema"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "date-fns"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "deep-equal"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "eventemitter3"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "focus-trap-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "fuzzbunny"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "graphql"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "hexy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "history"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "httpntlm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jotai"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jotai-family"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "js-md5"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jsonc-parser"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jsonpath-plus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "jsonwebtoken"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "mime"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "motion"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "nanoid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "oauth-1.0a"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "papaparse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "parse-color"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-colorful"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-markdown"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-pdf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-syntax-highlighter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "react-use"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "rehype-stringify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remark-frontmatter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "remark-gfm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "shlex"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "slugify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "tldts"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "vkbeautify"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "whatwg-mimetype"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "xpath"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "yaml"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "dependencies",
+      "name": "yauzl"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "esbuild",
+      "name": "esbuild"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "npm-run-all",
+      "name": "npm-run-all"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "postcss",
+      "name": "postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "rollup",
+      "name": "rollup"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tailwind",
+      "name": "tailwindcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "tauri",
+      "name": "@tauri-apps/cli-cef"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "typescript",
+      "name": "typescript"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vite-plus",
+      "name": "vite-plus"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "id": "vitest",
+      "name": "vitest"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@lezer/generator"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@rolldown/plugin-babel"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tailwindcss/postcss"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@tanstack/router-plugin"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/aws4"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/babel__core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jsonpath"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/jsonwebtoken"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/node"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/papaparse"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/parse-color"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/react-syntax-highlighter"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/uuid"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/whatwg-mimetype"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/ws"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@types/yauzl"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@vitejs/plugin-react"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@voidzero-dev/vite-plus-core"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@yaakapp-internal/theme"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@yaakapp-internal/ui"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "@yaakapp/cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "babel-plugin-react-compiler"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "cpy-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "dotenv-cli"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "happy-dom"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "nodejs-file-downloader"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "rimraf"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "tar"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-static-copy"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "vite-plugin-wasm"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "devDependencies",
+      "name": "yauzl"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "optionalDependencies",
+      "name": "@yaakapp/cli-darwin-arm64"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "optionalDependencies",
+      "name": "@yaakapp/cli-darwin-x64"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "optionalDependencies",
+      "name": "@yaakapp/cli-linux-arm64"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "optionalDependencies",
+      "name": "@yaakapp/cli-linux-x64"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "optionalDependencies",
+      "name": "@yaakapp/cli-win32-arm64"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "optionalDependencies",
+      "name": "@yaakapp/cli-win32-x64"
+     },
+     {
+      "ecosystem": "npm",
+      "group": "peerDependencies",
+      "name": "jotai"
+     }
+    ],
+    "mentioned": [
+     "github"
+    ],
+    "resolved_libraries": 31,
+    "technologies": {
+     "1password": {
+      "package/declared": 1
+     },
+     "axum": {
+      "package/declared": 2
+     },
+     "bash": {
+      "extension/declared": 1
+     },
+     "cargo": {
+      "file/declared": 40
+     },
+     "clap": {
+      "package/declared": 3
+     },
+     "codemirror": {
+      "package/declared": 14
+     },
+     "crates-io": {
+      "file/declared": 1
+     },
+     "css": {
+      "extension/declared": 7
+     },
+     "dependabot": {
+      "file/declared": 1
+     },
+     "docker": {
+      "package/declared": 1
+     },
+     "esbuild": {
+      "package/declared": 1
+     },
+     "github.actions": {
+      "file/declared": 8
+     },
+     "github.pages": {
+      "package/declared": 1
+     },
+     "googlefonts": {
+      "source/declared": 1
+     },
+     "grpc": {
+      "package/declared": 2
+     },
+     "honojs": {
+      "package/declared": 1
+     },
+     "hyper-rust": {
+      "package/declared": 3
+     },
+     "javascript": {
+      "extension/declared": 16
+     },
+     "jsx": {
+      "extension/declared": 31
+     },
+     "lucideicons": {
+      "package/declared": 1
+     },
+     "mcp": {
+      "package/declared": 1
+     },
+     "nodejs": {
+      "file/declared": 77,
+      "package/declared": 3
+     },
+     "npm": {
+      "file/declared": 1
+     },
+     "npm-run-all": {
+      "package/declared": 1
+     },
+     "openapi": {
+      "file/declared": 1
+     },
+     "postcss": {
+      "package/declared": 1
+     },
+     "protobuf": {
+      "package/declared": 2
+     },
+     "python": {
+      "package/declared": 1
+     },
+     "react": {
+      "package/declared": 2
+     },
+     "react-dom": {
+      "package/declared": 2
+     },
+     "replit": {
+      "package/declared": 3
+     },
+     "reqwest": {
+      "package/declared": 9
+     },
+     "rolldown": {
+      "package/declared": 1
+     },
+     "rollup": {
+      "package/declared": 1
+     },
+     "rust": {
+      "extension/declared": 54,
+      "file/declared": 40
+     },
+     "rustls": {
+      "package/declared": 3
+     },
+     "serde": {
+      "package/declared": 27
+     },
+     "serde-json": {
+      "package/declared": 27
+     },
+     "sqlite": {
+      "package/declared": 5
+     },
+     "tailwind": {
+      "package/declared": 1
+     },
+     "tanstackquery": {
+      "package/declared": 2
+     },
+     "tanstackrouter": {
+      "package/declared": 1
+     },
+     "tauri": {
+      "file/declared": 2,
+      "package/declared": 31
+     },
+     "tempfile-rust": {
+      "package/declared": 12
+     },
+     "tokio": {
+      "package/declared": 20
+     },
+     "typescript": {
+      "extension/declared": 140,
+      "file/declared": 45,
+      "package/declared": 5
+     },
+     "vite": {
+      "file/declared": 3
+     },
+     "vite-plus": {
+      "package/declared": 3
+     },
+     "vitest": {
+      "package/declared": 1
+     },
+     "zod": {
+      "package/declared": 1
+     }
+    }
+   }
+  ],
+  "open_questions_by_issue": {
+   "conflict": 0,
+   "omission": 95,
+   "scope": 38
+  },
+  "technologies": [
+   "1password",
+   "axum",
+   "bash",
+   "cargo",
+   "clap",
+   "codemirror",
+   "crates-io",
+   "css",
+   "dependabot",
+   "docker",
+   "esbuild",
+   "github.actions",
+   "github.pages",
+   "googlefonts",
+   "grpc",
+   "honojs",
+   "hyper-rust",
+   "javascript",
+   "jsx",
+   "lucideicons",
+   "mcp",
+   "nodejs",
+   "npm",
+   "npm-run-all",
+   "openapi",
+   "postcss",
+   "protobuf",
+   "python",
+   "react",
+   "react-dom",
+   "replit",
+   "reqwest",
+   "rolldown",
+   "rollup",
+   "rust",
+   "rustls",
+   "serde",
+   "serde-json",
+   "sqlite",
+   "tailwind",
+   "tanstackquery",
+   "tanstackrouter",
+   "tauri",
+   "tempfile-rust",
+   "tokio",
+   "typescript",
+   "vite",
+   "vite-plus",
+   "vitest",
+   "zod"
+  ]
+ },
+ "ui_baseline": {
+  "nodes": [],
+  "starts": [
+   {
+    "argv_sha256": "548292d3802976cc84ac5a2d2081c70bdb9212c75cbc1b2460bd0b08fd6eb685",
+    "declared_in": "package.json#scripts.start",
+    "image": false,
+    "line": 81,
+    "mode": "start",
+    "program": "npm",
+    "root": ".",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "apps/yaak-client/package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "npm",
+    "root": "apps/yaak-client",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "apps/yaak-proxy/package.json#scripts.dev",
+    "image": false,
+    "line": 7,
+    "mode": "dev",
+    "program": "npm",
+    "root": "apps/yaak-proxy",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins-external/faker/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins-external/faker",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins-external/httpsnippet/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins-external/httpsnippet",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins-external/mcp-server/package.json#scripts.dev",
+    "image": false,
+    "line": 15,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins-external/mcp-server",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/action-copy-curl/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/action-copy-curl",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/action-copy-grpcurl/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/action-copy-grpcurl",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/action-send-folder/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/action-send-folder",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/auth-apikey/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/auth-apikey",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/auth-aws/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/auth-aws",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/auth-basic/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/auth-basic",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/auth-bearer/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/auth-bearer",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/auth-digest/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/auth-digest",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/auth-jwt/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/auth-jwt",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/auth-ntlm/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/auth-ntlm",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/auth-oauth1/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/auth-oauth1",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/auth-oauth2/package.json#scripts.dev",
+    "image": false,
+    "line": 14,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/auth-oauth2",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/importer-bruno/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/importer-bruno",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/importer-curl/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/importer-curl",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/importer-insomnia/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/importer-insomnia",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/importer-openapi/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/importer-openapi",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/importer-postman-environment/package.json#scripts.dev",
+    "image": false,
+    "line": 10,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/importer-postman-environment",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/importer-postman/package.json#scripts.dev",
+    "image": false,
+    "line": 10,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/importer-postman",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/importer-yaak/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/importer-yaak",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-1password/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-1password",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-cookie/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-cookie",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-ctx/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-ctx",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-encode/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-encode",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-fs/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-fs",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-hash/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-hash",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-json/package.json#scripts.dev",
+    "image": false,
+    "line": 11,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-json",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-prompt/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-prompt",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-random/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-random",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-regex/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-regex",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-request/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-request",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-response/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-response",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-timestamp/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-timestamp",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-uuid/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-uuid",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/template-function-xml/package.json#scripts.dev",
+    "image": false,
+    "line": 11,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/template-function-xml",
+    "service": null,
+    "surface": null
+   },
+   {
+    "argv_sha256": "cf98b317451aece15cd982c38bd7d3301e894efa295cea1ec70b09c041c2d44b",
+    "declared_in": "plugins/themes-yaak/package.json#scripts.dev",
+    "image": false,
+    "line": 9,
+    "mode": "dev",
+    "program": "npm",
+    "root": "plugins/themes-yaak",
+    "service": null,
+    "surface": null
+   }
+  ],
+  "surfaces_by_root": {
+   ".": [
+    "webview"
+   ]
+  }
+ }
+}
