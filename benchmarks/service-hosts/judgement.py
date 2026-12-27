@@ -26,9 +26,15 @@ SYSTEM = (
     "(internal for a route of the project, external for an outside address). Use [] for unknown hosts "
     "and unclear for an uncertain target. Return only the requested JSON."
 )
-ITEM = commands._object(site={"type": "integer"}, hosts={"type": "array", "items": {"type": "string"}},
-                        target={"type": "string", "enum": ["internal", "external", "unclear"]})
-OUTPUT = commands._object(judgements={"type": "array", "items": ITEM})
+
+
+def output_schema(targets):
+    item = commands._object(site={"type": "integer"}, hosts={"type": "array", "items": {"type": "string"}},
+                            target={"type": "string", "enum": targets})
+    return commands._object(judgements={"type": "array", "items": item})
+
+
+OUTPUT = output_schema(["internal", "external", "unclear"])
 
 
 def excerpt(site, case, source):
@@ -89,7 +95,7 @@ def test_read_site_stops_before_inference_if_both_reads_fail(monkeypatch):
     assert str(failure.value) == "could not read site 3 (raw, API: HTTP 404, HTTP 404)"
 
 
-def read_site(site, case):
+def read_source(site, case):
     raw = "https://raw.githubusercontent.com/{repo}/{commit}/{path}".format(**case)
     api = "https://api.github.com/repos/{repo}/contents/{path}?ref={commit}".format(**case)
     failures = []
@@ -109,33 +115,43 @@ def read_site(site, case):
     if len(source) > 2_000_000:
         pytest.fail(f"oversized file at site {site}", pytrace=False)
     try:
-        return excerpt(site, case, source.decode("utf-8"))
+        return source.decode("utf-8")
     except UnicodeError:
         pytest.fail(f"invalid UTF-8 at site {site}", pytrace=False)
+
+
+def read_site(site, case):
+    try:
+        return excerpt(site, case, read_source(site, case))
     except ValueError as error:
         pytest.fail(str(error), pytrace=False)
 
 
-def grade(replies, original=None, *, sites=range(1, len(ORDER) + 1)):
+def unique_replies(replies, original, sites):
     # well_formed drops malformed rows. Even a dropped duplicate invalidates the other answer for its site.
     raw = replies if original is None else original
     counts = Counter(r["site"] for r in raw if isinstance(r, dict) and type(r.get("site")) is int)
-    scores = {"correct": [], "wrong": [], "unanswered": [], "unknown": 0,
-              "extra_hosts": [], "partial_hosts": [], "abstained": [],
-              "hosts_correct": [], "target_correct": [], "catalogue_correct": []}
     answers = {}
+    unknown = 0
     for row in replies:
         site = row["site"]
         if type(site) is not int or site not in sites:
-            scores["unknown"] += 1
+            unknown += 1
             continue
-        i = ORDER[site - 1]
         hosts = row["hosts"]
         if counts[site] == 1 and "" not in hosts and len(hosts) == len(set(hosts)):
-            answers[i] = row
-    for i in sorted(ORDER[site - 1] for site in sites):
+            answers[site] = row
+    return answers, unknown
+
+
+def grade(replies, original=None, *, sites=range(1, len(ORDER) + 1)):
+    answers, unknown = unique_replies(replies, original, sites)
+    scores = {"correct": [], "wrong": [], "unanswered": [], "unknown": unknown,
+              "extra_hosts": [], "partial_hosts": [], "abstained": [],
+              "hosts_correct": [], "target_correct": [], "catalogue_correct": []}
+    for i, site in sorted((ORDER[s - 1], s) for s in sites):
         case = CASES[i - 1]
-        row = answers.get(i)
+        row = answers.get(site)
         hosts = set(row["hosts"]) if row else set()
         target = row["target"] if row else "unclear"
         truth = "no" if case["host"] not in hosts else "yes" if len(hosts) == 1 else "mixed"
@@ -162,9 +178,9 @@ def grade(replies, original=None, *, sites=range(1, len(ORDER) + 1)):
     return scores
 
 
-def asked(data, ask, project):
+def asked(data, ask, project, *, system=SYSTEM, schema=OUTPUT):
     text = "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in data["rows"])
-    return ask(SYSTEM, OUTPUT, text)
+    return ask(system, schema, text)
 
 
 def check(data, output, project):
@@ -321,7 +337,7 @@ def test_live_parameters(tmp_path, monkeypatch, parameter_rows, context, trial):
     compare(tmp_path, monkeypatch, [parameter_rows[context]], f"{context}-{trial}")
 
 
-def compare(tmp_path, monkeypatch, rows, context):
+def compare(tmp_path, monkeypatch, rows, context, task=TASK):
     monkeypatch.syspath_prepend(Path(__file__).resolve().parents[2] / "tests")
     import llm_gateway
 
@@ -336,12 +352,13 @@ def compare(tmp_path, monkeypatch, rows, context):
     metrics = {"profile": profile, "context": context}
     data = {"rows": rows, "received": guard_batch(monkeypatch, rows, metrics)}
     start = time.perf_counter()
-    result = delegated_tasks.run(TASK, data, engine)
+    result = delegated_tasks.run(task, data, engine)
     metrics.update(ms=round((time.perf_counter() - start) * 1000), state=result["state"],
                    gaps=[gap["kind"] for gap in result["gaps"]])
     if "input_tokens" in metrics and "cost_usd" not in metrics:
         metrics["usd_per_token"] = token_rates(llm_gateway.profile_config(profile))
     print("JUDGEMENT-METRICS", json.dumps(metrics), flush=True)
-    scores = result["output"] or grade([], sites={row["site"] for row in rows})
-    print("JUDGEMENT-SCORES", json.dumps({"context": context, **scores}), flush=True)
+    if result["output"] is not None:
+        print("JUDGEMENT-SCORES", json.dumps({"context": context, **result["output"]}), flush=True)
     assert metrics["calls"] == 1 and result["state"] == "ran", metrics
+    assert result["output"] is not None
