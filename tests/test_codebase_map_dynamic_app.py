@@ -606,7 +606,7 @@ def test_only_the_precise_approved_web_exploration_reports_missing_isolation(wit
     assert any(g["kind"] == "passive_scan_not_piloted" for g in unsupported["gaps"])
     for plan in (ordinary, planned(None, None, passive_scan=True), planned([yes], []), planned([yes], explore=False),
                  planned([yes], None), planned([{**yes, "argv": ["npm", "changed"]}]), planned([yes, selected]),
-                 planned([yes], ui_status="no_ui", surface="web", grade="proposto"),
+                 planned([yes], surface="web", grade="proposto"),
                  planned([{**yes, "kind": "tests"}])):
         assert not any(g["kind"].startswith("passive_scan") for g in plan["gaps"])
         assert "passive_requested" not in plan

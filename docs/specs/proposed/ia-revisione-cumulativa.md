@@ -83,7 +83,7 @@ Dalla misura la proposta tiene tre cose.
 - **Un errore sul tipo resta.** Se il passo 4 sbaglia il tipo di un’interfaccia, la corsa non lo corregge. La risposta cambia quando cambiano gli input del passo 4.
 - **La domanda si riapre con prove nuove.** La misura è di un solo modello in un solo giorno, su un input costruito senza Kiri, con una sola domanda su un sito di documentazione e nessuna su un ambiente di prova. Servono esecuzioni che conservino le chiamate o i contatti con il loro file, oppure progetti con più interfacce.
 
-Le due risposte non leggibili nascono da un [difetto di Daodan](../../../benchmarks/run-review/README.md#stage-2), non dal modello: una cartella assoluta nel comando fa scartare l’intera interfaccia. Si corregge a parte.
+Le due risposte non leggibili nascono da un [difetto di Daodan](../../../benchmarks/run-review/README.md#stage-2), non dal modello: una cartella assoluta nel comando faceva scartare l’intera interfaccia. Ora si perde [solo il comando](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md).
 
 ### 1.3 Analisi parziali e risultati già validi
 
@@ -104,7 +104,7 @@ Il passo 7 non riceve un punto nuovo. [`analysis.Session.invoke`](../../../daoda
 
 La direzione delle dipendenze è compatibile con [`Registry` e `daodan/analysis/v1`](../pipeline-contract.md). Non si aggiungono passaggi all’indietro, input futuri, comandi del chiamante o dati del progetto ai messaggi di controllo. La disponibilità delle prove è limitata a quanto il proprietario ha pubblicato per quell’analisi.
 
-L’[ADR sui profili](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) vieta chiamate ai passi 1, 2, 3, 5 e 9 e colloca i classificatori in `FindModules.run`. Il [contratto UI](../../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md) descrive un pacchetto 1–4. La proposta lascia intatte entrambe le decisioni. Non aggiunge chiamate al passo 7, che chiama già il modello per il compito `commands` e per `module_commands.revise`. La [nuova decisione](../../adr/2026-12-27-ask-the-step-4-questions-once-in-one-forward-analysis.md) è proposta. Gli ADR accettati restano in vigore.
+L’[ADR sui profili](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) vieta chiamate ai passi 1, 2, 3, 5 e 9 e colloca i classificatori in `FindModules.run`. Il [contratto UI](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) descrive un pacchetto 1–4. La proposta lascia intatte entrambe le decisioni. Non aggiunge chiamate al passo 7, che chiama già il modello per il compito `commands` e per `module_commands.revise`. La [nuova decisione](../../adr/2026-12-27-ask-the-step-4-questions-once-in-one-forward-analysis.md) è proposta. Gli ADR accettati restano in vigore.
 
 ## 2. Proprietà dei dati
 
@@ -150,7 +150,7 @@ Il passo 7 conserva la politica di esecuzione, `run_commands=none`, le scelte de
 
 **Esempio.** Un verdetto `kind: cli` e `runnable: false` può oggi produrre `box_module_inconsistent` in `runnable.check`, mentre `runnable.units` esclude il modulo comunque. La proposta conserva il candidato e il motivo del conflitto. I test per il modulo restano una decisione distinta.
 
-Questa protezione richiede una modifica a `runnable.units` e ai suoi consumatori. Un’esclusione richiede una classificazione coerente e completa. Una risposta UI vuota o parziale non basta ad applicare `no_ui` a un avvio omesso. Oggi `dynamic.app.plan` lo fa: è un [difetto](../../../benchmarks/run-review/README.md#next) che si corregge a parte. Una menzione di host non prova una connessione né autorizza il traffico. Nessuna risposta può cambiare una versione scelta dagli strumenti.
+Questa protezione richiede una modifica a `runnable.units` e ai suoi consumatori. Un’esclusione richiede una classificazione coerente e completa. Una risposta UI vuota o parziale non toglie un avvio omesso: [vale già](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) per `dynamic.app.plan`. Una menzione di host non prova una connessione né autorizza il traffico. Nessuna risposta può cambiare una versione scelta dagli strumenti.
 
 ## 4. Grafo, sintesi e sicurezza
 

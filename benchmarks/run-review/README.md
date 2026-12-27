@@ -173,25 +173,24 @@ one wrong answer.
   checking tool in `ctk_tb/utils` as a `workbench`. The score takes every desktop window there for the product.
 - **Documentation.** For Linkding the model said `docs` for the documentation and `app` for the product, 3 times of 3. It
   named none of the three services of Robot Shop as an interface.
-- **What made two answers unreadable is a defect of Daodan.** For ConvertX the model wrote the right type, `app`, and a
-  command with the folder `/app`, the `WORKDIR` of the Dockerfile. Daodan refuses an absolute folder while it builds the
-  command (`remote_model.parse_content`), so it drops the whole interface and `ui.json` has none. An absolute program in the
-  same command loses only the command, as the [contract](../../daodan/ui/README.md#contract) says.
+- **What made two answers unreadable was a defect of Daodan**, fixed after this measure. For ConvertX the model wrote the
+  right type, `app`, and a command with the folder `/app`, the `WORKDIR` of the Dockerfile. Daodan refused an absolute
+  folder while it built the command (`remote_model.parse_content`), so it dropped the whole interface and `ui.json` had
+  none. An absolute program in the same command lost only the command, as the
+  [contract](../../daodan/ui/README.md#contract) says.
 
-**Example.** The model says «ConvertX, a web app, start it from `/app`». The start is unusable, the rest is right. Today
-`ui.json` says that nothing was found.
+**Example.** The model says «ConvertX, a web app, start it from `/app`». The start is unusable, the rest is right. In
+these answers `ui.json` said that nothing was found. Now it keeps the app and drops the start.
 
 ## Next
 
 Nothing on the review: with these records no task of step 4 earns a prototype. A new measure needs new evidence, such as runs
 that keep calls or contacts with their file, or projects with several interfaces.
 
-The defect above is worth a fix on its own, whatever happens to the review: keep the interface and drop the command.
-
-Any comparison that goes through step 7 comes after one defect: an answer that names one interface removes the
-exploration of the ones it does not name. On `6f5750b9`, `dynamic.app.plan` given two starts, `apps/shop` and
-`apps/admin`, and an answer with `shop` alone marks `admin` as `no_ui`, with no gap. Stage 2 reads the answers of step 4
-and is not touched by it.
+Two defects found on the way are fixed ([decision](../../docs/adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)).
+The one above, and one in step 7: on `6f5750b9` an answer that named `apps/shop` alone took `apps/admin` out of the
+exploration, with no gap. A comparison that goes through step 7 needs a revision with the fix. Stage 2 reads the answers of
+step 4: the first fix would make the two answers of ConvertX readable, and the outcome recorded here stays the one measured.
 
 ## Limits
 

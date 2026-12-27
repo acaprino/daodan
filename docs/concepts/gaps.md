@@ -206,7 +206,7 @@ not the calls. Look for those in the source.
 - `no_test_command`, `no_start_command`: the project declares no command to run.
 - `lifecycle_scripts_not_run`: the packages' install scripts did not run (Bun has no rebuild command).
 - `ui_model_unavailable`: UI detection is a stub until a person configures an engine
-  ([ADR](../adr/2026-12-11-leave-ui-detection-a-stub-until-a-person-configures-an-engine.md)).
+  ([ADR](../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)).
 
 **Example.** The web app's `package.json` has no script that runs tests. Daodan does not make one up, so none of its
 tests run and the gap is `no_test_command`. It does not mean that a test failed. Add the script, or state the command

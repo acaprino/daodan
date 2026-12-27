@@ -408,6 +408,33 @@ def test_validate_command_anti_hallucination_checks_and_detect_strips_bad_comman
 
 
 @pytest.mark.parametrize(
+    "command",
+    [
+        {"argv": ["bun", "start"], "cwd": "/app", "port": 3000},
+        {"argv": ["bun", "start"], "cwd": "../app", "port": 3000},
+        {"argv": ["bun", "start"], "cwd": ".", "port": 0},
+        {"argv": [], "cwd": "."},
+        "bun start",
+    ],
+    ids=["container-folder", "outside", "port", "no-words", "not-an-object"],
+)
+def test_a_command_that_cannot_be_built_leaves_its_interface(command: object) -> None:
+    """The model gives the `WORKDIR` of a Dockerfile (`/app`) as the start's folder: only the command is refused."""
+    from daodan.ui.remote_model import parse_content
+
+    def model(_stack, *, context=None, root=None):
+        answer = {"targets": [{"name": "ConvertX", "technology": "elysia", "kind": "app", "surface": "web", "root": ".",
+                               "command": command}], "gaps": []}
+        return parse_content(json.dumps(answer), target_cls=ui.UITarget, command_cls=ui.StartCommand, gap_cls=ui.Gap)
+
+    detected = ui.detect(["elysia"], model=model)
+    assert detected.state == "ran"
+    assert detected.targets == (ui.UITarget(name="ConvertX", technology="elysia", kind="app", surface="web"),)
+    [gap] = detected.gaps
+    assert gap.kind == ui.COMMAND_REJECTED_GAP_KIND and gap.remedy
+
+
+@pytest.mark.parametrize(
     "bad_url",
     [
         "",
@@ -533,7 +560,7 @@ def test_remote_model_end_to_end_http_validation_error_fallback_and_cli(tmp_path
         cli_json = json.loads(cli_out.getvalue())
         assert cli_json["state"] == "ran" and cli_json["targets"][0]["name"] == "Demo Web"
 
-        # HTTP 503 degrades safely to state='stub' with ui_model_error (never false no_ui).
+        # HTTP 503 degrades safely to state='stub' with ui_model_error.
         mode["response"] = "http_error"
         errored = ui.detect(packet, root=tmp_path, model=model)
         assert errored.state == "stub"

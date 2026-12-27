@@ -194,7 +194,7 @@ commands whose citation holds stay in the list.
 | `ui_runtime_error` | `daodan/core/ui_context.py` | the configured model or `llama-server` could not be prepared | verify the `DAODAN_UI_*` settings |
 | `ui_model_error` | `daodan/ui/remote_model.py`, `daodan/core/ui_context.py` | the model did not answer, or the prompt could not be masked | by cause: run `daodan secrets check` and `daodan secrets build` for the masking, or check Mukade and the model's server |
 | `ui_model_malformed` | `daodan/ui/remote_model.py` | the answer, a target or a gap of the answer is not valid | |
-| `ui_command_rejected` | `daodan/ui/__init__.py` | a start command the model proposed fails the checks | verify or enter the start command in the App |
+| `ui_command_rejected` | `daodan/ui/__init__.py`, `daodan/ui/remote_model.py` | a start command the model proposed cannot be built or fails the checks; its interface stays | verify or enter the start command in the App |
 
 **Example.** The shop has a web page and you have set no UI model. `ui_model_unavailable` says that no model looked
 for interfaces, not that the shop has none. The start that `web/package.json` declares, `npm run dev`, is still

@@ -1,8 +1,8 @@
-"""UI surface planning, `no_ui` Chromium gating, and browser exploration in the container.
+"""UI surface planning and browser exploration in the container.
 
 Delegates the generic container process lifecycle (`builds`, `starts`, restores, BuildKit images,
 `app.cjs`, and outcome parsing) to `daodan.core.dynamic.runner` and adds:
-- UI surface resolution and `no_ui` gating from cached `ui.json` (`daodan.core.ui_context`)
+- UI surface resolution from cached `ui.json` (`daodan.core.ui_context`)
 - Playwright/Chromium headless exploration (`explore.cjs`, `login_wall.cjs`, `webkit.cjs`)
 - server/client interval call joining (`_join_control_calls`) and observed-controls caching (`record`, `explore`).
 - the calls a Python desktop app makes until its window shows (`_window_recorded`): `app.cjs` marks them once, in
@@ -14,11 +14,10 @@ CPU and memory: every build and start of a run, a Python window under the record
 (`python_record.py`) sizes no pool and needs no parameter, it keeps only the calls it sees. A start killed for
 memory is the gap `memory_limit_reached` (`runner.memory_gap`), with the limit, in place of its own.
 
-When `ui.json` has `state == "ran"` with at least one valid UI target, folders without a UI target (and without an
-explicit user-stated surface) are classified `no_ui`: browser exploration skips them and Playwright/Chromium is never
-installed or carried in when no planned process needs browser exploration. While `ui.json` is in `state == "stub"`,
-missing, or `state == "ran"` with zero valid targets (`DR-D23`), no folder is classified `no_ui` (and an empty `ran`
-answer records a `ui_no_targets` gap).
+A `ui.json` target decides the surface of its folder. A folder no target names is planned and explored as when no model
+ran: an omission is no answer (`DR-D23`). A `ran` answer with zero valid targets records a
+`ui_no_targets` gap.
+Playwright/Chromium is never installed or carried in when no planned process needs browser exploration.
 """
 from __future__ import annotations
 
@@ -170,12 +169,6 @@ def ui_targets_by_root(ui_record: dict | None) -> dict[str, list[dict]] | None:
     return grouped or None
 
 
-def ui_roots(ui_record: dict | None) -> set[str] | None:
-    """Set of normalized UI folders when `ui.json` has `state == 'ran'` with at least one valid target, else None."""
-    grouped = ui_targets_by_root(ui_record)
-    return None if grouped is None else set(grouped)
-
-
 def chosen(record: dict) -> dict[str, dict]:
     """The start that runs in each folder of `record['starts']` where the person chose none, by the rule of the App's
     preselection (`dynamic._defaults`)."""
@@ -247,11 +240,11 @@ def surfaces(units: list[dict], ui_record: dict | None = None, *, shown: bool = 
 
 def stated(entry: dict, ui_by_root: dict | None) -> str | None:
     """The surface `entry` states: one a file or a person writes; one its program reaches (`reaches`,
-    `script_discovery.launchers`) only where `ui.json` did not run or gives that surface to its folder."""
+    `script_discovery.launchers`) only where no target of `ui.json` gives its folder other surfaces alone."""
     on = entry.get("surface")
     if on and entry.get("reaches") and ui_by_root is not None:
-        targets = ui_by_root.get(posixpath.normpath(entry.get("root") or "."), ())
-        return on if any(target.get("surface") == on for target in targets) else None
+        targets = ui_by_root.get(posixpath.normpath(entry.get("root") or "."))
+        return on if not targets or any(target.get("surface") == on for target in targets) else None
     return on
 
 
@@ -419,10 +412,8 @@ def plan(
 ) -> dict:
     """Plan container process starts and optional browser exploration from `record`, `units`, and optional `ui_record`.
 
-    When `ui_record` has `state == 'ran'` with at least one valid target, folders without a UI target (and without an
-    explicit start surface) are treated as `no_ui`: skipped when `explore=True` (never triggering Chromium/Playwright),
-    or planned with `explore=False, surface=None, ui_status='no_ui'` when `explore=False`. An empty `ran` answer
-    decides nothing and records a `ui_no_targets` gap (`DR-D23`).
+    A folder no target of `ui_record` names is planned as when no model ran. An empty `ran` answer decides nothing and
+    records a `ui_no_targets` gap (`DR-D23`).
     """
     from daodan.core import premap
     from daodan.core.commands import GRADES
@@ -445,23 +436,17 @@ def plan(
         gaps.append({
             "kind": UI_NO_TARGETS_GAP,
             "detail": (
-                "The UI detection model ran and returned no valid UI target; Daodan did not classify any folder "
-                "as no_ui and kept the planned starts as declared."
+                "The UI detection model ran and returned no valid UI target; Daodan kept the planned starts "
+                "as declared."
             ),
         })
-    no_ui_roots: list[str] = []
     has_passive_request = False
     zap_supported = zap.platform()
     for root, entry in sorted(starts.items()):
         norm_root = posixpath.normpath(root or ".")
         own = stated(entry, ui_by_root)
-        is_no_ui = ui_by_root is not None and norm_root not in ui_by_root and not own
-        if is_no_ui:
-            no_ui_roots.append(norm_root)
-            if explore and not verify:
-                continue
-        on = None if is_no_ui else surface({**entry, "surface": own}, held)
-        requested = explore and not is_no_ui and picked is not None and passive_requested(entry, choices)
+        on = surface({**entry, "surface": own}, held)
+        requested = explore and picked is not None and passive_requested(entry, choices)
         # Every web app's visit runs after the execution in a browser phase of its own behind ZAP (`passive_run`), on
         # Daodan's Kiri on Linux (`zap.supported`): an image app is a pod service, a process app is served once more
         # in the pod by the execution's own script (owner's decision 2026-12-13: every app).
@@ -482,7 +467,7 @@ def plan(
             (one, why) for one in ({**entry, "surface": on}, build) if one
             for why in [_unprepared(one, node_runtime.toolchains_at(toolchains, norm_root), family(one, record))] if why
         ]
-        if not is_no_ui and on not in ACTIVE:
+        if on not in ACTIVE:
             if own:
                 gaps.append({
                     "kind": f"{DEFERRED}:{on}", "root": root, "path": entry["declared_in"],
@@ -509,10 +494,6 @@ def plan(
             )
         else:
             kind = family(entry, record)
-            ui_fields = (
-                {"ui_status": "no_ui", "explore": False} if is_no_ui else
-                ({"ui_status": "app_ui", "explore": bool(explore)} if ui_by_root is not None else {})
-            )
             # the port the person gave wins: the only one an image that declares none can have before it is built
             port = given_port(entry, choices)
             deployed = None if port else deployment.port(record, entry)
@@ -525,7 +506,6 @@ def plan(
                 "seeds": _pages(pages, root),
                 **({"services": unit_services[norm_root]} if norm_root in unit_services else {}),
                 **({"jvm": _jvm(record, root, kind)} if kind in JVM.values() else {}),
-                **ui_fields,
                 **({"passive": True} if isolated else {}),
             }
             _attach_docker_stages(planned_entry, record)
@@ -582,7 +562,6 @@ def plan(
         "seeds": list(seeds),
         "beside": beside,
         **({"passive_requested": True} if has_passive_request else {}),
-        **({"no_ui": no_ui_roots} if no_ui_roots else {}),
         **({"source_builds": built} if (built := preparation.python.source_builds(record.get("packages"))) else {}),
     }
 
@@ -1233,10 +1212,9 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str, read: bool
     file = Path(manifest).with_name(observed_entries.FILE)
     held = observed_entries.stored(manifest)
     started = {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
-    roots = started | {posixpath.normpath(r or ".") for r in planned.get("no_ui") or ()}
     # Keep ordinary observations for unselected apps, never an old scan verdict (nor the empty row it came with).
     before = [observed_entries.ordinary(one) for one in held if one.get("digest") == digest and one.get("pages")]
-    apps = [one for one in before if one.get("root") not in roots]
+    apps = [one for one in before if one.get("root") not in started]
     unavailable = {gap["root"]: gap for gap in planned.get("gaps", ())
                    if gap.get("kind") in ("passive_scan_not_started", "passive_scan_not_piloted")}
     # A requested start the plan could not start (a deferred surface, a missing build) keeps its decision too.

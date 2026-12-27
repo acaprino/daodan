@@ -388,7 +388,7 @@ The record of a gap is in [Gaps](../../concepts/gaps.md). Each source of the pre
 | | `ownership_ambiguous` | Files whose folder several build modules claim equally |
 | `technologies.json` | `signs_kept` | The scanner failed. Retained signs require an existing file in scope. A host mention also requires the same stack input digest and a matching version and catalogue pair |
 | `ui.json` | `ui_model_unavailable`, `ui_runtime_error` | No model is configured (`stub`, no targets); the configured engine could not be built |
-| | `ui_model_error`, `ui_model_malformed`, `ui_command_rejected` | The model call failed; its answer, or one target of it, is not of the expected shape; a target's start command was refused and the target is kept without it |
+| | `ui_model_error`, `ui_model_malformed`, `ui_command_rejected` | The model call failed; its answer, or one target of it, is not of the expected shape; a target's start command cannot be built or was refused, and the target is kept without it |
 
 **Example.** One folder holds a `composer.json` and a `pyproject.toml`, so two modules start in the same place. Daodan
 gives files to modules by folder, so it lists `main.py` under both, and `ownership_ambiguous` gives the two names. A

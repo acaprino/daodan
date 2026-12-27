@@ -198,7 +198,7 @@ Both are set for every relation in one place, `visual._finish_relations`, after 
   through a rule of `flow-rules.json` (`rule` on the edge of `flow-links.json`); `analysis` for a static relation
   with no such rule. A link relation lists the generators of every link it sums. The relations a target of
   `ui.json` gives (`on`, `contains` from its device, `uses`, and `contains` to the screen of an application with no
-  page) are `["model"]`, or `["run"]` where the target is a folder the browser explored with no `ui.json`.
+  page) are `["model"]`, or `["run"]` for a folder the browser explored and no target of `ui.json` names.
 - **The status rule.** A relation is never more certain than the weaker of its two nodes. The order, weakest first,
   is `uncertain`, `declared`, `observed`, `inferred`, `confirmed` (`node_model.STATUSES`); an entity with no
   `status`, or an `incomplete` one, is as certain as a `confirmed` one. A relation asked as `confirmed` beside an

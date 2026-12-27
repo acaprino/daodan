@@ -21,6 +21,7 @@ from .context import ContextPacket
 from .packet import MAX_PATHS_CHARS, MAX_PATHS_PER_CASE
 
 COMMAND_REJECTED_GAP_KIND = "ui_command_rejected"
+COMMAND_REJECTED_REMEDY = "verify or enter the start command manually in the App"
 
 _SHELL_WRAPPERS = frozenset({
     "sh", "bash", "zsh", "dash", "fish", "ksh", "csh", "tcsh",

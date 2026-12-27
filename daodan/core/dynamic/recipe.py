@@ -244,8 +244,6 @@ def recipes(record: dict, planned: dict, project: Path | str | None = None, pick
     found = []
     for root, entry in sorted(starts.items()):
         folder, one = dynamic.slot(entry)[0], going.get(root)
-        if one is None and picked is None and choices is None and folder in planned.get("no_ui", ()):
-            continue  # an exploration alone asks only for the starts with an interface
         reasons = [] if one else [{"kind": _refusal(entry, planned, record), "state": INCOMPLETE}]
         start = one or entry
         beside, facts = needs.of(start), needs.services(folder)["facts"]
