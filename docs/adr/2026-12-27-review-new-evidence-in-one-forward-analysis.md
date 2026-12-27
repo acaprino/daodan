@@ -5,42 +5,48 @@
 
 ## Context
 
-A shop exposes its administration panel through a route and a separate launch. Module declarations alone
-leave the interface ambiguous. Indexes and routes can establish its identity before the planner chooses
-what to explore. Repeating earlier classifications without new evidence can change a decision by chance.
-A second full analysis makes later observations available earlier, at the cost of coordinating two runs
-and preventing one set of results from affecting the other.
+A shop exposes its administration panel through a separate launch. At step 4 the model may name only the
+shop. The indexes and routes of steps 5 and 6 give the step 4 questions no evidence they lack: one task
+already receives them, one could use them through a rule without a model, one needs an expression those
+steps do not produce. Only what a run observes is new. Repeating earlier classifications without new
+evidence can change a decision by chance. A second full analysis makes later observations available
+earlier, at the cost of coordinating two runs and preventing one set of results from affecting the other.
 
 ## Decision
 
-Prefer a single forward run for evaluation. This is a proposed change to the timing of module tasks and
-the context available to UI detection. The accepted profile and UI decisions still describe the current
-implementation. Keep their restrictions on mechanical steps, approval and model transport.
+Prefer a single forward run for evaluation. Keep the step 4 evaluations where they are and add one review
+after observation in step 7. The accepted profile and UI decisions stay as they are, with their
+restrictions on mechanical steps, approval and model transport.
 
-- Carry the entire selected sequence locally for both [`analysis.Session`](../../daodan/core/analysis.py)
-  and batch [`pipeline`](../../daodan/core/pipeline/__init__.py) execution. A single invocation of a step
-  cannot establish the end of the selected run. Keep the nine ordered steps and the v1 request boundary.
-- In a full run, defer the UI, runnable, stack and host questions until step 6 has produced or reused its
-  facts. Step 4 may review them when the selected analysis stops before 6. Keep steps 1, 2, 3, 5 and 9
-  free of model calls. Separate the freshness of the tools from that of the answers, including the
-  `_fresh` skip path. Align task declarations and optional products before adoption.
-- Select each subject and question when it becomes eligible or its relevant evidence changes, including
-  withdrawals and changes of ownership. Resolve deterministic joins first. Present the valid evidence to
-  the model without its earlier judgment. Compare answers locally after validation.
-- Publish cumulative, versioned review views. Keep tool records and historical plans under their owners.
-  Reject stale answers and bypass model views when AI is disabled. A change to permissions, profile or
-  contract also requires validation before reuse.
-- Bind `RunAndObserve.discover_commands` and the launch plan to the view through step 6. Do not have
-  [`module_commands.ensure`](../../daodan/core/delegated_tasks/module_commands.py) classify the same units
-  again. After Kiri, review affected questions for step 8. Any revised command requires human selection.
-- Only deterministic code builds edges. Use the existing numbered paths to synthesise the map in step 8.
-  Avoid duplicate work in `App._follow`. Check dependencies from raw facts in step 9.
+- Keep the UI, runnable, stack and host questions in `FindModules.run`, with their records and their
+  freshness. Keep steps 1, 2, 3, 5 and 9 free of model calls. Step 6 keeps only its existing
+  classification of unknown entry shapes.
+- After Kiri, select each subject and question whose relevant evidence the run changed, including
+  withdrawals and changes of ownership. Resolve deterministic joins first: an observed fact that settles
+  a question is recorded without a call. Present the valid evidence of steps 1 to 7 to the model without
+  its earlier judgment. Compare answers locally after validation.
+- Publish one cumulative, versioned review view after observation. The step 4 answers stay in their task
+  records, and tool records and historical plans stay under their owners. Reject stale answers and bypass
+  model views when AI is disabled. A change to permissions, profile or contract also requires validation
+  before reuse.
+- Plan launches from the step 4 answers and add no question before Kiri.
+  [`module_commands.ensure`](../../daodan/core/delegated_tasks/module_commands.py) already asks `runnable`
+  again when the entries of step 6 change a module's row: measure it, do not extend it. Any revised
+  command requires human selection. A review never starts a second Kiri round.
+- Only deterministic code builds edges. Use the existing numbered paths to synthesise the map in step 8,
+  with no further review of the four questions. Avoid duplicate work in `App._follow`. Check dependencies
+  from raw facts in step 9.
 
 ## Alternatives considered
 
-- Reviewing at both 4 and 6 spends an earlier call on facts the indexers and route readers do not consume.
-- Reviewing every subject at each checkpoint can reveal missed dependencies but repeats unchanged questions.
-  Retain it as a comparison for the selection rule.
+- Deferring the four evaluations to step 6 breaks nothing, because steps 5 and 6 do not read them. It
+  gains nothing either. `stack_review` and `hosts` are read only when a view is built. The references of
+  step 5 that would help `stack_review` are a tool's fact, to try as a rule. `hosts` sends six fields and
+  lacks the expression, which neither step produces. The row of `runnable` already holds the entries of
+  step 6. For UI, pages might tell a web app from documentation. Nobody has measured it, and a desktop
+  window has no page.
+- Reviewing every subject after observation can reveal missed dependencies but repeats unchanged
+  questions. Retain it as a comparison for the selection rule.
 - Two full passes can recover opportunities that only become visible after observing a first run. Measure
   this gain against the cost of isolating, scheduling and resuming both passes.
 
@@ -49,12 +55,15 @@ implementation. Keep their restrictions on mechanical steps, approval and model 
 The planner cannot benefit retroactively from observations made after the launch. A missed launch may
 need a later human decision. The selection rule can also miss a relevant fact. Compare against exhaustive
 review on recorded inputs and count lost observations as well as improvements before adopting the policy.
-Two launches competing for one root still need a distinct identity throughout planning and observation.
+The map's links, paths and cards do not read the four answers today, so a review changes what Daodan shows
+of a module, not an edge. Two launches competing for one root still need a distinct identity throughout
+planning and observation.
 
 ## Evidence
 
 - [Current task inventory](../architecture/services/ai-touchpoints.md#inventory)
 - [Which stack errors reached the model](../../benchmarks/stack-review/README.md#which-errors-reach-the-model)
+- [Why not wait for step 6](../specs/proposed/ia-revisione-cumulativa.md#11-perché-non-attendere-il-6)
 - [Proposed contract and comparison](../specs/proposed/ia-revisione-cumulativa.md#8-casi-di-accettazione-e-misure)
 
 ## Related
