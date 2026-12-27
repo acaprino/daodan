@@ -131,7 +131,13 @@ Priorità **5 (Misurazione)**. Gli esperimenti partono subito, sull’architettu
 
 - [x] Esperimento 1: misurato il 27 dicembre 2026 su 40 progetti, con e senza container.
 - [ ] Esperimento 2: il prossimo.
-- [ ] Esperimento 3: chiede indici completi, quindi corse nel container, su GitHub Actions e solo su richiesta del proprietario.
+- [x] Esperimento 3, [prima misura delle domande](../../benchmarks/step4-value/resoconto-stack-2026-12-27.md).
+  Due indici completi su sei. L’incrocio tra dichiarazione e uso rende raggiungibili
+  24 omissioni etichettate. La variante con Janura introduce anche contestazioni errate.
+- [ ] Esperimento 3, [specifica della richiesta](../specs/proposed/stack-review-indice.md).
+  Tenere distinti il pacchetto usato, l’identità nel registro e il ruolo nel modulo.
+  Verificare il contributo del percorso verso un ingresso e isolare l’effetto del testo
+  a parità di prove. Le corse reali restano su richiesta del proprietario.
 - [x] Esperimento 2, [prima misura sui file citati](../../benchmarks/service-hosts/README.md#what-does-the-configuration-value-add)
   (`533d6a4bc`). Nei 24 file `.properties` e `appsettings*.json` citati dai servizi con registro
   ci sono 12 host HTTP(S) distinti. Restano fuori gli altri file e gli host calcolati.
