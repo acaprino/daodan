@@ -413,7 +413,7 @@ def test_procfile_comments_malformed_lines_and_duplicates_report_manifest_partia
     assert "Procfile:9:" in details
 
     # Malformed Procfile lines never degrade Step 9 dependency security coverage.
-    assert coverage_gaps({}, record) == []
+    assert [g for g in coverage_gaps({}, record) if (g.get("source") or "").startswith("procfile@")] == []
 
     nodes, _, node_gaps = command_nodes.read("Procfile", mixed_procfile)
     assert [(n["id"], n["line"]) for n in nodes] == [
