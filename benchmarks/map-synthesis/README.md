@@ -104,3 +104,9 @@ read.
    learn whether the limit is the only reason, the links and the map are asked again with a limit of 49,152 tokens, three
    repetitions for each project. This **wide** arm follows the same rows of the table. It is reported apart and does not
    change the verdict of the product's profile.
+
+Added later the same day, before the wide arm started and after reading the answers of repetitions 1 and 2:
+
+4. The product offers the event paths in the order of the list and stops at 16. In Bank of Anthos the two entries that
+   reach a write are the 46th and the 53rd of 58, so the model is never asked about them. The wide arm offers only the
+   entries that reach a write, to learn how the model answers there.

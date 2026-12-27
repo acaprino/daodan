@@ -163,6 +163,23 @@ def up(engine) -> None:
         raise SystemExit(f"the model does not answer: {outcome.get('cause')}")
 
 
+def ask_only_what_can_be_proved() -> None:
+    """Offer the review of event paths only the entries that reach a write, where the product goes in list order."""
+    from daodan.core import flow_paths, flows
+
+    offered = flow_paths.next_question
+
+    def reaching(manifest, rules, aside=()):
+        graph, aside = flow_paths._PathGraph(flows.cached_links(manifest, rules)), list(aside)
+        while (card := (found := offered(manifest, rules, aside)).get("question")) and card.get("card_id"):
+            if graph.owner[card["handler"]] in graph.proven:
+                return found
+            aside.append(card["card_id"])
+        return {}
+
+    flow_paths.next_question = reaching
+
+
 def symbol_cards(manifest: Path) -> list[dict]:
     from daodan.core import card_store, semantic_store
     from daodan.core.snapshot_store import open_snapshot
@@ -201,6 +218,7 @@ def ask(handoffs: Path, arm: str) -> None:
     with tempfile.TemporaryDirectory() as folder:
         engine = llm_gateway.remote_engine(PROFILE, seconds=SECONDS, data_dir=Path(folder))
         if arm == "wide":
+            ask_only_what_can_be_proved()
             profiles = read(Path(folder) / "endpoints.json")
             profiles["endpoints"][PROFILE]["max_output"] = WIDE_OUTPUT
             (Path(folder) / "endpoints.json").write_text(json.dumps(profiles), encoding="utf-8")
@@ -240,7 +258,7 @@ def judged(runs: list[dict]) -> dict[str, dict]:
     for run in runs:
         of_rule = Counter()
         for edge in run["added"]:  # already in the order of the digest of the edge
-            rule = digest(edge.get("rule"))
+            rule = digest([edge.get("rule"), edge.get("shape")])
             of_rule[rule] += 1
             if of_rule[rule] <= EDGES_FOR_RULE:
                 add(run, "edge", **{key: edge.get(key) for key in ("from", "to", "type", "site")})
