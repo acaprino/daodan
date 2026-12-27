@@ -158,7 +158,7 @@ def _rules_digest(manifest: Path, environment=os.environ) -> str:
         routes = entry_points.rows(entry_points.read_record(manifest))[0]
     except (OSError, ValueError):
         routes = None
-    payload = [files, technologies.recorded(manifest).get("inputs_digest"), routes, LINKS_SYSTEM, flows.__doc__,
+    payload = [files, technologies.recorded(manifest).get("inputs_digest"), routes, LINKS_SYSTEM, flows.__doc__, ANY_OBJECT,
                delegated_tasks.raw_setting("flows", environment)]
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
 
