@@ -208,6 +208,14 @@ inputs for 14 days. Supply its numeric run ID to the second command. Only the re
 the Janura key. No source tree or indexer runs there. The step 5 comparison measures index
 coverage independently of the historical full assembly check above.
 
+**Replay parameter, 27 December 2026.** The default effort returned no usable answer for
+the first current-question batch on [NormCap](https://github.com/acaprino/daodan/actions/runs/52173310558)
+and [Healthchecks](https://github.com/acaprino/daodan/actions/runs/52173808403).
+An [instrumented repeat](https://github.com/acaprino/daodan/actions/runs/52174105950) on
+NormCap returned Mukade exit 4, kind `answer`, after 222 seconds. The cause within that
+category is unknown. Retry failed comparisons at `low` effort for both arms on the same
+inputs. Report each effort separately. Do not mix trials across settings.
+
 ### `hosts`
 
 The answer goes to `technologies.runtime_stack`, read by the MCP server and the command line only. It cannot add a service

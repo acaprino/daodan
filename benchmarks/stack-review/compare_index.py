@@ -112,6 +112,7 @@ def test_live_index(replay, trial, arm, monkeypatch, tmp_path):
     given, calls = arms[arm], []
     ask.guard(monkeypatch, given, calls)
     engine = llm_gateway.remote_engine(llm_gateway.BENCH_PROFILE, seconds=300, data_dir=tmp_path / "profiles")
+    engine.effort = "low"
     run = engine.run
     monkeypatch.setattr(engine, "run", lambda task, say, cancelled:
                         run({**task, "retry_on_transient": False}, say, cancelled))
@@ -122,7 +123,7 @@ def test_live_index(replay, trial, arm, monkeypatch, tmp_path):
     failed = (result["state"] != "ran" or len(calls) != len(given["calls"]) or
               any(kind in ("box_engine_failed", "box_answer_malformed", "box_prompt_withheld") for kind in gaps))
     stats = {"case": data["case"], "index": data["index"], "trial": trial, "arm": arm, "calls": len(calls),
-             "gaps": sorted(set(gaps)), "failed": failed}
+             "gaps": sorted(set(gaps)), "failed": failed, "effort": engine.effort}
     if failed:
         stats["attempts"] = diagnostics(calls)
     else:
