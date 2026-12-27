@@ -21,7 +21,7 @@ on or places in what BuildKit reads (the target, an argument), or in a folder th
 one: what it builds is not written, and the Dockerfile Buildx finds for it is not read alone either.
 Any other file Linguist calls a Dockerfile (`detection.linguist_name`: `Dockerfile`, `Containerfile`,
 `*.Dockerfile`, `*.containerfile`), one no Compose file and no CI step builds, is read as
-`docker build -f <it> <its folder>` reads it: that folder the context, no argument. Such a build is a start only
+`docker build -f <it> <its folder>` reads it: that folder the context, no argument but those `devcontainer.json` gives a Dockerfile beside it. Such a build is a start only
 when that folder holds every source of its COPY and ADD; else it is an `image_build_unstated` gap naming the line
 and the source (`docker_build.absent_sources`).
 `read` states each as a `docker_builds` fact: `dockerfile`, `context`, `args`, BuildKit's `stages`, for Compose's
@@ -72,7 +72,10 @@ def commands(context: FactContext) -> list[NativeCommand] | None:
                  "cwd": ".", "env": {}, "phase": "execute"}
                 for rel, files in [*((rel, [posixpath.basename(rel)]) for rel in compose._primary_files(context)),
                                    *sorted(secondary.items())]]
-    alone = [{"tool": TOOL, "argv": [TOOL, rel, "{}"], "cwd": ".", "env": {}, "phase": "execute"}
+    from daodan.core.premap import devcontainer  # not at import: it reads other sources of this step
+
+    given = devcontainer.build_args(context) if any(map(in_dev_container, files)) else {}
+    alone = [{"tool": TOOL, "argv": [TOOL, rel, json.dumps(given.get(rel, {}))], "cwd": ".", "env": {}, "phase": "execute"}
              for rel in sorted(files)
              if not is_template_path(rel) and detection.linguist_name(PurePosixPath(rel)) == ["Dockerfile"]]
     ci = [{"tool": TOOL, "argv": [TOOL, "--cli", *item["argv"]], "cwd": item["cwd"], "env": {}, "phase": "execute",

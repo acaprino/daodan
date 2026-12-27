@@ -73,6 +73,7 @@ import tomllib
 from daodan.core.build_units import parse_error
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
+from daodan.core.paths import is_dev_container_config
 from daodan.core.premap import compose, devcontainer, make, npm_wrappers, poe, procfile, python_scripts, shell
 
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
@@ -114,7 +115,7 @@ def named(names, rel: str) -> str | None:
 def folder(file: str) -> str:
     """The folder a command file's commands run in: its own, or for a configuration mise reads from a subfolder of
     it (`MISEFILES`), that folder's parent; for a Dev Container configuration, the folder it is for."""
-    if devcontainer.is_config(file):
+    if is_dev_container_config(file):
         return devcontainer.base(file)
     name = named(MISEFILES, file)
     return (file[:-len(name)].rstrip("/") if name else posixpath.dirname(file)) or "."
@@ -779,7 +780,7 @@ READERS = (
     (("build.xml",).__contains__, _ant),
     (TURBOFILES.__contains__, _turbo),
     (procfile.PROCFILES.__contains__, _procfile),
-    (lambda rel: devcontainer.is_config(rel), _devcontainer),  # late: the two modules import each other
+    (is_dev_container_config, _devcontainer),
     (is_script, _script),
     (is_python, _python),
 )

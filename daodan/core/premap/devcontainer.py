@@ -27,7 +27,8 @@ container: with a Compose file the port can be another service's (`_only_port`).
 shortcut: a server behind a shell script, `make` or `node server.js` stays a node, as a launch script does
 (`docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md`). A package script named `dev`, `serve` or
 `start` is a start (`_script`). A server whose command holds an unresolved `${localEnv:…}`, or that a nested shell
-leaves in the background, is a gap. Read further when a tool states what a program does.
+or its own option (`symfony serve -d`) leaves in the background, is a gap. Read further when a tool states what a
+program does.
 """
 from __future__ import annotations
 
@@ -39,7 +40,7 @@ import shlex
 
 from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.build_units import jsonc, parse_error
-from daodan.core.paths import in_dev_container, inside, is_template_path
+from daodan.core.paths import in_dev_container, inside, is_dev_container_config, is_template_path
 from daodan.core.premap import composer_scripts, npm_lock, npm_start, npm_wrappers, procfile, shell
 
 NAME, VERSION, RANK = "devcontainer", "daodan/premap/v1", "reader"
@@ -83,6 +84,10 @@ PORT_OPTIONS = {
     "puma": {"-b", "--bind"}, "unicorn": {"-l", "--listen"}, "jekyll": {"-P"},
 }
 HTTP_SERVER_VALUED = frozenset({"-b", "--bind", "-d", "--directory", "-p", "--protocol"})  # of Python's `http.server`
+DAEMONS = {  # the options by which a server leaves the terminal, so that its command ends at once
+    "symfony": {"-d", "--daemon"}, "gunicorn": {"-D", "--daemon"}, "unicorn": {"-D", "--daemonize"},
+    "rails": {"-d", "--daemon"}, "jekyll": {"-B", "--detach"}, "uwsgi": {"-d", "--daemonize"},
+}
 VALUED = frozenset({"--app", "-A", "--env-file", "-e", "--config", "-c"})  # options that stand before a subcommand
 # Programs that only build or watch assets, whatever the name of the script that runs them.
 ASSETS = frozenset({"webpack", "rollup", "esbuild", "tailwindcss", "postcss", "sass", "tsup", "vite", "parcel"})
@@ -98,14 +103,6 @@ class Task:
     name: str
     line: int
     command: str | list[str]
-
-
-def is_config(rel: str) -> bool:
-    """Whether `rel` is at one of the places the specification gives a configuration."""
-    *folders, name = PurePosixPath(rel).parts
-    if name == HIDDEN:
-        return not in_dev_container(rel)
-    return name == FILE and ".devcontainer" in folders[-2:]
 
 
 def base(rel: str) -> str:
@@ -358,19 +355,25 @@ def _script(words: list[str], folder: str | None, context: FactContext, depth: i
     if manifest is not None:
         scripts = manifest["scripts"] if isinstance(manifest.get("scripts"), dict) else {}
     said = selected or words
-    target, _ = npm_wrappers.dispatched(said, scripts)
-    if target is None and PurePosixPath(said[0]).name in ("yarn", "pnpm") and said[1:]:
-        return _serving(said[1:], None if selected else folder, context, depth + 1)  # a dependency's program by its name
-    if target not in scripts:
-        return []
+    tool = PurePosixPath(said[0]).name
+    if tool == "bun" and said[1:2] and said[1] in names:
+        said = [said[0], "run", *said[1:]]  # `bun dev`
+    target, rest = npm_wrappers.dispatched(said, scripts)
+    if target not in scripts:  # yarn, pnpm and `bun run` start a dependency's program by its name
+        program = [target, *rest] if target and tool in ("yarn", "bun") else said[1:] if (
+            target is None and tool in ("yarn", "pnpm")) else []
+        return _serving(program, None if selected else folder, context, depth + 1) if program else []
     if manifest is None:
         return [({}, words[0], words[1:])]
     wireit = manifest.get("wireit")
     rel = posixpath.normpath(posixpath.join(folder, "package.json"))
     wireit = wireit if isinstance(wireit, dict) else None
     commands = npm_start._expanded_commands(target, rel, scripts, wireit, []) or []
-    serving = [(assigned, *one[1:]) for assigned, name, arguments in commands
-               for one in _serving([name, *arguments], folder, context, depth + 1)]
+    if any(name in shell.FOLDER_CHANGERS for _, name, _ in commands):  # its commands run in another package's folder
+        serving = [one for found in _servers(str(scripts[target]), folder, context, depth + 1) for one in found[2]]
+    else:
+        serving = [(assigned, *one[1:]) for assigned, name, arguments in commands
+                   for one in _serving([name, *arguments], folder, context, depth + 1)]
     if serving or target not in names:
         return serving
     known = {*ASSETS, *SERVES_UNLESS, *SERVE_COMMANDS, *MANAGERS, *composer_scripts.SHELL_UTILITIES}
@@ -428,46 +431,77 @@ def _own_port(name: str, arguments: list[str]) -> tuple[bool, int | None]:
     return False, None
 
 
+def _servers(text: str, folder: str, context: FactContext, depth: int = 0) -> list[tuple[str, list[str], list[tuple]]]:
+    """Each command of a shell text started in `folder` that serves an application: how it is left in the background
+    (`shell.place`), its words with its own `PORT`, and `_serving` of it."""
+    found: list[tuple] = []
+
+    def look(words: list[str], variables: dict[str, str], where: str | None, background: str) -> bool:
+        if serving := _serving(words, where, context, depth):
+            found.append((background, [*words, variables.get("PORT", "")], serving))
+        return False  # on to the next one
+
+    procfile._analyze_command(text, serves=look, place=(folder, ""))
+    return found
+
+
 def _start(task: Task, root: str, port: str | None, context: FactContext):
     """`(entry, None, open port)` for a task that serves an application, `(None, (cause, remedy), …)` for one whose
     server Daodan cannot start as written, None for one that serves nothing. The third says that the command states a
     port only its shell or its program knows."""
     said = task.command if isinstance(task.command, str) else shlex.join(task.command)
     masked, opens = _substitutions(said)
-    found: dict = {}
-
-    def serves(words: list[str], variables: dict[str, str], folder: str | None, background: str) -> bool:
-        serving = _serving(words, folder, context)
-        if serving:
-            found.update(serving=serving, background=background, words=[*words, variables.get("PORT", "")])
-        return bool(serving)
-
-    status, read = procfile._analyze_command(masked, serves=serves, place=(root, ""))
-    if status != "ok":
+    found = _servers(masked, root, context)
+    if not found:
         return None
     if opens:
         return None, (f"`{task.name}` starts a server with {', '.join(opens)}, which only the Dev Container tool "
                       "replaces", "Write literal values in the command, or state the start to Daodan."), True
-    if found["background"] == "inner":
-        return None, (f"`{task.name}` leaves its server in the background of a nested shell, which ends at once",
+    background, said_words, serving = next((one for one in found if one[0] != "inner"), found[0])
+    if background == "inner" or any(DAEMONS.get(name, set()) & set(arguments) for _, name, arguments in serving):
+        return None, (f"`{task.name}` leaves its server in the background, and the command itself ends at once",
                       "Write the server as the command itself, in the foreground."), True
+
+    def serves(words: list[str], _variables: dict[str, str], folder: str | None, left: str) -> bool:
+        return left != "inner" and bool(_serving(words, folder, context))
+
+    _, read = procfile._analyze_command(masked, serves=serves, place=(root, ""))
     runner, argv, stated, variables = read
     if isinstance(task.command, list):
         argv = list(task.command)
-    elif found["background"]:  # its shell would end, and the server with it
+    elif background:  # its shell would end, and the server with it
         argv = [*argv[:-1], argv[-1].rstrip() + (" wait" if argv[-1].rstrip().endswith("&") else "\nwait")]
     if port and "PORT" in variables:
         _, (_, _, stated, _) = procfile._analyze_command(masked, serves=serves, env={"PORT": port}, place=(root, ""))
         argv = ["env", f"PORT={port}", *argv]
-    serving = found["serving"]
     unknown = any("$" in word or "`" in word for word in (
-        *found["words"], *(word for _, _, arguments in serving for word in arguments)))
+        *said_words, *(word for _, _, arguments in serving for word in arguments)))
     if stated is None and not unknown:
         own, stated = _own_port(*serving[0][1:])
         stated = stated or npm_start._port(serving)
         unknown = own and stated is None
     entry = {"root": root, "mode": "dev", "runner": runner, "argv": argv, "port": stated, "needs_build": False}
-    return entry, None, unknown
+    return entry, None, unknown or len(found) > 1 or len(serving) > 1  # of two servers, whose is the declared port?
+
+
+def build_args(context: FactContext) -> dict[str, dict[str, str]]:
+    """The literal `build.args` with which the configurations build each Dockerfile of a `.devcontainer` folder."""
+    found = {}
+    for rel in sorted(context.inventory.files):
+        if not is_dev_container_config(rel) or is_template_path(rel):
+            continue
+        try:
+            data, _ = parse(context.inventory.text(rel))
+        except (ValueError, LookupError, RecursionError):  # `run` states it
+            continue
+        build = data.get("build") if isinstance(data.get("build"), dict) else {}
+        name, given = build.get("dockerfile") or data.get("dockerFile"), build.get("args")
+        if isinstance(name, str) and isinstance(given, dict):
+            path = posixpath.normpath(posixpath.join(posixpath.dirname(rel), name))
+            if in_dev_container(path):
+                found.setdefault(path, {key: value for key, value in given.items()
+                                        if isinstance(value, str) and not _substitutions(value)[1]})
+    return found
 
 
 def _packages(rel: str, data: dict, lines: dict) -> list[dict]:
@@ -494,7 +528,7 @@ def _packages(rel: str, data: dict, lines: dict) -> list[dict]:
 def run(context: FactContext) -> FactResult | None:
     """The `starts` and `packages` of every Dev Container configuration of the snapshot (the module's docstring)."""
     configs = sorted(rel for rel in context.inventory.headers
-                     if is_config(rel) and not is_template_path(rel) and not procfile._is_vendored(rel, context))
+                     if is_dev_container_config(rel) and not is_template_path(rel) and not procfile._is_vendored(rel, context))
     if not configs:
         return None
     starts, packages, gaps = [], [], []

@@ -41,3 +41,11 @@ def in_dev_container(rel: str) -> bool:
     """Whether `rel` is a file of a `.devcontainer` folder: a Dockerfile or a Compose file there builds the environment
     the developer works in (containers.dev), never the application."""
     return ".devcontainer" in PurePosixPath(rel).parts[:-1]
+
+
+def is_dev_container_config(rel: str) -> bool:
+    """Whether `rel` is at one of the places the Dev Container specification gives a configuration."""
+    *folders, name = PurePosixPath(rel).parts
+    if name == ".devcontainer.json":
+        return not in_dev_container(rel)
+    return name == "devcontainer.json" and ".devcontainer" in folders[-2:]

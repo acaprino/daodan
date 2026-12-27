@@ -127,7 +127,7 @@ jobs:
             tests/test_codebase_map_flow_coverage.py \
             tests/test_codebase_map_snapshot_partial.py \
             tests/test_codebase_map_snapshot_split.py \
-            tests/test_module_commands.py \
+            tests/test_module_commands.py tests/test_codebase_map_dynamic_app.py tests/test_codebase_map_dynamic_jvm.py \
             tests/test_paths.py \
             tests/test_secrets_security_utilities.py \
             tests/test_security.py \

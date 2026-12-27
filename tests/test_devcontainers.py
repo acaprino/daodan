@@ -9,9 +9,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from daodan.core import ecosystems, engine_pass, languages, modules, premap, snapshot
+from daodan.core import dynamic, ecosystems, engine_pass, languages, modules, premap, snapshot
 from daodan.core.delegated_tasks import commands as commands_task, module_commands
 from daodan.core.dynamic import app, runner as dynamic_runner
+from daodan.core.paths import is_dev_container_config
 from daodan.core.premap import command_nodes, compose, devcontainer, dockerfile, renovate
 from daodan.core.snapshot_store import open_snapshot
 from daodan.formats import catalog as format_catalog, register as file_formats
@@ -138,7 +139,7 @@ def test_the_three_places_of_the_specification_are_in_the_snapshot_with_and_with
     ("devcontainer.json", None), (".devcontainer/a/b/devcontainer.json", None), (".devcontainer/settings.json", None),
     (".devcontainer/.devcontainer.json", None)])
 def test_a_configuration_is_for_the_folder_that_holds_it(rel, folder):
-    assert devcontainer.is_config(rel) is (folder is not None)
+    assert is_dev_container_config(rel) is (folder is not None)
     assert (command_nodes.reader(rel) is not None) is (folder is not None)
     if folder is not None:
         assert devcontainer.base(rel) == command_nodes.folder(rel) == folder
@@ -265,12 +266,19 @@ def test_a_command_that_does_not_serve_is_no_start(tmp_path, command):
     ("streamlit run app.py --server.port 8502", "streamlit", ["streamlit", "run", "app.py", "--server.port", "8502"], 8502),
     ("mkdocs serve -a 0.0.0.0:8011", "mkdocs", ["mkdocs", "serve", "-a", "0.0.0.0:8011"], 8011),
     ("npx serve -l 8012", "npx", ["npx", "serve", "-l", "8012"], 8012),
+    ("yarn run vite --port 5176", "yarn", ["yarn", "run", "vite", "--port", "5176"], 5176),
+    ("bun dev", "bun", ["bun", "dev"], None),
+    ("uvicorn app:app --port 8014 & wait", "uvicorn", ["sh", "-c", "uvicorn app:app --port 8014 & wait"], 8014),
+    ("bash -c 'npm run dev & wait'", "npm", ["sh", "-c", "bash -c 'npm run dev & wait'"], None),
+    (["bash", "-c", "flask run -p 8015 & uvicorn app:app --port 8016"], "uvicorn",
+     ["bash", "-c", "flask run -p 8015 & uvicorn app:app --port 8016"], 8016),
     ("bundle exec puma -b tcp://0.0.0.0:8013", "bundle", ["bundle", "exec", "puma", "-b", "tcp://0.0.0.0:8013"], 8013)])
 def test_a_command_that_serves_is_a_start_with_the_port_it_states(tmp_path, command, runner, argv, port):
     assert _starts(tmp_path, {"postStartCommand": command}) == [(runner, argv, port)]
 
 
-@pytest.mark.parametrize("command", ["nohup bash -c 'npm run dev &'", "(npm run dev &)", ["bash", "-c", "npm run dev &"]])
+@pytest.mark.parametrize("command", ["nohup bash -c 'npm run dev &'", "(npm run dev &)", ["bash", "-c", "npm run dev &"],
+                                     "symfony server:start -d", "gunicorn app:app --daemon", "bin/rails server -d"])
 def test_a_server_a_nested_shell_leaves_in_the_background_is_a_gap(tmp_path, command):
     """That shell ends at once and the server with it, so the start would look like an application that exits."""
     record = _record(tmp_path, {CONFIG: json.dumps({"postStartCommand": command})})
@@ -320,13 +328,15 @@ def test_a_script_is_read_in_the_folder_the_command_enters_and_composer_s_too(tm
 
 @pytest.mark.parametrize(("command", "port"), [
     ("npm ci && cd web && npm run dev", 5175), ("bash -c 'cd web && npm run dev'", 5175), ("(cd web); npm run dev", 4000),
+    ("cd web && npm ci & npm run dev", 4000), ("npm run web", 5175), ("npm start", 5175), ("bun dev", 4000),
     ("cd $APP && npm run dev", None),  # the folder is computed: the script's name alone says that it starts
     ("npm run dev --workspace=web", None), ("npm run dev -w web", None), ("pnpm --filter web dev", None),
     ("yarn workspace web dev", None), ("npm run dev -- --port 5180", 5180)])
 def test_the_script_is_the_one_of_the_folder_and_the_package_the_command_names(tmp_path, command, port):
     [start] = _starts(tmp_path, {"postStartCommand": command}, {
-        "package.json": '{"name": "shop", "scripts": {"dev": "next dev -p 4000"}}',
-        "web/package.json": '{"name": "web", "scripts": {"dev": "vite --port 5175"}}'})
+        "package.json": json.dumps({"name": "shop", "scripts": {
+            "dev": "next dev -p 4000", "web": "cd web && npm run dev", "start": "cd web && npm start"}}),
+        "web/package.json": '{"name": "web", "scripts": {"dev": "vite --port 5175", "start": "vite --port 5175"}}'})
     assert start[2] == port
 
 
@@ -363,6 +373,7 @@ def test_a_declared_port_starts_nothing_and_never_replaces_the_command_s(tmp_pat
             ({"forwardPorts": [3000], "postStartCommand": "uvicorn app:app --port $WEB_PORT"}, [None]),
             ({"forwardPorts": [3000], "postStartCommand": "npm run dev -- --port $WEB_PORT"}, [None]),
             ({"forwardPorts": [3000], "postStartCommand": "PORT=$WEB_PORT next dev"}, [None]),
+            ({"forwardPorts": [3000], "postStartCommand": "flask run & next dev"}, [None]),
             ({"forwardPorts": [3000], "postStartCommand": {"a": "vite", "b": "flask run"}}, [None, None]),
             ({"forwardPorts": [3000], "postStartCommand": {"a": "vite", "b": "flask run -p ${localEnv:API}"}}, [None])]):
         assert [port for _, _, port in _starts(tmp_path / str(index), config)] == ports
@@ -461,6 +472,27 @@ def test_a_lifecycle_command_of_another_shape_is_a_gap_beside_the_others(tmp_pat
 
 
 # ------------------------------------------------------------------ the other readers, dependencies
+
+def test_the_application_s_image_is_the_default_start_beside_a_dev_container(tmp_path):
+    """The command is written for the environment the Dev Container builds: it never replaces the start that Daodan can
+    prepare, and stays a choice of the person."""
+    record = _record(tmp_path, {"Dockerfile": "FROM ruby:4\n", CONFIG: '{"postStartCommand": "bin/rails server"}'})
+    [own] = _own(record, "starts")
+    image = {"root": own["root"], "mode": "image", "runner": "docker", "argv": None, "declared_in": "Dockerfile",
+             "port": 3000, "needs_build": False, "image": {"dockerfile": "Dockerfile", "context": ".", "args": {}}}
+    offered = dynamic.offered(None, {"starts": [own, image]})
+    assert len(offered) == 2
+    assert [one["declared_in"] for one in dynamic.preselected(offered)] == ["Dockerfile"]
+
+
+def test_the_developer_s_dockerfile_is_read_with_the_arguments_of_its_configuration():
+    files = {CONFIG: '{"build": {"dockerfile": "Dockerfile", "args": {"GO": "1.26", "USER": "${localEnv:USER}"}}}',
+             ".devcontainer/Dockerfile": "", "Dockerfile": "",
+             ".devcontainer/api/devcontainer.json": '{"build": {"dockerfile": "../../Dockerfile", "args": {"GO": "1"}}}'}
+    context = SimpleNamespace(stated={}, inventory=SimpleNamespace(files=sorted(files), text=files.__getitem__))
+    assert {one["argv"][1]: json.loads(one["argv"][2]) for one in dockerfile.commands(context)} == {
+        ".devcontainer/Dockerfile": {"GO": "1.26"}, "Dockerfile": {}}
+
 
 def test_the_developer_s_image_is_read_and_starts_nothing():
     answer = {"stages": [{"base": "golang:1.26", "line": 1, "commands": []}]}

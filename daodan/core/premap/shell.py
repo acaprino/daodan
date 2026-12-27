@@ -344,23 +344,31 @@ def _and_commands(node) -> list | None:
 def place(node, source: bytes, cwd: str | None) -> tuple[str | None, str]:
     """Where `node`, a command of `source` started in `cwd`, runs, and how it is left in the background. The folder
     follows each literal `cd` before it in its own shell, and is None where one is computed or conditional. The
-    second is "top" for a statement of the script itself followed by `&`, "inner" for one of a group or a subshell."""
+    second is "top" for a statement of the script itself followed by `&`, "inner" for one of a group or a subshell,
+    and empty where a later `wait` of the same shell keeps it."""
+    def named(one) -> str:
+        name = one.child_by_field_name("name") if one.type == "command" else None
+        return _word(name, source) if name is not None else ""
+
+    def behind(one) -> bool:
+        return one.next_sibling is not None and one.next_sibling.type == "&"
+
     left, above, top = "", [], node
     while top.parent is not None:
-        if not left and top.next_sibling is not None and top.next_sibling.type == "&":
+        if not left and behind(top) and not any(
+                named(one) == "wait" for one in top.parent.children if one.start_byte > top.start_byte):
             left = "top" if top.parent.type == "program" else "inner"
         top = top.parent
         above.append(top)
     for command in _treesitter.nodes_of_types("bash", top, ("command",)):
-        name = command.child_by_field_name("name")
-        if command.start_byte >= node.start_byte or name is None or _word(name, source) not in FOLDER_CHANGERS:
+        if command.start_byte >= node.start_byte or named(command) not in FOLDER_CHANGERS:
             continue
         around, scope = [], command.parent
         while scope not in above:
             around.append(scope)
             scope = scope.parent
-        if any(part.type in OWN_SHELLS for part in around):
-            continue
+        if any(part.type in OWN_SHELLS for part in around) or any(behind(part) for part in (command, *around)):
+            continue  # `cd web && npm ci &` runs in a shell of its own too
         plain = all(part.type == "list" for part in around) and not any(
             child.type == "||" for part in (*around, scope) for child in part.children)
         words = _words(command, source)
