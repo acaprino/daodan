@@ -242,6 +242,7 @@ def score_ui(case: str, held: dict, targets: list[dict], classified: list[dict] 
     other = {(roots[one["unit"]], s) for one in classified or () if one["unit"] in roots for s in one["surfaces"] or ()}
     return {**compared(truth & off, truth & on), "truth": len(truth), "false_off": len({p for p in off if p[0] in plain}),
             "false_on": len({p for p in apps if p[0] in plain}), "said": len(apps),
+            "judged": sum(p[0] in plain | {r for r, _ in truth} for p in apps), "judged_right": len(apps & truth),
             "also_runnable": len(((truth & on) - off) & other), "runnable_right": len(truth & other),
             "project_truth": len({s for _, s in truth}), "project_off": len({s for _, s in truth} & {s for _, s in off}),
             "project_on": len({s for _, s in truth} & {s for _, s in on}), "commands": sum(t["command"] for t in targets)}
