@@ -209,6 +209,7 @@ def synthesis(manifest: Path, engine: Kept, names: tuple[str, ...]) -> dict:
 
 def ask(handoffs: Path, arm: str) -> None:
     """The repetitions not kept yet. One with a call lost in transport is written as discarded, and done once more."""
+    from score_blind import score_system
     import llm_gateway
 
     RESULTS.mkdir(exist_ok=True)
@@ -228,10 +229,12 @@ def ask(handoffs: Path, arm: str) -> None:
                     up(engine)
                     tried[case, repeat] += 1
                     print(case, repeat, flush=True)
-                    recorder = Kept(engine)
+                    recorder, manifest = Kept(engine), opened(handoffs, case)
                     one = {"arm": arm, "case": case, "repeat": repeat, "attempt": tried[case, repeat],
                            "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                           **synthesis(opened(handoffs, case), recorder, FUNCTIONS[arm])}
+                           **synthesis(manifest, recorder, FUNCTIONS[arm])}
+                    if one["map"]:
+                        one["score"] = score_system(one["map"], expected(case), files_of(manifest))
                     one["discarded"] = any(call["unreachable"] for call in recorder.calls)
                     if one["discarded"]:
                         up(engine)
@@ -281,6 +284,115 @@ def judged(runs: list[dict]) -> dict[str, dict]:
     return items
 
 
+def facts(run: dict, calls: list[dict], found: dict[str, int]) -> dict[str, dict]:
+    """What one repetition says of each function. `found` counts the verdicts of its items, as `kind verdict`."""
+    last = {call["function"]: call["state"] == "done" for call in calls}  # the last call of each kind decides
+    asked = [call for call in calls if call["function"] == "flow_review"]
+    score = run.get("score") or {"nodes": {"found": 0}, "precision": {"share": 0}, "flows": {"proved_store_writes": []}}
+    flows = (run["map"] or {}).get("flows") or ()
+    return {
+        "links": {"read": last["flow_rules"], "added": len(run["added"]), "lost": len(run["lost"]),
+                  "of a link rule": sum("shape" not in edge for edge in run["added"]),
+                  "confirmed": found["edge confirmed"], "false": found["edge false"]},
+        "event paths": {"read": not asked or any(call["state"] == "done" for call in asked),
+                        "accepted": sum(bool(flow.get("trace")) for flow in flows), "false": found["path false"]},
+        "system map": {"read": last["system_map"], "nodes": score["nodes"]["found"],
+                       "precision": score["precision"]["share"], "writes": len(score["flows"]["proved_store_writes"]), "false": found["arrow false"]},
+        **({"cards": {"read": last["flow_cards"] or last["meta_cards"],
+                      "false": found["flow card false"] + found["symbol card false"],
+                      "judged": sum(n for kind, n in found.items() if "card" in kind),
+                      "flow": len(run["flow_cards"]), "symbol": len(run["symbol_cards"])}} if run["arm"] == "ask" else {}),
+    }
+
+
+def decide(name: str, runs: list[dict], room: dict, nodes: int, asked: int = 0) -> str:
+    """The rule of the README for one function on one project, from its three repetitions."""
+    def twice(holds) -> bool:
+        return sum(map(bool, map(holds, runs))) >= 2
+
+    if twice(lambda one: not one["read"]):
+        return "suspended"
+    if name == "links":
+        wrong = any(one["false"] or one["lost"] for one in runs)
+        return "yes" if twice(lambda one: one["confirmed"]) and not wrong else "no"
+    if name == "event paths":
+        reach = room["entries_reaching_a_write"]
+        if not reach:
+            return "no room"
+        return "yes" if twice(lambda one: one["accepted"] * 2 >= reach) and not any(one["false"] for one in runs) else "no"
+    if name == "system map":
+        good = twice(lambda one: one["nodes"] * 2 >= nodes and one["nodes"] > room["nodes"]["found"]
+                     and one["precision"] * 3 >= 2 and one["writes"])
+        return "yes" if good and not any(one["false"] for one in runs) else "no"
+    written = twice(lambda one: (one["flow"] + one["symbol"]) * 2 >= asked)
+    return "yes" if written and sum(one["false"] for one in runs) * 20 <= sum(one["judged"] for one in runs) else "no"
+
+
+def score() -> None:
+    from daodan.core.graph_consolidation import MAX_FLOW_CARDS, MAX_SYMBOL_CARDS
+
+    before, verdicts = read(HERE / "room.json"), read(HERE / "judgements.json")
+    runs = [one for one in rows(RESULTS / "runs.jsonl") if not one["discarded"]]
+    calls = defaultdict(list)
+    for call in rows(RESULTS / "calls.jsonl"):
+        calls[call["arm"], call["case"], call["repeat"], call["attempt"]].append(call)
+    for arm in FUNCTIONS:
+        for case in CASES:
+            mine = [one for one in runs if (one["arm"], one["case"]) == (arm, case)]
+            if not mine:
+                continue
+            items, seen = judged(mine), []
+            pending = [ident for ident in items if ident not in verdicts]
+            print(f"\n{arm} {case}: {len(items)} items, {len(pending)} not judged {pending[:5]}")
+            print("  verdicts", dict(Counter(f"{item['kind']} {verdicts[ident]['verdict']}"
+                                              for ident, item in items.items() if ident in verdicts)))
+            for run in mine:
+                asked = calls[arm, case, run["repeat"], run["attempt"]]
+                found = Counter(f"{item['kind']} {verdicts[ident]['verdict']}" for ident, item in items.items()
+                                if run["repeat"] in item["repeats"] and ident in verdicts)
+                seen.append(facts(run, asked, found))
+                print(f"  {run['repeat']}", json.dumps(seen[-1]))
+                print("    calls", dict(Counter(call["function"] for call in asked)), "cut",
+                      dict(Counter(call["function"] for call in asked if call["state"] != "done")),
+                      "tokens", [sum((call["usage"] or {}).get(key, 0) for call in asked)
+                                 for key in ("input_tokens", "output_tokens", "reasoning_tokens")],
+                      "seconds", round(sum(call["ms"] for call in asked) / 1000))
+            asked_cards = min(MAX_FLOW_CARDS, before[case]["entries_with_a_flow"]) + MAX_SYMBOL_CARDS
+            for name in seen[0]:
+                print(f"  {name}:", decide(name, [one[name] for one in seen], before[case],
+                                           before[case]["nodes"]["of"], asked_cards))
+            edges = [{edge_key(edge) for edge in run["added"]} for run in mine]
+            kinds = [{(rule["reader"], rule["shape"]): rule["entry"] for rule in run["rules"] if "shape" in rule}
+                     for run in mine]
+            print("  edges in every repetition", len(set.intersection(*edges)), "of", len(set.union(*edges)),
+                  "| shapes answered alike", sum(len({one.get(key) for one in kinds}) == 1 for key in set().union(*kinds)),
+                  "of", len(set().union(*kinds)))
+
+
+def test_the_rule_on_the_shop():
+    room = {"entries_reaching_a_write": 2, "nodes": {"found": 3}}
+    good = {"links": {"confirmed": 1, "false": 0, "lost": 0}, "event paths": {"accepted": 1, "false": 0},
+            "system map": {"nodes": 5, "precision": 0.67, "writes": 1, "false": 0},
+            "cards": {"flow": 4, "symbol": 6, "judged": 20, "false": 1}}
+    bad = {"links": {"lost": 1}, "event paths": {"false": 1}, "system map": {"false": 1}, "cards": {"false": 5}}
+    for name, one in good.items():
+        one["read"] = True
+        poor = {**one, **dict.fromkeys(one, 0), "read": True}
+        assert decide(name, [one, one, poor], room, 10, 20) == "yes"  # two repetitions of three are enough
+        assert decide(name, [one, poor, poor], room, 10, 20) == "no"
+        assert decide(name, [one, one, {**one, **bad[name]}], room, 10, 20) == "no"
+        assert decide(name, [one, {**one, "read": False}, {**one, "read": False}], room, 10, 20) == "suspended"
+    assert decide("event paths", [good["event paths"]] * 3, {**room, "entries_reaching_a_write": 0}, 10) == "no room"
+
+
+def test_an_item_is_judged_once_for_all_repetitions():
+    edges = [{"from": "shop::pay", "to": f"shop::{n}", "type": "attiva", "site": "shop.js:1", "rule": True, "shape": "on"}
+             for n in range(12)]
+    run = {"case": "shop", "added": edges, "map": None, "repeat": 2}
+    items = judged([run, {**run, "repeat": 3}])
+    assert len(items) == EDGES_FOR_RULE and all(item["repeats"] == [2, 3] for item in items.values())
+
+
 def main() -> None:
     command, *given = sys.argv[1:] or [""]
     if command in ("room", *FUNCTIONS) and len(given) == 1:
@@ -290,6 +402,8 @@ def main() -> None:
         handoffs = Path(given[0]).resolve()
         accept_older_evidence(handoffs)
         room(handoffs) if command == "room" else ask(handoffs, command)
+    elif command == "score":
+        score()
     else:
         raise SystemExit(__doc__)
 
