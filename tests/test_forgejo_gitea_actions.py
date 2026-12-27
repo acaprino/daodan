@@ -291,7 +291,8 @@ def test_a_step_with_matrix_expressions_is_a_suite_only_where_every_row_runs_the
 
 
 def job_of(*runs: str, **matrix) -> dict:
-    return {"runs-on": "ubuntu-latest", "strategy": {"matrix": matrix}, "steps": [{"run": run} for run in runs]}
+    return {"runs-on": "ubuntu-latest", **({"strategy": {"matrix": matrix}} if matrix else {}),
+            "steps": [{"run": run} for run in runs]}
 
 
 @pytest.mark.parametrize("runs,suites", [
