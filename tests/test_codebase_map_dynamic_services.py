@@ -663,7 +663,7 @@ def test_the_steps_a_job_runs_before_its_tests_are_facts_with_where_and_how_gith
     starts (tududi's `npm run backend:test`, its `test`'s), or the entry's runner, in the shell scripts it runs
     too (FastAPI's `uv run bash scripts/tests-start.sh`, whose `scripts/test.sh` runs pytest). Each `run:` step
     before it is a fact: its folder, its text, the variables the workflow, the job and the step give it. The
-    checkout, a toolchain's setup action and Docker Compose's `up` and `down` (its services are the `compose`
+    checkout, the setup of a tool Daodan prepares and Docker Compose's `up` and `down` (its services are the `compose`
     facet's) are not; nothing after the tests is. The test step is a fact with `test` and the variables it gives
     the tests: the workflow's, the job's, the step's and those set on the command that starts the runner, in the
     scripts it runs too (FastAPI's `FASTAPI_ENV=development coverage run -m pytest tests/`)."""
@@ -724,8 +724,8 @@ def test_a_step_before_the_tests_that_daodan_does_not_run_is_a_fact_with_its_cau
 
 @pytest.mark.parametrize("uses", [
     "actions/setup-node@v4", "actions/setup-java@v4", "astral-sh/setup-uv@v6", "oven-sh/setup-bun@v2",
-    "denoland/setup-deno@v2", "gradle/actions/setup-gradle@v4", "seanmiddleditch/gha-setup-ninja@v6",
-    "jwlawson/actions-setup-cmake@v2", "actions-rust-lang/setup-rust-toolchain@v1", "ruby/setup-ruby@v1",
+    "bazelbuild/setup-bazelisk@v3", "gradle/actions/setup-gradle@v4", "seanmiddleditch/gha-setup-ninja@v6",
+    "jwlawson/actions-setup-cmake@v2", "actions-rust-lang/setup-rust-toolchain@v1",
     "android-actions/setup-android@v3", "actions/setup-golang@v1", "carlosperate/setup-arm-none-eabi@v1",
     "Org/Setup_Python@v1", "pnpm/action-setup@v4", "https://code.forgejo.org/actions/setup-node@v4"])
 def test_the_setup_of_a_tool_daodan_prepares_is_no_step_of_the_job(uses):
@@ -734,7 +734,8 @@ def test_the_setup_of_a_tool_daodan_prepares_is_no_step_of_the_job(uses):
 
 @pytest.mark.parametrize("uses", [
     "rhysd/action-setup-vim@v1", "shivammathur/setup-php@v2", "rui314/setup-mold@v1", "docker/setup-buildx-action@v3",
-    "ankane/setup-mariadb@v1", "https://github.com/shivammathur/setup-php@v2",
+    "ankane/setup-mariadb@v1", "hashicorp/setup-terraform@v3", "https://github.com/shivammathur/setup-php@v2",
+    "azure/setup-helm@v4", "ruby/setup-ruby@v1", "denoland/setup-deno@v2",  # mise has them, no suite's container does
     "example/setup-gopher@v1",  # it holds the letters of a tool, not its name
     "swift-actions/setup-swiftlint@v1", "helm/setup-kind@v1",  # the tool is its owner's, not what it sets up
     "example/action-setup@v1", "example/node-cache@v1", "./.github/actions/setup-node"])

@@ -220,8 +220,10 @@ YARN_LOCKS = (f"cat > {YARN_SCRIPT} <<'EOF'\n{YARN_READ}\nEOF\n"
 YARN_NAME = "daodan-yarn-locks"  # the `$0` of the command: what `read` tells its answer by
 NESTING = 10  # the references GitLab resolves within one another
 CHECKOUT = "actions/checkout"  # the checkout of a job: Daodan's copy of the project
-# The names of the tools Daodan prepares itself, the Android SDK (`preparation.android`) among them.
-PREPARED = {*PROJECT_HOSTS, "android", *(name for name, tool in CANON.items() if tool in PROJECT_HOSTS)}
+# The tools Daodan prepares for a suite, by the names an action gives them, the Android SDK (`preparation.android`) too.
+# mise can install Deno, Helm, Ruby and Swift, but no container of a suite asks for them.
+PREPARED = {*PROJECT_HOSTS, *(name for name, tool in CANON.items() if tool in PROJECT_HOSTS),
+            "android", "bazelisk"} - {"deno", "helm", "ruby", "swift"}
 PACKAGE_MANAGERS = ("npm", "yarn", "pnpm", "bun", "npx")  # programs that run a package's scripts, not tests
 # the action's inputs (github.com/docker/build-push-action, action.yml) as the `docker buildx build` options it passes
 BUILD_ACTION = ("docker/build-push-action", {"file": "--file", "target": "--target", "build-args": "--build-arg"})
@@ -1124,7 +1126,7 @@ def _action(uses: str) -> str:
 def _sets_up_toolchain(action: str) -> bool:
     """Whether `action` (`_action`) sets up a tool Daodan prepares itself (`PREPARED`). The tool is in its name
     (`actions/setup-node`, `seanmiddleditch/gha-setup-ninja`) or, where that says only `setup`, in its owner's
-    (`pnpm/action-setup`). Renovate's table of known actions maps some of them to a package: it leaves most out and
+    (`pnpm/action-setup`). Whether the container of the job's suite gets that tool is not asked. Renovate's table of known actions maps some of them to a package: it leaves most out and
     does not say what Daodan prepares."""
     owner, _, name = action.lower().replace("_", "-").rpartition("/")
     words = set(name.split("-"))
@@ -1230,8 +1232,8 @@ def _step_fact(path: str, step: dict, cwd: str, env: dict, program: str | None) 
         if action == CHECKOUT or (not action.startswith(".") and _sets_up_toolchain(action)):
             return None
         said = _safe_include(uses) if "://" in uses else uses  # an address can hold credentials
-        return {**base, "cause": f"it uses {said}: Daodan runs no action but the checkout and the setup of a "
-                                 "tool it prepares"}
+        return {**base, "cause": f"it uses {said}: Daodan runs no action, and the name of this one does "
+                                 "not say that it sets up a tool Daodan prepares"}
     if not isinstance(script, str) or shell.nothing(script):
         return None
     commands = compose.simple_commands(script)

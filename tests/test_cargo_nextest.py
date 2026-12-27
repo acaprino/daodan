@@ -1008,5 +1008,6 @@ def test_a_real_suite_of_nextest_runs_in_kiri_and_its_calls_are_observed(tmp_pat
         assert (run["exit_code"], run["tests"]) == (0, {"passed": 5, "failed": 0})
         assert not {"ci_step_not_run", "ci_step_incomplete"} & {gap["kind"] for gap in gaps}
     else:
-        [neovim] = [gap for gap in gaps if gap["kind"] == "ci_step_not_run" and "action-setup-vim" in gap["detail"]]
-        assert neovim["path"] == ".github/workflows/build.yml#jobs.test.steps.3"
+        neovim = {gap["path"] for gap in gaps  # told for the tests and again for the window
+                  if gap["kind"] == "ci_step_not_run" and "action-setup-vim" in gap["detail"]}
+        assert neovim == {".github/workflows/build.yml#jobs.test.steps.3"}

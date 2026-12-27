@@ -875,11 +875,14 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   (`_apt_platform`) stays beside the names Daodan does not install: those only offered (another job's, those after the
   suite's first test step, those under a condition) and those held back after another command.
 - **Known limits & problems met:**
-  - Daodan runs no action. The setup of a tool it prepares itself (`renovate.PREPARED`: `actions/setup-node`,
-    `pnpm/action-setup`) says nothing. Any other gives `ci_step_not_run`. The tool is read from the action's name: a
-    second one that the action also installs is not told. Until 27 December 2026 the word `setup` was enough to say
-    nothing. Neovide's job installs Neovim with `rhysd/action-setup-vim`: three of its tests failed for the missing
-    `nvim`, and no gap named that step ([run](https://github.com/acaprino/daodan/actions/runs/52087443932)).
+  - Daodan runs no action. One whose name says `setup` and a tool that Daodan prepares (`renovate.PREPARED`:
+    `actions/setup-node`, `pnpm/action-setup`) gives no gap. Any other but the checkout gives `ci_step_not_run`. Until
+    27 December 2026 the word `setup` was enough. Neovide's job installs Neovim with `rhysd/action-setup-vim`: three of
+    its tests failed for the missing `nvim`, and no gap named that step
+    ([run](https://github.com/acaprino/daodan/actions/runs/52087443932)).
+  - Only the action's name is read. `dtolnay/rust-toolchain` and `coursier/setup-action` give a gap although Daodan
+    prepares Rust and sbt. `actions/setup-node` before `go test` gives none, although the container of a Go suite has
+    no Node: tests that start `node` fail there without a cause.
   - `GITHUB_ENV`, `GITHUB_PATH` and `GITHUB_OUTPUT` only work on the CI's own runner -> writing them emits `ci_step_incomplete`.
   - GitLab jobs with `tags` get no verdict and only offer installs.
   - `healthchecks` targets `ubuntu-26.04`: until 26 December 2026 the whole step was held back (`ci_step_not_run`)
