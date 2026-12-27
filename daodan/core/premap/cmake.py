@@ -48,7 +48,7 @@ from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import CLANG_RUNNER
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"
-CACHE_KEYS = ("cmake-file-api-projects-v4",)
+CACHE_KEYS = ("cmake-file-api-projects-v5",)
 COMMAND_NODES = True  # its codemodel (2.11) lists interface libraries too
 DOWNLOAD = (("https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",
              "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0"),
@@ -524,8 +524,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 "name": target["name"], "kind": "cmake-target", "root": folder,
                 "manifest": posixpath.join(folder, FILE).removeprefix("./"),
                 "source_roots": sorted({_folder(s) for s in sources}),
-                "depends_on": sorted({names[d["id"]] for key in LINKS for d in target.get(key, [])
-                                      if d["id"] in names and d["id"] != ref["id"]}),
+                "depends_on": sorted({names[to] for key in LINKS for to in (d.get("id") for d in target.get(key, []))
+                                      if to in names and to != ref["id"]}),  # a plain library (`-lm`) has no `id`
                 "config": config})
             if preset:
                 unit["config"].setdefault("presets", []).append(preset)
