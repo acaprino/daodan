@@ -11,7 +11,8 @@ An entry says so when its group `[Desktop Entry]` is an application (`Type`) tha
 `%u`, a document to open). It says nothing where `Terminal` is true (the program writes in a terminal), and where `Exec`
 has another word: with an option or a subcommand the program can do something else than the start does, and `env`, `sh`
 or `flatpak` run another program. A template whose program is a variable (`Exec=@BIN@`) names no program. Two entries
-of one program that disagree about the terminal say nothing.
+of one program that disagree about the terminal say nothing. `programs` is the same reading for a build tool that says
+which programs it installs (`meson`): the entry tells those with a window among them.
 
 A surface a source states stays. One inferred from the program's imports (`reaches`) becomes declared: the file is the
 project's own word. A program with windows and no entry keeps its start as it was.
@@ -30,7 +31,7 @@ import shlex
 GROUP = "Desktop Entry"
 
 
-def _programs(inventory) -> dict[str, str]:
+def programs(inventory) -> dict[str, str]:
     """The entry that opens each program in a window, by the program's file name."""
     said: dict[str, dict[bool, str]] = {}
     for rel in inventory.files:
@@ -72,10 +73,10 @@ def _program(start: dict) -> str | None:
 def attach(record: dict, inventory) -> None:
     """Put each start of `record` a desktop entry opens on the `desktop` surface."""
     starts = record.get("starts") or ()
-    if not starts or not (programs := _programs(inventory)):
+    if not starts or not (opened := programs(inventory)):
         return
     for index, start in enumerate(starts):
-        entry = programs.get(_program(start))
+        entry = opened.get(_program(start))
         if entry and (start.get("reaches") or not start.get("surface")):
             starts[index] = {**{key: value for key, value in start.items() if key != "reaches"},
                              "surface": "desktop", "surface_declared_in": entry}

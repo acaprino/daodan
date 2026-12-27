@@ -142,6 +142,12 @@ STATED_REMEDY = (
 )
 
 
+def _not_run(on: str) -> str:
+    """Why nothing runs on the surface `on`, one not in `ACTIVE`: what a gap says after its name."""
+    return ("which is for Windows alone, and Daodan's container is Linux" if on == "windows" else
+            "which the exploration does not run yet")
+
+
 def _ui_empty(ui_record: dict | None) -> bool:
     """Whether `ui.json` ran without reporting any valid UI target (DR-D23: decides nothing, leaves a gap)."""
     return (
@@ -177,18 +183,15 @@ def chosen(record: dict) -> dict[str, dict]:
     return {one["root"]: one for one in _defaults((slot(one)[0], one) for one in record.get("starts") or ()).values()}
 
 
-def builds_of(record: dict) -> dict[str, dict]:
-    """The build a start that needs one (`needs_build`) runs first, unless it is a proposal that names its own
-    (`built_by`), by the folder of `record['builds']`: the first by `dynamic.rank`, never `proposto`."""
+def build_of(record: dict, start: dict, root: str) -> dict | None:
+    """The build a `start` that needs one (`needs_build`) runs first, unless it is a proposal that names its own
+    (`built_by`): among `record['builds']` of the folder `root` the first by `dynamic.rank`, never `proposto`, and where
+    two tools build in that folder, that of the start's own."""
     from daodan.core.commands import GRADES
     from daodan.core.dynamic import rank
-    builds: dict[str, dict] = {}
-    for entry in sorted(
-        (entry for entry in record.get("builds", []) if entry.get("grade") != GRADES["assistant"]),
-        key=rank,
-    ):
-        builds.setdefault(entry["root"], entry)
-    return builds
+    return min((entry for entry in record.get("builds") or ()
+                if entry["root"] == root and entry.get("grade") != GRADES["assistant"]),
+               key=lambda entry: (rank(entry), entry.get("runner") != start.get("runner")), default=None)
 
 
 def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
@@ -257,9 +260,9 @@ def unit_root(unit: dict) -> str:
     return posixpath.normpath((unit.get("paths") or ["."])[0])
 
 
-def _deferred(units: list[dict], started: set[str]) -> list[dict]:
+def _deferred(units: list[dict], started: set[str], named: set[tuple[str, str]]) -> list[dict]:
     """Deferred-surface gaps for technologies in `units` whose surface is not in `ACTIVE`, or is one of `STATED` that
-    no start of the folder states."""
+    no start of the folder states. `named` holds each `(folder, surface)` the gap of a start already names."""
     known = _surfaces() if units else {}
     gaps = []
     for unit in units:
@@ -268,7 +271,7 @@ def _deferred(units: list[dict], started: set[str]) -> list[dict]:
             continue
         for ident in unit.get("technologies") or ():
             for surf in known.get(ident, ()):
-                if surf in ACTIVE and surf not in STATED:
+                if surf in ACTIVE and surf not in STATED or (root, surf) in named:
                     continue
                 site = (unit.get("technology_evidence") or {}).get(ident) or {}
                 where = f"in {site['path']}" if site.get("path") else "in its files"
@@ -280,8 +283,7 @@ def _deferred(units: list[dict], started: set[str]) -> list[dict]:
                         f"{declares}, and no start of the folder states the {surf} surface: its {surf} interface "
                         "is not started"
                     ) if surf in ACTIVE else (
-                        f"{declares}, whose {surf} surface the exploration does not run yet: its {surf} interface "
-                        "is not explored"
+                        f"{declares}, on the {surf} surface, {_not_run(surf)}: its {surf} interface is not explored"
                     ),
                     "remedy": STATED_REMEDY if surf in ACTIVE else REMEDY,
                 })
@@ -306,8 +308,8 @@ def _declared_deferred(record: dict, units: list[dict], left_out: set[str]) -> l
             **({"module": unit["id"]} if unit.get("id") else {}),
             "technology": ident, **({"path": path} if path else {}),
             "detail": (
-                f"the module {unit.get('name') or root} declares {ident} {where}, whose "
-                f"{on} surface the exploration does not run yet: its {on} interface is not explored"
+                f"the module {unit.get('name') or root} declares {ident} {where}, on the "
+                f"{on} surface, {_not_run(on)}: its {on} interface is not explored"
             ),
             "remedy": REMEDY,
         })
@@ -339,8 +341,7 @@ def _ui_deferred(
             gaps.append({
                 "kind": kind, "root": root, "technology": ident,
                 "detail": (
-                    f"{root} declares {ident} on the {on} surface, which the exploration does not "
-                    f"run yet: its {on} interface is not explored"
+                    f"{root} declares {ident} on the {on} surface, {_not_run(on)}: its {on} interface is not explored"
                 ),
                 "remedy": REMEDY,
             })
@@ -421,7 +422,6 @@ def plan(
     from daodan.core.commands import GRADES
     from daodan.core.dynamic import deployment, given_port, passive_requested
 
-    builds = builds_of(record)
     preselected = chosen(record)
     starts = preselected if picked is None else _picked(record, picked)
     toolchains = [item for item in record.get("toolchains", []) if item.get("tool") in TOOLCHAINS]
@@ -471,7 +471,7 @@ def plan(
         named = entry.get("built_by") if entry["needs_build"] and entry.get("grade") == GRADES["assistant"] else None
         build = next((one for one in record.get("builds") or () if one.get("declared_in") == named
                       and posixpath.normpath(one.get("root") or ".") == norm_root), None) if named else (
-            builds.get(root) if entry["needs_build"] else None)
+            build_of(record, entry, root) if entry["needs_build"] else None)
         unprepared = [
             (one, why) for one in ({**entry, "surface": on}, build) if one
             for why in [_unprepared(one, node_runtime.toolchains_at(toolchains, norm_root), family(one, record))] if why
@@ -481,8 +481,8 @@ def plan(
                 gaps.append({
                     "kind": f"{DEFERRED}:{on}", "root": root, "path": entry["declared_in"],
                     "detail": (
-                        f"{entry['declared_in']} starts {root} on the {on} surface, which the "
-                        "exploration does not run yet: the app is not started"
+                        f"{entry['declared_in']} starts {root} on the {on} surface, {_not_run(on)}: the app is not "
+                        "started"
                     ),
                     "remedy": REMEDY,
                 })
@@ -556,7 +556,9 @@ def plan(
     quiet = {
         posixpath.normpath(root or ".") for root, entry in starts.items() if stated(entry, ui_by_root) in ACTIVE
     } | left_out
-    gaps += _deferred(units, quiet) + _declared_deferred(record, units, left_out)
+    named = {(posixpath.normpath(gap["root"] or "."), gap["kind"].partition(":")[2])
+             for gap in gaps if gap["kind"].startswith(f"{DEFERRED}:")}
+    gaps += _deferred(units, quiet, named) + _declared_deferred(record, units, left_out)
     gaps += _ui_deferred(ui_by_root, quiet, gaps)
     needs = needs or recipe.Needs(record, project, choices)
     if project is not None or choices is not None:

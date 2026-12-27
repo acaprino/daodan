@@ -65,8 +65,8 @@ If the shop also has a `.tool-versions` with `cmake 3.31.6`, Daodan installs 3.3
   [`tests/test_codebase_map_indexers_clang.py`](../../tests/test_codebase_map_indexers_clang.py),
   [`tests/test_codebase_map_indexers_jvm.py`](../../tests/test_codebase_map_indexers_jvm.py)
 - [CMake 4.4.5 on 24 programs of Ubuntu](../../benchmarks/configure-packages/README.md)
-- [`tests/test_desktop_languages.py`](../../tests/test_desktop_languages.py): the three programs, which run again after
-  this change ([command](../development.md#real-proofs))
+- [`tests/test_desktop_languages.py`](../../tests/test_desktop_languages.py): the three programs, whose windows opened
+  after this change ([run 52098371828](https://github.com/acaprino/daodan/actions/runs/52098371828))
 
 ## Related
 

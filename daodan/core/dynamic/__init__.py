@@ -386,8 +386,13 @@ def offered(module, record: dict, files: list[str] = (), read=None, *, planner=N
 def _start_priority(entry: dict) -> tuple:
     """Ordering among `starts` of the same source: `start` before `dev`/`run`, native starts before container `image`
     starts, and among `image` starts those with a declared port and Compose service first. A Dev Container's command
-    comes last: it is written for the environment that file builds, which Daodan does not bring up."""
+    comes after: it is written for the environment that file builds, which Daodan does not bring up. A start its source
+    states on a surface the step does not run (`app.ACTIVE`: a program for Windows) comes last; one Daodan infers
+    (`reaches`) keeps its place, because `ui.json` can say otherwise (`app.stated`)."""
+    from .app import ACTIVE
     mode = entry.get("mode")
+    if entry.get("surface") not in (None, *ACTIVE) and not entry.get("reaches"):
+        return (4, False, False)
     if is_dev_container_config(str(entry.get("declared_in") or "").rpartition(":")[0]):
         return (3, False, False)
     tier = 0 if mode in (None, "start") else 2 if mode == "image" else 1
@@ -628,7 +633,7 @@ def base(record: dict, found: dict[str, list[dict]]) -> dict:
     has the observer's, and says so in `why`. A test comes after the CI steps its job runs before it (`ci_steps`), in
     its folder: a step with APT packages is a packages item, and a ci_step too where its text runs more than the `:`
     that stands for the installation (`system_packages.extract`), as Kiri runs it; any other step a ci_step. A start
-    that needs a build comes after the build `app.plan` runs first (`app.builds_of`). By folder, then in
+    that needs a build comes after the build `app.plan` runs first (`app.build_of`). By folder, then in
     `module_commands.TYPES`' order; the same item once. `revision` is the identity of the whole plan
     (`module_commands.identity`, as `check`'s): a place that moves moves it."""
     from daodan.core import commands
@@ -657,10 +662,9 @@ def base(record: dict, found: dict[str, list[dict]]) -> dict:
                          declared_in=one["declared_in"],
                          why=None if one["declared_in"] else f"the {one['runner']} convention"))
     own = {**record, "starts": declared(record.get("starts")), "builds": declared(record.get("builds"))}
-    builds = app.builds_of(own)
     for root, entry in app._picked(own, preselected(declared(found.get(APP)))).items():
         folder = slot(entry)[0]
-        if entry.get("needs_build") and (build := builds.get(root)):
+        if entry.get("needs_build") and (build := app.build_of(own, entry, root)):
             plan.append(item("command", folder, argv=build.get("argv"), declared_in=build.get("declared_in"),
                              mode=build.get("mode")))
         plan.append(item("start", folder, argv=entry.get("argv"), surface=entry.get("surface"), port=entry.get("port"),

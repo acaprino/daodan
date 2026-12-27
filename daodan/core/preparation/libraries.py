@@ -56,7 +56,7 @@ import shlex
 import subprocess
 import sys
 import urllib.request
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -287,12 +287,22 @@ def packages(names: Iterable[str], at: Path = TABLE) -> dict[str, list[str]]:
     """The packages the table at `at` gives for each file name of `names` (a library, a typelib): none for a name
     it does not hold. Read on the host, for a name the plan already knows."""
     found: dict[str, list[str]] = {name: [] for name in names}
+    for name, owners in _rows(at):
+        if name in found:
+            found[name] = owners
+    return found
+
+
+def typelibs(namespace: str, at: Path = TABLE) -> list[str]:
+    """The typelibs of `namespace` in the table at `at`, one for each version (`Gdk-3.0.typelib`, `Gdk-4.0.typelib`)."""
+    return [name for name, _ in _rows(at) if name.endswith(".typelib") and name.rpartition("-")[0] == namespace]
+
+
+def _rows(at: Path) -> Iterator[tuple[str, list[str]]]:
     with at.open(encoding="utf-8") as rows:
         for row in rows:
             name, _, owners = row.rstrip("\n").partition("\t")
-            if name in found:
-                found[name] = owners.split()
-    return found
+            yield name, owners.split()
 
 
 def lines(folders: Sequence[str], install: str, at: str, interpreters: Sequence[str] = ()) -> list[str]:

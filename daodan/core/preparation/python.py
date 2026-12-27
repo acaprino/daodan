@@ -523,66 +523,6 @@ def source_builds(packages) -> list[dict]:
             and (name := canonicalize_name(str(one.get("name") or ""))) in SOURCE_BUILDS]
 
 
-# A call `gi.require_version(<string>, <string>)`: PyGObject's «Ensures the namespace gets loaded with the given
-# version» (https://pygobject.gnome.org/guide/api/api.html). Evaluated: PyGObject resolves a namespace only when the
-# line runs, and no tool of PyGObject or of GObject Introspection was found that lists the namespaces a program
-# asks, so the calls are read from the syntax tree. The bare name counts too (`from gi import require_version`); it
-# is not resolved, so a project's own function of that name counts as well (gtimelog's wraps PyGObject's), and a
-# name that is no typelib ends as a line of the log.
-# shortcut: two plain strings alone, not `require_versions` or a call through another name; read them when a case
-# has one.
-REQUIRE_VERSION = "require_version"
-TYPELIB_PART = re.compile(r"[A-Za-z0-9_.-]+")  # GI namespace / version identifier (no whitespace or newlines)
-
-
-def typelibs(project: Path, files) -> list[str]:
-    """The typelib files the Python sources among `files` ask of GObject Introspection, by name:
-    `gi.require_version("Gtk", "3.0")` is `Gtk-3.0.typelib` (`libraries.TYPELIBS`). A file that cannot be read or
-    parsed asks none here: the start then names the typelib it lacks."""
-    from daodan.core import confinement, source_files
-    from daodan.core.languages._treesitter import get_parser, nodes_of_types
-
-    root = Path(project).resolve()
-    asked: set[str] = set()
-    for rel in files:
-        if not rel.endswith(".py"):
-            continue
-        try:
-            path = confinement.safe_subpath(root, rel)
-            read = confinement.read_source(root, path, source_files.MAX_PARSE_BYTES)
-        except (OSError, confinement.ConfinementError):
-            continue
-        if read is None:
-            continue
-        source = read[1]
-        if REQUIRE_VERSION.encode() not in source or (pair := get_parser("python")) is None:
-            continue
-        for call in nodes_of_types("python", pair[0].parse(source).root_node, ["call"]):
-            function, arguments = call.child_by_field_name("function"), call.child_by_field_name("arguments")
-            if function is None or arguments is None:
-                continue
-            named = function
-            if function.type == "attribute":  # gi.require_version
-                owner, named = function.child_by_field_name("object"), function.child_by_field_name("attribute")
-                if owner is None or owner.type != "identifier" or owner.text != b"gi":
-                    continue
-            if named is None or named.type != "identifier" or named.text != REQUIRE_VERSION.encode():
-                continue
-            texts = []
-            for one in arguments.named_children[:2]:
-                if [child.type for child in one.children] != ["string_start", "string_content", "string_end"]:
-                    continue
-                prefix = (one.children[0].text or b"").decode("ascii", "ignore").lower().rstrip("'\"")
-                if "b" in prefix:  # bytes literals are not GI namespace/version strings
-                    continue
-                value = one.children[1].text.decode("utf-8", "replace")
-                if TYPELIB_PART.fullmatch(value):
-                    texts.append(value)
-            if len(texts) == 2:
-                asked.add(f"{texts[0]}-{texts[1]}.typelib")
-    return sorted(asked)
-
-
 def python_vcs(files, read) -> dict:
     """`{names, hosts}` of VCS requirements declared in Python manifests among `files`."""
     from urllib.parse import urlsplit
@@ -791,15 +731,13 @@ def plan(
     built = sorted(declaring)
     system: dict = {}
     if built:
-        from . import libraries, system_packages  # system_packages imports this module
+        from . import system_packages, typelibs  # system_packages imports this module
         names = list(dict.fromkeys(name for distribution in built for name in SOURCE_BUILDS[distribution]))
-        asked = libraries.packages(typelibs(project, [
-            rel for rel in files if any(inside(rel, env) for env in declaring.get("pygobject", ()))]))
-        names += sorted({owners[0] for owners in asked.values() if len(owners) == 1} - set(names))
-        unknown = sorted(name for name, owners in asked.items() if len(owners) != 1)
+        asked, unknown = typelibs.packages(project, [
+            rel for rel in files if any(inside(rel, env) for env in declaring.get("pygobject", ()))])
+        names += [name for name in asked if name not in names]
         system = {"keep_root": True, "setup": [
-            *(f"echo {shlex.quote(f'DAODAN-LIBRARIES {name} is in no single package of the table')} >&2"
-              for name in unknown),
+            *unknown,
             f"{{ export DEBIAN_FRONTEND=noninteractive && {system_packages.UPDATE} && {system_packages.checked_install(names)}"
             f" ; }} >&2 || echo 'DAODAN-MISSING {'+'.join(built)}@ubuntu the system packages of its source build did"
             " not install (prepare.log)' >&2"]}

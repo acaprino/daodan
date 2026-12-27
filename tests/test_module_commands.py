@@ -1045,7 +1045,7 @@ def test_a_start_a_test_a_command_and_packages_are_offered_as_proposals_named_by
 def test_a_start_after_a_command_of_its_folder_runs_that_build_and_nothing_proposed_is_preselected():
     """The nearest command of the start's folder before it in its unit's plan is its build (`built_by`): the record's
     of the same words in that folder, else the one added; a command another unit plans is not. The start is named by
-    both. `app.plan` runs that build with the start the person picks, while the base start keeps `app.builds_of`'s;
+    both. `app.plan` runs that build with the start the person picks, while the base start keeps `app.build_of`'s;
     nothing added is preselected (`dynamic.preselected`)."""
     from daodan.core import dynamic
     from daodan.core.dynamic import app, python
@@ -1113,7 +1113,7 @@ def test_a_start_chosen_with_one_build_or_none_is_not_chosen_with_another():
 def test_a_start_names_no_build_the_person_set_nor_one_its_place_does_not_tell_apart():
     """Where the person set the folder's build, or the record's build of the command's words is at a `declared_in`
     another build of the folder has too (the project file's), the start after it names none: picked, it runs the one
-    `app.builds_of` gives, the person's or the project's, never a proposal it does not name. A project file's build
+    `app.build_of` gives, the person's or the project's, never a proposal it does not name. A project file's build
     alone in its folder is named, and runs with it."""
     from daodan.core import commands as kept
     from daodan.core import dynamic

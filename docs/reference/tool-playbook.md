@@ -655,7 +655,7 @@ only in the environment.
 | Tool | Recognized by | Model & preparation | Correct today & traps |
 | --- | --- | --- | --- |
 | [CMake](build-tools/cmake.md#commands-daodan-runs) (5/5) | `CMakeLists.txt`, `CMakePresets.json` | CMake's configure presets; its File API (`codemodel-v2`, `cache-v2` and `configureLog-v1`); CTest's test list as JSON | Conan/vcpkg pass `-C init.cmake` (vcpkg wins with `choice` gap if both exist). Step 5 disconnects `FetchContent` with `provider.cmake` (fallback Dockerfile replay). `WORKERS=("CMAKE_BUILD_PARALLEL_LEVEL",)`. Multi-executable targets fixed (W2 C4). Only `arm-none-eabi-*` cross-compiler supported (Arm GitLab SHA-256). Note: step 4 and step 5 can use different CMake releases — check both |
-| [Meson](build-tools/meson.md#commands-daodan-runs) (5/5) | `meson.build`, cross files (`[host_machine]`) | `meson setup` with wrap downloads off; `meson introspect` of targets, project info, tests and build files | **Never downloads wraps** ([ADR 11/12](../adr/2026-12-11-configure-meson-without-downloading-wraps.md)). Uses Ninja (`1.13.2`). Failed setup falls back to plain introspection (`model_partial`). Multi-executable targets fixed (W2 C4) |
+| [Meson](build-tools/meson.md#commands-daodan-runs) (5/5) | `meson.build`, cross files (`[host_machine]`) | `meson setup` with wrap downloads off; `meson introspect` of targets, project info, tests, build files and installed files | **Never downloads wraps** ([ADR 11/12](../adr/2026-12-11-configure-meson-without-downloading-wraps.md)). Uses Ninja (`1.13.2`). Failed setup falls back to plain introspection (`model_partial`). Multi-executable targets fixed (W2 C4) |
 | [Autotools](build-tools/autotools.md#commands-daodan-runs) (5/5) | `configure.ac`/`configure.in`, `Makefile.am` | `autoconf` traces; `autoreconf`; an out-of-tree `configure` (exit status preserved, W2); Make's printed database | Uses Bear `3.1.3` (SHA-256 `.deb`) in step 5. Symlinked/unreadable `configure.ac` emits per-file gap (#111). System-interpreter tests under `/usr/*` are skipped by Callgrind |
 | [Conan](build-tools/conan.md#commands-daodan-runs) (5/5) | `conanfile.{txt,py}`, `conan.lock`, `profiles/*` | Renovate reads the manifest; the CMake preparation detects a profile, runs `conan install` without user presets and reads `conan graph info` as JSON | Restores **only beside `CMakeLists.txt`** ([ADR 11/12](../adr/2026-12-11-restore-conan-and-vcpkg-dependencies-only-for-cmake-consumers.md)). Registry `center2.conan.io`. Step 7 passes `-s "&:build_type=Debug"` so the app builds Debug against Release deps |
 | [vcpkg](build-tools/vcpkg.md#commands-daodan-runs) (5/5) | `vcpkg.json` | a host JSON reader (`premap/vcpkg.py`); the CMake preparation runs `vcpkg install` for the `x64-linux` triplet, `vcpkg list` and `x-package-info` | Restores **only beside `CMakeLists.txt`** (`VCPKG_MANIFEST_INSTALL=OFF`). `vcpkg-glibc` SHA-256 verified from GitHub release (`native_tools.py`); registry baseline is not the program version. Needs GitHub host approval |
@@ -725,7 +725,8 @@ Debug mode.
 **Reference tests.** `tests/test_real_compiled_build_tools.py` (gate `BUILD_TOOLS`), `tests/test_codebase_map_premap_cmake.py`,
 `tests/test_codebase_map_premap_meson.py`, `tests/test_codebase_map_premap_autotools.py`,
 `tests/test_codebase_map_premap_vcpkg.py`, `tests/test_codebase_map_premap_bazel.py`,
-`tests/test_preparation_configure_packages.py`, `tests/test_preparation_libraries.py`,
+`tests/test_preparation_configure_packages.py`, `tests/test_preparation_installed_programs.py`,
+`tests/test_preparation_libraries.py`,
 `tests/test_codebase_map_indexers_clang.py` (gate `CLANG`), `tests/test_codebase_map_dynamic_clang.py` (gate `LINKAGE`),
 `tests/test_callgrind_run.py` and `tests/test_tool_progress.py` (gate `CONTAINER`). Re-record models with `tests/fixtures/premap/cmake/record.py` or
 `meson/record.py`.
@@ -1015,8 +1016,17 @@ Page: [desktop windows](../architecture/services/desktop-windows.md)
     - The first `go run` of Fyne or Gio compiles C code past the 90 s of a start: it is built before.
     - In a real container five windows of eight opened at the first try: Fyne, Gio, egui, and JavaFX with Gradle and with
       Maven ([run 52081712394](https://github.com/acaprino/daodan/actions/runs/52081712394)). The other three
-      stopped before the program, at the version of .NET, of CMake and of the JDK. The readers found no control in any of
-      the five.
+      stopped before the program, at the version of .NET, of CMake and of the JDK, and opened after
+      [one correction](../adr/2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md)
+      ([run 52098371828](https://github.com/acaprino/daodan/actions/runs/52098371828)). The readers found no control in the first five.
+    - A program with a window looks for its settings and data where the installation puts them. GLib ends one whose
+      GSettings schema is not installed. `gnome.post_install` checks its tools at the setup and says nothing: without one of
+      them `meson install` runs none of the scripts. Install `desktop-file-utils`, `gtk-update-icon-cache` and
+      `shared-mime-info` before the setup.
+    - Meson's own prefix, `/usr/local`, is not on the path of Ubuntu's Python. `find_installation()` takes the Python that
+      runs Meson, which with mise has no `gi`: a machine file names Ubuntu's.
+    - `libgjs-dev` does not bring the interpreter `gjs`. GNOME Builder's templates name GTK in the sources alone, not in
+      `meson.build`.
   - **Still open** for windows and terminals: the
     [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 

@@ -18,8 +18,10 @@ names. `meson introspect meson.build` reads the build files without configuring.
   - the dynamic step (`dynamic/clang.py`).
 - When the pre-map's configure fails, the pre-map falls back to `meson introspect meson.build`, with a
   `model_partial` gap (`premap/meson.py` `read`).
-- Meson has no dependency restore: its preparation only configures the build folder
-  (`preparation/meson.restores`).
+- Meson has no dependency restore: its preparation configures the build folder (`preparation/meson.restores`) and
+  downloads no subproject. What the
+  [installation of a program with a window](2026-12-27-install-a-program-with-a-window-before-it-starts.md) needs comes
+  from Ubuntu.
 
 ## Alternatives considered
 

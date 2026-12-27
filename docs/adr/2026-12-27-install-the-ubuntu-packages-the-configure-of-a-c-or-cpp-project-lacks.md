@@ -96,6 +96,8 @@ installs `qt6-base-dev` before it builds the till.
   CMake 4.4.5, [`tests/test_preparation_libraries.py`](../../tests/test_preparation_libraries.py)
 - The second run and its facts: `tests/test_codebase_map_container_runner.py`, `tests/test_codebase_map_premap_cmake.py`,
   `tests/test_codebase_map_premap_meson.py`, `tests/test_ci_prerequisites.py`, `tests/test_codebase_map_indexers_clang.py`
+- [`tests/test_desktop_languages.py`](../../tests/test_desktop_languages.py) (`qt`, `gtk`): Daodan installed Qt 6 and GTK 4 in
+  a real container and both windows opened ([run 52098754985](https://github.com/acaprino/daodan/actions/runs/52098754985))
 
 ## Related
 

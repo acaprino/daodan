@@ -52,16 +52,24 @@ and
 ## Programs with a window
 
 `OutputType` says what MSBuild makes: `Exe` is a console program or a server, `WinExe` a program with a window and no
-console. Avalonia's and Uno's templates write `WinExe` for Linux too, so its start is on the `desktop` surface
-([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)). Its preparation installs the X11 and font libraries that Avalonia and Uno load.
+console. Avalonia's template writes `WinExe` for Linux too, so its start is on the `desktop` surface
+([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)). So is a program
+for `net10.0-desktop`, the platform that [Uno's SDK adds](https://platform.uno/docs/articles/features/using-skia-desktop.html)
+for Windows, macOS and Linux. The preparation installs the X11 and font libraries that Avalonia and Uno load.
 
 - A `WinExe` whose target framework is for Windows alone (`TargetPlatformIdentifier`: WPF, Windows Forms, .NET
-  Framework, .NET Core 3.1 and earlier) has no start: Daodan's container is Linux.
+  Framework) is on the `windows` surface. Daodan's container is Linux, so step 7 does not start it and names it in the gap
+  `ui_execution_deferred:windows`. Step 7 starts one program for each folder, so in a folder with another one the gap may
+  not be there.
 - `dotnet run` refuses a project with several target frameworks unless one is named. Daodan names the first one the
-  container can run (`--framework`).
+  container can run (`--framework`), or the first one for Windows where all its programs are for Windows.
+- For .NET Core 3.1 and earlier, out of support, MSBuild answers `Windows` for every project. A `WinExe` there has no
+  start, and nothing says that it is for Windows.
 
 **Example.** The shop's `Till` targets `net10.0` with `OutputType` `WinExe`, and `TillAdmin` targets `net10.0-windows`
-with WPF. Daodan starts `Till` on a private screen and waits for its window. `TillAdmin` has no start.
+with WPF. Daodan starts `Till` on a private screen and waits for its window. It does not start `TillAdmin`: a gap names
+`TillAdmin.csproj` and says that it is for Windows alone. `Kiosk`, an Uno project, targets `net10.0-windows10.0.26100` and
+`net10.0-desktop`: Daodan starts the second.
 
 ## Commands Daodan runs
 

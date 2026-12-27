@@ -76,7 +76,8 @@ others is.
 
 - The packages are installed before the measure. On that revision step 4 had none of them, and a project that requires Qt
   or GTK stopped at its configure. Step 4 now [installs what a configure lacks](../configure-packages/README.md).
-- No program was built or started. `tests/test_desktop_languages.py` does that, in Kiri.
+- No program was built or started. `tests/test_desktop_languages.py` does that, in Kiri, on small invented programs: all
+  ten windows of its first eight projects opened ([result](../../docs/adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md#decision)).
 - SDL 3 and GLFW are only in the unit tests, by the name of their library.
 - KeePassXC and Chocolate Doom are not in the table: they need vcpkg, whose address the machine of the measure refused.
   Nor is OpenTTD: it was left out after four minutes, before its configure, while step 3 was reading its code.

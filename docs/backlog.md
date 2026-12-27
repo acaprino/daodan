@@ -67,7 +67,9 @@ consenso) resta la lacuna dichiarata, con la causa.
     `adb install`/`am start` -> UI Automator (valutare Appium/Maestro) -> `am profile` (strumento per RN/Flutter
     da scegliere). Richiede `/dev/kvm` esposto dal motore (Linux nativo o WSL 2 con virtualizzazione annidata
     attiva); dove manca resta la lacuna `kvm_unavailable`.
-- **Windows nativo** (`surface: "windows"`: WinForms, WPF, WinUI 3, UWP):
+- **Windows nativo** (`surface: "windows"`: WinForms, WPF, WinUI 3, UWP). Il proprietario ha scelto di finire prima Linux
+  (27 dicembre 2026). Per ora Daodan nomina il programma .NET solo per Windows che sceglie in una cartella e dice perché non lo avvia
+  ([regola](reference/build-tools/dotnet.md#programs-with-a-window)). I due gradini qui sotto restano ipotesi:
   - **Gradino leggero** (Wine + `Xvfb`, circa 500 MB, nessun KVM, su consenso): WinForms e WPF compatibili con
     il registratore .NET di Daodan; la misura dice quali partono e quali no.
   - **Gradino completo** per WinUI 3 (Windows App SDK), UWP e il WPF che Wine non regge: nessun compatibility

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from pathlib import Path
+import shlex
 
 from . import libraries
 from .base import PreparationPlan, HOME, IN, OUT, folder
@@ -90,6 +91,19 @@ def desktop(one: dict) -> bool:
 def command_prefix(one: dict) -> str:
     """The words before a command of `one` that give it a fresh X server, for a desktop app; nothing for the others."""
     return f"{PRIVATE_SCREEN} " if desktop(one) else ""
+
+
+def installed(one: dict, install: Sequence[str]) -> list[str] | None:
+    """The command of a desktop start after `install`, its build tool's own installation: a program looks for its
+    settings and its data where that puts them, and GLib ends one whose GSettings schema is not installed
+    (`g_settings_new`, https://docs.gtk.org/gio/ctor.Settings.new.html). It runs with the start and not with the build,
+    which a run with private settings has in another container. An installation that fails says its last lines in the
+    app's log, and the program starts as it is. It copies files in one process, so it takes no shape of the container.
+    None for a start with no window, whose container is not root's."""
+    if not desktop(one):
+        return None
+    return ["sh", "-c", f"said=$({shlex.join(install)} 2>&1) || printf '%s\\n' \"$said\" | tail -n 20 >&2; exec \"$@\"",
+            "sh", *one["argv"]]
 
 
 def used(one: dict) -> bool:

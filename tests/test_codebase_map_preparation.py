@@ -1118,7 +1118,7 @@ def test_the_runner_takes_an_app_s_tool_restore_and_environment_from_the_file_of
         "mise": (app("mise", "mi", ["mise", "run", "serve"]), None),
         "just": (app("just", "ju", ["just", "serve"]), None),
         "task": (app("task", "tk", ["task", "serve"]), None),
-        "meson": (app("meson", "m", ["out/app"], compile_), "meson setup --buildtype=debug --wrap-mode nodownload out"),
+        "meson": (app("meson", "m", ["out/app"], compile_), "meson setup --prefix=/usr --wrap-mode nodownload --buildtype=debug out"),
         "bazel": (app("bazel", "b", ["bazel", "run", "//app:server"]),
                   f"USER=daodan bazel {preparation.bazel.ROOT} --batch fetch //app:server"),
         "sbt": (app("sbt", "s", ["sbt", "run"]), "-Dsbt.supershell=false update compile"),
@@ -1494,7 +1494,7 @@ def test_review_fixes_cover_verify_task_runners_target_argv_root_normalization_a
     own = runner.restored(tmp_path, planned)
     prepare, execute = runner.build_scripts(planned, [], own)
     assert "cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug" in prepare
-    assert "meson setup --buildtype=debug --wrap-mode nodownload build" in prepare
+    assert "meson setup --prefix=/usr --wrap-mode nodownload --buildtype=debug build" in prepare
     assert "fetch //srv:bin" in prepare and "fetch //srv:unit" in prepare
     for manager in ("cmake", "meson", "bazel", "tox"):
         marker = base.failure_marker(manager, ".")
@@ -1554,7 +1554,7 @@ def test_review_fixes_cover_verify_task_runners_target_argv_root_normalization_a
 def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runner_completely(tmp_path):
     import ast
     from daodan.core.dynamic import runner
-    from daodan.core.preparation import base, jvm, node, python
+    from daodan.core.preparation import base, jvm, node, python, typelibs
 
     # Python specialist: packaged editable install, verify checks, version probes, and fallback_family ordering.
     (tmp_path / "svc").mkdir()
@@ -1655,7 +1655,7 @@ def test_python_jvm_and_node_specialists_handle_full_lifecycle_and_decouple_runn
         'other.require_version("Adw", "1")\nrequire_version("Rsvg", "2.0")\n', encoding="utf-8")
     (tmp_path / "elsewhere").mkdir()
     (tmp_path / "elsewhere" / "window.py").write_text('import gi\ngi.require_version("Secret", "1")\n', encoding="utf-8")
-    assert python.typelibs(tmp_path, ["svc/window.py", "svc/pyproject.toml", "svc/gone.py", "../escape.py"]) == [
+    assert typelibs.asked(tmp_path, ["svc/window.py", "svc/pyproject.toml", "svc/gone.py", "../escape.py"]) == [
         "Absent-9.typelib", "Gtk-3.0.typelib", "GtkSource-5.typelib", "Rsvg-2.0.typelib"]  # the bare name too
     asked = python.source_builds(declared)
     assert asked == [{"name": "pygobject", "declared_in": "svc/pyproject.toml#L4"},

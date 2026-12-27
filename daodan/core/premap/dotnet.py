@@ -27,11 +27,13 @@ no `Compile` item: the same command evaluates the `FrameworkReference` items of 
 inner build's naming its target framework. A project whose evaluated `OutputType` is `Exe` is a start,
 `dotnet run --project <file>` in its folder, declared by its project file; no port, no build first (`dotnet run`
 builds), its `program` the `AssemblyName` the SDK names the executable by. One whose `OutputType` is `WinExe`, the type
-of a program with windows and no console, is a start on the `desktop` surface (Avalonia's and Uno's templates write it
-for Linux too), unless its target framework is for Windows alone (`TargetPlatformIdentifier`: WPF, Windows Forms, the
-.NET Framework, and by MSBuild's default .NET Core 3.1 and earlier, out of support): the container cannot run that one,
-and its technology says so. A project with several target frameworks starts on the first its inner builds make an
-executable of for no single platform, `--framework <name>`, which `dotnet run` requires there. The Web SDK needs no
+of a program with windows and no console, is a start on the `desktop` surface (Avalonia's template writes it for Linux
+too), and so is one for the platform `Desktop` of Uno's SDK (`RUNS`). It is on the `windows` surface where its target
+framework is for Windows alone (`TargetPlatformIdentifier`: WPF, Windows Forms, the .NET Framework): the container
+cannot run that one, and step 7 names it with the reason. For .NET Core 3.1 and earlier, out of support, MSBuild
+answers Windows whatever the program opens its windows with: a `WinExe` there is no start. A project with several
+target frameworks starts on the first its inner builds make a program of that the container runs, else on the first for
+Windows where all its programs are, `--framework <name>`, which `dotnet run` requires there. The Web SDK needs no
 property of its own: it sets `OutputType` to `Exe` where the project writes none, and the evaluation gives that value
 (`UsingMicrosoftNETSdkWeb` would add no project that runs: one of the Web SDK that writes `Library` does not run). A
 test project (a `PackageReference` to `TEST_SDK`, the package `dotnet test`
@@ -52,13 +54,16 @@ from daodan.core.premap.origins import origin
 from daodan.core.test_runners import DOTNET_RUNNER
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v7",)
+CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v1")
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it
 PROJECTS = (".csproj", ".fsproj", ".vbproj")
 PROPERTIES = ("AssemblyName", "OutputType", "TargetFramework", "TargetFrameworks", "ManagePackageVersionsCentrally",
               "IsCrossTargetingBuild", "TargetPlatformIdentifier")
+# The platforms of a build that runs on Linux: none, and Uno's, for Windows, macOS and Linux (`TargetPlatformIdentifier` in
+# targets/Uno.Common.Desktop.targets, Uno.Sdk 7.0.22; https://platform.uno/docs/articles/features/using-skia-desktop.html).
+RUNS = ("", "desktop")
 SOLUTIONS = (".sln", ".slnx")  # what `dotnet sln list` reads, and `dotnet test` runs where a folder holds one
 TEST_SDK = "microsoft.net.test.sdk"  # the package that makes a project one `dotnet test` runs (VSTest), case folded
 ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion", "FrameworkReference")
@@ -219,19 +224,29 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
 
 
 def _start(manifest: str, program: str, properties: dict, inner: list[dict]) -> dict | None:
-    """The start of a project MSBuild makes an executable of, None for any other and for one with windows (`WinExe`)
-    that targets Windows alone. `inner` holds its inner builds, in `TargetFrameworks`' order."""
-    chosen = next((one for one in inner if (one.get("OutputType") or "").casefold() in ("exe", "winexe")
-                   and not one.get("TargetPlatformIdentifier")), None)
-    kind = ((chosen or properties).get("OutputType") or "").casefold()
-    if kind not in ("exe", "winexe") or kind == "winexe" and not chosen and (
-            inner or properties.get("TargetPlatformIdentifier")):
+    """The start of a project MSBuild makes an executable of, None for any other. One with windows is on the `desktop`
+    surface, or on `windows` where every program it makes is for Windows. `inner` holds its inner builds, in
+    `TargetFrameworks`' order."""
+    def said(one: dict) -> tuple[dict, str, str | None]:
+        kind, platform = (one.get("OutputType") or "").casefold(), (one.get("TargetPlatformIdentifier") or "").casefold()
+        if (one.get("TargetFramework") or "").startswith("netcoreapp"):  # before .NET 5: MSBuild's default, no statement
+            platform = "" if kind == "exe" else None
+        return one, kind, platform
+
+    programs = [build for build in map(said, inner or (properties,)) if build[1] in ("exe", "winexe")]
+    windows = bool(programs) and all(build[1:] == ("winexe", "windows") for build in programs)
+    chosen = next((build for build in programs if build[2] in RUNS), programs[0] if windows else None)
+    if chosen is None and not inner and programs and programs[0][1] == "exe":
+        chosen = programs[0]
+    if chosen is None:
         return None
+    one, kind, platform = chosen
+    surface = "windows" if windows else "desktop" if kind == "winexe" or platform == "desktop" else None
     return {"root": _folder(manifest), "mode": "run", "runner": "dotnet",
             "argv": ["dotnet", "run", "--project", PurePosixPath(manifest).name,
-                     *(("--framework", chosen["TargetFramework"]) if chosen else ())],
+                     *(("--framework", one["TargetFramework"]) if inner else ())],
             "declared_in": manifest, "program": program, "port": None, "needs_build": False,
-            **({"surface": "desktop"} if kind == "winexe" else {})}
+            **({"surface": surface} if surface else {})}
 
 
 def _feeds(folder: str, result: CommandResult, gaps: list[dict]) -> list[str]:

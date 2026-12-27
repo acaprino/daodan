@@ -1,0 +1,51 @@
+{
+ "versions": {
+  "meson": "1.12.1"
+ },
+ "image": "tests/modal_pytest.py",
+ "runs": [
+  {
+   "command": {
+    "tool": "meson",
+    "argv": [
+     "sh",
+     "-c",
+     "b=$(mktemp -d) && meson setup --prefix=/usr --wrap-mode nodownload \"$b\" >&2 && meson introspect \"$b\" --targets --projectinfo --tests --buildsystem-files --installed"
+    ],
+    "cwd": ".",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\"buildsystem_files\": [\"/work/meson.build\", \"/work/shop-till.in\"], \"installed\": {\"/tmp/tmp.5RHPNdn1M5/shop-scale\": \"/usr/bin/shop-scale\", \"/tmp/tmp.5RHPNdn1M5/shop-till\": \"/usr/bin/shop-till\", \"/work/stock.js\": \"/usr/share/shop/shop-stock\", \"/work/shop-export\": \"/usr/bin/shop-export\", \"/work/shop-report\": \"/usr/bin/shop-report\", \"/work/shop-watch\": \"/usr/libexec/shop-watch\", \"/work/data\": \"/usr/share/applications\", \"shop-stock\": \"/usr/bin/shop-stock\"}, \"projectinfo\": {\"version\": \"1.0.0\", \"descriptive_name\": \"shop\", \"license\": [\"unknown\"], \"license_files\": [], \"subproject_dir\": \"subprojects\", \"meson_version\": null, \"subprojects\": []}, \"targets\": [{\"name\": \"shop-scale\", \"id\": \"shop-scale@exe\", \"type\": \"executable\", \"defined_in\": \"/work/meson.build\", \"filename\": [\"/tmp/tmp.5RHPNdn1M5/shop-scale\"], \"build_by_default\": true, \"target_sources\": [{\"language\": \"c\", \"machine\": \"host\", \"compiler\": [\"cc\"], \"parameters\": [\"-I/tmp/tmp.5RHPNdn1M5/shop-scale.p\", \"-I/tmp/tmp.5RHPNdn1M5\", \"-I/work\", \"-fdiagnostics-color=always\", \"-D_FILE_OFFSET_BITS=64\", \"-Wall\", \"-Winvalid-pch\", \"-O0\", \"-g\"], \"sources\": [\"/work/scale.c\"], \"generated_sources\": [], \"unity_sources\": []}, {\"linker\": [\"cc\"], \"parameters\": [\"-Wl,--as-needed\", \"-Wl,--no-undefined\"]}], \"extra_files\": [], \"subproject\": null, \"dependencies\": [], \"depends\": [], \"win_subsystem\": \"console\", \"installed\": true, \"install_filename\": [\"/usr/bin/shop-scale\"]}], \"tests\": []}\n",
+    "stderr": "The Meson build system\nVersion: 1.13.1\nSource dir: /work\nBuild dir: /tmp/tmp.5RHPNdn1M5\nBuild type: native build\nProject name: shop\nProject version: 1.0.0\nC compiler for the host machine: cc (gcc 12.2.0 \"cc (Debian 12.2.0-14+deb12u1) 12.2.0\")\nC linker for the host machine: cc ld.bfd 2.40\nHost machine cpu family: x86_64\nHost machine cpu: x86_64\nProgram python3 found: YES (/usr/local/bin/python3)\nConfiguring shop-till using configuration\nBuild targets in project: 1\n\nshop 1.0.0\n\n  User defined options\n    prefix   : /usr\n    wrap_mode: nodownload\n\nFound ninja-1.13.2 at /daodan/state/tools/bin/ninja\n",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "meson",
+    "argv": [
+     "meson",
+     "introspect",
+     "meson.build",
+     "--targets",
+     "--projectinfo",
+     "--tests",
+     "--buildsystem-files",
+     "--installed"
+    ],
+    "cwd": ".",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\"projectinfo\": {\"descriptive_name\": \"shop\", \"version\": \"1.0.0\", \"license\": [\"unknown\"], \"license_files\": [], \"meson_version\": null, \"subprojects\": [], \"buildsystem_files\": [\"meson.build\"], \"subproject_dir\": \"subprojects\"}, \"targets\": [{\"name\": \"shop-scale\", \"id\": \"shop-scale@exe\", \"type\": \"executable\", \"defined_in\": \"meson.build\", \"filename\": [\"shop-scale\"], \"build_by_default\": true, \"target_sources\": [{\"language\": \"unknown\", \"machine\": \"host\", \"compiler\": [], \"parameters\": [], \"sources\": [\"/work/scale.c\"], \"generated_sources\": []}], \"depends\": [], \"extra_files\": [], \"subproject\": null, \"installed\": true}]}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  }
+ ]
+}

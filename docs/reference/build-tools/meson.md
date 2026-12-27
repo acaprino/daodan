@@ -21,10 +21,11 @@ Family: [C and C++](families/c-cpp.md).
 | 4 `find_modules` | container (`premap/meson.py`) | `meson setup` of each top folder, then its introspection; beside it the introspection of `meson.build` without a configure; one more setup per cross file | `units` (`meson-target`: type, sources, include folders, `-D` definitions, links, `cross_files`), `command_files`, `builds`, `starts`, `tests` (runner `meson test`, with `count`) |
 | 5 `link_calls` | container | as the [family](families/c-cpp.md#the-compilation-database-is-the-common-product): `meson setup` from the outermost folder that holds a `meson.build` | `compile_commands.json`, then the SCIP index |
 | 7 `run_and_observe` | container (`dynamic/clang.py`) | a debug build, then `meson test` with Valgrind as its wrapper; a top folder whose count is zero is skipped | call sites of observer `dynamic-callgrind-clang` |
-| 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/meson.py`) | starts an executable: setup in the preparation, `meson compile` and the artifact in the execution | the outcome of the start |
+| 7 `run_and_observe` | container (`dynamic/runner.py`, `preparation/meson.py`) | starts a program: setup in the preparation, `meson compile` and the program in the execution, with `meson install` between the two where it has a window | the outcome of the start |
 
 Each `executable` target is a command node `meson compile -C build <name>` and, unless a test runs it, a start (its
-file under `/daodan/state/build/meson-<key>`). Each test is a command node `meson test -C build <name>`.
+file under `/daodan/state/build/meson-<key>`). A script that the project installs among the programs is a start too, where a
+desktop entry opens it ([below](#programs-that-are-not-targets)). Each test is a command node `meson test -C build <name>`.
 
 The setup exit status selects the configured model. If setup fails, a successful plain introspection supplies
 partial information. Machine file diagnostics remain visible in either case.
@@ -37,6 +38,32 @@ Wraps are never downloaded:
 An executable starts on the `desktop` surface when the linker's parameters in Meson's introspection hold a library that
 makes windows. The libraries, the limits and an example are [CMake's](cmake.md#programs-with-a-window). A setup that fails
 gives no parameters, so its programs stay as they were.
+
+Daodan installs a program with a window before it starts it, with `meson install`
+([decision](../../adr/2026-12-27-install-a-program-with-a-window-before-it-starts.md)). Its settings, icons and data are
+then where it looks for them. The setup has `--prefix=/usr`, where Ubuntu itself installs. When the installation fails, its
+last lines are in the app's log and the program starts anyway. An executable target still runs from the build folder: data
+that it looks for beside itself is not there.
+
+**Example.** The shop's `shop-till` reads its title from a GSettings schema that `meson.build` installs. Without the
+installation GLib ends the program at once. Daodan installs it, and the window «Till» opens.
+
+### Programs that are not targets
+
+A GNOME program in Python or JavaScript is a script or a link that Meson installs. It is a start when all of this is true:
+
+- `meson introspect --installed` puts it in `/usr/bin`;
+- it is not the file of an `executable` target;
+- a [desktop entry](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md) of the
+  project opens it, outside a terminal.
+
+The preparation gives it Ubuntu's Python or the interpreter `gjs`, and the package of each library its sources name in
+`gi.require_version("Gtk", "4.0")` or `gi://Gtk?version=4.0`. For `gi://Adw`, with no version, it is the only one Ubuntu
+has. Where Ubuntu has several, as for `gi://Gdk`, the package of another library brings the right one.
+
+**Example.** The shop's `meson.build` installs three Python scripts: `shop-till`, `shop-report` and `shop-export`. The entry
+of `shop-till` opens a window, the one of `shop-report` has `Terminal=true`, and `shop-export` has none. Daodan starts
+`/usr/bin/shop-till` alone.
 
 ## System packages the setup lacks
 
@@ -56,11 +83,11 @@ The first setup stops at the compiler. Daodan installs `valac`, then `libgtk-4-d
 Step 4 (`SETUP`, the plain introspection, `CROSS`):
 
 ```sh
-b=$(mktemp -d) && meson setup --wrap-mode nodownload "$b" >&2 \
-  && meson introspect "$b" --targets --projectinfo --tests --buildsystem-files
-meson introspect meson.build --targets --projectinfo --tests --buildsystem-files
-b=$(mktemp -d) && meson setup --wrap-mode nodownload --cross-file "$1" "$b" >&2 \
-  && meson introspect "$b" --targets --projectinfo --tests --buildsystem-files
+b=$(mktemp -d) && meson setup --prefix=/usr --wrap-mode nodownload "$b" >&2 \
+  && meson introspect "$b" --targets --projectinfo --tests --buildsystem-files --installed
+meson introspect meson.build --targets --projectinfo --tests --buildsystem-files --installed
+b=$(mktemp -d) && meson setup --prefix=/usr --wrap-mode nodownload --cross-file "$1" "$b" >&2 \
+  && meson introspect "$b" --targets --projectinfo --tests --buildsystem-files --installed
 ```
 
 Step 5 (`clang_run.py`, `meson`):
@@ -78,13 +105,16 @@ meson setup --buildtype=debug --wrap-mode nodownload <b> && meson compile -j "$D
   && meson test -C <b> --no-rebuild --timeout-multiplier=0 --wrapper='<valgrind>' --print-errorlogs
 ```
 
-Step 7, start of an executable:
+Step 7, start of a program (step 5 and the tests install nothing, so their setup keeps Meson's own prefix):
 
 ```sh
-meson setup --buildtype=debug --wrap-mode nodownload /daodan/state/build/meson-<key>   # preparation
-meson compile -j "$DAODAN_CPUS" -C /daodan/state/build/meson-<key>                     # execution
-/daodan/state/build/meson-<key>/<artifact>
+meson setup --prefix=/usr --wrap-mode nodownload --buildtype=debug /daodan/state/build/meson-<key>  # preparation
+meson compile -j "$DAODAN_CPUS" -C /daodan/state/build/meson-<key>                                  # execution
+meson install --no-rebuild -C /daodan/state/build/meson-<key>                                       # with a window
+/daodan/state/build/meson-<key>/<artifact>                                                          # or /usr/bin/<script>
 ```
+
+For a script the setup also has `--native-file /daodan/state/tools/meson-python.ini`, which names Ubuntu's Python.
 
 ## Progress
 
@@ -104,8 +134,10 @@ tests.
 - [`daodan/core/premap/meson.py`](../../../daodan/core/premap/meson.py): the model source.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py) (`TOOLS["meson"]`): what the step 4
   run carries.
-- [`daodan/core/preparation/meson.py`](../../../daodan/core/preparation/meson.py): the pins (`NEED`) and the setup
-  of a start (`restores`).
+- [`daodan/core/preparation/meson.py`](../../../daodan/core/preparation/meson.py): the pins (`NEED`), the setup of a start
+  (`restores`) and what an installation needs (`plan`, `command_argv`).
+- [`daodan/core/preparation/typelibs.py`](../../../daodan/core/preparation/typelibs.py): the libraries that Python and
+  JavaScript sources ask of GObject Introspection.
 - [`daodan/core/indexers/clang.py`](../../../daodan/core/indexers/clang.py) (`BUILDS`, `meson_top`) and
   [`clang_run.py`](../../../daodan/core/indexers/clang_run.py) (`meson`, `meson_tools`).
 - [`daodan/core/dynamic/clang.py`](../../../daodan/core/dynamic/clang.py): `meson test` under Callgrind.
@@ -127,10 +159,18 @@ tests.
    configure), so where the setup failed the top folder's own `model_partial` stands for it.
 5. A `meson-target` whose top folder holds no target with a C or C++ source is `runner_not_observed` in step 7.
 6. Command nodes carry no line: the introspection gives the defining file only.
+7. A script has no start where the name in `Exec` is a variable (`Exec=@APP_ID@`), or where the project's own installation
+   script makes it: `--installed` does not list it.
+8. The libraries are read in `.py` and `.js` files. A template (`shop-till.in`) and the older JavaScript form
+   (`imports.gi.versions.Gtk = '3.0'`) are not read.
+9. A script that the project installs as it is, with `#!/usr/bin/env python3`, gets the Python of the tools where the
+   project states a version (`.python-version`, `requires-python`). That one has no `gi`, and the start fails.
 
 ## Tests
 
 - [`tests/test_codebase_map_premap_meson.py`](../../../tests/test_codebase_map_premap_meson.py)
+- [`tests/test_preparation_installed_programs.py`](../../../tests/test_preparation_installed_programs.py)
+- [`tests/test_desktop_languages.py`](../../../tests/test_desktop_languages.py): real windows, on GitHub Actions
 - [`tests/test_codebase_map_indexers_clang.py`](../../../tests/test_codebase_map_indexers_clang.py)
 - [`tests/test_codebase_map_dynamic_clang.py`](../../../tests/test_codebase_map_dynamic_clang.py)
 - [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py)

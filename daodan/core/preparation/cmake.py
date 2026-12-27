@@ -7,6 +7,7 @@ import posixpath
 import shlex
 from types import SimpleNamespace
 
+from . import display
 from .base import PreparationPlan, IN, T, TAR, failure_marker, folder, guarded, restore_log, runs
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
@@ -50,6 +51,14 @@ def oldest(item: dict) -> bool:
 
 def used(one: dict) -> bool:
     return runs(one, "cmake")
+
+
+def command_argv(entry: dict) -> list[str] | None:
+    """A program with a window starts installed (`display.installed`), where the configure's prefix says."""
+    build = entry.get("build") or {}
+    if entry.get("runner") == build.get("runner") == "cmake" and (into := _build_dir(build)):
+        return display.installed(entry, ["cmake", "--install", into])
+    return None
 
 
 def _top(build: dict) -> str:

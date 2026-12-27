@@ -255,7 +255,7 @@ ones in `ACTIVE` and records a gap for the others.
 | `web` | Active | Headless Chromium with Playwright |
 | `webview` | Active | Electron through Playwright's `_electron` pilot, Tauri through WebKitGTK's Web Inspector (`webkit.cjs`) |
 | `desktop` | Active, only where a start or a `ui.json` target states it (`STATED`), or where what starting a Python program runs uses a desktop toolkit, walked on Python's graph of `link_calls` (scip-python): what importing its module runs and what its function calls (`script_discovery/launchers.py`, `reaches`; the same walk puts a start on any surface the registry gives the toolkit it reaches, `tui` or `webview` too), unless `ui.json` ran and gives the folder no desktop target (`app.stated`) | The start runs on a private X11 display, inside a session bus of its own, and is ready when a window is visible (`DAODAN_READY_WINDOW=1`, `window_probe.py`): any window, a splash screen or an error dialog too. Its controls are then read by the reader of its toolkit ([Desktop windows](../services/desktop-windows.md#readers)): Tk's own `send` for a Tk application (`window_tk.py`), the accessibility bus for the others (`window_reader.py`, AT-SPI: Qt 6, GTK 3 and GTK 4 put them there; Kivy and Dear PyGui put none). A Python start runs under the call recorder: the calls made until the window showed are saved as observed edges of the run `app`, apart from the tests' (`edge_store.RUNS`); each start's replace only its own (`app.startup`). Where the exploration is asked, the driver presses each control a press is the use of (a button, a menu item, a check box, a tab), through the reader that read it, between two marks of the recorder (`pressWindow`, `app.cjs`): the presses are kept as one page of the exploration, `window:/`, and a pressed control whose interval holds calls of the project is an observed entry as a page's control is. One start and one reading: a press that ends the app leaves the controls after it unpressed, and what a press reveals (a dialog, a second window) is not read again |
-| `tui`, `android`, `ios`, `windows` | Deferred, whether a module's technology, a platform target of the pre-map (`record['targets']`) or a `ui.json` target names it | Not run: the gap `ui_execution_deferred:<surface>` names the folder, the technology and, where known, the module and the file that declares it |
+| `tui`, `android`, `ios`, `windows` | Deferred, whether a start, a module's technology, a platform target of the pre-map (`record['targets']`) or a `ui.json` target names it | Not run: the gap `ui_execution_deferred:<surface>` names the folder and, where known, the technology, the module and the file that declares it. A start's own gap takes the place of its technology's |
 
 - **Which surface a start runs on (`app.surface`):** the surface the start states, else the first surface of its
   folder (`app.surfaces`: the `ui.json` targets of the folder when `ui.json` ran, else the technologies of the
@@ -384,7 +384,8 @@ failed for this reason alone, so do not read it as a defect of the shop.
 
 **Example.** The shop also has an Android app in `mobile/`. Daodan starts the web page and not the phone app, because
 it runs no emulator. The gap `ui_execution_deferred:android` names the folder and the file that declares the app. The
-phone app was not tried, so the map says nothing about whether it works.
+phone app was not tried, so the map says nothing about whether it works. The shop's `TillAdmin`, written in .NET with WPF,
+has the gap `ui_execution_deferred:windows` for the same reason: it is for Windows alone, and Daodan's container is Linux.
 
 [Gap kinds](../../reference/gap-kinds.md#run_and_observe) has more examples: a test that fails, a missing service, a
 page behind a login.
