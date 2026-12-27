@@ -26,7 +26,7 @@
 - [x] Riesame IA dopo Kiri: misurato su 18 progetti e scartato ([§1.2 della specifica](../specs/proposed/ia-revisione-cumulativa.md#12-perché-non-riesaminare-dopo-lesecuzione)).
 - [x] Linea di zero senza IA [`benchmarks/step4-baseline/`](../../benchmarks/step4-baseline/README.md): tutti i 254 casi acquisiti in modalità `fast` e harness a 32 shard pronto per `container`.
 - [x] Misura delle quattro chiamate del passo 4, senza container ([`benchmarks/step4-value/`](../../benchmarks/step4-value/README.md#result), PR 278) e decisione del proprietario del 27 dicembre. `daodan.ui` porta le interfacce giuste da 5 a 33 su 40: resta. La selezione di `runnable` toglie dal piano da 28 a 30 dei 35 moduli che non si avviano: resta. Il tipo dei moduli è giusto nel 75–79% delle risposte: si riprogetta. Le domande di `stack_review` non contengono nessuna delle 638 tecnologie mancanti: spento. `hosts` non ha lettori nella mappa né nell’App: spento.
-- [ ] Spegnimento di `hosts` e `stack_review` nella pipeline: in una pull request a parte, con il suo ADR accettato.
+- [x] Spegnimento di `hosts` e `stack_review` nella pipeline: le chiede solo `daodan delegate` ([ADR](../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
 
 ## Incrementi in ordine di priorità
 
@@ -75,7 +75,7 @@ Priorità **3 (Efficacia)**. Sposta i classificatori statici da `FindModules.run
   5. `stack_review`: spento per la decisione del 27 dicembre, qui non si chiama. Invocarlo solo per i moduli che dopo l’incrocio dell’incremento 1.1 hanno ancora una domanda verificabile (`can_change`: conflitto o ambito ambiguo con ≥2 siti indipendenti) è una proposta da riportare al proprietario dopo quella misura.
   6. `hosts`: spento per la stessa decisione (gli host letterali restano in `technologies.json` come `mentioned`; il giudizio sui siti dinamici con chiamata + costanti segue I1–I2 di [`indirizzi-e-connessioni.md`](indirizzi-e-connessioni.md) al passo 6).
 - [ ] **Compatibilità con `discovery_only=True` e `fast_scan=True`:** provare in test che `discovery_only=True` (passi 3, 4, 6, 9) esegua le classificazioni a fine passo 6 senza richiedere il passo 5, e che `fast_scan=True` continui a scrivere solo `stub` senza chiamare Mukade.
-- [ ] **ADR e documentazione dell’incremento 2:** sostituire la collocazione al passo 4 nell’[ADR del 23 dicembre](../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) secondo le regole di [`docs/adr/README.md`](../adr/README.md), aggiornare [`pipeline-contract.md`](../specs/pipeline-contract.md), [passo 4](../architecture/steps/04-find-modules.md), [passo 6](../architecture/steps/06-find-entry-points.md), [punti di contatto con l’IA](../architecture/services/ai-touchpoints.md) e rigenerare in CI se necessario l’albero `docs/pipeline/` verificando `Verify`.
+- [ ] **ADR e documentazione dell’incremento 2:** sostituire la collocazione al passo 4 nell’[ADR del 23 dicembre](../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) secondo le regole di [`docs/adr/README.md`](../adr/README.md), aggiornare [`pipeline-contract.md`](../specs/pipeline-contract.md), [passo 4](../architecture/steps/04-find-modules.md), [passo 6](../architecture/steps/06-find-entry-points.md), [punti di contatto con l’IA](../architecture/services/ai-touchpoints.md) e rigenerare in CI se necessario l’albero `docs/pipeline/` verificando `Verify`.
 
 ---
 

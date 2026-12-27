@@ -4,7 +4,7 @@
 
 > **Contract:** [Pipeline contract](../../specs/pipeline-contract.md) ·
 > **Decisions:** [every model through Mukade, harnesses through Vago](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md),
-> [configured AI profiles across non-mechanical steps](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md),
+> [configured AI profiles across non-mechanical steps](../../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md),
 > [code gathers, the model judges, a person confirms](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md),
 > [no edge from a model](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) ·
 > **Related:** [Secrets and masking](secrets-and-masking.md) · [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) ·
@@ -146,8 +146,8 @@ For each touchpoint: where it is, what goes in, what comes out, how it is checke
 |---|---|---|---|---|---|
 | Registry records written by a model | shipped `daodan/data/registry-additions.json`, records `by: model` | nothing of the project | `type`, `name`, `kind`, `site` of registry entries (`registry_build.apply_additions`) | `registry_build.check` (shape only) | always present: shipped data |
 | Engine probe | `App.probe` → `engines.probe` | a fixed sentence with a random word, nothing of the project | `{engine, reachable, tools, detail}`, not kept | the word is in the answer | refused: no engine to try |
-| Host review | `find_modules` → `hosts.ensure`, `daodan delegate hosts` | masked, numbered catalogue sites from the verified scan | `hosts-box.json` | schema and in-batch site citations, no free text or new signs | stub, no calls |
-| Stack review | `find_modules` → `stack_review.ensure` (`CALLS = 64`, guidance on), `daodan delegate stack_review` | masked, numbered questions and sites of one module from the verified Step 4 records | `stack-review-box.json`: proposals overlaid by `technologies.runtime_stack` and `visual.build_envelope` (`status: inferred`, `provenance: model`) | schema, then `stack_review.check`: the question's own citations and the sites each decision needs | stub, no calls |
+| Host review | On request only: `daodan delegate hosts` | masked, numbered catalogue sites from the verified scan | `hosts-box.json`, which no view reads | schema and in-batch site citations, no free text or new signs | stub, no calls |
+| Stack review | On request only: `daodan delegate stack_review` (`CALLS = 64`, guidance on) | masked, numbered questions and sites of one module from the verified Step 4 records | `stack-review-box.json`, which no view reads | schema, then `stack_review.check`: the question's own citations and the sites each decision needs | stub, no calls |
 | [UI detection](#ui-detection-model) | `find_modules` → `ui_context.ensure`; standalone `daodan ui detect` | masked packet of at most 20,000 characters | `ui.json`: targets and proposed starts | `--schema`, `daodan/ui/validate.py` | stub record, gap `ui_model_unavailable` |
 | `runnable` task | `find_modules` → `runnable.ensure` (reused by `module_commands.ensure`), `daodan delegate runnable` | masked module rows | `runnable-box.json`: module category, kind, surfaces, `runnable` and description overlaid on `runtime_stack`, MCP, pre-map view and `visual.build_envelope` | schema, then `runnable.check` | stub record, `box_engine_unavailable` |
 | Module proposals | MCP `codebase_map_modules(proposals=…)` → `modules.propose` | what the assistant read over MCP (masked) | `proposals.json` (`daodan/module-proposals/v1`) | `module_records.validate_modules` | nothing is proposed |

@@ -226,8 +226,6 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
         for lib, row in zip(module.get("libraries", []), units[-1]["dependencies"]):
             if lib.get("id") and row.get("installed_version"):
                 installed_versions[lib["id"]].add(row["installed_version"])
-        scopes = module.get("technology_scopes") or {}
-        challenged = {item["id"]: item for item in module.get("challenged_technologies") or () if isinstance(item, dict) and item.get("id")}
         for ident in module.get("technologies", []):
             found = known.get(ident)
             if found is None:
@@ -236,29 +234,11 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
             if sign is None:  # older records did not retain the module's declaring site
                 signs = (s for s in found.get("signs", []) if module_declaration(s))
                 sign = library_sources.get(ident) or next((s for s in signs if any(inside(s["path"], path) for path in paths)), {})
-            review_meta = {}
-            if ident in scopes:
-                review_meta = {"scope": scopes[ident], "review": "supported", "review_provenance": "model"}
-            elif ident in challenged:
-                review_meta = {"scope": challenged[ident].get("scope") or "unknown", "review": "challenged", "review_provenance": "model"}
             technologies.append({"name": found["name"], "category": found.get("category") or "tecnologia",
                                  "source": (sign.get("path") or "") + (f":{sign['line']}" if sign.get("line") else ""),
                                  **({"version": next(iter(installed_versions[ident]))} if len(installed_versions[ident]) == 1 else {}),
-                                 "unit": root, "state": "recognized", **review_meta,
+                                 "unit": root, "state": "recognized",
                                  **({"mark": ident} if ident in logos else {})})
-        for sug in module.get("suggested_technologies") or ():
-            cited = (sug.get("cited") or [{}])[0]
-            cite_src = (cited.get("path") or "") + (f":{cited['line']}" if cited.get("line") else "")
-            technologies.append({
-                "name": sug["name"],
-                "category": sug.get("category") or "tecnologia",
-                "source": cite_src,
-                "unit": root,
-                "state": "inferred",
-                "provenance": "model",
-                "scope": sug.get("scope") or "unknown",
-                **({"mark": sug["id"]} if sug.get("id") in logos else {}),
-            })
         technologies.extend({"name": tool["tool"], "category": "toolchain", "version": tool.get("version") or "",
                              "source": tool["declared_in"], "unit": root, "state": "declared"}
                             for tool in module.get("toolchains", []))

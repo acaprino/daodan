@@ -10,9 +10,8 @@ joins them). A historical sign, a host hint or a model answer
 is no site. `asked` sends one call per module, at most `CALLS` a snapshot, each within `CHARS` characters with the
 longest instructions counted. `check` keeps an answer only where its decision cites the sites it needs, and the record
 beside the snapshot holds proposals. Nothing here changes `stack.json`, `technologies.json`, a plan, a tool, an
-approval or a graph, and nothing of the project runs. `find_modules` asks it after the host review, on by default with
-the guidance (`ON`); with no engine set it writes a stub and calls nothing. `daodan delegate stack_review` asks it
-too.
+approval or a graph, and nothing of the project runs. No step asks it: `daodan delegate stack_review` does, with the
+guidance (`ON`); with no engine set it writes a stub and calls nothing.
 """
 from __future__ import annotations
 
@@ -86,7 +85,7 @@ def _system(guidance) -> str:
 # What a call can spend on its rows: the longest instructions (every guidance) and the schema are reserved first, so the
 # arms with and without guidance select the same questions and evidence.
 RESERVED = len(delegated_tasks.instruction(_system(GUIDANCE), OUTPUT, None))
-ON = tuple(sorted(GUIDANCE))  # the guidance an analysis asks with: on by default (the owner, 2026-12-18)
+ON = tuple(sorted(GUIDANCE))  # the guidance a request asks with: on by default (the owner, 2026-12-18)
 
 
 def _value(text) -> str | None:

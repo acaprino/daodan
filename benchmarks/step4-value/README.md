@@ -2,7 +2,11 @@
 
 ## Status
 
-Measured on 27 December 2026 with no container. The owner decides on the [outcome](#result).
+Measured on 27 December 2026 with no container. The owner accepted the [outcome](#result) the same day: `daodan.ui` and the
+selection of `runnable` stay, `hosts` and `stack_review` are
+[off in the analysis](../../docs/adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
+The redesign of the kind of `runnable`, also accepted, waits: [a later count](#runnable) shows that this measure does not
+settle it.
 
 ## Question
 
@@ -128,8 +132,24 @@ model names it. With the model off it is not in the map.
 
 ### `runnable`
 
-A third of the wrong kinds are one confusion, a `workspace` called `app` (13 of 38 in the three repetitions). The selection
-keeps 19, 22 and 21 of the 22 modules that start and removes 28, 28 and 30 of the 35 that do not. The signal without a
+**The kind.** A third of the wrong kinds are one confusion, a `workspace` called `app` (13 of 38 in the three repetitions).
+A count made after the outcome gives the cause. With no container Daodan does not split 15 of the 57 modules: their row
+holds other modules of the reference too, and the model is asked for one kind of all of them.
+
+| Kinds right | Repetition 1 | 2 | 3 |
+| --- | --- | --- | --- |
+| Rows of one module, 42 | 36 (86%) | 38 (90%) | 37 (88%) |
+| Rows that hold more modules, 15 | 7 | 7 | 8 |
+
+On the rows of one module the kind is above the 80% of the rule. The split was chosen after seeing the errors, so it does
+not change the outcome of the rule. It says what to measure before a redesign: the same question on the modules of a run
+in the container.
+
+**Example.** The shop's repository holds a storefront and an API, declared to the build tool in a way only the container
+reads. Without it Daodan has one module for the whole repository and the model calls it an app. The reference has a
+workspace and two modules, so the answer counts as wrong.
+
+**The selection** keeps 19, 22 and 21 of the 22 modules that start and removes 28, 28 and 30 of the 35 that do not. The signal without a
 model (a declared start or an entry) keeps 12 and removes 24. The modules lost are `glow`, `gum` and `typer`, programs called libraries or
 tooling.
 

@@ -172,10 +172,8 @@ Steps 6 and 8, with the request's name first (`flow_cards: …`).
 | `box_modules_dropped` | `runnable.py` | an answer for a unit that does not exist or is answered twice | |
 | `box_module_inconsistent` | `runnable.py` | an answer breaks the classification constraints, or says `runnable: false` with no classification; the module stays in the plan | |
 | `box_modules_unanswered` | `runnable.py`, `commands.py`, `module_commands.py` | units left without an answer | none: the next run asks the task again |
-| `box_hosts_failed` | `pipeline/__init__.py` | the review of the service addresses raised inside `find_modules`; only the exception's type is said | |
 | `box_hosts_dropped` | `hosts.py` | an answer cites an address twice or one that was not asked | |
 | `box_hosts_unanswered` | `hosts.py` | addresses left without an answer | |
-| `box_stack_review_failed` | `pipeline/__init__.py` | the stack review raised inside `find_modules`; only the exception's type is said, and module discovery goes on | analyse again |
 | `box_stack_review_dropped` | `stack_review.py` | an answer cites another question's site, cites a site twice, repeats a question or lacks the sites its decision needs; `detail` names which | |
 | `box_stack_review_unanswered` | `stack_review.py` | questions asked and given no answer | ask again: the next request retries them |
 | `box_stack_review_questions_skipped` | `stack_review.py` | questions left out by the budget (4 calls of 12,000 characters) | |

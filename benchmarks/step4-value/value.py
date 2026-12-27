@@ -212,6 +212,17 @@ def paired(case: str, rows: list[dict]) -> list[tuple[dict, dict]]:
     return [(one, row) for one, row in found if used[row["unit"]] == 1]
 
 
+def merged(case: str, rows: list[dict]) -> set[str]:
+    """The units that hold the folder of another reference module with no row of its own: Daodan did not split them, so
+    their row describes more than the module it is paired with."""
+    from daodan.core.module_taxonomy import norm_root
+    roots = {row["root"] for row in rows}
+    missing = [root for one in read(EXAMPLES / case / "graph.json")["modules"]
+               if (root := norm_root(one.get("root"))) not in roots]
+    return {row["unit"] for row in rows for root in missing
+            if row["root"] == "." or root.startswith(row["root"] + "/")}
+
+
 def interfaces(case: str) -> tuple[set, set]:
     """The folder and surface of each interface of the reference, and the folders where it has modules and no interface."""
     from daodan.core.module_taxonomy import norm_root
@@ -251,13 +262,15 @@ def score_ui(case: str, held: dict, targets: list[dict], classified: list[dict] 
 def score_runnable(case: str, held: dict, answer: list[dict]) -> dict:
     """The selection is `runnable.units`: a «does not run» its own classification contradicts leaves the module in."""
     from daodan.core.module_taxonomy import validate_module_classification
-    said = {one["unit"]: one for one in answer}
+    said, many = {one["unit"]: one for one in answer}, merged(case, held["modules"])
     out = Counter()
     for truth, row in paired(case, held["modules"]):
         one = said.get(row["unit"])
         out["modules"] += 1
         out["answered"] += one is not None
         out["kind"] += one is not None and one["kind"] == truth["kind"]
+        out["whole"] += row["unit"] not in many
+        out["kind_whole"] += row["unit"] not in many and one is not None and one["kind"] == truth["kind"]
         out["described_by_tools"] += row["described"]
         which = "starts" if truth["runnable"] else "still"
         out[which] += 1
@@ -455,11 +468,19 @@ def test_an_interface_is_recovered_lost_or_invented():
 
 def test_a_module_without_an_answer_stays_in_the_plan():
     pair = [({"kind": "service", "runnable": True}, _held()["modules"][0])]
-    with mock.patch(f"{__name__}.paired", return_value=pair):
+    with mock.patch(f"{__name__}.paired", return_value=pair), mock.patch(f"{__name__}.merged", return_value=set()):
         out = {"unit": "shop", "category": "module", "kind": "library", "surfaces": [], "runnable": False}
         assert score_runnable("x", _held(), [])["starts_kept"] == 1
         assert score_runnable("x", _held(), [out])["starts_kept"] == 0
         assert score_runnable("x", _held(), [{**out, "kind": "service"}])["starts_kept"] == 1  # it contradicts itself
+
+
+def test_a_unit_that_holds_a_module_daodan_did_not_split_is_merged():
+    truth = {"modules": [{"root": "."}, {"root": "web"}, {"root": "api"}, {"root": "api/worker"}]}
+    with mock.patch(f"{__name__}.read", return_value=truth):
+        rows = [{"unit": name, "root": name} for name in (".", "web", "api")]
+        assert merged("x", rows) == {".", "api"}
+        assert merged("x", [*rows, {"unit": "worker", "root": "api/worker"}]) == set()
 
 
 def test_the_sample_is_fixed_and_unseen():

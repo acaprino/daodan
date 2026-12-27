@@ -127,13 +127,12 @@ class ReadCode(Step[SnapshotContext]):
 
 
 class FindModules(Step[Context]):
-    TASKS = ("hosts", "stack_review", "runnable")
+    TASKS = ("runnable",)
     NAME, INPUTS, OPTIONAL = "find_modules", ("inventory", "stack"), ("stack",)
     PRODUCTS = {
         "modules": Product({"count": COUNT}, lambda r: {"count": r["modules"]}),
         "premap": Product({"units": COUNT, "gaps": COUNT}, lambda r: {"units": r["units"], "gaps": r["gaps"]}),
         "technologies": Product({"count": COUNT}, lambda r: {"count": r["technologies"]} if "technologies" in r else None),
-        "hosts": Product({}, lambda r: {} if r.get("hosts_ready") else None),
         "ui": Product({}, lambda r: {} if r.get("ui_ready") else None),
     }
     DISCOVERY = True
@@ -179,7 +178,6 @@ class FindModules(Step[Context]):
         from daodan.core import stack_recognition
         from daodan.core import technologies
         from daodan.core import ui_context
-        from daodan.core.delegated_tasks import hosts, stack_review
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
         bus, manifest = context.bus, context.manifest
         from daodan.core.snapshot_store import open_snapshot
@@ -217,40 +215,7 @@ class FindModules(Step[Context]):
         import os
         from daodan.core import delegated_tasks
         fast_env = FindModules._fast_env() if context.fast_scan else None
-        hosts_ready = ui_ready = False
-        if isinstance(found, dict):
-            try:
-                if fast_env is not None and not os.environ.get(f"{delegated_tasks.ENV}{hosts.NAME.upper()}"):
-                    existing = hosts.recorded(manifest, found)
-                    if existing and existing["state"] == "ran" and not any(
-                            g.get("kind") == "box_engine_failed" for g in existing.get("gaps") or ()):
-                        review = existing
-                    else:
-                        review = hosts.ensure(manifest, record=found, environment=fast_env)
-                else:
-                    review = hosts.ensure(manifest, record=found)
-                hosts_ready = review["state"] != "failed"
-                if review["state"] != "stub":
-                    for gap in review["gaps"]:
-                        bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
-            except Exception as error:  # A provider exception can include its entire input.
-                gap = {"kind": "box_hosts_failed", "detail": f"host review unavailable ({type(error).__name__})"}
-                bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
-            try:  # proposals beside the records, never a change to them; a stub with no engine set
-                if fast_env is not None and not os.environ.get(f"{delegated_tasks.ENV}{stack_review.NAME.upper()}"):
-                    if stack_review.state(manifest, records=(found, record, synced)) == "fresh":
-                        review = stack_review.recorded(manifest, records=(found, record, synced)) or {
-                            "state": "stub", "gaps": []}
-                    else:
-                        review = stack_review.ensure(manifest, records=(found, record, synced), environment=fast_env)
-                else:
-                    review = stack_review.ensure(manifest, records=(found, record, synced))
-                if review["state"] != "stub":
-                    for gap in review["gaps"]:
-                        bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
-            except Exception as error:  # noqa: BLE001 - the same: only the exception's type is said
-                gap = {"kind": "box_stack_review_failed", "detail": f"stack review unavailable ({type(error).__name__})"}
-                bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
+        ui_ready = False
         runnable_ready = False
         try:  # Step 4 module role/category/surface/runnable classification, reused by Step 7 and visual envelope
             from daodan.core.delegated_tasks import runnable
@@ -280,7 +245,7 @@ class FindModules(Step[Context]):
                      cause=f"{type(error).__name__}: {error}",
                      remedy="the analysis goes on without the detected interfaces; analyze again")
         return {**FindModules.summary(manifest, graph, synced, record, found),
-                "hosts_ready": hosts_ready, "runnable_ready": runnable_ready, "ui_ready": ui_ready}
+                "runnable_ready": runnable_ready, "ui_ready": ui_ready}
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
@@ -291,7 +256,7 @@ class FindModules(Step[Context]):
         from daodan.core import premap
         from daodan.core import technologies
         from daodan.core import ui_context
-        from daodan.core.delegated_tasks import hosts, runnable, stack_review
+        from daodan.core.delegated_tasks import runnable
         manifest = context.manifest
         try:
             record = premap.current(manifest, runner=context.runner)
@@ -308,19 +273,6 @@ class FindModules(Step[Context]):
         tech = technologies.fresh(manifest, facts=record)
         if not tech:
             return None
-        if stack_review.state(manifest, records=(tech, record, synced)) != "fresh" and not (
-                fast_env is not None
-                and not os.environ.get(f"{delegated_tasks.ENV}{stack_review.NAME.upper()}")
-                and stack_review.state(manifest, records=(tech, record, synced), environment=fast_env) == "fresh"):
-            return None
-        hosts_env = (fast_env if fast_env is not None
-                     and not os.environ.get(f"{delegated_tasks.ENV}{hosts.NAME.upper()}") else os.environ)
-        review = hosts.recorded(manifest, tech) or (hosts.recorded(manifest, tech, hosts_env)
-                                                    if hosts_env is not os.environ else None)
-        if delegated_tasks.raw_setting(hosts.NAME, hosts_env) is not None and (
-                not review or review["state"] != "ran"
-                or any(g.get("kind") == "box_engine_failed" for g in review.get("gaps") or ())):
-            return None
         if runnable.state(manifest, graph=synced, premap_record=record) != "fresh" and not (
                 fast_env is not None
                 and not os.environ.get(f"{delegated_tasks.ENV}{runnable.NAME.upper()}")
@@ -332,10 +284,8 @@ class FindModules(Step[Context]):
             return None
         if context.runner is not None:
             premap.ask_again(record)
-        # In offline/stub mode hosts stays optional; a partial review reuses the build model unless its engine failed.
         run_rec = runnable.recorded(manifest)
         return {**FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, tech),
-                "hosts_ready": bool(review and review["state"] != "failed"),
                 "runnable_ready": bool(run_rec and run_rec["state"] != "failed"),
                 "ui_ready": True}
 

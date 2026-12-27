@@ -29,7 +29,7 @@ La proposta introduce una modalità esplicita per l’analisi completa. Il compo
 
 | Vincolo accettato | Conseguenza per il progetto |
 | --- | --- |
-| [Profili e passi deterministici](../../adr/2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) | I passi 1, 2, 3, 5 e 9 fanno **zero chiamate al modello in entrambe le passate**. Solo 4, 6, 7 e 8 possono ospitare compiti IA nella seconda. |
+| [Profili e passi deterministici](../../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) | I passi 1, 2, 3, 5 e 9 fanno **zero chiamate al modello in entrambe le passate**. Solo 4, 6, 7 e 8 possono ospitare compiti IA nella seconda. |
 | [Archi prodotti dal codice](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) | Il modello propone regole o cita elementi esistenti. Soltanto Daodan costruisce archi, determina origine e generatori e limita la certezza a quella degli estremi. |
 | [Scelta umana dei comandi](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md) | Un comando proposto rimane `proposto`. L’esecuzione richiede la selezione della persona e avviene soltanto in Kiri. |
 | [Contratto della pipeline](../pipeline-contract.md) | Il registro conserva nove passi, produttori in ordine e riferimenti validi per una sola sessione. Il coordinatore delle due passate è esterno a `daodan/analysis/v1`. |

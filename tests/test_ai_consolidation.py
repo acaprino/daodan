@@ -1,8 +1,8 @@
 """End-to-end unit tests for in-pipeline AI consolidation across Steps 4, 6, 7 and 8 (Slices 2-5).
 
 Covers:
-1. Step 4 (`find_modules`): `runnable` runs inside Step 4, `stack_review.CALLS == 64`, and `technologies.runtime_stack`,
-   `MapService.modules`, `app_view.premap`, and `visual.build_envelope` consolidate `runnable`, `stack_review` and
+1. Step 4 (`find_modules`): `runnable` runs inside Step 4, and `technologies.runtime_stack`,
+   `MapService.modules`, `app_view.premap`, and `visual.build_envelope` consolidate `runnable` and
    `ui.json` without mutating raw `technologies.json` declarations read by Step 9 security.
 2. Step 7 (`module_commands`): `FILES:` lists unparsed operational scripts, editor tasks, container/service configs and
    extensionless launchers, allows whole-file 2nd-turn `read`, and never exposes private `.env` values.
@@ -130,8 +130,7 @@ def test_static_steps_remain_purely_mechanical_with_zero_ai_imports() -> None:
 
 def test_step_4_consolidation_enriches_views_and_keeps_raw_technologies_intact(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda text, name=None: text)
-    assert pipeline.FindModules.TASKS == ("hosts", "stack_review", "runnable")
-    assert stack_review.CALLS == 64
+    assert pipeline.FindModules.TASKS == ("runnable",)
 
     project = _write_files(
         tmp_path / "shop",
@@ -193,34 +192,10 @@ def test_step_4_consolidation_enriches_views_and_keeps_raw_technologies_intact(t
     )
 
     api_mod = next(m for m in raw_before["modules"] if "api" in m["paths"] or m["name"] == "shop-api")
-    fake_stack_review = {
-        "state": "ran",
-        "output": {
-            "proposals": [
-                {
-                    "module": api_mod["id"],
-                    "candidate": "fastapi",
-                    "current": "declared",
-                    "issue": "scope",
-                    "decision": "support",
-                    "scope": "application",
-                    "cited": [{"path": "api/pyproject.toml", "line": 4}],
-                    "uncited": [],
-                },
-                {
-                    "module": api_mod["id"],
-                    "candidate": "redis",
-                    "current": "unassigned",
-                    "issue": "omission",
-                    "decision": "suggest",
-                    "scope": "application",
-                    "component": False,
-                    "cited": [{"path": "api/app.py", "line": 1}],
-                    "uncited": [],
-                },
-            ]
-        },
-    }
+    # A review that an earlier version or `daodan delegate` left changes nothing: no view reads it.
+    fake_stack_review = {"state": "ran", "output": {"proposals": [{
+        "module": api_mod["id"], "candidate": "redis", "current": "unassigned", "issue": "omission", "decision": "suggest",
+        "scope": "application", "component": False, "cited": [{"path": "api/app.py", "line": 1}], "uncited": []}]}}
     monkeypatch.setattr(stack_review, "recorded", lambda _m, **_kw: fake_stack_review)
 
     consolidated = technologies.runtime_stack(manifest)
@@ -229,9 +204,7 @@ def test_step_4_consolidation_enriches_views_and_keeps_raw_technologies_intact(t
     assert api_enriched["module_kind"] == "service"
     assert api_enriched["runnable"] is True
     assert api_enriched["ai_description"].startswith("Modulo consolidato")
-    assert api_enriched["technology_scopes"] == {"fastapi": "application"}
-    assert api_enriched["suggested_technologies"][0]["id"] == "redis"
-    assert api_enriched["suggested_technologies"][0]["provenance"] == "model"
+    assert not {"stack_review", "host_review"} & set(consolidated)
 
     web_enriched = next((m for m in consolidated["modules"] if "web" in m["paths"]), None)
     if web_enriched is not None:
@@ -241,27 +214,18 @@ def test_step_4_consolidation_enriches_views_and_keeps_raw_technologies_intact(t
     mcp_mods = service.modules("r1")["modules"]
     mcp_api = next(m for m in mcp_mods if m["id"] == api_mod["id"])
     assert mcp_api["module_kind"] == "service"
-    assert mcp_api["suggested_technologies"][0]["id"] == "redis"
 
     pre_view = app_view.premap(consolidated, {"modules": mcp_mods}, *app_view.reading(run_dir))
     view_api = next(u for u in pre_view["units"] if u["id"] == api_mod["id"])
     assert view_api["module_kind"] == "service"
-    assert view_api["suggested_technologies"][0]["id"] == "redis"
+    assert not any(t.get("provenance") == "model" for t in pre_view["technologies"])
 
     envelope = visual.build_envelope(run_dir)
     by_ref = {e["ref"]: e for e in envelope["entities"]}
     api_entity = next(e for e in envelope["entities"] if e.get("technical") == api_mod["id"])
     assert api_entity["description"].startswith("Modulo consolidato")
     assert api_entity["field_provenance"]["description"]["origin"] == "model"
-    assert "technology:redis" not in by_ref
-    assert by_ref["external:redis"]["type"] == "external"
-    assert by_ref["external:redis"]["status"] == "inferred"
-    assert by_ref["external:redis"]["provenance"] == "model"
-    uses_redis = next(
-        r for r in envelope["relations"] if r["kind"] == "uses" and r["source"] == api_entity["ref"] and r["target"] == "external:redis"
-    )
-    assert "model" in uses_redis["generators"]
-    assert uses_redis["status"] == "inferred"
+    assert not {"technology:redis", "external:redis"} & set(by_ref)
 
     # Raw technologies.json on disk must remain 100% untouched for Step 9 dependency security.
     assert technologies.recorded(manifest) == raw_before

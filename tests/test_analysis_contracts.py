@@ -105,7 +105,7 @@ def _services(calls, **overrides):
     """Stand-ins for services after the reading. No native program, container or provider is needed."""
     reports = {
         "recognize_stack": {"technologies": 1, "path": "private-record"},
-        "find_modules": {"modules": 1, "units": 1, "technologies": 1, "gaps": 0, "hosts_ready": True, "ui_ready": True},
+        "find_modules": {"modules": 1, "units": 1, "technologies": 1, "gaps": 0, "ui_ready": True},
         "link_calls": {"available": False, "languages": {}},
         "find_entry_points": {"gaps": 0},
         "run_and_observe": {"requested": False, "skipped": "disabled", "commands_ready": False},
