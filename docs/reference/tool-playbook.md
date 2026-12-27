@@ -620,7 +620,7 @@ binary and stopping at its usage text.
 .NET, check upstream PRs `#138` and `#140` on `sourcegraph/scip-dotnet` ([register](../upstream-gaps.md#scip-dotnet)).
 For Zig, check whether `--maxrss` now reads cgroup memory.
 
-**Reference tests.** `tests/test_cargo_resolution.py`, `tests/test_cargo_nextest.py`,
+**Reference tests.** `tests/test_cargo_resolution.py`, `tests/test_cargo_nextest.py` (gate `NEXTEST`),
 `tests/test_codebase_map_dynamic_rust.py` (gate `CARGO_RUNNER`),
 `tests/test_callgrind_run.py`, `tests/test_recording_time.py` (gate `RECORDING_TIME`),
 `tests/test_codebase_map_indexers_rust.py`, `tests/test_codebase_map_indexers_go.py`,
@@ -875,6 +875,9 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   (`_apt_platform`) stays beside the names Daodan does not install: those only offered (another job's, those after the
   suite's first test step, those under a condition) and those held back after another command.
 - **Known limits & problems met:**
+  - An action whose name holds the word `setup` passes for a toolchain's setup (`renovate.SETUP`) and gives no gap, even
+    when Daodan prepares no such tool. Neovide's job installs Neovim with `rhysd/action-setup-vim`: three of its tests
+    fail for the missing `nvim`, and no gap names that step ([run](https://github.com/acaprino/daodan/actions/runs/52087443932)).
   - `GITHUB_ENV`, `GITHUB_PATH` and `GITHUB_OUTPUT` only work on the CI's own runner -> writing them emits `ci_step_incomplete`.
   - GitLab jobs with `tags` get no verdict and only offer installs.
   - `healthchecks` targets `ubuntu-26.04`: until 26 December 2026 the whole step was held back (`ci_step_not_run`)
@@ -917,6 +920,9 @@ while its `go-gateway/` subfolder has a `Taskfile.yml`. In CI, `pdm run test` bi
 `cargo nextest run --locked --profile ci`, and its last line renames the report with `${{ matrix.os }}`. The App shows
 the nextest command as the suite. Daodan installs `libasound2-dev`, skips the installation of nextest and runs
 `cargo test --locked --tests --no-fail-fast` under Callgrind.
+
+**Example.** The shop's job runs `example/setup-printer@v1` before its tests. Daodan does not run the action, and the
+tests that print a receipt fail. The person sees those failures, and no gap that names the action.
 
 **Example.** The shop's matrix lists `{ name: linux, os: ubuntu-latest }` and `{ name: windows, os: windows-latest }` under
 `target`. One step runs `cargo --version`, and the next installs `libasound2-dev` if `matrix.target.name == 'linux'`.

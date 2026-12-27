@@ -78,7 +78,9 @@ convention for that package, and its tests run twice.
 
 - [Suites, profiles, commands and gaps](../../tests/test_cargo_nextest.py), on the steps of Halloy and
   Neovide and the shapes of Atuin, LLDAP and ratatui
-- [Support by version](../upstream-gaps.md#toolchains-and-build-tools). No nextest suite has run in Kiri yet.
+- [Support by version](../upstream-gaps.md#toolchains-and-build-tools). On 27 December 2026 the suites of
+  [an invented shop](https://github.com/acaprino/daodan/actions/runs/52087441568) and of
+  [Neovide](https://github.com/acaprino/daodan/actions/runs/52087443932) ran in Kiri.
 
 ## Related
 
