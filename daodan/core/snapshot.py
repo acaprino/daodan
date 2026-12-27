@@ -70,7 +70,7 @@ from daodan.core import file_inventory
 from daodan.core import confinement
 from daodan.core.file_inventory import write as write_inventory, SCHEMA, _read_source, _temporary_beside, _text  # noqa: F401
 from daodan.core.snapshot_store import (SnapshotStore, artifact_digest, file_headers, open_snapshot, resolve_run_snapshot)
-from daodan.core.source_files import (DOC_EXTENSIONS, git_info, hash_text, iter_files,  # noqa: F401
+from daodan.core.source_files import (DOC_EXTENSIONS, git_info, hash_text, is_document, iter_files,  # noqa: F401
                           MAX_FILE_BYTES, MAX_PARSE_BYTES, PRESENTATION_EXTENSIONS,
                           relative_to_root, repo_root, scope_record)
 from daodan.core.parser_identity import grammar_gaps, parser_fingerprint, parser_profile
@@ -1731,7 +1731,7 @@ def cmd_scope(args: argparse.Namespace) -> int:
         if language and language != "markup":  # markup is presentation, read for its style blocks
             sets["parsed_source"] += 1
             languages[language] = languages.get(language, 0) + 1
-        elif suffix in DOC_EXTENSIONS:
+        elif is_document(path):
             sets["configuration_and_documentation"] += 1
         else:
             sets["presentation"] += 1
