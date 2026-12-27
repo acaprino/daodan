@@ -200,11 +200,13 @@ also scoring the new omission candidates directly, without inference.
 
 ```sh
 gh workflow run windows-containers.yml --ref develop -f stack_case=all
+gh workflow run windows-containers.yml --ref develop -f stack_case=all -f stack_run=CAPTURE_RUN_ID
 ```
 
-For a missing project, replace `all` with that case alone. The Windows job stores the
-masked inputs for 14 days. The step 5 comparison measures index coverage independently
-of the historical full assembly check above.
+For a missing project, replace `all` with that case alone. The first job stores the checked
+inputs for 14 days. Supply its numeric run ID to the second command. Only the replay gets
+the Janura key. No source tree or indexer runs there. The step 5 comparison measures index
+coverage independently of the historical full assembly check above.
 
 ### `hosts`
 

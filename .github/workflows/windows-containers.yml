@@ -16,10 +16,14 @@ on:
         options: ['off', compare, nearby, full, focused, parameters, configuration]
         default: 'off'
       stack_case:
-        description: Capture indexed stack review questions for the selected project
+        description: Capture or compare indexed questions for the selected project
         type: choice
         options: ['off', all, actual, healthchecks, paperless-ngx, normcap, atuin, alacritty]
         default: 'off'
+      stack_run:
+        description: Windows capture run ID to compare with Janura (blank to capture without a model)
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -120,6 +124,9 @@ jobs:
     if: inputs.stack_case && inputs.stack_case != 'off' && github.ref == 'refs/heads/develop'
     runs-on: windows-2025
     timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix:
@@ -140,19 +147,40 @@ jobs:
       - run: python -m pip install -q pytest "keyring>=25" hypothesis==6.177.1 tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
       - name: Check stack questions without a project
         run: |
-          python -B -m pytest -q --noconftest benchmarks/stack-review/discover.py benchmarks/stack-review/index_cases.py benchmarks/stack-review/indexed_questions.py benchmarks/step4-value/stack_reach.py
+          python -B -m pytest -q --noconftest -m "not live_llm" benchmarks/stack-review/discover.py benchmarks/stack-review/index_cases.py benchmarks/stack-review/indexed_questions.py benchmarks/stack-review/ask.py benchmarks/stack-review/compare_index.py benchmarks/step4-value/stack_reach.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if ($env:CASE -eq 'normcap') { python -B benchmarks/step4-value/stack_reach.py }
       - name: WSL 2
+        if: ${{ !inputs.stack_run }}
         run: |
           foreach ($try in 1..5) { wsl --install Debian --no-launch; if (-not $LASTEXITCODE) { break }; Start-Sleep 20 }
           wsl --version
           wsl --list --verbose
       - name: Capture the two inputs in Kiri without a model
+        if: ${{ !inputs.stack_run }}
         run: python -B benchmarks/stack-review/index_cases.py $env:CASE "$env:RUNNER_TEMP/stack-$env:CASE.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !inputs.stack_run }}
         with:
           name: stack-${{ matrix.case }}
           path: ${{ runner.temp }}/stack-${{ matrix.case }}.json
           if-no-files-found: error
           retention-days: 14
+      - name: Fetch only the selected capture from develop
+        if: inputs.stack_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CAPTURE: ${{ inputs.stack_run }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:CAPTURE -notmatch '^[0-9]+$') { throw 'Invalid run ID' }
+          $run = gh run view $env:CAPTURE --json headBranch,event,workflowName | ConvertFrom-Json
+          if ($run.headBranch -ne 'develop' -or $run.event -ne 'workflow_dispatch' -or $run.workflowName -ne $env:GITHUB_WORKFLOW) { throw 'Untrusted capture' }
+          gh run download $env:CAPTURE --name "stack-$env:CASE" --dir "$env:RUNNER_TEMP/replay"
+          python tests/llm_gateway.py setup
+      - name: Compare module questions on Janura
+        if: inputs.stack_run
+        env:
+          DAODAN_LIVE_LLM: '1'
+          JANURA_LLM_API_KEY: ${{ secrets.JANURA_LLM_API_KEY }}
+        run: python -B -m pytest -q -s -x --noconftest --tb=no -rs -m live_llm benchmarks/stack-review/compare_index.py

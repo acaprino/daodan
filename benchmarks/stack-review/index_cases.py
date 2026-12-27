@@ -11,6 +11,7 @@ import sys
 import tempfile
 import threading
 import traceback
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "step4-baseline"), str(HERE.parents[1] / "tests")]
@@ -29,6 +30,32 @@ def test_complete_index_requires_every_expected_language_and_current_dependencie
     assert coverage({**edges, "no_analyzer": {"ruby": 2}}, {"python"}, False) == "partial"
     assert coverage({**edges, "state": "stale"}, {"python"}, False) == "missing"
     assert coverage({"state": "fresh", "languages": {}}, set(), False) == "missing"
+
+
+def test_network_answers_belong_to_this_analysis_only(monkeypatch, tmp_path):
+    from daodan.core import egress, pipeline
+
+    answered = threading.Event()
+    waiting = [{"host": "public.example", "port": 443, "tool": "test", "network": False}]
+
+    def reply(project, hosts, said):
+        assert egress.analysis_id(project) == "a" * 32
+        assert hosts == ["public.example"] and said == "once"
+        waiting.clear()
+        answered.set()
+
+    def run(manifest, *, listeners, stop, run_commands, report_path):
+        assert stop == "link_calls" and run_commands == "none"
+        with egress.scope("shop", "a" * 32):
+            listeners[0]({"kind": "step.started"})
+            assert answered.wait(5)
+        return {"link_calls": {}}
+
+    monkeypatch.setattr(egress, "project_of", lambda _: "shop")
+    monkeypatch.setattr(egress, "pending", lambda _: list(waiting))
+    monkeypatch.setattr(egress, "reply", reply)
+    monkeypatch.setattr(pipeline, "run", run)
+    assert index(tmp_path / "manifest.sqlite") == ({}, [{"host": "public.example", "reply": "once"}])
 
 
 def coverage(edges: dict, expected: set[str], missing: bool) -> str:
@@ -55,8 +82,7 @@ def index(manifest: Path) -> tuple[dict, list[dict]]:
         if answer is None and egress.analysis_id(project):
             answer = pool.submit(copy_context().run, _answering, project, asked, stop)
 
-    os.environ[egress.ANSWERS] = "app"
-    with ThreadPoolExecutor(max_workers=1) as pool:
+    with mock.patch.dict(os.environ, {egress.ANSWERS: "app"}), ThreadPoolExecutor(max_workers=1) as pool:
         try:
             # The default engine-report is for a whole pass through assembly, which this measure omits.
             steps = pipeline.run(manifest, listeners=[started], stop="link_calls", run_commands="none",
@@ -70,7 +96,7 @@ def index(manifest: Path) -> tuple[dict, list[dict]]:
 
 
 def capture(case: str, output: Path, folder: Path) -> dict:
-    from daodan.core import container, engine_pass, premap, run_store, secret_mask, snapshot
+    from daodan.core import container, engine_pass, run_store, secret_mask, snapshot, stack_recognition
     from indexed_questions import prepare
 
     pin = source(case)
@@ -82,13 +108,13 @@ def capture(case: str, output: Path, folder: Path) -> dict:
     snapshot.read_project(project, manifest)
     report, network = index(manifest)
     baseline.verify_stubs(manifest.parent)
-    if not any(row["source"].partition("@")[0] == "stack-analyser" and row["state"] == "ran"
-               for row in premap.current(manifest)["sources"]):
+    if stack_recognition.ids(stack_recognition.recorded(manifest)) is None:
         raise RuntimeError("stack scan unavailable")
     edges = engine_pass.edge_state(manifest)
     _, references, missing = engine_pass.indexed_dependencies(manifest)
     expected = report.get("languages", {})
-    state = coverage(edges, set(expected), missing or not report.get("available"))
+    incomplete = not report.get("available") or any(row["state"] != "fresh" for row in expected.values())
+    state = coverage(edges, set(expected), missing or incomplete)
     data = prepare(manifest, case)
     data = {field: data[field] for field in ("case", "commit", "A", "B", "modules")}
     data.update(index=state, network=network)
@@ -97,7 +123,8 @@ def capture(case: str, output: Path, folder: Path) -> dict:
              "unserved": len(edges.get("no_analyzer", {})),
              "references": Counter(f"{row['source']}/{row['language']}" for row in references),
              "questions": {arm: sum(len(call["questions"]) for call in data[arm]["calls"]) for arm in ("A", "B")}}
-    if secret_mask.tool_result({"data": data, "stats": stats}) != {"data": data, "stats": stats}:
+    checked = {"data": data, "stats": stats}
+    if secret_mask.tool_result(checked) != checked:
         raise ValueError("unsafe replay withheld")
     output.parent.mkdir(parents=True, exist_ok=True)
     run_store._write_json_atomic(output, data)
