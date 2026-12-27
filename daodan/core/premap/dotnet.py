@@ -66,9 +66,9 @@ PROPERTIES = ("AssemblyName", "OutputType", "TargetFramework", "TargetFrameworks
 # The platforms of a build that runs on Linux: none, and Uno's, for Windows, macOS and Linux (`TargetPlatformIdentifier` in
 # targets/Uno.Common.Desktop.targets, Uno.Sdk 7.0.22; https://platform.uno/docs/articles/features/using-skia-desktop.html).
 RUNS = ("", "desktop")
-# GirCore's packages a program makes its windows with, GTK 4's and libadwaita's, case folded. Its programs are `Exe`
-# (https://github.com/gircore/gir.core/tree/main/src/Samples).
-WINDOWS = ("gircore.gtk-4.0", "gircore.adw-1")
+# GirCore's packages a program makes its windows with, case folded: GTK 4's and those that bring it to the program that
+# references them. Its programs are `Exe` (https://github.com/gircore/gir.core/tree/main/src, `Libs` and `Samples`).
+WINDOWS = ("gircore.gtk-4.0", "gircore.adw-1", "gircore.gtksource-5", "gircore.webkit-6.0")
 SOLUTIONS = (".sln", ".slnx")  # what `dotnet sln list` reads, and `dotnet test` runs where a folder holds one
 TEST_SDK = "microsoft.net.test.sdk"  # the package that makes a project one `dotnet test` runs (VSTest), case folded
 ITEMS = ("ProjectReference", "Compile", "PackageReference", "PackageVersion", "FrameworkReference")

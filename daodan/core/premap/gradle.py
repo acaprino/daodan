@@ -51,7 +51,7 @@ path in its own build (Gradle finds that build's settings from the project's fol
 and the plugin (`build.gradle.kts#plugins.application`: the model says the plugin applies, not which script applies it).
 The task compiles what it runs, so no build comes first; no port (Spring Boot's `server.port` is the app's configuration, which
 Gradle's model does not hold). Compose's `run` opens a window, so its start is on the `desktop` surface. So is
-`application`'s in a project that applies JavaFX's plugin too, which adds JavaFX to what the program runs with: the
+`application`'s in a project that applies JavaFX's plugin or Compose's too, whose library the program runs with: the
 model does not say that the main class shows a window, so `reaches` says the surface is inferred
 (`dynamic.app.stated`).
 """
@@ -73,7 +73,7 @@ NAME, VERSION, RANK = "gradle", "9.9.1", "model"  # the Gradle of `indexers/jvm.
 CACHE_KEYS = (
     "jvm-model-display-and-wrapper-v2",
     "gradle-platforms-v1",
-    "gradle-starts-v2",
+    "gradle-starts-v3",
     "gradle-covers-v1",
     "gradle-android-remedy-v1",
     "gradle-build-owners-v1",
@@ -102,6 +102,7 @@ SCRIPT = ('grep -qsxF "$PWD" /tmp/gradle-answered.txt && exit 0; rm -f /tmp/grad
 # The plugins that give a project the task that starts it, with the task; the first one applied wins. The init script
 # asks the model for these ids (`applies`).
 COMPOSE, JAVAFX = "org.jetbrains.compose", "org.openjfx.javafxplugin"
+TOOLKITS = {JAVAFX: "javafx", COMPOSE: "compose-multiplatform"}  # what `application`'s program can make its windows with
 STARTS = (("org.springframework.boot", "bootRun"), ("application", "run"), (COMPOSE, "run"))
 
 
@@ -247,9 +248,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                          "declared_in": f"{build_file}#plugins.{plugin}", "port": None, "needs_build": False}
                 if plugin == COMPOSE:
                     start["surface"] = "desktop"
-                elif plugin == "application" and JAVAFX in applies:
+                elif plugin == "application" and (toolkit := next((one for one in TOOLKITS if one in applies), None)):
                     start |= {"surface": "desktop",
-                              "reaches": {"chain": [build_file], "tech": "javafx", "import": JAVAFX}}
+                              "reaches": {"chain": [build_file], "tech": TOOLKITS[toolkit], "import": toolkit}}
                 if start not in starts:  # a build an earlier command configured in part prints it again
                     starts.append(start)
             for name in project.get("platforms") or () if build_file and result["returncode"] == 0 else ():

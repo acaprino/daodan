@@ -28,9 +28,9 @@ name, folder or README is read for it.
 | Source | The start is on `desktop` when | Declared or inferred |
 |---|---|---|
 | MSBuild ([.NET](../reference/build-tools/dotnet.md#programs-with-a-window)) | `OutputType` is `WinExe`, or the platform is Uno's `desktop`. Where every program of the project is for Windows the surface is `windows` | declared |
-| MSBuild | an `Exe` project references GirCore's package for GTK 4 or libadwaita | inferred |
+| MSBuild | an `Exe` project references GirCore's package for GTK 4, or one that brings it (libadwaita, GtkSourceView, WebKitGTK) | inferred |
 | Gradle ([Gradle](../reference/build-tools/gradle.md#programs-with-a-window)) | the project applies Compose and has its `run` task | declared |
-| Gradle | it applies `application` and the JavaFX plugin | inferred |
+| Gradle | it applies `application` and the plugin of JavaFX or Compose | inferred |
 | Maven ([Maven](../reference/build-tools/maven.md#programs-with-a-window)) | the effective POM configures `javafx-maven-plugin` with a `mainClass` | declared |
 | Go ([Go](../reference/build-tools/go.md#programs-with-a-window)) | `go list` finds Fyne's or Gio's application package among the program's dependencies | inferred |
 | Cargo ([Cargo](../reference/build-tools/cargo.md#programs-with-a-window)) | the binary's entry file names a crate whose own dependencies lead to `winit` or `gtk4-sys` | inferred |
@@ -81,8 +81,8 @@ Each program with no window stayed off `desktop`. The three that did not open ha
 Daodan [chooses the version of a tool](2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md).
 After it all three opened, with their titles ([run 52098371828](https://github.com/acaprino/daodan/actions/runs/52098371828)).
 Qt with CMake and GTK with Meson, whose toolkits Daodan installs, joined them ([run 52098754985](https://github.com/acaprino/daodan/actions/runs/52098754985)).
-So all the rows stay: ten windows of ten, in eight small projects. Uno's `desktop` platform is read from recorded answers
-of its SDK, and its window has not been measured yet. The
+So all the rows stay: ten windows of ten, in eight small projects. Uno's `desktop` platform and GirCore's packages are read from
+recorded answers of the SDK, and their windows have not been measured yet. The
 [register of versions](../upstream-gaps.md#toolchains-and-build-tools) has the versions.
 
 ## Alternatives considered

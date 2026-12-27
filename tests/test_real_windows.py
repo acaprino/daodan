@@ -1,11 +1,12 @@
-"""The window of a real project's program, opened by Daodan in its own Kiri with the start it chooses by itself.
+"""The window of a real project's program, opened by Daodan in its own Kiri with the start it finds by itself.
 
     DAODAN_REAL_WINDOWS_SMOKE=1 python -B -m pytest -q -s -p no:cacheprovider tests/test_real_windows.py -k alacritty
 
 `benchmarks/window-starts/real.json` holds the cases, each a project of `examples/` at the commit of its `source.json`: the file that
 declares each program with a window, and its first window's title, read in the project's source before the run. The README there
 has the rule. A case that fails is a result of the measure: the run prints `EVIDENCE` and one JSON line before it is judged, with
-the project's starts, the window and the gaps that say why none opened.
+the project's starts, the window and the gaps that say why none opened. A folder can have more than one start, and the test runs
+the one the case names: `starts` says whether the App would choose it by itself.
 
 **Example.** `alacritty` declares its program in `alacritty/src/main.rs`. Daodan runs `cargo run --bin alacritty` and sees «Alacritty».
 """
@@ -56,6 +57,7 @@ def test_the_window_of_a_real_program_opens(tmp_path, monkeypatch, name):
     print("EVIDENCE", json.dumps({
         "case": name, "run": os.environ.get("GITHUB_RUN_ID"), "commit": os.environ.get("GITHUB_SHA"),
         "starts": {key: [one["argv"], one.get("surface"), key in chosen] for key, one in starts.items()},
+        "run_state": [seen.get(key) for key in ("state", "cause", "remedy")],
         "apps": [{key: one[key] for key in keys if key in one} for one in seen["apps"]],
         "gaps": [{key: gap[key] for key in ("kind", "path", "detail") if key in gap} for gap in [*record["gaps"], *seen["gaps"]]],
         "logs": {log.name: log.read_text(encoding="utf-8", errors="replace")[-600:]
@@ -63,6 +65,6 @@ def test_the_window_of_a_real_program_opens(tmp_path, monkeypatch, name):
         "minutes": [round((read - began) / 60), round((time.monotonic() - read) / 60)], "toolchains": seen.get("toolchains"),
         "hosts_once": hosts}, ensure_ascii=False, default=str), flush=True)
     assert len(windows) == len(CASES[name]), "Daodan knows no start with a window for a program of the case"
-    for one in seen["apps"]:
-        title = (one.get("window") or {}).get("title") or ""
-        assert (one["state"], bool(re.fullmatch(titles[one["declared_in"]], title))) == ("ready", True), title
+    seen_titles = {one["declared_in"]: (one["state"], (one.get("window") or {}).get("title") or "") for one in seen["apps"]}
+    assert {key: (state, bool(re.fullmatch(titles[key], title))) for key, (state, title) in seen_titles.items()} == {
+        key: ("ready", True) for key in titles}, seen_titles

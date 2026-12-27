@@ -35,8 +35,8 @@ wins, and the entry has no port.
 Two plugins put a start on the `desktop` surface ([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)):
 
 - `org.jetbrains.compose`, where the project has the `run` task that Compose adds for a desktop application;
-- `org.openjfx.javafxplugin` beside `application`. The surface is inferred, because the plugin only adds JavaFX's
-  modules: a `ui.json` of the project can state another.
+- `org.openjfx.javafxplugin` or `org.jetbrains.compose` beside `application`, whose task `run` then is. The surface is
+  inferred, because the plugin does not say that the program opens a window: a `ui.json` of the project can state another.
 
 The preparation installs the GTK, OpenGL, X11 and font libraries that JavaFX, Compose and the JDK's own windows need. A
 Swing program that applies only `application` is not seen, unless a [desktop entry](../../architecture/services/desktop-windows.md#the-path-of-one-app)

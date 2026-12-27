@@ -27,16 +27,14 @@ def _visible(root, *, connection=None):
                 continue
             row = {"id": hex(window.id)}
             if connection is not None:
-                title = window.get_wm_name()
+                # «If set, the Window Manager should use this in preference to WM_NAME» (EWMH, _NET_WM_NAME): winit writes
+                # UTF-8 in both, and X reads the second as Latin-1.
+                named = window.get_property(
+                    connection.intern_atom("_NET_WM_NAME"), connection.intern_atom("UTF8_STRING"), 0, 128,
+                )
+                title = named.value if named and named.value else window.get_wm_name()
                 if isinstance(title, bytes):
                     title = title.decode("utf-8", "replace")
-                if not title:
-                    net_name = window.get_property(
-                        connection.intern_atom("_NET_WM_NAME"), connection.intern_atom("UTF8_STRING"), 0, 128,
-                    )
-                    if net_name and net_name.value:
-                        raw = net_name.value
-                        title = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else str(raw)
                 if isinstance(title, str) and title:
                     row["title"] = title[:256]
                 types = window.get_property(connection.intern_atom("_NET_WM_WINDOW_TYPE"), Xatom.ATOM, 0, 8)

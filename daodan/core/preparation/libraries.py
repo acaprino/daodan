@@ -334,7 +334,9 @@ def lines(folders: Sequence[str], install: str, at: str, interpreters: Sequence[
         f" | awk '$2 == \"=>\" && $3 == \"not\" {{ print $1 }}' | sort -u > {NEEDED}",
         *(f"{command} >> {NEEDED} || echo 'DAODAN-LIBRARIES the names a program asks for were not read' >&2"
           for command in asked),
-        "awk -F '\\t' 'FILENAME == ARGV[1] { need[$1]; next } ($1 in need) { delete need[$1];"
+        # A typelib's name counts in any case: GirCore writes `Cairo-1.0`, and the file is `cairo-1.0.typelib`.
+        "awk -F '\\t' 'function key(n) { return n ~ /\\.typelib$/ ? tolower(n) : n }"
+        " FILENAME == ARGV[1] { need[key($1)]; next } (key($1) in need) { delete need[key($1)];"
         " if (split($2, p, \" \") == 1) print $2;"
         " else print \"DAODAN-LIBRARIES \" $1 \" is in more than one package: \" $2 > \"/dev/stderr\" }"
         " END { for (n in need) print \"DAODAN-LIBRARIES \" n \" is in no package that puts it in the search path\""

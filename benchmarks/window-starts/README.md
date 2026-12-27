@@ -82,8 +82,8 @@ window that the project's own code opens? The table above stops before the build
 each program it holds the file that declares it and the title of its first window, as a regular expression where part of it
 changes. `source` says where the project's code gives that title. They were read before any run.
 [`tests/test_real_windows.py`](../../tests/test_real_windows.py) takes the project at the commit of its `source.json`, with its
-submodules. It reads it, prepares it, builds it and starts it as the App does, and answers «allow once» to every host. One project
-is one run on GitHub Actions ([command](../../docs/development.md#real-proofs)), so a lost one is run again alone.
+submodules. It reads it, prepares it, builds it and starts the program the case names, as the App does, and answers «allow once» to every
+host. Where a folder has more than one start, the run also says which one the App would choose by itself. One project is one run on GitHub Actions ([command](../../docs/development.md#real-proofs)), so a lost one is run again alone.
 
 **Rule.** A project passes when the first window opens with its title. A window with another title does not pass: it can be an
 error. The measure says what to do next, and in this order:
@@ -103,16 +103,32 @@ error. The measure says what to do next, and in this order:
 - LocalSend: Daodan does not know the start of a Flutter program yet.
 - ShareX's own program, for Windows alone. Its image editor is in.
 
-**Result.** Step 4 was tried first, without a build, with Docker in the place of Kiri (27 December 2026, on `82a46845`). It missed
-the window of three projects:
+**Result.** Step 4 was tried first, without a build, with Docker in the place of Kiri (27 December 2026, on `82a46845`).
 
-| Project | What step 4 found | What follows |
-|---|---|---|
-| DevToys | The start of `DevToys.Linux`, but not its window, which it makes with GTK 4 through the NuGet package `GirCore.Gtk-4.0` | Corrected: [.NET](../../docs/reference/build-tools/dotnet.md#programs-with-a-window) |
-| Dialect | No start: its configure asks for GTK 4.17.5, and Ubuntu 24.04, the system of Daodan's image, has 4.14.5 | A limit of the image. The gap `model_partial` says it with Meson's own words |
-| PDFsam | No start: no Maven plugin of the project starts it. Its own script, `pdfsam.sh`, starts the packaged program | The commands that only a script writes are the [model's](../../docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md) |
+| Step 4 | Projects |
+|---|---|
+| Finds the start and its window | alacritty, czkawka (both programs), fyne, halloy, ILSpy, lapce, neovide, ShareX's editor, Subtitle Edit, supersonic, YoutubeDownloader |
+| Missed it, and now finds it | DevToys, PeopleInSpace |
+| Misses it | Dialect, PDFsam, Transmission |
+| Not known: the machine of the trial was refused a download | iced, KotlinConf, NotepadNext |
 
-DevToys and the other sixteen have not run yet.
+What the misses say:
+
+- **DevToys** makes its window with GTK 4 through the NuGet package `GirCore.Gtk-4.0`, which Daodan did not read. It does now
+  ([.NET](../../docs/reference/build-tools/dotnet.md#programs-with-a-window)).
+- **PeopleInSpace** applies Compose's plugin beside `application`, and `run` is then `application`'s. Daodan knew that pair for
+  JavaFX alone. It knows both now ([Gradle](../../docs/reference/build-tools/gradle.md#programs-with-a-window)).
+- **Dialect** asks for GTK 4.17.5, and Ubuntu 24.04, the system of Daodan's image, has 4.14.5: a limit of the image. The gap
+  `model_partial` says it with Meson's own words.
+- **PDFsam** has no Maven plugin that starts it. Its own script, `pdfsam.sh`, starts the packaged program, and a command that only a
+  script writes is the [model's](../../docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md) to choose.
+- **Transmission** builds its GTK and Qt programs only where the toolkit is there (`ENABLE_GTK`, `ENABLE_QT`, both `AUTO`). Its
+  configure passes without them, and Daodan installs what a configure *fails* for lack of: neither program is built.
+
+Lapce will not pass either: with no word on its command line it starts itself again with `--wait` and ends
+(`lapce-app/src/app.rs:3833`), and Daodan takes the end of the command for the end of the program.
+
+No window has been opened yet.
 
 ## Limits
 

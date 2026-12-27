@@ -78,6 +78,7 @@ TABLE = """\
 libasound.so.2\tlibasound2t64
 libdbus-1.so.3\tlibdbus-1-3
 libtwice.so.1\tlibtwice1 libtwice1-alt
+cairo-1.0.typelib\tgir1.2-freedesktop
 """
 # What glibc's ldd writes for an object with libraries the loader does not find. On an object the loader cannot read (a
 # truncated one: `ld.so --verify` dies) it stops, and the files after it in the same call are lost.
@@ -235,8 +236,9 @@ def test_a_failed_install_is_the_gap_of_the_libraries(tmp_path):
 
 
 def test_the_names_a_program_asks_for_are_installed_with_those_its_objects_need(tmp_path):
-    said = scan(tmp_path, "echo INSTALLED", ["echo libasound.so.2", "false"]).stderr
-    assert "INSTALLED libasound2t64 libdbus-1-3" in said or "INSTALLED libdbus-1-3 libasound2t64" in said
+    said = scan(tmp_path, "echo INSTALLED", ["echo libasound.so.2; echo Cairo-1.0.typelib", "false"]).stderr
+    installed = next(line.split()[1:] for line in said.splitlines() if line.startswith("INSTALLED "))
+    assert set(installed) >= {"libasound2t64", "gir1.2-freedesktop"} and "Cairo" not in said
     assert "DAODAN-LIBRARIES the names a program asks for were not read" in said and preparation.missing(said) == []
 
 
@@ -246,7 +248,7 @@ def test_a_gircore_program_asks_for_the_typelibs_of_the_packages_it_is_restored_
     said = {"version": 1, "projects": [
         {"path": "/work/Till/Till.csproj", "frameworks": [{
             "framework": "net10.0", "topLevelPackages": [{"id": "gircore.Gtk-4.0"}, {"id": "Serilog"}],
-            "transitivePackages": [{"id": "GirCore.Pango-1.0"}]}]},
+            "transitivePackages": [{"id": "GirCore.Pango-1.0"}, {"id": "GirCore.GObject-2.0.Integration"}]}]},
         {"path": "/work/Core/Core.csproj"}]}  # a project with no package
     (tmp_path / "dotnet").write_text(f"#!/bin/sh\n[ \"$*\" = 'list Till.csproj package --include-transitive --format json' ]"
                                      f" && echo '{json.dumps(said)}'\n", encoding="utf-8")

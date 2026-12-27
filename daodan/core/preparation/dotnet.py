@@ -81,9 +81,9 @@ GIRCORE = """import json, sys
 for project in json.load(sys.stdin)["projects"]:
     for framework in project.get("frameworks", ()):
         for package in (*framework.get("topLevelPackages", ()), *framework.get("transitivePackages", ())):
-            owner, _, namespace = package["id"].partition(".")
-            if owner.casefold() == "gircore":
-                print(namespace + ".typelib")"""
+            owner, _, name = package["id"].partition(".")
+            if owner.casefold() == "gircore" and name.rpartition("-")[2].replace(".", "").isdigit():
+                print(name + ".typelib")"""  # `GirCore.Gtk-4.0.Integration` and the like bind no library
 LIST = 60  # the seconds the list may take: about one for a project
 
 

@@ -223,12 +223,14 @@ def test_a3_window_probe_filters_override_redirect_tiny_and_decodes_utf8_titles(
         FakeWindow(0x2, width=1, height=1, wm_name="Sentinel"),
         FakeWindow(0x3, wm_name=b"Caf\xc3\xa9"),
         FakeWindow(0x4, wm_name="", net_name=b"Main \xe2\x80\x94 App"),
+        FakeWindow(0x5, wm_name="Welcome \xe2\x80\x93 Till", net_name=b"Welcome \xe2\x80\x93 Till"),  # winit's two
     ]))
 
     found = list(window_probe._visible(root, connection=FakeConnection()))
     assert found == [
         {"id": "0x3", "title": "Café"},
         {"id": "0x4", "title": "Main — App"},
+        {"id": "0x5", "title": "Welcome – Till"},
     ]
 
 
