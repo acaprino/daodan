@@ -108,16 +108,17 @@ error. The measure says what to do next, and in this order:
 | Step 4 | Projects |
 |---|---|
 | Finds the start and its window | alacritty, czkawka (both programs), fyne, halloy, ILSpy, lapce, neovide, ShareX's editor, Subtitle Edit, supersonic, YoutubeDownloader |
-| Missed it, and now finds it | DevToys, PeopleInSpace |
+| Missed it, since corrected | DevToys, PeopleInSpace |
 | Misses it | Dialect, PDFsam, Transmission |
 | Not known: the machine of the trial was refused a download | iced, KotlinConf, NotepadNext |
 
 What the misses say:
 
 - **DevToys** makes its window with GTK 4 through the NuGet package `GirCore.Gtk-4.0`, which Daodan did not read. It does now
-  ([.NET](../../docs/reference/build-tools/dotnet.md#programs-with-a-window)).
+  ([.NET](../../docs/reference/build-tools/dotnet.md#programs-with-a-window)), and finds the window of DevToys.
 - **PeopleInSpace** applies Compose's plugin beside `application`, and `run` is then `application`'s. Daodan knew that pair for
-  JavaFX alone. It knows both now ([Gradle](../../docs/reference/build-tools/gradle.md#programs-with-a-window)).
+  JavaFX alone. It knows both now ([Gradle](../../docs/reference/build-tools/gradle.md#programs-with-a-window)): tried on a small
+  project with the same two plugins, because Maven Central then refused the machine of the trial.
 - **Dialect** asks for GTK 4.17.5, and Ubuntu 24.04, the system of Daodan's image, has 4.14.5: a limit of the image. The gap
   `model_partial` says it with Meson's own words.
 - **PDFsam** has no Maven plugin that starts it. Its own script, `pdfsam.sh`, starts the packaged program, and a command that only a
