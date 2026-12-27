@@ -39,7 +39,7 @@ EXAMPLES, CASES = REPO / "examples", HERE / "cases"
 sys.path[:0] = [str(REPO), str(REPO / "tests"), str(REPO / "tests" / "references"), str(REPO / "benchmarks" / "run-review")]
 
 PROFILE, REPEATS, SIZE = "janura-bench", 3, 40
-SMOKE, SHARDS = "DAODAN_STEP4_VALUE_SMOKE", 5
+SMOKE, SHARDS = "DAODAN_STEP4_VALUE_SMOKE", 10
 # The instruction of `runnable` was tuned on these (`benchmarks/box-context`), the rest were read in `run-review`.
 SEEN = frozenset("""actual biff czkawka fiber-go-template healthchecks javapoet linkding mealie otel-demo python-semver
     simplenote-electron tududi zls alacritty robot-shop convertx paperless-ngx normcap""".split())
@@ -539,7 +539,7 @@ def test_the_sample_is_fixed_and_unseen():
 
 @pytest.mark.skipif(not os.environ.get(SMOKE), reason=f"set {SMOKE}=1: it runs the build tools of each case in Kiri")
 @pytest.mark.timeout(8400)  # the workflow's own ends pytest on Windows, and the later cases of the shard with it
-@pytest.mark.parametrize("case", [pytest.param(case, id=f"v{index % SHARDS + 1}-{case}") for index, case in enumerate(sample())])
+@pytest.mark.parametrize("case", [pytest.param(case, id=f"v{index % SHARDS + 1:02d}-{case}") for index, case in enumerate(sample())])  # `v01` to `v10`
 def test_container_capture(tmp_path, monkeypatch, case):
     sys.path.insert(0, str(REPO / "benchmarks" / "step4-baseline"))
     import baseline

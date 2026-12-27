@@ -74,7 +74,7 @@ in Daodan's container, on GitHub Actions, with no model. Each case leaves its re
 tasks in a log, kept for 14 days. The model is asked from outside, with the same code.
 
 ```bash
-for k in 1 2 3 4 5; do gh workflow run windows-containers.yml --ref <branch> \
+for k in $(seq -w 1 10); do gh workflow run windows-containers.yml --ref <branch> \
   -f "tests=benchmarks/step4-value/value.py -k \"container and v$k\""; done
 gh run download <run-id> -n logs -D /elsewhere/logs/<run-id>
 python benchmarks/step4-value/value.py collect /elsewhere/logs /elsewhere/work
