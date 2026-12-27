@@ -29,6 +29,7 @@ from daodan.core import node_model
 from daodan.core import pipeline
 from daodan.core import premap
 from daodan.core import preparation
+from daodan.core import snapshot
 from daodan.core import ui_context
 from daodan.core import visual
 from daodan.core.dynamic import app, runner
@@ -205,6 +206,119 @@ def test_ui_context_ensure_caches_stub_and_custom_model_and_reads_fast(tmp_path:
         assert rec["state"] == "ran"
     avg_ms = ((time.perf_counter() - start) / 10) * 1000
     assert avg_ms < 5.0, f"ui_context.recorded took {avg_ms:.2f} ms (budget < 5 ms)"
+
+
+class _UIAnswer:
+    """An engine that names one interface and counts its calls."""
+    NAME = "remote"
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def run(self, task, say=None, cancelled=lambda: False) -> dict:
+        self.calls += 1
+        target = {"name": "Demo", "technology": "react", "kind": "app", "surface": "web", "root": ".", "command": None}
+        return {"state": "done", "text": json.dumps({"targets": [target], "gaps": []}), "session": None, "cause": None}
+
+
+@pytest.fixture
+def ui_asked(tmp_path: Path, monkeypatch):
+    """A snapshot with no AI setting, and the engine every setting names, which counts its calls."""
+    from daodan.core import delegated_tasks, engines, llm_orchestrator
+    project = tmp_path / "shop"
+    write(project, {"package.json": json.dumps({"name": "shop", "scripts": {"dev": "vite"}})})
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    for name in (ui_context.ENV_ENGINE, ui.ENV_URL, engines.PROFILE_ENV, "DAODAN_ENGINE", "DAODAN_TASK", "DAODAN_TASK_UI",
+                 "DAODAN_UI_GGUF_PATH", "DAODAN_UI_GGUF_URL"):
+        monkeypatch.delenv(name, raising=False)
+    engine = _UIAnswer()
+    monkeypatch.setattr(delegated_tasks, "engine_of", lambda *_args, **_kwargs: engine)
+    monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda text, name=None: text)
+    return manifest, engine
+
+
+@pytest.mark.parametrize("variable,before,after", [
+    (ui_context.ENV_ENGINE, {"engine": "remote", "endpoint": "one"}, {"engine": "remote", "endpoint": "two"}),
+    ("DAODAN_TASK", {"engine": "remote", "endpoint": "one", "model": "a"}, {"engine": "remote", "endpoint": "one", "model": "b"}),
+])
+def test_another_engine_is_asked_for_the_interfaces_again(ui_asked, monkeypatch, variable, before, after) -> None:
+    manifest, engine = ui_asked
+    if variable == "DAODAN_TASK":  # read once an engine is chosen for every task
+        monkeypatch.setenv("DAODAN_ENGINE", "remote")
+    monkeypatch.setenv(variable, json.dumps(before))
+    assert ui_context.ensure(manifest)["state"] == "ran" and engine.calls == 1
+    monkeypatch.setenv(variable, json.dumps(dict(reversed(before.items()))))  # the same setting, written another way
+    assert ui_context.state(manifest) == "fresh"
+    ui_context.ensure(manifest)
+    assert engine.calls == 1
+
+    monkeypatch.setenv(variable, json.dumps(after))
+    assert ui_context.state(manifest) == "stale"
+    assert ui_context.ensure(manifest)["state"] == "ran" and engine.calls == 2
+    assert ui_context.state(manifest) == "fresh"
+
+
+def test_the_engine_of_an_address_or_of_a_gguf_file_is_part_of_the_ui_answers_key(ui_asked, tmp_path, monkeypatch) -> None:
+    """Neither the address is called nor the server started to know that the engine changed."""
+    from daodan.core import ui_runtime
+    monkeypatch.setattr(ui_runtime, "model", lambda **_kwargs: pytest.fail("freshness starts no server"))
+    manifest, _engine = ui_asked
+    seen = {ui_context.packet_digest(manifest)}
+    monkeypatch.setenv(ui.ENV_URL, "http://127.0.0.1:8081")
+    seen.add(ui_context.packet_digest(manifest))
+    monkeypatch.setenv(ui.ENV_URL, "http://127.0.0.1:8082")
+    seen.add(ui_context.packet_digest(manifest))
+    monkeypatch.delenv(ui.ENV_URL)
+    weights = tmp_path / "model.gguf"
+    weights.write_bytes(b"one")
+    monkeypatch.setenv("DAODAN_UI_GGUF_PATH", str(weights))
+    seen.add(ui_context.packet_digest(manifest))
+    weights.write_bytes(b"other")
+    seen.add(ui_context.packet_digest(manifest))
+    assert len(seen) == 5
+
+
+def test_no_secret_of_the_ui_engine_reaches_its_record_or_its_key(ui_asked, monkeypatch) -> None:
+    manifest, engine = ui_asked
+
+    def setting(password: str, key: str) -> str:
+        return json.dumps({"engine": "remote", "base_url": f"https://anna:{password}@llm.example.com/v1?token={key}",
+                           "model": "m", "api_key": key})
+
+    monkeypatch.setenv(ui_context.ENV_ENGINE, setting("first-password", "first-key"))
+    first = ui_context.ensure(manifest)
+    text = ui_context.path(manifest).read_text(encoding="utf-8")
+    assert first["state"] == "ran" and not [s for s in ("anna", "first-password", "first-key") if s in text]
+    # The same key with other credentials: the digest was made without them, so it cannot be used to guess them.
+    monkeypatch.setenv(ui_context.ENV_ENGINE, setting("second-password", "second-key"))
+    assert ui_context.state(manifest) == "fresh"
+    ui_context.ensure(manifest)
+    assert engine.calls == 1
+
+
+def test_a_ui_answer_has_no_effect_once_ai_is_off(ui_asked, monkeypatch) -> None:
+    manifest, engine = ui_asked
+    monkeypatch.setenv(ui_context.ENV_ENGINE, '{"engine":"remote","endpoint":"one"}')
+    assert ui_context.ensure(manifest)["targets"]
+    monkeypatch.delenv(ui_context.ENV_ENGINE)
+    off = ui_context.ensure(manifest)
+    assert (off["state"], off["targets"], engine.calls) == ("stub", [], 1)
+
+
+def test_a_fast_scan_keeps_the_ui_answer_of_the_full_pass_with_the_same_engine(ui_asked, monkeypatch) -> None:
+    """A fast scan hides the shared settings from the step 4 models: it asks none and replaces no answer of theirs."""
+    manifest, engine = ui_asked
+    monkeypatch.setenv("DAODAN_ENGINE", "remote")
+    monkeypatch.setenv("DAODAN_TASK", '{"engine":"remote","endpoint":"one"}')
+    first = ui_context.ensure(manifest)
+    assert first["state"] == "ran"
+    pipeline.run(manifest, start="find_modules", stop="find_modules", fast_scan=False)
+    kept = ui_context.recorded(manifest)
+    calls = engine.calls
+    assert kept["state"] == "ran"
+    pipeline.run(manifest, start="find_modules", stop="find_modules", fast_scan=True)
+    assert ui_context.recorded(manifest) == kept and engine.calls == calls
 
 
 def test_find_modules_writes_ui_json_and_tracks_freshness(tmp_path: Path) -> None:
@@ -1039,8 +1153,8 @@ HTTPServer((host, port), H).serve_forever()
             assert ran["targets"][0]["name"] == "Runtime App"
             # Stop server and verify cached ensure hits disk without respawning.
             ui_runtime.shutdown()
-            monkeypatch.setenv(ui.ENV_GGUF_SHA256, "0" * 64)
-            cached = ui_context.ensure(manifest)
+            with mock.patch.object(ui_runtime, "model", side_effect=AssertionError("a cached answer starts no server")):
+                cached = ui_context.ensure(manifest)
             assert cached["state"] == "ran" and cached["targets"][0]["name"] == "Runtime App"
 
         # Bad SHA-256 on uncached run degrades gracefully to state='stub' with ui_runtime_error gap.
