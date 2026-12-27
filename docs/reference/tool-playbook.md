@@ -770,16 +770,18 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   - Forgejo runs the first folder that exists among `.forgejo`, `.gitea` and `.github`, Gitea the first of `.gitea` and
     `.github`. Daodan reads them all, so a checkout with two of them can show a workflow its server never runs.
   - Both also run the workflows in subfolders. Daodan does not read those: they get `ci_not_read`.
-  - `runs-on` names a label, and the administrator maps it to an image (`docker:docker://node:lts` is Forgejo's default,
-    a Debian). Gitea's own `ubuntu-*` labels are Ubuntu. Forgejo has none by default, and its guide maps `ubuntu-latest`
-    to a Node image on Debian. Daodan takes the plain label for Ubuntu, and one with `:` for unknown.
+  - `runs-on` names a label, and the administrator maps it to an image (Forgejo's default is
+    `docker:docker://data.forgejo.org/oci/node:lts`, a Debian). Gitea's own `ubuntu-*` labels are Ubuntu. Forgejo has
+    none by default, and its guide maps `ubuntu-latest` to an Ubuntu 22.04 image in one example and to `node:lts` in
+    another. Daodan takes the plain label for Ubuntu, and one with `:` for unknown.
   - The context `github` is also `gitea` on Gitea, `forgejo` and `forge` on Forgejo: the evaluator gets all the names.
   - An `include` entry that shares no key with the matrix is a job of its own on Forgejo, and joins every row on Gitea
     and GitHub. Daodan follows GitHub's rule.
   - `uses` can be an address (`https://code.forgejo.org/actions/checkout@v6`): `renovate._action` reads its path.
 - **Matrix in the interpreter's name:** `php${{ matrix.php }} vendor/bin/phpunit` is one suite when every row runs the
   same one (`renovate._in_every_row`). The rows' texts come from the evaluator (`daodanRuns`) and are only read. Rows
-  that run different suites declare none, and no row's value reaches the plan.
+  that run different suites declare none, and no row's value reaches the plan: a variable that changes with the row is
+  `computed`. A job that runs the same suite with no expression in its command prepares it first (`_literal_suites`).
 - **Poe the Poet task unwrapping (`premap/poe.py`):** CI commands invoking `poe`, `poethepoet`, `uv run poe`,
   `poetry run poe` or `python -m poethepoet` are expanded across `[tool.poe.tasks]` (`pyproject.toml`) and standalone
   `poe_tasks.{toml,yaml,json}` (`cmd`, `shell`, `ref`, `sequence`, `deps`, `cwd`, `env`, `include`) so preceding APT
@@ -839,8 +841,8 @@ variables, and reports an explicit gap on `packages` instead of passing Arch pac
 
 **Example.** The shop's `.forgejo/workflows/test.yml` runs on the label `docker` in a PHP image, starts MySQL with
 `systemctl` and runs `php${{ matrix.php }} ./vendor/bin/phpunit`. Daodan lists the PHPUnit suite and runs none of the
-job's steps, because the image is not its Ubuntu. With `runs-on: ubuntu-24.04` and MySQL under `services:` the same
-suite would come with its database, its APT packages and `TEST_DATABASE_URL`.
+job's steps, because the image is not its Ubuntu. Without that image, with `runs-on: ubuntu-24.04` and MySQL under
+`services:`, the same suite would come with its database, its APT packages and `TEST_DATABASE_URL`.
 
 **Example.** The shop's job runs on `ubuntu-22.04`, and one step installs `libssl-dev` with APT and `coverage` with pip.
 Daodan installs `libssl-dev` on Ubuntu 24.04, checks it and runs the pip line. Had the step also asked for

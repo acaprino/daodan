@@ -7,7 +7,7 @@ poi seguire gli script fino ai comandi di build, test e avvio. Le **79 voci** co
 catalogo iniziale e [sette approfondimenti](#9-sette-approfondimenti). I numeri identificano le voci
 anche quando cambia la priorità. La base di riferimento è
 [Daodan a `915a17a3c`](https://github.com/acaprino/daodan/tree/915a17a3c027564ae9bcd7519a0b4577f323c640),
-che già legge dichiarazioni di Make, Just, Task, mise, Poe the Poet, GitHub Actions, Forgejo Actions, Gitea Actions, GitLab CI e SourceHut Builds.
+che già legge dichiarazioni di Make, Just, Task, mise, Poe the Poet, GitHub Actions, GitLab CI e SourceHut Builds.
 
 **Esempio.** Il negozio esegue `pytest` in un `Jenkinsfile`. Oggi il file manca dall’inventario dello snapshot
 e Daodan non segnala che la pipeline resta da leggere. Con il primo lotto la persona vedrebbe il percorso e

@@ -44,7 +44,9 @@ suites, services and Compose commands stay declared and none of its steps is rep
 
 A step whose text holds a matrix expression declares a suite only where every row of
 the matrix gives the same one. No row's value is chosen or kept: the interpreter's
-version leaves the recorded command.
+version leaves the recorded command, and a variable that changes with the row is
+`computed`. Where another job runs the same suite with no expression in its command,
+that job prepares it.
 
 **Example.** `php${{ matrix.php }} ./vendor/bin/phpunit` on PHP 8.3 and 8.4 is one
 PHPUnit suite. `cargo test ${{ matrix.args }}` with `--lib` in one row and

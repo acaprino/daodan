@@ -932,6 +932,10 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
     return found
 
 
+# Stands for a value that changes with the row of the matrix, where a fact names the variable: no row's value is kept.
+MATRIX = "${{ matrix }}"
+
+
 def _in_every_row(step: dict, read) -> list:
     """What `read(script)` finds in a step's shell text. A text with matrix expressions is read as the evaluator
     writes it for each row of the matrix (`daodanRuns`), and counts only where every row gives the same answer:
@@ -939,6 +943,31 @@ def _in_every_row(step: dict, read) -> list:
     that Daodan can name without choosing a row. A row's text is only read, never run."""
     first, *others = [read(script) for script in step.get("daodanRuns") or [step["run"]]]
     return first if all(other == first for other in others) else []
+
+
+def _row_tests(step: dict, cwd: str, tests: list[dict], read) -> list[tuple[dict, dict]]:
+    """`_tests_of` of a workflow's step, whose rows count as in `_in_every_row`: they run the same entries, and a
+    variable their command sets to another value in each is `MATRIX`."""
+    rows = [_tests_of(text, shell.folder(text, cwd), tests, read) for text in step.get("daodanRuns") or [step["run"]]]
+    if any([entry for entry, _ in row] != [entry for entry, _ in rows[0]] for row in rows):
+        return []
+    return [(runs[0][0], {name: runs[0][1][name] if all(sets.get(name) == runs[0][1].get(name) for _, sets in runs)
+                          else MATRIX for name in dict.fromkeys(name for _, sets in runs for name in sets)})
+            for runs in zip(*rows)]
+
+
+def _literal_suites(docs, tests: list[dict], read) -> set:
+    """The `tests` entries that a workflow's step Daodan runs starts with no matrix expression in its text: their job
+    prepares them, before one whose rows start the same suite (`_ci_steps`)."""
+    found = set()
+    for rel, doc in docs:
+        for job in build_units._table(doc.get("jobs")).values() if is_workflow(rel) and isinstance(doc, dict) else ():
+            for step in job.get("steps") or () if isinstance(job, dict) and _applies(job) else ():
+                if isinstance(step, dict) and _applies(step) and isinstance(step.get("run"), str) \
+                        and "daodanRuns" not in step:
+                    cwd = posixpath.normpath(str(step.get("working-directory") or _directory(job) or _directory(doc) or "."))
+                    found |= {entry["declared_in"] for entry, _ in _row_tests(step, cwd, tests, read)}
+    return found
 
 
 def _any_version(entry: dict) -> dict:
@@ -1296,10 +1325,15 @@ def _exports_before(script, entry, cwd, read):
 
 
 def _row_exports(step, entry, cwd, read):
-    """`_exports_before` of a workflow's step. A value that not every row of the matrix gives is the CI's to decide."""
-    first, *others = [_exports_before(script, entry, cwd, read) for script in step.get("daodanRuns") or [step["run"]]]
-    return [(name, value, certain and all((name, value, certain) in other for other in others))
-            for name, value, certain in first]
+    """`_exports_before` of a workflow's step, from its own folder `cwd`. A variable that not every row of the matrix
+    leaves alike is the CI's to decide (`MATRIX`)."""
+    rows = [_exports_before(text, entry, shell.folder(text, cwd), read)
+            for text in step.get("daodanRuns") or [step["run"]]]
+    found = []
+    for name in dict.fromkeys(name for row in rows for name, _, _ in row):
+        first, *others = [[said for said in row if said[0] == name] for row in rows]
+        found += first if all(other == first for other in others) else [(name, MATRIX, False)]
+    return found
 
 
 def _test_env(given: dict, exported, sets: dict, computed=()) -> dict:
@@ -1335,10 +1369,11 @@ def _job_settings(values: dict, steps: list[dict], folders: list) -> dict:
     return {"job_env": literals, "env_roots": roots} if literals and roots else {}
 
 
-def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict]:
+def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set, literal=frozenset()) -> list[dict]:
     """The steps a job of the workflow `doc` runs before its tests, as the `ci_steps` facet states them: for each
     `tests` entry not in `claimed`, the first job step that runs it (`_tests_of`) is its test step, and each step
-    before it that runs no entry is a fact (`_step_fact`) with `tests` the entry's `declared_in`. A test step that
+    before it that runs no entry is a fact (`_step_fact`) with `tests` the entry's `declared_in`. A step whose text
+    holds matrix expressions leaves an entry in `literal` (`_literal_suites`) to the step that writes it out. A test step that
     runs the entry inside a Compose service's container (`_composed_tests`) is a fact with its `cause`, and so is
     each step before it, with its own or that one: Daodan runs no step of that job. The test step itself is a fact
     with `test` and, when it gives the tests variables, `env` (the workflow's, the job's, the step's, those its shell
@@ -1362,8 +1397,8 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
         # where each step's own `cd`s leave it, None in a folder Daodan cannot tell
         folders = [shell.folder(step["run"], cwd) if isinstance(step.get("run"), str) else None
                    for step, cwd in zip(steps, cwds)]
-        tested = [_in_every_row(step, lambda text, cwd=cwd: _tests_of(text, shell.folder(text, cwd), tests, read))
-                  if isinstance(step.get("run"), str) else [] for step, cwd in zip(steps, cwds)]
+        tested = [_row_tests(step, cwd, tests, read) if isinstance(step.get("run"), str) else []
+                  for step, cwd in zip(steps, cwds)]
         inside = [_composed_tests(step["run"], tests, read) if isinstance(step.get("run"), str) else []
                   for step in steps]
         installs = [_ubuntu(step, cwd, program) for step, cwd in zip(steps, cwds)]
@@ -1426,7 +1461,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                                            project=reason is None and index <= first_other and cwd in projects))
             for entry, service, command, sets in [(entry, None, None, sets) for entry, sets in tested[index]] + [
                     (*item, {}) for item in inside[index]]:
-                if entry["declared_in"] in claimed:
+                if entry["declared_in"] in claimed or "daodanRuns" in steps[index] and entry["declared_in"] in literal:
                     # The test step's own too. One this job runs for the suite is no offer (`installations`), and what
                     # is lost of the steps before the suite's first run has its cause there.
                     for number in range(index + 1):
@@ -1494,7 +1529,7 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
                 env = {key: _text(value) for key, value in {**top, **_env(job), **_env(steps[index])}.items()}
                 # the test step, with what it gives the tests, which Daodan's own command for them gets too
                 facts.append({"declared_in": here, "tests": entry["declared_in"], **name, "test": True, **_test_env(
-                    env, _row_exports(steps[index], entry, folders[index], read), sets)})
+                    env, _row_exports(steps[index], entry, cwds[index], read), sets)})
     return facts
 
 
@@ -2094,12 +2129,12 @@ def _wrapped(jobs: list[dict], prepares: list[dict]) -> list[dict]:
             for job in jobs if (names := [name for name in job["wrapped"] if name not in chosen])]
 
 
-def _workflows(answer: dict, read, tests: list[dict] = (), folder: str = WORKFLOWS) -> tuple[dict, list[dict]]:
+def _workflows(answer: dict, read, tests: list[dict] = (), where: str = WORKFLOWS) -> tuple[dict, list[dict]]:
     """The services the workflows' jobs declare, the steps that start Docker Compose and each job with Daodan's
     verdict on it (`ci_jobs`; `tests` false on a job Daodan runs whose shell steps run no test it reads, `wrapped`), as
-    facets, and a gap for a workflow the library could not read. `folder`: where a failed answer has its gap."""
+    facets, and a gap for a workflow the library could not read. `where`: the folder a failed answer has its gap on."""
     if answer["returncode"] != 0:
-        return {}, [{"kind": "model_failed", "path": folder, "detail": f"yaml: {quoted(answer['stderr'])[-400:]}"}]
+        return {}, [{"kind": "model_failed", "path": where, "detail": f"yaml: {quoted(answer['stderr'])[-400:]}"}]
     lines, errors = answer["stdout"].splitlines(), quoted(answer["stderr"]).splitlines()
     services, steps, triggers, gaps, before, claimed, declared, builds, jobs = [], [], [], [], [], set(), [], [], []
     runners, docs, tools = _runners(), [], []
@@ -2128,6 +2163,7 @@ def _workflows(answer: dict, read, tests: list[dict] = (), folder: str = WORKFLO
         for rel, doc in docs:
             reader = _gitlab_tests if rel == GITLAB else _sourcehut_tests if is_sourcehut(rel) else _ci_tests
             declared += reader(rel, doc, [*tests, *declared], read, runners, resolved)
+    literal = _literal_suites(docs, [*tests, *declared], read)
     for rel, doc in docs:
         if rel == GITLAB:
             found, said = _gitlab(rel, doc)
@@ -2168,7 +2204,7 @@ def _workflows(answer: dict, read, tests: list[dict] = (), folder: str = WORKFLO
             triggers.extend(workflow_triggers(rel, doc))
             found, said = _steps(rel, doc, read)
             services, steps, gaps = services + _services(rel, doc), steps + found, gaps + said
-            before += _ci_steps(rel, doc, [*tests, *declared], read, claimed)
+            before += _ci_steps(rel, doc, [*tests, *declared], read, claimed, literal)
             builds += _ci_builds(rel, doc)
             for summary in _ci_jobs(rel, doc):
                 key = summary["declared_in"].removeprefix(f"{rel}#jobs.")
@@ -2329,6 +2365,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             path = PurePosixPath(path).as_posix().removeprefix("./")
             for dep in package_file.get("deps") or []:
                 name, current = dep.get("depName") or dep.get("packageName"), dep.get("currentValue")
+                if name and manager == "github-actions":  # its address on GitHub is the same action as its short name
+                    name = name.removeprefix("https://github.com/")
                 if not name or (manager in WRAPPER_SELF and name in WRAPPER_SELF):
                     continue
                 raw = dep.get("currentRawValue") or current

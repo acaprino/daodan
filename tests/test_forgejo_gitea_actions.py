@@ -135,7 +135,8 @@ def tools(tmp_path_factory) -> dict:
     subprocess.run(["tar", "--no-same-owner", "-xzf", str(home / "yaml.tgz"), "-C", str(home / "yaml"),
                     "--strip-components=1"], check=True)
     shutil.copyfile(Path(renovate.__file__).with_name("workflow_linux.mjs"), home / "workflow_linux.mjs")
-    return {"home": home, "each": renovate.EACH.replace(renovate.YAML, f'"{home}/yaml/bin.mjs"')}
+    return {"home": home, "each": renovate.EACH.replace(renovate.YAML, f'"{home}/yaml/bin.mjs"')
+            .replace("/tmp/daodan-", f"{home}/daodan-")}  # one scratch folder for each run of the tests
 
 
 @contextlib.contextmanager
@@ -186,7 +187,7 @@ def test_a_bookstack_like_forgejo_workflow_declares_its_suite_and_says_why_no_st
     assert [step for step in facts["ci_steps"] if "run" in step and not step.get("optional")] == []
     [cause] = {step["cause"] for step in facts["ci_steps"] if step.get("tests") and "cause" in step}
     assert "docker.io/setupphp/node:noble" in cause
-    assert all(package.get("optional") for package in facts.get("packages", ()))
+    assert [(package["name"], package.get("optional")) for package in facts["packages"]] == [("libpng-dev", True)]
     assert dynamic.ci_steps(facts, facts["tests"])["steps"] == []
 
 
@@ -289,6 +290,55 @@ def test_a_step_with_matrix_expressions_is_a_suite_only_where_every_row_runs_the
         assert not any(row in word for row in rows for word in entry["argv"]), "no row's value is kept"
 
 
+def job_of(*runs: str, **matrix) -> dict:
+    return {"runs-on": "ubuntu-latest", "strategy": {"matrix": matrix}, "steps": [{"run": run} for run in runs]}
+
+
+def test_mysql_started_as_a_service_of_the_image_prepares_the_suite_with_its_variable(tools, tmp_path):
+    steps = [{"run": "sudo systemctl start mysql"}, {"run": "php${{ matrix.php }} vendor/bin/phpunit",
+                                                    "env": {"TEST_DATABASE_URL": DATABASE_URL}}]
+    doc = {"on": "push", "jobs": {"t": {**job_of(php=["8.3", "8.4"]), "steps": steps}}}
+    facts, _ = read(tools, write(tmp_path / "shop", {FORGEJO: json.dumps(doc)}))
+    [start, suite] = facts["ci_steps"]
+    assert (start["run"], start["tests"]) == ("sudo systemctl start mysql", f"{FORGEJO}#jobs.t.steps.1")
+    assert suite["test"] is True and suite["env"] == {"TEST_DATABASE_URL": DATABASE_URL}
+
+
+@pytest.mark.parametrize("run,matrix", [
+    ("DB=${{ matrix.v }} pytest", {"v": ["mysql", "pgsql"]}),
+    ("export DB=${{ matrix.v }}\npytest", {"v": ["mysql", "pgsql"]}),
+    ("${{ matrix.v }}\npytest", {"v": ["true", "export DB=pgsql"]}),
+    ("${{ matrix.v }}\npytest", {"v": ["export DB=pgsql", "true"]}),
+])
+def test_a_variable_that_changes_with_the_row_is_the_ci_s_to_decide(tools, tmp_path, run, matrix):
+    doc = {"on": "push", "jobs": {"t": job_of("make seed", run, **matrix)}}
+    facts, _ = read(tools, write(tmp_path / "shop", {GITEA: json.dumps(doc)}))
+    [step] = [step for step in facts["ci_steps"] if step.get("test")]
+    assert step["computed"] == ["DB"] and step["env"] == {"DB": renovate.MATRIX}
+    assert [one["run"] for one in facts["ci_steps"] if "run" in one] == ["make seed"]
+    assert "tests" not in facts["ci_jobs"][0], "the job runs a suite Daodan reads"
+
+
+def test_what_a_step_exports_after_its_tests_is_not_theirs(tools, tmp_path):
+    run = "cd ${{ matrix.dir }}\nexport BEFORE=1\npython${{ matrix.py }} -m pytest\nexport AFTER=1"
+    doc = {"on": "push", "jobs": {"t": job_of(run, dir=["api"], py=["3.12", "3.13"])}}
+    facts, _ = read(tools, write(tmp_path / "shop", {GITEA: json.dumps(doc), "api/pyproject.toml": "[project]\n"}))
+    assert [entry["root"] for entry in facts["tests"]] == ["api"]
+    [step] = [step for step in facts["ci_steps"] if step.get("test")]
+    assert step["env"] == {"BEFORE": "1"} and "computed" not in step
+
+
+def test_the_job_that_writes_the_command_out_prepares_the_suite_before_one_with_a_matrix(tools, tmp_path):
+    jobs = {"shards": job_of("make build-${{ matrix.v }}", "pytest --shard=${{ matrix.v }}", v=[1, 2]),
+            "full": {"runs-on": "ubuntu-latest", "steps": [{"run": "make fixtures"}, {"run": "pytest"}]}}
+    stated = {"root": ".", "runner": "pytest", "argv": ["pytest"], "declared_in": "pyproject.toml#pytest"}
+    project = write(tmp_path / "shop", {".github/workflows/ci.yml": json.dumps({"on": "push", "jobs": jobs})})
+    facts, _ = read(tools, project, tests=[stated])
+    assert [step["run"] for step in facts["ci_steps"] if "run" in step] == ["make fixtures"]
+    [step] = [step for step in facts["ci_steps"] if step.get("test")]
+    assert step["declared_in"].endswith("#jobs.full.steps.1")
+
+
 def test_the_project_s_yaml_cannot_write_the_evaluator_s_marks(tools, tmp_path):
     job = {"runs-on": "docker", "daodanUbuntu": True,
            "steps": [{"run": "make ${{ inputs.goal }}", "daodanRuns": ["pytest"], "daodanUbuntu": True}]}
@@ -358,7 +408,8 @@ def test_a_reader_that_fails_has_its_gap_on_the_folder_of_the_workflows(tmp_path
                                             {"returncode": 1, "stdout": "", "stderr": "node: not found"}])
     [gap] = [gap for gap in out["gaps"] if gap["kind"] == "model_failed"]
     assert gap["path"] == ".gitea/workflows"
-    assert flow_entries.renovate.in_workflows(gap["path"])
+    gap = {**gap, "source": premap.label(renovate)}
+    assert gap in flow_entries.from_premap({"declared_entries": [], "gaps": [gap]}, None)[1]
 
 
 # ------------------------------------------------------------------------------------------------ nothing runs
@@ -382,6 +433,18 @@ def test_no_command_of_a_workflow_runs_while_daodan_reads_it(tools, tmp_path):
 
 # ------------------------------------------------------------------------------------- the rest that names a workflow
 
+def test_an_action_s_address_on_github_is_its_short_name_in_the_inventory(tmp_path):
+    """Stack Analyzer states `o/r` and Renovate the address: one package. Another host stays in the name."""
+    names = ["https://github.com/shivammathur/setup-php", "https://code.forgejo.org/actions/checkout"]
+    report = {"repositories": {"local": {"packageFiles": {"github-actions": [{"packageFile": FORGEJO, "deps": [
+        {"depName": name, "packageName": "/".join(name.split("/")[3:]), "depType": "action", "currentValue": "v2"}
+        for name in names]}]}}}}
+    with context(write(tmp_path / "shop", {"README.md": "# Shop\n"})) as ctx:
+        commands = renovate.commands(ctx)
+        out = renovate.read(ctx, commands, [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""}])
+    assert [entry["name"] for entry in out["facts"]["packages"]] == ["shivammathur/setup-php", names[1]]
+
+
 def test_an_action_named_by_its_address_is_the_action_of_its_repository():
     for uses, action in (("https://code.forgejo.org/actions/checkout@v6", "actions/checkout"),
                          ("https://gitea.com/docker/build-push-action@v6", "docker/build-push-action"),
@@ -399,6 +462,9 @@ def test_the_steps_the_toolchains_and_the_reviews_treat_the_three_folders_alike(
     place = f"{folder}/ci.yml#jobs.t.steps.0"
     script = container.steps_script([{"declared_in": place, "run": "true", "cwd": "."}], 60, "t")
     assert "GITHUB_ENV" in script and "RUNNER_OS=Linux" in script
+    own = {".forgejo": "FORGEJO_", ".gitea": "GITEA_"}
+    assert {name for name in own.values() if f"export {name}ENV=" in script} == {
+        name for dot, name in own.items() if folder.startswith(dot)}
     stated = [{"tool": "node", "version": "22", "declared_in": f"{folder}/ci.yml"}]
     assert preparation.nearest_toolchains(stated, "apps/web", {"node"}) == stated
     assert system_brief._runtime_name(f"{folder}/ci.yml")

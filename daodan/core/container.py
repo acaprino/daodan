@@ -2392,12 +2392,14 @@ def steps_script(steps: list[dict], limit: float, token: str, workers: dict | No
             # A step's own environment takes precedence over the job's, within the same CPU allocation.
             exports += "daodan_workers || exit 70; "
         shell = STEP_SHELLS[step.get("shell")]
-        # the command files a workflow's step has, on GitHub's runner as on Forgejo's and Gitea's (`act` gives them the
-        # same names); a GitLab line has none, as GitLab's runner gives it none
-        github = renovate.is_workflow(step["declared_in"].partition("#")[0])
+        # The command files a workflow's step has. Forgejo's runner and Gitea's give them under their own name too
+        # (`FORGEJO_ENV`, `GITEA_ENV`: `act/runner`). A GitLab line has none, as GitLab's runner gives it none.
+        workflow = step["declared_in"].partition("#")[0]
+        github = renovate.is_workflow(workflow)
+        forges = dict.fromkeys(("GITHUB", workflow.partition("/")[0].removeprefix(".").upper()))
         written = " ".join(f"{files}/{number}.{name}" for name in GITHUB_FILES) if github else ""
         exports += "export RUNNER_OS=Linux; " + "".join(
-            f"export GITHUB_{name}={files}/{number}.{name}; " for name in GITHUB_FILES) if github else ""
+            f"export {forge}_{name}={files}/{number}.{name}; " for forge in forges for name in GITHUB_FILES) if github else ""
         lines += [f"s=$(date +%s); l=$((D - s)); "
                   + (f"for f in {written}; do true > \"$f\"; done 2>/dev/null; " if github else "")
                   + f"echo {mark} begin {number}",
