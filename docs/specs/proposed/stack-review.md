@@ -2,14 +2,14 @@
 
 [Specifications](../README.md#implemented-experiments) · [Stack recognition](../../architecture/steps/03-recognize-stack.md) · [Module discovery](../../architecture/steps/04-find-modules.md)
 
-**Implemented in step 4.** After host review, `find_modules` requests a second opinion on the stack.
+**On request only.** No step asks this review ([ADR](../../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
 With an engine configured the task uses all three [guidance sources](../../reference/upstream-repositories.md).
 Otherwise it writes a stub and makes no model call. Run the [delegated task](../../../daodan/core/delegated_tasks/README.md#the-stack_review-task)
 separately with `daodan delegate stack_review <manifest.sqlite>`. Suggestions never change the recorded assignments.
 
 The default was enabled on 18 December 2026 before the [benchmark results](../../../benchmarks/stack-review/README.md#result)
 were available. Neither the review nor the added guidance met the [decision rule](#decision-rule).
-Keeping the default remains an open decision.
+On 27 December 2026 the owner switched it off, on the [measure of the four calls of step 4](../../../benchmarks/step4-value/README.md).
 
 Which technologies might Daodan have missed or assigned to the wrong module? Show the evidence
 for each proposed correction so a person can judge it.
@@ -35,7 +35,7 @@ that Redis ran.
 
 [Step 3](../../architecture/steps/03-recognize-stack.md) runs Stack Analyzer and writes
 `stack.json`. Its `declared` and `mentioned` signs have different meanings. [Step 4](../../architecture/steps/04-find-modules.md)
-assigns evidence to modules. Its optional [hosts review](../../../daodan/core/delegated_tasks/README.md#the-hosts-task)
+assigns evidence to modules. The [hosts review](../../../daodan/core/delegated_tasks/README.md#the-hosts-task)
 classifies HTTP(S) sites. The stack reviewer then reads the module assignments and their evidence.
 
 By then Daodan knows which workspace owns a declaration.
@@ -47,7 +47,7 @@ Step 3    stack.json
               ↓
 Step 4    premap.json + modules.json + technologies.json
               ├── existing consumers continue unchanged
-              └── open questions → model → check citations → stack-review-box.json
+              └── on request: open questions → model → check citations → stack-review-box.json
 ```
 
 The [pipeline contract](../pipeline-contract.md#the-nine-steps) keeps its nine steps. The first
@@ -143,7 +143,7 @@ the base plan, tool selection, approvals and graph intact. Kiri alone executes p
 
 ## Failure and reuse
 
-- Step 4 uses `DAODAN_TASK_STACK_REVIEW` or the [shared task setting](../../../daodan/core/delegated_tasks/README.md#engines-and-settings).
+- The request uses `DAODAN_TASK_STACK_REVIEW` or the [shared task setting](../../../daodan/core/delegated_tasks/README.md#engines-and-settings).
   Without an engine it records a `stub`. With no questions it makes no call. Calls go through Mukade.
   Treat all project fields as data. Send no environment values, full URLs, raw files or secrets.
   Withhold input if masking fails. Give the model no tools, checkout access or network actions.
@@ -153,8 +153,7 @@ the base plan, tool selection, approvals and graph intact. Kiri alone executes p
 - Missing or stale records, an unavailable scanner, timeouts and malformed answers leave the
   programmatic result available. Keep valid partial answers with explicit gaps. Retry incomplete
   reviews only on a new explicit run. Never reattach a prior proposal to a changed module.
-- A failed review leaves a `box_stack_review_failed` gap. Module discovery continues.
-  See [the step 4 contract](../../architecture/steps/04-find-modules.md#contract) for freshness and failure handling.
+- A failed review changes nothing in the analysis: no step asks it and no view reads it.
 
 ## Three candidate sources
 

@@ -42,7 +42,7 @@ contract (`ui_context.proposed_starts`, `dynamic.app.plan`), the coherent-exclus
 `runnable.units`, the engine-aware UI cache key (`ui_context._inputs_digest`) and the separation of
 supplied link rules from analysis-requested rules (`graph_consolidation._current_rules`, `flows.load_rules`).
 The remaining points below are proposed and, once implemented, replace the module-step placement in
-[Run configured AI profiles across non-mechanical pipeline steps](2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
+[Run configured AI profiles across non-mechanical pipeline steps](2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
 
 - **Preserve the complete graph on disk and make module discovery purely mechanical.** `ListFiles`,
   `ReadCode`, `RecognizeStack`, `FindModules`, `LinkCalls` and `CheckDependencies` invoke no language
@@ -141,7 +141,7 @@ The remaining points below are proposed and, once implemented, replace the modul
 
 ## Related
 
-- [Run configured AI profiles across non-mechanical pipeline steps](2026-12-23-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
+- [Run configured AI profiles across non-mechanical pipeline steps](2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
 - [Let a UI model speak only for the interfaces it names](2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)
 - [Share a single structured model call across analysis tasks](2026-12-27-share-structured-model-calls-across-analysis-tasks.md)
 - [Give each graph algorithm one named implementation](2026-12-11-give-each-graph-algorithm-one-named-implementation.md)

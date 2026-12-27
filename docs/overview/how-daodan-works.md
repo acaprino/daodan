@@ -133,8 +133,8 @@ The architecture index lists [where the code departs from these rules](../archit
   ([ADR](../adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)); the full list is in
   [Platforms without a container](../architecture/services/container-and-egress.md#platforms-without-a-container).
   There, the container side of steps 4–7 ends in gaps that say so, and the rest of the analysis runs.
-- **Models are off by default.** With an [engine configured](getting-started.md), a model can review hosts and
-  technologies, identify UI targets in step 4 and propose commands in step 7. Without an engine the analysis
+- **Models are off by default.** With an [engine configured](getting-started.md), a model can classify
+  the modules and identify UI targets in step 4 and propose commands in step 7. Without an engine the analysis
   continues. UI detection records the gap `ui_model_unavailable`. See [AI touchpoints](../architecture/services/ai-touchpoints.md)
   for the inputs and results of each task.
 - **Observation uses saved choices or the preselection.** [Skip tests and apps](safety-model.md#what-runs-by-default)
@@ -297,8 +297,7 @@ packages and the test and start commands. Step 4 asks the build tools for them
 - **Output:** `premap.json`, the pre-map: what the build tools say about the project (units, toolchains, package
   graphs, commands, profiles, CI services) before any call is resolved. `modules.json` holds the module structure,
   `technologies.json` the stack of each module, and `ui.json` the interfaces `daodan.ui` detects (a stub without a
-  model). [Host and stack reviews](../architecture/steps/04-find-modules.md#contract) write separate records
-  in `hosts-box.json` and `stack-review-box.json`.
+  model). `runnable-box.json` holds [what a model says each module is](../architecture/steps/04-find-modules.md#contract).
 - **On failure:** the run stops when the module graph or the pre-map fails. It records the cause and goes on when
   `technologies.json` or `ui.json` fails.
 

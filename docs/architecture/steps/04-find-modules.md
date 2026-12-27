@@ -34,22 +34,21 @@ retried on the next analysis with a runner. Reading the existing map runs no bui
 |---|---|
 | **Step ID** | `find_modules` (`FindModules` in `daodan/core/pipeline/__init__.py`) |
 | **Reads** | `inventory`, `stack` (`stack.json`); the project's `codebase-modules.json` and the proposals ledger `proposals.json` beside the snapshot, when present |
-| **Writes** | `premap.json` (`daodan/premap/v1`), `modules.json` (`daodan/module-graph/v1`, initially `structure_only` without `imports` or `calls` edges) and its view `modules.md`, `technologies.json` (`daodan/technologies/v1`), `hosts-box.json`, `stack-review-box.json`, `runnable-box.json` and `ui.json` (`daodan/ui/v1`). Build tool runs leave records in `premap-runs/<tool>/`. |
+| **Writes** | `premap.json` (`daodan/premap/v1`), `modules.json` (`daodan/module-graph/v1`, initially `structure_only` without `imports` or `calls` edges) and its view `modules.md`, `technologies.json` (`daodan/technologies/v1`), `runnable-box.json` and `ui.json` (`daodan/ui/v1`). Build tool runs leave records in `premap-runs/<tool>/`. |
 | **Executes project code** | Only in Daodan's container (`EXECUTES = "container"`, through `container_runner`). Host readers execute nothing ([ADR](../../adr/2026-12-11-run-project-code-only-in-daodans-container.md)) |
 | **Failure policy** | Fatal (`WITHOUT = None`) when the module structure, the pre-map or their sync cannot be built. A failure of `technologies.ensure` is logged with its remedy and the run goes on; a failure of `runnable` or `ui.json` is a non-blocking gap or warning |
-| **Freshness** | `FindModules.fresh` checks the module graph, the pre-map for the active runner, the matching pre-map digest, the technology record, `stack-review-box.json`, `runnable-box.json` and `ui.json`. |
+| **Freshness** | `FindModules.fresh` checks the module graph, the pre-map for the active runner, the matching pre-map digest, the technology record, `runnable-box.json` and `ui.json`. |
 
-After host review, [stack review](../../specs/proposed/stack-review.md) (`CALLS = 64`) records suggested corrections
-in `stack-review-box.json` and `runnable` classifies each module's category, kind, surfaces, `runnable` flag and
-description in `runnable-box.json`. Read-time views (`technologies.runtime_stack`, `MapService.modules`,
-`app_view.premap`, `visual.build_envelope`) consolidate `hosts`, `stack_review`, `runnable` and `ui.json` with
-`provenance: "model"` (`status: "inferred"` for suggested cataloged technologies) without overwriting raw
-`technologies.json` declarations read by Step 9 security. Without an engine each task records a stub.
+`runnable` classifies each module's category, kind, surfaces, `runnable` flag and description in `runnable-box.json`.
+Read-time views (`technologies.runtime_stack`, `MapService.modules`, `app_view.premap`, `visual.build_envelope`)
+consolidate `runnable` and `ui.json` with `provenance: "model"` without overwriting raw `technologies.json`
+declarations read by Step 9 security. Without an engine each task records a stub. The step does not ask `hosts` or
+[`stack_review`](../../specs/proposed/stack-review.md), which run only on request with `daodan delegate`
+([ADR](../../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
 
 **Example.** `shop-api` configures Redis in two Python files without declaring a Redis client in `pyproject.toml`.
-`stack_review` suggests `redis` (`decision: "suggest"`), and `runnable` classifies `shop-api` as a runnable `service`.
-The map shows `shop-api` with its role and an `inferred` link to `Redis`, while `technologies.json` and Step 9
-dependency checks keep only the packages `pyproject.toml` and `uv.lock` actually declare. See the
+`runnable` classifies `shop-api` as a runnable `service`, and the map shows it with that role. No model suggests Redis:
+`technologies.json` and Step 9 dependency checks keep only the packages `pyproject.toml` and `uv.lock` declare. See the
 [data model](../../concepts/data-model.md) for the records and their readers.
 
 ### Pre-map ownership and recovery
@@ -174,12 +173,8 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    An npm lock location supplies a resolution. It cannot prove which of two differently constrained
    requests is satisfied or whether the package was installed. An installed tree supplies
    `installed_libraries`. An observed reference is evidence from the index or a run.
-9. **Host review.** The [delegated task](../../../daodan/core/delegated_tasks/README.md#the-hosts-task) can
-   classify literal mentions and safe dynamic candidates from this scan. The model sees only the
-   catalogue pair, basis, path, line and site number. It can abstain. A proposal remains separate
-   from declarations, configuration and observed use. Missing or partial host reviews leave the build
-   model current. A cache hit returns only a review bound to the current technology inputs and settings.
-   An explicit `daodan delegate hosts` can retry the review independently.
+9. **Module classification.** `runnable` asks what each module is, for the plan of step 7 and the views (above).
+   A failed or partial answer leaves the build model current.
 10. **UI detection.** `ui_context.ensure` caches `ui.json` (below).
 
 ### Fast scan

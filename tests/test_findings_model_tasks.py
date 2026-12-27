@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from daodan.core import delegated_tasks, dynamic, engines, pipeline, snapshot  # noqa: E402
 from daodan.core.delegated_tasks import commands as box  # noqa: E402
-from daodan.core.delegated_tasks import hosts, module_commands  # noqa: E402
+from daodan.core.delegated_tasks import hosts, module_commands, stack_review  # noqa: E402
 from daodan.core.dynamic import app  # noqa: E402
 from daodan.core.dynamic import python as python_observer  # noqa: E402
 from daodan.core.preparation import system_packages  # noqa: E402
@@ -151,53 +151,26 @@ def find_modules_pass(manifest: Path) -> str | None:
     return ends[-1] if ends else None
 
 
-def test_a_complete_host_review_lets_find_modules_skip(real_stack, secretlint_token, tmp_path, monkeypatch):
-    """Control: the host review answers both sites; the second fast scan skips `find_modules` and asks nothing."""
+def test_find_modules_never_asks_for_the_host_or_the_stack_review(real_stack, secretlint_token, tmp_path, monkeypatch):
+    """Even with their own settings and sites to ask about: both stay on request (`daodan delegate`)."""
     manifest = host_project(tmp_path)
     engine = Said('{"reviews":[{"site":1,"context":"test"},{"site":2,"context":"test"}]}')
-    monkeypatch.setattr(delegated_tasks, "engine_of", lambda *_: engine)
-    monkeypatch.setenv("DAODAN_TASK_HOSTS", '{"engine":"remote","endpoint":"analysis"}')
-    passes = [find_modules_pass(manifest), find_modules_pass(manifest)]
-    assert engine.tasks[0]["prompt"].count('"site":') == 2, engine.tasks[0]["prompt"]
-    assert passes[-1] == "step.skipped" and len(engine.tasks) == 1, {"passes": passes, "calls": len(engine.tasks)}
-
-
-def test_a_partial_host_review_does_not_rerun_find_modules_forever(real_stack, secretlint_token, tmp_path,
-                                                                  monkeypatch):
-    """A review of just one of the two sites leaves a gap. Both subsequent scans reuse the build model."""
-    manifest = host_project(tmp_path)
-    engine = Said('{"reviews":[{"site":1,"context":"test"}]}')
-    monkeypatch.setattr(delegated_tasks, "engine_of", lambda *_: engine)
-    monkeypatch.setenv("DAODAN_TASK_HOSTS", '{"engine":"remote","endpoint":"analysis"}')
-    passes = [find_modules_pass(manifest)]
-    record = delegated_tasks.recorded(hosts.path(manifest), hosts.TASK)
-    if not (engine.tasks[0]["prompt"].count('"site":') == 2
-            and any(g["kind"] == "box_hosts_unanswered" for g in record.get("gaps") or ())):
-        pytest.fail(f"setup: no partial host review: {record.get('state')} {record.get('gaps')}")
-    passes += [find_modules_pass(manifest), find_modules_pass(manifest)]
-    assert passes[1:] == ["step.skipped", "step.skipped"] and len(engine.tasks) == 1, {"passes": passes, "calls": len(engine.tasks)}
-
-
-def test_the_fast_scan_asks_no_model_for_the_host_review(real_stack, secretlint_token, tmp_path, monkeypatch):
-    """`DAODAN_TASK` (shared, set for the commands task) and a fast scan, «reader-only scan without container
-    commands, for interactive/hook callers». Correct: no model call in the fast scan."""
-    manifest = host_project(tmp_path)
-    engine = Said('{"reviews":[{"site":1,"context":"test"},{"site":2,"context":"test"}]}')
-    monkeypatch.setattr(delegated_tasks, "engine_of", lambda *_: engine)
-    monkeypatch.delenv("DAODAN_TASK_HOSTS", raising=False)
-    monkeypatch.setenv("DAODAN_TASK", '{"engine":"remote","endpoint":"analysis"}')
-    end = find_modules_pass(manifest)
-    if end not in ("step.finished", "step.skipped"):
-        pytest.fail(f"setup: find_modules did not run: {end}")
-    assert engine.tasks == [], [task["system"][:80] for task in engine.tasks]
+    monkeypatch.setattr(delegated_tasks, "engine_of", lambda *_a, **_kw: engine)
+    for name in ("DAODAN_TASK", "DAODAN_PROFILE", "DAODAN_ENGINE", "DAODAN_UI_ENGINE"):
+        monkeypatch.delenv(name, raising=False)
+    for name in ("DAODAN_TASK_HOSTS", "DAODAN_TASK_STACK_REVIEW"):
+        monkeypatch.setenv(name, '{"engine":"remote","endpoint":"analysis"}')
+    assert [find_modules_pass(manifest), find_modules_pass(manifest)] == ["step.finished", "step.skipped"]
+    assert engine.tasks == []
+    assert not hosts.path(manifest).exists() and not stack_review.path(manifest).exists()
 
 
 def test_fast_scan_defers_shared_step4_models_and_preserves_full_pass_records(tmp_path, monkeypatch):
-    """Without `real_stack`: `fast_scan=True` with shared `DAODAN_TASK` calls no Step 4 model (`hosts`, `stack_review`,
-    `runnable`, `ui_context`) and skips on the second fast scan; `fast_scan=False` then runs the configured tasks, and a
+    """Without `real_stack`: `fast_scan=True` with shared `DAODAN_TASK` calls no Step 4 model (`runnable`,
+    `ui_context`) and skips on the second fast scan; `fast_scan=False` then runs the configured tasks, and a
     later `fast_scan=True` keeps those `ran` records intact."""
     from daodan.core import technologies
-    from daodan.core.delegated_tasks import runnable, stack_review
+    from daodan.core.delegated_tasks import runnable
     unmasked(monkeypatch)
     project = files(tmp_path / "proj", {"pyproject.toml": '[project]\nname = "demo"\nversion = "0.1.0"\n',
                                         "app.py": "x = 1\n"})
@@ -246,15 +219,19 @@ def test_fast_scan_defers_shared_step4_models_and_preserves_full_pass_records(tm
     assert (first, second) == ("step.finished", "step.skipped") and engine.tasks == []
 
     pipeline.run(manifest, start="find_modules", stop="find_modules", fast_scan=False)
-    assert len(engine.tasks) >= 2
-    assert hosts.recorded(manifest, tech_record)["state"] == "ran"
+    assert len(engine.tasks) == 1  # `runnable`: the interfaces have their own setting
     assert runnable.recorded(manifest)["state"] == "ran"
-    assert stack_review.recorded(manifest)["state"] == "ran"
+    assert not hosts.path(manifest).exists() and not stack_review.path(manifest).exists()
 
+    # The records an earlier version left: nothing reads them, asks them again or makes the step stale.
+    for old in (hosts, stack_review):
+        old.path(manifest).write_text('{"state": "failed"}')
     calls_after_full = len(engine.tasks)
     after = find_modules_pass(manifest)
     assert after == "step.skipped" and len(engine.tasks) == calls_after_full
-    assert hosts.recorded(manifest, tech_record)["state"] == "ran"
+    pipeline.run(manifest, start="find_modules", stop="find_modules", fast_scan=False)
+    assert len(engine.tasks) == calls_after_full
+    assert [old.path(manifest).read_text() for old in (hosts, stack_review)] == ['{"state": "failed"}'] * 2
     assert runnable.recorded(manifest)["state"] == "ran"
 
 
