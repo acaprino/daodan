@@ -37,8 +37,9 @@ makes of it, which is nothing added. When a call fails in transport the repetiti
 If a minimal request fails too, the model is down and the run stops.
 
 The current code refuses these runs as made by an earlier version, and asks for a new analysis. The script reads them
-all the same: it replaces three checks of freshness (`premap.current`, `engine_pass.from_source`,
-`engine_pass.configured_languages`). The edges, the sources and the stores are read as they were recorded.
+all the same: it replaces the checks of freshness (`premap.current`, `engine_pass.from_source`,
+`engine_pass.configured_languages`, and the fingerprint of the parser in `snapshot` and `semantic_index`). The edges, the sources and the stores are read as
+they were recorded.
 
 An addition is judged by reading the project's source at its pin, with a `file:line` for each verdict, in
 [judgements.json](judgements.json):
@@ -87,3 +88,19 @@ decision.
 
 **Example.** If in Linkding the model writes a rule that links the browser extension to a route that does not exist, the
 link rules fail, even with ten right edges in Bank of Anthos.
+
+### Changed after the first calls
+
+Written on 27 December 2026 at 18:00 in Italy, with four repetitions finished. Known at that point: the state, tokens and
+time of each call, the reports of the three functions and how many edges were added. No answer, edge, card or map had been
+read.
+
+1. The first start stopped after two calls, on the fingerprint of the parser. Nothing of it was kept.
+2. The script discarded a repetition for any failed call. The rule above discards it only for a failure in transport.
+   All seven failed calls had reached the output limit of the profile, 16,384 tokens, four of them before writing
+   anything. They are answers that cannot be read, so the four repetitions count. They become repetitions 1 and 2
+   of each project, in the order they ran, and only the third is still asked.
+3. The map of the system could not be read in either repetition of Bank of Anthos, so it is already suspended there. To
+   learn whether the limit is the only reason, the links and the map are asked again with a limit of 49,152 tokens, three
+   repetitions for each project. This **wide** arm follows the same rows of the table. It is reported apart and does not
+   change the verdict of the product's profile.
