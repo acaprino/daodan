@@ -253,8 +253,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                               **({"target": target} if target else {}),
                               **_ignored(answer, "" if command["cwd"] == "." else command["cwd"])})
             # the image the step builds is a start, as a Compose service's build is: the CI states its context
-            if not answer.get("target") and not in_dev_container(dockerfile) and not any(start["image"].get("dockerfile") == dockerfile
-                                                     and start["image"].get("context") == ctx for start in starts):
+            if not answer.get("target") and not in_dev_container(dockerfile) and not any(
+                    start["image"].get("dockerfile") == dockerfile and start["image"].get("context") == ctx
+                    for start in starts):
                 starts.append({"root": ctx, "mode": "image", "runner": "docker", "argv": None, "declared_in": step,
                                "port": _exposed_port(answer["stages"]), "needs_build": False,
                                "image": {"dockerfile": dockerfile, "context": ctx, "args": answer["args"]}})

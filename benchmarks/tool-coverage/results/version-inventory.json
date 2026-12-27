@@ -201,6 +201,7 @@
   {"id": "capistrano", "kind": "tool", "operations": {"recognize": ["stack-analyser"], "list-dependencies": ["rubygems"]}, "resolved_by": []},
   {"id": "capybara", "kind": "tool", "operations": {"recognize": ["stack-analyser"], "list-dependencies": ["rubygems"]}, "resolved_by": []},
   {"id": "cargo", "kind": "tool", "operations": {"recognize": ["stack-analyser"], "read-model": ["cargo"], "restore": ["cargo"], "start": ["cargo"]}, "resolved_by": ["toolchains"]},
+  {"id": "cargo-nextest", "kind": "tool", "operations": {"recognize": ["stack-analyser"], "read-model": ["nextest"]}, "resolved_by": []},
   {"id": "casbin", "kind": "library", "operations": {"recognize": ["stack-analyser"], "list-dependencies": ["go"]}, "resolved_by": ["go"]},
   {"id": "cats", "kind": "library", "operations": {"recognize": ["stack-analyser"], "list-dependencies": ["maven"]}, "resolved_by": ["maven"]},
   {"id": "celery", "kind": "framework", "operations": {"recognize": ["stack-analyser"], "list-dependencies": ["pypi"]}, "resolved_by": ["pypi"]},

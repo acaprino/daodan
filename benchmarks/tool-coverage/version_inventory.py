@@ -44,6 +44,7 @@ IDS = {"angular-workspace": ("angular",), "autotools-model": ("autotools",), "bu
        "procfile": ("foreman-procfile", "honcho", "overmind"), "profiles": ("helm",), "profiles-files": ("helm",),
        "pyproject": ("python", "poetry", "poethepoet", "hatch", "pdm", "taskipy"), "python-build": ("python",), "react-router": ("reactrouterdom", "remixrun"),
        "script": ("nodejs",), "taskfile": ("task",), "turbo": ("turborepo",), "cmdline-tools": ("android",),
+       "nextest": ("cargo-nextest",),
        # the ecosystem of a manifest `build_units.py` reads
        "composer": ("phpcomposer",), "pub": ("dart",), "rubygems": ("ruby",)}
 # An integration with no ID in the catalogue, and why it is reviewed all the same or needs no review.

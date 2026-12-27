@@ -133,7 +133,9 @@ The step takes no part in the reference corpus: a case's `<case>.daodan` is writ
 
 ## Gaps
 
-Every gap is a `gap` event of the step and a row of `assembly.gaps`.
+Every gap of this table is a `gap` event of the step and a row of `assembly.gaps`. A model call that failed is an event
+only, and stays in `consolidation.<name>.gaps`
+([Link rules, system map and documentation cards](../services/ai-touchpoints.md#link-rules-system-map-and-documentation-cards)).
 
 | Kind | Cause |
 |---|---|

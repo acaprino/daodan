@@ -5181,6 +5181,20 @@
    "card": "preparation/rust.py"
   },
   {
+   "id": "cargo-nextest",
+   "name": "cargo-nextest",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://nexte.st",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "carina",
    "name": "Carina",
    "kind": "project",
@@ -8455,21 +8469,6 @@
    "mark": null,
    "from": [
     "additions",
-    "stack-analyser"
-   ],
-   "category": "tool",
-   "support": "full"
-  },
-  {
-   "id": "devcontainers",
-   "name": "Dev Containers",
-   "kind": "project",
-   "type": "altro",
-   "site": "https://containers.dev",
-   "mark": "marks/devcontainers.svg",
-   "from": [
-    "additions",
-    "simple-icons",
     "stack-analyser"
    ],
    "category": "tool",

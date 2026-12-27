@@ -24,9 +24,9 @@ Every command of Cargo runs in Daodan's container
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (literal version constraints via `tomllib`), then container (`cargo metadata`) | The workspace members with their targets, edition, features and build script, the path dependencies, the resolved package graph and its registries. No build script runs | `units` (`cargo-crate`), `workspace`, `toolchains`, `package_graphs` (ecosystem `crates`), a `starts` entry for each `bin` target, a second one with the subcommand its systemd service gives, and one `builds` entry for each member that has a `bin`; one `tests` entry per workspace |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (literal version constraints via `tomllib`), then container (`cargo metadata`) | The workspace members with their targets, edition, features and build script, the path dependencies, the resolved package graph and its registries. No build script runs | `units` (`cargo-crate`), `workspace`, `toolchains`, `package_graphs` (ecosystem `crates`), a `starts` entry for each `bin` target, a second one with the subcommand its systemd service gives, and one `builds` entry for each member that has a `bin`; one `tests` entry per workspace. The CI's `cargo nextest run` suites and the profiles of `.config/nextest.toml` come from the readers `renovate` and `nextest` |
 | [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-rust`, `NEEDS_CONTAINER = True`) | In each workspace root and each crate outside one: `cargo check` through rust-analyzer's compiler wrapper, which builds only build scripts and procedural macros, then `rust-analyzer scip` | One SCIP index per root, with a `.cfg.json` beside it that says whether the build scripts ran and the cfgs they set |
-| [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-callgrind-rust`; `dynamic/runner.py` for builds and starts) | `cargo test` with each test executable under Valgrind's Callgrind; `cargo build` and `cargo run --bin <name> [-- <word>]` for a start | Observed call sites; the start of a binary |
+| [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-callgrind-rust`; `dynamic/runner.py` for builds and starts) | `cargo test` with each test executable under Valgrind's Callgrind, also for a [suite of cargo-nextest](#a-suite-of-cargo-nextest); `cargo build` and `cargo run --bin <name> [-- <word>]` for a start | Observed call sites; the start of a binary |
 
 The restore is `cargo fetch`, in the preparation of each run
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
@@ -90,6 +90,42 @@ second service that runs `shopd worker`, only the start without a word is left.
 
 Cargo knows no program's arguments. The `<word>` is the subcommand that the project's systemd services agree on
 ([decision](../../adr/2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md)).
+
+### A suite of cargo-nextest
+
+A project can run its tests in the CI with [`cargo nextest run`](https://nexte.st/docs/running/). The pre-map keeps that
+command as the suite, with its profile (`nextest_profile`) and the file that holds it (`nextest_config`). The container
+has no nextest, so step 7 runs the `cargo test` command of the same test programs, with the packages, the steps and the
+variables of the suite's own job ([decision](../../adr/2026-12-27-observe-nextest-suites-with-cargo-test-under-callgrind.md)).
+
+| In the project's command | In the command step 7 runs |
+| --- | --- |
+| `-p`, `--exclude`, `--workspace`, `--manifest-path`, features, `--lib`, `--test` and the other targets, `--release`, `--locked` | the same words |
+| no target | `--tests`: nextest runs no documentation example |
+| `--cargo-profile <name>`, `--build-jobs <n>` | `--profile <name>`, `--jobs <n>` |
+| the names of tests, `--run-ignored`, the words after `--` | the words after `--` |
+| one test at a time: `--test-threads 1`, `-j 1`, `--no-capture`, `NEXTEST_TEST_THREADS`, the profile's `test-threads` | `env RUST_TEST_THREADS=1` before the command: libtest reads it, and a benchmark with a harness of its own does not refuse it |
+| `-P` and `--profile`, retries, timeouts, another number of threads, reports | left out: they are nextest's |
+| `-E`, `--partition`, `+<toolchain>`, the profile's `default-filter`, `run-extra-args` and `scripts`, the settings of a profile that the shell or an unresolved CI job chooses | left out, with the gap `test_selection_widened` |
+| `--archive-file` and the other builds made elsewhere, an unknown option, a word the shell computes that `cargo test` would take, `cross-env` or `env -u` before `cargo` | the suite does not run, with the gap `runner_not_observed` |
+
+**Example.** The shop's CI runs `cargo nextest run --profile ci -p inventory`. The App shows that command, and Daodan
+runs `cargo test -p inventory --tests --no-fail-fast`. `ci` stays out: Cargo would look for that profile in
+`Cargo.toml`.
+
+**Example.** The shop's `ci` profile has `test-threads = 1`, as its tests write the same database. Daodan runs
+`env RUST_TEST_THREADS=1 cargo test --tests --no-fail-fast`, so no test finds the rows of another.
+
+**Example.** The shop holds `.config/nextest.toml`, and its CI runs `cargo test`. The profiles are facts of the pre-map,
+and the suite is `cargo test` alone.
+
+A suite runs in the folder where the CI runs it, `cargo test` too. When its manifest is in another folder, it runs beside
+the convention of its package.
+
+**Example.** The shop's CI runs `cargo nextest run --manifest-path src-tauri/Cargo.toml` from the root. Daodan fetches the
+crates in `src-tauri`, runs `cargo test` there as for any package, and runs the suite from the root with the packages
+of its job. A suite in a folder that the project does not hold, or that no package of the pre-map holds, gives the gap
+`not_planned`.
 
 ## Programs with a window
 
@@ -179,6 +215,9 @@ Other forms are not used:
   packages. Crates, workspace members and local path edges wait for Cargo. A missing model leaves a gap for the
   manifest; a crate without a usable `Cargo.lock` keeps the `--no-deps` model with the cause and remedy.
 - [`daodan/core/premap/cargo.py`](../../../daodan/core/premap/cargo.py): the model source.
+- [`daodan/core/premap/nextest.py`](../../../daodan/core/premap/nextest.py): the profiles of cargo-nextest;
+  [`daodan/core/test_runners.py`](../../../daodan/core/test_runners.py): its command line and the `cargo test` command in
+  its place.
 - [`daodan/core/preparation/rust.py`](../../../daodan/core/preparation/rust.py): the pins with their SHA-256, the
   restore line, the toolchain lookup; [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py)
   (`TOOLS["cargo"]`).
@@ -207,6 +246,19 @@ Other forms are not used:
   `tests_failed`. So is a doctest, and a test whose command asks for `--nocapture`: libtest then prints no error of its
   own for it. In edition 2024 rustdoc joins the doctests in one program that cannot run one alone. After a timeout it
   starts once more and runs them all. That counts as `not_run`, and the failure stays `tests_failed`.
+- A suite of cargo-nextest runs without the retries, the timeouts, the overrides and the other settings of its profile
+  that the [table](#a-suite-of-cargo-nextest) does not name. nextest runs each test in a process of its own, `cargo test`
+  the tests of a program in one: a test that needs that isolation can fail here and pass in the CI. A `default-filter`
+  for one platform (`[[profile.ci.overrides]]`) has no gap. A command such as `cargo llvm-cov nextest`, an alias of Cargo
+  and a suite behind `make`, `timeout` or `xvfb-run` are not read. No suite of nextest has run in Kiri yet
+  ([register](../../upstream-gaps.md#toolchains-and-build-tools)).
+- Two jobs that run the same words in the same folder are one suite, the first job's. The packages and variables of the
+  second, `NEXTEST_PROFILE` too, do not reach it.
+
+  **Example.** The shop's `quick` and `full` jobs run `cargo nextest run`, and each sets its own `NEXTEST_PROFILE`. The App
+  shows one suite, with the profile of `quick`.
+- A `--cargo-profile` of the project, like the `--profile` of `cargo test`, keeps its own `debug` setting: without line
+  tables Callgrind finds no call site.
 - A binary that needs a subcommand which no systemd service of the project gives ends with its usage: the gap of the
   start is `app_not_started`, with what the program printed.
 - A toolchain that is a range, or that no installer has, is `toolchain_unavailable`; a failed `cargo fetch` is
@@ -220,6 +272,7 @@ Other forms are not used:
 - [`tests/test_cargo_resolution.py`](../../../tests/test_cargo_resolution.py)
 - [`tests/test_codebase_map_indexers_rust.py`](../../../tests/test_codebase_map_indexers_rust.py)
 - [`tests/test_codebase_map_dynamic_rust.py`](../../../tests/test_codebase_map_dynamic_rust.py)
+- [`tests/test_cargo_nextest.py`](../../../tests/test_cargo_nextest.py): the suites and profiles of cargo-nextest
 - [`tests/test_callgrind_run.py`](../../../tests/test_callgrind_run.py): the second run at normal speed
 - [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py), with a Cargo on the `PATH`
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py), with the real tools.

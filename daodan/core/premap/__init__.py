@@ -50,7 +50,7 @@ from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: 
 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose,
                     composer_scripts, desktop_entries, devcontainer, dockerfile, dotnet,  # noqa: E402
-                    documented_setup, gitmodules, go, gradle, jvm_files, lerna, make, maven, meson, module_graph, npm, npm_installed, npm_lock, npm_start, nx,
+                    documented_setup, gitmodules, go, gradle, jvm_files, lerna, make, maven, meson, module_graph, nextest, npm, npm_installed, npm_lock, npm_start, nx,
                     npm_tests, origins, procfile, profiles, project_files, python_build, python_tests, renovate, requirements, sbt,
                     poetry, stack_packages, suffix_table, task_commands, tox, tsc, turbo, uv, uv_pip, vcpkg, zig)
 
@@ -61,7 +61,7 @@ RANKS = ("model", "reader", "scanner")
 LISTED = "list_files"  # the source of the files the snapshot's header leaves out (`file_inventory.excluded`)
 DEFERRED_CAUSE = "deferred"  # a model_not_run's cause without a runner: its commands wait for one (`freshness`)
 SOURCES = fact_sources(module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, composer_scripts, procfile, devcontainer, jvm_files, project_files, documented_setup,
-           gitmodules, autotools, vcpkg, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, uv, poetry, uv_pip, tox, tsc,
+           gitmodules, autotools, vcpkg, profiles.FILES_READER, renovate, compose, profiles, dockerfile, go, cargo, nextest, uv, poetry, uv_pip, tox, tsc,
            angular_workspace, npm, npm_installed, nx, lerna, turbo, cmake, meson, bazel, make, autotools.MODEL, *task_commands.SOURCES, zig, clojure, ant, gradle, maven,
            sbt, dotnet, stack_packages)
 # Each build tool the stack names (a registry id of `category` `tool`) -> the `NAME`s of the sources that model it
@@ -80,6 +80,7 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "workspace": (("root", "tool", "manifest"), ("root", "tool")),  # two build systems in one folder are two workspaces
     "toolchains": (("tool", "declared_in", "version"), ("tool", "declared_in")),
     "tests": (("root", "runner"),),  # how the tests of a folder run: the dynamic step's command
+    "test_profiles": (("tool", "profile", "declared_in"),),  # the profiles of a test runner's own file (`nextest`)
     "prepares": (("root", "argv", "declared_in"),),  # literal installations for the same module
     # how a module starts: the exploration's command (`npm_start`, `procfile`, `devcontainer`, `gradle`, `maven`,
     # `angular_workspace`, `cargo`, `go`, `dotnet`, `python_build`)
@@ -614,7 +615,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 def _inputs(digest, root, sources, stack=None, decisions=None) -> str:
     value = [digest, root, source_inputs(sources, stack), decisions, SCHEMA, "package-used-in-v3", "model-gaps-v8",
              "compose-dotenv-v3", "checked-rows-v1", "package-origins-v2", "unbound-job-env-v1", "checked-gap-words-v2",
-             "desktop-entries-v1", "procfile-v3", "devcontainer-v1"]
+             "desktop-entries-v1", "procfile-v3", "nextest-suites-v1", "devcontainer-v1"]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -663,6 +664,7 @@ def _check_rows(facts: dict) -> None:
                           ("workspace", ("root", "tool")), ("excluded", ("path",)), ("command_files", ("path",)),
                           ("package_origins", ("ecosystem", "path")), ("starts", ("root", "declared_in")),
                           ("image_builds", ("image", "declared_in")),
+                          ("test_profiles", ("tool", "profile", "declared_in")),
                           ("workload_containers", ("declared_in", "workload", "image"))):
         for item in facts.get(facet, ()):
             for name in fields:
@@ -683,6 +685,12 @@ def _check_rows(facts: dict) -> None:
             raise TypeError("starts: invalid port")
         if item.get("argv") is None and not isinstance(item.get("image"), dict):
             raise ValueError("starts: expected a command or an image")
+    for item in facts.get("test_profiles", ()):
+        if not isinstance(item.get("settings", {}), dict):
+            raise TypeError("test_profiles: invalid settings")
+    for item in facts.get("tests", ()):  # said by `nextest.bind`
+        if any(not isinstance(item.get(key, ""), str) for key in ("nextest_profile", "nextest_config")):
+            raise TypeError("tests: invalid nextest profile")
     for item in facts.get("package_origins", ()):
         if not isinstance(item.get("origins"), dict) or not all(isinstance(url, str) for url in item["origins"].values()):
             raise TypeError("package_origins: invalid origins")
@@ -910,6 +918,7 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
                            or modules._join(unit["root"], "pyproject.toml") not in locked]
     npm_lock.attach(record)
     desktop_entries.attach(record, context.inventory)
+    gaps.extend({**gap, "source": label(nextest)} for gap in nextest.bind(record, context))
     if record.get("packages"):  # the units' own packages leave; PyPI's also by the module graph
         python = any(p["ecosystem"] == "pypi" for p in record["packages"])
         record["packages"] = module_graph.external_packages(context.graph if python else {"modules": [], "edges": []},

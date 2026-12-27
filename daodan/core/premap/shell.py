@@ -268,6 +268,45 @@ def direct_commands(script: str, *, prefix: bool = False) -> tuple:
     return _direct_commands_cached(script, prefix, id(loaded[0]))
 
 
+def without(script: str, drop) -> str:
+    """`script` with `:` in the place of each simple command whose words `drop` accepts. The rest stays as written, what
+    follows a `&&` or stands in the same condition too."""
+    source, end, parts = script.encode("utf-8"), 0, []
+    for node, (_, words, _, _) in command_sites(masked(script)) or ():  # in the order written: one inside another follows
+        if node.start_byte >= end and drop(words):
+            parts += [source[end:node.start_byte], b":"]
+            end = node.end_byte
+    return b"".join([*parts, source[end:]]).decode("utf-8")
+
+
+def nothing(script: str) -> bool:
+    """Whether each statement of `script` is `:` alone, which does nothing."""
+    groups = direct_commands(script)
+    if not groups or any(words != [":"] for group in groups for _, words in group):
+        return False
+    root = _treesitter.get_parser("bash")[0].parse(script.encode("utf-8")).root_node
+    return len(groups) == sum(node.type != "comment" for node in root.named_children)  # none it leaves out
+
+
+def before_expression(script: str) -> str:
+    """The statements of `script` before the one that holds its first GitHub expression, whose text can change how the
+    shell reads what follows (`direct_commands`): all of them where it holds none, none where the shell cannot read them
+    whole."""
+    at = script.find("${{")
+    if at < 0:
+        return script
+    loaded = _treesitter.get_parser("bash")
+    root = loaded and loaded[0].parse(masked(script).encode("utf-8")).root_node
+    if not root or root.has_error:
+        return ""
+    certain, end = len(script[:at].encode("utf-8")), 0
+    for node in root.named_children:
+        if node.end_byte > certain:
+            break
+        end = node.end_byte
+    return script.encode("utf-8")[:end].decode("utf-8")
+
+
 def chdir(words, cwd):
     if (cwd is None or len(words) != 2 or words[1].startswith(("/", "~", "-"))
             or any(c in words[1] for c in "$`*?[")):

@@ -44,6 +44,7 @@ from pathlib import Path, PureWindowsPath
 from daodan.core import egress  # noqa: E402
 from daodan.core import project_file  # noqa: E402
 from daodan.core import repository  # noqa: E402
+from daodan.core import test_runners  # noqa: E402
 from daodan.core import vault  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
 
@@ -83,8 +84,11 @@ def _root(project: str | None, root) -> str:
 
 def _runner(argv: list[str]) -> str:
     """The test runner a command starts: the longest an observer declares that its words begin with (the CI's rule,
-    `premap.renovate._runners`), else its first word."""
+    `premap.renovate._runners`), else its first word. A suite of cargo-nextest is `cargo test`'s, which runs it
+    (`dynamic.slot`)."""
     from daodan.core.premap import renovate
+    if test_runners.starts_nextest(argv):
+        return test_runners.RUST_RUNNER
     return next((name for name in renovate._runners() if argv[:len(name.split())] == name.split()), argv[0])
 
 

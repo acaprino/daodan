@@ -172,6 +172,7 @@ def tree(decl: dict) -> dict:
          ("clojure", "clojure.py", "comando", "container", "Clojure CLI con tools.deps", "Gli alias eseguibili espliciti da deps.edn, con la cartella del modulo.", ["jvm"]),
          ("go", "go.py", "comando", "container", "Il comando go", "Il modello e gli avvii di ogni modulo Go, anche annidato.", ["go"]),
          ("cargo", "cargo.py", "comando", "container", "Cargo: cargo metadata", "Crate, workspace, grafo dei pacchetti, build e avvii.", ["cargo"]),
+         ("nextest", "nextest.py", "lettore", "host", ".config/nextest.toml di cargo-nextest", "I profili dei test che il progetto dichiara. Da soli non sono una suite.", ["cargo"]),
          ("dotnet", "dotnet.py", "comando", "container", "MSBuild: dotnet msbuild -getProperty -getItem", "Ogni progetto .NET e i suoi avvii come li valuta MSBuild.", ["dotnet"]),
          ("project-files", "project_files.py", "lettore", "host", "Package.swift, .csproj, Directory.Build.props", "La versione del linguaggio dichiarata.", ["dotnet"]),
          ("cmake", "cmake.py", "comando", "container", "CMake: file API codemodel-v2 dopo il configure", "I target e i comandi di compilazione.", ["native"]),
@@ -243,7 +244,7 @@ def tree(decl: dict) -> dict:
          "dynamic-record-jvm": ("I test Gradle o Maven (o comandi generici) sotto un agente Java", "Le chiamate osservate in Java e Kotlin."),
          "dynamic-record-go": ("I test dei moduli, su una copia dei sorgenti riscritta", "Le chiamate osservate in Go."),
          "dynamic-record-dotnet": ("dotnet test sotto un registratore nostro", "Le chiamate osservate in C#."),
-         "dynamic-callgrind-rust": ("cargo test (o comandi generici) sotto Callgrind di Valgrind", "Le chiamate osservate in Rust."),
+         "dynamic-callgrind-rust": ("cargo test (o comandi generici) sotto Callgrind di Valgrind", "Le chiamate osservate in Rust. Le suite di cargo-nextest girano con cargo test."),
          "dynamic-callgrind-clang": ("CTest (o comandi generici) sotto Callgrind di Valgrind", "Le chiamate osservate in C e C++.")}
     for o in decl["observers"]:
         tool, does = O.get(o["name"], ("", ""))
@@ -300,7 +301,7 @@ def tree(decl: dict) -> dict:
             "npm-files": "se c'è package.json", "npm-tests": "se c'è package.json", "npm-start": "se c'è package.json", "npm": "se c'è package.json", "npm-installed": "se package.json dichiara dipendenze", "nx": "se c'è nx.json",
             "lerna": "se c'è lerna.json", "turbo": "se c'è turbo.json o turbo.jsonc",
             "tsc": "se c'è un tsconfig", "angular-workspace": "se c'è angular.json", "jvm-files": "se c'è una build Gradle o un pom.xml", "gradle": "se c'è settings.gradle o build.gradle",
-            "maven": "se c'è pom.xml", "ant": "se c'è build.xml", "sbt": "se c'è build.sbt", "go": "se c'è go.mod", "cargo": "se c'è Cargo.toml", "dotnet": "se c'è un progetto .NET",
+            "maven": "se c'è pom.xml", "ant": "se c'è build.xml", "sbt": "se c'è build.sbt", "go": "se c'è go.mod", "cargo": "se c'è Cargo.toml", "nextest": "se c'è .config/nextest.toml", "dotnet": "se c'è un progetto .NET",
             "clojure": "se c'è deps.edn",
             "project-files": "se c'è Package.swift, .csproj o Directory.Build.props", "cmake": "se c'è CMakeLists.txt", "meson": "se c'è meson.build",
             "bazel": "se è dichiarato un workspace Bazel", "make": "se c'è un makefile che GNU Make legge",

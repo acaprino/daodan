@@ -454,7 +454,9 @@ class App:
                                 manifest_path = resolve_run_snapshot(
                                     run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
                                 )
-                                graph_consolidation.consolidate_cards(manifest_path, engine=built_engine)
+                                cards = graph_consolidation.consolidate_cards(manifest_path, engine=built_engine)
+                                for gap in cards.get("gaps") or ():
+                                    print(f"daodan: consolidate_cards: {gap['detail']}", file=sys.stderr)
                             except Exception as error:  # noqa: BLE001 - cards never block recording the project file
                                 print(f"daodan: consolidate_cards skipped: {type(error).__name__}: {error}",
                                       file=sys.stderr)

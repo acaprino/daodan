@@ -72,6 +72,24 @@ describe('build tools', () => {
     expect(near.techs.has('devcontainers')).toBe(false);
   });
 
+  it('should name cargo-nextest from its configuration in .config, never from a file of that name elsewhere', async () => {
+    const declared = await scan({
+      'Cargo.toml': '[package]\nname = "cart"\nversion = "0.1.0"\n',
+      '.config/nextest.toml': '[profile.ci]\nfail-fast = false\n',
+    });
+
+    expect([...declared.techs]).toStrictEqual(expect.arrayContaining(['cargo', 'cargo-nextest']));
+
+    const elsewhere = await scan({
+      'Cargo.toml': '[package]\nname = "cart"\nversion = "0.1.0"\n',
+      'docs/nextest.toml': '[profile.ci]\n', // an example in the documentation
+      '.config/nextest/config.toml': '[ui]\n', // the user's own configuration
+    });
+
+    expect(elsewhere.techs.has('cargo')).toBe(true);
+    expect(elsewhere.techs.has('cargo-nextest')).toBe(false);
+  });
+
   it('should leave them out for the near names of other tools', async () => {
     const result = await scan({
       'Makefile.am': 'bin_PROGRAMS = demo\n', // Automake's

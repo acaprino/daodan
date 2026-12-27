@@ -487,9 +487,9 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **B** · Babel, Bash, Bazel, Biome JS, Bun, Bundler, Bytebase
 
-**C** · C, C#, C++, Capistrano, Capybara, Cargo, Chai, Chef, Clojure, CMake, COBOL, CocoaPods, CoffeeScript, Commitizen, commitlint, Composer, Concurrently, containerd, Create React App, CSS, Cypress
+**C** · C, C#, C++, Capistrano, Capybara, Cargo, cargo-nextest, Chai, Chef, Clojure, CMake, COBOL, CocoaPods, CoffeeScript, Commitizen, commitlint, Composer, Concurrently, containerd, Create React App, CSS, Cypress
 
-**D** · Dapr, Dart, dbt, Deno, Detox, Dev Containers, Docker, Docker Compose
+**D** · Dapr, Dart, dbt, Deno, Detox, Docker, Docker Compose
 
 **E** · Elixir, Esbuild, Eslint
 
