@@ -2,7 +2,7 @@
 
 [← Supported technologies](../technology-support.md) · [Interfaces](#interfaces) · [Frameworks](#frameworks) · [Libraries](#libraries) · [Tools](#tools) · [Services](#services) · [Without detection](#without-detection)
 
-Stack Analyzer `1.27.6-daodan.28` has [rules](../../stack-analyzer/src/rules/) for **1,368** of the **2,717** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
+Stack Analyzer `1.27.6-daodan.29` has [rules](../../stack-analyzer/src/rules/) for **1,374** of the **2,723** entries in the [registry](../../daodan/data/service-registry.json). See [how this page is updated](service-registry.md#publishing-the-catalog).
 
 ## Interfaces
 
@@ -479,7 +479,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 ## Tools
 
-**204 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
+**210 entries.** Stack Analyzer can recognize these. See [build support](build-tools/README.md) for execution.
 
 **0–9 / symbols** · .NET SDK
 
@@ -487,17 +487,17 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **B** · Babel, Bash, Bazel, Biome JS, Bun, Bundler, Bytebase
 
-**C** · C, C#, C++, Capistrano, Capybara, Cargo, Chai, Chef, Clojure, CMake, COBOL, CocoaPods, CoffeeScript, Commitizen, commitlint, Composer, containerd, Create React App, CSS, Cypress
+**C** · C, C#, C++, Capistrano, Capybara, Cargo, Chai, Chef, Clojure, CMake, COBOL, CocoaPods, CoffeeScript, Commitizen, commitlint, Composer, Concurrently, containerd, Create React App, CSS, Cypress
 
 **D** · Dapr, Dart, dbt, Deno, Detox, Docker, Docker Compose
 
 **E** · Elixir, Esbuild, Eslint
 
-**F** · Faker, fastlane, Fern, FFmpeg, Flyway, FsCheck
+**F** · Faker, fastlane, Fern, FFmpeg, Flyway, Foreman (Procfile), FsCheck
 
 **G** · Gatling, GLSL, GNU Autotools, GNU Make, goenv, Golang, GolangCI Lint, Gradle, Grafana K6, GraphiQL, Grunt, gulp, Gunicorn
 
-**H** · Haskell, Hatch, Hatchling, Helm, Husky
+**H** · Haskell, Hatch, Hatchling, Helm, Honcho, Husky
 
 **I** · iOS
 
@@ -509,9 +509,9 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **M** · Maestro, Material for MkDocs, MATLAB, Maven, Meson, mise, Mix, Mocha, Mockito, MockK, MockServer, MSBuild, MSTest, mypy
 
-**N** · Nix, Node.js test runner, NodeJS, npm, NUnit, nvm, NX
+**N** · Nix, Node.js test runner, NodeJS, npm, npm-run-all, NUnit, nvm, NX
 
-**O** · oapi-codegen, Objective-C, OxLint
+**O** · oapi-codegen, Objective-C, Overmind, OxLint
 
 **P** · Pact, Parcel, PDM, Perl, PHP, PHP Pest, phpenv, PHPStan, PHPUnit, pip, pipenv, Playwright, pnpm, Podman, Poe the Poet, Poetry, PostCSS, pre-commit, Prettier, Protractor, Pulumi, pytest, pytest-cov, Python
 
@@ -527,7 +527,7 @@ For frameworks and libraries, [registry support](service-registry.md#fields-daod
 
 **V** · Vale, Visual Basic .NET, Vite, Vite+, Vitest, Vue, Vue SFC compiler
 
-**W** · Webpack, Webpack Encore, WireMock (`wiremock-java`)
+**W** · Webpack, Webpack Encore, Wireit, WireMock (`wiremock-java`)
 
 **X** · Xcode, XO, xUnit
 

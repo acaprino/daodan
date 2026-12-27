@@ -73,9 +73,11 @@
     "auth": ["mock-oauth2-server", "passport"],
     "automation": ["playwright", "puppeteer", "selenium"],
     "builder": [
-      "ant", "astro-compiler", "autotools", "babel", "bazel", "cmake", "esbuild", "grunt", "gulp", "hatchling",
-      "just", "less", "make", "meson", "msbuild", "parceljs", "poethepoet", "postcss", "rolldown", "rollup", "rspack", "sass", "setuptools", "sqldelight",
-      "stylus", "swc", "task", "taskipy", "unocss", "vite", "vite-plus", "vue-sfc-compiler", "webpack", "webpack-encore", "xcode"
+      "ant", "astro-compiler", "autotools", "babel", "bazel", "cmake", "concurrently", "esbuild", "foreman-procfile",
+      "grunt", "gulp", "hatchling", "honcho", "just", "less", "make", "meson", "msbuild", "npm-run-all", "overmind",
+      "parceljs", "poethepoet", "postcss", "rolldown", "rollup", "rspack", "sass", "setuptools", "sqldelight",
+      "stylus", "swc", "task", "taskipy", "unocss", "vite", "vite-plus", "vue-sfc-compiler", "webpack",
+      "webpack-encore", "wireit", "xcode"
     ],
     "ci": ["codesandboxci", "styleci", "trufflesecurity"],
     "db": ["apache_iceberg", "duckdb", "h2", "hsqldb", "libsql", "litefs", "sqlite"],

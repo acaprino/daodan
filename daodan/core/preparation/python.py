@@ -332,10 +332,18 @@ def family(entry: dict, record: dict) -> str | None:
     return None
 
 
+NON_PYTHON_RUNNERS = frozenset({
+    "composer", "php", "bundle", "bundler", "puma", "rails", "ruby", "rake",
+    "java", "mvn", "mvnw", "gradle", "gradlew", "dotnet", "cargo", "go",
+})
+
+
 def fallback_family(entry: dict, record: dict) -> str | None:
     """Classify an arbitrary script command inside a `python-project` folder as Python."""
     from daodan.core import premap
 
+    if entry.get("runner") in NON_PYTHON_RUNNERS:
+        return None
     norm = posixpath.normpath(entry.get("root") or ".")
     held = {posixpath.normpath(root or ".") for root in premap.roots(record, ("python-project",))}
     return "python" if any(inside(norm, root) for root in held) else None

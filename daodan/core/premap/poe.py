@@ -17,7 +17,7 @@ import shlex
 from pathlib import PurePosixPath
 
 from daodan.core import graph_algorithms
-from daodan.core.premap import compose
+from daodan.core.premap import compose, shell
 
 POEFILES = ("poe_tasks.toml", "poe_tasks.yaml", "poe_tasks.json")
 POE_PROGRAMS = ("poe", "poethepoet")
@@ -52,10 +52,13 @@ def _params(args_spec: object) -> list[str]:
 
 
 def _ref_target(text: str) -> tuple[str | None, list[str]]:
+    stripped = text.strip()
+    if not stripped:
+        return None, []
     try:
-        words = shlex.split(text)
+        words = shell.argv(f"_ {stripped}")[1:]
     except ValueError:
-        words = text.split()
+        words = stripped.split()
     return (words[0], words[1:]) if words else (None, [])
 
 

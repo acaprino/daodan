@@ -50,10 +50,15 @@ def _str_env(raw: object) -> dict[str, str]:
 
 
 def _split_words(text: str) -> list[str]:
+    from daodan.core.premap import shell
+
+    stripped = text.strip()
+    if not stripped:
+        return []
     try:
-        return shlex.split(text)
+        return shell.argv(f"_ {stripped}")[1:]
     except ValueError:
-        return text.split()
+        return stripped.split()
 
 
 def _single_command_words(text: str) -> list[str] | None:

@@ -25,6 +25,8 @@ These readers are the static fallback and supply source lines the native listing
   (`premap/poe.py`), Hatch's `[tool.hatch.envs.*.scripts]` and `hatch.toml`, PDM's `[tool.pdm.scripts]`, Taskipy's
   `[tool.taskipy.tasks]` and Pipenv's `Pipfile` `[scripts]` (`premap/python_scripts.py`) are read statically too;
   `tomllib`, PyYAML nodes and `json` read values, and the `toml` and `json` grammars supply lines.
+- Composer: `composer.json`'s user-callable `"scripts"` (`premap/composer_scripts.py`), read statically with `json` and
+  the `json` grammar, keeping installer and lifecycle event hooks out of project command listings.
 - mise: `mise tasks ls --json`, to try in the container first; it loads the configuration's plugins, templates and
   file tasks. Here: `tomllib` and the `toml` grammar, the tasks of the file alone.
 - Taskfile: `task --list-all --json`, to try in the container first; it resolves `includes` and dynamic variables
@@ -39,6 +41,9 @@ These readers are the static fallback and supply source lines the native listing
   each task of a target a line of its body.
 - Turborepo: `turbo run <tasks> --dry=json` (`premap/turbo.py` runs it in the container). It resolves task graphs,
   workspace filters and `extends`. Here: grammar `json`, the `tasks` (v2) or `pipeline` (v1) keys of the file alone.
+- Procfile (`Procfile`, `Procfile.dev`): process declarations for Foreman, Honcho, Overmind and Heroku
+  (`premap/procfile.py`). `foreman check` and `honcho check` print only process names without commands or lines. Here:
+  each `<process_type>: <command>` entry is a node with its command read from the `bash` grammar (`shell`).
 - Shell script (`SCRIPTS`): a launch file, a source of commands by the owner's rule of 18 December 2026
   (`docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md`). No tool lists what a script runs
   without running it. Here: grammar `bash` (`shell.run_lines`), one node for the file, `bash <path>` with the words
@@ -65,7 +70,7 @@ import tomllib
 from daodan.core.build_units import parse_error
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
-from daodan.core.premap import compose, make, poe, python_scripts, shell
+from daodan.core.premap import compose, make, npm_wrappers, poe, procfile, python_scripts, shell
 
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
                 "profiles")  # a service's `runs`
@@ -358,10 +363,56 @@ def _npm(file: str, text: str, npm: str):
     root, said, _ = _tree("json", text)
     pairs = partial(_pairs, said=said)
     top = next((part for part in root.named_children if part.type == "object"), None)
-    scripts = {key: value for key, value, _ in pairs(top)}.get("scripts")
-    declared = {name: (script, line) for name, script, line in pairs(scripts)}  # JSON's last value for a duplicate key
-    nodes = [_node(file, line, name, [npm, "run", name], [(line, json.loads(said(script)))])
-             for name, (script, line) in declared.items() if script.type == "string"]
+    top_fields = {key: value for key, value, _ in pairs(top)}
+    declared = {name: (script, line) for name, script, line in pairs(top_fields.get("scripts"))}  # JSON's last value
+    script_texts: dict[str, str] = {}
+    for name, (script, _line) in declared.items():
+        if found := json_strings(script, said):
+            script_texts[name] = found[0]
+
+    wireit_specs: dict[str, tuple[tuple[int, str] | None, list[str]]] = {}
+    for w_name, w_spec, _w_line in pairs(top_fields.get("wireit")):
+        if w_spec.type != "object":
+            continue
+        w_fields = {key: (val, ln) for key, val, ln in pairs(w_spec)}
+        cmd_info: tuple[int, str] | None = None
+        if "command" in w_fields and (cmd_found := json_strings(w_fields["command"][0], said)):
+            if cmd_found[0].strip():
+                cmd_info = (w_fields["command"][1], cmd_found[0])
+        w_deps: list[str] = []
+        if "dependencies" in w_fields and w_fields["dependencies"][0].type == "array":
+            for item in w_fields["dependencies"][0].named_children:
+                raw_dep: str | None = None
+                if item.type == "string":
+                    found = json_strings(item, said)
+                    raw_dep = found[0] if len(found) == 1 else None
+                elif item.type == "object":
+                    dep_fields = {k: v for k, v, _ in pairs(item)}
+                    found = json_strings(dep_fields.get("script"), said)
+                    raw_dep = found[0] if len(found) == 1 else None
+                if raw_dep is not None and (parsed_dep := npm_wrappers.parse_wireit_dependency(raw_dep)) is not None:
+                    w_deps.append(parsed_dep[0])
+        wireit_specs[w_name] = (cmd_info, w_deps)
+
+    nodes = []
+    for name, (script, line) in declared.items():
+        if script.type != "string" or name not in script_texts:
+            continue
+        body = script_texts[name]
+        runs: list[tuple[int, str]] = [(line, body)]
+        needs: list[str] = []
+        invokes_wireit = any(
+            npm_wrappers.wireit_invocation(words) is not None
+            for _, words in shell.commands(body) or ()
+        )
+        if invokes_wireit and name in wireit_specs:
+            cmd_info, w_deps = wireit_specs[name]
+            if cmd_info is not None and cmd_info not in runs:
+                runs.append(cmd_info)
+                needs.extend(npm_wrappers.wrapper_needs(name, cmd_info[1], script_texts))
+            needs.extend(dep for dep in w_deps if dep != name)
+        needs.extend(npm_wrappers.wrapper_needs(name, body, script_texts))
+        nodes.append(_node(file, line, name, [npm, "run", name], runs, needs=needs))
     return nodes, {}, _errors(root)
 
 
@@ -459,6 +510,18 @@ def _hatch(file: str, text: str, npm: str):
 
 def _pipenv(file: str, text: str, npm: str):
     nodes, gaps = python_scripts.pipenv_nodes(file, text)
+    return nodes, {}, gaps
+
+
+def _composer(file: str, text: str, npm: str):
+    from daodan.core.premap import composer_scripts
+
+    nodes, gaps = composer_scripts.nodes_of(file, text)
+    return nodes, {}, gaps
+
+
+def _procfile(file: str, text: str, npm: str):
+    nodes, gaps = procfile.nodes_of(file, text)
     return nodes, {}, gaps
 
 
@@ -698,12 +761,14 @@ READERS = (
     (poe.POEFILES.__contains__, _poe),
     (python_scripts.HATCHFILES.__contains__, _hatch),
     (python_scripts.PIPFILES.__contains__, _pipenv),
+    (("composer.json",).__contains__, _composer),
     (lambda rel: named(MISEFILES, rel) is not None, _mise),
     (TASKFILES.__contains__, _taskfile),
     (("tox.ini",).__contains__, _tox),
     (compose.is_compose_file, _compose),
     (("build.xml",).__contains__, _ant),
     (TURBOFILES.__contains__, _turbo),
+    (procfile.PROCFILES.__contains__, _procfile),
     (is_script, _script),
     (is_python, _python),
 )

@@ -457,4 +457,53 @@ describe('local dependencies inside and outside the copy', () => {
     expect(negatives.techs.has('pipenv')).toBe(false);
     expect(negatives.techs.has('task')).toBe(true);
   });
+
+  it('should recognize Wireit, npm-run-all, Concurrently, Foreman (Procfile), Honcho and Overmind without false positives', async () => {
+    const positive = await scan({
+      'packages/core/package.json': JSON.stringify({
+        name: '@acme/core',
+        scripts: { build: 'wireit' },
+        wireit: { build: { command: 'tsc -b' } },
+      }),
+      'packages/web/package.json': JSON.stringify({
+        name: '@acme/web',
+        devDependencies: {
+          'npm-run-all2': '^7.0.0',
+          concurrently: '^9.1.0',
+        },
+      }),
+      'pyproject.toml': '[project]\nname = "shop"\ndependencies = ["honcho>=2.0"]\n',
+      Gemfile: 'source "https://rubygems.org"\ngem "foreman"\n',
+      '.overmind.env': 'OVERMIND_PORT=3000\n',
+    });
+
+    expect([...positive.techs]).toStrictEqual(
+      expect.arrayContaining([
+        'wireit',
+        'npm-run-all',
+        'concurrently',
+        'honcho',
+        'foreman-procfile',
+        'overmind',
+      ])
+    );
+
+    const plain = await scan({
+      'package.json': JSON.stringify({
+        name: '@acme/plain',
+        scripts: { test: 'vitest run' },
+      }),
+    });
+
+    for (const tech of [
+      'wireit',
+      'npm-run-all',
+      'concurrently',
+      'honcho',
+      'foreman-procfile',
+      'overmind',
+    ] as const) {
+      expect(plain.techs.has(tech), tech).toBe(false);
+    }
+  });
 });

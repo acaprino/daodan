@@ -176,6 +176,7 @@ exports[`python lockfile: pyproject.toml > should match everything 1`] = `
   "hatch",
   "hatchling",
   "hetzner",
+  "honcho",
   "honeybadger",
   "honeycomb",
   "hostinger",
@@ -1383,6 +1384,11 @@ exports[`python lockfile: pyproject.toml > should match everything 2`] = `
   [
     "python",
     "hcloud",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "honcho",
     "1.0.0",
   ],
   [
@@ -2809,6 +2815,7 @@ exports[`python lockfile: requirements.txt > should match everything 1`] = `
   "hatch",
   "hatchling",
   "hetzner",
+  "honcho",
   "honeybadger",
   "honeycomb",
   "hostinger",
@@ -4017,6 +4024,11 @@ exports[`python lockfile: requirements.txt > should match everything 2`] = `
   [
     "python",
     "hcloud",
+    "1.0.0",
+  ],
+  [
+    "python",
+    "honcho",
     "1.0.0",
   ],
   [

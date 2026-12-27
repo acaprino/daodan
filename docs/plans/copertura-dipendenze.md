@@ -83,7 +83,7 @@ segue la riga npm. Un'immagine del progetto può comunque avviare un'applicazion
 | Ambito | Quanto arriva oggi | Prossima prova utile |
 |---|---|---|
 | Ruby · Bundler, RubyGems | `Gemfile`, `*.gemspec`, dichiarazioni | Confrontare `Gemfile.lock` con le gem effettive per gruppo e piattaforma |
-| PHP · Composer | `composer.json`, dichiarazioni | Confrontare lock e installato distinguendo estensioni, runtime e pacchetti |
+| PHP · Composer | `composer.json`, dichiarazioni e script utente (`composer-scripts`: suite PHPUnit/Pest, avvii `dev`/`serve`/`start` con porta e legame ai passi/servizi CI, separati dagli hook di installazione; passo 7 emette `runner_not_observed` / `start_runner_not_supported`) | Confrontare lock e installato distinguendo estensioni, runtime e pacchetti |
 | Dart/Flutter · Pub, Melos | `pubspec.yaml`, `melos.yaml`, workspace e SDK dichiarati | Distinguere Pub, SDK, path e Git in un workspace |
 | Swift · SwiftPM e Xcode | `Package.swift` parziale. Il file `project.pbxproj` identifica il progetto Xcode | Correlare `Package.resolved`, repository, revisione e prodotto. Un progetto Xcode da solo non identifica un pacchetto |
 | Apple · CocoaPods, Carthage | [Il passo 1 conserva Podfile e Podfile.lock](../../benchmarks/stack-coverage/recurring-2.md) senza eseguire Ruby. L’inventario dei file non assegna ai singoli pod identità o versioni. Carthage resta senza percorso dedicato | Verificare lock e framework per piattaforma. Prima del confronto degli avvisi per i pod servono identità e PURL, versioni risolte, regole di confronto, fonte con licenza verificata e relativo adattatore |

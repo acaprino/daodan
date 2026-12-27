@@ -174,6 +174,7 @@ exports[`npm > should match everything 1`] = `
   "commitizen",
   "commitlint",
   "composio",
+  "concurrently",
   "conekta",
   "connect-node",
   "contentful",
@@ -453,6 +454,7 @@ exports[`npm > should match everything 1`] = `
   "nodejs",
   "notion",
   "novu",
+  "npm-run-all",
   "nuxtjs",
   "nxcloud",
   "nxjs",
@@ -695,6 +697,7 @@ exports[`npm > should match everything 1`] = `
   "what3words",
   "whatsapp",
   "wikipedia",
+  "wireit",
   "withorb",
   "wordpress",
   "workos",
@@ -4826,6 +4829,11 @@ exports[`npm > should match everything 2`] = `
   ],
   [
     "npm",
+    "concurrently",
+    "0.0.0",
+  ],
+  [
+    "npm",
     "conekta",
     "0.0.0",
   ],
@@ -6111,6 +6119,16 @@ exports[`npm > should match everything 2`] = `
   ],
   [
     "npm",
+    "npm-run-all",
+    "0.0.0",
+  ],
+  [
+    "npm",
+    "npm-run-all2",
+    "0.0.0",
+  ],
+  [
+    "npm",
     "nuxt",
     "0.0.0",
   ],
@@ -7087,6 +7105,11 @@ exports[`npm > should match everything 2`] = `
   [
     "npm",
     "winston-papertrail",
+    "0.0.0",
+  ],
+  [
+    "npm",
+    "wireit",
     "0.0.0",
   ],
   [
