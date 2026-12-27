@@ -213,3 +213,13 @@ def test_a_meson_build_no_configure_read_is_a_partial_model_of_its_own():
     assert (gap["path"], gap["detail"]) == ("examples/meson.build",
                                             "no configure read this meson.build: its targets are unknown")
     assert "subdir()" in gap["remedy"]
+
+
+def test_the_packages_the_setup_lacked_are_an_installation_of_each_command(tmp_path):
+    """The container installed them before `meson setup` passed (`container_runner`)."""
+    def given(command, result):
+        return {**result, "packages": ["libgtk-4-dev"]} if command["argv"][0] == "sh" else result
+    record = build(tmp_path, "sys-meson", given)
+    [step] = record["ci_steps"]  # the start and the tests are of the same folder
+    assert step["packages"] == ["libgtk-4-dev"] and step["needed"] and (step["cwd"], step["site"]) == (".", "meson.build")
+    assert [p["name"] for p in record["packages"] if p["ecosystem"] == "apt"] == ["libgtk-4-dev"]

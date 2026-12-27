@@ -117,7 +117,7 @@ def stated_toolchains(record: dict, one: dict) -> list[dict]:
     for name in tuple(required):
         required.update(getattr(preparation.TECHNOLOGIES.get(name), "PROJECT_MANAGERS", ()))
     root = posixpath.normpath(one.get("root") or ".")
-    for item in preparation.base.nearest_toolchains(record.get("toolchains") or (), root, required):
+    for item in preparation.base.nearest_toolchains(preparation.requests(record.get("toolchains")), root, required):
         if item not in found:
             found.append(item)
     return found

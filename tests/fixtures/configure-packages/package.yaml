@@ -1,0 +1,23 @@
+---
+events:
+- kind: find_package-v1
+  backtrace:
+  - CMakeLists.txt:4 (find_package)
+  name: Qt6
+  components:
+  - name: Widgets
+    required: true
+    found: false
+  configs:
+  - filename: Qt6.cps
+    kind: cps
+  - filename: qt6.cps
+    kind: cps
+  - filename: Qt6Config.cmake
+    kind: cmake
+  - filename: qt6-config.cmake
+    kind: cmake
+  version_request:
+    exact: false
+  found: null
+...

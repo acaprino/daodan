@@ -42,13 +42,14 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import graph_algorithms, manifest_syntax, preparation
+from daodan.core.preparation import system_packages
 from daodan.core.languages import _treesitter
 from daodan.core.premap import command_nodes, linked_windows, meson
 from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import CLANG_RUNNER
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"
-CACHE_KEYS = ("cmake-file-api-projects-v5", "linked-windows-v1")
+CACHE_KEYS = ("cmake-file-api-projects-v5", "linked-windows-v1", "configure-packages-v1")
 COMMAND_NODES = True  # its codemodel (2.11) lists interface libraries too
 DOWNLOAD = (("https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",
              "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0"),
@@ -60,6 +61,7 @@ CTEST = "ctest.json"  # the name of CTest's listing (`ctest --show-only=json-v1`
 SEPARATOR = "\x1e"  # starts the line naming each reply file in the command's output
 PREP = preparation.STATE + "/prep"  # per top folder, what its preparation wrote: `init.cmake`
 SCRIPT = ('b=$(mktemp -d) && q="$b/.cmake/api/v1" && mkdir -p "$q/query" && : > "$q/query/codemodel-v2" && : > "$q/query/cache-v2"'
+          ' && : > "$q/query/configureLog-v1"'  # where a configure that fails leaves its log (`configure_packages.events`)
           f' && i="{PREP}/$2/init.cmake" && if [ -f "$i" ]; then set -- "$1" -C "$i"; else set -- "$1"; fi'
           ' && p="$1" && shift && cmake "$@" -S . -B "$b" ${p:+--preset "$p"} >&2 && cd "$q/reply"'
           ' && for f in *.json; do printf "\\036%s\\n" "$f"; cat "$f"; done'
@@ -460,7 +462,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         index = next((files[n] for n in sorted(files) if n.startswith("index-")), None)
         entry = next((o for o in (index or {}).get("objects", []) if o.get("kind") == "codemodel"), None)
         if entry is None or entry.get("jsonFile") not in files:
-            gaps.append({"kind": "model_failed", "path": top, **variant,
+            gaps.append({"kind": "model_failed", "path": top, **variant, **system_packages.installed(result),
                          "detail": f"cmake configure: {_error(result['stderr'])}",
                          "remedy": "Check the CMake diagnostics and rerun configure in the container."})
             continue
@@ -479,7 +481,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     children.setdefault(top, set()).add(member)
             minimum = (directory.get("minimumCMakeVersion") or {}).get("string")
             toolchain = {"tool": "cmake", "version": minimum,
-                         "declared_in": posixpath.join(folder, FILE).removeprefix("./") + "#cmake_minimum_required"}
+                         "declared_in": posixpath.join(folder, FILE).removeprefix("./") + f"#{preparation.cmake.MINIMUM}"}
             if minimum and directory["source"] == "." and toolchain not in toolchains:
                 toolchains.append(toolchain)
         for project in configuration.get("projects") or [{}]:
@@ -537,6 +539,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         if not variant:
             found, said = _declared(top, files, configuration, folders, reached, rel)
             gaps += said
+            if result.get("packages"):
+                found |= system_packages.lacked(top, result["packages"], posixpath.join(top, FILE).removeprefix("./"),
+                                                "CMake", found)
             for facet, items in found.items():
                 declared.setdefault(facet, []).extend(items)
     failed = {g["path"] for g in gaps}

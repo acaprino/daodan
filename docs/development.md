@@ -118,7 +118,7 @@ nothing: the repository is public and the runners are the standard ones.
 | Real containers on Windows: how far each of 17 tools is, «Avvia» and «Spegni» | `gh workflow run windows-containers.yml --ref develop` |
 | One of those tools | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_tool_progress.py -k "real_container and maven"'` |
 | Next.js routes, one version ([all the cases](../benchmarks/tool-coverage/version-cases.json)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_next_versions.py -k "routers-14.2.35"'` |
-| The windows of Rust, .NET, Go, Gradle, Maven and a desktop entry ([decision](adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_desktop_languages.py -k real_window'` |
+| The windows of Rust, .NET, Go, Gradle, Maven, Qt with CMake, GTK with Meson and a desktop entry ([decision](adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_desktop_languages.py -k real_window'` |
 | Daodan's own container engine | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_codebase_map_container.py -k RealEngineSmokeTest'` |
 | A suite of cargo-nextest, through the whole analysis: an invented shop, or Neovide ([decision](adr/2026-12-27-observe-nextest-suites-with-cargo-test-under-callgrind.md)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_cargo_nextest.py -k "real_suite and shop"'` |
 | What Callgrind costs, by phase, on one project ([README](../benchmarks/recording-time/README.md)) | `gh workflow run windows-containers.yml --ref develop -f 'tests=tests/test_recording_time.py -k "lldap and recorded"'` |
@@ -184,6 +184,6 @@ a `repository_dispatch` of type `suite-release`. Driven by [`.github/suite.json`
    committed pages in `daodan/assets` and `docs/pipeline`;
 3. commits to `develop` and starts `verify.yml` there, because a push made by a workflow starts none by itself.
 
-[`libraries.yml`](../.github/workflows/libraries.yml) does the same weekly for `daodan/data/system-libraries.tsv` and
-`daodan/data/system-pkgconfig.tsv`, the tables of Ubuntu's system libraries and pkg-config modules, rebuilt with
-`python3 -m daodan.core.preparation.libraries`.
+[`libraries.yml`](../.github/workflows/libraries.yml) does the same weekly for `daodan/data/system-libraries.tsv`,
+`daodan/data/system-pkgconfig.tsv` and `daodan/data/system-cmake.tsv`, the tables of Ubuntu's system libraries, pkg-config
+modules and CMake packages, rebuilt with `python3 -m daodan.core.preparation.libraries`.

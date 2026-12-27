@@ -143,6 +143,7 @@ Every project toolchain follows the [23 December 2026 decision](../adr/2026-12-2
    - **Docker image variant tag (`alpine`, `lts-alpine`, `bullseye`):** names a variant, not a release -> `toolchain_unavailable`, never silently rewritten to `latest`.
    - **Range (`>=20`, `^1.1`, `20.x`, `1.24.x`, `11.0.x`, `>=3.10,<3.13`):** resolved inside Kiri by the ecosystem's own resolver (`preparation.RESOLVERS`): npm's `semver` over `mise ls-remote <tool>` for `node`, `npm`, `bun`, `deno`, `go` and `dotnet` (`SEMVER_TOOLS`, `601849ce`), and pinned `uv python list --only-downloads --offline` for `python`. A pin alongside a range must satisfy it (`versions.constrain_tool`).
    - **Minimum (`MINIMUMS`):** `go.mod` / `go.work` specify a minimum Go release; Daodan's bundled Go (`1.27.3`) satisfies it if already `>=`, or it composes with a CI range (e.g. `1.24.x`) as `>=<min>` (`601849ce`).
+   - **CMake's minimum (`cmake_minimum_required`):** says which release is too old, not which one to install: the tool counts as unconstrained, and the latest release keeps the minimum's policies ([decision](../adr/2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md)).
    - **Unconstrained tool:** Kiri runs `mise latest <tool>`, admitting **only numeric stable releases** (never RC/preview/empty; failure -> `toolchain_unavailable`).
 3. **Coupled tools & incompatible lockfile generations (24 December 2026, `603b86fc`):**
    - When a project constrains a parent runtime (Node 14/16/18) and does **not** declare its bundled manager (`npm`), keep the bundled manager instead of installing `@latest`.
@@ -531,6 +532,10 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
 - **The `mvn` on the path is not always in Maven's home (26 December 2026).** Where mise installed Maven, it is a wrapper
   that Daodan wrote in `/daodan/state/tools/bin`. The `lib/ext` for the extension comes from the home that `mvn --version`
   says.
+- **The latest JDK is ahead of the project's Kotlin plugin (27 December 2026).** On JDK 27, Kotlin 2.2.20 writes for the
+  JVM 24 and Java for 27, and the plugin stops with «Inconsistent JVM-target compatibility». Ask it for a warning in the
+  `gradle.properties` of the run's Gradle home (`kotlin.jvm.target.validation.mode`). Do not use the variable
+  `ORG_GRADLE_PROJECT_<name>`: a shell drops a variable whose name has dots.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -609,6 +614,9 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
 - **nextest writes no `test result:` line** and starts one process for each test. Started as it is, the container answers
   `no such command: nextest`, or the observer would read `0 passed`. Daodan runs `cargo test` in its place
   ([decision](../adr/2026-12-27-observe-nextest-suites-with-cargo-test-under-callgrind.md)).
+- **An SDK of .NET brings one runtime (27 December 2026).** Without a `global.json` Daodan installs the latest SDK, 11, and
+  a program for `net10.0` ended with code 150, «The following frameworks were found». Every run has
+  `DOTNET_ROLL_FORWARD=Major`, which takes the next major version only where the one asked for is missing.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -646,7 +654,7 @@ only in the environment.
 
 | Tool | Recognized by | Model & preparation | Correct today & traps |
 | --- | --- | --- | --- |
-| [CMake](build-tools/cmake.md#commands-daodan-runs) (5/5) | `CMakeLists.txt`, `CMakePresets.json` | CMake's configure presets; its File API (`codemodel-v2` and `cache-v2`); CTest's test list as JSON | Conan/vcpkg pass `-C init.cmake` (vcpkg wins with `choice` gap if both exist). Step 5 disconnects `FetchContent` with `provider.cmake` (fallback Dockerfile replay). `WORKERS=("CMAKE_BUILD_PARALLEL_LEVEL",)`. Multi-executable targets fixed (W2 C4). Only `arm-none-eabi-*` cross-compiler supported (Arm GitLab SHA-256). Note: step 4 and step 5 can use different CMake releases — check both |
+| [CMake](build-tools/cmake.md#commands-daodan-runs) (5/5) | `CMakeLists.txt`, `CMakePresets.json` | CMake's configure presets; its File API (`codemodel-v2`, `cache-v2` and `configureLog-v1`); CTest's test list as JSON | Conan/vcpkg pass `-C init.cmake` (vcpkg wins with `choice` gap if both exist). Step 5 disconnects `FetchContent` with `provider.cmake` (fallback Dockerfile replay). `WORKERS=("CMAKE_BUILD_PARALLEL_LEVEL",)`. Multi-executable targets fixed (W2 C4). Only `arm-none-eabi-*` cross-compiler supported (Arm GitLab SHA-256). Note: step 4 and step 5 can use different CMake releases — check both |
 | [Meson](build-tools/meson.md#commands-daodan-runs) (5/5) | `meson.build`, cross files (`[host_machine]`) | `meson setup` with wrap downloads off; `meson introspect` of targets, project info, tests and build files | **Never downloads wraps** ([ADR 11/12](../adr/2026-12-11-configure-meson-without-downloading-wraps.md)). Uses Ninja (`1.13.2`). Failed setup falls back to plain introspection (`model_partial`). Multi-executable targets fixed (W2 C4) |
 | [Autotools](build-tools/autotools.md#commands-daodan-runs) (5/5) | `configure.ac`/`configure.in`, `Makefile.am` | `autoconf` traces; `autoreconf`; an out-of-tree `configure` (exit status preserved, W2); Make's printed database | Uses Bear `3.1.3` (SHA-256 `.deb`) in step 5. Symlinked/unreadable `configure.ac` emits per-file gap (#111). System-interpreter tests under `/usr/*` are skipped by Callgrind |
 | [Conan](build-tools/conan.md#commands-daodan-runs) (5/5) | `conanfile.{txt,py}`, `conan.lock`, `profiles/*` | Renovate reads the manifest; the CMake preparation detects a profile, runs `conan install` without user presets and reads `conan graph info` as JSON | Restores **only beside `CMakeLists.txt`** ([ADR 11/12](../adr/2026-12-11-restore-conan-and-vcpkg-dependencies-only-for-cmake-consumers.md)). Registry `center2.conan.io`. Step 7 passes `-s "&:build_type=Debug"` so the app builds Debug against Release deps |
@@ -659,6 +667,26 @@ and the whole CMake model of such a project was lost (corrected 27 December 2026
 link targets does not show it. Malformed `CMakePresets.json` previously aborted CMake; multi-executable CMake/Meson/Autotools files
 dropped every binary after the first (W2 C4); `scip-clang` pinned to 1 CPU (W2 A15); parallel compilers killed together
 by the kernel surface as `tests_killed`.
+
+**Versions and system packages (27 December 2026).**
+
+- A CMake as old as the project's minimum does not know today's options: 3.10 has no `cmake -S . -B`. Never install the
+  minimum.
+- CMake 4 refuses a project whose minimum is below 3.5. `CMAKE_POLICY_VERSION_MINIMUM` in the environment is its remedy
+  for whoever runs the project. Pass it to each CMake of a run, those of steps 5 and 7 too.
+- Read what a configure lacks from CMake's log, never from its messages. Ask the File API where the log is
+  (`configureLog-v1`): its place can change. The log has one event for each search, from CMake 4.1. Only the programs of
+  the last call that failed can have stopped it.
+- What Daodan installs for its own use in the project's container must go away before the project's code runs. Otherwise the
+  configure finds it there, passes, and stops in the next container.
+- Meson says all the names of one `find_program('sassc', 'sass')` on one line. They are alternatives, not one name.
+- A configure stops at the first thing it lacks, so it takes many rounds. Six were too few for several GNOME programs.
+- Two packages can ship the same file. Ubuntu's own dependencies tell which one its programs are built with
+  (`qtbase5-dev` over `qtbase5-gles-dev`). `valac-bin` ships the program `valac` without its bindings: a package with the
+  program's own name that depends on it is the whole one.
+- Steps 5 and 7 configure again in containers of their own. What step 4 installed has to reach them as a fact. A suite and
+  a start with no saved variables take other paths there: check both (`dynamic._test_context`, `recipe.Needs.of`)
+  ([decision](../adr/2026-12-27-install-the-ubuntu-packages-the-configure-of-a-c-or-cpp-project-lacks.md)).
 
 **Reading Callgrind's traces.**
 
@@ -697,6 +725,7 @@ Debug mode.
 **Reference tests.** `tests/test_real_compiled_build_tools.py` (gate `BUILD_TOOLS`), `tests/test_codebase_map_premap_cmake.py`,
 `tests/test_codebase_map_premap_meson.py`, `tests/test_codebase_map_premap_autotools.py`,
 `tests/test_codebase_map_premap_vcpkg.py`, `tests/test_codebase_map_premap_bazel.py`,
+`tests/test_preparation_configure_packages.py`, `tests/test_preparation_libraries.py`,
 `tests/test_codebase_map_indexers_clang.py` (gate `CLANG`), `tests/test_codebase_map_dynamic_clang.py` (gate `LINKAGE`),
 `tests/test_callgrind_run.py` and `tests/test_tool_progress.py` (gate `CONTAINER`). Re-record models with `tests/fixtures/premap/cmake/record.py` or
 `meson/record.py`.
@@ -978,6 +1007,10 @@ Page: [desktop windows](../architecture/services/desktop-windows.md)
       packages (`display.DESKTOP`) name them. One wrong name fails the whole installation, so check it with
       `apt-get install -s` on the image.
     - The first `go run` of Fyne or Gio compiles C code past the 90 s of a start: it is built before.
+    - In a real container five windows of eight opened at the first try: Fyne, Gio, egui, and JavaFX with Gradle and with
+      Maven ([run 52081712394](https://github.com/acaprino/daodan/actions/runs/52081712394)). The other three
+      stopped before the program, at the version of .NET, of CMake and of the JDK. The readers found no control in any of
+      the five.
   - **Still open** for windows and terminals: the
     [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 

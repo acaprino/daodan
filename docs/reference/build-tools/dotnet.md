@@ -38,6 +38,12 @@ The restore is `dotnet restore`, in the preparation
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
 The SDK follows `global.json`. Without a project constraint mise installs the latest stable SDK
 ([Resolve project toolchains in Kiri and use the latest stable release by default](../../adr/2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md)).
+An SDK brings the runtime of its own version alone. A program for an older .NET runs on that one, because every run has
+`DOTNET_ROLL_FORWARD=Major` ([decision](../../adr/2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md)).
+
+**Example.** The shop's `Till` targets `net10.0` and has no `global.json`. Daodan installs the SDK 11, and `Till` runs on
+.NET 11. With a `global.json` that asks for the SDK 10, it runs on .NET 10.
+
 The reasons for the fork and for the recorder are in
 [Build scip-dotnet from the owner's fork at a pinned commit](../../adr/2026-12-10-build-scip-dotnet-from-the-owners-fork-at-a-pinned-commit.md)
 and

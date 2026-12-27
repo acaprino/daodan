@@ -14,7 +14,8 @@ a setup that installs a package from a registry (TypeScript, Renovate) runs in t
 that reads what the project's packages hold (`restores`: tsc, whose tsconfigs extend installed and generated
 files; next, whose command is one of them) has them restored by the setup, the project's own way
 (`preparation.node_prepare`); a restore or a generation that fails, and a package folder no restore installs, is a
-gap on the first answer, and the commands run. The hosts the project declares for its build (the repositories of
+gap on the first answer, and the commands run. A configure of CMake or Meson that fails runs again with the system
+packages its tool did not find (`configures`). The hosts the project declares for its build (the repositories of
 Gradle's settings, where a `pluginManagement` plugin comes from) open only once the user approved them (`egress`): a
 command that fails reaching one has the `approval_required` gap of the run. The hosts an answer names that its run did
 not reach (`TOOLS`' `named`: the repositories a Gradle build declares, `gradle.retry`; a preset the project's Renovate
@@ -37,9 +38,11 @@ BUILD_SCRIPTS = SCRIPT_DIR / "premap"  # the same, beside the pre-map's sources 
 from daodan.core.analysis_services import CommandResult, CommandRunner, NativeCommand, quoted
 from daodan.core import preparation  # noqa: E402
 from daodan.core import node_preparation  # noqa: E402
-from daodan.core.preparation import go_modules  # noqa: E402
+from daodan.core.preparation import configure_packages, go_modules  # noqa: E402
 from daodan.core.entry_points import noir  # noqa: E402
-from daodan.core.premap import ant, clojure, compose, gradle, nx, profiles, renovate, tsc  # noqa: E402
+from daodan.core.premap import ant, clojure, cmake, compose, gradle, meson, nx, profiles, renovate, tsc  # noqa: E402
+
+OWN_FILES = (SCRIPTS, BUILD_SCRIPTS, SCRIPT_DIR / "preparation", preparation.libraries.DATA)  # where those files are
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # gcc, make,
 # python3, git, xz: what the tools and their setup use (`indexers/clang.py` IMAGE)
@@ -176,8 +179,9 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
                            f"cp {IN}/skaffold {T}/bin/skaffold && chmod 755 {T}/bin/skaffold",
                            f"tar -xzf {IN}/helm.tar.gz -C {T} linux-amd64/helm"
                            f" && cp {T}/linux-amd64/helm {T}/bin/helm && chmod 755 {T}/bin/helm"]},
-    "cmake": {"files": [], "setup": []},
-    "meson": {"files": [], "setup": []},
+    # `configures`: the script of a configure, which stops at the first system package it lacks (`configure_packages`)
+    "cmake": {"files": [], "setup": [], "configures": cmake.SCRIPT},
+    "meson": {"files": [], "setup": [], "configures": meson.SETUP},
     "make": {"files": [], "setup": []},  # the image's GNU Make
     "autotools-model": {"files": [], "setup": []},  # the image's autoconf, automake, libtool and GNU Make
     "just": {"files": [], "setup": []},
@@ -204,11 +208,11 @@ TOOLS = {  # tool -> files (url, sha256, name; no url: Daodan's own; a function:
 
 
 def fetched(url, sha256: str | None, name: str) -> Path:
-    """`preparation.fetched`; a file with no URL is Daodan's own, beside the sources that use it (`SCRIPTS`, `BUILD_SCRIPTS`)."""
+    """`preparation.fetched`; a file with no URL is Daodan's own, beside the sources that use it (`OWN_FILES`)."""
     if callable(url):  # a file Daodan makes itself (`_modules`)
         return url()
     if url is None:
-        return next((folder / name for folder in (SCRIPTS, BUILD_SCRIPTS) if (folder / name).is_file()), SCRIPTS / name)
+        return next((folder / name for folder in OWN_FILES if (folder / name).is_file()), SCRIPTS / name)
     return preparation.fetched(url, sha256, name)
 
 
@@ -334,7 +338,8 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
             asked, denied = egress.collect(str(project.resolve()), declarations, proxy_refused=False)
             return [gap for gap in denied if gap not in gaps] + egress.approval_gap(asked, "ran")
 
-        def contained(given: list[dict], allowed: tuple, out: str) -> dict:
+        def contained(given: list[dict], allowed: tuple, out: str, carried=carried, files=files, tools=tools,
+                      **more) -> dict:
             with tempfile.TemporaryDirectory(prefix="daodan-inputs-") as scratch:
                 written = {}
                 for name, text in carried.items():
@@ -345,7 +350,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
                     values=spec.get("values", False), engine=engine, env=ENV,
                     inputs=lambda: {**{f"{IN}/{name}": fetched(url, sha, name) for url, sha, name in files}, **written},
                     registries=container.REGISTRIES + tuple(dict.fromkeys(allowed)),
-                    memory=int(spec.get("memory", 2) * 2**30), timeout=SECONDS, tools=tools, **shared)
+                    memory=int(spec.get("memory", 2) * 2**30), timeout=SECONDS, tools=tools, **shared, **more)
 
         from daodan.core import egress
         waiting, said = egress.preflight(str(project.resolve()), hosts)  # a host of the tool nobody decided: no run
@@ -394,6 +399,47 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()) -> CommandR
                 gaps += preparation.missing(again["results"][0]["stderr"])
                 for (n, _), answer in zip(asked, again["results"][1:]):
                     answers[n], runs[n] = answer, again
+        # A configure that failed (`configures`) runs again, its folder's commands with it, on an image where the
+        # preparation installed what the build tool did not find (`configure_packages`). One whose restore, the command
+        # before it, failed has its cause there: Ubuntu's packages do not take the place of the declared ones, nor where
+        # it fails in the second run alone.
+        lost = [command for before, command, restored, answer in zip([{}, *commands], commands, answers, answers[1:])
+                if spec.get("configures") in command["argv"] and answer["returncode"] not in (0, 137, None)
+                and not (before.get("phase") == "prepare" and restored["returncode"] != 0)]
+        stopped = {command["cwd"] for command in lost}
+        if stopped:
+            chosen = [n for n, command in enumerate(commands, start=1) if command["cwd"] in stopped]
+            taken = [{**commands[n - 1], "needs": [*commands[n - 1].get("needs", ()), "configure-packages"]} for n in chosen]
+            rounds = [{**command, "phase": "prepare", "argv": [
+                "python3", "-I", f"{IN}/configure_packages.py", container.WORKDIR, IN, *command["argv"]]} for command in lost]
+            carried, ran, files, hosts, more, tools, _ = prepared(project, [*taken, *rounds], toolchains, refused)
+            again = contained(ran, hosts, f"{tool}-packages", carried, files, tools, keep_root=True)
+            said = again.get("results") or []
+            gaps += [gap for gap in [*more, *(again.get("gaps") or ())] if gap not in gaps]
+            tried = said[len(taken) + 1:]
+            restores = [answer for n, answer in zip(chosen, said[1:])
+                        if commands[n - 1].get("phase") == "prepare" and answers[n]["returncode"] == 0]
+            broken = next((answer for answer in (*said[:1], *restores, *tried) if answer["returncode"] != 0), None)
+            if again["state"] != "done" or len(said) != len(ran) or broken:
+                cause = again.get("cause") or (f"its commands did not end in their {SECONDS} seconds"
+                                               if again["state"] == "timeout" else
+                                               quoted(broken["stderr"] if broken else "")[-400:])
+                gaps.append({"kind": "system_packages_failed", "detail": f"{tool}: the run that installs the system "
+                             f"packages of {', '.join(sorted(stopped))} did not end: {cause}"})
+            else:
+                installed, found, short = [], {}, set()
+                for command, answer in zip(rounds, tried):
+                    one = configure_packages.answer(answer["stdout"])
+                    installed = [*installed, *one["packages"]]  # the folders after it are configured with them too
+                    found[command["cwd"]] = installed
+                    if not one["configured"]:
+                        short.add(command["cwd"])
+                    gaps += [gap for gap in configure_packages.gaps(tool, command["cwd"], one) if gap not in gaps]
+                # the execution has them all: a folder its own rounds left short can pass with those of a later one
+                found.update(dict.fromkeys(short, installed))
+                for n, answer in zip(chosen, said[1:]):
+                    if answers[n]["returncode"] != 0 or answer["returncode"] == 0:  # never a good answer for a worse one
+                        answers[n], runs[n] = {**answer, "packages": found[commands[n - 1]["cwd"]]}, again
         # the limit of its run on each answer: what the gap of a killed command says
         return [{**answer, "root": runs[n + 1]["root"],
                  **({"memory": runs[n + 1]["memory"]} if runs[n + 1].get("memory") else {}),

@@ -9,8 +9,8 @@ one whose configure reads a submodule the pre-map finds not checked out) and run
 database. The hosts of what CMake recorded ask as every host does (`egress`, `approved`); a root whose hosts the
 user allows is configured again in a second run's preparation, FetchContent downloading through the proxy. CMake,
 scip-clang and that script are what the copy carries under `TOOLS`, CMake and scip-clang downloaded once by Daodan
-into the shared directory and checked by sha256. A CMake minimum the pre-map states above `CMAKE` (`toolchains`) is
-installed at that version by mise in a preparation before it, which reaches mise's
+into the shared directory and checked by sha256. Under a CMake minimum the pre-map states above `CMAKE` (`toolchains`),
+mise installs the newest CMake in a preparation before it, which reaches mise's
 hosts only (`preparation.toolchains`); what it could not install is a gap and the configure runs with `CMAKE`. A root that declares vcpkg or Conan is restored
 in that preparation, with the registries and the manager's hosts open and a CMake on the path, as the pre-map's
 configure of it is (`restores`): the configure reads the initial cache the restore writes, which names the
@@ -836,6 +836,8 @@ def structure(record: dict) -> dict:
             "workspace": record.get("workspace", []),
             "toolchains": [item for item in record.get("toolchains", []) if item.get("tool") in STATED],
             "absent": [gap["path"] for gap in record.get("gaps", []) if gap.get("kind") == "submodule_absent"],
+            "packages": sorted({name for step in record.get("ci_steps") or () if step.get("needed")
+                                for name in step["packages"]}),
             **({"docker": builds} if builds else {})}
 
 
@@ -850,13 +852,15 @@ def newest_above(stated, pin: str) -> dict | None:
 
 
 def wanted_cmake(stated) -> dict | None:
-    """The newest CMake minimum `stated` above `CMAKE`, which the pin does not meet; None when it meets them all."""
-    return newest_above(stated, CMAKE[0])
+    """The newest CMake `stated` above `CMAKE`, which the pin does not meet, a request before a minimum of the same
+    version; None when it meets them all."""
+    return newest_above(sorted(stated or (), key=preparation.cmake.oldest), CMAKE[0])
 
 
 def wanted(stated, builds) -> list[dict]:
     """The toolchains the preparation installs with mise for these `builds`: the newest CMake and Go minimums above
-    the pins, and the Bazel the project states, exactly (`.bazelversion`: Bazel's releases are not compatible)."""
+    the pins (`preparation.toolchains` answers CMake's with the newest release), and the Bazel the project states,
+    exactly (`.bazelversion`: Bazel's releases are not compatible)."""
     of = {tool: [item for item in stated or () if item.get("tool") == tool] for tool in STATED}
     cmake = wanted_cmake(of["cmake"])
     go = newest_above(of["go"], preparation.NEEDS["go"]["version"]) if "go" in builds else None
@@ -935,7 +939,8 @@ def restores(project_dir: Path, roots, consumer: str = "Release") -> dict[str, d
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, units: list[dict] | None = None,
           workspace: list[dict] | None = None, toolchains=(), absent=(), engine=None, memory: int = MIN_FREE,
-          cpus: int | None = None, timeout: float = 3600, declared: dict | None = None, docker=()) -> IndexResult:
+          cpus: int | None = None, timeout: float = 3600, declared: dict | None = None, docker=(),
+          packages=()) -> IndexResult:
     """The index of each configured root, with its runs and each root's state; `units`, `workspace` and the
     submodules not checked out (`absent`) are the pre-map's (`files` is not used: a unit's compilation database
     decides what is indexed). `cpus` is the container's share, as the caller gives it: its limit and scip-clang's
@@ -947,7 +952,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     downloads asks for its hosts as every run does (`approved`): once the user allows them all, a second run
     configures it in its preparation, FetchContent downloading through the proxy (`clang_run.py`, `fetch`). A CMake
     root not indexed here is built in the stage of the Dockerfile (`docker`, the pre-map's) that copies in its
-    CMakeLists.txt (`_docker`)."""
+    CMakeLists.txt (`_docker`). `packages` are the system packages the configure of step 4 lacked: the preparation
+    installs them."""
     from daodan.core import container
     from daodan.core import egress
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir).resolve()
@@ -965,7 +971,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     chosen = [*({"root": root, **({"init": restored[root]["init"]} if root in restored else {}),
                  **({"absent": list(absent)} if absent else {})} for root in roots), *others]
     given = {"toolchains": toolchains, "declared": declared, "engine": engine, "memory": memory, "cpus": cpus,
-             "timeout": timeout}
+             "timeout": timeout, "packages": packages}
     contract, gaps = _run(project_dir, work_dir, chosen, restored, states=states, **given)
     again, said = approved(contract.get("units") or (), egress.name(project_dir))
     gaps += said
@@ -983,7 +989,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
 
 
 def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, *, toolchains, declared, engine,
-         memory: int, cpus: int | None, timeout: float, states: list[dict], hosts: tuple[str, ...] = ()) -> tuple[dict, list]:
+         memory: int, cpus: int | None, timeout: float, states: list[dict], hosts: tuple[str, ...] = (),
+         packages=()) -> tuple[dict, list]:
     """One container run of the units `chosen` (`clang_run.py`): a preparation, through the proxy, when a toolchain,
     a restore, a download or a `fetch` configure (open to `hosts`) needs one, then the execution, behind the same
     proxy. The contract after the `states` of the units it does not run (`_contract`), and the gaps: what the preparation
@@ -1016,12 +1023,13 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
              *([shlex.join(["python3", f"{TOOLS}/clang_run.py", "prepare", f"{TOOLS}/units.json", *mise]) + " || true"]
                if fetches or any(item.get("fetch") for item in chosen) else [])]
     from daodan.core.container_runner import TOOLS as RUNNERS
+    policy = preparation.cmake.POLICY
     options = {"prepare": ["sh", "-c", "\n".join([f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}", *lines])],
                "registries": tuple(dict.fromkeys([*(container.REGISTRIES if managers or fetches else ()),
                                                   *chains["hosts"],
                                                   *(RUNNERS["bazel"]["hosts"] if "bazel" in kinds else ()),
                                                   *(declared or {}).get("hosts", ()), *hosts])),
-               "env": {**preparation.ENV, "TERM": "dumb"}} if lines else {"env": {"TERM": "dumb"}}
+               "env": {**preparation.ENV, "TERM": "dumb"}} if lines or packages else {"env": {**policy, "TERM": "dumb"}}
     if "bazel" in kinds:  # the memory Bazel's server needs, as the pre-map's runner gives it
         memory = max(memory, int(RUNNERS["bazel"]["memory"] * 2**30))
     budget = preparation.resources(preparation.cmake, preparation.meson, project=project_dir,
@@ -1029,16 +1037,20 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
     jobs = cpus if cpus is not None else budget["workers"]["count"]
     command = ["python3", f"{TOOLS}/clang_run.py", f"{TOOLS}/units.json", OUT, str(jobs), *mise]
     (out_dir / "prepare.log").unlink(missing_ok=True)
-    result = container.run_in_container(
-        project_dir, command, image=IMAGE, out_dir=out_dir, outputs=[OUT], timeout=timeout,
-        **budget, pids=PIDS, cpus=jobs, engine=engine,
-        **({"keep_engine": True} if isinstance(engine, container.Engine) else {}), **options,
-        inputs=lambda: {**tools(kinds), f"{TOOLS}/units.json": plan,
-                        **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
-                           for url, digest, name in chains["files"]}})
+    installs = [{"declared_in": "the configure of step 4", "cwd": ".", "packages": list(packages)}] if packages else []
+    with container.beside([], {}, installs):
+        result = container.run_in_container(
+            project_dir, command, image=IMAGE, out_dir=out_dir, outputs=[OUT], timeout=timeout,
+            **budget, pids=PIDS, cpus=jobs, engine=engine,
+            **({"keep_engine": True} if isinstance(engine, container.Engine) else {}), **options,
+            inputs=lambda: {**tools(kinds), f"{TOOLS}/units.json": plan,
+                            **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
+                               for url, digest, name in chains["files"]}})
     log = out_dir / "prepare.log"
     prepared = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
-    gaps = chains["gaps"] + preparation.log_gaps(prepared) + list(
+    gaps = [{"kind": "system_packages_failed", "detail": row["cause"]}
+            for row in result.get("ci_steps") or () if row.get("cause")]
+    gaps += chains["gaps"] + preparation.log_gaps(prepared) + list(
         result.get("gaps") or ())  # and what the copy left out (`container.copy_perimeter`)
     if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
         gaps += egress.approval_gap(result["asked"], "ran")  # a preparation that went on past a refusal

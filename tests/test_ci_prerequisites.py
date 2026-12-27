@@ -177,6 +177,51 @@ def test_conditional_install_without_a_matching_runner_needs_a_folder_specific_c
     assert recipe.Needs(record, choices=[test, {**choice, "ci_steps": []}]).together([app_entry])["steps"] == []
 
 
+def test_the_packages_a_configure_lacked_go_to_each_command_of_its_build_and_to_no_other_folder():
+    """`system_packages.lacked`: the starts of a build and its tests take them by themselves, in the folder each has;
+    the person can leave them out."""
+    declared = {"starts": [{"root": "shop/app", "declared_in": "shop/app/CMakeLists.txt"}], "tests": [
+        {"root": "shop", "runner": "ctest", "declared_in": "shop/CMakeLists.txt"}]}
+    record = {**declared, **system_packages.lacked("shop", ["qt6-base-dev"], "shop/CMakeLists.txt", "CMake", declared)}
+    assert [step["cwd"] for step in record["ci_steps"]] == ["shop", "shop/app"]
+    for kind, root, declared_in in (("starts", "shop/app", None), ("tests", "shop", "shop/CMakeLists.txt")):
+        [step] = dynamic.variables_of(record, None, kind, root, declared_in=declared_in)["ci_steps"]
+        assert step["preselected"] and step["chosen"] and step["packages"] == ["qt6-base-dev"], kind
+        [left] = dynamic.variables_of(record, None, kind, root, declared_in=declared_in,
+                                      choice={"kind": kind, "root": root, "ci_steps": []})["ci_steps"]
+        assert left["preselected"] and not left["chosen"], kind
+    assert dynamic.variables_of(record, None, "starts", "docs")["ci_steps"] == []
+    # a build at the project's root offers its packages to no other folder either
+    top = system_packages.lacked(".", ["qt6-base-dev"], "CMakeLists.txt", "CMake", {})
+    assert dynamic.variables_of(top, None, "starts", "docs")["ci_steps"] == []
+    needs = recipe.Needs(record, choices=[])
+    [step] = needs.together([{"root": "shop/app"}])["steps"]
+    assert step["packages"] == ["qt6-base-dev"]
+    # one installation for the whole build, so that the starts of two of its folders share a run
+    assert needs.of({"root": "shop"})["steps"] == [step] and step["declared_in"] == "shop/CMakeLists.txt"
+    # a start on the project's own image: that system has what its Dockerfile installs
+    assert needs.of({"root": "shop/app", "image": {"env": {}}})["steps"] == []
+    # Daodan makes the list: a longer one is the same installation, which the person has already seen
+    longer = system_packages.lacked("shop", ["qt6-base-dev", "gettext"], "shop/CMakeLists.txt", "CMake", declared)
+    assert [one["declared_in"] for one in longer["ci_steps"]] == [one["declared_in"] for one in record["ci_steps"]]
+    assert not any(package.get("optional") for package in record["packages"])  # facts of the module, as a CI job's are
+
+
+def test_the_packages_a_configure_lacked_replace_no_step_of_the_ci():
+    """A suite and a start whose variables nobody saved run the steps the CI has before the tests: they keep them."""
+    from_ci = workflow([{"daodanUbuntu": True, "run": "apt-get install -y liba\n./make-data"},
+                        {"daodanUbuntu": True, "run": "pytest"}])
+    found = system_packages.lacked(".", ["qt6-base-dev"], "CMakeLists.txt", "CMake", from_ci)
+    record = {**from_ci, "ci_steps": [*from_ci["ci_steps"], *found["ci_steps"]]}
+    given = [["qt6-base-dev"], ["liba"]]
+    for choices in (None, [], [{"kind": "tests", **TEST, "argv": ["pytest"], "env": []}]):
+        run = {**TEST, "argv": ["pytest"]}
+        assert [step["packages"] for step in dynamic._test_context(record, None, run, choices, {}, {})[0]["steps"]] == given
+    assert sorted(step["packages"] for step in recipe.Needs(record, choices=[]).of({"root": "."})["steps"]) == sorted(given)
+    left = [{"kind": "tests", **TEST, "argv": ["pytest"], "ci_steps": []}]  # the person left everything out
+    assert dynamic._test_context(record, None, {**TEST, "argv": ["pytest"]}, left, {}, {})[0]["steps"] == []
+
+
 def test_pip_install_in_a_proposal_uses_the_prepared_python_environment():
     from daodan.core.preparation.python import install_steps, venv
     step = system_packages.proposal({"root": "web", "argv": ["python", "-m", "pip", "install", "demo[web]"],

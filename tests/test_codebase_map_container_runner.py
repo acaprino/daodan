@@ -5,6 +5,7 @@ with DAODAN_PREMAP_SMOKE=1 (one project per tool, the engine left as it was foun
 """
 from __future__ import annotations
 
+import copy
 import json
 import os
 from pathlib import Path
@@ -752,6 +753,122 @@ def test_each_answer_carries_the_memory_limit_of_the_run_it_comes_from_the_run_a
         answers = container_runner.runner(manifest)([command("gradle", "prepare"), command("gradle", "prepare")])
     assert not runs and [(a["returncode"], a["root"], a["memory"]) for a in answers] == [
         (137, "/again", 6 * 2**30), (0, "/work", 3 * 2**30)]
+
+
+def configures(manifest, runs):
+    """The answers of `runner` for a preset's listing, the configure of `app` and the one of `lib`, the calls it made."""
+    calls, folders = [], ("app", "app", "lib")
+    script = ["sh", "-c", container_runner.cmake.SCRIPT, "cmake", "", "key"]
+    given = [command("cmake", cwd="app"), command("cmake", cwd="app", argv=script), command("cmake", cwd="lib", argv=script)]
+
+    def run_commands(project, commands, **options):
+        calls.append({"commands": commands, **options})
+        return {"state": "done", "root": f"/work{len(calls)}", **copy.deepcopy(runs[len(calls) - 1])}
+    with mock.patch.object(container, "run_commands", run_commands):
+        answers = container_runner.runner(manifest)(given)
+    assert [one["cwd"] for one in calls[0]["commands"][1:]] == list(folders)
+    return answers, calls
+
+
+def said(code, stdout="", stderr=""):
+    return {"returncode": code, "stdout": stdout, "stderr": stderr}
+
+
+def rounds_said(configured, *packages, choices={}, refused=()):
+    """What `configure_packages.py` prints for one folder."""
+    return said(0, container_runner.configure_packages.MARK + json.dumps(
+        {"configured": configured, "packages": packages, "choices": choices, "refused": refused}) + "\n")
+
+
+def test_a_configure_that_fails_runs_again_on_an_image_with_the_packages_its_tool_did_not_find(tmp_path, no_download):
+    """The folder's commands run again where the preparation, root on an image kept for the execution, repeats the
+    configure until it passes; the folder whose configure passed does not. The answers have the packages."""
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "find_package(Qt6 REQUIRED)\n", "lib/CMakeLists.txt": "\n"})
+    first = {"results": [said(0), said(0, "presets"), said(1, stderr="no Qt6"), said(0, "lib")]}
+    again = {"results": [said(0), said(0, "presets with Qt"), said(0, "model"), rounds_said(True, "qt6-base-dev")]}
+    answers, calls = configures(manifest, [first, again])
+    assert [(a["stdout"], a["root"], a.get("packages")) for a in answers] == [
+        ("presets with Qt", "/work2", ["qt6-base-dev"]), ("model", "/work2", ["qt6-base-dev"]), ("lib", "/work1", None)]
+    assert not any(a.get("gaps") for a in answers)
+    assert calls[0]["tools"] is not None and "keep_root" not in calls[0]
+    assert calls[1]["tools"] is None and calls[1]["keep_root"] is True  # root: APT installs into the image
+    assert set(preparation.ARCHIVES) <= set(calls[1]["registries"])
+    setup, listed, configure, rounds = calls[1]["commands"]
+    assert setup["phase"] == rounds["phase"] == "prepare" and {listed["phase"], configure["phase"]} == {"execute"}
+    assert {one["cwd"] for one in (listed, configure, rounds)} == {"app"}
+    assert rounds["argv"] == ["python3", "-I", f"{preparation.IN}/configure_packages.py", container.WORKDIR, preparation.IN,
+                              *configure["argv"]]
+    own = {"configure_packages.py", *container_runner.configure_packages.TABLES.values()}
+    assert {f"{preparation.IN}/{name}" for name in own} <= set(calls[1]["inputs"]())
+
+
+def test_the_files_the_second_run_carries_are_daodan_s_own():
+    for url, digest, name in preparation.NEEDS["configure-packages"]["files"]:
+        assert container_runner.fetched(url, digest, name).is_file(), name
+
+
+def test_a_name_in_two_packages_and_a_second_run_that_ends_early_are_gaps(tmp_path, no_download):
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n", "lib/CMakeLists.txt": "\n"})
+    first = {"results": [said(0), said(0), said(1, stderr="no Lua"), said(137)]}  # one killed for memory runs once
+    choice = {"results": [said(0), said(0), said(1, stderr="still no Lua"),
+                          rounds_said(False, choices={"liblua.so": ["a-dev", "b-dev"]})]}
+    answers, calls = configures(manifest, [first, choice])
+    assert [a["returncode"] for a in answers] == [0, 1, 137] and answers[1]["stderr"] == "still no Lua"
+    [gap] = answers[0]["gaps"]
+    assert (gap["kind"], gap["path"]) == ("system_package_unavailable", "app") and "a-dev or b-dev" in gap["detail"]
+
+    # a second run with no end, or whose program stopped (APT refused, an error of its own): the first answers stand
+    done = [said(0), said(0), said(0, "model")]
+    for second, cause in (({"state": "failed", "cause": "the preparation timed out"}, "the preparation timed out"),
+                          ({"state": "timeout"}, f"its commands did not end in their {container_runner.SECONDS} seconds"),
+                          ({"results": [*done, said(1, stderr="APT did not install python3-yaml")]}, "python3-yaml"),
+                          ({"results": [said(100, stderr="no space left")]}, "no space left")):
+        answers, calls = configures(manifest, [first, second])
+        assert [(a["returncode"], a["stderr"], a["root"]) for a in answers][1] == (1, "no Lua", "/work1"), cause
+        [gap] = answers[0]["gaps"]
+        assert gap["kind"] == "system_packages_failed" and "app did not end: " in gap["detail"] and cause in gap["detail"]
+
+
+def test_the_packages_of_two_folders_add_up_and_a_good_answer_stays(tmp_path, no_download):
+    """The folders are configured one after the other in one container: the second one finds what the first had
+    installed, and both have it among their packages."""
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n", "lib/CMakeLists.txt": "\n"})
+    first = {"results": [said(0), said(0, "presets"), said(1), said(1)]}
+    # `app` that its own rounds left without OpenGL passes at last with what Qt, installed for `lib`, brings
+    for passed, packages in ((True, ["qt6-base-dev"]), (False, ["qt6-base-dev", "gettext"])):
+        again = {"results": [said(0), said(1, "worse"), said(0, "app"), said(0, "lib"),
+                             rounds_said(passed, "qt6-base-dev"), rounds_said(True, "gettext")]}
+        answers, _ = configures(manifest, [first, again])
+        assert [(a["stdout"], a.get("packages")) for a in answers] == [
+            ("presets", None), ("app", packages), ("lib", ["qt6-base-dev", "gettext"])]
+
+
+def test_a_configure_whose_restore_failed_gets_no_package_in_place_of_the_declared_ones(tmp_path, no_download):
+    """vcpkg could not build `fmt`: that is the cause, and Ubuntu's `libfmt-dev` is not the version the project declares."""
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n"})
+    restore = command("cmake", "prepare", cwd="app", needs=["vcpkg"])
+    configure = command("cmake", cwd="app", argv=["sh", "-c", container_runner.cmake.SCRIPT, "cmake", "", "key"])
+    # one that passed first and fails in the second run: what the rounds installed is of a build without vcpkg's `fmt`
+    lost = {"results": [said(0), said(1, stderr="no download"), said(0, "Ubuntu's fmt"), rounds_said(True, "libfmt-dev")]}
+    for code, runs in ((1, 1), (0, 2)):
+        results = [{"results": [said(0), said(code), said(1)]}, lost]
+        calls = []
+
+        def run_commands(project, commands, **options):
+            calls.append(commands)
+            return {"state": "done", "root": "/work", **copy.deepcopy(results[len(calls) - 1])}
+        with mock.patch.object(container, "run_commands", run_commands):
+            answers = container_runner.runner(manifest)([restore, configure])
+        assert len(calls) == runs and [a["returncode"] for a in answers] == [code, 1]
+        assert not any("packages" in a for a in answers)
+        assert [(g["kind"], "no download" in g["detail"]) for g in answers[0].get("gaps", ())] == [
+            ("system_packages_failed", True)] * (runs - 1)
+
+
+def test_a_configure_that_passes_runs_once(tmp_path, no_download):
+    _, manifest = manifest_of(tmp_path, {"app/CMakeLists.txt": "\n", "lib/CMakeLists.txt": "\n"})
+    answers, calls = configures(manifest, [{"results": [said(0)] * 4}])
+    assert len(calls) == 1 and not any("packages" in a for a in answers)
 
 
 def test_a_run_its_time_limit_ended_is_the_source_s_gap_that_names_the_limit(tmp_path, no_download):

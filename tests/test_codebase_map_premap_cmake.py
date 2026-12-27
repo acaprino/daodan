@@ -541,3 +541,25 @@ def test_unreadable_file_api_project_keeps_its_targets_and_explains_the_missing_
     assert not any(u["kind"] == "cmake-project" for u in record["units"])
     assert any(g["kind"] == "model_partial" and "top directory" in g["detail"] and g["remedy"]
                for g in record["gaps"])
+
+
+def test_the_packages_the_configure_lacked_are_an_installation_of_each_start_and_of_the_tests(tmp_path):
+    """The container installed them before the configure passed (`container_runner`): step 7 installs them again for each
+    folder that has a command, and the dependencies of the module have them once, at the CMakeLists.txt of the top."""
+    record = build(tmp_path, "sys-cmake-targets", extra=lambda _, result: {**result, "packages": ["qt6-base-dev"]})
+    steps = record["ci_steps"]
+    assert {step["cwd"] for step in steps} == {".", *(start["root"] for start in record["starts"])} and len(steps) > 1
+    assert all(step["packages"] == ["qt6-base-dev"] and step["needed"] and step["site"] == "CMakeLists.txt" for step in steps)
+    assert [(p["ecosystem"], p["name"], p["root"], p["declared_in"]) for p in record["packages"] if p["ecosystem"] == "apt"] == [
+        ("apt", "qt6-base-dev", ".", "CMakeLists.txt")]
+
+
+def test_a_configure_that_still_fails_says_what_was_installed_for_it(tmp_path):
+    failed = {"returncode": 1, "stdout": "", "stderr": "CMake Error: no Lua", "packages": ["qt6-base-dev"]}
+    record = build(tmp_path, "sys-cmake-targets", extra=lambda *_: failed)
+    [gap] = [g for g in record["gaps"] if g["kind"] == "model_failed"]
+    assert gap["installed"] == ["qt6-base-dev"] and not record.get("ci_steps")
+    ci = {"packages": [{"ecosystem": "apt", "name": name, "root": ".", "declared_in": "ci.yml#jobs.a"}
+                       for name in ("qt6-base-dev", "liblua5.4-dev")]}
+    [said] = premap._prerequisites(ci, [gap], {gap["source"]})
+    assert said["packages"] == ["liblua5.4-dev"]  # the CI's others: that one was there

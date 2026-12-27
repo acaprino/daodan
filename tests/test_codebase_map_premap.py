@@ -411,6 +411,14 @@ def test_a_source_with_nothing_to_read_is_not_needed(tmp_path):
     assert {s["source"]: s["state"] for s in record["sources"]}["extra@1"] == "not_needed"
 
 
+@pytest.mark.parametrize("kind", ["model_failed", "system_packages_failed"])
+def test_a_model_that_failed_or_ran_without_its_packages_is_read_again_with_a_container(kind):
+    """An archive of Ubuntu that did not answer is no answer to keep."""
+    record = {"sources": [{"source": "cmake@1", "state": "ran"}], "gaps": [{"kind": kind, "source": "cmake@1", "detail": "why"}]}
+    assert premap.freshness(record, runner=object())["state"] == "stale"
+    assert premap.freshness({**record, "gaps": []}, runner=object())["state"] != "stale"
+
+
 def test_a_manifest_its_failed_model_names_is_one_gap_and_the_remedy_follows_the_state():
     inventory = SimpleNamespace(files=["api/App.csproj", "web/package.json", "go.mod"], headers={}, _uv_manifests=set())
     record = {"units": [], "sources": [{"source": "dotnet@1", "state": "ran"}, {"source": "npm@1", "state": "not_run"}]}

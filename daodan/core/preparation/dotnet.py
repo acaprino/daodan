@@ -46,6 +46,10 @@ RESTORE = {
             " \"$p\"; done; false; }; }",
 }
 ENV = None
+# A program runs on the runtime of its target framework, and the SDK brings its own alone. Where that runtime is missing,
+# the program takes the next major one (https://learn.microsoft.com/dotnet/core/versions/selection#framework-dependent-apps-roll-forward).
+# It changes nothing where the runtime is there (`preparation.ENV`).
+FORWARD = {"DOTNET_ROLL_FORWARD": "Major"}
 # Environment.ProcessorCount drives MSBuild and the test host. The GC reads the cgroup
 # memory limit. A killed test reaches dynamic.dotnet as tests_killed.
 WORKERS = ("DOTNET_PROCESSOR_COUNT",)

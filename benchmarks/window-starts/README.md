@@ -74,8 +74,8 @@ others is.
 
 ## Limits
 
-- The packages are installed before the measure. Step 4 has none of them, so a project that requires Qt or GTK stops at
-  its configure there ([CMake](../../docs/reference/build-tools/cmake.md#programs-with-a-window)).
+- The packages are installed before the measure. On that revision step 4 had none of them, and a project that requires Qt
+  or GTK stopped at its configure. Step 4 now [installs what a configure lacks](../configure-packages/README.md).
 - No program was built or started. `tests/test_desktop_languages.py` does that, in Kiri.
 - SDL 3 and GLFW are only in the unit tests, by the name of their library.
 - KeePassXC and Chocolate Doom are not in the table: they need vcpkg, whose address the machine of the measure refused.

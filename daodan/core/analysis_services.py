@@ -55,6 +55,7 @@ class CommandResult(TypedDict):
     root: NotRequired[str]
     memory: NotRequired[int]
     gaps: NotRequired[list[dict]]
+    packages: NotRequired[list[str]]  # the Ubuntu packages its folder's configure lacked, installed before it ran
 
 
 def memory_gb(result: CommandResult, least: int) -> str:

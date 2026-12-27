@@ -413,7 +413,7 @@ step() {
 trap 'echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"' EXIT
 '''
 # The package holds a build of scip-dotnet per runtime: the one of the SDK that answers here (`global.json`
-# decides), the newest for an SDK newer than them all.
+# decides), the newest for an SDK newer than them all (`DOTNET_ROLL_FORWARD`, in `ENV`).
 EXECUTE = rf'''OUT={OUT}
 mkdir -p "$OUT"
 if ! SDK=$(dotnet --version 2>&1); then
@@ -423,7 +423,6 @@ fi
 DLL={HOME}/tools/net${{SDK%%.*}}.0/any/scip-dotnet.dll
 if [ ! -f "$DLL" ]; then
   DLL={HOME}/tools/{NEWEST}/any/scip-dotnet.dll
-  export DOTNET_ROLL_FORWARD=Major
 fi
 '''
 
