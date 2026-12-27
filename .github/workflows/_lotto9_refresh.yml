@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: lotto9-refresh-${{ github.ref }}
+  group: lotto9-refresh-${{ github.sha }}
   cancel-in-progress: true
 
 defaults:

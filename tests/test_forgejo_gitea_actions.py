@@ -161,7 +161,7 @@ def read(tools: dict, project: Path, tests=()) -> tuple[dict, list[dict]]:
         commands = renovate.commands(ctx)
         assert [command["argv"] for command in commands][1:] == [["sh", "-c", renovate.EACH]]
         out = renovate.read(ctx, commands, [{"returncode": 0, "stdout": REPORT, "stderr": ""}, answer(tools, project)])
-    return out["facts"], out["gaps"]
+    return out["facts"], out.get("gaps", [])
 
 
 def verdicts(tools: dict, project: Path, job: dict) -> tuple:
@@ -466,7 +466,7 @@ def test_the_steps_the_toolchains_and_the_reviews_treat_the_three_folders_alike(
     assert {name for name in own.values() if f"export {name}ENV=" in script} == {
         name for dot, name in own.items() if folder.startswith(dot)}
     stated = [{"tool": "node", "version": "22", "declared_in": f"{folder}/ci.yml"}]
-    assert preparation.nearest_toolchains(stated, "apps/web", {"node"}) == stated
+    assert preparation.base.nearest_toolchains(stated, "apps/web", {"node"}) == stated
     assert system_brief._runtime_name(f"{folder}/ci.yml")
     for signal in ("build-release", "operability"):
         assert review_roster.SIGNAL_PATHS[signal].search(f"{folder}/ci.yml")

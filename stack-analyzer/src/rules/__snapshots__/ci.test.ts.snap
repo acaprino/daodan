@@ -18,6 +18,8 @@ exports[`ci > should match everything 1`] = `
   "dependabot",
   "depotdev",
   "droneci",
+  "forgejo.actions",
+  "gitea.actions",
   "github.actions",
   "gitlab.ci",
   "javascript",
