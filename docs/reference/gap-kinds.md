@@ -287,7 +287,7 @@ Emitted by `daodan/core/dynamic/__init__.py`.
 | `not_planned` | a command chosen to run that the observer's plan of the chosen commands together holds no run of: its receipt is `not_planned` | |
 | `runner_not_observed` | a test command no observer takes (also `dynamic/clang.py`, `dynamic/javascript.py`) | |
 | `tests_not_in_ci` | no workflow Daodan reads runs these tests | |
-| `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently; a CI step wrote `GITHUB_ENV`, `GITHUB_PATH` or `GITHUB_OUTPUT`, which only GitHub's runner reads | |
+| `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently; a CI step wrote `GITHUB_ENV`, `GITHUB_PATH` or `GITHUB_OUTPUT`, which only the CI's own runner reads | |
 | `ci_step_not_run` | a CI pre-step does not run before the tests | |
 | `ci_step_failed` | a CI pre-step did not end with code 0 | |
 | `service_unavailable`, `service_incomplete` | a service the tests need did not start, or started in part | |

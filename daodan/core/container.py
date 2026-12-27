@@ -2392,8 +2392,9 @@ def steps_script(steps: list[dict], limit: float, token: str, workers: dict | No
             # A step's own environment takes precedence over the job's, within the same CPU allocation.
             exports += "daodan_workers || exit 70; "
         shell = STEP_SHELLS[step.get("shell")]
-        # a GitHub step's command files; a GitLab line has none, as GitLab's runner gives it none
-        github = step["declared_in"].startswith(renovate.WORKFLOWS + "/")
+        # the command files a workflow's step has, on GitHub's runner as on Forgejo's and Gitea's (`act` gives them the
+        # same names); a GitLab line has none, as GitLab's runner gives it none
+        github = renovate.is_workflow(step["declared_in"].partition("#")[0])
         written = " ".join(f"{files}/{number}.{name}" for name in GITHUB_FILES) if github else ""
         exports += "export RUNNER_OS=Linux; " + "".join(
             f"export GITHUB_{name}={files}/{number}.{name}; " for name in GITHUB_FILES) if github else ""

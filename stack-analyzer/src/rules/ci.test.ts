@@ -20,17 +20,16 @@ describe('ci', () => {
 
       paths.push('example' in item.ref ? item.ref.example : item.ref.files[0]);
     }
-    // github.actions is read from the workflow itself, it no longer registers a file example
-    paths.push('.github/workflows/ci.yml');
+    // The Actions services are read from the workflow itself: they register no file example.
+    const workflows = ['.forgejo', '.gitea', '.github'].map((dir) => `${dir}/workflows/ci.yml`);
+    paths.push(...workflows);
 
     const res = await analyser({
       provider: new FakeProvider({
         paths: {
           '/': paths,
         },
-        files: {
-          '/.github/workflows/ci.yml': workflow, // we open this file
-        },
+        files: Object.fromEntries(workflows.map((path) => ['/' + path, workflow])), // we open these
       }),
     });
 

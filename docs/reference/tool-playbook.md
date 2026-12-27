@@ -105,7 +105,7 @@ commands discovered without a model come **only** from:
 1. **Build tools, package managers, toolchains and manifests** (e.g. `package.json` scripts, `Makefile`/`justfile`/`Taskfile` targets, `Cargo.toml` binaries, `Gradle`/`Maven` apps, `Go` `main` packages, Compose services, Dockerfiles).
 2. **Launch files (`.sh`, `.bash`)**: parsed with tree-sitter Bash (`shell.run_lines`, skipping function bodies) into **command nodes** (`bash <path>`), **never** automatic starts. Windows `.bat`/`.cmd`/`.ps1` and suffixless scripts are intentionally unread on Ubuntu Kiri.
 3. **Source code (narrow exception)**: top-level Python `if __name__ == "__main__":` (`python <file>`) and `__main__.py` (`python -m <pkg>`) as command nodes, plus Python desktop starts whose reachable call graph imports a GUI toolkit (#48, #49).
-4. **CI definitions** (GitHub Actions and GitLab CI): runnable Ubuntu jobs, test steps, services and APT installations. A runnable CI job with no recognized test is marked `tests: false` (`untested`) so the planner sees it without flooding gaps.
+4. **CI definitions** (GitHub, Forgejo and Gitea Actions, GitLab CI and SourceHut Builds): runnable Ubuntu jobs, test steps, services and APT installations. A runnable CI job with no recognized test is marked `tests: false` (`untested`) so the planner sees it without flooding gaps.
 
 It is expected that Daodan finds fewer starts without AI (15 of 100 corpus projects returned `no_start_command` in the
 24 December native run). Never add project-shaped filename heuristics (such as guessing `run.sh` or `start.sh`) to raise
@@ -583,7 +583,7 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   `1.23` vs `1.23.6` in `lazydocker`, `java 8` vs `1.8` in `robot-shop`). Now `renovate.py` skips `${{ ... }}`
   expressions (already recorded as `model_partial` by `_setup_tools`), `preparation._requests` rejects any cached
   `${{ ... }}` expression cleanly without poisoning sibling pins, `base.imaged` covers `Dockerfile*`/`Containerfile*`,
-  `nearest_toolchains` scopes Go/.NET/Node per folder honoring `root` and `.github/workflows/`, and `_compatible_pin`
+  `nearest_toolchains` scopes Go/.NET/Node per folder honoring `root` and the workflow folders, and `_compatible_pin`
   drops satisfied second pins.
 - **Alacritty** loads `libXcursor.so.1` dynamically at startup.
 - **Callgrind slows server tests until they time out (LLDAP).** Read the error the failed test ended with, not its name,
@@ -758,12 +758,28 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
 
 ### CI evaluation & APT prerequisites
 
-- **Recognized by:** GitHub Actions workflows, GitLab CI files and SourceHut Builds manifests (`.build.yml`,
-  `.builds/*.yml`, `.builds/*.yaml`) in `premap/renovate.py` (`workflow_linux.mjs` evaluates GitHub Actions `${{ }}`
-  guards). Only jobs proved non-Linux (Windows/macOS-only matrix, or SourceHut `freebsd/*`, `openbsd/*`, `netbsd/*`
+- **Recognized by:** the workflows of GitHub, Forgejo and Gitea Actions (`renovate.WORKFLOW_FOLDERS`), GitLab CI files
+  and SourceHut Builds manifests (`.build.yml`, `.builds/*.yml`, `.builds/*.yaml`) in `premap/renovate.py`
+  (`workflow_linux.mjs` evaluates the workflows' `${{ }}` guards). Only jobs proved non-Linux (Windows/macOS-only matrix, or SourceHut `freebsd/*`, `openbsd/*`, `netbsd/*`
   images) are excluded from Linux tests; unresolved conditions, non-Ubuntu SourceHut Linux images (`archlinux`,
   `alpine/*`) and matrix alternatives stay visible (#158). On SourceHut Builds every task starts in `/home/build`, so
   Daodan maps leading `cd <clone>[/<sub>]` against the single repository URL in `sources:` (`cd <clone>` -> `.`).
+- **Forgejo Actions and Gitea Actions (27 December 2026):** the same reader as GitHub's, on `.forgejo/workflows/*.{yml,yaml}`
+  and `.gitea/workflows/*.{yml,yaml}`. Read in the sources of Forgejo 17.0.5, Forgejo Runner 13.3.0, Gitea 28.5.0 and
+  Gitea Runner 6.2.1:
+  - Forgejo runs the first folder that exists among `.forgejo`, `.gitea` and `.github`, Gitea the first of `.gitea` and
+    `.github`. Daodan reads them all, so a checkout with two of them can show a workflow its server never runs.
+  - Both also run the workflows in subfolders. Daodan does not read those: they get `ci_not_read`.
+  - `runs-on` names a label, and the administrator maps it to an image (`docker:docker://node:lts` is Forgejo's default,
+    a Debian). Gitea's own `ubuntu-*` labels are Ubuntu. Forgejo has none by default, and its guide maps `ubuntu-latest`
+    to a Node image on Debian. Daodan takes the plain label for Ubuntu, and one with `:` for unknown.
+  - The context `github` is also `gitea` on Gitea, `forgejo` and `forge` on Forgejo: the evaluator gets all the names.
+  - An `include` entry that shares no key with the matrix is a job of its own on Forgejo, and joins every row on Gitea
+    and GitHub. Daodan follows GitHub's rule.
+  - `uses` can be an address (`https://code.forgejo.org/actions/checkout@v6`): `renovate._action` reads its path.
+- **Matrix in the interpreter's name:** `php${{ matrix.php }} vendor/bin/phpunit` is one suite when every row runs the
+  same one (`renovate._in_every_row`). The rows' texts come from the evaluator (`daodanRuns`) and are only read. Rows
+  that run different suites declare none, and no row's value reaches the plan.
 - **Poe the Poet task unwrapping (`premap/poe.py`):** CI commands invoking `poe`, `poethepoet`, `uv run poe`,
   `poetry run poe` or `python -m poethepoet` are expanded across `[tool.poe.tasks]` (`pyproject.toml`) and standalone
   `poe_tasks.{toml,yaml,json}` (`cmd`, `shell`, `ref`, `sequence`, `deps`, `cwd`, `env`, `include`) so preceding APT
@@ -798,7 +814,7 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   (`_apt_platform`) stays beside the names Daodan does not install: those only offered (another job's, those after the
   suite's first test step, those under a condition) and those held back after another command.
 - **Known limits & problems met:**
-  - `GITHUB_ENV`, `GITHUB_PATH` and `GITHUB_OUTPUT` only work on GitHub's runner -> writing them emits `ci_step_incomplete`.
+  - `GITHUB_ENV`, `GITHUB_PATH` and `GITHUB_OUTPUT` only work on the CI's own runner -> writing them emits `ci_step_incomplete`.
   - GitLab jobs with `tags` get no verdict and only offer installs.
   - `healthchecks` targets `ubuntu-26.04`: until 26 December 2026 the whole step was held back (`ci_step_not_run`)
     for its release, and its `pip install coverage` with it. The runs of 23 and 24 December exited 127 for it. Since
@@ -821,6 +837,11 @@ before that suite. On a SourceHut `.builds/linux.yml` with `image: archlinux`, `
 followed by `cargo test --features=wayland`, Daodan maps `cd shop/api` to `api`, discovers the `wayland` suite with its
 variables, and reports an explicit gap on `packages` instead of passing Arch package names to Ubuntu APT.
 
+**Example.** The shop's `.forgejo/workflows/test.yml` runs on the label `docker` in a PHP image, starts MySQL with
+`systemctl` and runs `php${{ matrix.php }} ./vendor/bin/phpunit`. Daodan lists the PHPUnit suite and runs none of the
+job's steps, because the image is not its Ubuntu. With `runs-on: ubuntu-24.04` and MySQL under `services:` the same
+suite would come with its database, its APT packages and `TEST_DATABASE_URL`.
+
 **Example.** The shop's job runs on `ubuntu-22.04`, and one step installs `libssl-dev` with APT and `coverage` with pip.
 Daodan installs `libssl-dev` on Ubuntu 24.04, checks it and runs the pip line. Had the step also asked for
 `libasound2`, which Ubuntu 24.04 lacks, APT would install neither. The person would see that step failed, with both
@@ -834,6 +855,7 @@ while its `go-gateway/` subfolder has a `Taskfile.yml`. In CI, `pdm run test` bi
 **Reference tests.** `tests/test_findings_system_packages.py`, `tests/test_findings_ci.py` (gate `MODULE_RUNTIME`),
 `tests/test_ci_prerequisites.py` (gates `CI_PACKAGES`, `NORMCAP`, `NORMCAP_DBUS`),
 `tests/test_findings_ci_conditions.py`, `tests/test_command_nodes.py`, `tests/test_poe_and_sourcehut.py`,
+`tests/test_forgejo_gitea_actions.py`,
 `tests/test_python_script_runners.py`, `tests/test_native_command_nodes.py` and
 `tests/test_real_native_task_tools.py` (gate `BUILD_TOOLS`).
 

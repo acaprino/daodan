@@ -156,7 +156,7 @@ def from_premap(report, store):
             gaps.append(gap)
         elif source == renovate.NAME:
             # Its dependency scan runs even without workflows. Only the second command reads CI YAML.
-            workflow = inside(path, renovate.WORKFLOWS)
+            workflow = renovate.in_workflows(path)
             yaml_not_run = kind in unavailable and sources.get(gap["source"], {}).get("commands", 2) > 1
             if (kind == "model_failed" and workflow) or yaml_not_run:
                 gaps.append(gap)

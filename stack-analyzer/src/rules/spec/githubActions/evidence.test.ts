@@ -62,6 +62,44 @@ describe('github workflow evidence', () => {
     expect(result.techs.has('github.actions')).toBe(false);
   });
 
+  it('should tell the workflows of Forgejo and Gitea Actions apart from those of GitHub', async () => {
+    const step = (uses: string): string =>
+      `on: push\njobs:\n  test:\n    runs-on: docker\n    services: {db: {image: "redis:7"}}\n    steps:\n    - uses: ${uses}\n`;
+    const forgejo = await scan({
+      '/.forgejo/workflows/test.yml': step('https://github.com/shivammathur/setup-php@v2'),
+    });
+
+    expect(forgejo.techs.has('forgejo.actions')).toBe(true);
+    expect(forgejo.techs.has('redis')).toBe(true);
+    expect(forgejo.techs.has('github.actions')).toBe(false);
+    expect(forgejo.techs.has('gitea.actions')).toBe(false);
+    expect(forgejo.dependencies).toContainEqual(['githubAction', 'shivammathur/setup-php', 'v2']);
+
+    const gitea = await scan({
+      '/.gitea/workflows/ci.yaml': step('https://gitea.com/actions/setup-node@v4'),
+    });
+
+    expect(gitea.techs.has('gitea.actions')).toBe(true);
+    // The Go SDK of the Gitea API is another technology, and another host's action is not GitHub's.
+    expect(gitea.techs.has('gitea')).toBe(false);
+    expect(gitea.techs.has('nodejs')).toBe(false);
+    expect(gitea.dependencies.filter(([type]) => type === 'githubAction')).toStrictEqual([]);
+  });
+
+  it('should not take an action, a template or a nested folder of Forgejo and Gitea for a workflow', async () => {
+    const workflow = 'on: push\njobs:\n  deploy:\n    container: redis:7\n';
+    const result = await scan({
+      '/.forgejo/actions/build/action.yml': workflow,
+      '/.forgejo/workflows/sub/nested.yml': workflow,
+      '/.gitea/ISSUE_TEMPLATE/bug.yml': workflow,
+      '/services/api/.gitea/workflows/ci.yml': workflow,
+    });
+
+    expect(result.dependencies).toStrictEqual([]);
+    expect(result.techs.has('forgejo.actions')).toBe(false);
+    expect(result.techs.has('gitea.actions')).toBe(false);
+  });
+
   it('should continue across incomplete jobs, steps and services', async () => {
     const result = await scan({
       '/.github/workflows/main.yaml':

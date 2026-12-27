@@ -373,6 +373,8 @@
     "cocoapods": "Trunk reads COCOAPODS_TRUNK_TOKEN or the password for trunk.cocoapods.org in .netrc. The client does not specify a token shape. https://github.com/CocoaPods/cocoapods-trunk/blob/master/lib/pod/command/trunk.rb#L132-L133",
     "crates-io": "Cargo.lock records a package source. Authentication for publishing requires separate evidence. https://doc.rust-lang.org/cargo/reference/registry-authentication.html",
     "ecto": "config/dev.exs: Ecto.Repo (v3.15.0) shows the password, and the `ecto://` URL that carries it, only in config code: a chosen password in code, outside the owner's pact.",
+    "forgejo.actions": "A workflow names secrets by reference (`${{ secrets.NAME }}`), never their values, and the job's automatic token exists only while it runs. https://forgejo.org/docs/latest/user/actions/basic-concepts/",
+    "gitea.actions": "A workflow names secrets by reference (`${{ secrets.NAME }}`), never their values. The access token of the Gitea API is probed under gitea. https://docs.gitea.com/usage/actions/secrets",
     "googlefonts": "The CSS endpoint needs no key. The separate Google Fonts Developer API accepts a key in a query parameter. https://developers.google.com/fonts/docs/developer_api",
     "gravatar": "`.env GRAVATAR_API_KEY`: a conventional name, not on Gravatar's page, which sends the key only in an `Authorization: Bearer` header (the Bearer group).",
     "hatch": "A project configuration establishes the build and environment tool only; publishing credentials (`HATCH_INDEX_AUTH` or PyPI tokens) need separate fixtures. https://hatch.pypa.io/latest/publish/#authentication",
@@ -397,7 +399,7 @@
   "pending": {
     "auth": ["authelia"],
     "builder": ["hatch"],
-    "ci": ["buildkite", "mergify", "sourcehut"],
+    "ci": ["buildkite", "forgejo.actions", "gitea.actions", "mergify", "sourcehut"],
     "cms": ["fabric"],
     "iac": ["istio"],
     "package_manager": ["cocoapods", "nix", "pdm", "swiftpm"],

@@ -277,8 +277,9 @@ The default list of skipped folders, used when `skipDirs` is not given:
   `.nuxt`, `.react-email`, `.release`, `.semgrep`, `.serverless`, `.svn`, `.terraform`, `.vercel`, `.vscode`,
   `.vuepress`
 
-`.github` is not in the list, because the analyser reads GitHub Actions from it. With a custom `skipDirs`, only the
-names you give are skipped, so add `.github` there if you want it left out. `FakeProvider` takes the same `skipDirs`
+`.github`, `.forgejo` and `.gitea` are not in the list, because the analyser reads the workflows of GitHub, Forgejo and
+Gitea Actions from them. With a custom `skipDirs`, only the names you give are skipped, so add them there if you want
+them left out. `FakeProvider` takes the same `skipDirs`
 setting.
 
 The provider reads only inside `path`. A path that resolves outside it, directly or through a symbolic link,

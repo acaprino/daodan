@@ -18,6 +18,8 @@ const status = new Map(['always', 'success', 'failure', 'cancelled'].map(name =>
   [name, {name, minArgs: 0, maxArgs: 0, call: () => new data.BooleanData(['always', 'success'].includes(name))}]));
 const events = typeof doc?.on === 'string' ? [doc.on] : Array.isArray(doc?.on) ? doc.on : Object.keys(doc?.on ?? {});
 const github = events.length === 1 && typeof events[0] === 'string' ? {event_name: events[0]} : {};
+// Gitea names this context `gitea` too, Forgejo `forgejo` and `forge`: the same object (their `exprparser`).
+const contexts = {github, gitea: github, forgejo: github, forge: github};
 
 function expression(source, inputs) {
   const text = source.trim();
@@ -85,21 +87,25 @@ function resolveLabel(label, inputs) {
       return expression(trimmed, inputs);
     }
   }
+  return resolveText(label, inputs);
+}
+
+function resolveText(text, inputs) {
   let replaced = false;
-  const out = label.replace(EXPR, match => {
+  const out = text.replace(EXPR, match => {
     replaced = true;
     const value = expression(match, inputs);
     if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean') {
-      throw new Error('unresolved CI label expression');
+      throw new Error('unresolved CI expression');
     }
     return String(value);
   });
-  if (!replaced || out.includes('${{')) throw new Error('unresolved CI label expression');
+  if (!replaced || out.includes('${{')) throw new Error('unresolved CI expression');
   return out;
 }
 
 function ubuntu(job, eligible, ubuntuRows) {
-  const allowed = condition(job.if, {github});
+  const allowed = condition(job.if, contexts);
   if (allowed === false) return false;
   if (job.container || allowed !== true) return;
   const labels = job['runs-on'];
@@ -117,7 +123,9 @@ function ubuntu(job, eligible, ubuntuRows) {
     } catch { sawUnresolved = true; continue; }
     if (typeof os !== 'string' || !os) { sawUnresolved = true; continue; }
     if (os.startsWith('windows-') || os.startsWith('macos-')) { sawForeign = true; continue; }
-    if (!os.startsWith('ubuntu-')) { sawUnresolved = true; continue; }
+    // A runner of Forgejo or Gitea maps a label to its own image or host (`ubuntu-latest:docker://node:20-bookworm`, in
+    // its configuration). Only the plain label names an Ubuntu: one that carries the mapping says what it runs on.
+    if (!os.startsWith('ubuntu-') || os.includes(':')) { sawUnresolved = true; continue; }
     ubuntuRows.push(row);
     if (row && Object.values(row).every(literal)) eligible.set(index, row);
     if (os === 'ubuntu-24.04') preferred ??= {matrix: row, os};
@@ -133,13 +141,31 @@ function stepApplies(stepIf, matrix, ubuntuRows) {
   if (ubuntuRows.length > 1) {
     let allFalse = true;
     for (const row of ubuntuRows) {
-      const verdict = condition(stepIf, {matrix: row, github, runner: {os: 'Linux'}});
+      const verdict = condition(stepIf, {matrix: row, ...contexts, runner: {os: 'Linux'}});
       if (verdict === true) return true;
       if (verdict !== false) allFalse = false;
     }
     return allFalse ? false : null;
   }
-  return condition(stepIf, {...matrix, github, runner: {os: 'Linux'}});
+  return condition(stepIf, {...matrix, ...contexts, runner: {os: 'Linux'}});
+}
+
+// The text of a step as each row of the matrix writes it, each text once. Evidence for the reader of the suites, never
+// a command to run. One row Expressions cannot resolve leaves none: the reader compares them all.
+// shortcut: 1 MB of texts for a step, enough for 256 rows of 4 KB. Compare the rows here when a project needs more.
+function runs(step, candidates) {
+  if (typeof step.run !== 'string' || !step.run.includes('${{')) return [];
+  const texts = new Set();
+  let size = 0;
+  try {
+    for (const row of candidates) {
+      if (condition(step.if, {matrix: row, ...contexts, runner: {os: 'Linux'}}) === false) continue;
+      const text = resolveText(step.run, {matrix: row});
+      if ((size += text.length) > 1_000_000) return [];
+      texts.add(text);
+    }
+  } catch { return []; }
+  return [...texts];
 }
 
 for (const job of Object.values(doc?.jobs ?? {})) {
@@ -151,16 +177,21 @@ for (const job of Object.values(doc?.jobs ?? {})) {
   job.daodanUbuntu = matrix ? true : (matrix ?? null);
   job.daodanRunner = matrix?.os ?? null;
   if (!Array.isArray(job.steps)) continue;
+  // A job on a runner Daodan cannot place still declares its suites: then every row counts.
+  const written = ubuntuRows.length ? ubuntuRows : rows(job.strategy?.matrix);
   for (const step of job.steps) {
     if (!step || typeof step !== 'object') continue;
     delete step.daodanRows;
+    delete step.daodanRuns;
+    const texts = runs(step, written);
+    if (texts.length) step.daodanRuns = texts;
     step.daodanUbuntu = stepApplies(step.if, matrix, ubuntuRows);
     const shell = step.shell ?? job.defaults?.run?.shell ?? doc.defaults?.run?.shell ?? 'bash';
     if (!eligible.size || !['bash', 'sh'].includes(shell) || typeof step.run !== 'string'
         || !step.run.includes('${{')) continue;
     const applicable = [];
     for (const [index, row] of eligible) {
-      if (condition(step.if, {matrix: row, github, runner: {os: 'Linux'}}) === true) applicable.push(index);
+      if (condition(step.if, {matrix: row, ...contexts, runner: {os: 'Linux'}}) === true) applicable.push(index);
     }
     if (applicable.length) {
       job.daodanMatrix ??= Object.fromEntries(eligible);
