@@ -45,7 +45,7 @@ def in_dev_container(rel: str) -> bool:
 
 def is_dev_container_config(rel: str) -> bool:
     """Whether `rel` is at one of the places the Dev Container specification gives a configuration."""
-    *folders, name = PurePosixPath(rel).parts
-    if name == ".devcontainer.json":
+    path = PurePosixPath(rel)
+    if path.name == ".devcontainer.json":
         return not in_dev_container(rel)
-    return name == "devcontainer.json" and ".devcontainer" in folders[-2:]
+    return path.name == "devcontainer.json" and ".devcontainer" in path.parts[:-1][-2:]
