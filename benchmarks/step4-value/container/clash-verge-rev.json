@@ -1,0 +1,828 @@
+{
+ "commit": "186ec116fa93ed3fb55f97ffab1e63bb6ff43cd4",
+ "mentioned": [
+  "openai",
+  "telegram"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 246,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "asdf",
+    "axios",
+    "bash",
+    "biomejs",
+    "cargo",
+    "crates-io",
+    "devcontainers",
+    "eslint",
+    "github.actions",
+    "husky",
+    "i18next",
+    "javascript",
+    "jsx",
+    "lint-staged",
+    "materialui",
+    "monacoeditor",
+    "muiicons",
+    "nodejs",
+    "pnpm",
+    "react",
+    "react-dom",
+    "react-hook-form",
+    "reactrouterdom",
+    "renovate",
+    "rust",
+    "sass",
+    "scss",
+    "tauri",
+    "typescript",
+    "vite",
+    "vitest"
+   ],
+   "tool": "npm",
+   "unit": "clash-verge@."
+  },
+  {
+   "described": true,
+   "libraries": 83,
+   "root": "src-tauri",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "cargo",
+    "reqwest",
+    "rust",
+    "rustls",
+    "serde",
+    "serde-json",
+    "tauri",
+    "tokio",
+    "tracing",
+    "warp",
+    "windows-rs"
+   ],
+   "tool": "cargo",
+   "unit": "clash-verge@src-tauri"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "crates/clash-verge-draft",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "rust",
+    "tokio"
+   ],
+   "tool": "cargo",
+   "unit": "clash-verge-draft"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "crates/clash-verge-i18n",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "rust"
+   ],
+   "tool": "cargo",
+   "unit": "clash-verge-i18n"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "crates/clash-verge-limiter",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "rust"
+   ],
+   "tool": "cargo",
+   "unit": "clash-verge-limiter"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "crates/clash-verge-logging",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "rust"
+   ],
+   "tool": "cargo",
+   "unit": "clash-verge-logging"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "crates/clash-verge-media-unlock",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "reqwest",
+    "rust",
+    "serde",
+    "serde-json",
+    "tokio"
+   ],
+   "tool": "cargo",
+   "unit": "clash-verge-media-unlock"
+  },
+  {
+   "described": false,
+   "libraries": 3,
+   "root": "crates/clash-verge-signal",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "rust",
+    "tokio"
+   ],
+   "tool": "cargo",
+   "unit": "clash-verge-signal"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "crates/clash-verge-task",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "rust",
+    "tokio"
+   ],
+   "tool": "cargo",
+   "unit": "clash-verge-task"
+  },
+  {
+   "described": false,
+   "libraries": 246,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "asdf",
+    "axios",
+    "bash",
+    "biomejs",
+    "cargo",
+    "crates-io",
+    "devcontainers",
+    "eslint",
+    "github.actions",
+    "husky",
+    "i18next",
+    "javascript",
+    "jsx",
+    "lint-staged",
+    "materialui",
+    "monacoeditor",
+    "muiicons",
+    "nodejs",
+    "pnpm",
+    "react",
+    "react-dom",
+    "react-hook-form",
+    "reactrouterdom",
+    "renovate",
+    "rust",
+    "sass",
+    "scss",
+    "tauri",
+    "typescript",
+    "vite",
+    "vitest"
+   ],
+   "tool": "cargo",
+   "unit": "project"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": "crates/tauri-plugin-clash-verge-sysinfo",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "rust",
+    "serde",
+    "tauri"
+   ],
+   "tool": "cargo",
+   "unit": "tauri-plugin-clash-verge-sysinfo"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "openai": 1,
+   "telegram": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "clash-verge-draft": [
+    [
+     "tokio",
+     "scope"
+    ]
+   ],
+   "clash-verge-media-unlock": [
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ]
+   ],
+   "clash-verge-signal": [
+    [
+     "tokio",
+     "scope"
+    ]
+   ],
+   "clash-verge-task": [
+    [
+     "tokio",
+     "scope"
+    ]
+   ],
+   "clash-verge@.": [
+    [
+     "axios",
+     "conflict"
+    ],
+    [
+     "biomejs",
+     "conflict"
+    ],
+    [
+     "eslint",
+     "conflict"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/github-script",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "github-actions:node",
+     "omission"
+    ],
+    [
+     "github-actions:pnpm",
+     "omission"
+    ],
+    [
+     "github-actions:rust",
+     "omission"
+    ],
+    [
+     "github-actions:tauri-apps/tauri-action",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "husky",
+     "conflict"
+    ],
+    [
+     "i18next",
+     "conflict"
+    ],
+    [
+     "lint-staged",
+     "conflict"
+    ],
+    [
+     "materialui",
+     "conflict"
+    ],
+    [
+     "monacoeditor",
+     "conflict"
+    ],
+    [
+     "muiicons",
+     "conflict"
+    ],
+    [
+     "nodejs",
+     "conflict"
+    ],
+    [
+     "pnpm",
+     "conflict"
+    ],
+    [
+     "react",
+     "conflict"
+    ],
+    [
+     "react-dom",
+     "conflict"
+    ],
+    [
+     "react-hook-form",
+     "conflict"
+    ],
+    [
+     "reactrouterdom",
+     "conflict"
+    ],
+    [
+     "sass",
+     "conflict"
+    ],
+    [
+     "tauri",
+     "conflict"
+    ],
+    [
+     "typescript",
+     "conflict"
+    ],
+    [
+     "vite",
+     "conflict"
+    ],
+    [
+     "vitest",
+     "conflict"
+    ]
+   ],
+   "clash-verge@src-tauri": [
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "rustls",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tauri",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ],
+    [
+     "warp",
+     "scope"
+    ],
+    [
+     "windows-rs",
+     "scope"
+    ]
+   ],
+   "project": [
+    [
+     "axios",
+     "conflict"
+    ],
+    [
+     "biomejs",
+     "conflict"
+    ],
+    [
+     "eslint",
+     "conflict"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/github-script",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "github-actions:node",
+     "omission"
+    ],
+    [
+     "github-actions:pnpm",
+     "omission"
+    ],
+    [
+     "github-actions:rust",
+     "omission"
+    ],
+    [
+     "github-actions:tauri-apps/tauri-action",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "husky",
+     "conflict"
+    ],
+    [
+     "i18next",
+     "conflict"
+    ],
+    [
+     "lint-staged",
+     "conflict"
+    ],
+    [
+     "materialui",
+     "conflict"
+    ],
+    [
+     "monacoeditor",
+     "conflict"
+    ],
+    [
+     "muiicons",
+     "conflict"
+    ],
+    [
+     "nodejs",
+     "conflict"
+    ],
+    [
+     "pnpm",
+     "conflict"
+    ],
+    [
+     "react",
+     "conflict"
+    ],
+    [
+     "react-dom",
+     "conflict"
+    ],
+    [
+     "react-hook-form",
+     "conflict"
+    ],
+    [
+     "reactrouterdom",
+     "conflict"
+    ],
+    [
+     "sass",
+     "conflict"
+    ],
+    [
+     "tauri",
+     "conflict"
+    ],
+    [
+     "typescript",
+     "conflict"
+    ],
+    [
+     "vite",
+     "conflict"
+    ],
+    [
+     "vitest",
+     "conflict"
+    ]
+   ],
+   "tauri-plugin-clash-verge-sysinfo": [
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "tauri",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "clash-verge-draft": [
+    [
+     "tokio",
+     "scope"
+    ]
+   ],
+   "clash-verge-media-unlock": [
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ]
+   ],
+   "clash-verge-signal": [
+    [
+     "tokio",
+     "scope"
+    ]
+   ],
+   "clash-verge-task": [
+    [
+     "tokio",
+     "scope"
+    ]
+   ],
+   "clash-verge@.": [
+    [
+     "axios",
+     "conflict"
+    ],
+    [
+     "biomejs",
+     "conflict"
+    ],
+    [
+     "eslint",
+     "conflict"
+    ],
+    [
+     "husky",
+     "conflict"
+    ],
+    [
+     "i18next",
+     "conflict"
+    ],
+    [
+     "lint-staged",
+     "conflict"
+    ],
+    [
+     "materialui",
+     "conflict"
+    ],
+    [
+     "monacoeditor",
+     "conflict"
+    ],
+    [
+     "muiicons",
+     "conflict"
+    ],
+    [
+     "nodejs",
+     "conflict"
+    ],
+    [
+     "pnpm",
+     "conflict"
+    ],
+    [
+     "react",
+     "conflict"
+    ],
+    [
+     "react-dom",
+     "conflict"
+    ],
+    [
+     "react-hook-form",
+     "conflict"
+    ],
+    [
+     "reactrouterdom",
+     "conflict"
+    ],
+    [
+     "tauri",
+     "conflict"
+    ]
+   ],
+   "clash-verge@src-tauri": [
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "rustls",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tauri",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ],
+    [
+     "warp",
+     "scope"
+    ],
+    [
+     "windows-rs",
+     "scope"
+    ]
+   ],
+   "project": [
+    [
+     "axios",
+     "conflict"
+    ],
+    [
+     "biomejs",
+     "conflict"
+    ],
+    [
+     "eslint",
+     "conflict"
+    ],
+    [
+     "husky",
+     "conflict"
+    ],
+    [
+     "i18next",
+     "conflict"
+    ],
+    [
+     "lint-staged",
+     "conflict"
+    ],
+    [
+     "materialui",
+     "conflict"
+    ],
+    [
+     "monacoeditor",
+     "conflict"
+    ],
+    [
+     "muiicons",
+     "conflict"
+    ],
+    [
+     "nodejs",
+     "conflict"
+    ],
+    [
+     "pnpm",
+     "conflict"
+    ],
+    [
+     "react",
+     "conflict"
+    ],
+    [
+     "react-dom",
+     "conflict"
+    ],
+    [
+     "react-hook-form",
+     "conflict"
+    ],
+    [
+     "reactrouterdom",
+     "conflict"
+    ],
+    [
+     "tauri",
+     "conflict"
+    ]
+   ],
+   "tauri-plugin-clash-verge-sysinfo": [
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "tauri",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "webview"
+  ],
+  "crates/tauri-plugin-clash-verge-sysinfo": [
+   "webview"
+  ],
+  "src-tauri": [
+   "webview"
+  ]
+ },
+ "technologies": [
+  "asdf",
+  "axios",
+  "bash",
+  "biomejs",
+  "cargo",
+  "crates-io",
+  "devcontainers",
+  "eslint",
+  "github.actions",
+  "husky",
+  "i18next",
+  "javascript",
+  "jsx",
+  "lint-staged",
+  "materialui",
+  "monacoeditor",
+  "muiicons",
+  "nodejs",
+  "pnpm",
+  "react",
+  "react-dom",
+  "react-hook-form",
+  "reactrouterdom",
+  "renovate",
+  "reqwest",
+  "rust",
+  "rustls",
+  "sass",
+  "scss",
+  "serde",
+  "serde-json",
+  "tauri",
+  "tokio",
+  "tracing",
+  "typescript",
+  "vite",
+  "vitest",
+  "warp",
+  "windows-rs"
+ ]
+}

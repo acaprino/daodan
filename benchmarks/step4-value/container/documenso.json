@@ -1,0 +1,1465 @@
+{
+ "commit": "209d454491eb30f1b91e01ae6a48316a81716257",
+ "mentioned": [
+  "github",
+  "mailchannels"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "packages/api",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "ts-rest",
+    "typescript",
+    "zod"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/api"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": "packages/app-tests",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "playwright",
+    "typescript"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/app-tests"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "packages/assets",
+   "signal": false,
+   "technologies": [
+    "nodejs"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/assets"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "packages/auth",
+   "signal": false,
+   "technologies": [
+    "honojs",
+    "nodejs",
+    "typescript",
+    "zod"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/auth"
+  },
+  {
+   "described": false,
+   "libraries": 19,
+   "root": "apps/docs",
+   "signal": true,
+   "technologies": [
+    "css",
+    "fumadocs",
+    "javascript",
+    "jsx",
+    "lucideicons",
+    "nextjs",
+    "nodejs",
+    "plausible",
+    "postcss",
+    "react",
+    "react-dom",
+    "tailwind",
+    "typescript"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/docs"
+  },
+  {
+   "described": false,
+   "libraries": 7,
+   "root": "packages/ee",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.ses",
+    "honojs",
+    "jsx",
+    "nodejs",
+    "react",
+    "typescript",
+    "zod"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/ee"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "packages/email",
+   "signal": true,
+   "technologies": [
+    "css",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "reactemail",
+    "resend",
+    "tailwind",
+    "typescript",
+    "vite"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/email"
+  },
+  {
+   "described": false,
+   "libraries": 52,
+   "root": "packages/lib",
+   "signal": false,
+   "technologies": [
+    "aws",
+    "aws.cloudfront",
+    "aws.s3",
+    "aws.ses",
+    "azure",
+    "azure.blobstorage",
+    "bullmq",
+    "gcp",
+    "gcp.vertex",
+    "inngest",
+    "jsx",
+    "kysely",
+    "nodejs",
+    "pino",
+    "plain",
+    "playwright",
+    "postcss",
+    "posthog",
+    "react",
+    "redis",
+    "stripe",
+    "typescript",
+    "vitest",
+    "zod"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/lib"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "apps/openpage-api",
+   "signal": true,
+   "technologies": [
+    "nextjs",
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/openpage-api"
+  },
+  {
+   "described": false,
+   "libraries": 12,
+   "root": "packages/prisma",
+   "signal": false,
+   "technologies": [
+    "kysely",
+    "nodejs",
+    "prisma",
+    "typescript",
+    "zod"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/prisma"
+  },
+  {
+   "described": false,
+   "libraries": 77,
+   "root": "apps/remix",
+   "signal": true,
+   "technologies": [
+    "babel",
+    "css",
+    "esbuild",
+    "honojs",
+    "javascript",
+    "jsx",
+    "lucideicons",
+    "nodejs",
+    "posthog",
+    "react",
+    "react-dom",
+    "react-hook-form",
+    "reacticons",
+    "reactrouterdom",
+    "rollup",
+    "tailwind",
+    "tanstackquery",
+    "typescript",
+    "vite"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/remix"
+  },
+  {
+   "described": false,
+   "libraries": 134,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "biomejs",
+    "cloudflare",
+    "cloudflare.turnstile",
+    "commitlint",
+    "crowdin",
+    "datadog",
+    "dependabot",
+    "devcontainers",
+    "docker",
+    "docker-compose",
+    "dotenv",
+    "esbuild",
+    "gcp",
+    "gcp.vertex",
+    "github.actions",
+    "github.codeql",
+    "husky",
+    "inbucket",
+    "inngest",
+    "javascript",
+    "lint-staged",
+    "nodejs",
+    "npm",
+    "pino",
+    "playwright",
+    "postgresql",
+    "posthog",
+    "prisma",
+    "radixui",
+    "railway",
+    "react",
+    "react-dom",
+    "redis",
+    "render",
+    "trpc",
+    "ts-rest",
+    "turborepo",
+    "typescript",
+    "vite",
+    "zod"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/root"
+  },
+  {
+   "described": false,
+   "libraries": 3,
+   "root": "packages/signing",
+   "signal": false,
+   "technologies": [
+    "gcp",
+    "gcp.kms",
+    "gcp.secretmanager",
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/signing"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "packages/tailwind-config",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "nodejs",
+    "postcss",
+    "tailwind",
+    "typescript"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/tailwind-config"
+  },
+  {
+   "described": false,
+   "libraries": 13,
+   "root": "packages/trpc",
+   "signal": false,
+   "technologies": [
+    "jsx",
+    "nodejs",
+    "tanstackquery",
+    "trpc",
+    "ts-rest",
+    "typescript",
+    "zod"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/trpc"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "packages/tsconfig",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/tsconfig"
+  },
+  {
+   "described": false,
+   "libraries": 32,
+   "root": "packages/ui",
+   "signal": false,
+   "technologies": [
+    "css",
+    "javascript",
+    "jsx",
+    "lucideicons",
+    "nodejs",
+    "react",
+    "react-dom",
+    "react-hook-form",
+    "tailwind",
+    "typescript",
+    "zod"
+   ],
+   "tool": "npm",
+   "unit": "@documenso/ui"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "postgresql"
+   ],
+   "tool": "docker-compose",
+   "unit": "database@.@docker-compose"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose"
+   ],
+   "tool": "docker-compose",
+   "unit": "documenso"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose"
+   ],
+   "tool": "docker-compose",
+   "unit": "gotenberg"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "inbucket"
+   ],
+   "tool": "docker-compose",
+   "unit": "inbucket@.@docker-compose"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "redis"
+   ],
+   "tool": "docker-compose",
+   "unit": "redis"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 4
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "@documenso/api": [
+    [
+     "ts-rest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/app-tests": [
+    [
+     "playwright",
+     "scope"
+    ]
+   ],
+   "@documenso/auth": [
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/docs": [
+    [
+     "fumadocs",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "plausible",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "@documenso/ee": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.ses",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/email": [
+    [
+     "reactemail",
+     "scope"
+    ],
+    [
+     "resend",
+     "scope"
+    ]
+   ],
+   "@documenso/lib": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudfront",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "aws.ses",
+     "scope"
+    ],
+    [
+     "azure",
+     "scope"
+    ],
+    [
+     "azure.blobstorage",
+     "scope"
+    ],
+    [
+     "bullmq",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.vertex",
+     "scope"
+    ],
+    [
+     "inngest",
+     "scope"
+    ],
+    [
+     "kysely",
+     "scope"
+    ],
+    [
+     "pino",
+     "scope"
+    ],
+    [
+     "plain",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "posthog",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "stripe",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/openpage-api": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "@documenso/prisma": [
+    [
+     "kysely",
+     "scope"
+    ],
+    [
+     "prisma",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/remix": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "posthog",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "@documenso/root": [
+    [
+     "biomejs",
+     "scope"
+    ],
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.turnstile",
+     "scope"
+    ],
+    [
+     "commitlint",
+     "scope"
+    ],
+    [
+     "datadog",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.vertex",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/github-script",
+     "omission"
+    ],
+    [
+     "github-actions:crowdin/github-action",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "inbucket",
+     "conflict"
+    ],
+    [
+     "inngest",
+     "scope"
+    ],
+    [
+     "lint-staged",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pino",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "conflict"
+    ],
+    [
+     "posthog",
+     "scope"
+    ],
+    [
+     "prisma",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "redis",
+     "conflict"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "ts-rest",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/signing": [
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.kms",
+     "scope"
+    ],
+    [
+     "gcp.secretmanager",
+     "scope"
+    ]
+   ],
+   "@documenso/tailwind-config": [
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ],
+   "@documenso/trpc": [
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "ts-rest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/ui": [
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "database@.@docker-compose": [
+    [
+     "postgresql",
+     "scope"
+    ]
+   ],
+   "inbucket@.@docker-compose": [
+    [
+     "inbucket",
+     "scope"
+    ]
+   ],
+   "redis": [
+    [
+     "redis",
+     "conflict"
+    ]
+   ]
+  },
+  "sent": {
+   "@documenso/api": [
+    [
+     "ts-rest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/app-tests": [
+    [
+     "playwright",
+     "scope"
+    ]
+   ],
+   "@documenso/auth": [
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/docs": [
+    [
+     "fumadocs",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "plausible",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "@documenso/ee": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.ses",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/email": [
+    [
+     "reactemail",
+     "scope"
+    ],
+    [
+     "resend",
+     "scope"
+    ]
+   ],
+   "@documenso/lib": [
+    [
+     "aws",
+     "scope"
+    ],
+    [
+     "aws.cloudfront",
+     "scope"
+    ],
+    [
+     "aws.s3",
+     "scope"
+    ],
+    [
+     "aws.ses",
+     "scope"
+    ],
+    [
+     "azure",
+     "scope"
+    ],
+    [
+     "azure.blobstorage",
+     "scope"
+    ],
+    [
+     "bullmq",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.vertex",
+     "scope"
+    ],
+    [
+     "inngest",
+     "scope"
+    ],
+    [
+     "kysely",
+     "scope"
+    ],
+    [
+     "pino",
+     "scope"
+    ],
+    [
+     "plain",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "posthog",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "stripe",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/openpage-api": [
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "@documenso/prisma": [
+    [
+     "kysely",
+     "scope"
+    ],
+    [
+     "prisma",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/remix": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "posthog",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "@documenso/root": [
+    [
+     "biomejs",
+     "scope"
+    ],
+    [
+     "commitlint",
+     "scope"
+    ],
+    [
+     "datadog",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.vertex",
+     "scope"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "inbucket",
+     "conflict"
+    ],
+    [
+     "inngest",
+     "scope"
+    ],
+    [
+     "lint-staged",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pino",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "conflict"
+    ],
+    [
+     "posthog",
+     "scope"
+    ],
+    [
+     "prisma",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "redis",
+     "conflict"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "ts-rest",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/signing": [
+    [
+     "gcp",
+     "scope"
+    ],
+    [
+     "gcp.kms",
+     "scope"
+    ],
+    [
+     "gcp.secretmanager",
+     "scope"
+    ]
+   ],
+   "@documenso/tailwind-config": [
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ]
+   ],
+   "@documenso/trpc": [
+    [
+     "tanstackquery",
+     "scope"
+    ],
+    [
+     "trpc",
+     "scope"
+    ],
+    [
+     "ts-rest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "@documenso/ui": [
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "react-hook-form",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "database@.@docker-compose": [
+    [
+     "postgresql",
+     "scope"
+    ]
+   ],
+   "inbucket@.@docker-compose": [
+    [
+     "inbucket",
+     "scope"
+    ]
+   ],
+   "redis": [
+    [
+     "redis",
+     "conflict"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "aws",
+  "aws.cloudfront",
+  "aws.s3",
+  "aws.ses",
+  "azure",
+  "azure.blobstorage",
+  "babel",
+  "bash",
+  "biomejs",
+  "bullmq",
+  "cloudflare",
+  "cloudflare.turnstile",
+  "commitlint",
+  "crowdin",
+  "css",
+  "datadog",
+  "dependabot",
+  "devcontainers",
+  "docker",
+  "docker-compose",
+  "dotenv",
+  "esbuild",
+  "fumadocs",
+  "gcp",
+  "gcp.kms",
+  "gcp.secretmanager",
+  "gcp.vertex",
+  "github.actions",
+  "github.codeql",
+  "honojs",
+  "husky",
+  "inbucket",
+  "inngest",
+  "javascript",
+  "jsx",
+  "kysely",
+  "lint-staged",
+  "lucideicons",
+  "nextjs",
+  "nodejs",
+  "npm",
+  "pino",
+  "plain",
+  "plausible",
+  "playwright",
+  "postcss",
+  "postgresql",
+  "posthog",
+  "prisma",
+  "radixui",
+  "railway",
+  "react",
+  "react-dom",
+  "react-hook-form",
+  "reactemail",
+  "reacticons",
+  "reactrouterdom",
+  "redis",
+  "render",
+  "resend",
+  "rollup",
+  "stripe",
+  "tailwind",
+  "tanstackquery",
+  "trpc",
+  "ts-rest",
+  "turborepo",
+  "typescript",
+  "vite",
+  "vitest",
+  "zod"
+ ]
+}

@@ -1,0 +1,136 @@
+{
+ "commit": "c497850bb91f05f452572aac022945ba9d5ab857",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 35,
+   "root": "01-Login",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "css",
+    "docker",
+    "gin",
+    "golang",
+    "javascript",
+    "jquery"
+   ],
+   "tool": "go",
+   "unit": "01-Login"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "tests",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "nodejs",
+    "playwright"
+   ],
+   "tool": "npm",
+   "unit": "auth0-golang-web-app-tests"
+  },
+  {
+   "described": false,
+   "libraries": 19,
+   "root": "01-Login-Quickstart",
+   "signal": true,
+   "technologies": [
+    "auth0",
+    "bash",
+    "docker",
+    "golang"
+   ],
+   "tool": "go",
+   "unit": "myapp"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "01-Login": [
+    [
+     "gin",
+     "scope"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "jquery",
+     "scope"
+    ]
+   ],
+   "auth0-golang-web-app-tests": [
+    [
+     "playwright",
+     "scope"
+    ]
+   ],
+   "myapp": [
+    [
+     "auth0",
+     "scope"
+    ],
+    [
+     "golang",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "01-Login": [
+    [
+     "gin",
+     "scope"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "jquery",
+     "scope"
+    ]
+   ],
+   "auth0-golang-web-app-tests": [
+    [
+     "playwright",
+     "scope"
+    ]
+   ],
+   "myapp": [
+    [
+     "auth0",
+     "scope"
+    ],
+    [
+     "golang",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "auth0",
+  "bash",
+  "css",
+  "dependabot",
+  "docker",
+  "gin",
+  "github.actions",
+  "golang",
+  "javascript",
+  "jquery",
+  "nodejs",
+  "playwright"
+ ]
+}

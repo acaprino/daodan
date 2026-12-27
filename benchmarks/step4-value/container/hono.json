@@ -1,0 +1,675 @@
+{
+ "commit": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": true,
+   "libraries": 0,
+   "root": "adapters/aws-lambda",
+   "signal": false,
+   "technologies": [
+    "honojs",
+    "nodejs",
+    "typescript",
+    "vite"
+   ],
+   "tool": "npm",
+   "unit": "@hono/aws-lambda"
+  },
+  {
+   "described": true,
+   "libraries": 0,
+   "root": "adapters/bun",
+   "signal": false,
+   "technologies": [
+    "honojs",
+    "nodejs",
+    "typescript",
+    "vite"
+   ],
+   "tool": "npm",
+   "unit": "@hono/bun"
+  },
+  {
+   "described": true,
+   "libraries": 3,
+   "root": "adapters/cloudflare-workers",
+   "signal": false,
+   "technologies": [
+    "cloudflare",
+    "cloudflare.workers",
+    "honojs",
+    "nodejs",
+    "typescript",
+    "vite"
+   ],
+   "tool": "npm",
+   "unit": "@hono/cloudflare-workers"
+  },
+  {
+   "described": true,
+   "libraries": 2,
+   "root": "adapters/deno",
+   "signal": false,
+   "technologies": [
+    "deno",
+    "honojs",
+    "nodejs",
+    "typescript",
+    "vite"
+   ],
+   "tool": "npm",
+   "unit": "@hono/deno@adapters/deno@npm"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "adapters/deno",
+   "signal": false,
+   "technologies": [
+    "deno",
+    "honojs",
+    "nodejs",
+    "typescript",
+    "vite"
+   ],
+   "tool": "deno",
+   "unit": "@hono/deno@adapters/deno@deno"
+  },
+  {
+   "described": true,
+   "libraries": 0,
+   "root": "adapters/lambda-edge",
+   "signal": false,
+   "technologies": [
+    "honojs",
+    "nodejs",
+    "typescript",
+    "vite"
+   ],
+   "tool": "npm",
+   "unit": "@hono/lambda-edge"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "adapters/netlify",
+   "signal": false,
+   "technologies": [
+    "deno",
+    "honojs",
+    "nodejs",
+    "typescript",
+    "vite"
+   ],
+   "tool": "deno",
+   "unit": "@hono/netlify@adapters/netlify@deno"
+  },
+  {
+   "described": true,
+   "libraries": 1,
+   "root": "adapters/netlify",
+   "signal": false,
+   "technologies": [
+    "deno",
+    "honojs",
+    "nodejs",
+    "typescript",
+    "vite"
+   ],
+   "tool": "npm",
+   "unit": "@hono/netlify@adapters/netlify@npm"
+  },
+  {
+   "described": true,
+   "libraries": 0,
+   "root": "adapters/service-worker",
+   "signal": false,
+   "technologies": [
+    "honojs",
+    "nodejs",
+    "typescript",
+    "vite"
+   ],
+   "tool": "npm",
+   "unit": "@hono/service-worker"
+  },
+  {
+   "described": true,
+   "libraries": 0,
+   "root": "adapters/vercel",
+   "signal": false,
+   "technologies": [
+    "honojs",
+    "nodejs",
+    "typescript",
+    "vite"
+   ],
+   "tool": "npm",
+   "unit": "@hono/vercel"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "runtime-tests/deno",
+   "signal": false,
+   "technologies": [
+    "deno",
+    "jsx",
+    "typescript"
+   ],
+   "tool": "deno",
+   "unit": "deno"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "benchmarks/fetch",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "javascript",
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "npm",
+   "unit": "fetch"
+  },
+  {
+   "described": true,
+   "libraries": 91,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "asdf",
+    "bunsh",
+    "cloudflare",
+    "cloudflare.workers",
+    "codecov",
+    "deno",
+    "esbuild",
+    "github.actions",
+    "jsdom",
+    "jsx",
+    "nodejs",
+    "pnpm",
+    "rolldown",
+    "typescript",
+    "vite",
+    "vite-plus",
+    "vitest",
+    "zod"
+   ],
+   "tool": "npm",
+   "unit": "hono"
+  },
+  {
+   "described": false,
+   "libraries": 13,
+   "root": "benchmarks/jsx",
+   "signal": false,
+   "technologies": [
+    "esbuild",
+    "honojs",
+    "jsx",
+    "nodejs",
+    "preactjs",
+    "react",
+    "react-dom",
+    "typescript",
+    "yarn"
+   ],
+   "tool": "npm",
+   "unit": "jsx"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "benchmarks/query-param",
+   "signal": false,
+   "technologies": [
+    "nodejs",
+    "npm",
+    "typescript"
+   ],
+   "tool": "npm",
+   "unit": "query-param"
+  },
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "benchmarks/routers",
+   "signal": false,
+   "technologies": [
+    "bunsh",
+    "express",
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "npm",
+   "unit": "routers"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "benchmarks/routers-deno",
+   "signal": false,
+   "technologies": [
+    "deno",
+    "typescript"
+   ],
+   "tool": "deno",
+   "unit": "routers-deno"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "adapters/deno/test",
+   "signal": false,
+   "technologies": [
+    "deno",
+    "typescript"
+   ],
+   "tool": "deno",
+   "unit": "test"
+  },
+  {
+   "described": false,
+   "libraries": 1,
+   "root": "benchmarks/utils",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "npm",
+   "unit": "utils"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "@hono/aws-lambda": [
+    [
+     "honojs",
+     "scope"
+    ]
+   ],
+   "@hono/bun": [
+    [
+     "honojs",
+     "scope"
+    ]
+   ],
+   "@hono/cloudflare-workers": [
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.workers",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ]
+   ],
+   "@hono/deno@adapters/deno@deno": [
+    [
+     "honojs",
+     "conflict"
+    ]
+   ],
+   "@hono/deno@adapters/deno@npm": [
+    [
+     "honojs",
+     "conflict"
+    ]
+   ],
+   "@hono/lambda-edge": [
+    [
+     "honojs",
+     "scope"
+    ]
+   ],
+   "@hono/netlify@adapters/netlify@deno": [
+    [
+     "honojs",
+     "conflict"
+    ]
+   ],
+   "@hono/netlify@adapters/netlify@npm": [
+    [
+     "honojs",
+     "conflict"
+    ]
+   ],
+   "@hono/service-worker": [
+    [
+     "honojs",
+     "scope"
+    ]
+   ],
+   "@hono/vercel": [
+    [
+     "honojs",
+     "scope"
+    ]
+   ],
+   "hono": [
+    [
+     "bunsh",
+     "scope"
+    ],
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.workers",
+     "scope"
+    ],
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "deno",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:bun",
+     "omission"
+    ],
+    [
+     "github-actions:deno",
+     "omission"
+    ],
+    [
+     "github-actions:node",
+     "omission"
+    ],
+    [
+     "github-actions:pnpm",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "rolldown",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite-plus",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "jsx": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "preactjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "routers": [
+    [
+     "express",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "@hono/aws-lambda": [
+    [
+     "honojs",
+     "scope"
+    ]
+   ],
+   "@hono/bun": [
+    [
+     "honojs",
+     "scope"
+    ]
+   ],
+   "@hono/cloudflare-workers": [
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.workers",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ]
+   ],
+   "@hono/deno@adapters/deno@deno": [
+    [
+     "honojs",
+     "conflict"
+    ]
+   ],
+   "@hono/deno@adapters/deno@npm": [
+    [
+     "honojs",
+     "conflict"
+    ]
+   ],
+   "@hono/lambda-edge": [
+    [
+     "honojs",
+     "scope"
+    ]
+   ],
+   "@hono/netlify@adapters/netlify@deno": [
+    [
+     "honojs",
+     "conflict"
+    ]
+   ],
+   "@hono/netlify@adapters/netlify@npm": [
+    [
+     "honojs",
+     "conflict"
+    ]
+   ],
+   "@hono/service-worker": [
+    [
+     "honojs",
+     "scope"
+    ]
+   ],
+   "@hono/vercel": [
+    [
+     "honojs",
+     "scope"
+    ]
+   ],
+   "hono": [
+    [
+     "bunsh",
+     "scope"
+    ],
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.workers",
+     "scope"
+    ],
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "deno",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "github-actions:deno",
+     "omission"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "rolldown",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite-plus",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "jsx": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "honojs",
+     "scope"
+    ],
+    [
+     "preactjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "routers": [
+    [
+     "express",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "asdf",
+  "bash",
+  "bunsh",
+  "cloudflare",
+  "cloudflare.workers",
+  "codecov",
+  "deno",
+  "esbuild",
+  "express",
+  "github.actions",
+  "honojs",
+  "javascript",
+  "jsdom",
+  "jsx",
+  "nodejs",
+  "npm",
+  "pnpm",
+  "preactjs",
+  "react",
+  "react-dom",
+  "rolldown",
+  "typescript",
+  "vite",
+  "vite-plus",
+  "vitest",
+  "yarn",
+  "zod"
+ ]
+}

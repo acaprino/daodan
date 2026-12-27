@@ -1,0 +1,112 @@
+{
+ "commit": "35d83a83880e633ce13489d14ab1b19048332f51",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 30,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "click",
+    "codeclimate",
+    "css",
+    "dash",
+    "flask",
+    "gunicorn",
+    "jinja",
+    "numpy",
+    "plotly",
+    "python",
+    "travisci"
+   ],
+   "tool": "python",
+   "unit": "project"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "project": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "dash",
+     "scope"
+    ],
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "gunicorn",
+     "scope"
+    ],
+    [
+     "jinja",
+     "scope"
+    ],
+    [
+     "numpy",
+     "scope"
+    ],
+    [
+     "plotly",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "project": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "dash",
+     "scope"
+    ],
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "gunicorn",
+     "scope"
+    ],
+    [
+     "jinja",
+     "scope"
+    ],
+    [
+     "numpy",
+     "scope"
+    ],
+    [
+     "plotly",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "click",
+  "codeclimate",
+  "css",
+  "dash",
+  "flask",
+  "gunicorn",
+  "jinja",
+  "numpy",
+  "plotly",
+  "python",
+  "travisci"
+ ]
+}

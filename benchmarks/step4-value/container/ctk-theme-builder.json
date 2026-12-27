@@ -1,0 +1,222 @@
+{
+ "commit": "c33cbaaf18b0d37b244c278d5f3583d79ad9cc5b",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": true,
+   "libraries": 60,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "customtkinter",
+    "matplotlib",
+    "numpy",
+    "pillow",
+    "poetry",
+    "pytest",
+    "python",
+    "setuptools",
+    "tkinter"
+   ],
+   "tool": "python",
+   "unit": "ctk-theme-builder"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "ctk-theme-builder": [
+    [
+     "customtkinter",
+     "scope"
+    ],
+    [
+     "matplotlib",
+     "scope"
+    ],
+    [
+     "numpy",
+     "scope"
+    ],
+    [
+     "pillow",
+     "scope"
+    ],
+    [
+     "pypi:bump2version",
+     "omission"
+    ],
+    [
+     "pypi:colorharmonies",
+     "omission"
+    ],
+    [
+     "pypi:colour",
+     "omission"
+    ],
+    [
+     "pypi:contourpy",
+     "omission"
+    ],
+    [
+     "pypi:ctkfontawesome",
+     "omission"
+    ],
+    [
+     "pypi:ctktooltip",
+     "omission"
+    ],
+    [
+     "pypi:cycler",
+     "omission"
+    ],
+    [
+     "pypi:darkdetect",
+     "omission"
+    ],
+    [
+     "pypi:distro",
+     "omission"
+    ],
+    [
+     "pypi:fonttools",
+     "omission"
+    ],
+    [
+     "pypi:importlib-resources",
+     "omission"
+    ],
+    [
+     "pypi:kiwisolver",
+     "omission"
+    ],
+    [
+     "pypi:loguru",
+     "omission"
+    ],
+    [
+     "pypi:packaging",
+     "omission"
+    ],
+    [
+     "pypi:pathvalidate",
+     "omission"
+    ],
+    [
+     "pypi:pyparsing",
+     "omission"
+    ],
+    [
+     "pypi:pyperclip",
+     "omission"
+    ],
+    [
+     "pypi:python-dateutil",
+     "omission"
+    ],
+    [
+     "pypi:scikit-build",
+     "omission"
+    ],
+    [
+     "pypi:six",
+     "omission"
+    ],
+    [
+     "pypi:tomli",
+     "omission"
+    ],
+    [
+     "pypi:zipp",
+     "omission"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "tkinter",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "ctk-theme-builder": [
+    [
+     "customtkinter",
+     "scope"
+    ],
+    [
+     "matplotlib",
+     "scope"
+    ],
+    [
+     "numpy",
+     "scope"
+    ],
+    [
+     "pillow",
+     "scope"
+    ],
+    [
+     "pypi:colorharmonies",
+     "omission"
+    ],
+    [
+     "pypi:colour",
+     "omission"
+    ],
+    [
+     "pypi:contourpy",
+     "omission"
+    ],
+    [
+     "pypi:ctktooltip",
+     "omission"
+    ],
+    [
+     "pypi:cycler",
+     "omission"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "tkinter",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "customtkinter",
+  "matplotlib",
+  "numpy",
+  "pillow",
+  "poetry",
+  "pytest",
+  "python",
+  "setuptools",
+  "tkinter"
+ ]
+}

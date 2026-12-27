@@ -1,0 +1,260 @@
+{
+ "commit": "ead4e04ba7c6a49654649131e587133b1d9f3eca",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "docker",
+    "docker-compose"
+   ],
+   "tool": "docker-compose",
+   "unit": "gaussdb"
+  },
+  {
+   "described": false,
+   "libraries": 29,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "dependabot",
+    "github.actions",
+    "golang",
+    "golangcilint"
+   ],
+   "tool": "go",
+   "unit": "gorm.io/gorm"
+  },
+  {
+   "described": false,
+   "libraries": 29,
+   "root": "tests",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "docker",
+    "docker-compose",
+    "golang",
+    "microsoft-sql-server",
+    "mysql",
+    "postgresql",
+    "testify",
+    "tidb"
+   ],
+   "tool": "go",
+   "unit": "gorm.io/gorm/tests"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "docker",
+    "docker-compose"
+   ],
+   "tool": "docker-compose",
+   "unit": "mssql"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "mysql"
+   ],
+   "tool": "docker-compose",
+   "unit": "mysql"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "postgresql"
+   ],
+   "tool": "docker-compose",
+   "unit": "postgres"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "tidb"
+   ],
+   "tool": "docker-compose",
+   "unit": "tidb"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "gorm.io/gorm": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:actions/stale",
+     "omission"
+    ],
+    [
+     "github-actions:go",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ]
+   ],
+   "gorm.io/gorm/tests": [
+    [
+     "microsoft-sql-server",
+     "scope"
+    ],
+    [
+     "mysql",
+     "conflict"
+    ],
+    [
+     "postgresql",
+     "conflict"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "tidb",
+     "conflict"
+    ]
+   ],
+   "mysql": [
+    [
+     "mysql",
+     "conflict"
+    ]
+   ],
+   "postgres": [
+    [
+     "postgresql",
+     "conflict"
+    ]
+   ],
+   "tidb": [
+    [
+     "tidb",
+     "conflict"
+    ]
+   ]
+  },
+  "sent": {
+   "gorm.io/gorm": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:actions/stale",
+     "omission"
+    ],
+    [
+     "github-actions:go",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ]
+   ],
+   "gorm.io/gorm/tests": [
+    [
+     "microsoft-sql-server",
+     "scope"
+    ],
+    [
+     "mysql",
+     "conflict"
+    ],
+    [
+     "postgresql",
+     "conflict"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "tidb",
+     "conflict"
+    ]
+   ],
+   "mysql": [
+    [
+     "mysql",
+     "conflict"
+    ]
+   ],
+   "postgres": [
+    [
+     "postgresql",
+     "conflict"
+    ]
+   ],
+   "tidb": [
+    [
+     "tidb",
+     "conflict"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "microsoft-sql-server",
+  "mysql",
+  "postgresql",
+  "testify",
+  "tidb"
+ ]
+}

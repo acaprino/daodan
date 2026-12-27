@@ -1,0 +1,144 @@
+{
+ "commit": "f28980f8d79d0c6b43d43b512c99d84a66632e47",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 92,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "c",
+    "dependabot",
+    "devcontainers",
+    "docker",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "make"
+   ],
+   "tool": "go",
+   "unit": "github.com/supersonic-app/supersonic"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "github.com/supersonic-app/supersonic": [
+    [
+     "github-actions:Minionguyjpro/Inno-Setup-Action",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:go",
+     "omission"
+    ],
+    [
+     "github-actions:macos",
+     "omission"
+    ],
+    [
+     "github-actions:maxim-lobanov/setup-xcode",
+     "omission"
+    ],
+    [
+     "github-actions:msys2/setup-msys2",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github-actions:windows",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "github.com/supersonic-app/supersonic": [
+    [
+     "github-actions:Minionguyjpro/Inno-Setup-Action",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:go",
+     "omission"
+    ],
+    [
+     "github-actions:macos",
+     "omission"
+    ],
+    [
+     "github-actions:maxim-lobanov/setup-xcode",
+     "omission"
+    ],
+    [
+     "github-actions:msys2/setup-msys2",
+     "omission"
+    ],
+    [
+     "github-actions:ubuntu",
+     "omission"
+    ],
+    [
+     "github-actions:windows",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "desktop"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "c",
+  "dependabot",
+  "devcontainers",
+  "docker",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "make"
+ ]
+}
