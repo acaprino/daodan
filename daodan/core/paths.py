@@ -25,3 +25,9 @@ def is_template_path(rel: str) -> bool:
     """Whether any path segment holds an unrendered template placeholder (e.g. `{{cookiecutter.project_name}}`)."""
     return any(("{{" in part and "}}" in part) or ("{%" in part and "%}" in part)
                for part in PurePosixPath(rel).parts)
+
+
+def in_dev_container(rel: str) -> bool:
+    """Whether `rel` is a file of a `.devcontainer` folder: a Dockerfile or a Compose file there builds the environment
+    the developer works in (containers.dev), never the application."""
+    return ".devcontainer" in PurePosixPath(rel).parts[:-1]

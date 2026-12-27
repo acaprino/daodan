@@ -64,6 +64,14 @@ describe('build tools', () => {
     );
   });
 
+  it('should name Dev Containers inside the folder of the configuration', async () => {
+    const named = await scan({ '.devcontainer/api/devcontainer.json': '{}\n' });
+    const near = await scan({ '.devcontainer/devcontainer-lock.json': '{}\n' });
+
+    expect(named.techs.has('devcontainers')).toBe(true);
+    expect(near.techs.has('devcontainers')).toBe(false);
+  });
+
   it('should leave them out for the near names of other tools', async () => {
     const result = await scan({
       'Makefile.am': 'bin_PROGRAMS = demo\n', // Automake's

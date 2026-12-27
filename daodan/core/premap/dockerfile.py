@@ -47,7 +47,7 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import docker_build
-from daodan.core.paths import is_template_path
+from daodan.core.paths import in_dev_container, is_template_path
 from daodan.core.premap import command_nodes, compose, shell
 from daodan.core.preparation import system_packages
 from daodan.formats import detection
@@ -199,7 +199,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                     listings.setdefault(rel, []).append(node)
                 svc_decl = f"{rel}#services.{build['service']}"
                 # a service only a profile starts is no start, as in `compose`: its `profiles` fact holds it
-                if primary and svc_decl not in compose_starts and not build.get("profiles"):
+                if (primary and svc_decl not in compose_starts and not build.get("profiles")
+                        and not in_dev_container(rel)):
                     start_root = ctx if (ctx and not posixpath.isabs(ctx) and ctx != ".."
                                          and not ctx.startswith("../")) else (folder or ".")
                     starts.append({"root": start_root, "mode": "image", "runner": "docker", "argv": None,
@@ -275,6 +276,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         args = json.loads(command["argv"][2])
         ignored = _ignored(answer, "")
         facts.append({"dockerfile": rel, "context": ctx, "args": args, "stages": answer["stages"], **ignored})
+        if in_dev_container(rel):  # the developer's environment: devcontainer.json builds it, and it serves nothing
+            continue
         # No Compose service and no CI step builds it: its folder as the context is Daodan's reading, so a build whose
         # COPY that folder cannot serve is no start (`benchmarks/module-runtime`, «Le immagini che nessuno costruisce»)
         absent = docker_build.absent_sources(

@@ -47,7 +47,8 @@ export const IGNORED_DIVE_PATHS = [
   '.bundle',
   '.cache',
   '.changelog',
-  '.devcontainer',
+  // needed to detect Dev Containers
+  // '.devcontainer',
   '.docker',
   '.dynamodb',
   '.fusebox',

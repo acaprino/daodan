@@ -26,5 +26,5 @@
  "makefiles": "(?i)^((gnu)?makefile(\\..+)?|.+\\.(mak|mms)|descrip\\.mms)$",
  "build_folders": ["profiles"],
  "dependency_directories": ["__pycache__", "build", "dist", "node_modules", "target", "vendor", "venv"],
- "read_dot_directories": [".azure-pipelines", ".azuredevops", ".buildkite", ".builds", ".circleci", ".config", ".crow", ".forgejo", ".gitea", ".github", ".jenkins", ".maestro", ".mise", ".mvn", ".pipelines", ".semaphore", ".teamcity", ".tekton", ".woodpecker"]
+ "read_dot_directories": [".azure-pipelines", ".azuredevops", ".buildkite", ".builds", ".circleci", ".config", ".crow", ".devcontainer", ".forgejo", ".gitea", ".github", ".jenkins", ".maestro", ".mise", ".mvn", ".pipelines", ".semaphore", ".teamcity", ".tekton", ".woodpecker"]
 }

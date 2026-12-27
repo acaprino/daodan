@@ -783,6 +783,26 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   - `package.json` `"wireit"` (`command`, `dependencies`, `service`), `npm-run-all`/`run-s`/`run-p` (`:`-segment globs and forwarded flags) and `concurrently` (`<pm>:<pattern>` with `(!...)` exclusions and shell strings) are expanded statically across `command_nodes`, `npm_tests`, `npm_start` and CI matching so served dev servers (e.g. `vite` beside `yarn watch:openapi`) and test suites behind wrappers are distinguished from watchers and checkers.
   - `composer.json` `"scripts"` are parsed on the host via tree-sitter JSON and Bash (`@php`, `@composer`, `@putenv`, `@<script>` chains), linking `composer test` / `./vendor/bin/phpunit` / `php artisan test` / `vendor/bin/pest` to PHPUnit/Pest suites and CI setup while excluding all 26 Composer installer/lifecycle hooks (`post-autoload-dump`, `post-install-cmd`, etc.), plugin maps (`auto-scripts`) and PHP static callbacks (`Vendor\Class::method`, `Composer\Config::disableProcessTimeout`); `"phpunit"` and `"pest"` stay in `test_runners.UNOBSERVED_RUNNERS` so polyglot roots with `package.json` or `pyproject.toml` never hijack PHP suites or starts.
   - `Procfile` and `Procfile.dev` enter the snapshot as manifests (`MANIFEST_LANGUAGES = {"Procfile"}` suppresses a false Linguist `no_analyzer` gap): only `web:` becomes a `starts` entry (literal port from Bash AST, `None` when `$PORT` is platform-supplied), while `release:` and asset/background processes (`worker:`, `webpack:`, `js:`, `css:`) remain distinct `command_nodes`.
+- **Dev Containers (`premap/devcontainer.py`):** tests `tests/test_devcontainers.py`.
+
+  **Example.** The shop's `.devcontainer/devcontainer.json` has `"postCreateCommand": ["composer", "install"]`,
+  `"postStartCommand": "symfony server:start"` and `"initializeCommand": "make certs"`. The map shows the three commands
+  with their lines and one start, the server's, with no port because none is written.
+
+  - Read as JSONC at the specification's three places. `devcontainer read-configuration` is not run: it needs Docker,
+    downloads the Features and gives no lines.
+  - A string is Bash, a list is the arguments as they are, an object names parallel commands. `needs` follows
+    `onCreateCommand`, `updateContentCommand`, `postCreateCommand`, `postStartCommand`, `postAttachCommand`.
+    `initializeCommand` belongs to the developer's machine: a node that says so, outside that chain, never run.
+  - Only `postStartCommand` and `postAttachCommand` give `starts`, and only for a program known to serve. A server that a
+    project script, `make` or `node server.js` starts stays a node.
+  - `forwardPorts`, `appPort` and `portsAttributes` never make a start. One declared port goes to the file's one start when
+    its command states none. With two ports, two starts, a Compose file or an unresolved variable the port stays empty:
+    in `[8000, 5432]` nothing says which one is the server's.
+  - `${localEnv:…}` and the other variables of the specification are replaced before the shell reads the text. They are
+    listed in the node's `open`, and a server whose command holds one is a gap, not a start.
+  - Dockerfiles and Compose files under `.devcontainer/` keep their images, packages and build units and give no
+    `starts`: they start the developer's workspace. Renovate alone reads the toolchain in an official image's tag.
 - **APT installs (#39, #166):** literal Ubuntu `apt-get` installs (`sudo -E`, `DEBIAN_FRONTEND=...`, `-qqy`, `g++`,
   recommended packages, plus top-level SourceHut `packages:` on `ubuntu/24.04`, `ubuntu/noble` and `ubuntu/lts`) are
   verified on the image and attached to the suite they precede, one step at a time. A refused package fails only

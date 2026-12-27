@@ -21,6 +21,7 @@ import './crossterm.js';
 import './dartMappable.js';
 import './dask.js';
 import './dbt.js';
+import './devcontainers.js';
 import './dompurify.js';
 import './dotenv.js';
 import './ecto.js';

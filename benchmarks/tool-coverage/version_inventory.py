@@ -38,7 +38,7 @@ INTERNAL = {"semantic_index", "runtime_observer"}
 LANGUAGES = {"cpp": "cplusplus", "go": "golang", "svelte": "sveltejs", "stylesheet": "css"}
 # An integration under another name than its ID's; the others are found by their name or by `build-tools.json`.
 IDS = {"angular-workspace": ("angular",), "autotools-model": ("autotools",), "buildkit": ("docker",), "bun": ("bunsh",),
-       "compose": ("docker-compose",), "composer-scripts": ("phpcomposer",), "go": ("golang",), "image": ("docker",),
+       "compose": ("docker-compose",), "composer-scripts": ("phpcomposer",), "devcontainer": ("devcontainers",), "go": ("golang",), "image": ("docker",),
        "jvm-files": ("gradle", "maven"), "next": ("nextjs",),
        "node": ("nodejs",), "nuxt": ("nuxtjs",), "nx": ("nxjs",), "poe": ("poethepoet",),
        "procfile": ("foreman-procfile", "honcho", "overmind"), "profiles": ("helm",), "profiles-files": ("helm",),

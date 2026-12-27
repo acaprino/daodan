@@ -44,7 +44,7 @@ from daodan.core.analysis_services import CommandResult, FactContext, FactResult
 
 from daodan.core import confinement
 from daodan.core import graph_algorithms, source_files
-from daodan.core.paths import is_template_path
+from daodan.core.paths import in_dev_container, is_template_path
 from daodan.core.build_units import _table
 from daodan.core.module_inventory import StaleSource
 from daodan.core.premap import make, npm_lock, shell
@@ -1040,7 +1040,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 where = declared.get(name, compose_rel)
                 packages.setdefault((image, where.partition("#")[0]),
                                     {"ecosystem": "docker", "name": image, "declared_in": where})
-            entry = _build_start(compose_rel, folder, name, service, services, result.get("root") or "")
+            entry = None if in_dev_container(compose_rel) else _build_start(
+                compose_rel, folder, name, service, services, result.get("root") or "")
             if entry is not None:
                 key = (entry["root"], entry["declared_in"])
                 if key not in seen_starts:

@@ -46,6 +46,7 @@ REGISTRY = {
     "conan": Ecosystem("native", readers=("cmake",)),
     "vcpkg": Ecosystem("native", readers=("cmake", "vcpkg")),
     "docker": Ecosystem("image", readers=("compose", "buildkit")),
+    "devcontainer-feature": Ecosystem("tool", readers=("devcontainer",)),
     "toolchain": Ecosystem("tool"),
     "apt": Ecosystem("system", aliases=("apt-get",)),
     **{name: Ecosystem("system") for name in ("deb", "dpkg", "apk", "rpm", "dnf", "yum", "zypper",

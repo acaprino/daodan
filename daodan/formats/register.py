@@ -41,5 +41,6 @@ DEPENDENCY_DIRECTORIES = frozenset(_register["dependency_directories"])
 # `.github`, `.builds`, `.buildkite`, `.circleci`, `.azure-pipelines`, `.azuredevops`, `.forgejo`, `.gitea`,
 # `.jenkins`, `.tekton`, `.woodpecker`, `.crow`, `.semaphore`, `.teamcity`, `.pipelines`, `.maestro`), `.config`
 # (mise's `.config/mise/config.toml`, `premap.task_commands`), `.mise` (`.mise/config.toml`, `command_nodes.MISEFILES`),
-# and `.mvn`. Every other dot directory (`.git`, `.daodan`, caches, environments, tools' output) stays out.
+# `.devcontainer` (`premap.devcontainer`), and `.mvn`. Every other dot directory (`.git`, `.daodan`, caches,
+# environments, tools' output) stays out.
 READ_DOT_DIRECTORIES = frozenset(_register["read_dot_directories"])

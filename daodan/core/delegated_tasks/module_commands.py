@@ -616,7 +616,7 @@ def _ci(record: dict, files, text, sizes: dict, room: int = CI_CHARS) -> dict:
 
 _SHARED_OPERATIONAL_DIRS = frozenset({
     *(file_formats.READ_DOT_DIRECTORIES - {".mvn"}),
-    ".vscode", ".devcontainer", ".gitlab", "concourse-ci", "docker", "scripts", "bin",
+    ".vscode", ".gitlab", "concourse-ci", "docker", "scripts", "bin",
 })
 
 

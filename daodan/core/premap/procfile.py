@@ -343,9 +343,11 @@ def _direct_argv(root, last_node, last_assigned: dict[str, str], last_words: lis
 
 
 def _analyze_command(
-    command_text: str, *, depth: int = 0
+    command_text: str, *, depth: int = 0, serves=None, env: dict[str, str] | None = None
 ) -> tuple[str, tuple[str, list[str], int | None, tuple[str, ...]] | str]:
-    """Inspect one Procfile `<command>` via tree-sitter Bash (`daodan.core.premap.shell`)."""
+    """Inspect one Procfile `<command>` via tree-sitter Bash (`daodan.core.premap.shell`). A process type's command is
+    the last one of its line. With `serves` (`premap.devcontainer`) it is the first whose words that function accepts,
+    and `"idle"` where it accepts none. `env` holds the literal variables set around the command."""
     if any(ord(ch) < 32 and ch != "\t" for ch in command_text):
         return "error", "command contains a control character"
     try:
@@ -363,28 +365,35 @@ def _analyze_command(
     while root.parent is not None:
         root = root.parent
     opens = _collect_opens(root, source)
-    last_node, (last_assigned, last_words, _line, _whole) = top_sites[-1]
-    env_vars = {**_exported_env(command_text), **last_assigned}
-    stripped_exec = _strip_exec_builtin(last_words, env_vars)
-    launcher_words = _unwrap_env_commands(stripped_exec, env_vars)
-    if (
-        depth < 2
-        and len(launcher_words) == 3
-        and PurePosixPath(launcher_words[0]).name in ("sh", "bash")
-        and launcher_words[1] == "-c"
-        and launcher_words[2].strip()
-    ):
-        inner_status, inner_payload = _analyze_command(launcher_words[2].strip(), depth=depth + 1)
-        if inner_status == "ok" and isinstance(inner_payload, tuple):
-            inner_runner, _inner_argv, inner_port, inner_opens = inner_payload
-            merged = tuple(dict.fromkeys((*opens, *inner_opens)))
-            return "ok", (inner_runner, ["sh", "-c", command_text.replace("\t", " ")], inner_port, merged)
+    exported = {**(env or {}), **_exported_env(command_text)}
+    for node, (assigned, words, _line, _whole) in top_sites if serves else top_sites[-1:]:
+        env_vars = {**exported, **assigned}
+        stripped_exec = _strip_exec_builtin(words, env_vars)
+        launcher_words = _unwrap_env_commands(stripped_exec, env_vars)
+        if launcher_words[:1] == ["nohup"] and len(launcher_words) > 1:
+            launcher_words = launcher_words[1:]
+        if (
+            depth < 2
+            and len(launcher_words) == 3
+            and PurePosixPath(launcher_words[0]).name in ("sh", "bash")
+            and launcher_words[1] == "-c"
+            and launcher_words[2].strip()
+        ):
+            inner_status, inner_payload = _analyze_command(
+                launcher_words[2].strip(), depth=depth + 1, serves=serves, env=env)
+            if inner_status == "ok" and isinstance(inner_payload, tuple):
+                inner_runner, _inner_argv, inner_port, inner_opens = inner_payload
+                merged = tuple(dict.fromkeys((*opens, *inner_opens)))
+                return "ok", (inner_runner, ["sh", "-c", command_text.replace("\t", " ")], inner_port, merged)
+        if serves and not serves(launcher_words):
+            continue
 
-    runner = PurePosixPath((launcher_words or stripped_exec or last_words)[0]).name or "sh"
-    port = _command_port(env_vars, _unwrap_server_words(launcher_words))
-    if len(top_sites) == 1 and (direct := _direct_argv(root, last_node, last_assigned, last_words, source)) is not None:
-        return "ok", (runner, direct, port, opens)
-    return "ok", (runner, ["sh", "-c", command_text.replace("\t", " ")], port, opens)
+        runner = PurePosixPath((launcher_words or stripped_exec or words)[0]).name or "sh"
+        port = _command_port(env_vars, _unwrap_server_words(launcher_words))
+        if len(top_sites) == 1 and (direct := _direct_argv(root, node, assigned, words, source)) is not None:
+            return "ok", (runner, direct, port, opens)
+        return "ok", (runner, ["sh", "-c", command_text.replace("\t", " ")], port, opens)
+    return "idle", "no command of it serves an application"
 
 
 def parse(text: str) -> tuple[list[ProcessEntry], list[tuple[int, str]], bool]:

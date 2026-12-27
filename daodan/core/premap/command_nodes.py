@@ -44,6 +44,9 @@ These readers are the static fallback and supply source lines the native listing
 - Procfile (`Procfile`, `Procfile.dev`): process declarations for Foreman, Honcho, Overmind and Heroku
   (`premap/procfile.py`). `foreman check` and `honcho check` print only process names without commands or lines. Here:
   each `<process_type>: <command>` entry is a node with its command read from the `bash` grammar (`shell`).
+- Dev Container (`premap/devcontainer.py`): `devcontainer read-configuration` needs Docker and downloads the Features;
+  it gives no lines. Here: each lifecycle command is a node, a named parallel one `<property>.<name>`, and the
+  container itself is the node of `devcontainer up`; grammars `javascript` (JSON with comments) and `bash`.
 - Shell script (`SCRIPTS`): a launch file, a source of commands by the owner's rule of 18 December 2026
   (`docs/adr/2026-12-18-take-programmatic-commands-from-four-sources.md`). No tool lists what a script runs
   without running it. Here: grammar `bash` (`shell.run_lines`), one node for the file, `bash <path>` with the words
@@ -70,7 +73,7 @@ import tomllib
 from daodan.core.build_units import parse_error
 from daodan.core.languages import _treesitter
 from daodan.core.manifest_syntax import tree
-from daodan.core.premap import compose, make, npm_wrappers, poe, procfile, python_scripts, shell
+from daodan.core.premap import compose, devcontainer, make, npm_wrappers, poe, procfile, python_scripts, shell
 
 COMPOSE_KEYS = ("build", "command", "entrypoint", "image", "ports", "environment", "env_file",
                 "profiles")  # a service's `runs`
@@ -110,7 +113,9 @@ def named(names, rel: str) -> str | None:
 
 def folder(file: str) -> str:
     """The folder a command file's commands run in: its own, or for a configuration mise reads from a subfolder of
-    it (`MISEFILES`), that folder's parent."""
+    it (`MISEFILES`), that folder's parent; for a Dev Container configuration, the folder it is for."""
+    if devcontainer.is_config(file):
+        return devcontainer.base(file)
     name = named(MISEFILES, file)
     return (file[:-len(name)].rstrip("/") if name else posixpath.dirname(file)) or "."
 
@@ -525,6 +530,11 @@ def _procfile(file: str, text: str, npm: str):
     return nodes, {}, gaps
 
 
+def _devcontainer(file: str, text: str, npm: str):
+    nodes, gaps = devcontainer.nodes_of(file, text)
+    return nodes, {}, gaps
+
+
 def _mise(file: str, text: str, npm: str):
     data, lines, gaps = _toml(text)
     nodes = []
@@ -769,16 +779,17 @@ READERS = (
     (("build.xml",).__contains__, _ant),
     (TURBOFILES.__contains__, _turbo),
     (procfile.PROCFILES.__contains__, _procfile),
+    (lambda rel: devcontainer.is_config(rel), _devcontainer),  # late: the two modules import each other
     (is_script, _script),
     (is_python, _python),
 )
 
 
 def reader(rel: str):
-    """The reader of the format `rel` is a file of, by its name (mise's, by its path from its folder); None for a
-    file of no format here."""
+    """The reader of the format `rel` is a file of, by its name (mise's and Dev Containers', by its path from its
+    folder); None for a file of no format here."""
     name = posixpath.basename(rel)
-    return next((one for test, one in READERS if test(rel if one is _mise else name)), None)
+    return next((one for test, one in READERS if test(rel if one in (_mise, _devcontainer) else name)), None)
 
 
 def read(rel: str, text: str, *, npm: str = "npm") -> tuple[list[dict], dict, list[str]]:

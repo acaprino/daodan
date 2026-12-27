@@ -140,7 +140,7 @@
     ],
     "tool": [
       "alembic", "apache-beam", "apache_thrift", "avro", "axios", "broadway", "casbin", "cats", "clap", "click",
-      "cobra", "commitizen", "containerd", "crossterm", "dart-mappable", "dask", "docker-compose", "dompurify", "ecto", "effectjs",
+      "cobra", "commitizen", "containerd", "crossterm", "dart-mappable", "dask", "devcontainers", "docker-compose", "dompurify", "ecto", "effectjs",
       "elkjs", "elysiajs", "express", "fastify", "ffmpeg", "flutter-rust-bridge", "goacmelego", "graphiql",
       "graphql-client-rust", "grpc", "grpc-gateway", "gunicorn", "handlebars", "honojs", "horologist", "husky", "hyper-rust",
       "hyperscript", "i18next", "imago", "ios", "jackson", "jinja", "jmeter", "jms-serializer", "json-net", "juniper",

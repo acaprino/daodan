@@ -17,7 +17,7 @@ This governs the per-unit `commands` task, which runs where the `commands` setti
 
 - **The index.** For each unit the task shows the files that may write a command, as path and size with no text: the
   files no code analyzer reads (manifests, CI, container and launch files, documents), the text files Git tracks that
-  the snapshot does not record (`justfile`, a script without a suffix, `.devcontainer/`, `.vscode/`) and, in a unit
+  the snapshot does not record (`justfile`, a script without a suffix, `.vscode/`, and `.devcontainer/` until 27 December 2026) and, in a unit
   whose sources import a desktop toolkit, those sources.
 - **The reads.** Where the unit's files fit in `READ` characters they are all read; otherwise a `pick` call on the
   index chooses which. `read` calls give them with each line's number, `PIECE` characters a call, `WORKERS` units side
