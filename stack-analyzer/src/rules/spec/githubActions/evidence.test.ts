@@ -24,6 +24,10 @@ function scan(files: Record<string, string>): Promise<Payload> {
   );
 }
 
+function workflowUsing(uses: string): string {
+  return `on: push\njobs:\n  test:\n    runs-on: docker\n    services: {db: {image: "redis:7"}}\n    steps:\n    - uses: ${uses}\n`;
+}
+
 describe('github workflow evidence', () => {
   it('should keep each active workflow, reusable workflow and Docker image intact', async () => {
     const result = await scan({
@@ -63,10 +67,8 @@ describe('github workflow evidence', () => {
   });
 
   it('should tell the workflows of Forgejo and Gitea Actions apart from those of GitHub', async () => {
-    const step = (uses: string): string =>
-      `on: push\njobs:\n  test:\n    runs-on: docker\n    services: {db: {image: "redis:7"}}\n    steps:\n    - uses: ${uses}\n`;
     const forgejo = await scan({
-      '/.forgejo/workflows/test.yml': step('https://github.com/shivammathur/setup-php@v2'),
+      '/.forgejo/workflows/test.yml': workflowUsing('https://github.com/shivammathur/setup-php@v2'),
     });
 
     expect(forgejo.techs.has('forgejo.actions')).toBe(true);
@@ -76,7 +78,7 @@ describe('github workflow evidence', () => {
     expect(forgejo.dependencies).toContainEqual(['githubAction', 'shivammathur/setup-php', 'v2']);
 
     const gitea = await scan({
-      '/.gitea/workflows/ci.yaml': step('https://gitea.com/actions/setup-node@v4'),
+      '/.gitea/workflows/ci.yaml': workflowUsing('https://gitea.com/actions/setup-node@v4'),
     });
 
     expect(gitea.techs.has('gitea.actions')).toBe(true);

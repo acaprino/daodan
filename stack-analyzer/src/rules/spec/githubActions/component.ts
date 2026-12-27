@@ -11,7 +11,7 @@ import type { AllowedKeys } from '../../../types/techs.js';
 
 const workflowFile = /^\.(forgejo|gitea|github)\/workflows\/[^/]+\.ya?ml$/;
 // Forgejo and Gitea run GitHub's workflow language, each from its own folder.
-const services: Record<string, { tech: AllowedKeys; name: string }> = {
+const ciServices: Partial<Record<string, { tech: AllowedKeys; name: string }>> = {
   forgejo: { tech: 'forgejo.actions', name: 'Forgejo Actions' },
   gitea: { tech: 'gitea.actions', name: 'Gitea Actions' },
   github: { tech: 'github.actions', name: 'GitHub Actions' },
@@ -58,8 +58,8 @@ export const detectGithubActionsComponent: ComponentMatcher = async (files, prov
   const workflows: Payload[] = [];
   for (const file of files) {
     const relative = projectPath(provider.basePath, file.fp);
-    const service = file.type === 'file' && services[workflowFile.exec(relative)?.[1] ?? ''];
-    if (!service) continue;
+    const ci = ciServices[workflowFile.exec(relative)?.[1] ?? ''];
+    if (file.type !== 'file' || ci === undefined) continue;
     const content = await provider.open(file.fp);
     if (!content) continue;
     const lineCounter = new LineCounter();
@@ -75,8 +75,8 @@ export const detectGithubActionsComponent: ComponentMatcher = async (files, prov
     if (!isRecord(parsed) || !Object.hasOwn(parsed, 'on') || !isRecord(parsed.jobs)) continue;
     if (!Object.values(parsed.jobs).some((job) => isRecord(job))) continue;
     const pl = new Payload({ name: null, folderPath: file.fp });
-    pl.addTech(service.tech, {
-      reason: [`${service.name} workflow: ${relative}`],
+    pl.addTech(ci.tech, {
+      reason: [`${ci.name} workflow: ${relative}`],
       evidence: [{ kind: 'file', value: file.name, path: file.fp }],
     });
     for (const [id, job] of Object.entries(parsed.jobs)) {
