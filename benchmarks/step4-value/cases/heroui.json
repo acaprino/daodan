@@ -1,0 +1,652 @@
+{
+ "commit": "9adb9c89305ed814ff160a7368b7e8575a50f790",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 58,
+   "root": "apps/docs",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "css",
+    "eslint",
+    "fumadocs",
+    "heroui",
+    "javascript",
+    "jsx",
+    "lucideicons",
+    "nextjs",
+    "nodejs",
+    "postcss",
+    "posthog",
+    "react",
+    "react-dom",
+    "tailwind",
+    "turborepo",
+    "typescript",
+    "vercel",
+    "vercel.analytics",
+    "vitest",
+    "zod"
+   ],
+   "tool": "pnpm",
+   "unit": "docs"
+  },
+  {
+   "described": false,
+   "libraries": 57,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "babel",
+    "commitlint",
+    "dotenv",
+    "eslint",
+    "github.actions",
+    "husky",
+    "javascript",
+    "lint-staged",
+    "nodejs",
+    "nvm",
+    "parceljs",
+    "pnpm",
+    "postcss",
+    "prettier",
+    "rollup",
+    "turborepo",
+    "typescript",
+    "vercel",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "heroui"
+  },
+  {
+   "described": false,
+   "libraries": 35,
+   "root": "packages/react",
+   "signal": true,
+   "technologies": [
+    "css",
+    "eslint",
+    "javascript",
+    "jsdom",
+    "jsx",
+    "nodejs",
+    "radixui",
+    "react",
+    "react-dom",
+    "tailwind",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "react"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "packages/standard",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "nodejs"
+   ],
+   "tool": "pnpm",
+   "unit": "standard"
+  },
+  {
+   "described": false,
+   "libraries": 25,
+   "root": "packages/storybook",
+   "signal": true,
+   "technologies": [
+    "css",
+    "eslint",
+    "javascript",
+    "nodejs",
+    "postcss",
+    "react",
+    "react-dom",
+    "storybook",
+    "tailwind",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "storybook"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "packages/styles",
+   "signal": true,
+   "technologies": [
+    "css",
+    "eslint",
+    "javascript",
+    "nodejs",
+    "tailwind",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "styles"
+  },
+  {
+   "described": false,
+   "libraries": 18,
+   "root": "packages/testing",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "jsdom",
+    "nodejs",
+    "playwright",
+    "react",
+    "react-dom",
+    "testinglibrary",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "testing"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "docs": [
+    [
+     "fumadocs",
+     "scope"
+    ],
+    [
+     "heroui",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "posthog",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vercel",
+     "scope"
+    ],
+    [
+     "vercel.analytics",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "heroui": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "commitlint",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "lint-staged",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "parceljs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "react": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "storybook": [
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "styles": [
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "testing": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "docs": [
+    [
+     "fumadocs",
+     "scope"
+    ],
+    [
+     "heroui",
+     "scope"
+    ],
+    [
+     "lucideicons",
+     "scope"
+    ],
+    [
+     "nextjs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "posthog",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vercel",
+     "scope"
+    ],
+    [
+     "vercel.analytics",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ]
+   ],
+   "heroui": [
+    [
+     "babel",
+     "scope"
+    ],
+    [
+     "commitlint",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "lint-staged",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "parceljs",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "turborepo",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "react": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "radixui",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "storybook": [
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ],
+   "styles": [
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "testing": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "babel",
+  "bash",
+  "commitlint",
+  "css",
+  "dotenv",
+  "eslint",
+  "fumadocs",
+  "github.actions",
+  "heroui",
+  "husky",
+  "javascript",
+  "jsdom",
+  "jsx",
+  "lint-staged",
+  "lucideicons",
+  "nextjs",
+  "nodejs",
+  "nvm",
+  "parceljs",
+  "playwright",
+  "pnpm",
+  "postcss",
+  "posthog",
+  "prettier",
+  "radixui",
+  "react",
+  "react-dom",
+  "rollup",
+  "storybook",
+  "tailwind",
+  "testinglibrary",
+  "turborepo",
+  "typescript",
+  "vercel",
+  "vercel.analytics",
+  "vite",
+  "vitest",
+  "zod"
+ ]
+}

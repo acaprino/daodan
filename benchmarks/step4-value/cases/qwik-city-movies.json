@@ -1,0 +1,124 @@
+{
+ "commit": "c7f122ff9f1aba07f33c8d00ab36201123bd74b9",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 31,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "cloudflare",
+    "cloudflare.workers",
+    "css",
+    "eslint",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "pnpm",
+    "postcss",
+    "prettier",
+    "tailwind",
+    "typescript",
+    "vite"
+   ],
+   "tool": null,
+   "unit": "qwik-city-movies"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "qwik-city-movies": [
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.workers",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "qwik-city-movies": [
+    [
+     "cloudflare",
+     "scope"
+    ],
+    [
+     "cloudflare.workers",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "cloudflare",
+  "cloudflare.workers",
+  "css",
+  "eslint",
+  "javascript",
+  "jsx",
+  "nodejs",
+  "pnpm",
+  "postcss",
+  "prettier",
+  "tailwind",
+  "typescript",
+  "vite"
+ ]
+}

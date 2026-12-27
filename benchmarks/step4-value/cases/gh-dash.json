@@ -1,0 +1,100 @@
+{
+ "commit": "38fca36ba753805ad2df3598e68ea5f0790425b7",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 48,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "cobra",
+    "docker",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "task",
+    "testify"
+   ],
+   "tool": null,
+   "unit": "gh-dash"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 29
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "gh-dash": [
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "gh-dash": [
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "cobra",
+  "docker",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "task",
+  "testify"
+ ]
+}

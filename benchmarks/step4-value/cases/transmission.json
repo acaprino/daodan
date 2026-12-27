@@ -1,0 +1,188 @@
+{
+ "commit": "1a3c942d1eb589763cf42eaee36977c4cd328402",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 40,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "android",
+    "bash",
+    "c",
+    "cmake",
+    "cplusplus",
+    "css",
+    "esbuild",
+    "eslint",
+    "github.actions",
+    "github.codeql",
+    "gradle",
+    "javascript",
+    "nodejs",
+    "npm",
+    "npm-run-all",
+    "nvm",
+    "objectivec",
+    "prettier",
+    "python",
+    "sass",
+    "scss",
+    "stylelint",
+    "xcode"
+   ],
+   "tool": null,
+   "unit": "transmission"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "transmission": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "gradle",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "transmission": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "gradle",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "objectivec",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "android"
+  ]
+ },
+ "technologies": [
+  "android",
+  "bash",
+  "c",
+  "cmake",
+  "cplusplus",
+  "css",
+  "esbuild",
+  "eslint",
+  "github.actions",
+  "github.codeql",
+  "gradle",
+  "javascript",
+  "nodejs",
+  "npm",
+  "npm-run-all",
+  "nvm",
+  "objectivec",
+  "prettier",
+  "python",
+  "sass",
+  "scss",
+  "stylelint",
+  "xcode"
+ ]
+}

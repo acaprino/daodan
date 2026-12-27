@@ -1,0 +1,182 @@
+{
+ "commit": "282500d336abd0b349175ecc52d09f38110bc0f0",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 96,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "azure.ci",
+    "crowdin",
+    "csharp",
+    "dependabot",
+    "dotnet",
+    "github.actions",
+    "msbuild",
+    "nuget",
+    "nunit",
+    "python",
+    "winforms",
+    "wpf"
+   ],
+   "tool": null,
+   "unit": "flow-launcher"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 4
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "flow-launcher": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "nuget:CommunityToolkit.Mvvm",
+     "omission"
+    ],
+    [
+     "nuget:Droplex",
+     "omission"
+    ],
+    [
+     "nuget:Flow.Launcher.Localization",
+     "omission"
+    ],
+    [
+     "nuget:Fody",
+     "omission"
+    ],
+    [
+     "nuget:InputSimulator",
+     "omission"
+    ],
+    [
+     "nuget:MemoryPack",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Windows.CsWin32",
+     "omission"
+    ],
+    [
+     "nuget:NLog",
+     "omission"
+    ],
+    [
+     "nuget:PropertyChanged.Fody",
+     "omission"
+    ],
+    [
+     "nuget:SemanticVersioning",
+     "omission"
+    ],
+    [
+     "nuget:iNKORE.UI.WPF.Modern",
+     "omission"
+    ],
+    [
+     "nuget:ini-parser",
+     "omission"
+    ],
+    [
+     "nunit",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "flow-launcher": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "nuget:CommunityToolkit.Mvvm",
+     "omission"
+    ],
+    [
+     "nuget:Droplex",
+     "omission"
+    ],
+    [
+     "nuget:Flow.Launcher.Localization",
+     "omission"
+    ],
+    [
+     "nuget:Fody",
+     "omission"
+    ],
+    [
+     "nuget:InputSimulator",
+     "omission"
+    ],
+    [
+     "nuget:MemoryPack",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Windows.CsWin32",
+     "omission"
+    ],
+    [
+     "nuget:SemanticVersioning",
+     "omission"
+    ],
+    [
+     "nuget:ini-parser",
+     "omission"
+    ],
+    [
+     "nunit",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "windows"
+  ]
+ },
+ "technologies": [
+  "azure.ci",
+  "crowdin",
+  "csharp",
+  "dependabot",
+  "dotnet",
+  "github.actions",
+  "msbuild",
+  "nuget",
+  "nunit",
+  "python",
+  "winforms",
+  "wpf"
+ ]
+}

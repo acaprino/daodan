@@ -1,0 +1,1452 @@
+{
+ "commit": "1cb05f067987edbb730617f2400fa0f1b721a782",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 40,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "chromatic",
+    "css",
+    "dependabot",
+    "eslint",
+    "github.actions",
+    "husky",
+    "javascript",
+    "lint-staged",
+    "nodejs",
+    "npm-run-all",
+    "nvm",
+    "nxjs",
+    "pnpm",
+    "prettier",
+    "react",
+    "react-dom",
+    "storybook",
+    "stylelint",
+    "typescript",
+    "vite",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "blueprint"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "packages/colors",
+   "signal": true,
+   "technologies": [
+    "eslint",
+    "javascript",
+    "nodejs",
+    "scss",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "colors"
+  },
+  {
+   "described": false,
+   "libraries": 30,
+   "root": "packages/core",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "jsdom",
+    "jsx",
+    "nodejs",
+    "npm-run-all",
+    "react",
+    "react-dom",
+    "scss",
+    "testinglibrary",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "core"
+  },
+  {
+   "described": false,
+   "libraries": 23,
+   "root": "packages/datetime",
+   "signal": true,
+   "technologies": [
+    "jsdom",
+    "jsx",
+    "nodejs",
+    "npm-run-all",
+    "react",
+    "react-dom",
+    "scss",
+    "testinglibrary",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "datetime"
+  },
+  {
+   "described": false,
+   "libraries": 10,
+   "root": "packages/datetime2",
+   "signal": true,
+   "technologies": [
+    "nodejs",
+    "npm-run-all",
+    "react",
+    "react-dom",
+    "scss",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "datetime2"
+  },
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "packages/demo-app",
+   "signal": true,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nodejs",
+    "npm-run-all",
+    "react",
+    "react-dom",
+    "scss",
+    "typescript",
+    "webpack"
+   ],
+   "tool": "pnpm",
+   "unit": "demo-app"
+  },
+  {
+   "described": false,
+   "libraries": 22,
+   "root": "packages/docs-app",
+   "signal": true,
+   "technologies": [
+    "eslint",
+    "javascript",
+    "jsx",
+    "momentjs",
+    "monacoeditor",
+    "nodejs",
+    "npm-run-all",
+    "react",
+    "react-dom",
+    "scss",
+    "typescript",
+    "webpack"
+   ],
+   "tool": "pnpm",
+   "unit": "docs-app"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "packages/docs-data",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "marked",
+    "nodejs",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "docs-data"
+  },
+  {
+   "described": false,
+   "libraries": 14,
+   "root": "packages/docs-theme",
+   "signal": true,
+   "technologies": [
+    "jsx",
+    "nodejs",
+    "npm-run-all",
+    "react",
+    "react-dom",
+    "scss",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "docs-theme"
+  },
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "packages/eslint-config",
+   "signal": false,
+   "technologies": [
+    "eslint",
+    "javascript",
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "eslint-config"
+  },
+  {
+   "described": false,
+   "libraries": 8,
+   "root": "packages/eslint-plugin",
+   "signal": false,
+   "technologies": [
+    "eslint",
+    "javascript",
+    "nodejs",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "eslint-plugin"
+  },
+  {
+   "described": false,
+   "libraries": 17,
+   "root": "packages/icons",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "eslint",
+    "handlebars",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "npm-run-all",
+    "react",
+    "react-dom",
+    "scss",
+    "testinglibrary",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "icons"
+  },
+  {
+   "described": false,
+   "libraries": 16,
+   "root": "packages/labs",
+   "signal": true,
+   "technologies": [
+    "jsdom",
+    "jsx",
+    "nodejs",
+    "npm-run-all",
+    "react",
+    "react-dom",
+    "scss",
+    "testinglibrary",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "labs"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "packages/landing-app",
+   "signal": true,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nodejs",
+    "npm-run-all",
+    "react",
+    "react-dom",
+    "scss",
+    "typescript",
+    "webpack"
+   ],
+   "tool": "pnpm",
+   "unit": "landing-app"
+  },
+  {
+   "described": false,
+   "libraries": 30,
+   "root": "packages/node-build-scripts",
+   "signal": false,
+   "technologies": [
+    "eslint",
+    "javascript",
+    "nodejs",
+    "postcss",
+    "prettier",
+    "sass",
+    "scss",
+    "stylelint",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "node-build-scripts"
+  },
+  {
+   "described": false,
+   "libraries": 16,
+   "root": "packages/select",
+   "signal": true,
+   "technologies": [
+    "eslint",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "npm-run-all",
+    "react",
+    "react-dom",
+    "scss",
+    "testinglibrary",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "select"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "packages/stylelint-plugin",
+   "signal": false,
+   "technologies": [
+    "eslint",
+    "javascript",
+    "nodejs",
+    "postcss",
+    "scss",
+    "stylelint",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "stylelint-plugin"
+  },
+  {
+   "described": false,
+   "libraries": 18,
+   "root": "packages/table",
+   "signal": true,
+   "technologies": [
+    "jsx",
+    "nodejs",
+    "npm-run-all",
+    "react",
+    "react-dom",
+    "scss",
+    "testinglibrary",
+    "typescript",
+    "vitest",
+    "webpack"
+   ],
+   "tool": "pnpm",
+   "unit": "table"
+  },
+  {
+   "described": false,
+   "libraries": 9,
+   "root": "packages/table-dev-app",
+   "signal": true,
+   "technologies": [
+    "javascript",
+    "jsx",
+    "nodejs",
+    "npm-run-all",
+    "react",
+    "react-dom",
+    "scss",
+    "typescript",
+    "webpack"
+   ],
+   "tool": "pnpm",
+   "unit": "table-dev-app"
+  },
+  {
+   "described": false,
+   "libraries": 16,
+   "root": "packages/test-commons",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "jsdom",
+    "nodejs",
+    "npm-run-all",
+    "react",
+    "react-dom",
+    "testinglibrary",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "test-commons"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "packages/tslint-config",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "nodejs",
+    "typescript"
+   ],
+   "tool": "pnpm",
+   "unit": "tslint-config"
+  },
+  {
+   "described": false,
+   "libraries": 27,
+   "root": "packages/webpack-build-scripts",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "nodejs",
+    "postcss",
+    "sass",
+    "swc",
+    "typescript",
+    "webpack"
+   ],
+   "tool": "pnpm",
+   "unit": "webpack-build-scripts"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "blueprint": [
+    [
+     "chromatic",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "lint-staged",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "nxjs",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "colors": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "core": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "datetime": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "datetime2": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "demo-app": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ]
+   ],
+   "docs-app": [
+    [
+     "momentjs",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ]
+   ],
+   "docs-data": [
+    [
+     "marked",
+     "scope"
+    ]
+   ],
+   "docs-theme": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "eslint-config": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "eslint-plugin": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "icons": [
+    [
+     "handlebars",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "labs": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "landing-app": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ]
+   ],
+   "node-build-scripts": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "select": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "stylelint-plugin": [
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "table": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ]
+   ],
+   "table-dev-app": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ]
+   ],
+   "test-commons": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "tslint-config": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "webpack-build-scripts": [
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "swc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "blueprint": [
+    [
+     "chromatic",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "husky",
+     "scope"
+    ],
+    [
+     "lint-staged",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "nxjs",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "storybook",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "colors": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "core": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "datetime": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "datetime2": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "demo-app": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ]
+   ],
+   "docs-app": [
+    [
+     "momentjs",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ]
+   ],
+   "docs-data": [
+    [
+     "marked",
+     "scope"
+    ]
+   ],
+   "docs-theme": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "eslint-config": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "eslint-plugin": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "icons": [
+    [
+     "handlebars",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "labs": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "landing-app": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ]
+   ],
+   "node-build-scripts": [
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "select": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "stylelint-plugin": [
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "stylelint",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "table": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ]
+   ],
+   "table-dev-app": [
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ]
+   ],
+   "test-commons": [
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "npm-run-all",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ],
+   "tslint-config": [
+    [
+     "typescript",
+     "scope"
+    ]
+   ],
+   "webpack-build-scripts": [
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "swc",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "chromatic",
+  "css",
+  "dependabot",
+  "eslint",
+  "github.actions",
+  "handlebars",
+  "husky",
+  "javascript",
+  "jsdom",
+  "jsx",
+  "lint-staged",
+  "marked",
+  "momentjs",
+  "monacoeditor",
+  "nodejs",
+  "npm-run-all",
+  "nvm",
+  "nxjs",
+  "pnpm",
+  "postcss",
+  "prettier",
+  "react",
+  "react-dom",
+  "sass",
+  "scss",
+  "storybook",
+  "stylelint",
+  "swc",
+  "testinglibrary",
+  "typescript",
+  "vite",
+  "vitest",
+  "webpack"
+ ]
+}

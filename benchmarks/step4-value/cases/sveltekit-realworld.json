@@ -1,0 +1,124 @@
+{
+ "commit": "df796708040f5200ec572b28ab7f88ecee5794dd",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 10,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "css",
+    "googlefonts",
+    "ionicons",
+    "javascript",
+    "marked",
+    "nodejs",
+    "nvm",
+    "pnpm",
+    "prettier",
+    "sveltejs",
+    "sveltekit",
+    "typescript",
+    "vite"
+   ],
+   "tool": "pnpm",
+   "unit": "sveltekit-realworld"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "sveltekit-realworld": [
+    [
+     "googlefonts",
+     "scope"
+    ],
+    [
+     "ionicons",
+     "scope"
+    ],
+    [
+     "marked",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "sveltejs",
+     "scope"
+    ],
+    [
+     "sveltekit",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "sveltekit-realworld": [
+    [
+     "googlefonts",
+     "scope"
+    ],
+    [
+     "ionicons",
+     "scope"
+    ],
+    [
+     "marked",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "sveltejs",
+     "scope"
+    ],
+    [
+     "sveltekit",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "css",
+  "googlefonts",
+  "ionicons",
+  "javascript",
+  "marked",
+  "nodejs",
+  "nvm",
+  "pnpm",
+  "prettier",
+  "sveltejs",
+  "sveltekit",
+  "typescript",
+  "vite"
+ ]
+}

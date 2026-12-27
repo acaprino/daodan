@@ -1,0 +1,246 @@
+{
+ "commit": "0876258a61b1fbb96bf29543b4327e50195352e6",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "src/Files.App.Launcher",
+   "signal": false,
+   "technologies": [
+    "cplusplus",
+    "msbuild"
+   ],
+   "tool": "msbuild",
+   "unit": "Files.App.Launcher"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "src/Files.App.OpenDialog",
+   "signal": false,
+   "technologies": [
+    "c",
+    "cplusplus",
+    "msbuild"
+   ],
+   "tool": "msbuild",
+   "unit": "Files.App.OpenDialog"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "src/Files.App.OpenDialog",
+   "signal": false,
+   "technologies": [
+    "c",
+    "cplusplus",
+    "msbuild"
+   ],
+   "tool": "msbuild",
+   "unit": "Files.App.OpenDialog.Win32"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "src/Files.App.SaveDialog",
+   "signal": false,
+   "technologies": [
+    "c",
+    "cplusplus",
+    "msbuild"
+   ],
+   "tool": "msbuild",
+   "unit": "Files.App.SaveDialog"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "src/Files.App.SaveDialog",
+   "signal": false,
+   "technologies": [
+    "c",
+    "cplusplus",
+    "msbuild"
+   ],
+   "tool": "msbuild",
+   "unit": "Files.App.SaveDialog.Win32"
+  },
+  {
+   "described": false,
+   "libraries": 101,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "crowdin",
+    "csharp",
+    "dependabot",
+    "dotnet",
+    "github.actions",
+    "msbuild",
+    "mstest",
+    "nuget",
+    "winui"
+   ],
+   "tool": null,
+   "unit": "files-winui"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "files-winui": [
+    [
+     "github-actions:Azure/artifact-signing-action",
+     "omission"
+    ],
+    [
+     "github-actions:NuGet/setup-nuget",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:microsoft/setup-msbuild",
+     "omission"
+    ],
+    [
+     "github-actions:ryand56/r2-upload-action",
+     "omission"
+    ],
+    [
+     "mstest",
+     "scope"
+    ],
+    [
+     "nuget:CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator",
+     "omission"
+    ],
+    [
+     "nuget:CommunityToolkit.WinUI.Extensions",
+     "omission"
+    ],
+    [
+     "nuget:DiscUtils.Udf",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Extensions.Logging",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Windows.CsWin32",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Windows.CsWinRT",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Windows.SDK.BuildTools",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.WindowsAppSDK",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.WindowsAppSDK.ML",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.WindowsAppSDK.Widgets",
+     "omission"
+    ],
+    [
+     "nuget:System.Drawing.Common",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "files-winui": [
+    [
+     "github-actions:Azure/artifact-signing-action",
+     "omission"
+    ],
+    [
+     "github-actions:NuGet/setup-nuget",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-dotnet",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:microsoft/setup-msbuild",
+     "omission"
+    ],
+    [
+     "github-actions:ryand56/r2-upload-action",
+     "omission"
+    ],
+    [
+     "mstest",
+     "scope"
+    ],
+    [
+     "nuget:CommunityToolkit.Labs.WinUI.DependencyPropertyGenerator",
+     "omission"
+    ],
+    [
+     "nuget:CommunityToolkit.WinUI.Extensions",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Windows.CsWinRT",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.WindowsAppSDK.ML",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "windows"
+  ]
+ },
+ "technologies": [
+  "c",
+  "cplusplus",
+  "crowdin",
+  "csharp",
+  "dependabot",
+  "dotnet",
+  "github.actions",
+  "msbuild",
+  "mstest",
+  "nuget",
+  "winui"
+ ]
+}

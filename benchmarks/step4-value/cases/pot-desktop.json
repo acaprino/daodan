@@ -1,0 +1,242 @@
+{
+ "commit": "594d32ede96acd106b0256deaa8bb440ffcdff40",
+ "mentioned": [
+  "geminiai",
+  "github",
+  "openai"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 81,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "cargo",
+    "crates-io",
+    "css",
+    "docker",
+    "github.actions",
+    "i18next",
+    "javascript",
+    "jsx",
+    "nodejs",
+    "ollama",
+    "pnpm",
+    "postcss",
+    "prettier",
+    "react",
+    "react-dom",
+    "reacticons",
+    "reactrouterdom",
+    "reqwest",
+    "rust",
+    "serde",
+    "serde-json",
+    "tailwind",
+    "tauri",
+    "typescript",
+    "vite"
+   ],
+   "tool": null,
+   "unit": "pot-desktop"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "geminiai": 2,
+   "github": 4,
+   "openai": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "pot-desktop": [
+    [
+     "i18next",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "rust",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tauri",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "pot-desktop": [
+    [
+     "i18next",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "postcss",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reacticons",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "rust",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tailwind",
+     "scope"
+    ],
+    [
+     "tauri",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "webview"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "cargo",
+  "crates-io",
+  "css",
+  "docker",
+  "github.actions",
+  "i18next",
+  "javascript",
+  "jsx",
+  "nodejs",
+  "ollama",
+  "pnpm",
+  "postcss",
+  "prettier",
+  "react",
+  "react-dom",
+  "reacticons",
+  "reactrouterdom",
+  "reqwest",
+  "rust",
+  "serde",
+  "serde-json",
+  "tailwind",
+  "tauri",
+  "typescript",
+  "vite"
+ ]
+}

@@ -1,0 +1,229 @@
+{
+ "commit": "6b956a6d4a89a676059d83a0b0e59d7165d5f266",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "docs",
+   "signal": true,
+   "technologies": [],
+   "tool": "pnpm",
+   "unit": "docs"
+  },
+  {
+   "described": false,
+   "libraries": 135,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "css",
+    "docker",
+    "docker-compose",
+    "eslint",
+    "github.actions",
+    "javascript",
+    "netlify",
+    "nodejs",
+    "nuxtjs",
+    "nvm",
+    "pinia",
+    "pnpm",
+    "prettier",
+    "renovate",
+    "tiptap",
+    "typescript",
+    "unocss",
+    "upstash",
+    "upstash.redis",
+    "vercel",
+    "vercel.kv",
+    "vite",
+    "vitest",
+    "vue",
+    "vuejs"
+   ],
+   "tool": "pnpm",
+   "unit": "elk"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "elk": [
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "nuxtjs",
+     "scope"
+    ],
+    [
+     "pinia",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "tiptap",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "unocss",
+     "scope"
+    ],
+    [
+     "upstash",
+     "scope"
+    ],
+    [
+     "upstash.redis",
+     "scope"
+    ],
+    [
+     "vercel",
+     "scope"
+    ],
+    [
+     "vercel.kv",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "vue",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "elk": [
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "nuxtjs",
+     "scope"
+    ],
+    [
+     "pinia",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "tiptap",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "unocss",
+     "scope"
+    ],
+    [
+     "upstash",
+     "scope"
+    ],
+    [
+     "upstash.redis",
+     "scope"
+    ],
+    [
+     "vercel",
+     "scope"
+    ],
+    [
+     "vercel.kv",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "vue",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "css",
+  "docker",
+  "docker-compose",
+  "eslint",
+  "github.actions",
+  "javascript",
+  "netlify",
+  "nodejs",
+  "nuxtjs",
+  "nvm",
+  "pinia",
+  "pnpm",
+  "prettier",
+  "renovate",
+  "tiptap",
+  "typescript",
+  "unocss",
+  "upstash",
+  "upstash.redis",
+  "vercel",
+  "vercel.kv",
+  "vite",
+  "vitest",
+  "vue",
+  "vuejs"
+ ]
+}

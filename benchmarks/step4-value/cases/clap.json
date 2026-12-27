@@ -1,0 +1,120 @@
+{
+ "commit": "275db34ea9ac56b0f07bba784ab77a535bb492cc",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 61,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "crates-io",
+    "github.actions",
+    "make",
+    "python",
+    "renovate",
+    "rust"
+   ],
+   "tool": null,
+   "unit": "clap"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "clap": [
+    [
+     "crates:anstyle",
+     "omission"
+    ],
+    [
+     "crates:automod",
+     "omission"
+    ],
+    [
+     "crates:completest",
+     "omission"
+    ],
+    [
+     "crates:shlex",
+     "omission"
+    ],
+    [
+     "crates:snapbox",
+     "omission"
+    ],
+    [
+     "crates:trycmd",
+     "omission"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:taiki-e/install-action",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "clap": [
+    [
+     "crates:anstyle",
+     "omission"
+    ],
+    [
+     "crates:automod",
+     "omission"
+    ],
+    [
+     "crates:completest",
+     "omission"
+    ],
+    [
+     "crates:shlex",
+     "omission"
+    ],
+    [
+     "crates:snapbox",
+     "omission"
+    ],
+    [
+     "crates:trycmd",
+     "omission"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:taiki-e/install-action",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "cargo",
+  "crates-io",
+  "github.actions",
+  "make",
+  "python",
+  "renovate",
+  "rust"
+ ]
+}

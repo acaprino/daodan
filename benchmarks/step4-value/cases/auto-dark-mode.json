@@ -1,0 +1,110 @@
+{
+ "commit": "a199a26bdb9c4a2ad0c957248ccd3761909cf5e9",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 51,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "crates-io",
+    "crowdin",
+    "csharp",
+    "dotnet",
+    "github.actions",
+    "msbuild",
+    "nuget",
+    "reqwest",
+    "rust",
+    "winforms",
+    "winui"
+   ],
+   "tool": null,
+   "unit": "auto-dark-mode"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "auto-dark-mode": [
+    [
+     "crates:static_vcruntime",
+     "omission"
+    ],
+    [
+     "crates:windows",
+     "omission"
+    ],
+    [
+     "crates:winres",
+     "omission"
+    ],
+    [
+     "nuget:NLog",
+     "omission"
+    ],
+    [
+     "nuget:System.Drawing.Common",
+     "omission"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "auto-dark-mode": [
+    [
+     "crates:static_vcruntime",
+     "omission"
+    ],
+    [
+     "crates:windows",
+     "omission"
+    ],
+    [
+     "crates:winres",
+     "omission"
+    ],
+    [
+     "nuget:NLog",
+     "omission"
+    ],
+    [
+     "nuget:System.Drawing.Common",
+     "omission"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "windows"
+  ]
+ },
+ "technologies": [
+  "cargo",
+  "crates-io",
+  "crowdin",
+  "csharp",
+  "dotnet",
+  "github.actions",
+  "msbuild",
+  "nuget",
+  "reqwest",
+  "rust",
+  "winforms",
+  "winui"
+ ]
+}

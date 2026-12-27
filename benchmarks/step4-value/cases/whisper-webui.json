@@ -1,0 +1,216 @@
+{
+ "commit": "c3bb3b18e959826b28b1192486a8d5b361b6a4e0",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 15,
+   "root": "backend",
+   "signal": true,
+   "technologies": [
+    "docker",
+    "docker-compose",
+    "ffmpeg",
+    "gradio",
+    "matplotlib",
+    "pip",
+    "pydantic",
+    "python",
+    "sqlalchemy",
+    "sqlmodel",
+    "uvicorn"
+   ],
+   "tool": "python",
+   "unit": "backend"
+  },
+  {
+   "described": false,
+   "libraries": 12,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "docker",
+    "docker-compose",
+    "ffmpeg",
+    "github.actions",
+    "gradio",
+    "pip",
+    "python"
+   ],
+   "tool": null,
+   "unit": "whisper-webui"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "backend": [
+    [
+     "ffmpeg",
+     "scope"
+    ],
+    [
+     "gradio",
+     "scope"
+    ],
+    [
+     "matplotlib",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "pydantic",
+     "scope"
+    ],
+    [
+     "sqlalchemy",
+     "scope"
+    ],
+    [
+     "sqlmodel",
+     "scope"
+    ],
+    [
+     "uvicorn",
+     "scope"
+    ]
+   ],
+   "whisper-webui": [
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "ffmpeg",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:docker/build-push-action",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-buildx-action",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-qemu-action",
+     "omission"
+    ],
+    [
+     "gradio",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "backend": [
+    [
+     "ffmpeg",
+     "scope"
+    ],
+    [
+     "gradio",
+     "scope"
+    ],
+    [
+     "matplotlib",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "pydantic",
+     "scope"
+    ],
+    [
+     "sqlalchemy",
+     "scope"
+    ],
+    [
+     "sqlmodel",
+     "scope"
+    ],
+    [
+     "uvicorn",
+     "scope"
+    ]
+   ],
+   "whisper-webui": [
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "ffmpeg",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:docker/build-push-action",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-buildx-action",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-qemu-action",
+     "omission"
+    ],
+    [
+     "gradio",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "docker",
+  "docker-compose",
+  "ffmpeg",
+  "github.actions",
+  "gradio",
+  "matplotlib",
+  "pip",
+  "pydantic",
+  "python",
+  "sqlalchemy",
+  "sqlmodel",
+  "uvicorn"
+ ]
+}

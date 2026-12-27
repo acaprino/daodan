@@ -1,0 +1,132 @@
+{
+ "commit": "a54dd89573168e82e0746048ffbce06221941f49",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 48,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "cobra",
+    "dependabot",
+    "docker",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "helm",
+    "kubernetes",
+    "make",
+    "testify",
+    "travisci"
+   ],
+   "tool": null,
+   "unit": "k9s"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "k9s": [
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:actions/stale",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "helm",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "k9s": [
+    [
+     "cobra",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:actions/stale",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "helm",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "cobra",
+  "dependabot",
+  "docker",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "helm",
+  "kubernetes",
+  "make",
+  "testify",
+  "travisci"
+ ]
+}

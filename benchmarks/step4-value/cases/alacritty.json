@@ -1,0 +1,184 @@
+{
+ "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 64,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "cargo",
+    "clap",
+    "crates-io",
+    "github.actions",
+    "make",
+    "rust",
+    "serde",
+    "serde-json",
+    "tempfile-rust",
+    "windows-rs"
+   ],
+   "tool": null,
+   "unit": "alacritty"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "alacritty": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "crates:bitflags",
+     "omission"
+    ],
+    [
+     "crates:home",
+     "omission"
+    ],
+    [
+     "crates:libc",
+     "omission"
+    ],
+    [
+     "crates:log",
+     "omission"
+    ],
+    [
+     "crates:parking_lot",
+     "omission"
+    ],
+    [
+     "crates:polling",
+     "omission"
+    ],
+    [
+     "crates:signal-hook",
+     "omission"
+    ],
+    [
+     "crates:toml",
+     "omission"
+    ],
+    [
+     "crates:toml_edit",
+     "omission"
+    ],
+    [
+     "crates:unicode-width",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tempfile-rust",
+     "scope"
+    ],
+    [
+     "windows-rs",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "alacritty": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "crates:bitflags",
+     "omission"
+    ],
+    [
+     "crates:home",
+     "omission"
+    ],
+    [
+     "crates:libc",
+     "omission"
+    ],
+    [
+     "crates:log",
+     "omission"
+    ],
+    [
+     "crates:parking_lot",
+     "omission"
+    ],
+    [
+     "crates:polling",
+     "omission"
+    ],
+    [
+     "crates:signal-hook",
+     "omission"
+    ],
+    [
+     "crates:toml",
+     "omission"
+    ],
+    [
+     "crates:toml_edit",
+     "omission"
+    ],
+    [
+     "crates:unicode-width",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tempfile-rust",
+     "scope"
+    ],
+    [
+     "windows-rs",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "cargo",
+  "clap",
+  "crates-io",
+  "github.actions",
+  "make",
+  "rust",
+  "serde",
+  "serde-json",
+  "tempfile-rust",
+  "windows-rs"
+ ]
+}

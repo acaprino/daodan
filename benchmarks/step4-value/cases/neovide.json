@@ -1,0 +1,180 @@
+{
+ "commit": "89ef6d59254cd546e7f12ddf7ef75fe74575d095",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 104,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "cargo-nextest",
+    "clap",
+    "crates-io",
+    "css",
+    "docker",
+    "github.actions",
+    "github.pages",
+    "javascript",
+    "rust",
+    "serde",
+    "serde-json",
+    "tokio"
+   ],
+   "tool": null,
+   "unit": "neovide"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "neovide": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "github-actions:KyleMayes/install-llvm-action",
+     "omission"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:cargo-bins/cargo-binstall",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "github-actions:indygreg/apple-code-sign-action",
+     "omission"
+    ],
+    [
+     "github-actions:rhysd/action-setup-vim",
+     "omission"
+    ],
+    [
+     "github-actions:seanmiddleditch/gha-setup-ninja",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "neovide": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "github-actions:KyleMayes/install-llvm-action",
+     "omission"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/download-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:cargo-bins/cargo-binstall",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "github-actions:indygreg/apple-code-sign-action",
+     "omission"
+    ],
+    [
+     "github-actions:rhysd/action-setup-vim",
+     "omission"
+    ],
+    [
+     "github-actions:seanmiddleditch/gha-setup-ninja",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "cargo",
+  "cargo-nextest",
+  "clap",
+  "crates-io",
+  "css",
+  "docker",
+  "github.actions",
+  "github.pages",
+  "javascript",
+  "rust",
+  "serde",
+  "serde-json",
+  "tokio"
+ ]
+}

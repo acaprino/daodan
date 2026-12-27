@@ -1,0 +1,281 @@
+{
+ "commit": "4f4cbfe291d7e85c03fceb02743daeb38d9f7757",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 46,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "cargo",
+    "clap",
+    "crates-io",
+    "css",
+    "dependabot",
+    "docker",
+    "docusaurus",
+    "elixir",
+    "github.actions",
+    "grafana",
+    "javascript",
+    "make",
+    "nix",
+    "nodejs",
+    "npm",
+    "opentelemetry",
+    "postgresql",
+    "react",
+    "react-dom",
+    "rust",
+    "tokio",
+    "tracing"
+   ],
+   "tool": null,
+   "unit": "teslamate@."
+  },
+  {
+   "described": false,
+   "libraries": 50,
+   "root": "elixir",
+   "signal": false,
+   "technologies": [
+    "bulma",
+    "ecto",
+    "elixir",
+    "esbuild",
+    "exunit",
+    "javascript",
+    "mix",
+    "nodejs",
+    "npm",
+    "phoenix",
+    "phoenix-liveview",
+    "postgresql",
+    "sass",
+    "scss"
+   ],
+   "tool": "mix",
+   "unit": "teslamate@elixir"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 3
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "teslamate@.": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "docusaurus",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dataaxiom/ghcr-cleanup-action",
+     "omission"
+    ],
+    [
+     "grafana",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ]
+   ],
+   "teslamate@elixir": [
+    [
+     "bulma",
+     "scope"
+    ],
+    [
+     "ecto",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "exunit",
+     "scope"
+    ],
+    [
+     "phoenix",
+     "scope"
+    ],
+    [
+     "phoenix-liveview",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "teslamate@.": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "docusaurus",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dataaxiom/ghcr-cleanup-action",
+     "omission"
+    ],
+    [
+     "grafana",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ]
+   ],
+   "teslamate@elixir": [
+    [
+     "bulma",
+     "scope"
+    ],
+    [
+     "ecto",
+     "scope"
+    ],
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "exunit",
+     "scope"
+    ],
+    [
+     "phoenix",
+     "scope"
+    ],
+    [
+     "phoenix-liveview",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "bulma",
+  "cargo",
+  "clap",
+  "crates-io",
+  "css",
+  "dependabot",
+  "docker",
+  "docusaurus",
+  "ecto",
+  "elixir",
+  "esbuild",
+  "exunit",
+  "github.actions",
+  "grafana",
+  "javascript",
+  "make",
+  "mix",
+  "nix",
+  "nodejs",
+  "npm",
+  "opentelemetry",
+  "phoenix",
+  "phoenix-liveview",
+  "postgresql",
+  "react",
+  "react-dom",
+  "rust",
+  "sass",
+  "scss",
+  "tokio",
+  "tracing"
+ ]
+}

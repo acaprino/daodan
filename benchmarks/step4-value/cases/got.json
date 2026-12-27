@@ -1,0 +1,100 @@
+{
+ "commit": "c196ad006b5c5c21717bafb93a384e68d2f33998",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 47,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "axios",
+    "express",
+    "github.actions",
+    "node-test",
+    "nodejs",
+    "typescript",
+    "xo"
+   ],
+   "tool": null,
+   "unit": "got"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 4
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "got": [
+    [
+     "axios",
+     "scope"
+    ],
+    [
+     "express",
+     "scope"
+    ],
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "xo",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "got": [
+    [
+     "axios",
+     "scope"
+    ],
+    [
+     "express",
+     "scope"
+    ],
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "xo",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "axios",
+  "express",
+  "github.actions",
+  "node-test",
+  "nodejs",
+  "typescript",
+  "xo"
+ ]
+}

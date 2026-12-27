@@ -1,0 +1,118 @@
+{
+ "commit": "7cf260745675e41f92e7436d3777aafdab9dad9f",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 17,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "anthropic",
+    "devcontainers",
+    "github.actions",
+    "langchain",
+    "mypy",
+    "openai",
+    "pre-commit",
+    "pytest",
+    "python",
+    "streamlit"
+   ],
+   "tool": "python",
+   "unit": "streamlit-llm-examples"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "streamlit-llm-examples": [
+    [
+     "anthropic",
+     "scope"
+    ],
+    [
+     "langchain",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "openai",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "streamlit",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "streamlit-llm-examples": [
+    [
+     "anthropic",
+     "scope"
+    ],
+    [
+     "langchain",
+     "scope"
+    ],
+    [
+     "mypy",
+     "scope"
+    ],
+    [
+     "openai",
+     "scope"
+    ],
+    [
+     "pre-commit",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "streamlit",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "anthropic",
+  "devcontainers",
+  "github.actions",
+  "langchain",
+  "mypy",
+  "openai",
+  "pre-commit",
+  "pytest",
+  "python",
+  "streamlit"
+ ]
+}

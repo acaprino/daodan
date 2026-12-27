@@ -1,0 +1,118 @@
+{
+ "commit": "eb4d4b52e5a0cf794e915ac2a62f0b0e3c631fa8",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 29,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "codecov",
+    "dependabot",
+    "github.actions",
+    "github.codeql",
+    "golang",
+    "golangcilint",
+    "make",
+    "mongodb",
+    "protobuf",
+    "testify"
+   ],
+   "tool": null,
+   "unit": "gin"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "gin": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "mongodb",
+     "scope"
+    ],
+    [
+     "protobuf",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "gin": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github.codeql",
+     "scope"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "mongodb",
+     "scope"
+    ],
+    [
+     "protobuf",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "codecov",
+  "dependabot",
+  "github.actions",
+  "github.codeql",
+  "golang",
+  "golangcilint",
+  "make",
+  "mongodb",
+  "protobuf",
+  "testify"
+ ]
+}

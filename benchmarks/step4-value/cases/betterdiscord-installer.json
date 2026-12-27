@@ -1,0 +1,180 @@
+{
+ "commit": "ee51577234459dff98cd206cbaf78dae70b9b9d6",
+ "mentioned": [
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 37,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "bunsh",
+    "css",
+    "eslint",
+    "github.actions",
+    "golang",
+    "javascript",
+    "jsdom",
+    "nodejs",
+    "sveltejs",
+    "sveltekit",
+    "task",
+    "testinglibrary",
+    "typescript",
+    "vite",
+    "vitest",
+    "wails"
+   ],
+   "tool": null,
+   "unit": "betterdiscord-installer"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "github": 3
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "betterdiscord-installer": [
+    [
+     "bunsh",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:goreleaser/goreleaser-action",
+     "omission"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "sveltejs",
+     "scope"
+    ],
+    [
+     "sveltekit",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "wails",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "betterdiscord-installer": [
+    [
+     "bunsh",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:goreleaser/goreleaser-action",
+     "omission"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "sveltejs",
+     "scope"
+    ],
+    [
+     "sveltekit",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "wails",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "webview"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "bunsh",
+  "css",
+  "eslint",
+  "github.actions",
+  "golang",
+  "javascript",
+  "jsdom",
+  "nodejs",
+  "sveltejs",
+  "sveltekit",
+  "task",
+  "testinglibrary",
+  "typescript",
+  "vite",
+  "vitest",
+  "wails"
+ ]
+}

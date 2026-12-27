@@ -1,0 +1,138 @@
+{
+ "commit": "ead4e04ba7c6a49654649131e587133b1d9f3eca",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 26,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "microsoft-sql-server",
+    "mysql",
+    "postgresql",
+    "testify",
+    "tidb"
+   ],
+   "tool": null,
+   "unit": "gorm"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "gorm": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:actions/stale",
+     "omission"
+    ],
+    [
+     "go:github.com/jinzhu/now",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "microsoft-sql-server",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "tidb",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "gorm": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:actions/stale",
+     "omission"
+    ],
+    [
+     "go:github.com/jinzhu/now",
+     "omission"
+    ],
+    [
+     "golangcilint",
+     "scope"
+    ],
+    [
+     "microsoft-sql-server",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "testify",
+     "scope"
+    ],
+    [
+     "tidb",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "microsoft-sql-server",
+  "mysql",
+  "postgresql",
+  "testify",
+  "tidb"
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "commit": "1173bdc568a6d339b45cf24a6a9c5c2f6847f42d",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 13,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "bash",
+    "github.actions",
+    "gradle",
+    "jackson",
+    "java",
+    "javascript",
+    "kotlin",
+    "testng",
+    "travisci"
+   ],
+   "tool": null,
+   "unit": "klaxon"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "klaxon": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:gradle/wrapper-validation-action",
+     "omission"
+    ],
+    [
+     "jackson",
+     "scope"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.jvm",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin",
+     "omission"
+    ]
+   ]
+  },
+  "sent": {
+   "klaxon": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:gradle/wrapper-validation-action",
+     "omission"
+    ],
+    [
+     "jackson",
+     "scope"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.jvm",
+     "omission"
+    ],
+    [
+     "maven:org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin",
+     "omission"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "github.actions",
+  "gradle",
+  "jackson",
+  "java",
+  "javascript",
+  "kotlin",
+  "testng",
+  "travisci"
+ ]
+}

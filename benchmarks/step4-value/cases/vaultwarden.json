@@ -1,0 +1,266 @@
+{
+ "commit": "2b31cea14776d398dffe37056c27d22393a31eb9",
+ "mentioned": [
+  "duckduckgo-icons",
+  "github"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 107,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "cargo",
+    "crates-io",
+    "css",
+    "dieselrs",
+    "docker",
+    "docker-compose",
+    "dotenv",
+    "github.actions",
+    "javascript",
+    "keycloak",
+    "make",
+    "mariadb",
+    "mysql",
+    "nodejs",
+    "npm",
+    "playwright",
+    "postgresql",
+    "python",
+    "reqwest",
+    "rocket",
+    "rust",
+    "rustls",
+    "serde",
+    "serde-json",
+    "sqlite",
+    "tokio",
+    "tracing",
+    "typescript"
+   ],
+   "tool": null,
+   "unit": "vaultwarden"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "duckduckgo-icons": 1,
+   "github": 3
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "vaultwarden": [
+    [
+     "dieselrs",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-buildx-action",
+     "omission"
+    ],
+    [
+     "keycloak",
+     "scope"
+    ],
+    [
+     "mariadb",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "rocket",
+     "scope"
+    ],
+    [
+     "rustls",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "vaultwarden": [
+    [
+     "dieselrs",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-buildx-action",
+     "omission"
+    ],
+    [
+     "keycloak",
+     "scope"
+    ],
+    [
+     "mariadb",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "reqwest",
+     "scope"
+    ],
+    [
+     "rocket",
+     "scope"
+    ],
+    [
+     "rustls",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "serde-json",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "tokio",
+     "scope"
+    ],
+    [
+     "tracing",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "bash",
+  "cargo",
+  "crates-io",
+  "css",
+  "dieselrs",
+  "docker",
+  "docker-compose",
+  "dotenv",
+  "github.actions",
+  "javascript",
+  "keycloak",
+  "make",
+  "mariadb",
+  "mysql",
+  "nodejs",
+  "npm",
+  "playwright",
+  "postgresql",
+  "python",
+  "reqwest",
+  "rocket",
+  "rust",
+  "rustls",
+  "serde",
+  "serde-json",
+  "sqlite",
+  "tokio",
+  "tracing",
+  "typescript"
+ ]
+}

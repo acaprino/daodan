@@ -1,0 +1,194 @@
+{
+ "commit": "3e03c25138df4321143c4fbd1a99468ff375ebb2",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 44,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "axios",
+    "concurrently",
+    "create-react-app",
+    "css",
+    "dotenv",
+    "express",
+    "javascript",
+    "jsx",
+    "kubernetes",
+    "nodejs",
+    "npm",
+    "prettier",
+    "react",
+    "react-dom",
+    "reactrouterdom",
+    "redux",
+    "sequelize",
+    "sqlite",
+    "testinglibrary",
+    "typescript"
+   ],
+   "tool": null,
+   "unit": "flame"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "flame": [
+    [
+     "axios",
+     "scope"
+    ],
+    [
+     "concurrently",
+     "scope"
+    ],
+    [
+     "create-react-app",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "express",
+     "scope"
+    ],
+    [
+     "kubernetes",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "redux",
+     "scope"
+    ],
+    [
+     "sequelize",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "flame": [
+    [
+     "axios",
+     "scope"
+    ],
+    [
+     "concurrently",
+     "scope"
+    ],
+    [
+     "create-react-app",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "express",
+     "scope"
+    ],
+    [
+     "kubernetes",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "redux",
+     "scope"
+    ],
+    [
+     "sequelize",
+     "scope"
+    ],
+    [
+     "sqlite",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "axios",
+  "concurrently",
+  "create-react-app",
+  "css",
+  "dotenv",
+  "express",
+  "javascript",
+  "jsx",
+  "kubernetes",
+  "nodejs",
+  "npm",
+  "prettier",
+  "react",
+  "react-dom",
+  "reactrouterdom",
+  "redux",
+  "sequelize",
+  "sqlite",
+  "testinglibrary",
+  "typescript"
+ ]
+}

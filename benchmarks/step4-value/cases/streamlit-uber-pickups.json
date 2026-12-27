@@ -1,0 +1,46 @@
+{
+ "commit": "62fa70f59da265450b97429e9bfae99b85bcacdd",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 1,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "python",
+    "streamlit"
+   ],
+   "tool": "python",
+   "unit": "streamlit-uber-pickups"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "streamlit-uber-pickups": [
+    [
+     "streamlit",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "streamlit-uber-pickups": [
+    [
+     "streamlit",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "python",
+  "streamlit"
+ ]
+}

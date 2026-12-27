@@ -1,0 +1,220 @@
+{
+ "commit": "32c45669032342cf9b95d5758af47a0d93de0ad7",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 53,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "click",
+    "github.actions",
+    "golang",
+    "grpc",
+    "hatch",
+    "hatchling",
+    "httpx",
+    "jinja",
+    "make",
+    "mkdocs",
+    "mkdocs-material",
+    "protobuf",
+    "pydantic",
+    "pypi",
+    "pytest",
+    "pytest-cov",
+    "python",
+    "pyyaml",
+    "scss",
+    "textual",
+    "uv"
+   ],
+   "tool": null,
+   "unit": "posting"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "posting": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:goreleaser/goreleaser-action",
+     "omission"
+    ],
+    [
+     "github-actions:py-cov-action/python-coverage-comment-action",
+     "omission"
+    ],
+    [
+     "grpc",
+     "scope"
+    ],
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "httpx",
+     "scope"
+    ],
+    [
+     "jinja",
+     "scope"
+    ],
+    [
+     "mkdocs",
+     "scope"
+    ],
+    [
+     "mkdocs-material",
+     "scope"
+    ],
+    [
+     "protobuf",
+     "scope"
+    ],
+    [
+     "pydantic",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "pyyaml",
+     "scope"
+    ],
+    [
+     "textual",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "posting": [
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:goreleaser/goreleaser-action",
+     "omission"
+    ],
+    [
+     "github-actions:py-cov-action/python-coverage-comment-action",
+     "omission"
+    ],
+    [
+     "grpc",
+     "scope"
+    ],
+    [
+     "hatchling",
+     "scope"
+    ],
+    [
+     "httpx",
+     "scope"
+    ],
+    [
+     "jinja",
+     "scope"
+    ],
+    [
+     "mkdocs",
+     "scope"
+    ],
+    [
+     "mkdocs-material",
+     "scope"
+    ],
+    [
+     "protobuf",
+     "scope"
+    ],
+    [
+     "pydantic",
+     "scope"
+    ],
+    [
+     "pytest",
+     "scope"
+    ],
+    [
+     "pytest-cov",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "pyyaml",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "tui"
+  ]
+ },
+ "technologies": [
+  "click",
+  "github.actions",
+  "golang",
+  "grpc",
+  "hatch",
+  "hatchling",
+  "httpx",
+  "jinja",
+  "make",
+  "mkdocs",
+  "mkdocs-material",
+  "protobuf",
+  "pydantic",
+  "pypi",
+  "pytest",
+  "pytest-cov",
+  "python",
+  "pyyaml",
+  "scss",
+  "textual",
+  "uv"
+ ]
+}

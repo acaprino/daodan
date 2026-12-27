@@ -1,0 +1,70 @@
+{
+ "commit": "413994cb92cc3e895203ac02dae7aa7b75c01e76",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 13,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "github.actions",
+    "javascript",
+    "node-test",
+    "nodejs",
+    "typescript",
+    "xo"
+   ],
+   "tool": null,
+   "unit": "ora"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "ora": [
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "xo",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "ora": [
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "xo",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "github.actions",
+  "javascript",
+  "node-test",
+  "nodejs",
+  "typescript",
+  "xo"
+ ]
+}

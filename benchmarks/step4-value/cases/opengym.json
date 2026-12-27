@@ -1,0 +1,388 @@
+{
+ "commit": "e4a68a94c42a3c17cbd560d66ce2e46a7048ab99",
+ "mentioned": [
+  "geminiai",
+  "github",
+  "openai",
+  "telegram"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "frontend/ios/App/CueAudioCore",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "CueAudioCore"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "frontend/ios/App/GymReminderCore",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "GymReminderCore"
+  },
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "frontend/ios/App/WatchCore",
+   "signal": false,
+   "technologies": [
+    "swift",
+    "swiftpm"
+   ],
+   "tool": "swiftpm",
+   "unit": "WatchCore"
+  },
+  {
+   "described": false,
+   "libraries": 106,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "android",
+    "bash",
+    "capacitorjs",
+    "compose-for-wear-os",
+    "css",
+    "dependabot",
+    "docker",
+    "docker-compose",
+    "github.actions",
+    "github.pages",
+    "gitlab.ci",
+    "gradle",
+    "helm",
+    "ios",
+    "java",
+    "javascript",
+    "jsx",
+    "junit",
+    "kotlin",
+    "kotlinx-serialization",
+    "kubernetes",
+    "mapkit",
+    "mcp",
+    "nginx",
+    "nix",
+    "node-test",
+    "nodejs",
+    "npm",
+    "openapi",
+    "python",
+    "react",
+    "react-dom",
+    "reactrouterdom",
+    "renovate",
+    "ruby",
+    "swift",
+    "swiftui",
+    "uikit",
+    "vite",
+    "vitest",
+    "xcode",
+    "zod",
+    "zustand"
+   ],
+   "tool": null,
+   "unit": "opengym"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "geminiai": 4,
+   "github": 7,
+   "openai": 8,
+   "telegram": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "CueAudioCore": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "GymReminderCore": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "WatchCore": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "opengym": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "capacitorjs",
+     "scope"
+    ],
+    [
+     "compose-for-wear-os",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/upload-artifact",
+     "omission"
+    ],
+    [
+     "github-actions:docker/build-push-action",
+     "omission"
+    ],
+    [
+     "github-actions:docker/setup-buildx-action",
+     "omission"
+    ],
+    [
+     "github-actions:dorny/paths-filter",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "gradle",
+     "scope"
+    ],
+    [
+     "junit",
+     "scope"
+    ],
+    [
+     "kotlinx-serialization",
+     "scope"
+    ],
+    [
+     "mapkit",
+     "scope"
+    ],
+    [
+     "maven:com.google.android.gms:play-services-wearable",
+     "omission"
+    ],
+    [
+     "mcp",
+     "scope"
+    ],
+    [
+     "nginx",
+     "scope"
+    ],
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "npm:@vitest/coverage-v8",
+     "omission"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "swiftui",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ],
+    [
+     "zod",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "CueAudioCore": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "GymReminderCore": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "WatchCore": [
+    [
+     "swiftpm",
+     "scope"
+    ]
+   ],
+   "opengym": [
+    [
+     "android",
+     "scope"
+    ],
+    [
+     "capacitorjs",
+     "scope"
+    ],
+    [
+     "compose-for-wear-os",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "gradle",
+     "scope"
+    ],
+    [
+     "junit",
+     "scope"
+    ],
+    [
+     "kotlinx-serialization",
+     "scope"
+    ],
+    [
+     "mapkit",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "uikit",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "zustand",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "web",
+   "android"
+  ]
+ },
+ "technologies": [
+  "android",
+  "bash",
+  "capacitorjs",
+  "compose-for-wear-os",
+  "css",
+  "dependabot",
+  "docker",
+  "docker-compose",
+  "github.actions",
+  "github.pages",
+  "gitlab.ci",
+  "gradle",
+  "helm",
+  "ios",
+  "java",
+  "javascript",
+  "jsx",
+  "junit",
+  "kotlin",
+  "kotlinx-serialization",
+  "kubernetes",
+  "mapkit",
+  "mcp",
+  "nginx",
+  "nix",
+  "node-test",
+  "nodejs",
+  "npm",
+  "openapi",
+  "python",
+  "react",
+  "react-dom",
+  "reactrouterdom",
+  "renovate",
+  "ruby",
+  "swift",
+  "swiftpm",
+  "swiftui",
+  "uikit",
+  "vite",
+  "vitest",
+  "xcode",
+  "zod",
+  "zustand"
+ ]
+}

@@ -1,0 +1,208 @@
+{
+ "commit": "a975ef64864354867c88e0ed3a17ba7d17dca752",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 54,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "alembic",
+    "bash",
+    "bootstrap",
+    "click",
+    "docker",
+    "elasticsearch",
+    "flask",
+    "gunicorn",
+    "jinja",
+    "jsdelivr",
+    "pip",
+    "postgresql",
+    "python",
+    "redis",
+    "requests",
+    "rich",
+    "rq",
+    "setuptools",
+    "sqlalchemy"
+   ],
+   "tool": "python",
+   "unit": "microblog"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "microblog": [
+    [
+     "alembic",
+     "scope"
+    ],
+    [
+     "bootstrap",
+     "scope"
+    ],
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "elasticsearch",
+     "scope"
+    ],
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "gunicorn",
+     "scope"
+    ],
+    [
+     "jinja",
+     "scope"
+    ],
+    [
+     "jsdelivr",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "rich",
+     "scope"
+    ],
+    [
+     "rq",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "sqlalchemy",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "microblog": [
+    [
+     "alembic",
+     "scope"
+    ],
+    [
+     "bootstrap",
+     "scope"
+    ],
+    [
+     "click",
+     "scope"
+    ],
+    [
+     "elasticsearch",
+     "scope"
+    ],
+    [
+     "flask",
+     "scope"
+    ],
+    [
+     "gunicorn",
+     "scope"
+    ],
+    [
+     "jinja",
+     "scope"
+    ],
+    [
+     "jsdelivr",
+     "scope"
+    ],
+    [
+     "pip",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "python",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "requests",
+     "scope"
+    ],
+    [
+     "rich",
+     "scope"
+    ],
+    [
+     "rq",
+     "scope"
+    ],
+    [
+     "setuptools",
+     "scope"
+    ],
+    [
+     "sqlalchemy",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "alembic",
+  "bash",
+  "bootstrap",
+  "click",
+  "docker",
+  "elasticsearch",
+  "flask",
+  "gunicorn",
+  "jinja",
+  "jsdelivr",
+  "pip",
+  "postgresql",
+  "python",
+  "redis",
+  "requests",
+  "rich",
+  "rq",
+  "setuptools",
+  "sqlalchemy"
+ ]
+}

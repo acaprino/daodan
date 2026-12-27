@@ -1,0 +1,86 @@
+{
+ "commit": "22eb9fa6262c33a2083d64b5de0271aa6948bb92",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 32,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "codecov",
+    "dependabot",
+    "github.actions",
+    "javascript",
+    "jsonschema",
+    "node-test",
+    "nodejs",
+    "npm"
+   ],
+   "tool": null,
+   "unit": "koa"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "koa": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "jsonschema",
+     "scope"
+    ],
+    [
+     "node-test",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "koa": [
+    [
+     "codecov",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "jsonschema",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "codecov",
+  "dependabot",
+  "github.actions",
+  "javascript",
+  "jsonschema",
+  "node-test",
+  "nodejs",
+  "npm"
+ ]
+}

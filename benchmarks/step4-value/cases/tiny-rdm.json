@@ -1,0 +1,216 @@
+{
+ "commit": "c46b9934ff52cb82bc31bdd3738e77832520f1ea",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 59,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "bash",
+    "chartjs",
+    "docker",
+    "docker-compose",
+    "gin",
+    "github.actions",
+    "golang",
+    "javascript",
+    "lodash",
+    "monacoeditor",
+    "nodejs",
+    "npm",
+    "pinia",
+    "prettier",
+    "redis",
+    "sass",
+    "scss",
+    "vite",
+    "vue",
+    "vuejs",
+    "wails"
+   ],
+   "tool": null,
+   "unit": "tiny-rdm"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "tiny-rdm": [
+    [
+     "chartjs",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "gin",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:softprops/action-gh-release",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "lodash",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pinia",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vue",
+     "scope"
+    ],
+    [
+     "wails",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "tiny-rdm": [
+    [
+     "chartjs",
+     "scope"
+    ],
+    [
+     "docker",
+     "scope"
+    ],
+    [
+     "gin",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:actions/setup-go",
+     "omission"
+    ],
+    [
+     "github-actions:softprops/action-gh-release",
+     "omission"
+    ],
+    [
+     "golang",
+     "scope"
+    ],
+    [
+     "lodash",
+     "scope"
+    ],
+    [
+     "monacoeditor",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pinia",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "redis",
+     "scope"
+    ],
+    [
+     "sass",
+     "scope"
+    ],
+    [
+     "vite",
+     "scope"
+    ],
+    [
+     "vue",
+     "scope"
+    ],
+    [
+     "wails",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "webview"
+  ]
+ },
+ "technologies": [
+  "bash",
+  "chartjs",
+  "docker",
+  "docker-compose",
+  "gin",
+  "github.actions",
+  "golang",
+  "javascript",
+  "lodash",
+  "monacoeditor",
+  "nodejs",
+  "npm",
+  "pinia",
+  "prettier",
+  "redis",
+  "sass",
+  "scss",
+  "vite",
+  "vue",
+  "vuejs",
+  "wails"
+ ]
+}

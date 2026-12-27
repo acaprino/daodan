@@ -1,0 +1,552 @@
+{
+ "commit": "0aa66e0026785cf26c5218c30b428df7681a5fe1",
+ "mentioned": [
+  "jina-reader"
+ ],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 11,
+   "root": "agentic_rag",
+   "signal": false,
+   "technologies": [
+    "geminiai",
+    "postgresql",
+    "python",
+    "qdrant",
+    "reflex",
+    "sqlalchemy"
+   ],
+   "tool": "python",
+   "unit": "agentic_rag"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "ai_stock_analyst_agent",
+   "signal": false,
+   "technologies": [
+    "geminiai",
+    "python",
+    "reflex"
+   ],
+   "tool": "python",
+   "unit": "ai_stock_analyst_agent"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "browser_use_locally",
+   "signal": false,
+   "technologies": [
+    "browseruse",
+    "javascript",
+    "ollama",
+    "playwright",
+    "python",
+    "reflex"
+   ],
+   "tool": "python",
+   "unit": "browser_use_locally"
+  },
+  {
+   "described": false,
+   "libraries": 3,
+   "root": "chat_with_github",
+   "signal": false,
+   "technologies": [
+    "ollama",
+    "python",
+    "reflex"
+   ],
+   "tool": "python",
+   "unit": "chat_with_github"
+  },
+  {
+   "described": false,
+   "libraries": 3,
+   "root": "chat_with_pdf_locally",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "ollama",
+    "python",
+    "reflex"
+   ],
+   "tool": "python",
+   "unit": "chat_with_pdf_locally"
+  },
+  {
+   "described": false,
+   "libraries": 3,
+   "root": "deepseek_r1_chatui",
+   "signal": false,
+   "technologies": [
+    "langchain",
+    "ollama",
+    "python",
+    "reflex"
+   ],
+   "tool": "python",
+   "unit": "deepseek_r1_chatui"
+  },
+  {
+   "described": false,
+   "libraries": 5,
+   "root": "deepseek_r1_rag",
+   "signal": false,
+   "technologies": [
+    "javascript",
+    "llamaindex",
+    "ollama",
+    "python",
+    "reflex"
+   ],
+   "tool": "python",
+   "unit": "deepseek_r1_rag"
+  },
+  {
+   "described": false,
+   "libraries": 4,
+   "root": "multi_modal_ai_agent",
+   "signal": false,
+   "technologies": [
+    "geminiai",
+    "python",
+    "reflex"
+   ],
+   "tool": "python",
+   "unit": "multi_modal_ai_agent"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "multi_modal_medical_agent",
+   "signal": false,
+   "technologies": [
+    "geminiai",
+    "pillow",
+    "python",
+    "reflex"
+   ],
+   "tool": "python",
+   "unit": "multi_modal_medical_agent"
+  },
+  {
+   "described": false,
+   "libraries": 3,
+   "root": "news_agent",
+   "signal": false,
+   "technologies": [
+    "python",
+    "reflex"
+   ],
+   "tool": "python",
+   "unit": "news_agent"
+  },
+  {
+   "described": false,
+   "libraries": 3,
+   "root": "open_deep_researcher",
+   "signal": false,
+   "technologies": [
+    "aiohttp",
+    "geminiai",
+    "python",
+    "reflex"
+   ],
+   "tool": "python",
+   "unit": "open_deep_researcher"
+  },
+  {
+   "described": false,
+   "libraries": 2,
+   "root": "rag_app",
+   "signal": false,
+   "technologies": [
+    "geminiai",
+    "python",
+    "reflex"
+   ],
+   "tool": "python",
+   "unit": "rag_app"
+  },
+  {
+   "described": false,
+   "libraries": 6,
+   "root": "rag_with_docling",
+   "signal": false,
+   "technologies": [
+    "llamaindex",
+    "ollama",
+    "python",
+    "reflex"
+   ],
+   "tool": "python",
+   "unit": "rag_with_docling"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {
+   "jina-reader": 1
+  },
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "agentic_rag": [
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "qdrant",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ],
+    [
+     "sqlalchemy",
+     "scope"
+    ]
+   ],
+   "ai_stock_analyst_agent": [
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "browser_use_locally": [
+    [
+     "browseruse",
+     "scope"
+    ],
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "chat_with_github": [
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "chat_with_pdf_locally": [
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "deepseek_r1_chatui": [
+    [
+     "langchain",
+     "scope"
+    ],
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "deepseek_r1_rag": [
+    [
+     "llamaindex",
+     "scope"
+    ],
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "multi_modal_ai_agent": [
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "multi_modal_medical_agent": [
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "pillow",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "news_agent": [
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "open_deep_researcher": [
+    [
+     "aiohttp",
+     "scope"
+    ],
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "rag_app": [
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "rag_with_docling": [
+    [
+     "llamaindex",
+     "scope"
+    ],
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "agentic_rag": [
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "postgresql",
+     "scope"
+    ],
+    [
+     "qdrant",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ],
+    [
+     "sqlalchemy",
+     "scope"
+    ]
+   ],
+   "ai_stock_analyst_agent": [
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "browser_use_locally": [
+    [
+     "browseruse",
+     "scope"
+    ],
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "playwright",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "chat_with_github": [
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "chat_with_pdf_locally": [
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "deepseek_r1_chatui": [
+    [
+     "langchain",
+     "scope"
+    ],
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "deepseek_r1_rag": [
+    [
+     "llamaindex",
+     "scope"
+    ],
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "multi_modal_ai_agent": [
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "multi_modal_medical_agent": [
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "pillow",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "news_agent": [
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "open_deep_researcher": [
+    [
+     "aiohttp",
+     "scope"
+    ],
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "rag_app": [
+    [
+     "geminiai",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ],
+   "rag_with_docling": [
+    [
+     "llamaindex",
+     "scope"
+    ],
+    [
+     "ollama",
+     "scope"
+    ],
+    [
+     "reflex",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "aiohttp",
+  "browseruse",
+  "geminiai",
+  "github.actions",
+  "javascript",
+  "langchain",
+  "llamaindex",
+  "ollama",
+  "pillow",
+  "playwright",
+  "postgresql",
+  "python",
+  "qdrant",
+  "reflex",
+  "sqlalchemy"
+ ]
+}

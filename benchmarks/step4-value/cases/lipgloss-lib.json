@@ -1,0 +1,38 @@
+{
+ "commit": "22b09d7f356617c2ed6f9fa8a4bdd697c04effef",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 17,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "dependabot",
+    "github.actions",
+    "golang",
+    "golangcilint",
+    "task"
+   ],
+   "tool": null,
+   "unit": "lipgloss-lib"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {},
+  "sent": {}
+ },
+ "surfaces": {},
+ "technologies": [
+  "dependabot",
+  "github.actions",
+  "golang",
+  "golangcilint",
+  "task"
+ ]
+}

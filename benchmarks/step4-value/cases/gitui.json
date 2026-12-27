@@ -1,0 +1,236 @@
+{
+ "commit": "d7214eccb3cac52ce3f8d9ca18f218671821eeee",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 98,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "cargo",
+    "clap",
+    "crates-io",
+    "crossterm",
+    "dependabot",
+    "github.actions",
+    "make",
+    "ratatui",
+    "rust",
+    "serde",
+    "tempfile-rust"
+   ],
+   "tool": null,
+   "unit": "gitui"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "gitui": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "crates:bitflags",
+     "omission"
+    ],
+    [
+     "crates:crossbeam-channel",
+     "omission"
+    ],
+    [
+     "crates:dirs",
+     "omission"
+    ],
+    [
+     "crates:easy-cast",
+     "omission"
+    ],
+    [
+     "crates:env_logger",
+     "omission"
+    ],
+    [
+     "crates:fuzzy-matcher",
+     "omission"
+    ],
+    [
+     "crates:git2",
+     "omission"
+    ],
+    [
+     "crates:log",
+     "omission"
+    ],
+    [
+     "crates:pretty_assertions",
+     "omission"
+    ],
+    [
+     "crates:rayon-core",
+     "omission"
+    ],
+    [
+     "crates:shellexpand",
+     "omission"
+    ],
+    [
+     "crates:thiserror",
+     "omission"
+    ],
+    [
+     "crates:unicode-truncate",
+     "omission"
+    ],
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "github-actions:ffurrer2/extract-release-notes",
+     "omission"
+    ],
+    [
+     "github-actions:mislav/bump-homebrew-formula-action",
+     "omission"
+    ],
+    [
+     "github-actions:taiki-e/install-action",
+     "omission"
+    ],
+    [
+     "ratatui",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "tempfile-rust",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "gitui": [
+    [
+     "clap",
+     "scope"
+    ],
+    [
+     "crates:bitflags",
+     "omission"
+    ],
+    [
+     "crates:crossbeam-channel",
+     "omission"
+    ],
+    [
+     "crates:dirs",
+     "omission"
+    ],
+    [
+     "crates:easy-cast",
+     "omission"
+    ],
+    [
+     "crates:fuzzy-matcher",
+     "omission"
+    ],
+    [
+     "crates:log",
+     "omission"
+    ],
+    [
+     "crates:rayon-core",
+     "omission"
+    ],
+    [
+     "crates:shellexpand",
+     "omission"
+    ],
+    [
+     "crates:unicode-truncate",
+     "omission"
+    ],
+    [
+     "crossterm",
+     "scope"
+    ],
+    [
+     "github-actions:Swatinem/rust-cache",
+     "omission"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github-actions:dtolnay/rust-toolchain",
+     "omission"
+    ],
+    [
+     "github-actions:ffurrer2/extract-release-notes",
+     "omission"
+    ],
+    [
+     "github-actions:mislav/bump-homebrew-formula-action",
+     "omission"
+    ],
+    [
+     "github-actions:taiki-e/install-action",
+     "omission"
+    ],
+    [
+     "ratatui",
+     "scope"
+    ],
+    [
+     "serde",
+     "scope"
+    ],
+    [
+     "tempfile-rust",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "tui"
+  ]
+ },
+ "technologies": [
+  "cargo",
+  "clap",
+  "crates-io",
+  "crossterm",
+  "dependabot",
+  "github.actions",
+  "make",
+  "ratatui",
+  "rust",
+  "serde",
+  "tempfile-rust"
+ ]
+}

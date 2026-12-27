@@ -1,0 +1,248 @@
+{
+ "commit": "647e51342c41d7c8f609f5fef50ef5238ab1e9ff",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 0,
+   "root": "mRemoteNGDocumentation",
+   "signal": false,
+   "technologies": [
+    "css",
+    "python"
+   ],
+   "tool": "python",
+   "unit": "mRemoteNGDocumentation"
+  },
+  {
+   "described": false,
+   "libraries": 105,
+   "root": ".",
+   "signal": false,
+   "technologies": [
+    "csharp",
+    "dotnet",
+    "github.actions",
+    "json-net",
+    "msbuild",
+    "mysql",
+    "nuget",
+    "nunit",
+    "opentelemetry",
+    "renovate",
+    "winforms",
+    "wpf"
+   ],
+   "tool": null,
+   "unit": "mremoteng"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "mremoteng": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "json-net",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "nuget:BouncyCastle.Cryptography",
+     "omission"
+    ],
+    [
+     "nuget:ConsoleControl",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Bcl.AsyncInterfaces",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Bcl.Cryptography",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Data.Sqlite",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.Extensions.Configuration.UserSecrets",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.NET.Test.Sdk",
+     "omission"
+    ],
+    [
+     "nuget:NSubstitute",
+     "omission"
+    ],
+    [
+     "nuget:NUnit.Console",
+     "omission"
+    ],
+    [
+     "nuget:NUnit.ConsoleRunner",
+     "omission"
+    ],
+    [
+     "nuget:NUnit.Extension.TeamCityEventListener",
+     "omission"
+    ],
+    [
+     "nuget:NUnit.Runners",
+     "omission"
+    ],
+    [
+     "nuget:NUnit3TestAdapter",
+     "omission"
+    ],
+    [
+     "nuget:OpenTelemetry.PersistentStorage.FileSystem",
+     "omission"
+    ],
+    [
+     "nuget:SQLite",
+     "omission"
+    ],
+    [
+     "nuget:SQLitePCLRaw.bundle_e_sqlite3",
+     "omission"
+    ],
+    [
+     "nuget:SQLitePCLRaw.lib.e_sqlite3",
+     "omission"
+    ],
+    [
+     "nuget:SQLitePCLRaw.provider.e_sqlite3",
+     "omission"
+    ],
+    [
+     "nuget:SSH.NET",
+     "omission"
+    ],
+    [
+     "nuget:System.IdentityModel.Tokens.Jwt",
+     "omission"
+    ],
+    [
+     "nuget:System.Threading.RateLimiting",
+     "omission"
+    ],
+    [
+     "nuget:coverlet.collector",
+     "omission"
+    ],
+    [
+     "nunit",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "mremoteng": [
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "json-net",
+     "scope"
+    ],
+    [
+     "mysql",
+     "scope"
+    ],
+    [
+     "nuget:BouncyCastle.Cryptography",
+     "omission"
+    ],
+    [
+     "nuget:ConsoleControl",
+     "omission"
+    ],
+    [
+     "nuget:Microsoft.NET.Test.Sdk",
+     "omission"
+    ],
+    [
+     "nuget:NSubstitute",
+     "omission"
+    ],
+    [
+     "nuget:NUnit.Console",
+     "omission"
+    ],
+    [
+     "nuget:NUnit.ConsoleRunner",
+     "omission"
+    ],
+    [
+     "nuget:NUnit.Extension.TeamCityEventListener",
+     "omission"
+    ],
+    [
+     "nuget:NUnit.Runners",
+     "omission"
+    ],
+    [
+     "nuget:NUnit3TestAdapter",
+     "omission"
+    ],
+    [
+     "nuget:SSH.NET",
+     "omission"
+    ],
+    [
+     "nuget:coverlet.collector",
+     "omission"
+    ],
+    [
+     "nunit",
+     "scope"
+    ],
+    [
+     "opentelemetry",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {
+  ".": [
+   "windows"
+  ]
+ },
+ "technologies": [
+  "csharp",
+  "css",
+  "dotnet",
+  "github.actions",
+  "json-net",
+  "msbuild",
+  "mysql",
+  "nuget",
+  "nunit",
+  "opentelemetry",
+  "python",
+  "renovate",
+  "winforms",
+  "wpf"
+ ]
+}

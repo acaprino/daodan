@@ -1,0 +1,190 @@
+{
+ "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 67,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "dependabot",
+    "esbuild",
+    "eslint",
+    "github.actions",
+    "github.pages",
+    "javascript",
+    "jsdom",
+    "jsx",
+    "nodejs",
+    "pnpm",
+    "prettier",
+    "react",
+    "react-dom",
+    "redux",
+    "rollup",
+    "testinglibrary",
+    "typescript",
+    "vitest"
+   ],
+   "tool": "pnpm",
+   "unit": "zustand"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "zustand": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "redux",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "zustand": [
+    [
+     "esbuild",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "github-actions:actions/checkout",
+     "omission"
+    ],
+    [
+     "github.pages",
+     "scope"
+    ],
+    [
+     "jsdom",
+     "scope"
+    ],
+    [
+     "nodejs",
+     "scope"
+    ],
+    [
+     "pnpm",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "redux",
+     "scope"
+    ],
+    [
+     "rollup",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "vitest",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "dependabot",
+  "esbuild",
+  "eslint",
+  "github.actions",
+  "github.pages",
+  "javascript",
+  "jsdom",
+  "jsx",
+  "nodejs",
+  "pnpm",
+  "prettier",
+  "react",
+  "react-dom",
+  "redux",
+  "rollup",
+  "testinglibrary",
+  "typescript",
+  "vitest"
+ ]
+}

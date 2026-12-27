@@ -1,0 +1,210 @@
+{
+ "commit": "5be502c280a451cf73b790da688442cf755cd372",
+ "mentioned": [],
+ "modules": [
+  {
+   "described": false,
+   "libraries": 99,
+   "root": ".",
+   "signal": true,
+   "technologies": [
+    "angular",
+    "aspnetcore",
+    "csharp",
+    "cypressci",
+    "dotenv",
+    "dotnet",
+    "eslint",
+    "javascript",
+    "jest",
+    "jsx",
+    "mise",
+    "msbuild",
+    "netlify",
+    "nodejs",
+    "nuget",
+    "nxjs",
+    "prettier",
+    "react",
+    "react-dom",
+    "reactrouterdom",
+    "scss",
+    "stylus",
+    "swc",
+    "testinglibrary",
+    "tsnode",
+    "typescript",
+    "webpack",
+    "yarn"
+   ],
+   "tool": null,
+   "unit": "nx-examples"
+  }
+ ],
+ "sites": {
+  "domain": {},
+  "literal": {},
+  "variable": {}
+ },
+ "stack": {
+  "open": {
+   "nx-examples": [
+    [
+     "angular",
+     "scope"
+    ],
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "cypressci",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "jest",
+     "scope"
+    ],
+    [
+     "netlify",
+     "scope"
+    ],
+    [
+     "nxjs",
+     "scope"
+    ],
+    [
+     "prettier",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "stylus",
+     "scope"
+    ],
+    [
+     "swc",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "tsnode",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ],
+    [
+     "webpack",
+     "scope"
+    ]
+   ]
+  },
+  "sent": {
+   "nx-examples": [
+    [
+     "aspnetcore",
+     "scope"
+    ],
+    [
+     "cypressci",
+     "scope"
+    ],
+    [
+     "dotenv",
+     "scope"
+    ],
+    [
+     "eslint",
+     "scope"
+    ],
+    [
+     "jest",
+     "scope"
+    ],
+    [
+     "nxjs",
+     "scope"
+    ],
+    [
+     "react",
+     "scope"
+    ],
+    [
+     "react-dom",
+     "scope"
+    ],
+    [
+     "reactrouterdom",
+     "scope"
+    ],
+    [
+     "swc",
+     "scope"
+    ],
+    [
+     "testinglibrary",
+     "scope"
+    ],
+    [
+     "typescript",
+     "scope"
+    ]
+   ]
+  }
+ },
+ "surfaces": {},
+ "technologies": [
+  "angular",
+  "aspnetcore",
+  "csharp",
+  "cypressci",
+  "dotenv",
+  "dotnet",
+  "eslint",
+  "javascript",
+  "jest",
+  "jsx",
+  "mise",
+  "msbuild",
+  "netlify",
+  "nodejs",
+  "nuget",
+  "nxjs",
+  "prettier",
+  "react",
+  "react-dom",
+  "reactrouterdom",
+  "scss",
+  "stylus",
+  "swc",
+  "testinglibrary",
+  "tsnode",
+  "typescript",
+  "webpack",
+  "yarn"
+ ]
+}
