@@ -53,7 +53,7 @@ La domanda è una sola, per ciascuna delle quattro integrazioni del passo 4 (int
 | Interfacce | Nessun conteggio per piattaforma di interfacce corrette, mancate e spurie | Non misurata |
 | `runnable` | Su [13 progetti](../../benchmarks/box-context/runnable-taxonomy.md#result) ha tenuto 68 unità pertinenti su 72 e lasciato passare 5 delle 98 non pertinenti | Utile su quella prova, da ripetere su progetti indipendenti |
 | `stack_review` | Al modello è arrivato [1 errore su 132](../../benchmarks/stack-review/README.md#which-errors-reach-the-model). `possible_wins` è vuoto | Con i pacchetti di oggi nemmeno risposte perfette battono la base senza IA |
-| `hosts` | La [prova](../../benchmarks/service-hosts/README.md#dynamic-candidates) si è fermata prima dei giudizi | Accuratezza ignota |
+| `hosts` | La [prova](../../benchmarks/service-hosts/README.md#dynamic-candidates) si è fermata prima dei giudizi. L’esito (`host_review`) esce solo dallo strumento MCP dello stack e dalla riga di comando: la mappa e l’App non lo mostrano | Accuratezza ignota, e pochi lettori |
 
 - [ ] Scrivere la regola prima dei conteggi, una per integrazione. **Mantenere**: batte la base senza IA in almeno due progetti e non scende sotto in nessuno. **Riprogettare**: le prove che servirebbero non arrivano al modello, come oggi per lo stack. **Eliminare**: le prove arrivano e il risultato non batte la base.
 - [ ] Usare come zero la base senza IA del passo 4 (`benchmarks/step4-baseline/`, in misura sui casi di `examples/`). Stessi progetti e stesse revisioni per ogni braccio.
