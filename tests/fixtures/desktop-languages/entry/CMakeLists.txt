@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.10)
+project(shop C)
+find_package(X11 REQUIRED)
+add_executable(shop-till till.c)
+target_link_libraries(shop-till X11::X11)
+add_executable(stock-top stock.c)
