@@ -3,6 +3,8 @@ one contract backed strictly by Vago CLI (local harness discovery) and Mukade CL
 
     engine.run(task, say, cancelled) -> {"state": "done" | "failed" | "cancelled", "text", "session", "cause"}
 
+plus, where they apply, `truncated`, `timeout`, `unreachable` and `attempts` (`_attempt`: one row per Mukade process).
+
 `task` is `{"prompt", "system"?, "tools"?, "mcp"?, "cwd"?, "schema"?, "schema_name"?}`. `mcp` is how to start
 Daodan's MCP server for the project, `{"command", "args"}`, allowed only the server's tools that `tools` names
 (`_allowed`, enforced server-side with `--allow-tools`). `schema` is the JSON Schema the answer's text must
@@ -27,6 +29,7 @@ carries (`unread`, `unkept`), never a failure of the start.
 from __future__ import annotations
 
 import json
+import math
 import os
 import secrets
 import signal
@@ -312,11 +315,25 @@ def _run_tool_json(
     return "done", code, parsed if isinstance(parsed, dict) else None, raw_err
 
 
+# Mukade's meters of a reply: what a provider does not give is absent, never zero.
+USAGE = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "reasoning_tokens", "cost_usd")
+
+
+def _attempt(started: float, payload: dict | None, retried: str | None = None) -> dict:
+    """What one Mukade process took: `ms` on this machine's clock, the `USAGE` its reply gives and `ended`, the cause it
+    was tried again for."""
+    usage = payload.get("usage") if payload else None
+    usage = usage if isinstance(usage, dict) else {}
+    return {"ms": round((time.monotonic() - started) * 1000),
+            **{key: usage[key] for key in USAGE if type(usage.get(key)) in (int, float) and 0 <= usage[key] < math.inf},
+            **({"ended": retried} if retried else {})}
+
+
 def _ask_outcome(state: str, code: int | None, payload: dict | None, stderr: str, seconds: int, say) -> dict:
     if state == "cancelled":
         return _outcome("cancelled")
     if state == "timeout":
-        return _outcome("failed", cause=f"mukade timed out after {seconds}s")
+        return {**_outcome("failed", cause=f"mukade timed out after {seconds}s"), "timeout": True}
     if payload and payload.get("schema") == "mukade.ask/1":
         if payload.get("ok") and code == 0:
             raw_text = payload.get("text")
@@ -705,6 +722,7 @@ class MukadeHarness:
                     argv.append("--no-tools")
                 prompt = task["prompt"]
                 child_env = dict(os.environ if self.environment is None else self.environment)
+                started = time.monotonic()
                 try:
                     state, code, payload, stderr = _run_tool_json(
                         argv, stdin_text=prompt, env=child_env, timeout=self.seconds + 15,
@@ -712,7 +730,7 @@ class MukadeHarness:
                     )
                 except OSError as error:
                     return _outcome("failed", cause=f"mukade failed to start: {error}")
-            return _ask_outcome(state, code, payload, stderr, self.seconds, say)
+            return {**_ask_outcome(state, code, payload, stderr, self.seconds, say), "attempts": [_attempt(started, payload)]}
 
 
 HTTP_ANSWER = "the provider answered HTTP "  # Mukade's fixed words before the status: a prefix, no grammar
@@ -883,23 +901,25 @@ class MukadeRemote:
             try:
                 transient = task.get("retry_on_transient") is True
                 attempts = 2 if (transient or task.get("retry_on_timeout") is True) and not task.get("mcp") else 1
+                took: list[dict] = []
                 for attempt in range(1, attempts + 1):
+                    started = time.monotonic()
                     state, code, payload, stderr = _run_tool_json(
                         argv, stdin_text=prompt, env=child_env, timeout=self.seconds + 15,
                         cancelled=cancelled, mukade_dirs=True,
                     )
                     cause = _remote_retry_cause(state, payload, transient) if attempts > 1 else None
                     if cause is None or attempt == attempts:
+                        took.append(_attempt(started, payload))
                         break
-                    if cancelled():
-                        return _outcome("cancelled")
+                    took.append(_attempt(started, payload, cause))
                     delay = 2 + secrets.randbelow(4)
                     if not _wait_for_remote_retry(delay, cancelled):
-                        return _outcome("cancelled")
+                        return {**_outcome("cancelled"), "attempts": took}
                     say("retry", attempt=attempt + 1, cause=cause, wait_seconds=delay)
             except OSError as error:
                 return _outcome("failed", cause=f"mukade failed to start: {error}")
-        outcome = _ask_outcome(state, code, payload, stderr, self.seconds, say)
+        outcome = {**_ask_outcome(state, code, payload, stderr, self.seconds, say), "attempts": took}
         # the retry ended on a cause a retry is for, as the first attempt did: the provider is down, not this call
         return {**outcome, "unreachable": True} if cause is not None else outcome
 

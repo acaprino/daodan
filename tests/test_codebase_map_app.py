@@ -233,6 +233,8 @@ def test_an_endpoint_is_asked_through_mukade_with_mcp_and_keyless_local_ollama(t
         {"prompt": "p", "system": "s", "tools": [{"name": "codebase_map_read"}], "mcp": mcp},
         lambda kind, **data: said.append(kind),
     )
+    [one] = outcome.pop("attempts")
+    assert set(one) == {"ms"}  # this reply gives no usage
     assert outcome == {"state": "done", "text": "answered", "session": None, "cause": None} and said == ["text"]
     # Local Ollama (OpenAI-compatible, keyless loopback HTTP) also goes strictly through MukadeRemote
     ollama = engines.configured({"engine": "remote", "base_url": "http://127.0.0.1:11434/v1", "model": "qwen3"}, env)
@@ -711,6 +713,8 @@ def test_a_mukade_engine_answer_and_error_become_its_outcome(tmp_path):
     outcome = engines.MukadeHarness("claude_code", environment={"DAODAN_MUKADE": str(ok_bin), "PATH": ""}).run(
         {"prompt": "p", "cwd": str(tmp_path)}, lambda kind, **data: said.append(kind)
     )
+    [one] = outcome.pop("attempts")
+    assert set(one) == {"ms"}  # this reply gives no usage
     assert outcome == {"state": "done", "text": "the answer", "session": None, "cause": None} and said == ["text"]
     err_bin = _fake_mukade(
         tmp_path,

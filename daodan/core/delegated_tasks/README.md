@@ -72,8 +72,12 @@ DAODAN_TASK='{"engine": "claude_code"}'
 - **Environment files.** Command discovery can include the contents of a checked example. Private files
   contribute names only. [A command's permission in Kiri](../../../docs/reference/configuration.md#project-settings-in-kiri)
   gives the model no access to the values.
-- **Masking.** Secretlint (`daodan.core.secret_mask`) checks each prompt. If it cannot check the text,
-  Daodan withholds the call.
+- **One turn.** `turn` sends every call, here, in UI detection and in graph consolidation, and says how it ended
+  ([ADR](../../../docs/adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md)).
+- **Masking.** `daodan.core.secret_mask` checks each file whole under its own path before the task numbers, cuts or
+  quotes it (`commands._safe`), then each prompt. If it cannot check the prompt, Daodan withholds the call.
+- **Measures.** Each Mukade process leaves a line in `model-calls.jsonl` beside the record: how it ended, elapsed time,
+  and the tokens and cost the reply gave. A reused record adds none.
 - **Empty folder**: each call runs in a temporary folder of its own, never in the project's.
 - **Schema**: the answer is the first JSON object in the engine's text, validated with JSON Schema; the schemas are
   strict (every field required, `null` where it says nothing).
