@@ -26,7 +26,7 @@
 - [x] Riesame IA dopo Kiri: misurato su 18 progetti e scartato ([§1.2 della specifica](../specs/proposed/ia-revisione-cumulativa.md#12-perché-non-riesaminare-dopo-lesecuzione)).
 - [x] Linea di zero senza IA [`benchmarks/step4-baseline/`](../../benchmarks/step4-baseline/README.md): tutti i 254 casi acquisiti in modalità `fast` e harness a 32 shard pronto per `container`.
 - [x] Misura delle quattro chiamate del passo 4, senza container ([`benchmarks/step4-value/`](../../benchmarks/step4-value/README.md#result), PR 278) e decisione del proprietario del 27 dicembre. `daodan.ui` porta le interfacce giuste da 5 a 33 su 40: resta. La selezione di `runnable` toglie dal piano da 28 a 30 dei 35 moduli che non si avviano: resta. Il tipo dei moduli è giusto nel 75–79% delle risposte: si riprogetta. Le domande di `stack_review` non contengono nessuna delle 638 tecnologie mancanti: spento. `hosts` non ha lettori nella mappa né nell’App: spento.
-- [ ] Spegnimento di `hosts` e `stack_review` nella pipeline: in una pull request a parte, con il suo ADR accettato.
+- [x] Spegnimento di `hosts` e `stack_review` nella pipeline: le chiede solo `daodan delegate` ([ADR](../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
 
 ## Incrementi in ordine di priorità
 
