@@ -80,7 +80,10 @@ the benchmark counts no path back to the page and credits no displayed result.
   `flows.proved_store_writes` lists the stricter evidence for the decision below. A qualifying path reaches a
   matched reference write effect through a fresh `proved` write with a store key (`via`).
 - Before scoring any model, both references rendered as proposals with declared arrows must recover all flows
-  (Bank of Anthos 41/41, Linkding 28/28). A missing, reversed, stale or refused branch must fail the structure
+  (Bank of Anthos 41/41, 21 with writes and 20 without, Linkding 28/28, 19 and 9). Only for this self-check,
+  use the files in the published tree plus the manifests named by the reference. The Linkding tree lists the
+  documentation folder alone, while the reference names its package manifest. Score real proposals only on
+  captured files. A missing, reversed, stale or refused branch must fail the structure
   check. No path and no complete structure means no credit.
 - For each profile, recommend keeping automatic mapping only if **both** projects recover at least half the
   reference nodes with at least two thirds node precision and at least one directed path to a reference

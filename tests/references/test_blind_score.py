@@ -12,11 +12,14 @@ from project_files import existing_tree  # noqa: E402
 from score_blind import score_run, score_system  # noqa: E402
 
 
-@pytest.mark.parametrize("case", ["bank-of-anthos", "linkding"])
-def test_all_directed_pairs_of_the_reference_recover_all_flows(case):
+@pytest.mark.parametrize("case, saves, reads", [("bank-of-anthos", 21, 20), ("linkding", 19, 9)])
+def test_all_directed_pairs_of_the_reference_recover_all_flows(case, saves, reads):
     folder = ROOT / "examples" / case
     expected = json.loads((folder / "system.json").read_text(encoding="utf-8"))
     files, _, _ = existing_tree(folder / f"{case}.daodan")
+    # The published tree can keep just the folder (e.g. docs). For the reference against
+    # itself also use its named manifests. A model run must use only its own snapshot.
+    files = sorted(set(files) | {package["manifest"] for package in expected["packages"]})
     # A proposal carries a status. Preserve the actual branches, reads and missing returns.
     names = {node["name"]: f"part {i}" for i, node in enumerate(expected["nodes"])}
     nodes = [{**node, "name": names[node["name"]], "inside": names.get(node.get("inside"))}
@@ -31,8 +34,20 @@ def test_all_directed_pairs_of_the_reference_recover_all_flows(case):
     assert result["flows"]["found"] == len(flows) > 0, result["flows"]["missing"]
     assert result["flows_by_path"]["found"] + len(result["flows"]["structure_only"]) == len(flows)
     assert result["flows"]["proved_store_writes"] == []
-    for key in ("found", "of"):
-        assert result["flows"]["with_write"][key] + result["flows"]["without_write"][key] == len(flows)
+    assert len(flows) == saves + reads
+    assert result["flows"]["with_write"] == {"found": saves, "of": saves}
+    assert result["flows"]["without_write"] == {"found": reads, "of": reads}
+
+
+def test_only_captured_files_count_when_scoring_a_run():
+    node = {"name": "help", "members": ["manual"]}
+    reference = {"commit": "pin", "nodes": [node], "flows": [],
+                 "packages": [{"manifest": "manual/package.json"}]}
+    session = {"model": "one", "links": {"state": "done"}, "mapped": {"state": "done"}, "map": reference}
+    run = {"source": {"commit": "pin"}, "files": ["app.py"], "models": [session]}
+    assert score_run(run, reference)["one"]["nodes"]["found"] == 0
+    run["files"].append("manual/package.json")
+    assert score_run(run, reference)["one"]["nodes"]["found"] == 1
 
 
 def _shop(arrows):
