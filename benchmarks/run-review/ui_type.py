@@ -167,7 +167,8 @@ def score(found: list[dict]) -> dict:
     return {"questions": table, "calls": len(last), "readable": good,
             "enough": len(last) == REPEATS * len({one["project"] for one in questions()}) and good >= 0.95 * len(last),
             "wrong_projects": wrong({WRONG}), "goes_on": len(wrong({WRONG})) >= 2,
-            "wrong_or_missing_projects": wrong({WRONG, MISSING})}
+            "wrong_or_missing_projects": wrong({WRONG, MISSING}),
+            "at_worst_projects": wrong({WRONG, MISSING, "unreadable"})}
 
 
 def main(argv: list[str]) -> int:
@@ -218,6 +219,12 @@ def test_two_projects_wrong_twice_go_on_and_a_cut_answer_is_not_read():
     assert score(bad)["wrong_projects"] == ["normcap", "suncal"] and score(bad)["goes_on"]
     cut = every + [row("suncal", n, truncated=True) for n in (1, 2)]
     assert score(cut)["readable"] == 37 and not score(cut)["enough"]
+
+
+def test_the_saved_answers_give_the_result_of_the_readme():
+    found = score(rows(HERE / "results" / "2026-12-27.jsonl"))
+    assert (found["calls"], found["readable"], found["enough"], found["wrong_projects"]) == (39, 37, False, [])
+    assert found["at_worst_projects"] == ["convertx"]
 
 
 def test_the_call_is_the_one_of_step_4():
