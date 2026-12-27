@@ -273,13 +273,13 @@ The default list of skipped folders, used when `skipDirs` is not given:
   `static`, `public`, `vendor`, `terraform.tfstate.d`, `tmp`
 - Tests and generated data: `migrations`, `tests`, `e2e`, `__fixtures__`, `__snapshots__`
 - Tool folders: `.artifacts`, `.assets`, `.azure`, `.azure-pipelines`, `.bundle`, `.cache`, `.changelog`,
-  `.devcontainer`, `.docker`, `.dynamodb`, `.fusebox`, `.git`, `.gitlab`, `.gradle`, `.log`, `.metadata`, `.npm`,
-  `.nuxt`, `.react-email`, `.release`, `.semgrep`, `.serverless`, `.svn`, `.terraform`, `.vercel`, `.vscode`,
+  `.docker`, `.dynamodb`, `.fusebox`, `.git`, `.gitlab`, `.gradle`, `.log`, `.metadata`, `.npm`, `.nuxt`,
+  `.react-email`, `.release`, `.semgrep`, `.serverless`, `.svn`, `.terraform`, `.vercel`, `.vscode`,
   `.vuepress`
 
-`.github` is not in the list, because the analyser reads GitHub Actions from it. With a custom `skipDirs`, only the
-names you give are skipped, so add `.github` there if you want it left out. `FakeProvider` takes the same `skipDirs`
-setting.
+`.github`, `.forgejo`, `.gitea` and `.devcontainer` are not in the list, because the analyser reads the workflows of
+GitHub, Forgejo and Gitea Actions and Dev Containers from them. With a custom `skipDirs`, only the names you give are
+skipped, so add them there if you want them left out. `FakeProvider` takes the same `skipDirs` setting.
 
 The provider reads only inside `path`. A path that resolves outside it, directly or through a symbolic link,
 is reported as missing. A symbolic link is never listed, whether it points to a file or to a directory: a file

@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.30",
+  "stack-analyser": "1.27.6-daodan.32",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -8475,6 +8475,21 @@
    "support": "full"
   },
   {
+   "id": "devcontainers",
+   "name": "Dev Containers",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://containers.dev",
+   "mark": "marks/devcontainers.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "devcycle",
    "name": "DevCycle",
    "kind": "project",
@@ -11182,6 +11197,20 @@
    "support": "none"
   },
   {
+   "id": "forgejo.actions",
+   "name": "Forgejo Actions",
+   "kind": "service",
+   "type": "servizio o API",
+   "site": "https://forgejo.org/docs/latest/user/actions/",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "service",
+   "support": "full"
+  },
+  {
    "id": "formbricks",
    "name": "Formbricks",
    "kind": "service",
@@ -12005,6 +12034,21 @@
    "type": "servizio o API",
    "site": "https://about.gitea.com",
    "mark": "marks/gitea.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "service",
+   "support": "full"
+  },
+  {
+   "id": "gitea.actions",
+   "name": "Gitea Actions",
+   "kind": "service",
+   "type": "servizio o API",
+   "site": "https://docs.gitea.com/usage/actions/overview",
+   "mark": "marks/gitea.actions.svg",
    "from": [
     "additions",
     "simple-icons",

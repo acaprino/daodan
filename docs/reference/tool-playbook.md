@@ -105,7 +105,7 @@ commands discovered without a model come **only** from:
 1. **Build tools, package managers, toolchains and manifests** (e.g. `package.json` scripts, `Makefile`/`justfile`/`Taskfile` targets, `Cargo.toml` binaries, `Gradle`/`Maven` apps, `Go` `main` packages, Compose services, Dockerfiles).
 2. **Launch files (`.sh`, `.bash`)**: parsed with tree-sitter Bash (`shell.run_lines`, skipping function bodies) into **command nodes** (`bash <path>`), **never** automatic starts. Windows `.bat`/`.cmd`/`.ps1` and suffixless scripts are intentionally unread on Ubuntu Kiri.
 3. **Source code (narrow exception)**: top-level Python `if __name__ == "__main__":` (`python <file>`) and `__main__.py` (`python -m <pkg>`) as command nodes, plus Python desktop starts whose reachable call graph imports a GUI toolkit (#48, #49).
-4. **CI definitions** (GitHub Actions and GitLab CI): runnable Ubuntu jobs, test steps, services and APT installations. A runnable CI job with no recognized test is marked `tests: false` (`untested`) so the planner sees it without flooding gaps.
+4. **CI definitions** (GitHub, Forgejo and Gitea Actions, GitLab CI and SourceHut Builds): runnable Ubuntu jobs, test steps, services and APT installations. A runnable CI job with no recognized test is marked `tests: false` (`untested`) so the planner sees it without flooding gaps.
 
 It is expected that Daodan finds fewer starts without AI (15 of 100 corpus projects returned `no_start_command` in the
 24 December native run). Never add project-shaped filename heuristics (such as guessing `run.sh` or `start.sh`) to raise
@@ -583,7 +583,7 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   `1.23` vs `1.23.6` in `lazydocker`, `java 8` vs `1.8` in `robot-shop`). Now `renovate.py` skips `${{ ... }}`
   expressions (already recorded as `model_partial` by `_setup_tools`), `preparation._requests` rejects any cached
   `${{ ... }}` expression cleanly without poisoning sibling pins, `base.imaged` covers `Dockerfile*`/`Containerfile*`,
-  `nearest_toolchains` scopes Go/.NET/Node per folder honoring `root` and `.github/workflows/`, and `_compatible_pin`
+  `nearest_toolchains` scopes Go/.NET/Node per folder honoring `root` and the workflow folders, and `_compatible_pin`
   drops satisfied second pins.
 - **Alacritty** loads `libXcursor.so.1` dynamically at startup.
 - **Callgrind slows server tests until they time out (LLDAP).** Read the error the failed test ended with, not its name,
@@ -770,12 +770,30 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
 
 ### CI evaluation & APT prerequisites
 
-- **Recognized by:** GitHub Actions workflows, GitLab CI files and SourceHut Builds manifests (`.build.yml`,
-  `.builds/*.yml`, `.builds/*.yaml`) in `premap/renovate.py` (`workflow_linux.mjs` evaluates GitHub Actions `${{ }}`
-  guards). Only jobs proved non-Linux (Windows/macOS-only matrix, or SourceHut `freebsd/*`, `openbsd/*`, `netbsd/*`
+- **Recognized by:** the workflows of GitHub, Forgejo and Gitea Actions (`renovate.WORKFLOW_FOLDERS`), GitLab CI files
+  and SourceHut Builds manifests (`.build.yml`, `.builds/*.yml`, `.builds/*.yaml`) in `premap/renovate.py`
+  (`workflow_linux.mjs` evaluates the workflows' `${{ }}` guards). Only jobs proved non-Linux (Windows/macOS-only matrix, or SourceHut `freebsd/*`, `openbsd/*`, `netbsd/*`
   images) are excluded from Linux tests; unresolved conditions, non-Ubuntu SourceHut Linux images (`archlinux`,
   `alpine/*`) and matrix alternatives stay visible (#158). On SourceHut Builds every task starts in `/home/build`, so
   Daodan maps leading `cd <clone>[/<sub>]` against the single repository URL in `sources:` (`cd <clone>` -> `.`).
+- **Forgejo Actions and Gitea Actions (27 December 2026):** the same reader as GitHub's, on `.forgejo/workflows/*.{yml,yaml}`
+  and `.gitea/workflows/*.{yml,yaml}`. Read in the sources of Forgejo 17.0.5, Forgejo Runner 13.3.0, Gitea 28.5.0 and
+  Gitea Runner 6.2.1:
+  - Forgejo runs the first folder that exists among `.forgejo`, `.gitea` and `.github`, Gitea the first of `.gitea` and
+    `.github`. Daodan reads them all, so a checkout with two of them can show a workflow its server never runs.
+  - Both also run the workflows in subfolders. Daodan does not read those: they get `ci_not_read`.
+  - `runs-on` names a label, and the administrator maps it to an image (Forgejo's default is
+    `docker:docker://data.forgejo.org/oci/node:lts`, a Debian). Gitea's own `ubuntu-*` labels are Ubuntu. Forgejo has
+    none by default, and its guide maps `ubuntu-latest` to an Ubuntu 22.04 image in one example and to `node:lts` in
+    another. Daodan takes the plain label for Ubuntu, and one with `:` for unknown.
+  - The context `github` is also `gitea` on Gitea, `forgejo` and `forge` on Forgejo: the evaluator gets all the names.
+  - An `include` entry that shares no key with the matrix is a job of its own on Forgejo, and joins every row on Gitea
+    and GitHub. Daodan follows GitHub's rule.
+  - `uses` can be an address (`https://code.forgejo.org/actions/checkout@v6`): `renovate._action` reads its path.
+- **Matrix in the interpreter's name:** `php${{ matrix.php }} vendor/bin/phpunit` is one suite when every row runs the
+  same one (`renovate._in_every_row`). The rows' texts come from the evaluator (`daodanRuns`) and are only read. Rows
+  that run different suites declare only what stands before the expression (`shell.before_expression`), and no row's value reaches the plan: a variable that changes with the row is
+  `computed`. A job that runs the same suite with no expression in its command prepares it first (`_literal_suites`).
 - **Poe the Poet task unwrapping (`premap/poe.py`):** CI commands invoking `poe`, `poethepoet`, `uv run poe`,
   `poetry run poe` or `python -m poethepoet` are expanded across `[tool.poe.tasks]` (`pyproject.toml`) and standalone
   `poe_tasks.{toml,yaml,json}` (`cmd`, `shell`, `ref`, `sequence`, `deps`, `cwd`, `env`, `include`) so preceding APT
@@ -806,11 +824,42 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   Only the sites of `ci_jobs` come from the text as the project wrote it, as they are places in that text.
 - **A GitHub expression later in the step (Neovide).** Of a step that holds `${{ }}`, Daodan reads the statements before
   the one with the expression (`shell.before_expression`), for every runner. The expression's text can change how the
-  shell reads what follows it, never what came before.
+  shell reads what follows it, never what came before. What follows counts only where every row of a matrix runs the
+  same suites («Matrix in the interpreter's name», above).
+- **Suites written out come first (cargo-nextest beside a matrix, 27 December 2026).** The suites of the rows are
+  declared after those of every job's plain text. Read together, a matrix job in `crates/core` took the place of the
+  workspace suite that a later job writes out, and that suite was lost without a gap.
 - **npm script wrappers (`premap/npm_wrappers.py`), Composer scripts (`premap/composer_scripts.py`) & Procfiles (`premap/procfile.py`):**
   - `package.json` `"wireit"` (`command`, `dependencies`, `service`), `npm-run-all`/`run-s`/`run-p` (`:`-segment globs and forwarded flags) and `concurrently` (`<pm>:<pattern>` with `(!...)` exclusions and shell strings) are expanded statically across `command_nodes`, `npm_tests`, `npm_start` and CI matching so served dev servers (e.g. `vite` beside `yarn watch:openapi`) and test suites behind wrappers are distinguished from watchers and checkers.
   - `composer.json` `"scripts"` are parsed on the host via tree-sitter JSON and Bash (`@php`, `@composer`, `@putenv`, `@<script>` chains), linking `composer test` / `./vendor/bin/phpunit` / `php artisan test` / `vendor/bin/pest` to PHPUnit/Pest suites and CI setup while excluding all 26 Composer installer/lifecycle hooks (`post-autoload-dump`, `post-install-cmd`, etc.), plugin maps (`auto-scripts`) and PHP static callbacks (`Vendor\Class::method`, `Composer\Config::disableProcessTimeout`); `"phpunit"` and `"pest"` stay in `test_runners.UNOBSERVED_RUNNERS` so polyglot roots with `package.json` or `pyproject.toml` never hijack PHP suites or starts.
   - `Procfile` and `Procfile.dev` enter the snapshot as manifests (`MANIFEST_LANGUAGES = {"Procfile"}` suppresses a false Linguist `no_analyzer` gap): only `web:` becomes a `starts` entry (literal port from Bash AST, `None` when `$PORT` is platform-supplied), while `release:` and asset/background processes (`worker:`, `webpack:`, `js:`, `css:`) remain distinct `command_nodes`.
+- **Dev Containers (`premap/devcontainer.py`):** tests `tests/test_devcontainers.py`.
+
+  **Example.** The shop's `.devcontainer/devcontainer.json` has `"postCreateCommand": ["composer", "install"]`,
+  `"postStartCommand": "symfony server:start"` and `"initializeCommand": "make certs"`. The map shows the three commands
+  with their lines and one start, the server's, with no port because none is written.
+
+  - Read as JSONC at the specification's three places. `devcontainer read-configuration` is not run: it needs Docker,
+    downloads the Features and gives no lines.
+  - A string is Bash, a list is the arguments as they are, an object names parallel commands. `needs` follows
+    `onCreateCommand`, `updateContentCommand`, `postCreateCommand`, `postStartCommand`, `postAttachCommand`.
+    `initializeCommand` belongs to the developer's machine: a node that says so, outside that chain, never run.
+  - Only `postStartCommand` and `postAttachCommand` give `starts`, and only for a program known to serve or a package
+    script named `dev`, `serve` or `start`. A shell script, `make` or `node server.js` stays a node. A server that a
+    nested shell (`bash -c 'npm run dev &'`) or its own option (`symfony serve -d`) leaves in the background is a gap:
+    that command ends at once.
+  - Such a start is the last default of its folder, after an image: `rails server` there expects the environment of the
+    Dev Container, and Daodan can already build the application's own Dockerfile. The person can still choose it.
+  - `forwardPorts`, `appPort` and `portsAttributes` never make a start. One declared port goes to the file's one start when
+    its command states none. With two ports, two starts, a Compose file or an unresolved variable the port stays empty:
+    in `[8000, 5432]` nothing says which one is the server's.
+  - `${localEnv:…}` and the other variables of the specification are replaced before the shell reads the text. They are
+    listed in the node's `open`, and a server whose command holds one is a gap, not a start.
+  - A Dockerfile under `.devcontainer/` keeps its image and packages and gives no `starts`, also when a CI step builds
+    it: it is the developer's workspace. BuildKit reads it with the literal `build.args` of `devcontainer.json`.
+  - A Compose file there is read as text for its images, without its build arguments. `docker compose config` does not
+    run on it, because it is often a layer that is invalid without the application's file.
+  - Renovate alone reads the toolchain in an official image's tag.
 - **APT installs (#39, #166):** literal Ubuntu `apt-get` installs (`sudo -E`, `DEBIAN_FRONTEND=...`, `-qqy`, `g++`,
   recommended packages, plus top-level SourceHut `packages:` on `ubuntu/24.04`, `ubuntu/noble` and `ubuntu/lts`) are
   verified on the image and attached to the suite they precede, one step at a time. A refused package fails only
@@ -826,7 +875,7 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   (`_apt_platform`) stays beside the names Daodan does not install: those only offered (another job's, those after the
   suite's first test step, those under a condition) and those held back after another command.
 - **Known limits & problems met:**
-  - `GITHUB_ENV`, `GITHUB_PATH` and `GITHUB_OUTPUT` only work on GitHub's runner -> writing them emits `ci_step_incomplete`.
+  - `GITHUB_ENV`, `GITHUB_PATH` and `GITHUB_OUTPUT` only work on the CI's own runner -> writing them emits `ci_step_incomplete`.
   - GitLab jobs with `tags` get no verdict and only offer installs.
   - `healthchecks` targets `ubuntu-26.04`: until 26 December 2026 the whole step was held back (`ci_step_not_run`)
     for its release, and its `pip install coverage` with it. The runs of 23 and 24 December exited 127 for it. Since
@@ -848,6 +897,11 @@ sequences `lint` and `test = "pytest"`. Daodan unwraps `poe verify` to `pytest`,
 before that suite. On a SourceHut `.builds/linux.yml` with `image: archlinux`, `packages: [libvips]` and `cd shop/api`
 followed by `cargo test --features=wayland`, Daodan maps `cd shop/api` to `api`, discovers the `wayland` suite with its
 variables, and reports an explicit gap on `packages` instead of passing Arch package names to Ubuntu APT.
+
+**Example.** The shop's `.forgejo/workflows/test.yml` runs on the label `docker` in a PHP image, starts MySQL with
+`systemctl` and runs `php${{ matrix.php }} ./vendor/bin/phpunit`. Daodan lists the PHPUnit suite and runs none of the
+job's steps, because the image is not its Ubuntu. Without that image, with `runs-on: ubuntu-24.04` and MySQL under
+`services:`, the same suite would come with its database, its APT packages and `TEST_DATABASE_URL`.
 
 **Example.** The shop's job runs on `ubuntu-22.04`, and one step installs `libssl-dev` with APT and `coverage` with pip.
 Daodan installs `libssl-dev` on Ubuntu 24.04, checks it and runs the pip line. Had the step also asked for
@@ -871,7 +925,8 @@ Daodan takes the Linux row, and the suite of that job gets `libasound2-dev`.
 **Reference tests.** `tests/test_findings_system_packages.py`, `tests/test_findings_ci.py` (gate `MODULE_RUNTIME`),
 `tests/test_ci_prerequisites.py` (gates `CI_PACKAGES`, `NORMCAP`, `NORMCAP_DBUS`),
 `tests/test_findings_ci_conditions.py`, `tests/test_command_nodes.py`, `tests/test_poe_and_sourcehut.py`,
-`tests/test_python_script_runners.py`, `tests/test_cargo_nextest.py`, `tests/test_native_command_nodes.py` and
+`tests/test_forgejo_gitea_actions.py`, `tests/test_cargo_nextest.py`,
+`tests/test_python_script_runners.py`, `tests/test_native_command_nodes.py` and
 `tests/test_real_native_task_tools.py` (gate `BUILD_TOOLS`).
 
 ---
@@ -961,7 +1016,7 @@ provenance, without a container CLI or preparation specialist:
 | OWASP ZAP | Active scan would mutate app data | Passive only, over gateway port 3128; version verified in report | `tests/test_codebase_map_zap.py`, `tests/test_zap_launcher_pairs.py` (gate `MODULE_RUNTIME`), [`zap-proxy`](../../benchmarks/zap-proxy/README.md) |
 | OWASP Noir (`1.5.0`) | Express mount prefixes via external router factories lost (`anything-llm`) | Sole route source for Express/Hono/Django/FastAPI/Flask ([ADR 09/12](../adr/2026-12-09-take-express-hono-django-fastapi-and-flask-routes-from-noir-only.md)); prefix gap left to upstream; `flows._read_once` deduplicates pathless hits (#188) | `tests/test_codebase_map_premap_noir.py`, `tests/test_codebase_map_flows_noir_binding.py` |
 | SCIP indexers | Fixed Node heaps; upstream defects (`scip-dotnet`, `scip-clang`); OOM ignored on exit 0 | Node heap `4/5` of container RAM (`node.heap_mb`, #181); lightest-first stop on OOM; fork only at pinned commit with register row | `tests/test_codebase_map_indexers_*.py` (gates `INDEXER`, `JVM`, `CLANG`) |
-| Stack Analyzer (`1.27.6-daodan.30`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds | Internal MIT package (`daodan/data/stack-analyzer.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py` |
+| Stack Analyzer (`1.27.6-daodan.32`) | Node 24 spiked 15 WASM grammars to 3.3 GiB vs 344 MiB on Node `22.23.4`; Windows 8.3 `TEMP` broke confinement (#177); YAML stderr leaked URL creds | Internal MIT package (`daodan/data/stack-analyzer.tgz` SHA-256), runs on host Node `22.23.4`, `Path.resolve()` temp dirs, `logLevel: 'error'`; updated via [stack-catalog agent](../../.claude/agents/stack-catalog.md) | `tests/test_codebase_map_stack_analyser.py`, `tests/test_codebase_map_stack_recognition.py` |
 | Secrets engine (`daodan/secrets/`) | External Secretlint CLI slow (206 s) and disabled by repo `secretlint-disable`; missing base64/UTF-16; short secrets broke JSON | In-process `google-re2` + `pyahocorasick` (70 s on 80 repos), unifies Secretlint `14.1.0`, Betterleaks `2.0.3`, Kingfisher `2.22.0`, Titus `1.3.1`, MS `security-utilities 1.21.0`; updated via [secret-catalog agent](../../.claude/agents/secret-catalog.md) | `tests/test_secrets_*.py`, `tests/test_secrets_channels.py` |
 | Vago & Mukade CLI | Pin drifted across 3 files (#117, #164); disappeared release broke desktop build (#154); direct HTTP bypassed Mukade | Every outgoing AI call (including local `llama-server`/Ollama) goes through Mukade CLI; `MUKADE_VERSION` (`engines.py`), `MUKADE_TAG` (`tests/llm_gateway.py`) and `MUKADE_REF` (`tests/modal_live_llm.py`) move together | `tests/test_llm_gateway.py` |
 | GitHub's hosted Windows (`windows-2025`) | The list `wsl --install` reads answered 503; `upload-artifact` left out the hidden folder `.daodan`; an empty input of a run started by hand became its default, and no test was selected | WSL is tried five times; `include-hidden-files: true`; one input that is pytest's own command line | [Real proofs](../development.md#real-proofs) (`windows-containers.yml`, `windows-app.yml`) |

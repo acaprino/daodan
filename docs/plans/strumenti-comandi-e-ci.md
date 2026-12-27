@@ -80,10 +80,9 @@ prima di promuovere il lotto. Per la sola visibilità vale la [prova del primo l
 ## 1. Sistemi CI/CD
 
 [Il lettore CI](../../daodan/core/premap/renovate.py) riconosce i workflow in `.github/workflows/`,
-`.gitlab-ci.yml` e i manifesti SourceHut `.build.yml` e `.builds/*.{yml,yaml}`. Per le altre CI, `_other_ci`
+`.forgejo/workflows/` e `.gitea/workflows/`, `.gitlab-ci.yml` e i manifesti SourceHut `.build.yml` e `.builds/*.{yml,yaml}`. Per le altre CI, `_other_ci`
 confronta i percorsi con i [pattern di Renovate](../../daodan/data/ci-managers.json), anche in alcune cartelle
-nascoste fuori dallo snapshot. Un [test sui percorsi nascosti](../../tests/test_findings_ci.py) copre già
-Forgejo e Gitea. L’avviso invita a controllare comandi e servizi a mano.
+nascoste fuori dallo snapshot. L’avviso invita a controllare comandi e servizi a mano.
 
 **Esempio.** Se il negozio traccia `Jenkinsfile` in Git, l’[indice dei file per il modello](../../daodan/core/delegated_tasks/commands.py)
 può includerlo come testo anche se manca dal [registro dei formati](../../daodan/formats/data/file-formats.json).
@@ -113,6 +112,28 @@ e senza Git ed emettono un solo `ci_not_read` per file non letto, senza falsi po
 `plugins.txt`, `action.yml`, `project.toml`, Compose, Kubernetes o Helm ([matrice di test](../../tests/test_findings_ci.py)). Il riconoscimento in Stack Analyzer resta
 invariato e l’estrazione programmatica dei comandi dalle pipeline non lette resta aperta per i lotti successivi
 (la colonna *Stato attuale per questi file* nella tabella seguente fotografa la base `915a17a3c` prima del Lotto 1).
+Dopo il Lotto 9 i servizi della matrice sono 19: Forgejo e Gitea Actions sono passate tra le CI lette.
+
+**Stato del Lotto 9 (Forgejo Actions e Gitea Actions, voci 2 e 3).** Il lettore dei workflow di GitHub legge anche i
+file YAML nella radice di `.forgejo/workflows/` e `.gitea/workflows/` (`WORKFLOW_FOLDERS` in
+[`renovate.py`](../../daodan/core/premap/renovate.py)): servizi, versioni degli strumenti, Compose, build, suite,
+pacchetti APT e verdetto di ogni job.
+
+**Esempio.** Il negozio ha `.forgejo/workflows/test.yml` con `runs-on: docker`, una matrice `php: ['8.3', '8.4']` e il
+passo `php${{ matrix.php }} ./vendor/bin/phpunit`. Daodan elenca la suite PHPUnit, perché ogni riga della matrice
+lancia la stessa, e non dà più `ci_not_read` su quel file. L’etichetta `docker` non dice quale sistema c’è sotto: i
+passi del job restano da controllare a mano, con la causa scritta accanto.
+
+- **Quale cartella vale.** Forgejo usa la prima che esiste tra `.forgejo`, `.gitea` e `.github`. Gitea usa la prima tra
+  `.gitea` e `.github`. Il repository non dice su quale server gira, quindi Daodan legge tutte e tre.
+- **Che cosa resta non letto.** Le sottocartelle (`.forgejo/workflows/nightly/ci.yml`), che entrambi i server eseguono,
+  e le cartelle dentro un modulo danno un `ci_not_read`.
+- **Etichette del runner.** `ubuntu-latest` e `ubuntu-24.04` valgono come Ubuntu. Chi amministra il server può
+  associarle a un’altra immagine e il repository non lo mostra. `docker`, `self-hosted` e un’etichetta con `:` restano
+  senza verdetto. `windows-*` e `macos-*` sono esclusi.
+- **Prove.** [`tests/test_forgejo_gitea_actions.py`](../../tests/test_forgejo_gitea_actions.py) usa il comando vero del
+  container, la libreria YAML e il valutatore di GitHub. L’esecuzione in Kiri e su un runner Forgejo o Gitea resta non
+  verificata.
 
 ### Come recuperare i comandi
 
@@ -278,13 +299,25 @@ sui casi Blueprint e Bootzooka) e allineando Stack Analyzer (`wireit`, `npm-run-
 
 ## 6. Ambienti di sviluppo e build in container
 
-**Esempio.** Il Dev Container del negozio installa i pacchetti alla creazione e avvia il server a ogni
-riavvio. Daodan sa ricavare il runtime da alcune immagini. La proposta separa le due fasi e mostra
-le porte inoltrate, che da sole non provano che il server risponda.
+**Esempio.** Il Dev Container del negozio installa i pacchetti con `postCreateCommand` e avvia il server con
+`postStartCommand`. La mappa mostra i due comandi con la loro riga e propone come avvio solo il server.
+Con `"forwardPorts": [8000]` l'avvio ha la porta 8000. Con `[8000, 5432]` resta senza porta, perché il file
+non dice quale delle due sia del server.
+
+**Stato del Lotto 10 (`devcontainer.json`).** Il lettore statico
+[`devcontainer.py`](../../daodan/core/premap/devcontainer.py) (`devcontainer@daodan/premap/v1`) e
+[`command_nodes.py`](../../daodan/core/premap/command_nodes.py) leggono come JSONC i tre percorsi della specifica
+(`.devcontainer/devcontainer.json`, `.devcontainer/<profilo>/devcontainer.json`, `.devcontainer.json`), ora nello
+snapshot con e senza Git. Ogni comando del ciclo di vita è un nodo con la sua riga. `initializeCommand` appartiene
+alla macchina di chi sviluppa e non è mai un avvio, come i tre comandi di creazione. `postStartCommand` e
+`postAttachCommand` danno un avvio solo quando il programma serve l'applicazione. Le porte dichiarate non creano
+avvii ([`test_devcontainers.py`](../../tests/test_devcontainers.py), con il file di Symfony Demo). Stack Analyzer
+riconosce `devcontainers`. Restano nodi i server avviati da uno script di shell, da `make` o da `node <file>`. La prova in Kiri è da fare e
+la copertura delle `features` è nel [piano delle dipendenze](copertura-dipendenze.md#programmi-esterni-sistema-e-immagini).
 
 | # | Strumento | Dove cercare | Che cosa manca |
 | ---: | --- | --- | --- |
-| 51 | Dev Containers | `.devcontainer/devcontainer.json` | Collegare immagine o Dockerfile, `features`, `postCreateCommand`, `postStartCommand` e `forwardPorts`. |
+| 51 | Dev Containers | `.devcontainer/devcontainer.json` | Provare in Kiri un avvio letto dal file. Unire i metadati di immagini e `features` e seguire gli script del progetto. |
 | 52 | Devbox | `devbox.json` | Leggere pacchetti Nix, `init_hook` e `shell.scripts` per `devbox run`. |
 | 53 | Devenv | `devenv.nix`, `devenv.yaml` | Individuare pacchetti, servizi locali, `processes` e `scripts`. |
 | 54 | Flox | `.flox/env/manifest.toml` | Collegare `[install]`, `[vars]`, `[hook]` e `[services]`. |

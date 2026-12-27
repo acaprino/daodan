@@ -122,7 +122,8 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    (`dockerfile.VERSION`) and Renovate's local extraction. The command files they list become `command_files`
    ([ADR](../../adr/2026-12-05-take-command-nodes-from-the-build-tool-first-and-read-files-statically-as-a-fallback.md)).
    Each tool's card is in [Build tool cards](../../reference/build-tools/README.md).
-   Renovate's YAML library reads regular GitHub workflows and `.gitlab-ci.yml` in the container.
+   Renovate's YAML library reads the workflows of GitHub, Forgejo and Gitea Actions, `.gitlab-ci.yml` and SourceHut's
+   manifests in the container.
    The Bash grammar identifies commands in the resulting script values. A GitHub step that needs an
    expression records a reason to skip replay. Its commands before the statement with the expression are still read for
    the tests they run. GitLab variable substitution supports a single pass over
@@ -228,6 +229,7 @@ person sees when opening a map before the container pass. The full scan replaces
 | CMake, Autotools, Meson, Make and Bazel | Static configuration and commands where available | Configured projects, targets and build relationships |
 | Node and Deno | npm declarations and scripts, standalone Nx declarations and Deno units | [The project's Node manager](../../adr/2026-12-21-query-node-projects-at-their-declared-workspace-scope.md) supplies package and workspace evidence, alongside Nx, Lerna and Angular models |
 | Python | Units outside frozen uv projects, requirements and literal settings | Frozen uv units and membership, evaluated tox settings |
+| Dev Containers | Lifecycle commands, the servers among them, the image and the published Features of `devcontainer.json` | Nothing: the official CLI is not run |
 | Docker and Compose | Literal Compose service declarations | Resolved Compose configuration and external base images from BuildKit |
 
 A failed source, an unreadable declaration, a partial model result, a command without its origin, a tsconfig no unit

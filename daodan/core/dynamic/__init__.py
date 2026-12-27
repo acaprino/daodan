@@ -102,6 +102,7 @@ from pathlib import Path
 
 from daodan.core import confinement, script_discovery, test_runners
 from daodan.core.analysis_services import ControlObserver, Observer, check_apps, check_stages, checked_plan, observer_registry
+from daodan.core.paths import is_dev_container_config
 
 STEP = "run_and_observe"
 APP = "app"  # the exploration of the started app, apart from the observers: its record is `RUNS/APP`
@@ -384,8 +385,11 @@ def offered(module, record: dict, files: list[str] = (), read=None, *, planner=N
 
 def _start_priority(entry: dict) -> tuple:
     """Ordering among `starts` of the same source: `start` before `dev`/`run`, native starts before container `image`
-    starts, and among `image` starts those with a declared port and Compose service first."""
+    starts, and among `image` starts those with a declared port and Compose service first. A Dev Container's command
+    comes last: it is written for the environment that file builds, which Daodan does not bring up."""
     mode = entry.get("mode")
+    if is_dev_container_config(str(entry.get("declared_in") or "").rpartition(":")[0]):
+        return (3, False, False)
     tier = 0 if mode in (None, "start") else 2 if mode == "image" else 1
     if tier != 2:
         return (tier, False, False)
@@ -1674,8 +1678,8 @@ def _step_gaps(stepped: list[dict], ran: str = "the tests") -> list[dict]:
             name = f" ({row['name']})" if row.get("name") else ""
             found.setdefault(("ci_step_incomplete", row["declared_in"], None), {
                 "kind": "ci_step_incomplete", "path": row["declared_in"],
-                "detail": f"{row['declared_in']}{name}: it writes {', '.join(row['wrote'])}, which only GitHub's "
-                          f"runner reads: what it sets reaches no later step; {ran} ran without it"})
+                "detail": f"{row['declared_in']}{name}: it writes {', '.join(row['wrote'])}, which only the CI's "
+                          f"own runner reads: what it sets reaches no later step; {ran} ran without it"})
         if row.get("outcome") == "exited" and row.get("exit_code") == 0 or (
                 row.get("outcome") == "not_run" and row["declared_in"] in started):
             continue

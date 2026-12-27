@@ -7,8 +7,15 @@ import { isRecord, projectPath } from '../packageManifest.js';
 import { shellInstalls } from '../shellInstalls.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
+import type { AllowedKeys } from '../../../types/techs.js';
 
-const workflowFile = /^\.github\/workflows\/[^/]+\.ya?ml$/;
+const workflowFile = /^\.(forgejo|gitea|github)\/workflows\/[^/]+\.ya?ml$/;
+// Forgejo and Gitea run GitHub's workflow language, each from its own folder.
+const ciServices: Partial<Record<string, { tech: AllowedKeys; name: string }>> = {
+  forgejo: { tech: 'forgejo.actions', name: 'Forgejo Actions' },
+  gitea: { tech: 'gitea.actions', name: 'Gitea Actions' },
+  github: { tech: 'github.actions', name: 'GitHub Actions' },
+};
 
 function addImage(pl: Payload, { value, file }: { value: unknown; file: string }): void {
   const image = isRecord(value) ? value.image : value;
@@ -36,7 +43,10 @@ function addAction(pl: Payload, { uses, file }: { uses: unknown; file: string })
     return;
   }
   // One path segment per repetition: a class that also held `/` could split a path in 2^n ways.
-  const action = /^([\w.-]+\/[\w.-]+(?:\/[\w.-]+)*)@([^\s$@]+)$/.exec(uses);
+  // Forgejo and Gitea also take the action's address. One on another host than GitHub is another action.
+  const action = /^(?:https:\/\/github\.com\/)?([\w.-]+\/[\w.-]+(?:\/[\w.-]+)*)@([^\s$@]+)$/.exec(
+    uses
+  );
   if (!action) return;
   const [, name, version] = action;
   pl.dependencies.push(['githubAction', name, version]);
@@ -48,7 +58,8 @@ export const detectGithubActionsComponent: ComponentMatcher = async (files, prov
   const workflows: Payload[] = [];
   for (const file of files) {
     const relative = projectPath(provider.basePath, file.fp);
-    if (file.type !== 'file' || !workflowFile.test(relative)) continue;
+    const ci = ciServices[workflowFile.exec(relative)?.[1] ?? ''];
+    if (file.type !== 'file' || ci === undefined) continue;
     const content = await provider.open(file.fp);
     if (!content) continue;
     const lineCounter = new LineCounter();
@@ -64,8 +75,8 @@ export const detectGithubActionsComponent: ComponentMatcher = async (files, prov
     if (!isRecord(parsed) || !Object.hasOwn(parsed, 'on') || !isRecord(parsed.jobs)) continue;
     if (!Object.values(parsed.jobs).some((job) => isRecord(job))) continue;
     const pl = new Payload({ name: null, folderPath: file.fp });
-    pl.addTech('github.actions', {
-      reason: [`GitHub Actions workflow: ${relative}`],
+    pl.addTech(ci.tech, {
+      reason: [`${ci.name} workflow: ${relative}`],
       evidence: [{ kind: 'file', value: file.name, path: file.fp }],
     });
     for (const [id, job] of Object.entries(parsed.jobs)) {

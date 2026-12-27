@@ -9,7 +9,7 @@ A CI job can declare several builds, switch directories or depend on a matrix.
 GitLab pipelines can import templates from another project. Repositories also
 declare pipelines in CI systems Daodan does not parse yet, including extensionless
 manifests (`Jenkinsfile`), hidden CI folders (`.circleci/`, `.tekton/`,
-`.semaphore/`, `.teamcity/`, `.forgejo/`, `.gitea/`, `.azuredevops/`, `.jenkins/`,
+`.semaphore/`, `.teamcity/`, `.azuredevops/`, `.jenkins/`,
 `.woodpecker/`, `.crow/`) and Kotlin DSL settings (`.teamcity/settings.kts`), both
 with and without a Git work tree. Renovate's default `ci` manager patterns omit
 several CI pipelines (`tekton`, AppVeyor, AWS CodeBuild, Cirrus CI, Semaphore,
@@ -27,12 +27,31 @@ the `commands` evidence index even without Git, emits one `ci_not_read` gap on
 
 Preserve each command site and report the evidence available for it.
 `daodan/core/premap/renovate.py` uses `_workflows` to collect workflow facts for
-GitHub Actions (`.github/workflows/*.{yml,yaml}`), GitLab CI (`.gitlab-ci.yml`)
-and SourceHut Builds (`.build.yml`, `.builds/*.{yml,yaml}`).
+GitHub Actions (`.github/workflows/*.{yml,yaml}`), Forgejo Actions
+(`.forgejo/workflows/*.{yml,yaml}`), Gitea Actions (`.gitea/workflows/*.{yml,yaml}`),
+GitLab CI (`.gitlab-ci.yml`) and SourceHut Builds (`.build.yml`, `.builds/*.{yml,yaml}`).
 `_gitlab_jobs` reads local job definitions. `_alternatives` preserves separate
 sites with their working directories and source positions where available.
 A literal command, a conditional alternative and an observed execution answer
 different questions. Only supported command forms supply typed facts.
+
+Forgejo and Gitea run GitHub's workflow language, so one reader serves the three
+folders (27 December 2026). Each forge runs only the first folder it finds and the
+checkout does not say which forge runs it: Daodan reads them all. A plain `ubuntu-*`
+label counts as Ubuntu. Any other label a runner's administrator defines (`docker`,
+`self-hosted`, one that carries its image after `:`) leaves the job unresolved: its
+suites, services and Compose commands stay declared and none of its steps is replayed.
+
+Of a step whose text holds a matrix expression, the statements before it declare their
+suites as written. The rest declares one only where every row of the matrix gives the
+same, and after the suites that any job writes out. No row's value is chosen or kept: the interpreter's
+version leaves the recorded command, and a variable that changes with the row is
+`computed`. Where another job runs the same suite with no expression in its command,
+that job prepares it.
+
+**Example.** `php${{ matrix.php }} ./vendor/bin/phpunit` on PHP 8.3 and 8.4 is one
+PHPUnit suite. `cargo test ${{ matrix.args }}` with `--lib` in one row and
+`--no-default-features` in the other is two, so Daodan names neither.
 
 Inventory extensionless CI manifests (`Jenkinsfile` in `manifests`), Jenkins Groovy
 pipeline scripts (`.groovy` in `documents`) and CI dot directories (`.azure-pipelines`,
@@ -72,7 +91,7 @@ official CI specification or pinned catalog without generic YAML heuristics:
 - `concourse` (`/(^|/)concourse-ci/.+\.ya?ml$/`): `stack-analyzer/src/rules/ci/concourseci.ts` (`concourse-ci/`) and Concourse YAML pipeline specification.
 - `crow` (`/(^|/)\.crow(?:/.+)?\.ya?ml$/`): Crow CI workflow syntax (`.crow.{yml,yaml}`, `.crow/**/*.{yml,yaml}`, root and nested directories).
 - `droneci` (`/(^|/)\.drone\.ya?ml$/`): `stack-analyzer/src/rules/ci/droneci.ts` and Drone CI pipeline specification (`.drone.yml`, `.drone.yaml`).
-- `github-actions` (`/(^|/)\.(?:github|gitea|forgejo)/workflows/[^/]+\.ya?ml$/`): workflow directories not read by `ci_file` (Forgejo, Gitea and nested `.github/workflows`), excluding `action.{yml,yaml}`, `.github/actions` and `workflow-templates`.
+- `github-actions` (`/(^|/)\.(?:github/workflows/[^/]+|(?:gitea|forgejo)/workflows/.+)\.ya?ml$/`): workflows not read by `ci_file` (those of a nested folder, and those in a subfolder of `.forgejo/workflows` or `.gitea/workflows`, which both servers run: `ListEntriesRecursiveFast` in their `modules/actions/workflows.go`), excluding `action.{yml,yaml}`, `.github/actions` and `workflow-templates`.
 - `gitlabci` (`/(^|/)\.gitlab-ci\.ya?ml$/`) and `gitlabci-include` (`()`): `stack-analyzer/src/rules/ci/gitlab.ci.ts`, anchored and deduplicated for unread nested or `.yaml` pipelines.
 - `jenkins` (`/(^|/)Jenkinsfile$/`, `/(^|/)\.jenkins/.+\.(?:groovy|ya?ml)$/`): `daodan/formats/data/linguist-catalog.json` (`Jenkinsfile`), `stack-analyzer/src/rules/ci/jenkins.ts` (`Jenkinsfile`, `.jenkins/`), and Jenkins Pipeline SCM specification, replacing Renovate's `plugins.{txt,yml,yaml}` plugin-list pattern.
 - `semaphore` (`/(^|/)\.semaphore/.+\.ya?ml$/`): Semaphore pipeline YAML specification (`.semaphore/semaphore.yml` and pipeline YAMLs under `.semaphore/`).
@@ -109,7 +128,8 @@ local builds in OpenGym and unread external templates in Apache Answer.
 - [Replay of pinned workflow data](../../benchmarks/minimum-product/ci_replay.py)
 - [Matrix evidence and limits](../../benchmarks/minimum-product/w2.md#matrix-comparison)
 - [Conditional argument and runner controls](../../tests/test_findings_ci_conditions.py)
-- [21-service CI visibility, `ci_not_read` matrix and cache invalidation tests](../../tests/test_findings_ci.py)
+- [CI visibility, `ci_not_read` matrix and cache invalidation tests](../../tests/test_findings_ci.py)
+- [Forgejo and Gitea Actions through the container's command](../../tests/test_forgejo_gitea_actions.py)
 - [CI reader](../../daodan/core/premap/renovate.py)
 
 ## Related

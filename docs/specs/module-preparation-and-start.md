@@ -69,7 +69,7 @@ profile for a cart test. The app start and the other tests receive no such setti
   lifecycle for selected Compose services.
 
 - [CI prerequisites](../adr/2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md) come from
-  GitHub Actions and GitLab CI. A linked setup step follows its test. Unlinked installations and model proposals
+  GitHub, Forgejo and Gitea Actions, GitLab CI and SourceHut Builds. A linked setup step follows its test. Unlinked installations and model proposals
   require selection for the module. Kiri [checks each literal Ubuntu installation](../adr/2026-12-26-install-a-ci-jobs-apt-names-on-daodans-image-and-check-each-one.md)
   with dpkg before the restore, on Daodan's image whatever release the job names: the step's
   name says the job's. A preceding shell command can prevent moving an installation. The affected
