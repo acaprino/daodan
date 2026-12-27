@@ -45,7 +45,7 @@ UI_NODES = ("applicazione", "dispositivo")
 # The settings of a model, by the names `engines`, `delegated_tasks` and `daodan.ui` read, and every key a process could hold.
 ENGINE_ENV = ("DAODAN_ENGINE", "DAODAN_API_", "DAODAN_PROFILE", "DAODAN_TASK", "DAODAN_UI_", "DAODAN_MUKADE")
 KEY_ENV = ("_KEY", "_TOKEN", "_SECRET", "_KEY_ID")
-PLAIN = re.compile(r"[A-Za-z0-9@._/:-]+")  # one word of a command, which has no grammar of its own
+PLAIN = re.compile(r"[A-Za-z0-9._/-]+")  # the name or path of a program, which has no grammar
 
 
 class Blocked(RuntimeError):
@@ -144,11 +144,23 @@ def run_steps(case: str, mode: str, work: Path) -> tuple[Path, dict]:
         raise RuntimeError(f"step 4 did not finish: {json.dumps(result.get('failed'), default=str)[:1500]}")
     verify_stubs(snapshot)
     if mode == "container":
-        models = [row for row in read(snapshot / "premap.json").get("sources") or () if row.get("rank") == "model"]
-        asked = [row for row in models if row.get("state") != "not_needed"]
-        if asked and all(row.get("state") == "not_run" for row in asked):
-            raise Blocked("no build tool ran in the container")
+        require_every_tool(read(snapshot / "premap.json"))
     return run, result
+
+
+def require_every_tool(premap: dict) -> None:
+    """A tool the container did not run for a reason of this computer (no engine, no free memory) makes the record no
+    container's: `Blocked` when no engine answers, else the case fails. A `.env` Compose refuses is the project's own."""
+    from daodan.core import compose_env, container
+    lost = {gap.get("source"): gap.get("cause") for gap in premap.get("gaps") or ()
+            if gap.get("kind") == "model_not_run" and gap.get("cause") != compose_env.ERROR}
+    if not lost:
+        return
+    try:
+        container.find_engine()
+    except container.Gap as gap:
+        raise Blocked(f"{gap.cause}: {gap.remedy}") from gap
+    raise RuntimeError(f"not run in the container: {', '.join(sorted(map(str, lost)))} ({'; '.join(sorted(set(map(str, lost.values()))))})")
 
 
 def _seconds(snapshot: Path, result: dict) -> dict:
@@ -163,14 +175,10 @@ def _seconds(snapshot: Path, result: dict) -> dict:
             "find_modules": round((at["step.finished"] - at["step.started"]).total_seconds(), 1)}
 
 
-def _command(argv) -> list[str]:
-    """The program and its leading plain words, up to the first option, setting, address or variable."""
-    words = []
-    for word in map(str, argv or ()):
-        if word.startswith("-") or "://" in word or not PLAIN.fullmatch(word):
-            break
-        words.append(word)
-    return words
+def _program(argv) -> str | None:
+    """The program alone: a password or an address can be any later word, and no list of runners tells it apart."""
+    word = str(argv[0]) if argv else ""
+    return word if PLAIN.fullmatch(word) else None
 
 
 def _argv_digest(argv) -> str | None:
@@ -182,8 +190,8 @@ def _start(fact: dict, project: Path) -> dict:
     image = fact.get("image") if isinstance(fact.get("image"), dict) else {}
     declared = str(fact.get("declared_in") or "")
     return {"root": fact.get("root") or ".", "mode": fact.get("mode"), "surface": fact.get("surface"),
-            "declared_in": declared, "line": _load("box-context", "score").place(declared, project)[1],
-            "command": _command(fact.get("argv")), "argv_sha256": _argv_digest(fact.get("argv")),
+            "declared_in": declared, "line": fact.get("line") or _load("box-context", "score").place(declared, project)[1],
+            "program": _program(fact.get("argv")), "argv_sha256": _argv_digest(fact.get("argv")),
             "image": fact.get("mode") == "image", "service": image.get("compose_service")}
 
 
@@ -325,6 +333,8 @@ def capture(cases: list[str], mode: str, *, force: bool = False, work: Path | No
             states.append(_said(case, "kept", why))
             continue
         folder = work / case if work else Path(tempfile.mkdtemp(prefix="daodan-step4-"))
+        for made in ("run", "project") if work else ():  # what an earlier capture of the case left there
+            shutil.rmtree(folder / made, ignore_errors=True)
         try:
             text = captured(case, mode, folder, daodan)
             (CASES / f"{case}.json").write_text(text, encoding="utf-8", newline="\n")
@@ -395,7 +405,7 @@ def schema() -> dict:
             used_by=rows(text), has_tool_start=flag)),
         ui_baseline=fields(
             surfaces_by_root=table(rows(text)), nodes=rows(fields(type={"enum": list(UI_NODES)}, root=maybe, surface=maybe)),
-            starts=rows(fields(root=text, mode=maybe, surface=maybe, declared_in=text, command=rows(text),
+            starts=rows(fields(root=text, mode=maybe, surface=maybe, declared_in=text, program=maybe,
                                line={"anyOf": [count, {"type": "null"}]}, argv_sha256={"anyOf": [sha, {"type": "null"}]},
                                image=flag, service=maybe))),
         stack_baseline=fields(
@@ -433,8 +443,7 @@ def _tech_ids(raws, languages=()) -> tuple[set[str], list[str]]:
 
 
 def _place(start: dict) -> tuple:
-    declared = start["declared_in"]
-    return (declared.partition("#")[0], start["line"], True) if "#" in declared else _load("box-context", "score").place(declared)
+    return _load("box-context", "score").place(start["declared_in"])[0], start["line"], True  # a reader's line is exact
 
 
 def _covers(start: dict, wanted: dict) -> bool:
@@ -504,20 +513,21 @@ def _score_ui(record: dict, truth: dict, commands: dict, system: dict) -> dict:
 
 def _score_stack(record: dict, truth: dict, found: dict, graph: dict, expected: dict) -> dict:
     base = record["stack_baseline"]
-    counts = Counter(dict.fromkeys(("module_expected", "module_outside_registry", "module_missing_unit_not_found", "module_found",
+    counts = Counter(dict.fromkeys(("module_expected", "module_unresolved_name", "module_missing_unit_not_found", "module_found",
                                     "module_missing_unit_found", "module_extra", "omissions", "omissions_in_libraries"), 0))
     modules = {one["id"]: one for one in base["modules"]}
     everywhere: set[str] = set()
     for key, one in truth.items():
         ids, unknown = _tech_ids(one["technologies"], one["languages"])
         everywhere |= ids
-        counts.update(module_expected=len(ids), module_outside_registry=len(unknown))
+        counts.update(module_expected=len(ids), module_unresolved_name=len(unknown))
         if key not in found:
             counts["module_missing_unit_not_found"] += len(ids)
             continue
         ours = modules[found[key]["id"]]
         have = set(ours["technologies"])
-        counts.update(module_found=len(ids & have), module_missing_unit_found=len(ids - have), module_extra=len(have - ids))
+        counts.update(module_found=len(ids & have), module_missing_unit_found=len(ids - have),
+                      module_extra=len(have - ids - _tech_ids(one["languages"])[0]))
         # An omission: a technology of the reference the found module does not have, with a registry id or without one.
         omitted = [raw for raw in one["technologies"] if isinstance(raw, str) and not _tech_ids([raw], one["languages"])[0] & have]
         plain = {library["name"].casefold() for library in ours["libraries"] if "id" not in library}
@@ -527,9 +537,14 @@ def _score_stack(record: dict, truth: dict, found: dict, graph: dict, expected: 
     counts.update(project_expected=len(everywhere), project_found=len(everywhere & declared),
                   externals_expected=len(services), externals_declared=len(services & declared),
                   externals_mentioned_only=len(services & mentioned - declared))
+    named = everywhere | services
     for field in ("frameworks", "services"):
         ids, unknown = _tech_ids([one["name"] for one in expected.get(field) or ()])
-        counts.update({f"{field}_expected": len(ids), f"{field}_found": len(ids & declared), f"{field}_outside_registry": len(unknown)})
+        named |= ids
+        counts.update({f"{field}_expected": len(ids), f"{field}_found": len(ids & declared), f"{field}_unresolved_name": len(unknown)})
+    languages = {language for one in truth.values() for language in one["languages"]}
+    named |= _tech_ids(languages)[0]
+    counts.update(declared_named=len(declared & named), declared_extra=len(declared - named))
     return {**counts, **{f"questions_{issue}": base["open_questions_by_issue"][issue] for issue in ISSUES}}
 
 
@@ -574,6 +589,7 @@ RATIOS = {
               ("module_recall_on_found_units", "module_found", ("module_found", "module_missing_unit_found")),
               ("module_precision", "module_found", ("module_found", "module_extra")),
               ("project_recall", "project_found", ("project_expected",)),
+              ("declared_precision", "declared_named", ("declared_named", "declared_extra")),
               ("omissions_in_libraries_share", "omissions_in_libraries", ("omissions",)),
               ("externals_recall", "externals_declared", ("externals_expected",)),
               ("frameworks_recall", "frameworks_found", ("frameworks_expected",)),
@@ -620,8 +636,8 @@ def compared(cases: list[str]) -> dict:
 def export(case: str, target: Path, *, mode: str = "fast", run: Path | None = None) -> None:
     """The project file of the case as the tools alone make it, outside the repository, for the App to open beside
     `examples/<case>/<case>.daodan`. `run` is a run folder `capture --work` kept."""
-    from daodan.core import project_recording, visual
-    target = outside(target)
+    from daodan.core import project_recording, snapshot_store, visual
+    target, commit = outside(target), read(REPO / "examples" / case / "source.json")["commit"]
     if target.exists():
         raise SystemExit(f"{target} exists already")
     with tempfile.TemporaryDirectory(prefix="daodan-step4-", ignore_cleanup_errors=True) as work, no_model():
@@ -630,8 +646,12 @@ def export(case: str, target: Path, *, mode: str = "fast", run: Path | None = No
         else:
             run = outside(run)
             verify_stubs(run / "snapshot")
+            with snapshot_store.open_snapshot(run / "snapshot" / "manifest.sqlite") as store:
+                analysed = (store.get("git") or {}).get("commit")
+            if not analysed or not commit.startswith(analysed):  # the snapshot holds a short commit
+                raise SystemExit(f"{run} holds commit {analysed}, not {commit} of {case}")
         project_recording.record(run, visual.build_envelope(run, symbols=False), path=target, name=case, via="step4-baseline",
-                                 initiated_by=None, commit=read(REPO / "examples" / case / "source.json")["commit"])
+                                 initiated_by=None, commit=commit)
 
 
 def verified() -> tuple[list[str], dict]:

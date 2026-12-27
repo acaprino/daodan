@@ -32,7 +32,8 @@ case and, the first time, the pinned Stack Analyzer and the Node.js that runs it
 - **`fast`** (`fast_scan=True`, no runner) runs the static readers and the Stack Analyzer. Nothing of a project runs.
 - **`container`** (`fast_scan=False`) also runs the project's build tools, in Kiri and nowhere else. A host they ask for
   is answered «consenti una volta», for that analysis only, and the answer is in the record. Without Kiri the case is
-  `blocked`, the command ends with 2 and nothing is written.
+  `blocked`, the command ends with 2 and nothing is written. If Kiri runs some tools and not others, for lack of memory
+  say, the case fails with the cause: half a container record would leave more to a task than an analysis does.
 - **No model.** The process loses every setting of an engine, a profile or a task and every variable that ends like a
   key. Its work folder is a new empty one, so no `settings.sqlite` turns a profile on. After step 4, `ui.json`,
   `runnable-box.json`, `stack-review-box.json` and `hosts-box.json` must be absent or `stub`, else the case fails.
@@ -48,12 +49,12 @@ neither, and its four AI records are stubs. If one said `ran`, the shop would ge
 
 Only when the owner asks for it ([rule](../../docs/development.md#real-proofs)). Kiri needs cgroup v2, which a cloud
 session does not have. The test `test_container_capture` has one item per case, with its shard in the name (`s01` to
-`s32`, 7 or 8 cases each). Each case leaves its record as `<case>.log`, the only files the workflow keeps.
+`s32`, 7 or 8 cases each). Each case leaves its record as `<case>.log`, which the workflow keeps for 14 days.
 
 ```bash
 # One case first, then the 32 shards. The runs queue by themselves.
 gh workflow run windows-containers.yml --ref develop \
-  -f 'tests=benchmarks/step4-baseline/test_baseline.py -k "container and linkding"'
+  -f 'tests=benchmarks/step4-baseline/test_baseline.py -k "container and s07-linkding"'
 for k in $(seq -w 1 32); do gh workflow run windows-containers.yml --ref develop \
   -f "tests=benchmarks/step4-baseline/test_baseline.py -k \"container and s$k\""; done
 
@@ -64,7 +65,10 @@ python benchmarks/step4-baseline/baseline.py compare
 python benchmarks/step4-baseline/baseline.py verify
 ```
 
-A case that failed is red in its run, with the cause. It is started again alone, by its name.
+A case that failed is red in its run, with the cause, and is started again alone, by the name the run prints
+(`s03-fd`: a name without its shard can be part of another). A job ends after 150 minutes, and pytest on Windows ends
+with a case that passes its own limit: the later cases of the shard then have no record and no red line. They are in
+`not_captured` of `summary.json`.
 
 ### What a record holds
 
@@ -78,11 +82,11 @@ A case that failed is red in its run, with the cause. It is started again alone,
 | `stack_baseline` | `stack_review` | Technologies and libraries of each module, and how many questions `stack_review.build` would open with no budget |
 | `hosts_baseline` | `hosts` | The literal sites of the catalogue's hosts, and the hints by basis (`domain`, `variable`) |
 
-A record never holds a line of a project, a value or an address. Of a command it keeps the program and its leading plain
-words, up to the first option, and the SHA-256 of the whole. Each file also passes Daodan's secret rules
+A record never holds a line of a project, a value or an address. Of a command it keeps the program and the SHA-256 of
+the whole, because any later word can be a password. Each file also passes Daodan's secret rules
 (`secret_mask`) before it is written, when it is imported and in `verify`.
 
-**Example.** A shop declares `node server.js --token abc`. The record says `["node", "server.js"]` and a digest. If the
+**Example.** A shop declares `node server.js --token abc`. The record says `node` and a digest. If the
 reference has the same command, `compare` finds the same digest without knowing the token.
 
 ### What `compare` counts
@@ -90,21 +94,27 @@ reference has the same command, `compare` finds the same digest without knowing 
 The reference is `graph.json`, `commands.json`, `system.json` and `expected.json` of the case. `container` and `fast`
 stay apart in [`summary.json`](summary.json), with the sums, the ratios of the sums and every case's own counts.
 
-- **Modules and starts.** A unit is found by the rule of [`module-discovery`](../module-discovery/README.md) (same
-  folder or manifest and same tool). `programs_*` are the units with `runnable: true`; `false_start_support` and
-  `false_start_module` are found units with a tool's start that are not programs, by `category`. `ambiguous` are the
-  modules with no start, which only `runnable` tells apart; `ambiguous_with_names` have a name to propose one from.
+- **Modules and starts.** A unit is found by the rule of [`module-discovery`](../module-discovery/README.md).
+  `programs_*` are the units with `runnable: true`; `false_start_support` and `false_start_module` are found units with a
+  tool's start that are not programs, by `category`. `ambiguous` are the modules with no start, which only `runnable`
+  tells apart; `ambiguous_with_names` have a name to propose one from.
 - **Interfaces.** An interface is a pair of folder and surface. The expected ones are the `surfaces` of the units; the
   given ones come from the technologies and from the starts. `interfaces_missing` is the most `daodan.ui` can recover.
-  A project with no surface in any unit or start is `without_interface`, and each surface given to it is false.
+  `apps_covered` are the units of kind `app` with at least one of their interfaces. A project with no surface in any unit
+  or start is `without_interface`, and each surface given to it is false. `applications_*` and `devices_*` are totals of
+  the nodes, not matches: `system.json` gives those nodes no folder.
 - **Starts.** An expected command is covered by a start in the same folder with the same words, or declared at the same
-  line ([`box-context`](../box-context/README.md)).
-- **Technologies.** Names become registry ids as in the corpus's own project files. `module_*` compares the
-  technologies of each unit, `project_*` those of all units, `externals_*`, `frameworks_*` and `services_*` those of the
-  whole project. An omission is a technology of a found unit that its module does not have; `omissions_in_libraries`
-  are those its libraries already name, with no registry id.
+  line. `start_units_*` are the units with at least one expected start; `starts_given_unmatched` cover no expected one;
+  `image_plans` are starts from an image, which have no words to compare.
+- **Technologies.** Names become registry ids as in the corpus's own project files (`*_unresolved_name`: no id, or more
+  than one). `module_*` compares the technologies of each found unit; a language the reference gives the unit is neither
+  expected nor extra. `project_*` compares those of all units, and `externals_*`, `frameworks_*` and `services_*` those
+  of the project. `declared_extra` are the project's technologies the reference names nowhere. An omission is a
+  technology of a found unit that its module does not have; `omissions_in_libraries` are those its libraries already
+  name, with no registry id. `questions_*` are what `stack_review.build` would open.
 - **Hosts.** `externals_literal` are the expected services with a literal site, `externals_with_catalogue_host` those
-  the catalogue has a host for: the others can never have a site.
+  the catalogue has a host for: the others can never have a site. `technologies_not_external` have a site and are no
+  external of the reference.
 
 **Example.** A shop's reference has a web page in `web` and an Android app in `phone`. The tools show `web` a web
 surface and give `tools` a desktop one. One interface of two is covered, one is missing and one is extra.
@@ -145,6 +155,10 @@ RESULT
   of one case differ in `digests` and `seconds` and in nothing else.
 - **`daodan_commit` is the last commit that changed `daodan/`.** In the shallow clone of GitHub Actions it is the commit
   checked out, so a container record made there names a later commit than a fast one of the same code.
+- **A name is not always resolved.** Where the corpus's resolver does not know a name, or finds it twice, the name is
+  left out of the recall, even when the registry has the technology under another one (Tailwind CSS, Amazon S3).
+- **A project can keep a tool from running in Kiri.** Where Compose refuses a tracked `.env`, that tool stays `not_run`
+  in a container record too, because that is what an analysis of the project gives.
 - **The hints have no grammar.** `technologies.json` says on which basis a hint rests and in which file, not in which
   language it was read.
 - **`compare --cases` writes nothing.** It prints those cases, so that `summary.json` always covers the corpus.
