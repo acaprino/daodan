@@ -104,7 +104,7 @@ EVIDENCE = {
     "premap.json workspace": _NOT + "the workspace a unit belongs to; its manifest's commands are NODES",
     "premap.json toolchains": "UNIT",  # `tools`, through the module graph's toolchains
     "premap.json tests": "FOUND",
-    "premap.json test_profiles": _NOT + "the profiles of cargo-nextest; a suite's command names its own in FOUND",
+    "premap.json test_profiles": _NOT + "the profiles of cargo-nextest; a suite's command or the CI's variables name its own",
     "premap.json prepares": "FOUND",
     "premap.json starts": _PART + "FOUND for commands, BASE and IMAGE for the selected container starts",
     "premap.json builds": "FOUND",

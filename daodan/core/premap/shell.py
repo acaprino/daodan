@@ -268,6 +268,24 @@ def direct_commands(script: str, *, prefix: bool = False) -> tuple:
     return _direct_commands_cached(script, prefix, id(loaded[0]))
 
 
+def without(script: str, drop) -> str:
+    """`script` with `:` in the place of each simple command whose words `drop` accepts, and `:` alone where nothing else
+    is left of it. The rest stays as written, what follows a `&&` or stands in the same condition too."""
+    source, end, parts = script.encode("utf-8"), 0, []
+    for node, (_, words, _, _) in command_sites(masked(script)) or ():  # in the order written: one inside another follows
+        if node.start_byte >= end and drop(words):
+            parts += [source[end:node.start_byte], b":"]
+            end = node.end_byte
+    if not parts:
+        return script
+    left = b"".join([*parts, source[end:]]).decode("utf-8")
+    root = _treesitter.get_parser("bash")[0].parse(masked(left).encode("utf-8")).root_node
+    groups = direct_commands(left)
+    alone = len(groups) == sum(node.type != "comment" for node in root.named_children) and all(
+        words == [":"] for group in groups for _, words in group)
+    return ":" if alone else left
+
+
 def before_expression(script: str) -> str:
     """The statements of `script` before the one that holds its first GitHub expression, whose text can change how the
     shell reads what follows (`direct_commands`): all of them where it holds none, none where the shell cannot read them

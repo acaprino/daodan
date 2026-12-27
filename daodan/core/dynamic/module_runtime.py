@@ -63,12 +63,13 @@ def _site(test):
     return dynamic.slot(test), dynamic.source(test), test.get("declared_in")
 
 
-def _declarations(tests, selected):
+def _declarations(record, selected):
     """Match the arguments too. Two Python wrappers can have the same interpreter invocation."""
     from daodan.core.dynamic import python
+    from daodan.core.premap import nextest
 
     matched, unresolved = {}, []
-    for test in tests:
+    for test in record.get("tests") or ():
         site = _site(test)
         allowed = selected.get(site)
         if not allowed:
@@ -77,7 +78,7 @@ def _declarations(tests, selected):
         if argv and argv not in allowed and test.get("runner") in ("pytest", "unittest", test_runners.DJANGO_RUNNER):
             argv = tuple(python.invocation(test)["argv"])
         if argv and argv not in allowed and test_runners.starts_nextest(argv):
-            argv = tuple(test_runners.as_cargo_test(argv)[0] or argv)
+            argv = tuple(nextest.observed(record, test)[0] or argv)
         if argv and argv not in allowed:
             continue
         key = site, argv
@@ -93,6 +94,7 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
     """Verify only selected suites. Standalone pilots can explicitly request all checks with choices=None."""
     from daodan.core import dynamic
     from daodan.core.dynamic import javascript, jvm, python
+    from daodan.core.premap import nextest
 
     root = posixpath.normpath(one["root"] or ".")
     jvm_tools = {program: tool for tool, programs in jvm.PROGRAMS.items() for program in programs}
@@ -118,7 +120,7 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
 
     declarations, unresolved = record.get("tests") or [], []
     if choices is not None:
-        declarations, unresolved = _declarations(declarations, selected)
+        declarations, unresolved = _declarations(record, selected)
 
     found = {}
     for test in declarations:
@@ -132,8 +134,8 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
         if test.get("image"):
             continue  # Dockerfile test stages have their own runner before native apps
         argv, runner = test.get("argv"), test.get("runner")
-        if argv and test_runners.starts_nextest(argv):
-            argv, runner = test_runners.as_cargo_test(argv)[0], test_runners.RUST_RUNNER
+        if argv and (runner == test_runners.NEXTEST_RUNNER or test_runners.starts_nextest(argv)):
+            argv, runner = nextest.observed(record, test)[0], test_runners.RUST_RUNNER
             if argv is None:
                 continue  # no command of `cargo test` runs it, and the container has no nextest
         if argv and test.get("runner") == test_runners.DJANGO_RUNNER:
@@ -162,10 +164,12 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
             if choices is not None and _site(run) not in selected:
                 continue
             path = run.get("declared_in") or run["root"] or "."
+            # The suites of cargo-nextest take the place of the row that Cargo's own answer leaves without a command.
+            instead = not run.get("declared_in") or run.get("runner") == test_runners.RUST_RUNNER
             for key, entry in tuple(found.items()):
                 if (not entry["argv"] and entry["runner"] == run["runner"]
                         and entry["root"] == posixpath.normpath(run["root"] or ".")
-                        and (not run.get("declared_in") or path == entry["path"])):
+                        and (instead or path == entry["path"])):
                     path = entry["path"]
                     del found[key]
             found.setdefault(tuple(run["argv"]), {"root": run["root"], "path": path, "argv": run["argv"],

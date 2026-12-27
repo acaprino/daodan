@@ -899,9 +899,9 @@ def _runners() -> tuple[str, ...]:
 
 def _cargo_suite(runner: str | None, argv, cwd: str) -> tuple | None:
     """What tells one suite of Cargo from another of the same folder; None for any other runner."""
-    suite = {test_runners.RUST_RUNNER: test_runners.cargo_target,
-             test_runners.NEXTEST_RUNNER: test_runners.nextest_suite}.get(runner)
-    return suite(argv, cwd) if suite else None
+    if runner == test_runners.NEXTEST_RUNNER:
+        return test_runners.nextest_suite(argv, cwd) or tuple(argv)  # its words, behind a program no one reads
+    return test_runners.cargo_target(argv, cwd) if runner == test_runners.RUST_RUNNER else None
 
 
 def _test_slot(cwd: str, runner: str | None, argv=()) -> tuple:
@@ -1058,19 +1058,20 @@ def _ci_builds(rel: str, doc) -> list[dict]:
     return found
 
 
-def _nextest_setup(script: str) -> bool:
-    """Whether a shell text only installs or asks cargo-nextest, whose suites `cargo test` runs
-    (`test_runners.nextest_setup`): the container needs none of it."""
-    commands = [words for words in compose.simple_commands(script) if words != [":"]]
-    return bool(commands) and all(map(test_runners.nextest_setup, commands))
+def _without_nextest(script):
+    """A CI's shell text with `:` in the place of each command that only installs cargo-nextest or starts it without
+    running a test (`test_runners.nextest_setup`): the container has no nextest, and `cargo test` runs its suites."""
+    if not isinstance(script, str) or "nextest" not in script:
+        return script
+    return shell.without(script, lambda words: test_runners.nextest_setup(words[compose._wrapped(words):]))
 
 
 def _step_fact(path: str, step: dict, cwd: str, env: dict, shell: str | None) -> dict | None:
     """A step before a job's tests as the `ci_steps` facet states it: `{declared_in, name, cwd, run, env, shell}`
     as GitHub's runner runs it, or `{declared_in, name, cause}` for one Daodan does not run; None for one that is
     not a step of Daodan's: the checkout (its copy), a toolchain's setup action (a toolchain the pre-map reads),
-    Docker Compose's `up`, `down` and the like (its services are the `compose` facet's) and cargo-nextest's own
-    installation (`_nextest_setup`)."""
+    Docker Compose's `up`, `down` and the like (its services are the `compose` facet's) and one with no command left
+    (`_without_nextest`)."""
     base = {"declared_in": path, **({"name": str(step["name"])} if step.get("name") else {})}
     uses, script = step.get("uses"), step.get("run")
     if isinstance(uses, str):
@@ -1078,9 +1079,7 @@ def _step_fact(path: str, step: dict, cwd: str, env: dict, shell: str | None) ->
         if action == CHECKOUT or (not action.startswith(".") and SETUP.search(action.rsplit("/", 1)[-1])):
             return None
         return {**base, "cause": f"it uses {uses}: Daodan runs no action but the checkout and a toolchain's setup"}
-    if not isinstance(script, str):
-        return None
-    if _nextest_setup(script):
+    if not isinstance(script, str) or script == ":":
         return None
     commands = compose.simple_commands(script)
     composed = [command for command in commands if compose.is_command(command)]
@@ -1196,7 +1195,8 @@ def _apt_gap(step, names, target=None):
 
 def _other_commands(script):
     commands = compose.simple_commands(script)
-    return not commands or any(system_packages.requested(words) is None for words in commands)
+    return not commands or any(system_packages.requested(words) is None and not system_packages.idle(words)
+                               for words in commands)
 
 
 def _inline_setup(place, script, cwd, entry, target=None):
@@ -1276,7 +1276,8 @@ def _ci_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict
             continue
         if job.get("daodanUbuntu") is False:
             continue
-        steps = [step if isinstance(step, dict) and step.get("daodanUbuntu") is not False else {} for step in job["steps"]]
+        steps = [{**step, **({"run": _without_nextest(step["run"])} if "run" in step else {})}
+                 if isinstance(step, dict) and step.get("daodanUbuntu") is not False else {} for step in job["steps"]]
         folder, program = _directory(job) or where, _shell(job) or default
         cwds = [posixpath.normpath(str(step.get("working-directory") or folder or ".")) for step in steps]
         # where each step's own `cd`s leave it, None in a folder Daodan cannot tell
@@ -1631,6 +1632,7 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
     top = doc["variables"] if isinstance(doc.get("variables"), dict) else {}
     facts = []
     for job_id, job, lines in _gitlab_jobs(rel, doc):
+        lines = [(here, _without_nextest(line)) for here, line in lines]
         variables, computed, _ = _variables(top, job)
         guarded = not _gitlab_runs(doc, job)
         target = _apt_target(job, doc)
@@ -1670,7 +1672,7 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
                 claimed.add(entry["declared_in"])
                 taken[entry["declared_in"]] = number
                 name = {"tests": entry["declared_in"], "name": str(job_id)}
-                prior = [row for i, row in enumerate(lines[:number]) if not tested[i] and not _nextest_setup(row[1])]
+                prior = [row for i, row in enumerate(lines[:number]) if not tested[i] and row[1] != ":"]
                 setup, late = _gitlab_setup(prior, name, variables, target) if prior else {}, []
                 if setup and "cause" not in setup:
                     # A GitLab setup runs in a single shell. APT left in its body followed a different command.
@@ -1935,7 +1937,8 @@ def _sourcehut_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> tu
     apt_pkgs, raw_pkgs = _sourcehut_packages(doc)
     pkg_site = f"{rel}#packages"
 
-    resolved_tasks = [(place, name, script, *_sourcehut_task_body(script, clone)) for place, name, script in tasks]
+    resolved_tasks = [(place, name, script, cwd, _without_nextest(body)) for place, name, script in tasks
+                      for cwd, body in [_sourcehut_task_body(script, clone)]]
     tested = [
         _tests_of(body, cwd, tests, read) if cwd is not None and not cwd.startswith(("/", "..")) else []
         for _place, _name, _script, cwd, body in resolved_tasks
@@ -1982,7 +1985,7 @@ def _sourcehut_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> tu
                         facts.append(_install_step(pkg_step, apt_pkgs, ":", target))
                 for prev in range(index):
                     p_place, p_name, _p_orig, p_cwd, p_body = resolved_tasks[prev]
-                    if tested[prev] or _nextest_setup(p_body):
+                    if tested[prev] or p_body == ":":
                         continue
                     base = {"declared_in": p_place, "name": p_name, "tests": entry["declared_in"]}
                     if p_cwd is None:

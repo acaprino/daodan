@@ -66,11 +66,12 @@ _NEXTEST_CHOICES = frozenset({"-E", "--filterset", "--filter-expr", "--partition
                               "--run-id"})
 _NEXTEST_BUILDS = frozenset({"--archive-file", "--archive-format", "--extract-to", "--cargo-metadata",
                              "--workspace-remap", "--binaries-metadata", "--target-dir-remap", "--build-dir-remap"})
+_NEXTEST_THREADS = frozenset({"-j", "--jobs", "--test-threads"})
 _NEXTEST_IGNORED = {"only": "--ignored", "ignored-only": "--ignored", "all": "--include-ignored"}  # `--run-ignored`
 # The others say how the tests run and what is printed: the observer has its own container, CPUs and log.
 _NEXTEST_VALUED = frozenset({
     *_NEXTEST_CARGO, *_NEXTEST_PROFILE, *_NEXTEST_CHOICES, *_NEXTEST_BUILDS, "--run-ignored", "--cargo-message-format",
-    "--config-file", "--tool-config-file", "--user-config-file", "-j", "--test-threads", "--jobs", "--retries",
+    *_NEXTEST_THREADS, "--config-file", "--tool-config-file", "--user-config-file", "--retries",
     "--flaky-result", "--max-fail", "--no-tests", "--debugger", "--tracer", "--stress-count", "--stress-duration",
     "--failure-output", "--success-output", "--status-level", "--final-status-level", "--show-progress",
     "--max-progress-running", "--message-format", "--message-format-version",
@@ -84,6 +85,13 @@ _NEXTEST_FLAGS = frozenset({
 })
 _CARGO_TARGETS = frozenset({"--lib", "--bin", "--bins", "--example", "--examples", "--test", "--tests", "--bench",
                             "--benches", "--all-targets"})
+# What tells two suites of a folder apart beside their packages: the tests they choose, how their programs are built and
+# where those come from. A partition is a part of the same suite.
+_NEXTEST_SUITE = (_CARGO_TARGETS | _NEXTEST_CHOICES | _NEXTEST_BUILDS | {
+    "--run-ignored", "--ignore-default-filter", "--workspace", "--features", "--all-features", "--no-default-features",
+    "--release", "--cargo-profile", "--target"}) - {"--partition"}
+_NEXTEST_ALIASES = {"--all": "--workspace", "-F": "--features", "-r": "--release", "-E": "--filterset",
+                    "--filter-expr": "--filterset"}
 # Cargo's own options before a subcommand (`cargo --help`), which it does not hand to the subcommand's program
 _CARGO_VALUED = frozenset({"--config", "-Z", "--color"})
 _CARGO_FLAGS = frozenset({"--frozen", "--locked", "--offline", "-q", "--quiet", "-v", "--verbose"})
@@ -118,37 +126,53 @@ class Nextest(NamedTuple):
 def _options(words: Sequence[str], valued, flags) -> tuple[list[tuple[str, str | None]], list[str], list[str], int]:
     """The options of `words`, its other words and the options in neither table, and where the reading ended: at `--`
     or at the end. An option has clap's forms: `--name value`, `--name=value`, `-n value`, `-nvalue`, `-n=value`, and
-    flags of one letter together."""
+    letters together, the last with a value too (`-rp cart`)."""
     options, others, unknown, i = [], [], [], 0
     while i < len(words) and words[i] != "--":
         word, i = words[i], i + 1
         if not word.startswith("-") or word == "-":
             others.append(word)
             continue
-        long = word.startswith("--")
-        name, value = (word.partition("=")[::2]) if long else (word[:2], word[2:].removeprefix("="))
-        if name in flags and (long or all(f"-{letter}" in flags for letter in word[1:])):
-            options += [(name, None)] if long else [(f"-{letter}", None) for letter in word[1:]]
-        elif name in valued and word != name:
-            options.append((name, value))
-        elif name in valued and i < len(words):
-            options.append((name, words[i]))
-            i += 1
+        if word.startswith("--"):
+            name, given, value = word.partition("=")
+            found = [(name, value if given else None)]
         else:
-            unknown.append(name)
+            found, letters = [], word[1:]
+            while letters:
+                name, letters = f"-{letters[0]}", letters[1:]
+                if name not in flags:  # the rest is its value
+                    found.append((name, letters.removeprefix("=") if letters else None))
+                    break
+                found.append((name, None))
+        for name, value in found:
+            if name in flags:
+                options.append((name, None))
+            elif name in valued and value is None and i < len(words):
+                options.append((name, words[i]))
+                i += 1
+            elif name in valued and value is not None:
+                options.append((name, value))
+            else:
+                unknown.append(name)
     return options, others, unknown, i
+
+
+def _past_env(argv: Sequence[str]) -> tuple[dict[str, str], list[str]]:
+    """The variables `env` sets at the start of a command, and the words after them."""
+    words, variables = list(argv), {}
+    if words and posixpath.basename(words[0]) == "env":
+        words = words[1:]
+        while words and "=" in words[0] and not words[0].startswith("-"):
+            name, _, value = words.pop(0).partition("=")
+            variables[name] = value
+    return variables, words
 
 
 def _nextest(argv: Sequence[str]) -> tuple[dict[str, str], str | None, list[str]] | None:
     """The variables `env` sets, the toolchain (`+nightly`) and the words after `nextest` of a command that starts
     cargo-nextest, as Cargo's subcommand (`cargo nextest`) or as the program Cargo starts for it (`cargo-nextest
     nextest`); None for any other."""
-    words, variables = list(argv), {}
-    if words[:1] == ["env"]:
-        words = words[1:]
-        while words and "=" in words[0] and not words[0].startswith("-"):
-            name, _, value = words.pop(0).partition("=")
-            variables[name] = value
+    variables, words = _past_env(argv)
     program = posixpath.basename(words.pop(0)) if words else None
     if program not in ("cargo", "cargo-nextest") or "nextest" not in words:
         return None
@@ -195,30 +219,34 @@ def _cargo_words(run: Nextest) -> list[str]:
             for word in (_NEXTEST_CARGO.get(name, name), value) if word is not None]
 
 
-def as_cargo_test(argv: Sequence[str]) -> tuple[list[str] | None, list[str]]:
+def as_cargo_test(argv: Sequence[str], *, serial: bool = False) -> tuple[list[str] | None, list[str]]:
     """The `cargo test` command that runs the tests of the `cargo nextest run` command `argv`, and what of it is lost, as
     a gap says it: a choice of tests `cargo test` has not, so more tests run, or the toolchain. None in place of the
     command where none runs them (a build made elsewhere, an option no table here has, a word the shell computes): what
-    is lost says why.
+    is lost says why. `serial`: its profile runs one test at a time, unless the command says how many.
 
-    `--profile` and `--jobs` are nextest's profile and test threads here, never Cargo's. `--tests` stands for the
-    targets of a command that names none: nextest runs no doctest, and `cargo test` adds them to such a command."""
+    `--profile` and `--jobs` are nextest's profile and test threads here, never Cargo's. Of the threads only 1 stays, as
+    those tests share something: any other number is the CI machine's. `--tests` stands for the targets of a command
+    that names none: nextest runs no doctest, and `cargo test` adds them to such a command."""
     run = nextest_run(argv)
     if run is None:
-        return None, ["it runs no test"]
+        return None, ["it runs no test" if starts_nextest(argv) else "Daodan does not read the words before `nextest`"]
     refused = [f"`{name}` takes the tests from a build made elsewhere" for name, _ in run.options
                if name in _NEXTEST_BUILDS] + [f"Daodan does not know its option `{name}`" for name in run.unknown]
     if run.names and "--exact" in run.arguments:
         refused.append("`--exact` holds for the names after `--` alone")
     if refused:
         return None, refused
-    lost = [f"`{name} {value}`" for name, value in run.options if name in _NEXTEST_CHOICES]
+    lost = [f"`{name} {value}`" for name, value in run.options if name in _NEXTEST_CHOICES and not every_test(value)]
     if run.toolchain:
         lost.append(f"the toolchain `{run.toolchain}`")
     targets = [] if _CARGO_TARGETS.intersection(name for name, _ in run.options) else ["--tests"]
     ignored = _NEXTEST_IGNORED.get(run.last("--run-ignored") or "")
     tail = [*([ignored] if ignored else ()), *run.names,
             *(word for word in run.arguments if word not in ("--nocapture", "--no-capture"))]
+    if (run.last(*_NEXTEST_THREADS) or str(int(serial))) == "1" and not any(
+            word.startswith("--test-threads") for word in run.arguments):
+        tail.append("--test-threads=1")
     prefix = ["env", *(f"{name}={value}" for name, value in run.variables)] if run.variables else []
     command = [*prefix, "cargo", "test", *_cargo_words(run), *targets, "--no-fail-fast", *(["--", *tail] if tail else ())]
     if computed := [word for word in command if "$" in word or "`" in word]:
@@ -226,15 +254,21 @@ def as_cargo_test(argv: Sequence[str]) -> tuple[list[str] | None, list[str]]:
     return command, lost
 
 
+def every_test(filterset: str | None) -> bool:
+    """Whether a filter of nextest is the one that leaves no test out, `all()`, its default."""
+    return (filterset or "").strip() == "all()"
+
+
 def nextest_suite(argv: Sequence[str], cwd: str = ".") -> tuple | None:
-    """What tells a suite of cargo-nextest from another of its folder: its target, its nextest profile and the tests it
-    chooses. A partition is a part of the same suite. None for a command that runs no suite."""
+    """What tells a suite of cargo-nextest from another of its folder: its target, its nextest profile, the tests it
+    chooses and how its programs are built (`_NEXTEST_SUITE`), and whether `cargo test` can run it, so that one it
+    cannot run never stands for one it can. None for a command that runs no suite."""
     run = nextest_run(argv)
     if run is None:
         return None
-    chooses = (_CARGO_TARGETS | _NEXTEST_CHOICES | {"--run-ignored", "--ignore-default-filter"}) - {"--partition"}
-    return (cargo_target(argv, cwd), run.profile, frozenset(one for one in run.options if one[0] in chooses),
-            frozenset(run.names), run.arguments)
+    options = {(_NEXTEST_ALIASES.get(name, name), value) for name, value in run.options}
+    return (cargo_target(argv, cwd), run.profile, frozenset(one for one in options if one[0] in _NEXTEST_SUITE),
+            frozenset(run.names), run.arguments, run.unknown, as_cargo_test(argv)[0] is None)
 
 
 def cargo_target(words: Sequence[str], cwd: str = ".") -> tuple | None:
@@ -242,6 +276,7 @@ def cargo_target(words: Sequence[str], cwd: str = ".") -> tuple | None:
     workspace scope."""
     if (run := nextest_run(words)) is not None:
         words = ["cargo", "test", *_cargo_words(run)]
+    _, words = _past_env(words)
     if len(words) < 2 or posixpath.basename(words[0]) != "cargo" or words[1] != "test":
         return None
     packages: list[str] = []

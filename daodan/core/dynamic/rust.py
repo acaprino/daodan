@@ -68,8 +68,7 @@ from daodan.core.preparation.rust import toolchain_at as _toolchain
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+9", ("rust",)
 UNIT_KINDS = frozenset({"cargo-crate"})
-from daodan.core.test_runners import (NEXTEST_RUNNER, RUST_RUNNER as RUNNER, as_cargo_test, cargo_target, nextest_run,
-                                      starts_nextest)
+from daodan.core.test_runners import NEXTEST_RUNNER, RUST_RUNNER as RUNNER, cargo_target, starts_nextest
 RUNNERS = (RUNNER, NEXTEST_RUNNER)  # the suites it takes: it runs both with `cargo test` (`_suites`)
 ARGV = ["cargo", "test", "--workspace", "--no-fail-fast"]
 ENV = {"CARGO_NET_OFFLINE": "true", "CARGO_TERM_COLOR": "never", "CARGO_PROFILE_DEV_DEBUG": "line-tables-only",
@@ -102,21 +101,35 @@ def _folder(root: str | None) -> str:
     return posixpath.normpath(root or ".")
 
 
+def _package(argv: Sequence[str], root: str) -> str:
+    """The folder of the manifest a Cargo command names, else its own, from which Cargo looks up for one."""
+    target = cargo_target(argv, root)
+    return _folder(posixpath.dirname(target[2])) if target and target[2] else root
+
+
+def _setup(record: dict, test: dict) -> tuple[dict, list[dict]]:
+    """What a suite's CI job gives it: its variables and the steps before it, without where the workflow writes them."""
+    ci = dynamic.ci_steps(record, [test])
+    return ci["env"], [{key: value for key, value in step.items() if key not in ("declared_in", "name")}
+                       for step in ci["steps"]]
+
+
 def _suites(record: dict) -> tuple[list[tuple[dict, list[str], list[dict]]], list[dict]]:
     """Cargo's `tests` entries with a command, each with the words that run it and the gap of what they cannot do as the
     project's do: its own words, or for a suite of cargo-nextest the `cargo test` command that runs its tests in its
-    place (`as_cargo_test`), once per folder. Then the gaps of the suites that no command runs."""
+    place (`nextest.observed`), once per folder and setup of its job. Then the gaps of the suites that no command
+    runs."""
     from daodan.core.premap import nextest
-    suites, gaps, held = [], [], {}
+    suites, gaps, held = [], [], collections.defaultdict(list)
     for test in record.get("tests") or ():
         root, runner = dynamic.slot(test)
         argv = test.get("argv")
         if runner != RUNNER or not isinstance(argv, list):
             continue
-        if not starts_nextest(argv):
+        if test.get("runner") != NEXTEST_RUNNER and not starts_nextest(argv):
             suites.append((test, argv, []))
             continue
-        command, lost = as_cargo_test(argv)
+        command, lost = nextest.observed(record, test)
         place = test.get("declared_in") or root
         said = f"{place}: `{shlex.join(argv)}`"
         if command is None:
@@ -124,17 +137,17 @@ def _suites(record: dict) -> tuple[list[tuple[dict, list[str], list[dict]]], lis
                          "detail": f"{said} does not run: Daodan runs the suites of cargo-nextest with `cargo test`, "
                                    f"and {', '.join(lost)}"})
             continue
-        if (first := held.setdefault((root, tuple(command)), place)) != place:
-            gaps.append({"kind": "not_planned", "path": place, "root": root, "runner": RUNNER,
-                         "detail": f"{said}: `{shlex.join(command)}` runs its tests once, for {first}"})
+        setup, same = _setup(record, test), held[root, tuple(command)]
+        if first := next((at for at, given in same if given == setup), None):
+            if first != place:
+                gaps.append({"kind": "not_planned", "path": place, "root": root, "runner": RUNNER,
+                             "detail": f"{said}: `{shlex.join(command)}` runs its tests once, for {first}"})
             continue
-        chosen = nextest.default_filter(record, test)
-        if chosen and all(name != "--ignore-default-filter" for name, _ in nextest_run(argv).options):
-            lost = [*lost, f"the `default-filter` `{chosen}` of its profile"]
+        same.append((place, setup))
         suites.append((test, command, [{
             "kind": "test_selection_widened", "path": place,
-            "detail": f"{said} runs as `{shlex.join(command)}`, without {', '.join(lost)}: tests that the project's own "
-                      "command leaves out can run, and fail"}] if lost else []))
+            "detail": f"{said} runs as `{shlex.join(command)}`, without {', '.join(lost)}: a test that the project's own "
+                      "command leaves out, or prepares, can run and fail"}] if lost else []))
     return suites, gaps
 
 
@@ -177,13 +190,21 @@ def plan(record: dict, files: list[str], read) -> ObservationPlan:
                          "#[test] attribute, no file in tests/): no test runs their code"})
     # Cargo metadata supplies membership. A member or package-targeted CI suite can test a different feature set
     # from the workspace. Only an explicit invocation belongs here. The workspace already owns the convention.
+    # A suite can stand outside its package's folder (`--manifest-path src-tauri/Cargo.toml`) or below it.
     member_roots = {crate for crate in crates if homes.get(crate, crate) != crate}
     cargo_roots = {*roots, *crates}
     held_runs = {(run["root"], run.get("declared_in"), tuple(run["argv"])) for run in runs}
     for test, command, _ in suites:
         root = dynamic.slot(test)[0]
-        if test.get("declared_in") and command and (
-                root in member_roots or (root in cargo_roots and cargo_target(test["argv"], root) is not None)):
+        if not test.get("declared_in") or not command:
+            continue
+        package = _package(test["argv"], root)
+        home = next((crate for crate in sorted(cargo_roots, key=len, reverse=True) if inside(package, crate)), None)
+        if home is None:
+            gaps.append({"kind": "not_planned", "path": test["declared_in"], "root": root, "runner": RUNNER,
+                         "detail": f"{test['declared_in']}: `{shlex.join(test['argv'])}` does not run: the pre-map names "
+                                   f"no Cargo package that holds {package}"})
+        elif home in member_roots or home != root or cargo_target(test["argv"], root) is not None:
             key = (root, test["declared_in"], tuple(command))
             if key not in held_runs:
                 held_runs.add(key)
@@ -201,7 +222,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
     gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
     and an empty privileged tool phase. The project installs Rust during preparation as `container.NOBODY`)."""
-    roots = list(dict.fromkeys(run["root"] for run in planned["runs"]))
+    roots = list(dict.fromkeys(_package(run["argv"], run["root"]) for run in planned["runs"]))
     chains = preparation.toolchains(planned.get("toolchains") or [], required=("rust",))
     prepare = ["# dynamic-rust prepare", "set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}",
                pkgconfig.SETUP, callgrind.SETUP, *chains["lines"], preparation.restore("cargo", roots)]

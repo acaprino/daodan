@@ -58,11 +58,21 @@ def requested(words: list[str]) -> list[str] | None:
     return None
 
 
+def idle(words: list[str]) -> bool:
+    """Whether a command changes nothing for those after it: `:`, or a program asked for its version alone
+    (`cargo --version --verbose`), which prints it and exits (GNU Coding Standards, 4.8.1). A word after the option can
+    be the version to install (`./install.sh --version 3`)."""
+    return words == [":"] or (words[1:2] == ["--version"] and all(word.startswith("-") for word in words[2:]))
+
+
 def extract(script: str) -> tuple[list[str], str]:
-    """Move only a leading sequence of literal APT commands. A preceding command can change the repositories."""
+    """Move only a leading sequence of literal APT commands. A preceding command can change the repositories, unless it
+    is `idle`."""
     from daodan.core.premap import shell
     names, ranges = [], []
     for node, words in itertools.chain.from_iterable(shell.direct_commands(script, prefix=True)):
+        if idle(words):
+            continue
         packages = requested(words)
         if packages is None:
             break
@@ -122,11 +132,11 @@ def installer(words: list[str]) -> list[str] | None:
 
 
 def literal_install(words):
-    """A literal command, [] for an index refresh or placeholder, None for a different command."""
+    """A literal command, [] for an index refresh or an `idle` one, None for a different command."""
     packages = requested(words)
     if packages:
         return ["apt-get", "install", *packages]
-    if packages == [] or words == [":"]:
+    if packages == [] or idle(words):
         return []
     if installer(words) and not any(c in word for word in words for c in ("$", "`", "://", "\n")):
         return words
