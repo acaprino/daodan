@@ -390,8 +390,8 @@ La chiave comune comprende contratto e modalità, perimetro di revisione, versio
 
 | Punto critico attuale | Modifica richiesta |
 | --- | --- |
-| `ui_context._inputs_digest` tiene conto di inventario, versioni e prodotti ma non dell’intero contratto IA | Integrare l’impronta comune per `ui.json`. Uno stato `ran` da solo non basta. |
-| `consolidate_links` può uscire con `project_rules` presente | Verificare origine e impronta delle regole rispetto a snapshot, profilo e contratto. Conservare separatamente regole umane valide. Ricalcolare le derivate superate prima di `routes`. |
+| `ui_context._inputs_digest` tiene conto di inventario, versioni, prodotti e motore ma non dell’intero contratto IA | Integrare l’impronta comune per `ui.json`. Uno stato `ran` da solo non basta. |
+| `consolidate_links` riusa le regole del modello finché la loro impronta coincide e tiene a parte quelle fornite (in codice dal 27 dicembre 2026) | Estendere l’impronta alle osservazioni della prima passata, che oggi non vi entrano. |
 | `delegated_tasks.digest` può conoscere soltanto il nome dell’endpoint | Se manca una revisione stabile e verificabile del servizio remoto, limitare il riuso alla stessa analisi e configurazione. Registrare data e profilo. L’alias da solo non autorizza il riuso tra analisi. |
 
 ## 9. Verifiche e misure

@@ -782,9 +782,9 @@ def test_step_8_keeps_the_link_rules_of_an_earlier_pass_when_a_call_fails(flow_m
         return {"rules": [], "read": ["web/api.ts"]} if len(asked) == 1 else "no object"
 
     result = graph_consolidation.consolidate_links(flow_manifest, engine=_SchemaRouterEngine(handler))
-    after = json.loads(rules_path.read_text(encoding="utf-8"))
+    after = flows.load_rules(rules_path)
     links = [r for r in flows.validate_rules(stored["rules"], recorded=True) if "shape" not in r]
-    assert result["project_rules"] is False and links and all(rule in after["rules"] for rule in links)
+    assert result["project_rules"] is False and links and all(rule in after for rule in links)
 
 
 def test_step_8_links_send_nothing_after_the_entry_shapes_found_the_provider_down(flow_manifest) -> None:
@@ -792,3 +792,130 @@ def test_step_8_links_send_nothing_after_the_entry_shapes_found_the_provider_dow
     down = _FailingEngine(unreachable=True)
     result = graph_consolidation.consolidate_links(flow_manifest, engine=down)
     assert result["state"] == "failed" and len(down.calls) == 1 and len(result["gaps"]) == 1
+
+
+# ------------------------------------------------------------------------- how long the model's link rules are reused
+
+def _asking(rules):
+    """An engine that leaves every shape out and answers the link rules with `rules`."""
+    return _SchemaRouterEngine(lambda task: {"answers": [
+        {"row": r["row"], "kind": entries.NO_ENTRY} for r in json.loads(task["prompt"].splitlines()[1])]}
+        if task["schema_name"] == "entry_shapes" else {"rules": rules, "read": []})
+
+
+def _links_asked(engine) -> int:
+    return len([c for c in engine.calls if c["schema_name"] == "flow_rules"])
+
+
+@pytest.fixture
+def model_rules(flow_manifest, monkeypatch):
+    """The same project with the link rules a model wrote in an earlier analysis, converged."""
+    for name in ("DAODAN_TASK", "DAODAN_TASK_FLOWS", "DAODAN_PROFILE", "DAODAN_ENGINE"):
+        monkeypatch.delenv(name, raising=False)
+    path = flow_manifest.with_name("flow-rules.json")
+    rules = [r for r in flows.load_rules(path) if "shape" not in r]
+    path.unlink()
+    engine = _asking(rules)
+    monkeypatch.setenv("DAODAN_TASK_FLOWS", '{"engine":"remote","endpoint":"one"}')
+    monkeypatch.setattr(graph_consolidation.delegated_tasks, "engine_of", lambda *_args, **_kwargs: engine)
+    made = graph_consolidation.consolidate_links(flow_manifest)
+    assert made["project_rules"] is True and _links_asked(engine) == 1, made
+    return flow_manifest, engine, rules
+
+
+def _new_file(manifest: Path, name="refund") -> None:
+    """Analyze again in the same place after the project gained a file, as `MapService.analyze` does."""
+    from daodan.core import snapshot
+    with open_snapshot(manifest) as store:
+        root = Path(store["root"])
+    (root / f"web/{name}.ts").write_text(f"export function {name}(): void {{}}\n", encoding="utf-8")
+    subprocess.run(["git", "add", "-A"], cwd=root, check=True, capture_output=True)
+    snapshot.read_project(root, manifest)
+    premap.write(manifest)
+
+
+def test_link_rules_are_asked_again_when_the_project_or_the_engine_changed(model_rules, monkeypatch) -> None:
+    manifest, engine, rules = model_rules
+    again = graph_consolidation.consolidate_links(manifest)
+    assert again["state"] == "fresh" and _links_asked(engine) == 1
+
+    _new_file(manifest)
+    assert graph_consolidation.consolidate_links(manifest)["state"] == "ran" and _links_asked(engine) == 2
+    assert graph_consolidation.consolidate_links(manifest)["state"] == "fresh" and _links_asked(engine) == 2
+
+    monkeypatch.setenv("DAODAN_TASK_FLOWS", '{"engine":"remote","endpoint":"two"}')
+    assert graph_consolidation.consolidate_links(manifest)["state"] == "ran" and _links_asked(engine) == 3
+    assert [r for r in flows.load_rules(manifest.with_name("flow-rules.json")) if "shape" not in r] == rules
+
+
+def test_link_rules_of_another_state_of_the_project_do_not_outlive_a_failed_call(model_rules, monkeypatch) -> None:
+    manifest, _engine, _rules = model_rules
+    _new_file(manifest)
+    down = _FailingEngine()
+    assert graph_consolidation.consolidate_links(manifest, engine=down)["state"] == "failed"
+    path = manifest.with_name("flow-rules.json")
+    assert not [r for r in flows.load_rules(path) if "shape" not in r]
+    assert json.loads(path.read_text(encoding="utf-8"))["project_rules"] is False
+
+
+def test_link_rules_a_person_supplied_stay_when_the_project_changes(model_rules) -> None:
+    """Through the flows tool or in a file: the model is not asked in their place, with AI on or off."""
+    manifest, engine, rules = model_rules
+    run = manifest.parent.parent
+    mcp_service.MapService(run.parents[3]).flows(run.name, rules=rules[:1])
+    path = manifest.with_name("flow-rules.json")
+    shapes = [r for r in flows.load_rules(path) if "shape" in r]
+    assert [r for r in flows.load_rules(path) if "shape" not in r] == rules[:1]
+    _new_file(manifest)
+    assert graph_consolidation.consolidate_links(manifest)["state"] == "fresh" and _links_asked(engine) == 1
+    assert [r for r in flows.load_rules(path) if "shape" in r] == shapes
+
+
+@pytest.mark.parametrize("ask", [True, False])
+def test_with_ai_off_only_the_supplied_rules_give_links(model_rules, monkeypatch, ask) -> None:
+    manifest, engine, _rules = model_rules
+    path = manifest.with_name("flow-rules.json")
+    assert any(edge.get("rule") for edge in flows.cached_links(manifest, flows.load_rules(path))["edges"])
+    calls = len(engine.calls)
+    monkeypatch.delenv("DAODAN_TASK_FLOWS")
+    graph_consolidation.consolidate_links(manifest, ask=ask)  # `ask=False` is a fast scan
+    assert flows.load_rules(path) == [] and len(engine.calls) == calls
+    assert not any(edge.get("rule") for edge in flows.cached_links(manifest, [])["edges"])
+
+
+def test_with_ai_off_supplied_rules_and_shapes_stay(flow_manifest, monkeypatch) -> None:
+    for name in ("DAODAN_TASK", "DAODAN_TASK_FLOWS", "DAODAN_PROFILE", "DAODAN_ENGINE"):
+        monkeypatch.delenv(name, raising=False)
+    path = flow_manifest.with_name("flow-rules.json")
+    before = path.read_bytes()
+    assert graph_consolidation.consolidate_links(flow_manifest)["state"] == "fresh"
+    assert path.read_bytes() == before
+
+
+def test_a_fast_scan_drops_link_rules_of_another_state_of_the_project_and_asks_nothing(model_rules) -> None:
+    manifest, engine, rules = model_rules
+    path = manifest.with_name("flow-rules.json")
+    calls = len(engine.calls)
+    graph_consolidation.consolidate_links(manifest, ask=False)
+    assert [r for r in flows.load_rules(path) if "shape" not in r] == rules
+    _new_file(manifest)
+    graph_consolidation.consolidate_links(manifest, ask=False)
+    assert not [r for r in flows.load_rules(path) if "shape" not in r] and len(engine.calls) == calls
+
+
+def test_a_rule_a_person_adds_beside_the_models_stays_when_the_models_are_asked_again(model_rules) -> None:
+    manifest, engine, rules = model_rules
+    path = manifest.with_name("flow-rules.json")
+    own = {"written": "nothing.calls.this", "link": "scrive", "store": "orders", "key": "arg0"}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps({**payload, "rules": [*payload["rules"], own]}), encoding="utf-8")
+    own = flows.validate_rules([own])[0]
+    for asked, name in ((2, "refund"), (3, "coupon")):
+        _new_file(manifest, name)
+        graph_consolidation.consolidate_links(manifest, ask=False)  # a fast scan in between
+        result = graph_consolidation.consolidate_links(manifest)
+        stored = json.loads(path.read_text(encoding="utf-8"))
+        assert result["project_rules"] is True and _links_asked(engine) == asked, result
+        assert own in stored["rules"] and own not in stored["model_rules"]
+        assert [r for r in stored["model_rules"] if "shape" not in r] == rules
+        assert graph_consolidation.consolidate_links(manifest)["state"] == "fresh"

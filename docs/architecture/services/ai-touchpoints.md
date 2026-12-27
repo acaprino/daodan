@@ -178,11 +178,28 @@ no engine: the assistant that drives them is the model.
 
 ### UI detection model
 
-`ui_context.ensure` builds a context packet from the snapshot and runs `daodan.ui.detect`. An engine is used when one
-of three is set (`_runtime_engine`): `DAODAN_UI_ENGINE` (any engine setting as JSON), `DAODAN_UI_MODEL_URL` (a
-loopback OpenAI-compatible server), or a managed `llama-server` with a GGUF file the person supplies
-(`ui_runtime.py`, llama.cpp release `b12924`, verified by SHA-256). With none, the record is a stub
+`ui_context.ensure` builds a context packet from the snapshot and runs `daodan.ui.detect`. The engine is the
+first one set, in this order (`_engine_choice`): `DAODAN_UI_ENGINE` (any engine setting as JSON),
+`DAODAN_UI_MODEL_URL` (a loopback OpenAI-compatible server), a managed `llama-server` with a GGUF file the person
+supplies (`ui_runtime.py`, llama.cpp release `b12924`, verified by SHA-256), then the general `DAODAN_PROFILE` or
+`DAODAN_ENGINE`. With none, the record is a stub
 ([decision](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)).
+
+**When the answer is asked again.** `ui.json` is reused while its `inputs_digest` matches. The digest covers the files
+of the project, the module graph, the stack and technology records, and the engine (`_engine_identity`):
+
+- a setting without its `api_key`, or an address and its model, both without the user, password and query of a URL;
+- for a GGUF file, its declared SHA-256 or its path, size and date. Nothing is started to read them.
+
+So a new key for the same engine asks nothing, and no secret enters the record or the digest. With AI off the record
+becomes a stub. A fast scan asks nothing and keeps an answer that is still valid for the configured engine.
+
+**Example.** The shop was analyzed with a small local model, which found the storefront and missed the admin panel.
+You point `DAODAN_UI_MODEL_URL` at a larger one and analyze again, with no change to the code. Daodan asks the new
+model, and the panel can appear. A third analysis with the same model reuses that answer.
+
+**Limit.** The key holds what the setting says. When a remote endpoint starts to serve another model under the same
+name, nothing changes in the setting and the old answer is reused.
 
 - **In:** `compact_prompt(packet)`, masked by `llm_orchestrator.mask_prompt`; the task carries no tools.
 - **Out:** `ui.json` with `state` `ran` or `stub`. A target that ran gives proposed starts (`by: assistant`,
@@ -246,10 +263,11 @@ snapshot evidence (so every profile—`remote`, `claude_code`, `codex` and `--no
 across App, CLI and MCP):
 
 1. **Step 6 (`classify_entry_shapes`)** classifies unknown syntax entry shapes (`flow_questions.page`) into
-   `flow-rules.json` (`ingresso` rules with `source: modello`).
+   `flow-rules.json` (`ingresso` rules with `source: modello`, under `model_rules`).
 2. **Step 8 (`consolidate_links`, before `AssembleGraph.routes`)** proposes `flow-rules.json` from the masked system
    brief, route gaps and up to four requested snapshot files, checks them with `flows.validate_rules` and
-   `flows.cached_links`, and writes `project_rules: true` before `AssembleGraph.routes` computes the route union.
+   `flows.cached_links`, and writes them under `model_rules` with `project_rules: true` before `AssembleGraph.routes`
+   computes the route union.
 3. **Step 8 (`consolidate_system_map` and `consolidate_cards`, after `AssembleGraph.routes`)** reviews bounded event
    paths (`flow_paths.record`), records `system-map.json` (`system_map.record`), writes line-by-line verified Flow
    Cards (`flow-cards.json`, checked by `flows.check_card`) and upserts Meta-Code symbol cards (`cards.sqlite`, checked
@@ -258,12 +276,29 @@ across App, CLI and MCP):
 A call that gives no usable answer leaves a [`box_*` gap](#gaps) that names the request and its cause, as a `gap`
 event of the step and in the consolidation's `gaps`. The map and the cards end `failed` when no call was answered,
 else `ran` with what the answers gave. The link rules stay open (`project_rules: false`) after any such gap, so the
-next analysis asks again, and the rules an earlier pass kept stay. The verdict on the static graph does not change. A
+next analysis asks again, and the rules an earlier pass wrote on the same inputs stay. The verdict on the static graph does not change. A
 provider that is down twice stops the other calls of that consolidation, and the next one tries it again.
 
 **Example.** The shop's provider answers HTTP 503 while Daodan writes the cards. Daodan tries once more, then sends no
 other card request. The person sees the graph without cards and this gap:
 `flow_cards: the provider answered HTTP 503, twice: no further call was sent`.
+
+<a id="when-the-link-rules-are-asked-again"></a>**When the link rules are asked again.** Settled rules are reused while
+their `inputs_digest` matches (`_rules_digest`): the files of the project, its technologies and routes, the question
+and the engine's setting (`flows`, `DAODAN_PROFILE` or `DAODAN_ENGINE`). At the start of steps 6 and 8
+(`_current_rules`):
+
+- on other inputs, the link rules of the model are dropped before the new question. If the call then fails, the links
+  of that analysis have none of them;
+- with AI off, all of `model_rules` is dropped, shapes included;
+- a fast scan drops them in the same way in step 8 and asks nothing;
+- [supplied rules](../../concepts/flows-and-links.md#supplied-rules-and-rules-the-analysis-asked-for) always stay.
+
+A static edge or an observation of step 7 that changes with no change of a file or of a route does not ask again.
+
+**Example.** A model wrote that `apiPost` calls a route of the shop. You rename it `sendOrder` and analyze again. The old
+rule is dropped and Daodan asks for new ones. If the provider is down, the person sees the checkout without that link
+and the gap of the failed call, never a link drawn from the old rule.
 
 **Example.** A payment handler and a retry job both touch the same payment store. Once Daodan verifies the
 rules, the map request can show both entries next to that resource. The shared store alone establishes
@@ -301,7 +336,8 @@ through a rule says `rule: true`; the counts and the gap do not say that rules t
    `visual._link_relations` then emits a route link as `uncertain`, `observed` or `declared` when the edge says so,
    and as `confirmed` otherwise. A link that exists only because of a model-written rule is therefore `confirmed`
    with origin `dedotto` and `generators: ["model"]`: no person confirmed it, and the map says a model's rule gave
-   it. The file names no author for a rule, so a rule a person writes there counts as a model's.
+   it. A supplied rule can come from a person or from an assistant and the file does not say which, so it counts as a
+   model's too.
 2. **UI relations.** When `ui.json` has `state: ran`, `visual._ui_nodes` creates, for each target that has a
    surface, a kind and a technology, an `applicazione` node (provenance `ui`, status `inferred`) and a `dispositivo`
    node for its surface, joined by `contains` and `on` relations. When a module owns the target's `root`

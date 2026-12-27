@@ -249,7 +249,26 @@ callee, `arg1.method|GET` the `method` key of the object passed second, `GET` wh
 **Who writes them.** A model writes the rules once per project, through the MCP tool `codebase_map_flows`: with no
 rules recorded the tool answers `needs_rules` with the rule format and the project's technologies; the model reads the
 few files that decide how the project reaches its stores and routes, and passes `rules`. The shape classifications of
-the previous section are stored in the same file as `ingresso` rules with `reader` and `shape`.
+the previous section are stored in the same file as `ingresso` rules with `reader` and `shape`. A person can write or
+pass rules too, and a full analysis with an AI profile asks a model for them by itself, in
+[steps 6 and 8](../architecture/services/ai-touchpoints.md#link-rules-system-map-and-documentation-cards).
+
+<a id="supplied-rules-and-rules-the-analysis-asked-for"></a>**Supplied rules and rules the analysis asked for.** The
+file keeps the two apart, because only the second kind expires:
+
+| Field | What it holds | When it stops counting |
+| --- | --- | --- |
+| `rules` | What was supplied: by a person, by an assistant through the flows tool or by «Collega le chiamate» in the App | Only when someone supplies other link rules |
+| `model_rules` | What steps 6 and 8 asked of a model by themselves | With AI off, all of it. When `inputs_digest` no longer matches, its link rules; a shape stays classified |
+| `project_rules` | Whether the link rules are settled. `false` lets the next full analysis ask | |
+| `inputs_digest` | What the link rules of step 8 were written on: the project's files, its technologies and routes, the question and the engine's setting. Absent when the link rules were supplied | |
+
+**Example.** The analysis asks a model for the shop's link rules, and you add one rule by hand to `rules`. Then you
+change `create_order` and choose another engine. The next full analysis drops the model's rules and asks again. Your
+rule is still there. If you turn AI off instead, the links use your rule alone.
+
+The schema stays `daodan/flow-rules/v1`: the new fields are optional and an older file reads the same. Such a file does
+not say who wrote its rules, so settled rules in it count as supplied. To have them asked again, delete the file.
 
 **How they are validated.** `flows.validate_rules` refuses the whole list on the first bad rule: an unknown `link` or
 field, no *where* or more than one, a missing field, a `route` with other keys, the reserved service `*`, an unknown
@@ -299,8 +318,8 @@ For the request from `addTask` to `create_task`, the exported map can show all t
 
 `generators` is a list of the values below, in this order (`edge_view.GENERATORS`). It is derived in one place
 (`edge_view.generators`) from what the link carries: its grades, its origin and `rule`, which `flows.link_facts`
-sets on a link that exists through a rule of `flow-rules.json` or a classification a model supplied. The file names
-no author for a rule, so each of its rules counts as a model's.
+sets on a link that exists through a rule of `flow-rules.json` or a classification a model supplied. A supplied rule
+can come from a person or from an assistant and the file does not say which, so each of its rules counts as a model's.
 
 | `generators` | Who | Example |
 | --- | --- | --- |

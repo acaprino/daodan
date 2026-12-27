@@ -515,7 +515,7 @@ def test_optional_model_failures_keep_the_graph_and_hide_private_diagnostics(tmp
     manifest = _scanned_snapshot(tmp_path)
     seen = []
 
-    def fail(_manifest):
+    def fail(_manifest, **_options):
         raise RuntimeError("private diagnostic")
 
     for name in ("consolidate_links", "consolidate_system_map", "consolidate_cards"):
@@ -535,7 +535,7 @@ def test_a_model_call_that_failed_is_a_gap_of_its_step_and_leaves_the_graph_verd
     verdict = pipeline.run(manifest, start="assemble_graph")["assemble_graph"]["assembly"]["state"]
     gap = {"kind": "box_engine_failed", "detail": "HTTP 503", "remedy": "check the profile"}
     for name in ("classify_entry_shapes", "consolidate_links", "consolidate_system_map", "consolidate_cards"):
-        monkeypatch.setattr(graph_consolidation, name, lambda _manifest: {"state": "failed", "gaps": [gap]})
+        monkeypatch.setattr(graph_consolidation, name, lambda _manifest, **_options: {"state": "failed", "gaps": [gap]})
     seen = []
     result = pipeline.run(manifest, listeners=[seen.append], start="find_entry_points")
     said = [event["step"] for event in seen if event["kind"] == "gap" and event["data"]["gap"] == gap]

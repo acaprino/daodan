@@ -92,7 +92,9 @@ was `confirmed` while the application was `inferred`: the edge claimed more than
   ` uncertain`, ` declared`), it names the one its producer asked.
 - A `.daodan` file written by an earlier version has no `origin` nor `generators` on its relations until the project
   is analysed again; `project_rows.to_envelope` does not run the check on a file it reads back.
-- Who wrote a link rule is not recorded: a rule a person writes by hand in `flow-rules.json` counts as a model's.
+- A rule a person writes by hand in `flow-rules.json` counts as a model's. Since 27 December 2026 the file keeps the
+  rules the analysis asked for (`model_rules`) apart from the supplied ones (`rules`), but a supplied rule can still
+  come from a person or an assistant, so `generators` does not change.
 - The check finds nothing on the relations `visual.build_envelope` finishes itself: `_finish_relations` lowers every
   status to its weaker node's, and each producer there joins nodes the map has. It guards a producer that adds
   relations after `_finish_relations`.

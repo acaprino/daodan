@@ -122,9 +122,19 @@ Con IA disabilitata il lettore ignora ogni risposta IA, incluse regole del model
 
 La chiave di riuso di una risposta comprende prove e copertura pertinenti, istruzione, contratto, schemi di richiesta e risposta, versione del validatore, politica di mascheratura, limiti e impronta non segreta del profilo. Un cambio di contratto o profilo invalida il riuso anche a prove uguali. Per un endpoint privo di revisione stabile limitare il riuso alla stessa analisi e configurazione. Una nuova esecuzione senza nuovi fatti resta fuori dalla chiave.
 
-- `FindModules.fresh` resta com’è e controlla i record dei quattro compiti.
+**In codice dal 27 dicembre 2026.**
+
+- La chiave di `ui.json` comprende il motore, senza chiave né credenziali dell’indirizzo ([UI detection model](../../architecture/services/ai-touchpoints.md#ui-detection-model)).
+- `flow-rules.json` separa le regole fornite da quelle chieste dall’analisi. Le seconde si ricalcolano quando cambiano file, tecnologie, rotte, domanda o motore, e con IA disabilitata non hanno effetto ([regole fornite e regole chieste](../../concepts/flows-and-links.md#supplied-rules-and-rules-the-analysis-asked-for)).
+
+**Esempio.** Il negozio Cedar è stato analizzato con un modello locale. La persona ne sceglie un altro e rilancia senza toccare il codice. Daodan chiede di nuovo quali interfacce ci sono, invece di mostrare la risposta del primo. Con lo stesso modello non chiede nulla.
+
+**Resta proposto.**
+
+- `FindModules.fresh` controlla i record dei quattro compiti, come oggi.
+- Il limite alla stessa analisi per un endpoint senza revisione stabile: aspetta la [decisione del proprietario](../../plans/ia-revisione-cumulativa.md#2-chiave-di-riuso).
 - `ui_context._inputs_digest` e `delegated_tasks.digest` da soli non verificano l’intero contratto proposto. Uno stato `ran` non basta. Nessuna lettura implicita di vecchi file come ripiego.
-- La presenza di `project_rules` in `consolidate_links` non prova che le regole del modello siano ancora applicabili. Separare le regole della persona, verificare gli input e invalidare i soli collegamenti, percorsi e schede dipendenti.
+- Invalidare, quando cambiano le regole, i soli collegamenti, percorsi e schede dipendenti.
 
 ### 2.2 Responsabilità del codice
 

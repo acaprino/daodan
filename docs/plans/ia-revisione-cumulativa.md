@@ -2,7 +2,7 @@
 
 [Specifica](../specs/proposed/ia-revisione-cumulativa.md) · [Decisione](../adr/2026-12-27-ask-the-step-4-questions-once-in-one-forward-analysis.md) · [Misura del riesame](../../benchmarks/run-review/README.md) · [Stato del filone](../roadmap.md#ia-nei-nove-passi)
 
-**Stato al 27 dicembre 2026**, su `develop` a `c1cb1366`. L’incremento 1 è fatto. Gli incrementi 0 e 2 sono avviati dal 27 dicembre. Gli altri non sono iniziati. Il piano elenca ciò che resta da costruire.
+**Stato al 27 dicembre 2026**, su `develop` a `715a1836`. Gli incrementi 1 e 2 sono fatti. L’incremento 0 è avviato dal 27 dicembre. Gli altri non sono iniziati. Il piano elenca ciò che resta da costruire.
 
 **Esempio.** Al passo 4 il modello dice che il modulo `tools` di Cedar è una riga di comando e che non si avvia. Le due cose non stanno insieme, e Daodan lo segnala. Prima toglieva lo stesso il modulo dal piano. Con l’incremento 1 il modulo resta, con il motivo del conflitto accanto.
 
@@ -32,13 +32,13 @@
 | --- | --- | --- |
 | 0. Efficacia delle quattro integrazioni | La base senza IA, in corso | Per ciascuna integrazione del passo 4: mantenere, riprogettare o eliminare |
 | 1. Esclusioni coerenti (fatto) | Nulla | Un verdetto incoerente di `runnable` non toglie il modulo dal piano |
-| 2. Chiave di riuso | Nulla | Cambiare motore invalida la risposta UI. Regole dei collegamenti non riusate a input cambiati |
+| 2. Chiave di riuso (fatto) | Nulla | Cambiare motore invalida la risposta UI. Regole dei collegamenti non riusate a input cambiati |
 | 3. Fatti dell’esecuzione | Regola scritta prima | Una pagina senza controlli non diventa un’applicazione. Un avvio riuscito si vede sul modulo |
 | 4. Passo 8 | Esito della [misura in corso](#4-passo-8) | Nessuna domanda ripetuta fra i passi 6 e 8. Nessun rilancio automatico |
 | 5. Prove per stack e host | Nulla per l’incrocio. 3 per il formato dei record | L’incrocio con l’indice provato senza inferenza. Poi esecuzioni che conservano chiamate e contatti |
 | 6. Documentazione e chiusura | Ogni incremento | Pagine allineate al codice, stato della decisione e della specifica |
 
-L’incremento 1 è fatto. Gli incrementi 0 e 2 procedono in parallelo. Il 3 e il 5 chiedono una regola o una misura prima del codice. Il 4 aspetta un esito.
+Gli incrementi 1 e 2 sono fatti. L’incremento 0 è in corso. Il 3 e il 5 chiedono una regola o una misura prima del codice. Il 4 aspetta un esito.
 
 L’incremento 0 può togliere un’integrazione. In quel caso cade anche la parte degli altri incrementi che la riguarda: l’1 per `runnable`, la risposta UI del 2, lo stack e gli host del 5. È lavoro a rischio accettato: l’1 e il 2 sono piccoli e correggono difetti che esistono finché l’integrazione resta.
 
@@ -74,19 +74,26 @@ Specifica: [§3](../specs/proposed/ia-revisione-cumulativa.md#3-prima-e-dopo-kir
 
 ## 2. Chiave di riuso
 
-Specifica: [§2.1](../specs/proposed/ia-revisione-cumulativa.md#21-quando-il-riuso-è-valido).
+Specifica: [§2.1](../specs/proposed/ia-revisione-cumulativa.md#21-quando-il-riuso-è-valido). Fatto il 27 dicembre 2026.
 
-**Che cosa c’è già.** `delegated_tasks.digest` comprende versione del compito, impronta delle fonti e testo dell’impostazione (`raw_setting`). Cambiare profilo o endpoint per nome invalida quindi i tre compiti delegati.
+**Che cosa c’era già.** `delegated_tasks.digest` comprende versione del compito, impronta delle fonti e testo dell’impostazione (`raw_setting`). Cambiare profilo o endpoint per nome invalida quindi i tre compiti delegati.
 
-**Che cosa manca.**
+**Che cosa è stato fatto.** Le attività descrivono il codice di prima.
 
-- [ ] **Risposta UI.** `ui_context._inputs_digest` non comprende il motore. In `tests/test_ui_pipeline_and_runner.py` aggiungere il caso: stesso inventario, `ui.json` in stato `ran`, motore cambiato. Atteso: `ui_context.ensure` chiede di nuovo. Oggi restituisce il record in cache.
-- [ ] Aggiungere a `_inputs_digest` l’impronta non segreta del motore scelto da `ui_context._runtime_engine`, nello stesso ordine di precedenza. Caso negativo: stesso motore, nessuna nuova chiamata.
-- [ ] Test sul segreto: un motore il cui URL porta credenziali. Atteso: né `ui.json` né l’impronta le contengono.
-- [ ] **Regole dei collegamenti.** `graph_consolidation.consolidate_links` restituisce `fresh` quando `flow-rules.json` ha `project_rules: true`, senza guardare gli input. In `tests/test_ai_consolidation.py` aggiungere il caso: regole convergenti salvate, poi un ingresso nuovo. Atteso: le regole si ricalcolano. Le regole scritte dalla persona restano.
-- [ ] Salvare accanto a `project_rules` l’impronta degli input che le regole hanno visto e confrontarla in `_read_flow_rules`. Separare nel file le regole della persona da quelle del modello.
-- [ ] Test a IA disabilitata: regole del modello già salvate. Atteso: i collegamenti usano solo le regole della persona. Se oggi è già così, il test resta come guardia.
-- [ ] **Documentazione.** In [punti di contatto con l’IA](../architecture/services/ai-touchpoints.md) aggiornare «UI detection model» (che cosa invalida `ui.json`) e «Link rules, system map and documentation cards» (quando le regole si ricalcolano). Per il campo nuovo di `flow-rules.json` e per la separazione fra regole della persona e del modello: [flussi e collegamenti](../concepts/flows-and-links.md) e la riga del file in [modello dei dati](../concepts/data-model.md). Dire lì se lo schema `daodan/flow-rules/v1` cambia versione. Aggiornare il §2.1 della specifica, con un «Esempio.» per il motore cambiato.
+- [x] **Risposta UI.** `ui_context._inputs_digest` non comprende il motore. In `tests/test_ui_pipeline_and_runner.py` aggiungere il caso: stesso inventario, `ui.json` in stato `ran`, motore cambiato. Atteso: `ui_context.ensure` chiede di nuovo. Oggi restituisce il record in cache.
+- [x] Aggiungere a `_inputs_digest` l’impronta non segreta del motore scelto da `ui_context._runtime_engine`, nello stesso ordine di precedenza. Caso negativo: stesso motore, nessuna nuova chiamata.
+- [x] Test sul segreto: un motore il cui URL porta credenziali. Atteso: né `ui.json` né l’impronta le contengono.
+- [x] **Regole dei collegamenti.** `graph_consolidation.consolidate_links` restituisce `fresh` quando `flow-rules.json` ha `project_rules: true`, senza guardare gli input. In `tests/test_ai_consolidation.py` aggiungere il caso: regole convergenti salvate, poi un ingresso nuovo. Atteso: le regole si ricalcolano. Le regole scritte dalla persona restano.
+- [x] Salvare accanto a `project_rules` l’impronta degli input che le regole hanno visto e confrontarla in `_read_flow_rules`. Separare nel file le regole della persona da quelle del modello.
+- [x] Test a IA disabilitata: regole del modello già salvate. Atteso: i collegamenti usano solo le regole della persona. Se oggi è già così, il test resta come guardia.
+- [x] **Documentazione.** In [punti di contatto con l’IA](../architecture/services/ai-touchpoints.md) aggiornare «UI detection model» (che cosa invalida `ui.json`) e «Link rules, system map and documentation cards» (quando le regole si ricalcolano). Per il campo nuovo di `flow-rules.json` e per la separazione fra regole della persona e del modello: [flussi e collegamenti](../concepts/flows-and-links.md) e la riga del file in [modello dei dati](../concepts/data-model.md). Dire lì se lo schema `daodan/flow-rules/v1` cambia versione. Aggiornare il §2.1 della specifica, con un «Esempio.» per il motore cambiato.
+
+**Scelte fatte nel codice.**
+
+- Le regole scritte da un assistente tramite lo strumento `codebase_map_flows`, compreso «Collega le chiamate» nell’App, contano come fornite: qualcuno le ha chieste. Non scadono e restano con IA disabilitata.
+- Un file di prima del cambio non dice chi ha scritto le regole. Se sono concluse contano come fornite, così non si perde una regola della persona. Per farle richiedere si cancella il file.
+- La classificazione di una forma d’ingresso resta quando cambiano progetto o motore, perché risponde a quella forma. Con IA disabilitata cade.
+- Il confronto dell’impronta sta in `_current_rules`, accanto a `_read_flow_rules`.
 
 **Decisione aperta, del proprietario.** La specifica chiede di limitare il riuso alla stessa analisi quando un endpoint non ha una revisione stabile. Il gateway Janura è così: stesso nome, modello che può cambiare. Attuarla vuol dire richiedere le quattro valutazioni a ogni analisi con quel profilo. Costa chiamate e non è misurato. Finché non è deciso, questo punto non si attua.
 

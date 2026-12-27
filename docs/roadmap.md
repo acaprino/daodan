@@ -35,7 +35,8 @@ al passo 4 le quattro valutazioni di oggi e le chiede una volta. Ciò che l’es
 chiude lo scrivono gli strumenti: la [misura del 27 dicembre](../benchmarks/run-review/README.md#result)
 non ha trovato un caso per riesaminarle dopo. Del [piano](plans/ia-revisione-cumulativa.md) è in codice
 la prima protezione: un «non si avvia» che contraddice la propria classificazione non toglie più il modulo
-dal piano. Il resto è proposto. La sintesi della mappa resta all’8. Il confronto con
+dal piano. È in codice anche la seconda: cambiare motore fa richiedere le interfacce, e le regole dei collegamenti
+scritte dal modello non si riusano quando cambia il progetto o con IA disabilitata. Il resto è proposto. La sintesi della mappa resta all’8. Il confronto con
 [due passate](specs/proposed/ia-due-passate.md) misurerà anche gli avvii che si potrebbero recuperare
 soltanto con una seconda esecuzione.
 
