@@ -793,8 +793,31 @@ def test_the_tools_say_what_their_recipes_need_as_root_and_the_jdk_stays_in_the_
     where it is unpacked, in the state volume: the preparation, 65532, writes nothing at the container's root."""
     assert preparation.setup(["node", "go"])["caps"] == ["CHOWN", "FOWNER"]
     assert preparation.setup(["go", "rust", "vcpkg"])["caps"] == []
-    assert preparation.IMAGE_NEEDS == ("git",)
+    assert preparation.IMAGE_NEEDS == ("git", "configure-packages")
     assert "/opt" not in preparation.UNPACK_JDK and f"{preparation.JDK_HOME}/bin" in preparation.PATH.split(":")
+
+
+def test_the_oldest_cmake_a_project_takes_is_met_by_the_newest():
+    """`cmake_minimum_required(VERSION 3.10)` is no request for CMake 3.10, which has no `cmake -S -B`: the newest
+    release keeps that version's policies. A version the project does ask for stays the one installed."""
+    oldest = {"tool": "cmake", "version": "3.10", "declared_in": "till/CMakeLists.txt#cmake_minimum_required"}
+    lines = "\n".join(preparation.toolchains([oldest], required=("cmake",))["lines"])
+    assert "latest cmake" in lines and "cmake@3.10" not in lines
+    asked = {"tool": "cmake", "version": "3.31.6", "declared_in": ".tool-versions"}
+    lines = "\n".join(preparation.toolchains([oldest, asked], required=("cmake",))["lines"])
+    assert "cmake@3.31.6" in lines and "latest cmake" not in lines
+    from daodan.core.dynamic import runner
+    # the start of a subfolder takes the version the root asks for: the minimum beside it is no request of its own
+    start = {"root": "till", "runner": "cmake", "family": "cmake"}
+    stated = runner.stated_toolchains({"toolchains": [asked, oldest]}, start)
+    assert [item["version"] for item in stated if item["tool"] == "cmake"] == ["3.31.6"]
+
+
+def test_every_run_carries_what_an_older_project_needs_from_a_newer_tool():
+    """CMake 4 refuses the policies of a project older than 3.5, and a .NET program whose runtime the SDK does not
+    bring does not start: their own variables say so to each command of a run."""
+    assert preparation.ENV["CMAKE_POLICY_VERSION_MINIMUM"] == "3.5"
+    assert preparation.ENV["DOTNET_ROLL_FORWARD"] == "Major"
 
 
 def test_a_restore_names_what_it_needs_from_the_preparation():

@@ -32,6 +32,32 @@ usr/lib/x86_64-linux-gnu/pkgconfig/gdk-3.0.pc               libdevel/libgtk-3-de
 usr/share/pkgconfig/alsa.pc                                 libdevel/libasound2-dev
 usr/lib/x86_64-linux-gnu/pkgconfig/README.pc.txt            doc/libfoo-dev
 usr/share/doc/libgtk-3-dev/gdk-3.0.pc                       doc/libgtk-3-doc
+usr/lib/x86_64-linux-gnu/cmake/Qt5/Qt5Config.cmake          libdevel/qtbase5-dev,libdevel/qtbase5-gles-dev
+usr/lib/x86_64-linux-gnu/cmake/Qt5/Qt5ModuleLocation.cmake  libdevel/qtbase5-dev
+usr/lib/cmake/fmt/fmt-config.cmake                          libdevel/libfmt-dev
+usr/share/Twice/cmake/TwiceConfig.cmake                     libdevel/libtwice-dev,libdevel/libtwice-alt-dev
+usr/share/doc/libfmt-dev/examples/fmt-config.cmake          doc/libfmt-doc
+"""
+# Paragraphs of a Packages index: a program of another source is built with `qtbase5-dev`, and only its own source names
+# `qtbase5-gles-dev`.
+CONTROL = """\
+Package: qtbase5-dev
+Source: qtbase-opensource-src (5.15.13)
+Depends: libgl-dev, qt5-qmake (= 5.15.13)
+
+Package: qtbase5-gles-dev
+Source: qtbase-opensource-src-gles
+
+Package: qtbase5-gles-extra
+Source: qtbase-opensource-src-gles
+Depends: qtbase5-gles-dev (= 5.15.13)
+
+Package: libtill-dev
+Depends: libc6-dev, qtbase5-dev (>= 5.12) | qtbase5-gles-dev, libtwice-dev
+
+Package: libshop-dev
+Recommends: libtwice-alt-dev:any
+
 """
 PC_PATH = "/usr/local/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig"
 LOADER = """\
@@ -78,10 +104,15 @@ def test_the_table_keeps_the_loader_s_folders_and_the_packages_of_the_first_comp
     ]
 
 
-def test_the_second_table_gives_the_package_of_each_module_in_pkg_config_s_search_path(monkeypatch):
+def built(monkeypatch) -> dict[Path, list[str]]:
     lines = CONTENTS.splitlines(keepends=True)
     monkeypatch.setattr(libraries, "contents", lambda archive, suite, arch: iter(lines if suite == "noble" else ()))
-    tables = libraries.build("buildpack-deps:noble@sha256:0", f"amd64\nnoble\n{PC_PATH}\n{LOADER}")
+    monkeypatch.setattr(libraries, "control", lambda archive, suite, arch: iter(CONTROL.splitlines(keepends=True)))
+    return libraries.build("buildpack-deps:noble@sha256:0", f"amd64\nnoble\n{PC_PATH}\n{LOADER}")
+
+
+def test_the_second_table_gives_the_package_of_each_module_in_pkg_config_s_search_path(monkeypatch):
+    tables = built(monkeypatch)
     assert "Gtk-3.0.typelib\tgir1.2-gtk-3.0" in tables[libraries.TABLE]
     assert [row for row in tables[libraries.PKGCONFIG] if not row.startswith("#")] == [
         "alsa.pc\tlibasound2-dev",
@@ -90,6 +121,36 @@ def test_the_second_table_gives_the_package_of_each_module_in_pkg_config_s_searc
     ]
     assert not any(row.endswith(".pc") or ".pc\t" in row for row in tables[libraries.TABLE])
     assert any("/usr/share/pkgconfig" in row for row in tables[libraries.PKGCONFIG] if row.startswith("#"))
+
+
+def test_the_third_table_gives_the_package_of_each_configuration_file_find_package_finds(monkeypatch):
+    assert [row for row in built(monkeypatch)[libraries.CMAKE] if not row.startswith("#")] == [
+        "Qt5Config.cmake\tqtbase5-dev",  # the one another source of the archive is built with
+        "TwiceConfig.cmake\tlibtwice-alt-dev libtwice-dev",  # others are built with each: no choice made
+        "fmt-config.cmake\tlibfmt-dev",  # not the copy under /usr/share/doc, which find_package does not look at
+    ]
+
+
+def test_find_package_looks_in_the_folders_its_reference_names_under_usr():
+    search = ["lib/x86_64-linux-gnu", "usr/lib/x86_64-linux-gnu", "usr/lib"]
+    for folder, name in (("usr/lib/x86_64-linux-gnu/cmake/Qt6", "Qt6Config.cmake"), ("usr/lib/cmake/SDL2", "sdl2-config.cmake"),
+                         ("usr/share/eigen3/cmake", "Eigen3Config.cmake"), ("usr/lib/x86_64-linux-gnu/cmake/fmt-9", "fmt-config.cmake"),
+                         ("usr/share/ECM/cmake", "ECMConfig.cmake")):
+        assert libraries.configures(folder, name, search), (folder, name)
+    for folder, name in (("usr/share/doc/libfmt-dev/examples", "fmt-config.cmake"), ("usr/lib/cmake/Qt6", "Qt6Targets.cmake"),
+                         ("usr/lib/cmake/Qt6", "Config.cmake"), ("opt/lib/cmake/Qt6", "Qt6Config.cmake"),
+                         ("usr/lib/cmake/Other", "Qt6Config.cmake"),
+                         ("usr/lib/llvm-18/lib/cmake/llvm", "LLVMConfig.cmake")):  # CMake gets there through a link
+        assert not libraries.configures(folder, name, search), (folder, name)
+
+
+def test_the_committed_cmake_table_names_the_packages_of_the_desktop_toolkits():
+    rows = [line.split("\t") for line in libraries.CMAKE.read_text(encoding="utf-8").splitlines()
+            if not line.startswith("#")]
+    assert all(len(row) == 2 and row[1] for row in rows)
+    packages = dict(rows)
+    assert packages["Qt5Config.cmake"] == "qtbase5-dev" and packages["Qt6Config.cmake"] == "qt6-base-dev"
+    assert packages["ECMConfig.cmake"] == "extra-cmake-modules" and packages["sdl2-config.cmake"] == "libsdl2-dev"
 
 
 def test_the_committed_pkg_config_table_names_the_modules_that_stopped_the_builds():

@@ -1,0 +1,22 @@
+---
+events:
+- kind: find-v1
+  backtrace:
+  - CMakeLists.txt:3 (find_program)
+  mode: program
+  variable: CCACHE
+  description: Path to a program.
+  names:
+  - ccache-nope
+  found: false
+- kind: find-v1
+  backtrace:
+  - CMakeLists.txt:4 (find_program)
+  mode: program
+  variable: GPERF
+  description: Path to a program.
+  names:
+  - gperf4
+  - gperf
+  found: false
+...

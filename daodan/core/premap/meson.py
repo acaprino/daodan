@@ -29,12 +29,13 @@ from pathlib import PurePosixPath
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 
 from daodan.core import preparation
+from daodan.core.preparation import system_packages
 from daodan.core.premap import command_nodes, linked_windows
 from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import MESON_RUNNER
 
 NAME, VERSION, RANK = "meson", "1.12.1", "model"
-CACHE_KEYS = ("meson-cross-files-v3", "meson-buildsystem-files-v1", "linked-windows-v1")
+CACHE_KEYS = ("meson-cross-files-v3", "meson-buildsystem-files-v1", "linked-windows-v1", "configure-packages-v1")
 COMMAND_NODES = True
 MODEL_FACETS = ("units", "starts", "builds", "tests")
 DOWNLOAD = (  # what the runner carries: Meson, and Ninja, its backend, which the setup only finds
@@ -210,7 +211,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             group["cross"].append((command["argv"][4], result))
         else:
             group["configured"] = result
-    units, starts, builds, tests, listings = {}, [], [], [], []
+    units, starts, builds, tests, listings, installs = {}, [], [], [], [], {}
     gaps = [gap for command in commands for gap in command.get("gaps", ())]
 
     def rel(path: str, base: str) -> str | None:
@@ -223,13 +224,14 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         setup_ok = configured["returncode"] == 0
         chosen = configured if setup_ok else plain
         read_files = None  # the build files the host configure read, with those of the cross configures
+        lacked = system_packages.installed(configured)
         if chosen["returncode"] != 0:
-            gaps.append({"kind": "model_failed", "path": top, "detail": "; ".join(
+            gaps.append({"kind": "model_failed", "path": top, **lacked, "detail": "; ".join(
                 f"{name}: {quoted(r['stderr'])[-300:]}" for name, r in (("meson setup", configured),
                                                                                  ("meson introspect", plain)))})
         else:
             if not setup_ok:
-                gaps.append({"kind": "model_partial", "path": top, "detail": "dependencies, conditions and links "
+                gaps.append({"kind": "model_partial", "path": top, **lacked, "detail": "dependencies, conditions and links "
                              f"unknown: meson setup: {quoted(configured['stderr'])[-300:]}"})
             data = json.loads(chosen["stdout"])
             if setup_ok and data.get("buildsystem_files") is not None:
@@ -242,6 +244,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             tests += declared["tests"]
             listings += declared["command_files"]
             gaps += declared_gaps
+            if setup_ok and lacked:
+                place = posixpath.join(top, FILE).removeprefix("./")
+                for facet, items in system_packages.lacked(top, lacked["installed"], place, "Meson", declared).items():
+                    installs.setdefault(facet, []).extend(items)
         for cross, result in group["cross"]:
             path = posixpath.normpath(posixpath.join(top, cross))
             if result["returncode"] != 0:
@@ -261,5 +267,5 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                  for file in sorted(context.inventory.files) if read_files is not None
                  and PurePosixPath(file).name == FILE and inside(file, top) and file not in read_files]
     facts = {k: v for k, v in (("units", list(units.values())), ("starts", starts), ("builds", builds),
-                               ("tests", tests), ("command_files", listings)) if v}
+                               ("tests", tests), ("command_files", listings), *installs.items()) if v}
     return {"facts": facts, "gaps": gaps}

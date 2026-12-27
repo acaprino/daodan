@@ -30,6 +30,9 @@ WINDOWS = {  # the title of each program with a window, by the file that declare
                 "counter/build.gradle.kts#plugins.application": "Counter"}, {"api/build.gradle.kts#plugins.application"}),
     "maven": ({"till/pom.xml#build.plugins.javafx-maven-plugin": "Till"}, {"api/pom.xml#build.plugins.exec-maven-plugin"}),
     "entry": ({"CMakeLists.txt#shop-till": "Till"}, {"CMakeLists.txt#stock-top"}),
+    # their toolkits are not in Daodan's image: the configure asks for them, and Daodan installs Ubuntu's packages
+    "qt": ({"CMakeLists.txt#shop-till": "Till"}, {"CMakeLists.txt#stock-top"}),
+    "gtk": ({"meson.build#shop-till": "Till"}, {"meson.build#stock-top"}),
 }
 
 

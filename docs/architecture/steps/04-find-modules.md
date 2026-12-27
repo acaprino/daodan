@@ -115,7 +115,9 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    command without a status has it, as the ones after it never started. Where the run had the most memory a pre-map
    run gets (`container.MEMORY`, 16 GB), its remedy says the tool needs more, not to free memory. A run whose
    commands do not end in their 1800 seconds (`container_runner.SECONDS`) is the source's `source_failed` gap, which
-   names those seconds. Among the commands:
+   names those seconds. A configure of CMake or Meson that fails, but a preset's, runs once more, in a second container where
+   Daodan installs the [system packages it lacks](../../reference/build-tools/cmake.md#system-packages-the-configure-lacks).
+   Among the commands:
    `npm query`, `tsc --showConfig`, `cargo metadata`, `go`, a Gradle init script, `mvn help:effective-pom`, `sbt`,
    `dotnet msbuild`, the CMake file API, `meson introspect`, `bazel query`, `make -pnk`, `zig build --list-steps`,
    `just --dump`, `mise tasks ls`, `task --list-all`, `docker-compose config`, BuildKit's Dockerfile frontend

@@ -54,6 +54,7 @@ ADDITIONAL = {
     **{name: "a program Daodan installs for a build, with no ID in the catalogue" for name in ("arm-none-eabi", "git", "ninja")},
     **{name: "a build tool whose manifest is read, with no ID in the catalogue" for name in
        ("buf", "cabal", "dune", "julia", "melos", "stack")},
+    "configure-packages": "the Ubuntu packages a configure lacks, which Daodan installs for CMake and for Meson",
     "noir": "Daodan's own route reader, at its own version",
     "stack-analyser": "Daodan's own recognizer, at its own version",
     "daodan": "Daodan's own plugin manifest",

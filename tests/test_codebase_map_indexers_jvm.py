@@ -1696,6 +1696,8 @@ def test_the_head_runs_on_the_jdk_it_was_given_and_hands_gradle_every_jdk_there(
     assert written["org.gradle.java.installations.paths"].split(",") == [
         "/daodan/state/jdk", *(str(installs / name) for name in ("11.0.29+7", "21.0.9+10", "8.0.512+9"))]
     assert written["org.gradle.java.installations.auto-download"] == "false"
+    # a Kotlin plugin older than the JDK compiles for an older JVM than Java does, and the build goes on
+    assert written["kotlin.jvm.target.validation.mode"] == "warning"
 
 
 @unittest.skipUnless(BASH, "the phase scripts are bash, run in the Linux container")

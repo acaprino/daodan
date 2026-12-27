@@ -3,6 +3,7 @@
 # make).
 # Sources: Contents-amd64.gz of noble, noble-updates, noble-security (https://archive.ubuntu.com/ubuntu);
 # the search path of pkg-config in buildpack-deps:noble: /usr/local/lib/x86_64-linux-gnu/pkgconfig /usr/local/lib/pkgconfig /usr/local/share/pkgconfig /usr/lib/x86_64-linux-gnu/pkgconfig /usr/lib/pkgconfig /usr/share/pkgconfig.
+# Where the archive's other packages depend on one of them alone (Packages indexes), only that one.
 # Built by daodan/core/preparation/libraries.py; .github/workflows/libraries.yml builds it again every week.
 ++dfb.pc	libdirectfb-dev
 2geom.pc	lib2geom-dev
@@ -119,14 +120,14 @@ OGRE-Next-Hlms.pc	libogre-next-dev
 OGRE-Next-MeshLodGenerator.pc	libogre-next-dev
 OGRE-Next-Overlay.pc	libogre-next-dev
 OGRE-Next.pc	libogre-next-dev
-OGRE-Overlay.pc	libogre-1.12-dev libogre-1.9-dev
-OGRE-PCZ.pc	libogre-1.12-dev libogre-1.9-dev
-OGRE-Paging.pc	libogre-1.12-dev libogre-1.9-dev
-OGRE-Property.pc	libogre-1.12-dev libogre-1.9-dev
-OGRE-RTShaderSystem.pc	libogre-1.12-dev libogre-1.9-dev
-OGRE-Terrain.pc	libogre-1.12-dev libogre-1.9-dev
-OGRE-Volume.pc	libogre-1.12-dev libogre-1.9-dev
-OGRE.pc	libogre-1.12-dev libogre-1.9-dev
+OGRE-Overlay.pc	libogre-1.12-dev
+OGRE-PCZ.pc	libogre-1.12-dev
+OGRE-Paging.pc	libogre-1.12-dev
+OGRE-Property.pc	libogre-1.12-dev
+OGRE-RTShaderSystem.pc	libogre-1.12-dev
+OGRE-Terrain.pc	libogre-1.12-dev
+OGRE-Volume.pc	libogre-1.12-dev
+OGRE.pc	libogre-1.12-dev
 OIS.pc	libois-dev
 OktetaCore.pc	okteta-dev
 OktetaGui.pc	okteta-dev
@@ -163,10 +164,10 @@ Qt53DQuickScene2D.pc	qt3d5-dev
 Qt53DRender.pc	qt3d5-dev
 Qt5Bluetooth.pc	qtconnectivity5-dev
 Qt5Charts.pc	libqt5charts5-dev
-Qt5Concurrent.pc	qtbase5-dev qtbase5-gles-dev
+Qt5Concurrent.pc	qtbase5-dev
 Qt5Contacts.pc	qtpim5-dev
-Qt5Core.pc	qtbase5-dev qtbase5-gles-dev
-Qt5DBus.pc	qtbase5-dev qtbase5-gles-dev
+Qt5Core.pc	qtbase5-dev
+Qt5DBus.pc	qtbase5-dev
 Qt5DataVisualization.pc	libqt5datavisualization5-dev
 Qt5Designer.pc	qttools5-dev
 Qt5Feedback.pc	qtfeedback5-dev
@@ -176,22 +177,22 @@ Qt5GStreamerQuick-1.0.pc	libqt5gstreamer-dev
 Qt5GStreamerUi-1.0.pc	libqt5gstreamer-dev
 Qt5GStreamerUtils-1.0.pc	libqt5gstreamer-dev
 Qt5Gamepad.pc	libqt5gamepad5-dev
-Qt5Gui.pc	qtbase5-dev qtbase5-gles-dev
+Qt5Gui.pc	qtbase5-dev
 Qt5Help.pc	qttools5-dev
 Qt5Location.pc	qtlocation5-dev
 Qt5Multimedia.pc	qtmultimedia5-dev
 Qt5MultimediaWidgets.pc	qtmultimedia5-dev
-Qt5Network.pc	qtbase5-dev qtbase5-gles-dev
+Qt5Network.pc	qtbase5-dev
 Qt5NetworkAuth.pc	libqt5networkauth5-dev
 Qt5Nfc.pc	qtconnectivity5-dev
 Qt5OpenGL.pc	libqt5opengl5-dev
-Qt5OpenGLExtensions.pc	qtbase5-dev qtbase5-gles-dev
+Qt5OpenGLExtensions.pc	qtbase5-dev
 Qt5Organizer.pc	qtpim5-dev
 Qt5Pdf.pc	qtpdf5-dev
 Qt5PdfWidgets.pc	qtpdf5-dev
 Qt5Positioning.pc	qtpositioning5-dev
 Qt5PositioningQuick.pc	qtpositioning5-dev
-Qt5PrintSupport.pc	qtbase5-dev qtbase5-gles-dev
+Qt5PrintSupport.pc	qtbase5-dev
 Qt5PublishSubscribe.pc	qtsystems5-dev
 Qt5Qml.pc	qtdeclarative5-dev
 Qt5QmlModels.pc	qtdeclarative5-dev
@@ -210,10 +211,10 @@ Qt5Sensors.pc	libqt5sensors5-dev
 Qt5SerialBus.pc	libqt5serialbus5-dev
 Qt5SerialPort.pc	libqt5serialport5-dev
 Qt5ServiceFramework.pc	qtsystems5-dev
-Qt5Sql.pc	qtbase5-dev qtbase5-gles-dev
+Qt5Sql.pc	qtbase5-dev
 Qt5Svg.pc	libqt5svg5-dev
 Qt5SystemInfo.pc	qtsystems5-dev
-Qt5Test.pc	qtbase5-dev qtbase5-gles-dev
+Qt5Test.pc	qtbase5-dev
 Qt5TextToSpeech.pc	libqt5texttospeech5-dev
 Qt5UiPlugin.pc	qttools5-dev
 Qt5UiTools.pc	qttools5-dev
@@ -230,11 +231,11 @@ Qt5WebKit.pc	libqt5webkit5-dev
 Qt5WebKitWidgets.pc	libqt5webkit5-dev
 Qt5WebSockets.pc	libqt5websockets5-dev
 Qt5WebView.pc	libqt5webview5-dev
-Qt5Widgets.pc	qtbase5-dev qtbase5-gles-dev
+Qt5Widgets.pc	qtbase5-dev
 Qt5X11Extras.pc	libqt5x11extras5-dev
 Qt5Xdg.pc	libqt5xdg-dev
 Qt5XdgIconLoader.pc	libqt5xdgiconloader-dev
-Qt5Xml.pc	qtbase5-dev qtbase5-gles-dev
+Qt5Xml.pc	qtbase5-dev
 Qt5XmlPatterns.pc	libqt5xmlpatterns5-dev
 Qt63DAnimation.pc	qt6-3d-dev
 Qt63DCore.pc	qt6-3d-dev
@@ -897,7 +898,7 @@ csfml-window.pc	libcsfml-dev
 ctpl.pc	libctpl-dev
 cuda.pc	nvidia-cuda-dev
 cudf.pc	libcudf-dev
-cunit.pc	libcunit1-dev libcunit1-ncurses-dev
+cunit.pc	libcunit1-dev
 cups.pc	libcups2-dev
 curlpp.pc	libcurlpp-dev
 cvc.pc	libcinnamon-desktop-dev
@@ -2409,7 +2410,7 @@ libmng.pc	libmng-dev
 libmnl.pc	libmnl-dev
 libmobi.pc	libmobi-dev
 libmodbus.pc	libmodbus-dev
-libmodplug.pc	libmodplug-dev libopenmpt-modplug-dev
+libmodplug.pc	libmodplug-dev
 libmongo-client.pc	libmongo-client-dev
 libmongoc-1.0.pc	libmongoc-dev
 libmongoc-ssl-1.0.pc	libmongoc-dev
@@ -2767,7 +2768,7 @@ libsquashfs1.pc	libsquashfs-dev
 libsquid.pc	libsquid-dev
 libsquish.pc	libsquish-dev
 libsrtp2.pc	libsrtp2-dev
-libssh.pc	libssh-dev libssh-gcrypt-dev
+libssh.pc	libssh-dev
 libssh2.pc	libssh2-1-dev
 libssl.pc	libssl-dev
 libstaroffice-0.0.pc	libstaroffice-dev
@@ -3598,7 +3599,7 @@ ndr_nbt.pc	samba-dev
 ndr_standard.pc	samba-dev
 neatvnc.pc	libneatvnc-dev
 nemo-python.pc	nemo-python
-neon.pc	libneon27-dev libneon27-gnutls-dev
+neon.pc	libneon27-gnutls-dev
 net-cpp.pc	libnet-cpp-dev
 netapi.pc	samba-dev
 netcdf-cxx4.pc	libnetcdf-c++4-dev
@@ -3929,7 +3930,7 @@ prometheus-cpp-push.pc	prometheus-cpp-dev
 properties-cpp.pc	libproperties-cpp-dev
 protobuf-lite.pc	libprotobuf-dev
 protobuf.pc	libprotobuf-dev
-ps-engine.pc	libopenni-sensor-pointclouds-dev libopenni-sensor-primesense-dev
+ps-engine.pc	libopenni-sensor-pointclouds-dev
 psmile.pc	liboasis3-dev
 psocksxx.pc	libpsocksxx0t64
 pstoedit.pc	libpstoedit-dev

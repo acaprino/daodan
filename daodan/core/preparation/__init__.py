@@ -23,6 +23,7 @@ from . import (
     bazel,
     clojure,
     cmake,
+    configure_packages,
     display,
     dotnet,
     go,
@@ -32,6 +33,7 @@ from . import (
     meson,
     mise,
     node,
+    pkgconfig,
     python,
     rust,
     sbt,
@@ -172,6 +174,8 @@ ENV = {
     "VCPKG_DISABLE_METRICS": "1",
     "VCPKG_BINARY_SOURCES": "clear",
     "CONAN_HOME": f"{STATE}/conan-home",
+    **cmake.POLICY,
+    **dotnet.FORWARD,
 }
 
 CPUS_ENV = "DAODAN_CPUS"
@@ -225,7 +229,7 @@ GO = go.ARCHIVE
 RUST = rust.ARCHIVES
 crates_root = rust.crates_root
 ANT_VERSION, ANT_HOME, ANT, UNPACK_ANT = ant.VERSION, ant.HOME, ant.ARCHIVE, ant.UNPACK
-IMAGE_NEEDS = ("git",)
+IMAGE_NEEDS = ("git", "configure-packages")
 MISE, MISE_ENV, TOOL_VERSIONS = mise.BINARY, mise.ENV, mise.TOOL_VERSIONS
 JUST = just.ARCHIVE
 TASK = task.ARCHIVE
@@ -255,6 +259,13 @@ NEEDS = {
         ],
         "hosts": ("http://deb.debian.org",),
         "version": "debian",
+    },
+    # The rounds that install what a configure lacks, their tables, and the pkg-config that records what it does not find
+    "configure-packages": {
+        "files": [(None, None, Path(configure_packages.__file__).name),
+                  *((None, None, name) for name in dict.fromkeys(configure_packages.TABLES.values()))],
+        "setup": [pkgconfig.SETUP],
+        "version": "ubuntu",
     },
     "poetry": python.POETRY_NEED,
     "tox": tox.NEED,
@@ -351,6 +362,12 @@ def _compatible_pin(tool: str, held: str, cand: str) -> str | None:
     return f"{pref}-{same}" if pref else same
 
 
+def requests(stated) -> list[dict]:
+    """The toolchains `stated` that ask for a version. The oldest CMake a folder takes asks for none, and hides no request
+    of a folder above it."""
+    return [item for item in stated or () if not cmake.oldest(item)]
+
+
 def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tuple[dict, dict, list, list]:
     """`(wanted, ranges, gaps, hosts)`: per tool the version or name mise installs, and the ranges its resolver turns
     into one; the declarations nothing installs; the JDK vendors' hosts. A pin and range must agree.
@@ -360,7 +377,7 @@ def _requests(stated, bundled: dict[str, str] | None = None, required=()) -> tup
     constrained = set()
     for item in stated:
         tool, version = item.get("tool"), str(item.get("version") or "").strip()
-        if not version and tool in PROJECT_HOSTS:
+        if (not version or cmake.oldest(item)) and tool in PROJECT_HOSTS:  # the newest release is one the project takes
             unversioned.add(tool)
             continue
         constrained.add(tool)
@@ -532,7 +549,9 @@ def toolchains(stated: list[dict], *, required=(), bundled: dict[str, str] | Non
         resolve = (f"v=$({mise_cmd} latest {backend}) && "
                    'case "$v" in ""|[!0-9]*|*[!0-9.+]*|*..*|*.+*|*+*+*|*+*.*|*[.+]) false;; *) true;; esac && '
                    f'echo "DAODAN-RESOLVED {tool}@$v" >&2 && ')
-        lines.append(_install(backend, None, f"{tool}@latest", mise_cmd, bin_dir, resolve, required=True))
+        # the index has a CMake of its own for the projects that take it (`indexers.clang.wanted_cmake`)
+        lines.append(_install(backend, None, f"{tool}@latest", mise_cmd, bin_dir, resolve,
+                              required=tool != "cmake" or tool in required))
         if tool == "java":
             lines[-1] += (f'; home=$({mise_cmd} where "java@$v") && test -x "$home/bin/java"'
                           f' && ln -sfn "$home" {T}/mise/default-jdk || exit 70')

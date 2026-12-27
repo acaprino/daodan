@@ -160,7 +160,7 @@ If the readers found no actions in the first place, the report shows their count
 | The reading contains no control with an action | `window_not_explored` with the reader and element count. For an empty AT-SPI reading, include the Tk failure if known. An empty reading cannot identify a toolkit. |
 | The original window disappears, changes or has company | `window_not_explored` reports successful presses, eligible controls and the number skipped for that reason. Those controls carry `window_unavailable`, `window_changed` or `multiple_windows` and `not_delivered`. |
 | The start is not a Python app under the recorder | `window_not_explored`: the controls are read and counted, none is pressed |
-| A C or C++ project requires a toolkit that Daodan's image lacks | `model_failed` at [step 4](../../reference/build-tools/cmake.md#programs-with-a-window): the project has no start |
+| A C or C++ project requires a toolkit that Daodan's image lacks | Daodan [installs its Ubuntu package](../../reference/build-tools/cmake.md#system-packages-the-configure-lacks) and configures again. Where that is not enough, `model_failed` at step 4 and no start for CMake, `model_partial` for Meson |
 | A press ends the app (a «Quit», a «Close») | `window_not_explored`, naming the control: the ones after it are not pressed |
 | More than 40 presses, or 240 s of them | `explore_cap` |
 | The recorder does not answer a mark | `call_tree_not_recorded`, with how many presses |

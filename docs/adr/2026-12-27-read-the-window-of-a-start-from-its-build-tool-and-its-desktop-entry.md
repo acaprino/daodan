@@ -62,8 +62,22 @@ the same module, has no such dependency: Daodan waits for its port, as before.
 Decision rule, written before the measure. One small invented program for each row runs in Daodan's container, beside a
 program with no window from the same tool. A row stays if its window shows on the private screen and the other program
 stays off `desktop`. A row whose window does not show is corrected once from the tool's documentation, then removed.
-The measure has not run yet: every row is «unverified» in the
-[register of versions](../upstream-gaps.md#toolchains-and-build-tools) until it has.
+
+The measure ran on 27 December 2026 ([run 52081712394](https://github.com/acaprino/daodan/actions/runs/52081712394)):
+
+| Tool | Windows opened | What stopped the others |
+|---|---|---|
+| Go | 2 of 2 (Fyne, Gio) | |
+| Cargo | 1 of 1 (egui) | |
+| Maven | 1 of 1 (JavaFX) | |
+| Gradle | 1 of 2 (JavaFX) | Compose: Java and Kotlin compiled for two versions of the JVM |
+| MSBuild | 0 of 1 (Avalonia) | the SDK had no runtime for the program's version of .NET |
+| CMake, with a desktop entry | 0 of 1 (X11) | the CMake that Daodan installed was the project's oldest one |
+
+Each program with no window stayed off `desktop`. The three that did not open have one correction, the same for all: how
+Daodan [chooses the version of a tool](2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md).
+They run again after it. A row whose window does not show then goes away. The
+[register of versions](../upstream-gaps.md#toolchains-and-build-tools) says which ones are still «unverified».
 
 ## Alternatives considered
 
@@ -93,8 +107,9 @@ The measure has not run yet: every row is «unverified» in the
 - A window that neither a build tool nor an entry states still counts as a web server: a Java program with Swing through
   `application`, a Rust one whose toolkit is declared for one platform only, or a C++ one whose toolkit only a shared
   library of the project links. No project of the corpus starts a Swing window.
-- A C or C++ project that requires a toolkit Daodan's image lacks stops at the configure of step 4 and has no start, with
-  a gap that names the package. Installing the packages of the project's CI before that configure is a separate work.
+- A C or C++ project that requires a toolkit Daodan's image lacks gets
+  [its Ubuntu package](2026-12-27-install-the-ubuntu-packages-the-configure-of-a-c-or-cpp-project-lacks.md). Where the
+  configure still stops, a gap says why, and a project of CMake has no start.
 - A program linked with a toolkit it does not use, or a server that shares a library with a program with a window, can
   wait for a window that never comes. The person or `ui.json` can say otherwise.
 - The preparation of a Go window installs development packages, about 200 with their dependencies.
@@ -114,10 +129,12 @@ The measure has not run yet: every row is «unverified» in the
 - [`tests/test_preparation_libraries.py`](../../tests/test_preparation_libraries.py) and
   [`tests/test_codebase_map_dynamic_app.py`](../../tests/test_codebase_map_dynamic_app.py): the packages and the
   compilation before the start
-- [`tests/test_desktop_languages.py`](../../tests/test_desktop_languages.py): the measure of the decision rule, still to
-  run ([command](../development.md#real-proofs))
+- [`tests/test_desktop_languages.py`](../../tests/test_desktop_languages.py): the measure of the decision rule
+  ([command](../development.md#real-proofs))
 
 ## Related
 
+- [Install the Ubuntu packages the configure of a C or C++ project lacks](2026-12-27-install-the-ubuntu-packages-the-configure-of-a-c-or-cpp-project-lacks.md)
+- [Meet a project's minimum with the latest release and the tool's own switch](2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md)
 - [Take programmatic commands from four sources, and give launch files to the model as command nodes](2026-12-18-take-programmatic-commands-from-four-sources.md)
 - [Start a Cargo binary with the subcommand the project's own systemd service gives it](2026-12-24-start-a-cargo-binary-with-the-subcommand-its-systemd-service-gives.md)

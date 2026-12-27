@@ -335,6 +335,24 @@ def installations(steps, tests) -> tuple[list[dict], list[dict]]:
             and (not step.get("optional") or offers[step["declared_in"], step.get("tests")] is step)], list(found.values())
 
 
+def lacked(top: str, names: list[str], place: str, tool: str, declared: dict) -> dict:
+    """The facts of the packages the configure of `top` lacked (`configure_packages`), at the file `place` of its
+    `tool`: an installation each start and each test the build has `declared` takes by itself (`needed`). Its name is
+    its file's and folder's alone: Daodan makes the list, and a longer one asks the person nothing new."""
+    words = ["apt-get", "install", *names]
+    roots = dict.fromkeys((top, *(one["root"] for facet in ("starts", "tests") for one in declared.get(facet, ()))))
+    steps, prepares = installations([{**option(root, words, place, source=tool), "needed": True,
+                                      "declared_in": "#install-".join(content_identity(place, root))} for root in roots], [])
+    prepares = [one for one in prepares if one["root"] == top]
+    return {"ci_steps": steps, "prepares": prepares,
+            "packages": packages([{**one, "optional": False} for one in prepares])}
+
+
+def installed(result: dict) -> dict:
+    """What a gap of a configure that still fails says of the packages Daodan installed for it."""
+    return {"installed": result["packages"]} if result.get("packages") else {}
+
+
 def packages(prepares: list[dict]) -> list[dict]:
     """A system package has the same source and scope as the installation that declares it."""
     return [{"ecosystem": "apt", "name": name, "root": one["root"], "declared_in": one["declared_in"],

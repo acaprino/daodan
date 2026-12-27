@@ -100,7 +100,10 @@ Daodan never reads a `build.ninja` file and Ninja has no card.
 - The table also holds each typelib a package puts in the `girepository-1.0` folder of one of the loader's folders,
   where GObject Introspection looks for it. The [Python family](python.md#restore-restores) reads those rows on the
   host for a PyGObject project (`libraries.packages`).
-- It is used in the preparation of a module that starts on a desktop screen (`preparation/display.py`): after the
+- Two more tables from the same indexes name the package of each pkg-config module (`system-pkgconfig.tsv`) and of each
+  CMake package's configuration file (`system-cmake.tsv`). A configure that fails uses these two to install
+  [what it lacks](../cmake.md#system-packages-the-configure-lacks).
+- The first table is also used in the preparation of a module that starts on a desktop screen (`preparation/display.py`): after the
   restores, `ldd` lists what the shared objects under `/work`, the Python environments and the run's home need and
   the loader does not find; `apt-get` installs the packages the table names.
 - A library in no package, or in more than one, is a `DAODAN-LIBRARIES` line of `prepare.log`. An install that fails

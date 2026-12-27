@@ -48,7 +48,9 @@ def test_the_program_linked_with_a_toolkit_starts_on_the_desktop_and_the_other_d
     context = SimpleNamespace(inventory=inventory)
     recorded = json.loads(folder.with_suffix(".json").read_text(encoding="utf-8"))["runs"]
     commands = tool.commands(context)
-    assert [run["command"] for run in recorded] == json.loads(json.dumps(commands))
+    # what each command asks, not its script's own text (`test_codebase_map_premap_cmake._asked`)
+    assert [(run["command"]["cwd"], run["command"]["argv"][3:]) for run in recorded] == [
+        (command["cwd"], command["argv"][3:]) for command in commands]
     window, plain = tool.read(context, commands, [run["result"] for run in recorded])["facts"]["starts"]
     assert window["argv"][0].endswith(("/shop-till", "/shop-labels")) and plain["argv"][0].endswith("/stock-sync")
     assert (window["surface"], window["reaches"]) == (

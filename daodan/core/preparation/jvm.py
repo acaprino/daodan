@@ -270,6 +270,7 @@ step() {{
   return $code
 }}
 """
+# `kotlin.jvm.target.validation.mode`, below, is the Kotlin plugin's own: https://kotl.in/gradle/jvm/target-validation
 HEAD = r'''set -u
 export LANG=C.UTF-8 LC_ALL=C.UTF-8
 WORK=${DAODAN_WORK:-/work}${DAODAN_ROOT:+/$DAODAN_ROOT}
@@ -316,12 +317,14 @@ fi
 export GRADLE_USER_HOME="$HOME/.gradle"
 # A Gradle build finds its toolchains among the image's JDK and those the preparation installed, and downloads
 # none: Gradle's `org.gradle.java.installations` properties, in its user home, which every build of a run reads.
+# A Kotlin plugin older than the JDK compiles for the newest JVM it knows, while Java compiles for the JDK. Both run here
+# on that same JDK, so the difference the plugin stops at is a warning.
 paths=/daodan/state/jdk
 for java in /daodan/state/tools/mise/installs/java/*/bin/java; do
   [ -x "$java" ] && paths="$paths,${java%/bin/java}"
 done
-mkdir -p "$GRADLE_USER_HOME" && printf 'org.gradle.java.installations.%s\n' "paths=$paths" auto-download=false \
-  > "$GRADLE_USER_HOME/gradle.properties"
+mkdir -p "$GRADLE_USER_HOME" && { printf 'org.gradle.java.installations.%s\n' "paths=$paths" auto-download=false \
+  && echo kotlin.jvm.target.validation.mode=warning; } > "$GRADLE_USER_HOME/gradle.properties"
 mkdir -p "$GRADLE_USER_HOME/init.d" && cat > "$GRADLE_USER_HOME/init.d/daodan-progress.gradle" <<'GRADLE'
 ''' + GRADLE_PROGRESS + r'''GRADLE
 cat > "$GRADLE_USER_HOME/daodan-progress.gradle" <<'GRADLE'

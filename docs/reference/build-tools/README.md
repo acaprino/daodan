@@ -119,7 +119,7 @@ release when unconstrained. Each card explains its exceptions.
 | [Bun](bun.md) | Node | 5 | `bunsh` | yes | partial: `npm` | yes | yes | yes | yes | `events` | Project selection |
 | [Cargo](cargo.md) | none | 5 | `cargo` | yes | `cargo` | partial | yes | yes | yes | `total`, returned | Rust toolchain, bundled `1.99.1` |
 | [Clojure CLI](clojure-cli.md) | JVM | 4 | - | yes | `clojure` | yes | yes | - | partial | `none` | Bundled `1.12.8.1686` |
-| [CMake](cmake.md) | C and C++ | 5 | - | yes | `cmake` | yes | partial | yes | yes | `total`, returned | Project selection, including the CMake minimum |
+| [CMake](cmake.md) | C and C++ | 5 | - | yes | `cmake` | yes | partial | yes | yes | `total`, returned | Project selection, else the latest stable release. The CMake minimum is not a request |
 | [Conan](conan.md) | C and C++ | 5 | - | - | partial: `renovate`, `cmake` | - | yes | yes | yes | `total` | Project selection via PyPI |
 | [Docker Compose](docker-compose.md) | Kubernetes profiles | 5 | - | yes | `compose` | yes | - | - | yes | `none` | `5.6.1` |
 | [.NET](dotnet.md) | none | 5 | - | yes | `dotnet` | partial | yes | yes | yes | `total`, returned | Project SDK selection, bundled `10.0.404` |

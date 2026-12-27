@@ -38,6 +38,19 @@ An executable starts on the `desktop` surface when the linker's parameters in Me
 makes windows. The libraries, the limits and an example are [CMake's](cmake.md#programs-with-a-window). A setup that fails
 gives no parameters, so its programs stay as they were.
 
+## System packages the setup lacks
+
+A setup that fails runs again with the Ubuntu packages Meson did not find, as
+[CMake's configure](cmake.md#system-packages-the-configure-lacks) does
+([decision](../../adr/2026-12-27-install-the-ubuntu-packages-the-configure-of-a-c-or-cpp-project-lacks.md)).
+After each round Daodan reads the modules that pkg-config's wrapper recorded and the lines `Program msgfmt found: NO`:
+Meson writes no log a program can read. It does not look for libraries (`find_library`) or for the modules of a Python
+(`find_installation`). A setup that still fails is `model_partial`, with the packages in `installed`: the targets of the
+source tree stay.
+
+**Example.** The shop's catalogue is written in Vala with GTK 4. Its `meson.build` asks for `gtk4` and a Vala compiler.
+The first setup stops at the compiler. Daodan installs `valac`, then `libgtk-4-dev`, and the third setup passes.
+
 ## Commands Daodan runs
 
 Step 4 (`SETUP`, the plain introspection, `CROSS`):

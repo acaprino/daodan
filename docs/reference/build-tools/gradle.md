@@ -152,6 +152,12 @@ stays at the tasks where:
   [verified wrapper distribution](families/jvm.md#official-distributions-and-wrappers) where present.
 - A step 4 command that fails because a plugin needs a newer JVM runs once more on the JDK Gradle names:
   `jdk_from_build_error`.
+- A Kotlin plugin older than the JDK compiles for the newest JVM it knows, while Java compiles for the JDK. The plugin
+  stops at the difference. Here both run on the same JDK, so Daodan asks the plugin for a warning
+  (`kotlin.jvm.target.validation.mode`, in the `gradle.properties` of the run's own Gradle home,
+  [decision](../../adr/2026-12-27-meet-a-projects-minimum-with-the-latest-release-and-the-tools-own-switch.md)). **Example.** The shop's
+  `:till` applies Kotlin 2.2.20 and has one Java file. On JDK 27, Kotlin writes for 24 and Java for 27: the build says so
+  and goes on.
 - The hosts of the repositories a build's settings declare are never opened by the runner itself: they become
   `approval_required` or `host_denied`.
 - An Android value the plugin's model does not give is `toolchain_undeclared`; an SDK package whose version is not a

@@ -1071,9 +1071,16 @@ def _service_gaps(started: list[dict], planned: list[dict], paths: dict, entry: 
 
 
 def _runnable_step(item: dict) -> dict:
-    """No proposal metadata or CI expressions are part of the command sent to Kiri."""
-    return {key: item[key] for key in ("declared_in", "name", "cwd", "run", "env", "shell", "packages")
+    """No proposal metadata or CI expressions are part of the command sent to Kiri. The packages a configure lacked are
+    one installation for every folder of its build, so its starts share a run."""
+    step = {key: item[key] for key in ("declared_in", "name", "cwd", "run", "env", "shell", "packages")
             if item.get(key)}
+    return {**step, "declared_in": item["site"], "cwd": "."} if item.get("needed") else step
+
+
+def needed_steps(record: dict) -> list[dict]:
+    """The installations of the packages a configure lacked (`system_packages.lacked`), as Kiri runs them."""
+    return [_runnable_step(item) for item in record.get("ci_steps") or () if item.get("needed")]
 
 
 def ci_steps(record: dict, runs: list[dict]) -> dict:
@@ -1298,7 +1305,7 @@ def offers_step(item: dict, root: str, roots: dict) -> bool:
     """Only unbound system packages at the project root can be offered across folders."""
     owner = offer_root(item, roots)
     return owner == root or (owner == "." and bool(item.get("packages"))
-                             and not any(item.get(key) for key in ("tests", "project", "unresolved", "proposed_by")))
+                             and not any(item.get(key) for key in ("tests", "project", "needed", "unresolved", "proposed_by")))
 
 
 def _slot_steps(record, root, declared_in, roots):
@@ -1462,9 +1469,11 @@ def _pre_steps(at: CommandSlot) -> list[dict]:
         if item.get("test") or item.get("cause"):
             continue
         path, where = item["declared_in"], _folder_of(at, item)
-        # an offer of a job that installs the project of this folder is a start's (`renovate._installs_project`)
-        ours = where == at.root and (not item.get("optional") or kind == "starts" and bool(item.get("project")))
-        if kind == "tests" and (not declared_in or item.get("tests") != declared_in):
+        # an offer of a job that installs the project of this folder is a start's (`renovate._installs_project`); the
+        # packages the folder's configure lacked are of every command of it (`system_packages.lacked`)
+        needed = bool(item.get("needed"))
+        ours = where == at.root and (not item.get("optional") or needed or kind == "starts" and bool(item.get("project")))
+        if kind == "tests" and not needed and (not declared_in or item.get("tests") != declared_in):
             ours = False
         found.append({
             "declared_in": path,
@@ -1662,7 +1671,8 @@ def _test_context(record, project, run, choices, all_user_values, tracked, suite
     resolved = resolve_env(bundle, record, user_values)
     ci = ci_steps(record, [run])
     if choice is None or "ci_steps" not in choice:
-        resolved["steps"] = ci["steps"]
+        needed = needed_steps(record)
+        resolved["steps"] = [*(step for step in resolved["steps"] if step in needed), *ci["steps"]]
     return resolved, [*ci["gaps"], *bundle.get("gaps", ())]
 
 

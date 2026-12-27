@@ -417,18 +417,20 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
 # ------------------------------------------------------- what the join derives
 
 def _prerequisites(record: dict, gaps: list[dict], models: set[str]) -> list[dict]:
-    """A model that failed inside the root of a suite whose CI job installs system packages ran without them: the
-    pre-map installs none (step 7 does, `container.beside`). Its gap keeps its kind and says which (`packages`, and
-    `cause` when its source gave none of its own). An installation only offered (`optional`) is no job's for the folder."""
+    """A model that failed inside a folder whose CI job installs system packages, or whose configure lacked some, ran
+    without them, but those its own configure lacked (`installed`): step 7 installs them (`container.beside`). Its gap
+    keeps its kind and says which (`packages`, and `cause` when its source gave none of its own). An installation only
+    offered (`optional`) is no job's for the folder."""
     apt = [p for p in record.get("packages", ()) if p.get("ecosystem") == "apt" and not p.get("optional")]
     out = []
     for gap in gaps:
-        lacking = sorted({p["name"] for p in apt if inside(gap.get("path") or ".", p["root"])}) if (
+        lacking = sorted({p["name"] for p in apt if inside(gap.get("path") or ".", p["root"])}
+                         - set(gap.get("installed") or ())) if (
             gap.get("kind") == "model_failed" and gap.get("source") in models) else []
         cause = gap["cause"] if gap.get("cause") not in (None, gap.get("detail")) else "system prerequisites not applied"
         out.append({**gap, "cause": cause, "packages": lacking,
-                    "detail": f"{gap.get('detail') or ''} It ran without the system packages the CI installs for "
-                              f"this folder ({', '.join(lacking)}): the pre-map installs none.".strip()}
+                    "detail": f"{gap.get('detail') or ''} It ran without system packages this folder needs "
+                              f"({', '.join(lacking)}).".strip()}
                    if lacking else gap)
     return out
 
@@ -1124,7 +1126,8 @@ def freshness(record: dict, runner) -> dict:
     if runner is not None and _asked(record):
         return {"state": "stale", "reason": "the answer about a host a run asked for changed: it runs again with it"}
     if runner is not None and (any(s.get("state") in ("failed", "unavailable") for s in record.get("sources", []))
-                               or any(g.get("kind") == "model_failed" for g in record.get("gaps", ()))):
+                               or any(g.get("kind") in ("model_failed", "system_packages_failed")
+                                      for g in record.get("gaps", ()))):
         return {"state": "stale", "reason": "a model source failed or was unavailable"}
     unrun = [s for s in record.get("sources", []) if s.get("state") == "not_run"]
     if runner is not None and unrun:
