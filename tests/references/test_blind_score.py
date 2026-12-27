@@ -1,0 +1,89 @@
+"""D20.4 uses the published reference trees, never a project checkout or a model."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path[:0] = [str(HERE), str(ROOT / "benchmarks/blind-discovery")]
+from project_files import existing_tree  # noqa: E402
+from score_blind import score_system  # noqa: E402
+
+
+@pytest.mark.parametrize("case", ["bank-of-anthos", "linkding"])
+def test_all_directed_pairs_of_the_reference_recover_all_flows(case):
+    folder = ROOT / "examples" / case
+    expected = json.loads((folder / "system.json").read_text(encoding="utf-8"))
+    files, _, _ = existing_tree(folder / f"{case}.daodan")
+    # A proposal carries a status. Preserve the actual branches, reads and missing returns.
+    names = {node["name"]: f"part {i}" for i, node in enumerate(expected["nodes"])}
+    nodes = [{**node, "name": names[node["name"]], "inside": names.get(node.get("inside"))}
+             for node in expected["nodes"]]
+    flows = [
+        {"name": str(i), "nodes": [names[n] for n in flow["nodes"]], "types": flow["types"],
+         "arrows": [{"from": names[a["from"]], "to": names[a["to"]], "status": "declared",
+                     "asserts": [a["kind"]]} for a in flow["arrows"]]}
+        for i, flow in enumerate(expected["flows"])
+    ]
+    result = score_system({"nodes": nodes, "flows": flows}, expected, files)
+    assert result["flows"]["found"] == len(flows) > 0, result["flows"]["missing"]
+    assert result["flows_by_path"]["found"] + len(result["flows"]["structure_only"]) == len(flows)
+    assert result["flows"]["proved_store_writes"] == []
+    for key in ("found", "of"):
+        assert result["flows"]["with_write"][key] + result["flows"]["without_write"][key] == len(flows)
+
+
+def _shop(arrows):
+    nodes = [{"name": n, "type": "altro", "members": [f"{n}.py"]} for n in ("page", "price", "stock")]
+    flow = {"name": "lookup", "nodes": ["page", "price", "stock"],
+            "entries": [{"node": "page"}], "effects": [{"node": "page"}],
+            "arrows": [{"from": "page", "to": "price"}, {"from": "page", "to": "stock"}]}
+    proposed = {"nodes": nodes, "flows": [{**flow, "arrows": arrows}]}
+    return score_system(proposed, {"nodes": nodes, "flows": [flow]}, [n["members"][0] for n in nodes])
+
+
+def test_full_structure_never_invents_a_return_or_an_effect():
+    arrows = [{"from": "page", "to": "price", "status": "proved"},
+              {"from": "page", "to": "stock", "status": "declared"}]
+    result = _shop(arrows)
+    assert result["flows"]["structure_only"] == ["lookup"]
+    assert result["flows_by_path"]["found"] == result["effects"]["found"] == result["entries"]["found"] == 0
+    result = _shop([*arrows, {"from": "stock", "to": "page", "status": "proved"}])
+    assert result["flows_by_path"]["found"] == result["effects"]["found"] == result["flows"]["found"] == 1
+    assert result["flows"]["structure_only"] == []
+
+
+@pytest.mark.parametrize("change", [None, {"from": "stock", "to": "page"}, {"fresh": False},
+                                    {"status": "refused"}, {"status": None}, {"to": "price"}])
+def test_shape_alone_or_a_duplicate_does_not_replace_a_branch(change):
+    arrows = [{"from": "page", "to": "price", "status": "proved"}]
+    if change is not None:
+        arrows.append({"from": "page", "to": "stock", "status": "declared", **change})
+    result = _shop(arrows)
+    assert result["flows_by_nodes"]["found"] == 1
+    assert result["flows"]["found"] == 0
+
+
+def test_missing_saves_stay_in_the_write_denominator_and_only_a_proved_write_counts_as_evidence():
+    nodes = [{"name": n, "type": "altro", "members": [f"{n}.py"]} for n in ("page", "api", "history")]
+    call = {"from": "page", "to": "api", "kind": "chiama", "status": "proved"}
+    save = {"from": "api", "to": "history", "kind": "scrive", "asserts": ["scrive"], "via": ["db/log"]}
+    lookup = {"name": "lookup", "nodes": ["page", "api"], "entries": [{"node": "page"}],
+              "effects": [{"node": "api"}], "arrows": [call]}
+    logged = {**lookup, "name": "save", "nodes": [*lookup["nodes"], "history"],
+              "effects": [{"node": "history"}], "arrows": [call, save]}
+    expected = {"nodes": nodes, "flows": [lookup, logged]}
+
+    def score(*flows):
+        return score_system({"nodes": nodes, "flows": flows}, expected, ["page.py", "api.py", "history.py"])["flows"]
+
+    missing = score(lookup)
+    assert missing["with_write"] == {"found": 0, "of": 1}
+    assert missing["without_write"] == {"found": 1, "of": 1}
+    for status in ("declared", "proved"):
+        both = score(lookup, {**logged, "arrows": [call, {**save, "status": status}]})
+        assert both["found"] == 2
+        assert both["with_write"] == both["without_write"] == {"found": 1, "of": 1}
+        assert both["proved_store_writes"] == (["save"] if status == "proved" else [])

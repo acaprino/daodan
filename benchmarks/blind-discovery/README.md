@@ -36,9 +36,8 @@ does a model recover when Daodan's App asks it, with nothing but Daodan's MCP se
 - **Score.** `score_blind.py` compares the recorded map with `system.json` on the launching machine. Names never
   count. An internal node matches at a Jaccard similarity of at least 0.5 over its files, symbols and stores; an
   external node matches by registry id, or by position and evidence files. A flow matches by shape when at least two
-  thirds of the reference nodes are present and at least half of the proposed nodes match, and as a directed flow
-  when a path over proved or declared arrows joins a matched entry to a matched effect over two thirds of the
-  reference nodes.
+  thirds of the reference nodes are present and at least half of the proposed nodes match. See the
+  [D20.4 rule](#decision-rule) for how directions and effects count.
 - **Parameters.** `--case`, `--endpoints` (profiles of `.mukade/endpoints.json`, default `janura-bench`; the models to
   test on are the Janura model and Sonnet, and runs 1 to 6 used `openrouter-qwen4-35b`), `--commit`,
   `--run-commands` (default `preselected`), `--session-timeout` (seconds of each phase, default 3600), `--out`,
@@ -56,7 +55,40 @@ does a model recover when Daodan's App asks it, with nothing but Daodan's MCP se
 
 ## Decision rule
 
-None is written. The benchmark reports the scores against the reference and decides nothing.
+### D20.4 · 27 December 2026, before the new runs
+
+Freeze both references at [`677d76cc7`](https://github.com/acaprino/daodan/tree/677d76cc7c26c9a6e45ed5a9872749ed8a7ac407/examples).
+Use the source revision in each case's `source.json`. Score Janura and Sonnet separately on fresh copies of the
+same preparation for each case. Record the date, Daodan revision, profile, source pin, files, maps and rule edges.
+Keep the four maps for rescoring if the references change. A missing or interrupted session leaves a gap.
+
+**Example.** A shop page calls the price and stock services and displays the result itself. The reference
+shows the two calls. Recovering both in the right direction reproduces that structure. Without a return arrow
+the benchmark counts no path back to the page and credits no displayed result.
+
+- Use only fresh proved or declared arrows between members of the proposed flow. Keep the shape cutoffs above.
+  A directed path from a matched entry to a matched effect must cover at least two thirds of the reference
+  participants (`flows_by_path`). Count entry and effect hits only on actual paths of positive length.
+- Some references describe side branches or omit a return. Also accept a full reconstruction of the directed
+  structure when **every** participant matches and **every** ordered pair in the reference appears. Count a
+  flow once, list matches by structure alone in `flows.structure_only` and never infer a reverse arrow.
+  This measures topology, not the meaning of the data on an arrow. Event cards still require a write.
+- Report the total and its two parts (`flows.with_write`, `flows.without_write`), each as found out of expected.
+  Classify by the **reference**. Any `scrive` arrow, including an intermediate save, puts that action in the first
+  group. The second has no recorded write. A missing write in the proposal never moves a flow between groups.
+  For instance, a search that saves its history belongs to the first group, a plain lookup to the second.
+  `flows.proved_store_writes` lists the stricter evidence for the decision below. A qualifying path reaches a
+  matched reference write effect through a fresh `proved` write with a store key (`via`).
+- Before scoring any model, both references rendered as proposals with declared arrows must recover all flows
+  (Bank of Anthos 41/41, Linkding 28/28). A missing, reversed, stale or refused branch must fail the structure
+  check. No path and no complete structure means no credit.
+- For each profile, recommend keeping automatic mapping only if **both** projects recover at least half the
+  reference nodes with at least two thirds node precision and at least one directed path to a reference
+  store write, with zero wrong model-generated links. Otherwise recommend on-demand use. Compare integer counts
+  before rounding. Pending link judgements or missing runs leave the decision open. Report structure separately
+  from this minimum evidence. No profile setting changes in the benchmark.
+
+The [22 December scores](#two-references-on-one-day) predate this rule. They remain historical results.
 
 ### Store reads beside a directed path
 
