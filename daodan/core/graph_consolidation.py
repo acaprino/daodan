@@ -34,6 +34,8 @@ MAX_FLOW_REVIEWS = 16
 MAX_FLOW_CARDS = 12
 MAX_SYMBOL_CARDS = 20
 SYMBOL_BATCH = 5
+# Checked by its own validator. Without `additionalProperties` a constrained decoder can allow nothing but `{}`.
+ANY_OBJECT = {"type": "object", "additionalProperties": True}
 
 SHAPE_SYSTEM = (
     f"Classify each numbered code shape from the project snapshot as one of the allowed entry kinds ({entries.NO_ENTRY} "
@@ -360,7 +362,7 @@ def consolidate_links(
         "additionalProperties": False,
         "required": ["rules", "read"],
         "properties": {
-            "rules": {"type": "array", "items": {"type": "object"}},
+            "rules": {"type": "array", "items": ANY_OBJECT},
             "read": {"type": "array", "items": {"type": "string"}},
         },
     }
@@ -672,8 +674,8 @@ def consolidate_system_map(
                 "additionalProperties": False,
                 "required": ["nodes", "flows", "areas"],
                 "properties": {
-                    "nodes": {"type": "array", "items": {"type": "object"}},
-                    "flows": {"type": "array", "items": {"type": "object"}},
+                    "nodes": {"type": "array", "items": ANY_OBJECT},
+                    "flows": {"type": "array", "items": ANY_OBJECT},
                     "areas": {
                         "type": "array",
                         "items": {

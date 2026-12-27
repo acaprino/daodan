@@ -676,6 +676,25 @@ def test_step_8_says_why_no_card_was_written_and_stops_at_an_unreachable_provide
     assert result["gaps"][0]["remedy"]
 
 
+def test_step_8_lets_the_model_fill_every_object_it_asks_for(flow_manifest) -> None:
+    """Constrained decoding can read an object with no declared property as an empty one, so each says it takes more."""
+    engine = _SchemaRouterEngine(lambda task: {})
+    graph_consolidation.consolidate_system_map(flow_manifest, engine=engine)
+    graph_consolidation.consolidate_cards(flow_manifest, engine=engine)
+    flow_manifest.with_name("flow-rules.json").unlink()  # without the supplied rules the model is asked for them
+    graph_consolidation.consolidate_links(flow_manifest, engine=engine)
+
+    def bare(schema):
+        if isinstance(schema, dict):
+            if schema.get("type") == "object" and not schema.get("properties") and not schema.get("additionalProperties"):
+                yield schema
+            for value in schema.values():
+                yield from bare(value)
+
+    assert {"flow_rules", "system_map"} <= {task["schema_name"] for task in engine.calls}
+    assert [(task["schema_name"], one) for task in engine.calls for one in bare(task["schema"])] == []
+
+
 def test_step_8_keeps_the_cards_it_wrote_beside_the_failed_call(flow_manifest) -> None:
     def cards(task):
         symbols = json.loads(task["prompt"].split(":\n", 1)[1])
