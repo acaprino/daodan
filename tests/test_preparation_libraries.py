@@ -182,6 +182,18 @@ def test_a_desktop_start_scans_its_environment_after_the_restores_and_gets_the_t
     assert "-q install -y --no-install-recommends $(cat" in install
 
 
+def test_a_desktop_start_gets_the_libraries_its_family_s_toolkits_name_where_the_scan_cannot_read_them():
+    """Fyne and Gio compile against development packages, Avalonia loads its libraries by name, JavaFX and Compose hold
+    theirs in a jar: each family has its own, and a start with no window asks for none."""
+    asked = {family: display.after_prepare([{**DESKTOP, "family": family}])[0]
+             for family in ("go", "dotnet", "gradle", "maven")}
+    named = {"go": " xorg-dev", "dotnet": " libice6", "gradle": " libgtk-3-0t64", "maven": " libgtk-3-0t64"}
+    for family, line in asked.items():
+        assert all((name in line) == (name == named[family]) for name in set(named.values())), family
+        assert " python3-tk" in line and " xvfb" in line  # the window reader's and the screen, for every family
+    assert display.after_prepare([{**DESKTOP, "family": "go", "surface": "web"}]) == []
+
+
 def test_wheel_runtime_libraries_require_an_identical_source_and_project_homepage():
     def dependencies(kind):
         assert kind == "Depends"

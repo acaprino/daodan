@@ -145,6 +145,10 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    container, answers `shop-api`. The module is called `shop-api`, because the tool knows what the build really
    makes. The record keeps `shop` too, under `conflicts`, with the source that said it.
 
+   After the join, `premap.desktop_entries` puts a start on the `desktop` surface where a desktop entry of the project
+   runs its program alone, outside a terminal ([example](../services/desktop-windows.md#the-path-of-one-app)). It adds
+   no start.
+
 6. **Per-unit `run`.** `_run_facts` marks each unit whose model or index exists only when the build runs project code
    (`EXECUTES` by unit kind).
 7. **Sync.** `modules.ensure_structure` takes the pre-map just obtained and publishes the enriched graph once.

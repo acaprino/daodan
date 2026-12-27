@@ -1,7 +1,7 @@
 // Daodan's pre-map: Gradle's project tree once the settings are evaluated, then per configured project the
 // projects it depends on, the platforms it imports, the Java and Kotlin targets the build sets and the plugins among
-// Spring Boot's and `application` it applies; with each, the URLs of the repositories it resolves from. Each record is
-// a line starting with \u001e. The folders this run answers for are listed, one per line, for `gradle.SCRIPT` to skip a
+// Spring Boot's, `application`, JavaFX's and Compose's (with a desktop application) it applies; with each, the URLs of
+// the repositories it resolves from. Each record is a line starting with \u001e. The folders this run answers for are listed, one per line, for `gradle.SCRIPT` to skip a
 // later command there: each project's folder but its build's root, and each folder with a settings file among a
 // configured project's resources (data its build copies, not a build it loads), in `answered`; the root of each build
 // it configured in `configured`, which SCRIPT adds to `answered` only when the run ends well.
@@ -94,8 +94,14 @@ gradle.projectsEvaluated { g ->
             }
         }
         uses.remove(p.path)
-        // the plugins that give the project a task to start it (`gradle.STARTS`), by their ids
-        def applies = ['org.springframework.boot', 'application'].findAll { p.pluginManager.hasPlugin(it) }
+        // the plugins that give the project a task to start it (`gradle.STARTS`), by their ids, and JavaFX's, which
+        // says what `application` starts (`gradle.JAVAFX`)
+        def applies = ['org.springframework.boot', 'application', 'org.openjfx.javafxplugin'].findAll {
+            p.pluginManager.hasPlugin(it) }
+        // Compose's plugin adds `run` only where the build configures `compose.desktop.application`
+        if (p.pluginManager.hasPlugin('org.jetbrains.compose') && 'run' in p.tasks.names && !('application' in applies)) {
+            applies << 'org.jetbrains.compose'
+        }
         def sets = p.extensions.findByName('sourceSets')
         def resourceBuilds = (sets == null ? [] : sets.collectMany { it.resources.srcDirs as List }).collectMany { dir ->
             p.fileTree(dir) { include '**/settings.gradle', '**/settings.gradle.kts' }.files*.parentFile*.absolutePath

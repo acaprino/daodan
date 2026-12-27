@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Name=Till
+Exec=shop-till %U
