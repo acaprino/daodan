@@ -665,7 +665,8 @@ only in the environment.
 **Problems met.** A target that links a library by its plain name (`target_link_libraries(till m)`) has a
 `linkLibraries` entry with `fragment` and no `id` in the file API since CMake 4.2 (codemodel 2.9). Daodan read `id` alone,
 and the whole CMake model of such a project was lost (corrected 27 December 2026). A recording made only of projects that
-link targets does not show it. Malformed `CMakePresets.json` previously aborted CMake; multi-executable CMake/Meson/Autotools files
+link targets does not show it. The first call of a backtrace can be in a file of the tool: Qt's `qt_add_executable` calls `add_executable` in
+`Qt6CoreMacros.cmake`. Follow `parent` to the first file of the project (corrected 27 December 2026). Malformed `CMakePresets.json` previously aborted CMake; multi-executable CMake/Meson/Autotools files
 dropped every binary after the first (W2 C4); `scip-clang` pinned to 1 CPU (W2 A15); parallel compilers killed together
 by the kernel surface as `tests_killed`.
 
@@ -1017,7 +1018,10 @@ Page: [desktop windows](../architecture/services/desktop-windows.md)
     - The scan with `ldd` reads neither the libraries inside a jar nor those a program loads by name: the family's
       packages (`display.DESKTOP`) name them. One wrong name fails the whole installation, so check it with
       `apt-get install -s` on the image.
-    - The first `go run` of Fyne or Gio compiles C code past the 90 s of a start: it is built before.
+    - The first `go run` of Fyne or Gio compiles C code past the 90 s of a start: it is built before. So is a .NET start.
+    - Avalonia draws with GLX, EGL or its own software renderer, in the order the program gives. GLX refuses Mesa's `llvmpipe`,
+      the only one in the container. A program that leaves the software one out, as Subtitle Edit does, ended with code 1 and
+      no word until `libegl1` was there. EGL works on the private screen (`eglinfo -B -p x11`: OpenGL 4.5, `llvmpipe`).
     - In a real container five windows of eight opened at the first try: Fyne, Gio, egui, and JavaFX with Gradle and with
       Maven ([run 52081712394](https://github.com/acaprino/daodan/actions/runs/52081712394)). The other three
       stopped before the program, at the version of .NET, of CMake and of the JDK, and opened after

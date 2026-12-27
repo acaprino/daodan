@@ -116,6 +116,33 @@ def test_an_executable_target_is_a_start_and_each_ctest_test_a_command_node(tmp_
         ("test:self check", "app/CMakeLists.txt", 4, ["ctest", "--test-dir", "build", "-R", "^self\\ check$"])]
 
 
+def test_a_program_that_qt_s_own_command_adds_is_declared_where_the_project_calls_it(tmp_path):
+    """The stack CMake 3.28.3 gives for `qt_add_executable` in `src/CMakeLists.txt`, with Ubuntu 24.04's Qt 6.4.2: the
+    innermost calls are in Qt's file, and the first one of the project is the declaration."""
+    macros = "/usr/lib/x86_64-linux-gnu/cmake/Qt6Core/Qt6CoreMacros.cmake"
+    stack = {"commands": ["add_executable", "_qt_internal_create_executable", "qt6_add_executable", "qt_add_executable"],
+             "files": [macros, "app/CMakeLists.txt"],
+             "nodes": [{"file": 1}, {"command": 3, "file": 1, "line": 2, "parent": 0},
+                       {"command": 2, "file": 0, "line": 711, "parent": 1}, {"command": 1, "file": 0, "line": 548, "parent": 2},
+                       {"command": 0, "file": 0, "line": 584, "parent": 3}]}
+
+    def called(stack):
+        def extra(command, result):
+            if command["phase"] != "execute" or result["returncode"]:
+                return result
+            files = cmake.replies(result["stdout"])
+            files.update({name: {**data, "backtrace": 4, "backtraceGraph": stack} for name, data in files.items()
+                          if name.startswith("target-") and data["name"] == "calc"})
+            return {**result, "stdout": printed_replies(files)}
+        return extra
+
+    [start] = build(tmp_path / "qt", "sys-cmake-targets", extra=called(stack))["starts"]
+    assert (start["declared_in"], start["line"]) == ("app/CMakeLists.txt", 2)
+    # a stack with no file of the project: the configured folder's own
+    [start] = build(tmp_path / "none", "sys-cmake-targets", extra=called({**stack, "files": [macros, macros]}))["starts"]
+    assert start["declared_in"] == "CMakeLists.txt" and "line" not in start
+
+
 def test_a_test_s_own_program_is_no_start_and_no_test_is_a_gap_naming_the_options_left_off(tmp_path):
     record = build(tmp_path, "sys-cmake-targets", extra=listing(
         {"name": "calc", "command": ["/tmp/tmp.X/app/calc"], "backtrace": 1}))

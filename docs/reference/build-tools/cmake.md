@@ -29,7 +29,7 @@ that another tool, Make or Ninja, then runs. Family: [C and C++](families/c-cpp.
 What the model of step 4 states to run:
 
 - each `EXECUTABLE` target is a command node `cmake --build build --target <name>` at the line of its
-  `add_executable`, and a start (its artifact under `/daodan/state/build/cmake-<key>`), unless CTest names it as a
+  `add_executable`, or of the project's call that leads there (Qt's `qt_add_executable`), and a start (its artifact under `/daodan/state/build/cmake-<key>`), unless CTest names it as a
   test's program;
 - each test CTest registers is a command node `ctest --test-dir build -R ^<name>$` at the line of its `add_test`.
 

@@ -63,9 +63,11 @@ DESKTOP = {
            "libx11-xcb-dev", "libxkbcommon-x11-dev", "libgles2-mesa-dev", "libegl1-mesa-dev", "libffi-dev",
            "libxcursor-dev", "libvulkan-dev"),
     # Avalonia's own list (https://docs.avaloniaui.net/docs/deployment/linux), then the X11 libraries its assembly and
-    # Uno's name for the runtime to load (`DllImport`, read in Avalonia.X11 11.2.3 and Uno.WinUI.Runtime.Skia.X11 5.6.30).
+    # Uno's name for the runtime to load (`DllImport`, read in Avalonia.X11 11.2.3 and Uno.WinUI.Runtime.Skia.X11 5.6.30),
+    # then EGL's, which Avalonia's `X11RenderingMode.Egl` loads (`EglInterface`, read in Avalonia 12.2.1): GLX refuses
+    # Mesa's software renderer, the only one here, and a program that leaves out `Software` has no other way to draw.
     "dotnet": ("libx11-6", "libice6", "libsm6", "libfontconfig1", "libxcursor1", "libxext6", "libxi6", "libxrandr2",
-               "libgl1"),
+               "libgl1", "libegl1"),
     **dict.fromkeys(("gradle", "maven"), JVM),
 }
 # Where a desktop start's shared objects are: the project, the Python environments its restores made (uv's and pip's in

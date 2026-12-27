@@ -55,7 +55,7 @@ and
 console. Avalonia's template writes `WinExe` for Linux too, so its start is on the `desktop` surface
 ([decision](../../adr/2026-12-27-read-the-window-of-a-start-from-its-build-tool-and-its-desktop-entry.md)). So is a program
 for `net10.0-desktop`, the platform that [Uno's SDK adds](https://platform.uno/docs/articles/features/using-skia-desktop.html)
-for Windows, macOS and Linux. The preparation installs the X11 and font libraries that Avalonia and Uno load.
+for Windows, macOS and Linux. The preparation installs the X11, font, OpenGL and EGL libraries that Avalonia and Uno load.
 
 [GirCore](https://gircore.github.io/docs/get-started.html) binds GTK 4 and the other GNOME libraries, and its programs are
 `Exe`. A project that references `GirCore.Gtk-4.0`, or its package for libadwaita, GtkSourceView or WebKitGTK, is on the `desktop` surface too. Its packages bring no

@@ -49,7 +49,7 @@ from daodan.core.paths import inside, outermost
 from daodan.core.test_runners import CLANG_RUNNER
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"
-CACHE_KEYS = ("cmake-file-api-projects-v5", "linked-windows-v1", "configure-packages-v2")
+CACHE_KEYS = ("cmake-file-api-projects-v6", "linked-windows-v1", "configure-packages-v2")
 COMMAND_NODES = True  # its codemodel (2.11) lists interface libraries too
 DOWNLOAD = (("https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",
              "ed85135c5a5135b45e50423cb406dea04ca3338da0b8ef3c9ede963559680be0"),
@@ -186,11 +186,14 @@ def _options_off(files: dict) -> list[str]:
 
 
 def _site(graph: dict, index, top: str, rel) -> tuple[str | None, int | None]:
-    """The file and line of a backtrace node of the File API's or CTest's `backtraceGraph`: the call that declares."""
-    if index is None or not graph.get("nodes"):
-        return None, None
-    node = graph["nodes"][index]
-    return rel(graph["files"][node["file"]], top), node.get("line")
+    """The file and line of a backtrace node of the File API's or CTest's `backtraceGraph`: the call that declares, the
+    innermost in a file of the project. Qt's `qt_add_executable` calls `add_executable` in a file of Qt's own."""
+    while index is not None and graph.get("nodes"):
+        node = graph["nodes"][index]
+        if where := rel(graph["files"][node["file"]], top):
+            return where, node.get("line")
+        index = node.get("parent")
+    return None, None
 
 
 def _declared(top: str, files: dict, configuration: dict, folders: list, reached: dict, rel) -> tuple[dict, list]:
