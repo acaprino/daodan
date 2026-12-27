@@ -32,13 +32,14 @@ script alone.
 under Callgrind. `as_cargo_test` in [`test_runners.py`](../../daodan/core/test_runners.py) makes it, from the options
 that both have: packages, features, targets, `--cargo-profile`, the names of the tests and `--run-ignored`. The run keeps
 the place that declares the suite, so it gets what its job prepares, and the folder in which the CI runs it. nextest is
-never started or installed. A suite that runs one test at a time (`-j 1`, `NEXTEST_TEST_THREADS`, the profile's
-`test-threads`) still does, with `--test-threads=1`: its tests share something. Any other number is the CI machine's.
+never started or installed. A suite that runs one test at a time (`-j 1`, `--no-capture`, `NEXTEST_TEST_THREADS`, the
+profile's `test-threads`) still does, with `RUST_TEST_THREADS=1`: its tests share something. Any other number is the CI
+machine's.
 
 **What is not the same is said.** What `cargo test` has not (`-E`, `--partition`, a toolchain, and the `default-filter`,
 `run-extra-args` and `scripts` of the profile) gives the gap `test_selection_widened`: a test can run that the CI leaves
-out, or without what the CI prepares for it. A suite that no `cargo test` command runs, such as one from an archive, is a
-`runner_not_observed` gap.
+out, or without what the CI prepares for it. A profile that Daodan cannot tell, as the shell chooses it, gives that gap
+too. A suite that no `cargo test` command runs, such as one from an archive, is a `runner_not_observed` gap.
 
 **Example.** The shop's step runs `cargo nextest run --profile ci -p cart -E 'not test(slow)'`. The App shows that
 command. Daodan runs `cargo test -p cart --tests --no-fail-fast`, and the gap says that the slow tests can run too.
@@ -52,9 +53,9 @@ command. Daodan runs `cargo test -p cart --tests --no-fail-fast`, and the gap sa
 
 ## Consequences
 
-The settings of a profile (retries, timeouts, threads, overrides) do not apply to the observed run. nextest runs each
-test in a process of its own, and `cargo test` runs the tests of a program in one: a test that needs that isolation can
-fail here and pass in the CI.
+The other settings of a profile (retries, timeouts, more than one thread, overrides) do not apply to the observed run.
+nextest runs each test in a process of its own, and `cargo test` runs the tests of a program in one: a test that needs
+that isolation can fail here and pass in the CI.
 
 The suite takes the place of Cargo's convention at its folder. nextest runs no documentation example, so those run only
 where the project asks for them.
@@ -62,8 +63,9 @@ where the project asks for them.
 **Example.** The shop's step runs `cargo nextest run --workspace` and then `cargo test --doc`. Both are suites, and both
 run. Without the second line, the examples in the shop's documentation do not run.
 
-Two suites that build and run the same programs run once, when their jobs give them the same packages, steps and
-variables. A gap says so. With another setup each runs, as tests can pass in one job alone.
+Two suites with different words can become the same `cargo test` command. They run once when their jobs give them the
+same packages, steps and variables, and a gap says so. With another setup each runs, as tests can pass in one job alone.
+The same words in two jobs of a folder are one suite, that of the first job, as for every other runner.
 
 **Example.** The shop's `unit` job runs `cargo nextest run -E 'not test(db)'`. Its `db` job installs `libpq-dev`, sets
 `DATABASE_URL` and runs `cargo nextest run -E 'test(db)'`. Both become `cargo test --tests`, and both run: the tests of

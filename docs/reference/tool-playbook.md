@@ -602,8 +602,10 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   `cargo test` one of `Cargo.toml`. Halloy has a `ci` in both, and Cargo's has `debug = false`: passed on, the tests
   would have no line tables and Callgrind no call site. `test_runners.as_cargo_test` leaves nextest's profile out and
   gives Cargo only `--cargo-profile`.
-- **`-j 1` and `test-threads = 1` are kept.** They hold back tests that share a port or a database. Without
-  `--test-threads=1`, libtest runs those of a program together and they fail for no fault of the project.
+- **`-j 1`, `--no-capture` and `test-threads = 1` are kept.** They hold back tests that share a port or a database.
+  libtest runs those of a program together, and they fail for no fault of the project. The command gets
+  `RUST_TEST_THREADS=1`, never `--test-threads=1`: Cargo hands that option to every test program, and Criterion's refuse
+  it.
 - **nextest writes no `test result:` line** and starts one process for each test. Started as it is, the container answers
   `no such command: nextest`, or the observer would read `0 passed`. Daodan runs `cargo test` in its place
   ([decision](../adr/2026-12-27-observe-nextest-suites-with-cargo-test-under-callgrind.md)).
@@ -795,6 +797,10 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
   other command does. A program asked for its version alone changes nothing (`system_packages.idle`).
 - **A matrix of objects (Halloy).** `runs-on: ${{ matrix.target.os }}` and `if: matrix.target.target == 'linux'` read the
   fields of the objects a matrix lists (`workflow_linux.mjs`). Before, the job had no verdict and its suite no packages.
+- **One text for every reader.** What declares a suite and what binds its job to it must follow the same folders. The
+  text without nextest's own commands is made once, where the pipeline is read (`_workflows`, `_gitlab_jobs`,
+  `_sourcehut_tasks`). Made in one reader alone, a `cd backend` after `cargo install cargo-nextest` gave two folders, and
+  the suite lost its variables.
 - **A GitHub expression later in the step (Neovide).** Of a step that holds `${{ }}`, Daodan reads the statements before
   the one with the expression (`shell.before_expression`), for every runner. The expression's text can change how the
   shell reads what follows it, never what came before.
@@ -850,6 +856,10 @@ while its `go-gateway/` subfolder has a `Taskfile.yml`. In CI, `pdm run test` bi
 `cargo nextest run --locked --profile ci`, and its last line renames the report with `${{ matrix.os }}`. The App shows
 the nextest command as the suite. Daodan installs `libasound2-dev`, skips the installation of nextest and runs
 `cargo test --locked --tests --no-fail-fast` under Callgrind.
+
+**Example.** The shop's matrix lists `{ name: linux, os: ubuntu-latest }` and `{ name: windows, os: windows-latest }` under
+`target`. One step runs `cargo --version`, and the next installs `libasound2-dev` if `matrix.target.name == 'linux'`.
+Daodan takes the Linux row, and the suite of that job gets `libasound2-dev`.
 
 **Reference tests.** `tests/test_findings_system_packages.py`, `tests/test_findings_ci.py` (gate `MODULE_RUNTIME`),
 `tests/test_ci_prerequisites.py` (gates `CI_PACKAGES`, `NORMCAP`, `NORMCAP_DBUS`),

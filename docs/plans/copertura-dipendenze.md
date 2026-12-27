@@ -66,8 +66,9 @@ Alcuni casi richiedono di distinguere lo strumento dai file che produce.
   lettore `nextest` non rende incompleto l'inventario, perché quel file non può dichiarare dipendenze (`DECLARE_NONE` in
   [`coverage.py`](../../daodan/security/coverage.py)).
 
-  **Esempio.** La CI del negozio installa nextest con `taiki-e/install-action@v2`. Il rapporto mostra `cargo-nextest`
-  tra le tecnologie e nessun avviso su di lui, anche se la versione installata dalla CI ne avesse uno.
+  **Esempio.** Il negozio ha `.config/nextest.toml` e la sua CI installa nextest con `taiki-e/install-action@v2`. Il
+  rapporto mostra `cargo-nextest` tra le tecnologie e nessun avviso su di lui, anche se la versione installata dalla CI ne
+  avesse uno.
 - Per **Vue, Svelte e Astro** la lettura dei componenti e l'indice degli script o degli stili dipendono dal formato. Manca un osservatore specifico per ciascuno, anche quando il gestore Node ha installato le dipendenze.
 - **SQL e PL/SQL** sono leggibili al passo 2. Mancano indice semantico e osservatore delle chiamate. Per fogli di stile e markup esistono lettori e un indice degli stili con limiti per formato. Manca un osservatore dedicato.
 

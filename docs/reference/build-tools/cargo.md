@@ -104,17 +104,17 @@ variables of the suite's own job ([decision](../../adr/2026-12-27-observe-nextes
 | no target | `--tests`: nextest runs no documentation example |
 | `--cargo-profile <name>`, `--build-jobs <n>` | `--profile <name>`, `--jobs <n>` |
 | the names of tests, `--run-ignored`, the words after `--` | the words after `--` |
-| one test at a time: `--test-threads 1`, `-j 1`, `NEXTEST_TEST_THREADS`, the profile's `test-threads` | `--test-threads=1` after `--` |
+| one test at a time: `--test-threads 1`, `-j 1`, `--no-capture`, `NEXTEST_TEST_THREADS`, the profile's `test-threads` | `env RUST_TEST_THREADS=1` before the command: libtest reads it, and a benchmark with a harness of its own does not refuse it |
 | `-P` and `--profile`, retries, timeouts, another number of threads, reports | left out: they are nextest's |
-| `-E`, `--partition`, `+<toolchain>`, the profile's `default-filter`, `run-extra-args` and `scripts` | left out, with the gap `test_selection_widened` |
-| `--archive-file` and the other builds made elsewhere, an unknown option, a word the shell computes, a program before `cargo` that Daodan does not read (`cross-env`) | the suite does not run, with the gap `runner_not_observed` |
+| `-E`, `--partition`, `+<toolchain>`, the profile's `default-filter`, `run-extra-args` and `scripts`, the settings of a profile that the shell or an unresolved CI job chooses | left out, with the gap `test_selection_widened` |
+| `--archive-file` and the other builds made elsewhere, an unknown option, a word the shell computes that `cargo test` would take, `cross-env` or an option of `env` before `cargo` | the suite does not run, with the gap `runner_not_observed` |
 
 **Example.** The shop's CI runs `cargo nextest run --profile ci -p inventory`. The App shows that command, and Daodan
 runs `cargo test -p inventory --tests --no-fail-fast`. `ci` stays out: Cargo would look for that profile in
 `Cargo.toml`.
 
 **Example.** The shop's `ci` profile has `test-threads = 1`, as its tests write the same database. Daodan runs
-`cargo test --tests --no-fail-fast -- --test-threads=1`, so no test finds the rows of another.
+`env RUST_TEST_THREADS=1 cargo test --tests --no-fail-fast`, so no test finds the rows of another.
 
 **Example.** The shop holds `.config/nextest.toml`, and its CI runs `cargo test`. The profiles are facts of the pre-map,
 and the suite is `cargo test` alone.
@@ -124,7 +124,8 @@ the convention of its package.
 
 **Example.** The shop's CI runs `cargo nextest run --manifest-path src-tauri/Cargo.toml` from the root. Daodan fetches the
 crates in `src-tauri`, runs `cargo test` there as for any package, and runs the suite from the root with the packages
-of its job. A manifest that the pre-map has no package for gives the gap `not_planned`.
+of its job. A suite in a folder that the project does not hold, or that no package of the pre-map holds, gives the gap
+`not_planned`.
 
 ## CPU and memory in the container
 
@@ -228,12 +229,14 @@ Other forms are not used:
   `tests_failed`. So is a doctest, and a test whose command asks for `--nocapture`: libtest then prints no error of its
   own for it. In edition 2024 rustdoc joins the doctests in one program that cannot run one alone. After a timeout it
   starts once more and runs them all. That counts as `not_run`, and the failure stays `tests_failed`.
-- A suite of cargo-nextest runs without the settings of its profile: retries, timeouts, threads and overrides. nextest
-  runs each test in a process of its own, `cargo test` the tests of a program in one: a test that needs that isolation
-  can fail here and pass in the CI. A `default-filter` for one platform (`[[profile.ci.overrides]]`) has no gap. Two jobs
-  whose suites differ only by the variable `NEXTEST_PROFILE` are one suite, the first's. A command such as
-  `cargo llvm-cov nextest`, an alias of Cargo and a suite behind `make` are not read. No suite of nextest has run in
-  Kiri yet ([register](../../upstream-gaps.md#toolchains-and-build-tools)).
+- A suite of cargo-nextest runs without the retries, the timeouts, the overrides and the other settings of its profile
+  that the [table](#a-suite-of-cargo-nextest) does not name. nextest runs each test in a process of its own, `cargo test`
+  the tests of a program in one: a test that needs that isolation can fail here and pass in the CI. A `default-filter`
+  for one platform (`[[profile.ci.overrides]]`) has no gap. A command such as `cargo llvm-cov nextest`, an alias of Cargo
+  and a suite behind `make`, `timeout` or `xvfb-run` are not read. No suite of nextest has run in Kiri yet
+  ([register](../../upstream-gaps.md#toolchains-and-build-tools)).
+- Two jobs that run the same words in the same folder are one suite, the first job's. The packages and variables of the
+  second, `NEXTEST_PROFILE` too, do not reach it.
 
   **Example.** The shop's `quick` and `full` jobs run `cargo nextest run`, and each sets its own `NEXTEST_PROFILE`. The App
   shows one suite, with the profile of `quick`.

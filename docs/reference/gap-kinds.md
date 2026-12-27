@@ -284,9 +284,9 @@ Emitted by `daodan/core/dynamic/__init__.py`.
 | `tests_not_started` | a batch gave a cause instead of running | |
 | `chosen_command_gone` | a command a person chose is not among the ones found | |
 | `chosen_step_gone` | a CI step a person chose is no longer offered (the workflow, or how Daodan names its steps, changed): it does not run | |
-| `not_planned` | a command chosen to run that the observer's plan of the chosen commands together holds no run of: its receipt is `not_planned`. Also, in `dynamic/rust.py`, a cargo-nextest suite whose tests another suite runs with the same setup, and a Cargo suite whose package the pre-map does not know | |
+| `not_planned` | a command chosen to run that the observer's plan of the chosen commands together holds no run of: its receipt is `not_planned`. Also, in `dynamic/rust.py`, a cargo-nextest suite whose tests another suite runs with the same setup, and a Cargo suite in a folder that the project or no package of the pre-map holds | |
 | `runner_not_observed` | a test command no observer takes (also `dynamic/clang.py`, `dynamic/javascript.py`), or a cargo-nextest suite that no `cargo test` command runs (`dynamic/rust.py`) | |
-| `test_selection_widened` | `dynamic/rust.py`: a cargo-nextest suite runs with `cargo test`, which cannot leave out the same tests (`-E`, `--partition`, a profile's `default-filter`), prepare them as its profile does (`scripts`, `run-extra-args`) or use its toolchain | |
+| `test_selection_widened` | `dynamic/rust.py`: a cargo-nextest suite runs with `cargo test`, which cannot leave out the same tests (`-E`, `--partition`, a profile's `default-filter`), prepare them as its profile does (`scripts`, `run-extra-args`), use its toolchain or tell its profile | |
 | `tests_not_in_ci` | no workflow Daodan reads runs these tests | |
 | `ci_step_incomplete` | the tests do not get a variable a CI step computes, or one that two steps set differently; a CI step wrote `GITHUB_ENV`, `GITHUB_PATH` or `GITHUB_OUTPUT`, which only GitHub's runner reads | |
 | `ci_step_not_run` | a CI pre-step does not run before the tests | |
