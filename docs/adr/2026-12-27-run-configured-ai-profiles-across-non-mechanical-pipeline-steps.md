@@ -20,6 +20,10 @@ Step 4 used to ask four questions in every pass. Measured against the references
 step could use: `hosts` had no reader in the map, the App or a later step, and none of the questions of `stack_review`
 was about one of the 638 technologies the tools leave out.
 
+Step 8 used to ask for link rules, event paths, the system map and the cards. [Measured on two
+projects](../../benchmarks/map-synthesis/README.md#result), the 160 statements of the cards were all true. The link rules
+gave no edge of their own in 12 repetitions. The map came out in 3 of 12 and 6 of its 41 arrows were false.
+
 ## Decision
 
 - **Named AI profiles and pre-analysis selection** (`daodan/core/engines.py`, `daodan/core/app.py`,
@@ -56,12 +60,21 @@ was about one of the 638 technologies the tools leave out.
 - **Step 6 (`find_entry_points`) and Step 8 (`assemble_graph`) consolidate flows, the system map and cards inside full
   passes** (`daodan/core/graph_consolidation.py`, skipped on `fast_scan=True`). `FindEntryPoints.run` classifies unknown
   syntax entry shapes into `flow-rules.json` (`ingresso` rules with `source: "modello"`). `AssembleGraph.run`
-  consolidates cross-module `flow-rules.json` (`consolidate_links`, validated by `flows.validate_rules`) before
-  `AssembleGraph.routes` computes the route union, then verifies event paths and the whole-system map
-  (`consolidate_system_map` → `entry-reviews.sqlite`, `system-map.json`) and generates grounded Flow Cards
+  drops the model's rules that are no longer valid (`consolidate_links`) before `AssembleGraph.routes` computes the
+  route union, then generates grounded Flow Cards
   (`flow-cards.json`, every non-empty line checked against an exact step `path:line` by `flows.check_card`) and
   Meta-Code symbol cards (`cards.sqlite`, checked by `card_store.validate_card` and bound to snapshot digests via
   `semantic_store.upsert_meta_cards`).
+- **Link rules, event paths and the system map are asked only by a person** (`AssembleGraph.SYNTHESIS = ("cards",)`,
+  `App._follow` with `ask=False`). No analysis asks them, whatever the settings. A person asks for the links with
+  «Collega le chiamate» in the App, and for the links and the map from an assistant with Daodan's tools. What was
+  recorded and is still valid stays in the map. Adding `"links"` or `"system_map"` to `SYNTHESIS` asks them again in
+  a pass: it is a decision of the owner, after the corrections in the
+  [plan](../plans/ia-revisione-cumulativa.md) pass the rule of the same measure.
+
+  **Example.** The shop is analysed with a model configured. The map shows the calls the tools resolved and the cards
+  the model wrote. A checkout call that no tool joins to its route stays in the gaps until the person presses
+  «Collega le chiamate».
 
 ## Alternatives considered
 
@@ -70,9 +83,13 @@ was about one of the 638 technologies the tools leave out.
   evidence worth a judgement.
 - **Overwrite `technologies.json` with a model's suggestions:** rejected because Step 9 dependency security must never
   evaluate unverified model guesses as declared packages.
-- **Keep link rules, system map and cards only in `App._follow` or external MCP plugins:** rejected because CLI and MCP
-  pipeline runs would assemble incomplete route unions and miss `system-map.json`, `flow-cards.json` and `cards.sqlite`,
-  and harnesses running with `--no-tools` could not participate.
+- **Keep the cards only in `App._follow` or external MCP plugins:** rejected because CLI and MCP pipeline runs would miss
+  `flow-cards.json` and `cards.sqlite`, and harnesses running with `--no-tools` could not participate.
+- **Keep the link rules and the system map in every pass until they are corrected:** rejected on the measure. They and the
+  event paths take more than half of the tokens of step 8, and the map can show false arrows.
+- **Switch them off in step 8 and leave the App to ask by itself:** rejected. The App would do the same work after each
+  analysis, in longer sessions.
+- **Delete the two functions:** the benchmark replays them, and the plan corrects them before a new measure.
 - **Let model-proposed commands auto-execute in Kiri:** rejected; command proposals remain `proposto` and require human
   selection ([Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)).
 
@@ -82,10 +99,12 @@ was about one of the 638 technologies the tools leave out.
   gone from the map, the App and `codebase_map_stack`.
 - The kind that `runnable` gives stays as it is: 75 to 79% right with no container, under the 80% of the rule, and 86 to
   90% on the rows that hold one module. A run in the container has to settle it before a redesign.
-- App, CLI and MCP runs share the same multi-profile engine catalog and produce consolidated module metadata, joined
-  route links, `system-map.json`, `flow-cards.json` and `cards.sqlite` in one full pass whenever a profile is selected.
-- `App._follow` reuses fresh `flow-rules.json`, `system-map.json` and cards written by Step 8 without duplicate model
-  calls.
+- App, CLI and MCP runs share the same multi-profile engine catalog and produce consolidated module metadata,
+  `flow-cards.json` and `cards.sqlite` in one full pass whenever a profile is selected.
+- A new analysis has no system map until someone asks for one, and a link that needs a rule stays a gap. The levels of the
+  map that read `system-map.json` stay empty until then.
+- `App._follow` reads the rules and the map recorded before and reuses the fresh cards of Step 8, without duplicate
+  model calls. What a person asks for is recorded in the project file when the engine ends, so the map shows it at once.
 - Unconfigured environments remain 100% offline and deterministic (`stub` records with explicit gaps), and Steps 1, 2,
   3, 5 and 9 remain purely mechanical.
 - The detached CLI scopes its profile to the whole pass and restores the previous selection on exit.
@@ -98,6 +117,7 @@ was about one of the 638 technologies the tools leave out.
 ## Evidence
 
 - [What the four model calls of step 4 are worth](../../benchmarks/step4-value/README.md): measured with no container
+- [What the synthesis of step 8 adds](../../benchmarks/map-synthesis/README.md#result)
 - [AI touchpoints](../architecture/services/ai-touchpoints.md)
 - [04 · `find_modules`](../architecture/steps/04-find-modules.md),
   [06 · `find_entry_points`](../architecture/steps/06-find-entry-points.md),

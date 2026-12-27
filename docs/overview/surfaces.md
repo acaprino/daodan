@@ -97,8 +97,8 @@ command a model or another person proposed, keep manual names and descriptions i
 key in the system's credential store.
 
 What it cannot do: analyze a local folder or a private repository, or have more than one repository and branch active
-at a time. When a fresh analysis ends and an engine is configured, the App also asks the engine for the link rules and
-the system map; Daodan checks them against the snapshot before it stores them.
+at a time. The App asks the engine for the link rules when the person presses «Collega le chiamate». The system map
+is asked from an assistant with Daodan's tools. Daodan checks both against the snapshot before it stores them.
 
 On Windows, **Macchine** shows [Daodan's Linux machine](../architecture/services/container-and-egress.md#the-machine-by-hand):
 whether it is on, the memory and disk it takes, its containers with their last lines, and the button that turns it on

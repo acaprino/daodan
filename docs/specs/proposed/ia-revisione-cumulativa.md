@@ -178,6 +178,10 @@ Il grafo completo su disco alimenta al passo 8 (e nei pacchetti dei passi 6–7)
 
 ### 4.2 Ordine e batching al passo 8
 
+`consolidate_links` e `consolidate_system_map` sono spente dal 27 dicembre: il passo 8 chiede solo le schede
+(`AssembleGraph.SYNTHESIS`). I contratti qui sotto valgono per quando si rimisurano. Si riaccendono solo per decisione del
+proprietario, dopo una misura che superi la regola di [map-synthesis](../../../benchmarks/map-synthesis/README.md).
+
 | Ordine | Funzione di [`graph_consolidation.py`](../../../daodan/core/graph_consolidation.py) | Contratto proposto |
 | --- | --- | --- |
 | 1 · Prima di `AssembleGraph.routes` | `consolidate_links` | Nessuna nuova chiamata a `classify_entry_shapes` quando il passo 6 ha già risposto per le stesse forme. Seleziona moduli e classi di gap `routes-not-joined` con `budgeted_maximum_coverage`; al secondo turno legge gli slice centrati sui siti richiesti (mai `1..160`); valida ogni regola con `flows.validate_rules` e `flows.cached_links`. |
@@ -193,9 +197,9 @@ Linkding, tre ripetizioni per progetto, prima delle modifiche del §4.2.
 | Funzione | Esito | Che cosa chiede al §4.2 |
 | --- | --- | --- |
 | Schede | Vale le sue chiamate: 160 affermazioni controllate sul sorgente, nessuna falsa | Resta. L’utilità è da misurare: le schede dei flussi per lo più ripetono le chiamate |
-| Percorsi d’evento | Giusti quando la domanda riguarda un ingresso che arriva a una scrittura. Oggi in Bank of Anthos quei due sono 46° e 53° e Daodan si ferma a 16 | Chiedere solo degli ingressi che arrivano a una scrittura |
-| Regole dei collegamenti | Nessun arco proprio in 12 ripetizioni. Gli archi in più, tutti giusti, vengono dalle forme d’ingresso del passo 6 | Senza un guadagno dopo le modifiche, la chiamata non serve |
-| Mappa del sistema | Non supera la regola: 3 mappe in 12 ripetizioni con lo schema corretto, 6 frecce false su 41 dichiarate | Schema chiuso con tutti i campi, una domanda più piccola e una freccia sostenuta da una riga che la mostra |
+| Percorsi d’evento (spenti con la mappa) | Giusti quando la domanda riguarda un ingresso che arriva a una scrittura. Oggi in Bank of Anthos quei due sono 46° e 53° e Daodan si ferma a 16 | Chiedere solo degli ingressi che arrivano a una scrittura |
+| Regole dei collegamenti (spente) | Nessun arco proprio in 12 ripetizioni. Gli archi in più, tutti giusti, vengono dalle forme d’ingresso del passo 6 | Senza un guadagno dopo le modifiche, la chiamata non serve |
+| Mappa del sistema (spenta) | Non supera la regola: 3 mappe in 12 ripetizioni con lo schema corretto, 6 frecce false su 41 dichiarate | Schema chiuso con tutti i campi, una domanda più piccola e una freccia sostenuta da una riga che la mostra |
 
 **Esempio.** Cedar dichiara nel `pom.xml` un client Redis che nessun file usa. Il modello disegna «gli ordini si leggono da
 Redis» e cita la riga 1 del `pom.xml`. La riga esiste, quindi oggi Daodan accetta la freccia. Con la regola proposta la
@@ -204,7 +208,7 @@ citazione deve essere il punto del codice che legge, e la freccia cade.
 La misura ha trovato un errore in Daodan: lo schema della risposta ammetteva soltanto oggetti vuoti per regole, nodi e
 flussi. È corretto in `graph_consolidation.py`.
 
-Nella corsa completa `App._follow` riusa i record freschi del passo 8 senza rilanciare `link()`, `map()` o `consolidate_cards()`. Il passo 9 calcola le vulnerabilità esclusivamente sui fatti grezzi dei passi 3–5 e sul catalogo locale, senza inferenze e senza un decimo passo.
+A fine analisi `App._follow` legge regole e mappa già registrate e non le chiede al modello. Le schede fresche del passo 8 si riusano. Il passo 9 calcola le vulnerabilità esclusivamente sui fatti grezzi dei passi 3–5 e sul catalogo locale, senza inferenze e senza un decimo passo.
 
 ## 5. Dialogo tramite Mukade
 

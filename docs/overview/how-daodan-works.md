@@ -502,13 +502,13 @@ with the gap `model_not_run`, until the engine pass runs them.
 
 ## After the pipeline
 
-- **Map.** When the engine pass ends fresh and the App has a model engine configured, the App asks it for the
+- **Map.** When a person presses «Collega le chiamate», the App asks the model engine for the
   project's link rules (`flow-rules.json`), for example where a store is written or read (`scrive`, `legge`: writes,
   reads) and where a route is called or offered (`rotta`, `offre`). Daodan applies the rules to the snapshot, so the
   same snapshot and rules always give the same links, which connect writers to readers and callers to routes; flows
-  follow those links from an entry point, such as a route or a UI control. The App then maps the system. With or
-  without an engine, it records the graph, mapped or not, in the repository's project file `project.daodan`: an
-  SQLite file beside the checkouts that also keeps the names and descriptions a person edits, the network answers and
+  follow those links from an entry point, such as a route or a UI control. The system map is asked from an
+  assistant with Daodan's tools. When the pass ends fresh, with or without an engine, the App records the graph,
+  mapped or not, in the repository's project file `project.daodan`: an SQLite file beside the checkouts that also keeps the names and descriptions a person edits, the network answers and
   the commands ([ADR](../adr/2026-11-28-keep-each-repositorys-map-and-history-in-one-sqlite-daodan-file.md)).
 - **Ask.** A coding agent queries the map through the [MCP tools](../reference/mcp-tools.md#server).
   An agent can use `codebase_map_search` (entity ids, paths and line

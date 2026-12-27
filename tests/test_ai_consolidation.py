@@ -467,6 +467,7 @@ def test_step_6_entry_shapes_and_step_8_links_system_map_and_cards(tmp_path: Pat
 
     fake_engine = _SchemaRouterEngine(router)
     monkeypatch.setattr(graph_consolidation, "active_engine", lambda *_a, **_kw: fake_engine)
+    monkeypatch.setattr(pipeline.AssembleGraph, "SYNTHESIS", ("links", "system_map", "cards"))  # a pass asks the cards only
 
     ctx = pipeline.Context(manifest=flow_manifest, bus=events.Bus(), fast_scan=False)
     report = pipeline.AssembleGraph.run(ctx)

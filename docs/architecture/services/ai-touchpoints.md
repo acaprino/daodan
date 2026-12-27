@@ -156,10 +156,10 @@ For each touchpoint: where it is, what goes in, what comes out, how it is checke
 | Command set by an assistant | MCP `codebase_map_set_command` → `commands.set(…, "assistant")` | nothing sent by Daodan | a `proposto` command | `commands.entry` | tool stays available |
 | Preselection asked by an assistant | MCP `codebase_map_create_run`, `codebase_map_index` with `run_commands='preselected'` | nothing | the preselected commands run in the container | `dynamic.preselected` skips `proposto` | not applicable: without the argument the pass uses the saved choices or the preselection |
 | [Entry-shape classification](#link-rules-and-entry-shapes) | `find_entry_points` → `graph_consolidation.classify_entry_shapes`, `App.map`, or MCP `codebase_map_flows(shape_answers=…)` | masked closed question | `ingresso` rules with `source: modello` in `flow-rules.json` | `flow_questions.answered`, `validate_rules` | `stub`; nothing written |
-| [Link rules](#link-rules-and-entry-shapes) | `assemble_graph` → `graph_consolidation.consolidate_links` (before `AssembleGraph.routes`), `App.link`, or MCP `codebase_map_flows(rules=…)` | masked system brief, route gaps and up to 4 requested files (or MCP tools in `App.link`) | `flow-rules.json` | `flows.validate_rules`, `flows.cached_links` | `stub` / `no_engine`; nothing written |
+| [Link rules](#link-rules-and-entry-shapes) | On request only: `App.link` («Collega le chiamate») or MCP `codebase_map_flows(rules=…)` | masked system brief, route gaps and up to 4 requested files (or MCP tools in `App.link`) | `flow-rules.json` | `flows.validate_rules`, `flows.cached_links` | `stub` / `no_engine`; nothing written |
 | [Recorded rules in the route union](#recorded-link-rules-in-the-route-union) | `assemble_graph` → `AssembleGraph.routes` | no model runs inside `routes` | route counts, gap `routes-not-joined` | `flows.load_rules` | applies when `flow-rules.json` exists |
-| Event-path decisions | `assemble_graph` → `graph_consolidation.consolidate_system_map`, `App.map`, or MCP `codebase_map_flows(trace_decision=…)` → `flow_paths.record` | masked numbered steps | flows in `system-map.json`, dispositions in `entry-reviews.sqlite` | `flow_paths._chain`, `_correct` | `stub`; not asked |
-| System map | `assemble_graph` → `graph_consolidation.consolidate_system_map`, `App.map`, or MCP `codebase_map_flows(map=…)` → `system_map` | masked brief (`system_brief.py`) | `system-map.json` (`daodan/system-map/v1`) | `system_map.validate`; refused records are dropped | `stub` / `no_engine`; nothing written |
+| Event-path decisions | On request only: `App.map` or MCP `codebase_map_flows(trace_decision=…)` → `flow_paths.record` | masked numbered steps | flows in `system-map.json`, dispositions in `entry-reviews.sqlite` | `flow_paths._chain`, `_correct` | `stub`; not asked |
+| System map | On request only: `App.map` or MCP `codebase_map_flows(map=…)` → `system_map` | masked brief (`system_brief.py`) | `system-map.json` (`daodan/system-map/v1`) | `system_map.validate`; refused records are dropped | `stub` / `no_engine`; nothing written |
 | Flow cards | `assemble_graph` → `graph_consolidation.consolidate_cards`, or MCP `codebase_map_flows(card=…)` | masked traced flows and step `path:line` sites | `flow-cards.json` (`daodan/flow-cards/v1`) | `flows.check_card`: every non-empty line cites an exact step site | `stub`; nothing written |
 | Meta-Code cards | `assemble_graph` → `graph_consolidation.consolidate_cards`, or `daodan snapshot meta-upsert` | masked symbol source excerpts from snapshot | rows of `cards.sqlite` bound to snapshot digests | `card_store.validate_card` (8 KiB a card) | `stub`; nothing written |
 | [Embedding ranking](#embedding-ranking) | `retrieval.search` with an embedding result | query and documents, unmasked, local | dense ranks fused with BM25 | pinned model digests | lexical ranking only |
@@ -258,20 +258,31 @@ incompatible file as a gap.
 ### Link rules, system map and documentation cards
 
 During a full pass (`fast_scan=False`) with an active AI profile, `daodan/core/graph_consolidation.py` consolidates
-entry shapes, link rules, the system map and documentation cards through closed JSON schemas over secret-masked
+entry shapes and documentation cards through closed JSON schemas over secret-masked
 snapshot evidence (so every profile—`remote`, `claude_code`, `codex` and `--no-tools` local harnesses—participates
 across App, CLI and MCP):
 
 1. **Step 6 (`classify_entry_shapes`)** classifies unknown syntax entry shapes (`flow_questions.page`) into
    `flow-rules.json` (`ingresso` rules with `source: modello`, under `model_rules`).
-2. **Step 8 (`consolidate_links`, before `AssembleGraph.routes`)** proposes `flow-rules.json` from the masked system
-   brief, route gaps and up to four requested snapshot files, checks them with `flows.validate_rules` and
-   `flows.cached_links`, and writes them under `model_rules` with `project_rules: true` before `AssembleGraph.routes`
-   computes the route union.
-3. **Step 8 (`consolidate_system_map` and `consolidate_cards`, after `AssembleGraph.routes`)** reviews bounded event
-   paths (`flow_paths.record`), records `system-map.json` (`system_map.record`), writes line-by-line verified Flow
+2. **Step 8 (`consolidate_cards`, after `AssembleGraph.routes`)** writes line-by-line verified Flow
    Cards (`flow-cards.json`, checked by `flows.check_card`) and upserts Meta-Code symbol cards (`cards.sqlite`, checked
    by `card_store.validate_card` and bound to snapshot digests by `semantic_store.upsert_meta_cards`).
+
+**Link rules, event paths and the system map are asked only by a person**
+([ADR](../../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)): `AssembleGraph.SYNTHESIS`
+names what step 8 asks, and it holds `cards` alone. A person asks for the links with «Collega le chiamate» in the App, and
+for the links and the map from an assistant with Daodan's tools. The step's own two functions stay for the
+[measure](../../../benchmarks/map-synthesis/README.md) and for whoever adds their name to `SYNTHESIS`:
+
+- `consolidate_links`, before `AssembleGraph.routes`, proposes `flow-rules.json` from the masked system
+  brief, route gaps and up to four requested snapshot files, checks them with `flows.validate_rules` and
+  `flows.cached_links`, and writes them under `model_rules` with `project_rules: true`. Every pass still calls it with
+  `ask=False`, which only drops the [rules that are no longer valid](#when-the-link-rules-are-asked-again);
+- `consolidate_system_map`, after `AssembleGraph.routes`, reviews bounded event paths (`flow_paths.record`) and records
+  `system-map.json` (`system_map.record`).
+
+**Example.** The shop is analysed with a model configured. Daodan asks it for the cards and sends no question about the
+links or the system. The person presses «Collega le chiamate», and only then the model writes rules.
 
 An object the schema leaves open (a rule, a node, a flow) declares `additionalProperties: true`, and Daodan's own validator
 checks it. Without it a provider that decodes to the schema lets the model write only `{}`.
@@ -283,52 +294,51 @@ What these calls add to the map, and how much of it is false, is in [map-synthes
 
 A call that gives no usable answer leaves a [`box_*` gap](#gaps) that names the request and its cause, as a `gap`
 event of the step and in the consolidation's `gaps`. The map and the cards end `failed` when no call was answered,
-else `ran` with what the answers gave. The link rules stay open (`project_rules: false`) after any such gap, so the
-next analysis asks again, and the rules an earlier pass wrote on the same inputs stay. The verdict on the static graph does not change. A
+else `ran` with what the answers gave. When step 8 asks for link rules, any such gap
+leaves them open (`project_rules: false`), and the rules an earlier pass wrote on the same inputs stay. The verdict on the static graph does not change. A
 provider that is down twice stops the other calls of that consolidation, and the next one tries it again.
 
 **Example.** The shop's provider answers HTTP 503 while Daodan writes the cards. Daodan tries once more, then sends no
 other card request. The person sees the graph without cards and this gap:
 `flow_cards: the provider answered HTTP 503, twice: no further call was sent`.
 
-<a id="when-the-link-rules-are-asked-again"></a>**When the link rules are asked again.** Settled rules are reused while
+<a id="when-the-link-rules-are-asked-again"></a>**When the link rules expire.** The rules a model wrote inside a pass are kept while
 their `inputs_digest` matches (`_rules_digest`): the files of the project, its technologies and routes, the question
 and the engine's setting (`flows`, `DAODAN_PROFILE` or `DAODAN_ENGINE`). At the start of steps 6 and 8
 (`_current_rules`):
 
-- on other inputs, the link rules of the model are dropped before the new question. If the call then fails, the links
-  of that analysis have none of them;
+- on other inputs, the link rules of the model are dropped. No question follows, unless `SYNTHESIS` holds `links`;
 - with AI off, all of `model_rules` is dropped, shapes included;
-- a fast scan drops them in the same way in step 8 and asks nothing;
+- a fast scan drops them in the same way in step 8;
 - [supplied rules](../../concepts/flows-and-links.md#supplied-rules-and-rules-the-analysis-asked-for) always stay.
 
-A static edge or an observation of step 7 that changes with no change of a file or of a route does not ask again.
+A static edge or an observation of step 7 that changes with no change of a file or of a route drops nothing.
 
-**Example.** A model wrote that `apiPost` calls a route of the shop. You rename it `sendOrder` and analyze again. The old
-rule is dropped and Daodan asks for new ones. If the provider is down, the person sees the checkout without that link
-and the gap of the failed call, never a link drawn from the old rule.
+**Example.** An earlier analysis asked a model, which wrote that `apiPost` calls a route of the shop. You rename it
+`sendOrder` and analyze again. The old rule is dropped, and the person sees the checkout without that link, never a link
+drawn from the old rule. «Collega le chiamate» asks for new rules.
 
 **Example.** A payment handler and a retry job both touch the same payment store. Once Daodan verifies the
 rules, the map request can show both entries next to that resource. The shared store alone establishes
 no call between them.
 
-The two Step 8 requests use [`system_brief.fit`](../../../daodan/core/system_brief.py) to render snapshot
+Those two functions use [`system_brief.fit`](../../../daodan/core/system_brief.py) to render snapshot
 facts before prompt masking. The brief budget is 12,000 characters for link rules and 14,000 for the
 map. Daodan rebuilds the latter with the saved rules. The brief includes counts and groups of shared
 resources. A particular write still needs its own [path evidence](../../../daodan/core/flow_paths.py).
 
 **Example.** In the shop project, `web/api.ts` wraps `fetch` in `apiPost('/orders')` and `server/http.py` registers
-handlers with `@route('POST', '/orders')`. In Step 8, `consolidate_links` reads `web/api.ts`, writes the validated
-`rotta` and `offre` rules to `flow-rules.json`, and `AssembleGraph.routes` links the checkout call to `create_order` in
-the same pass. `consolidate_cards` then writes the Flow Card for checkout, rejecting any sentence that does not cite an
-exact `file:line` step of that flow.
+handlers with `@route('POST', '/orders')`. The person presses «Collega le chiamate»: the model writes the `rotta` and
+`offre` rules, and Daodan links the checkout call to `create_order`. In the next analysis `consolidate_cards` writes the
+Flow Card for checkout, rejecting any sentence that does not cite an exact `file:line` step of that flow.
 
-When `App._follow` runs after a fresh pass in the desktop App, it reuses fresh `flow-rules.json`, `system-map.json` and
-cards written by Step 8 without repeating model calls, and falls back to `App.link` (MCP tools on `remote`,
-`claude_code` and `codex`) and `App.map` (`flow_questions.Review`) whenever rules or map reviews remain open.
+When `App._follow` runs after a fresh pass in the desktop App, it reads the recorded `flow-rules.json` and
+`system-map.json` without asking an engine (`App.link` and `App.map` with `ask=False`) and reuses the fresh cards of
+Step 8. A recorded map with stale records shows as incomplete. `App.link` (MCP tools on `remote`, `claude_code` and
+`codex`) and `App.map` (`flow_questions.Review`) ask when a person does.
 
-**Example.** In a bookmarks project no button can be followed to the database. Daodan still asks the model which parts
-make up the system. The person sees a map with the web app and its database, and the cause that no flow is proved.
+**Example.** In a bookmarks project no button can be followed to the database. When a person asks for the map, Daodan
+still asks the model which parts make up the system. The person sees a map with the web app and its database, and the cause that no flow is proved.
 
 ### Recorded link rules in the route union
 

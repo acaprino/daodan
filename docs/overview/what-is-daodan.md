@@ -70,8 +70,8 @@ The [dependency check](../architecture/steps/09-check-dependencies.md) also work
 - the links between modules and from HTTP calls to the routes that answer them. With link rules (see the example
   below), it also links the code that writes a store to the code that reads it. Flows follow these links from an
   entry point;
-- the system map: named applications, screens, services and stores, proposed by a model (the App's engine, or a coding
-  agent through the Codebase Map plugin) and checked against the snapshot;
+- the system map: named applications, screens, services and stores, proposed by a coding agent through the
+  Codebase Map plugin when a person asks for it, and checked against the snapshot;
 - the gaps.
 
 **Queries.** A coding agent queries the map instead of reading the tree, through up to 28 `codebase_map_*` MCP tools.

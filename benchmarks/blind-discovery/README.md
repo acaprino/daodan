@@ -28,7 +28,7 @@ does a model recover when Daodan's App asks it, with nothing but Daodan's MCP se
 - **Sessions.** `blind_driver.py sessions`, for each endpoint profile on a fresh copy of the prepared run: the App finds
   the links (`App.link`) and, when they are done, maps the system (`App.map`), with the remote engine on that profile.
   Each phase is closed after `--session-timeout` seconds, as when the person closes the App, and a closed App starts no
-  map (`App._follow`): links closed at their time leave `mapped` empty. The App sends these two tasks with no system
+  map: links closed at their time leave `mapped` empty. The App sends these two tasks with no system
   prompt (only `App.ask` has one), and so does the benchmark. They run in a second sandbox, the only one with the
   `daodan-llm` secret, which never runs the project's code: the launcher carries the prepared run there from the VM,
   which never holds the key (as `tests/modal_live_llm.py` and `ui-vision/modal_kiri.py` keep them apart). A short sandbox checks that the secret holds the profile's key before the VM starts, and the sessions'

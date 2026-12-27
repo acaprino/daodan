@@ -208,7 +208,7 @@ over the shared `DAODAN_TASK` setting.
 
 | Work | Setting | Kept |
 |---|---|---|
-| The App: questions, and the link rules and system map it writes after each fresh analysis | In the App, the screen «Motore e domande» (engine and questions), section «Motore» (engine). For work that reads the map through Daodan's tools, only `remote`, `claude_code` and `codex` qualify. `DAODAN_ENGINE` and the `DAODAN_API_*` variables, where set, take precedence over the saved setting. | `settings.sqlite` in the work folder. The key goes to the system's credential store (`keyring`), never to a file. |
+| The App: questions, and the link rules when you press «Collega le chiamate» | In the App, the screen «Motore e domande» (engine and questions), section «Motore» (engine). For work that reads the map through Daodan's tools, only `remote`, `claude_code` and `codex` qualify. `DAODAN_ENGINE` and the `DAODAN_API_*` variables, where set, take precedence over the saved setting. | `settings.sqlite` in the work folder. The key goes to the system's credential store (`keyring`), never to a file. |
 | Step 4 classification of the modules | `DAODAN_TASK_RUNNABLE` | Process environment |
 | Step 4 UI detection (`ui.json`) | `DAODAN_UI_ENGINE` or the [UI model settings](../architecture/services/ai-touchpoints.md) | Process environment |
 | Step 7 command discovery | `DAODAN_TASK_COMMANDS` | Process environment |

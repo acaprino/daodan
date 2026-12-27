@@ -62,7 +62,7 @@ flowchart LR
         S6 --> S7["7 · Prepare, build, observe tests & start app"]
     end
     subgraph Out["Verified records on host"]
-        S7 --> S8["8 · Graph, flows & system map"]
+        S7 --> S8["8 · Graph, flows & cards"]
         S4C --> S9["9 · Dependency advisory check"]
     end
 ```
@@ -117,8 +117,8 @@ native counts.
   (CVE/version matching), **all toolchain version discovery and selection** (even in correction rounds), container/display/PTY/network mechanics, and verification of every AI citation.
 - **Where AI assists (under mechanical checks):** undocumented build/test/start commands (`module_commands` planner with
   its 56 [planner cards](planner-cards.md), on by default via `skills=both`), distinguishing utility Dockerfiles
-  (`ui-tests`, `loadgenerator`) from served apps, judging candidate service host call sites, consolidating system maps
-  and functional flows, and semantic UI exploration.
+  (`ui-tests`, `loadgenerator`) from served apps, writing cards, semantic UI exploration and, on request, judging candidate
+  service host call sites, system maps and functional flows.
 - **Planner invariants & correction loop (#37, #71, #82, #108, #194):**
   - The planner emits one closed, ordered plan per unit across 9 item types (`toolchain`, `packages`, `restore`, `ci_step`, `service`, `env`, `command`, `test`, `start`). Every item's citation (`has`, `rests_on`, node ID) is checked mechanically; an installation can **never** become a `command`, `test` or `start`; overflow launch files are listed by node ID (`app/build.sh:build.sh`, fixed in planner v15, #108).
   - Proposed starts stay `proposto` and never replace a native start automatically unless the same unit explicitly cites its ID in `set_aside` with a reason (and no other unit confirms it).

@@ -250,8 +250,8 @@ callee, `arg1.method|GET` the `method` key of the object passed second, `GET` wh
 rules recorded the tool answers `needs_rules` with the rule format and the project's technologies; the model reads the
 few files that decide how the project reaches its stores and routes, and passes `rules`. The shape classifications of
 the previous section are stored in the same file as `ingresso` rules with `reader` and `shape`. A person can write or
-pass rules too, and a full analysis with an AI profile asks a model for them by itself, in
-[steps 6 and 8](../architecture/services/ai-touchpoints.md#link-rules-system-map-and-documentation-cards).
+pass rules too. A full analysis with an AI profile asks a model by itself only for the entry shapes, in
+[step 6](../architecture/services/ai-touchpoints.md#link-rules-system-map-and-documentation-cards).
 
 <a id="supplied-rules-and-rules-the-analysis-asked-for"></a>**Supplied rules and rules the analysis asked for.** The
 file keeps the two apart, because only the second kind expires:
@@ -259,12 +259,12 @@ file keeps the two apart, because only the second kind expires:
 | Field | What it holds | When it stops counting |
 | --- | --- | --- |
 | `rules` | What was supplied: by a person, by an assistant through the flows tool or by «Collega le chiamate» in the App | Only when someone supplies other link rules |
-| `model_rules` | What steps 6 and 8 asked of a model by themselves | With AI off, all of it. When `inputs_digest` no longer matches, its link rules; a shape stays classified |
-| `project_rules` | Whether the link rules are settled. `false` lets the next full analysis ask | |
+| `model_rules` | What an analysis asked of a model by itself: the entry shapes of step 6, and the link rules an earlier version asked in step 8 | With AI off, all of it. When `inputs_digest` no longer matches, its link rules; a shape stays classified |
+| `project_rules` | Whether the link rules are settled. `false` makes the flows tool answer `needs_rules`, so «Collega le chiamate» asks the engine | |
 | `inputs_digest` | What the link rules of step 8 were written on: the project's files, its technologies and routes, the question and the engine's setting. Absent when the link rules were supplied | |
 
-**Example.** The analysis asks a model for the shop's link rules, and you add one rule by hand to `rules`. Then you
-change `create_order` and choose another engine. The next full analysis drops the model's rules and asks again. Your
+**Example.** An earlier analysis asked a model for the shop's link rules, and you added one rule by hand to `rules`. Then
+you change `create_order`. The next analysis drops the model's rules and asks for no others. Your
 rule is still there. If you turn AI off instead, the links use your rule alone.
 
 The schema stays `daodan/flow-rules/v1`: the new fields are optional and an older file reads the same. Such a file does

@@ -8,7 +8,7 @@ user's own network, for this analysis only, recorded in the journal (AGENTS.md, 
 
 `sessions`, in the sandbox that holds the `daodan-llm` secret and never runs the project's code, on the prepared run
 the launcher carried there: for each endpoint profile, on a fresh copy of the run, Daodan's App (`daodan.core.app.App`)
-finds the links and then maps the system, as `App._follow` chains them after a pass, through the remote engine
+finds the links and then maps the system, as `App._follow` chained them until 27 December 2026, through the remote engine
 (`MukadeRemote`) and Daodan's MCP server.
 
 Both write under `/work`; the launcher scores `/work/blind-output.json` on its own machine against
@@ -173,7 +173,7 @@ def _last(answers: list[dict[str, Any]]) -> dict[str, Any] | None:
 
 
 def _session(work: Path, endpoint: str, seconds: float, configured) -> dict[str, Any]:
-    """The links and then the map of one endpoint on a fresh copy of the prepared run, as `App._follow` chains them."""
+    """The links and then the map of one endpoint on a fresh copy of the prepared run, one after the other."""
     at = _paths(work)
     service = mcp_service.MapService(at["analysis"])
     run = _manifest(service).parent.parent
@@ -189,7 +189,7 @@ def _session(work: Path, endpoint: str, seconds: float, configured) -> dict[str,
     try:
         app.link({})
         links = {**_settled(app, "linked", seconds), "tools": dict(counts), "last_answer": _last(answers)}
-        # a closed App starts nothing (`App._follow`): links closed at their time leave the map unstarted
+        # a closed App starts nothing: links closed at their time leave the map unstarted
         if links["state"] == "done" and not links["timed_out"]:
             before, asked = Counter(counts), len(answers)
             app.map({})
