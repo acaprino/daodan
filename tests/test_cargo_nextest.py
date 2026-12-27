@@ -314,11 +314,12 @@ def test_two_names_or_parts_of_one_suite_are_one(one, other):
 
 
 @pytest.mark.parametrize("words", ["--test-threads=1", "--test-threads 1", "-j 1", "-j1", "--jobs 1", "--no-capture -j 4"])
-def test_a_suite_of_one_test_at_a_time_stays_so(words):
+@pytest.mark.parametrize("after", ["", " -- --nocapture"])
+def test_a_suite_of_one_test_at_a_time_stays_so(words, after):
     """Its tests share something, a database or a port. nextest runs one at a time also to show their output. A number
     above 1 is the CI machine's: the container has its own. The variable is libtest's, so a benchmark with its own harness
     does not see an option it would refuse."""
-    argv = f"cargo nextest run {words} parse".split()
+    argv = f"cargo nextest run {words} parse{after}".split()
     assert test_runners.as_cargo_test(argv) == (
         ["env", "RUST_TEST_THREADS=1", "cargo", "test", "--tests", "--no-fail-fast", "--", "parse"], [])
 
@@ -368,10 +369,10 @@ def test_what_cargo_test_cannot_choose_is_said(argv, words, lost):
 
 @pytest.mark.parametrize("line, tail", [
     ("cargo nextest run parse", ["--", "parse"]),
-    ("cargo nextest run parse -- --skip slow --nocapture", ["--", "parse", "--skip", "slow"]),
+    ("cargo nextest run parse -- --skip slow", ["--", "parse", "--skip", "slow"]),
     ("cargo nextest run --run-ignored all", ["--", "--include-ignored"]),
     ("cargo nextest run --run-ignored only", ["--", "--ignored"]),
-    ("cargo nextest run --no-capture --retries 2 --max-fail=3", []),
+    ("cargo nextest run --retries 2 --max-fail=3", []),
 ])
 def test_the_names_and_the_ignored_tests_go_to_the_test_programs(line, tail):
     assert test_runners.as_cargo_test(line.split()) == (["cargo", "test", "--tests", "--no-fail-fast", *tail], [])
@@ -670,6 +671,43 @@ def test_only_what_prepares_nextest_leaves_a_step(line, left):
     (":\nexport A=1", False), ("if :; then :; fi", False), ("make", False)])
 def test_a_text_that_does_nothing_is_no_step(text, answer):
     assert shell.nothing(text) is answer
+
+
+def test_a_suite_whose_output_is_shown_runs_one_test_at_a_time():
+    assert test_runners.as_cargo_test("cargo nextest run -- --nocapture".split()) == (
+        ["env", "RUST_TEST_THREADS=1", "cargo", "test", "--tests", "--no-fail-fast"], [])
+
+
+@pytest.mark.parametrize("last", [{}, {"release": {"uses": "./.github/workflows/release.yml"}},
+                                  {"release": {"steps": [{"uses": "actions/checkout@v4"}, {"run": "make"}]}}],
+                         ids=["one job", "a reusable workflow", "other steps"])
+def test_only_a_step_that_starts_compose_is_one_of_compose(last):
+    """For a project without nextest too: the steps of the last job are no `compose` fact, and a job without steps loses
+    nothing of the jobs before it."""
+    for first, started in (({"uses": "actions/checkout@v4"}, []), ("docker compose up -d", [f"{WORKFLOW}#jobs.test.steps.0"])):
+        facts, _ = read_ci((WORKFLOW, workflow(test=job(first, "cargo test"), **last)))
+        assert suites(facts) == [["cargo", "test"]]
+        assert [step["declared_in"] for step in facts.get("compose", ())] == started
+
+
+def test_the_sites_of_a_job_point_into_the_text_the_project_wrote():
+    """The readers take the text without nextest's installation, a site its place in the project's own."""
+    lines = ["cargo install --locked cargo-nextest", "cargo fmt --check"]
+    script = "\n".join(lines)
+    for document in ((WORKFLOW, workflow(test=job(script))),
+                     (".gitlab-ci.yml", {"test": {"image": "ubuntu:24.04", "script": [script]}}),
+                     (".build.yml", {"image": "ubuntu/lts", "tasks": [{"test": script}]})):
+        facts, _ = read_ci(document)
+        assert [script[slice(*site["bytes"])] for one in facts["ci_jobs"] for site in one["alternatives"]] == lines
+
+
+def test_only_the_shell_text_of_a_pipeline_loses_the_commands_of_nextest():
+    name = "cargo nextest list"
+    document = workflow(run=job({"name": name, "run": name}, env={"SAID": name}))
+    [step] = renovate._without_nextest(document, False)["jobs"]["run"]["steps"]
+    assert (step["name"], step["run"]) == (name, ":")
+    assert renovate._without_nextest(document, False)["jobs"]["run"]["env"] == {"SAID": name}
+    assert document["jobs"]["run"]["steps"][0]["run"] == name
 
 
 def test_the_folder_of_a_suite_is_the_one_after_the_installation_of_nextest():

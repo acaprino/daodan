@@ -1091,13 +1091,21 @@ def _ci_builds(rel: str, doc) -> list[dict]:
     return found
 
 
-def _without_nextest(script):
-    """A CI's shell text with `:` in the place of each command that only installs cargo-nextest or starts it without
-    running a test (`test_runners.nextest_setup`): the container has no nextest, and `cargo test` runs its suites. Every
-    reader of a pipeline takes its text from here, so they all follow the same folders."""
-    if not isinstance(script, str) or "nextest" not in script:
-        return script
-    return shell.without(script, lambda words: test_runners.nextest_setup(words[compose._wrapped(words):]))
+COMMANDS = ("run", "before_script", "script", "tasks")  # where a pipeline's document holds shell text, of each CI
+
+
+def _without_nextest(item, command: bool = True):
+    """A CI's shell text (`command`), or the texts of its document, with `:` in the place of each command that only
+    installs cargo-nextest or starts it without running a test (`test_runners.nextest_setup`): the container has no
+    nextest, and `cargo test` runs its suites. Every reader takes the same texts, so they all follow the same folders."""
+    if isinstance(item, dict):  # GitHub's `defaults.run` and a job called `run` are no text
+        return {key: _without_nextest(value, command or key in COMMANDS and not isinstance(value, dict))
+                for key, value in item.items()}
+    if isinstance(item, list):
+        return [_without_nextest(one, command) for one in item]
+    if not command or not isinstance(item, str) or "nextest" not in item:
+        return item
+    return shell.without(item, lambda words: test_runners.nextest_setup(words[compose._wrapped(words):]))
 
 
 def _step_fact(path: str, step: dict, cwd: str, env: dict, program: str | None) -> dict | None:
@@ -1587,8 +1595,8 @@ def _gitlab_jobs(rel: str, doc):
             continue
         before = job["before_script"] if "before_script" in job else (
             default.get("before_script", doc.get("before_script")) if _inherits(job, "default", "before_script") else None)
-        yield job_id, job, [(f"{rel}#{job_id}.{key}.{index}", _without_nextest(line))
-                            for key, value in (("before_script", before), ("script", job["script"]))
+        yield job_id, job, [(f"{rel}#{job_id}.{key}.{index}", line) for key, value in (("before_script", before),
+                                                                                         ("script", job["script"]))
                             for index, item in enumerate(_lines(value)) for line in item]
 
 
@@ -1863,7 +1871,7 @@ def _sourcehut_tasks(rel: str, doc: dict) -> list[tuple[str, str, str]]:
         if isinstance(item, dict) and len(item) == 1:
             name, script = next(iter(item.items()))
             if isinstance(name, str) and isinstance(script, str):
-                out.append((f"{rel}#tasks.{index}", name, _without_nextest(script)))
+                out.append((f"{rel}#tasks.{index}", name, script))
     return out
 
 
@@ -2077,25 +2085,22 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             if shell.written("") is None:
                 gaps.append({"kind": "shell_grammar_unavailable", "path": rel,
                              "detail": "Restore the bundled Bash grammar to read the CI commands."})
-            for job in build_units._table(build_units._table(doc).get("jobs")).values():
-                steps = job.get("steps") if isinstance(job, dict) else None
-                for step in steps if isinstance(steps, list) else ():
-                    if isinstance(step, dict) and "run" in step:
-                        step["run"] = _without_nextest(step["run"])
-            docs.append((rel, _referenced(doc, doc) if rel == GITLAB else doc))
+            written = _referenced(doc, doc) if rel == GITLAB else doc
+            docs.append((rel, _without_nextest(written, False), written))
     # The suite of a folder and runner is a job's Daodan runs; one whose condition is unresolved, only where none is.
     for resolved in (True, False):
-        for rel, doc in docs:
+        for rel, doc, _ in docs:
             reader = _gitlab_tests if rel == GITLAB else _sourcehut_tests if is_sourcehut(rel) else _ci_tests
             declared += reader(rel, doc, [*tests, *declared], read, runners, resolved)
-    for rel, doc in docs:
+    for rel, doc, written in docs:  # a site of `_alternatives` points into what the project wrote
         if rel == GITLAB:
             found, said = _gitlab(rel, doc)
             services, gaps = services + found, gaps + said
             before += _gitlab_steps(rel, doc, [*tests, *declared], read, claimed)
-            for job_id, job, lines in _gitlab_jobs(rel, build_units._table(doc)):
+            for (job_id, job, lines), (*_, scripts) in zip(_gitlab_jobs(rel, build_units._table(doc)),
+                                                           _gitlab_jobs(rel, build_units._table(written))):
                 summary = _gitlab_job(rel, doc, job_id, job)
-                _alternatives(summary, ((site, script, None, ()) for site, script in lines))
+                _alternatives(summary, ((site, script, None, ()) for site, script in scripts))
                 jobs.append(summary)
                 if not summary["ubuntu"]:
                     gaps.append({"kind": "model_partial", "path": f"{rel}#{job_id}", "detail": GITLAB_UNRESOLVED})
@@ -2116,7 +2121,7 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             if sh_tasks and ubuntu is not False:
                 prefix = f"{SOURCEHUT_HOME}/{clone}" if clone else None
                 _alternatives(summary, ((place, script, SOURCEHUT_HOME if prefix else None, ())
-                                        for place, _name, script in sh_tasks), root_prefix=prefix)
+                                        for place, _name, script in _sourcehut_tasks(rel, written)), root_prefix=prefix)
                 if clone:
                     for place, _name, script in sh_tasks:
                         cwd, body = _sourcehut_task_body(script, clone)
@@ -2132,7 +2137,7 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             builds += _ci_builds(rel, doc)
             for summary in _ci_jobs(rel, doc):
                 key = summary["declared_in"].removeprefix(f"{rel}#jobs.")
-                job = build_units._table(doc["jobs"].get(key))
+                job = build_units._table(written["jobs"].get(key))
                 folder = _directory(job) or _directory(doc) or "."
                 commands = ((f"{summary['declared_in']}.steps.{n}", step["run"],
                              step.get("working-directory") or folder, step.get("daodanRows"))

@@ -801,9 +801,9 @@ and alias-guarded `yaml.compose`) for fast scan, while the authoritative model a
 - **A matrix of objects (Halloy).** `runs-on: ${{ matrix.target.os }}` and `if: matrix.target.target == 'linux'` read the
   fields of the objects a matrix lists (`workflow_linux.mjs`). Before, the job had no verdict and its suite no packages.
 - **One text for every reader.** What declares a suite and what binds its job to it must follow the same folders. The
-  text without nextest's own commands is made once, where the pipeline is read (`_workflows`, `_gitlab_jobs`,
-  `_sourcehut_tasks`). Made in one reader alone, a `cd backend` after `cargo install cargo-nextest` gave two folders, and
-  the suite lost its variables.
+  text without nextest's own commands is made once, for the whole document of the pipeline (`_workflows`). Made in one
+  reader alone, a `cd backend` after `cargo install cargo-nextest` gave two folders, and the suite lost its variables.
+  Only the sites of `ci_jobs` come from the text as the project wrote it, as they are places in that text.
 - **A GitHub expression later in the step (Neovide).** Of a step that holds `${{ }}`, Daodan reads the statements before
   the one with the expression (`shell.before_expression`), for every runner. The expression's text can change how the
   shell reads what follows it, never what came before.
