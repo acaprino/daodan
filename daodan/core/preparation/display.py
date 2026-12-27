@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 import shlex
 
-from . import dotnet, libraries
+from . import dotnet, go, libraries, native_libraries, rust
 from .base import PreparationPlan, HOME, IN, OUT, folder
 from .python import VENVS
 from .system_packages import ARCHIVES
@@ -117,20 +117,28 @@ def unprepared(entry: dict, _toolchains: list[dict]) -> str | None:
 
 
 def plan(project: Path, planned: dict, **_kwargs) -> PreparationPlan:
-    """Open Ubuntu package archives, retain root for `apt-get` in preparation, and give a desktop start the table of
-    `libraries`."""
+    """Open Ubuntu package archives, retain root for `apt-get` in preparation, and give a desktop start the tables of
+    `libraries` and the program that reads what it is compiled with."""
     piloted = [one for one in planned.get("apps") or () if used(one)]
     if not piloted:
         return {}
     table = {libraries.TABLE.name: libraries.TABLE} if any(desktop(one) for one in piloted) else {}
     if any(desktop(one) and one.get("family") == "python" for one in piloted):
         table[libraries.WHEELS.name] = libraries.WHEELS
+    if compiled(piloted):
+        native = Path(native_libraries.__file__)
+        table |= {libraries.PKGCONFIG.name: libraries.PKGCONFIG, native.name: native}
     return {"hosts": ARCHIVES, "keep_root": True, **({"inputs": table} if table else {})}
+
+
+def compiled(apps: Sequence[dict]) -> list[str]:
+    """The commands that print the system libraries the programs with a window are compiled with (`native_libraries.py`)."""
+    return [*go.native_libraries(apps), *rust.native_libraries(apps)]
 
 
 def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
     """Install `xvfb`, toolkit system packages, and Electron's binary after package restores finish; then, for a desktop
-    start, the libraries its shared objects need (`libraries.lines`)."""
+    start, the libraries it is compiled with (`libraries.compiled`) and those its shared objects need (`libraries.lines`)."""
     piloted = [one for one in apps if used(one)]
     if not piloted:
         return []
@@ -154,13 +162,15 @@ def after_prepare(apps: Sequence[dict], own: dict | None = None) -> list[str]:
         f" && {system_packages.checked_install(pkg_list, recommends=False)} ; }} >&2"
         " || echo 'DAODAN-MISSING xvfb@ubuntu the X server or its libraries did not install (prepare.log)' >&2"
     ]
+    install = f"DEBIAN_FRONTEND=noninteractive {apt} -q install -y --no-install-recommends"
+    table = f"{IN}/{libraries.TABLE.name}"
     find = "node -p \"require.resolve('electron/install.js', { paths: [process.cwd()] })\""
     return lines + [
         f"( cd {folder(one['root'])} && node \"$({find})\" ) >&2"
         " || echo 'DAODAN-MISSING electron@project its binary did not install (prepare.log)' >&2"
         for one in piloted if one.get("pilot") == "electron"
-    ] + (libraries.lines(SCANNED, f"DEBIAN_FRONTEND=noninteractive {apt} -q install -y --no-install-recommends",
-                         f"{IN}/{libraries.TABLE.name}", interpreters, dotnet.typelibs(piloted))
+    ] + ([*libraries.compiled(compiled(piloted), install, table, f"{IN}/{libraries.PKGCONFIG.name}"),
+          *libraries.lines(SCANNED, install, table, interpreters, dotnet.typelibs(piloted))]
          if any(desktop(one) for one in piloted) else [])
 
 

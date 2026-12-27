@@ -575,6 +575,11 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   was reverted; `system_package_unavailable` names the Ubuntu `-dev` package (seen on 6 Rust/Go repos: `alsa`, `gtk-3`,
   `pango`, `gl`, X11). A Rust program with a window gets the libraries its crates declare before the build, with no retry
   (`cargo._system_packages`).
+- **A program with a window that stopped for a library nothing seemed to declare.** Halloy stopped at `alsa.pc` and
+  Supersonic at `mpv/client.h` after minutes of build. Each tool knew before: `go list` prints the `#cgo` lines of every
+  package, and Cargo's build scripts link or ask pkg-config. Ask the tool first (`preparation/native_libraries.py`), and
+  try a rule for Go with [`go_libraries.py`](../../benchmarks/window-starts/go_libraries.py) on ten real programs.
+  `links` of a crate is a word of its author's (`dbus`), not a library's name.
 - **Go and .NET SemVer ranges (`601849ce`).** `11.0.x`, `9.0.x`, `1.24.x` and `^1` failed with `no resolver wired`
   (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
   `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing
@@ -635,7 +640,7 @@ For Zig, check whether `--maxrss` now reads cgroup memory.
 `tests/test_codebase_map_indexers_rust.py`, `tests/test_codebase_map_indexers_go.py`,
 `tests/test_codebase_map_dynamic_go.py`, `tests/test_codebase_map_premap_dotnet.py`,
 `tests/test_codebase_map_indexers_csharp.py`, `tests/test_codebase_map_dynamic_dotnet.py`,
-`tests/test_preparation_pkgconfig.py`, `tests/test_zig_build_steps.py` (gates `BUILD_TOOLS` and `ZIG`),
+`tests/test_preparation_pkgconfig.py`, `tests/test_preparation_native_libraries.py`, `tests/test_zig_build_steps.py` (gates `BUILD_TOOLS` and `ZIG`),
 `tests/test_toolchain_defaults.py`, `tests/test_tool_progress.py` (gate `CONTAINER`) and
 `tests/test_real_compiled_build_tools.py`.
 

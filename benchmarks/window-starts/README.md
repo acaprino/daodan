@@ -180,13 +180,41 @@ Limits (point 2):
 
 - **Krokiet**, Czkawka's program in Slint, was still compiling when the 15 minutes of a build ended, on the three CPUs that the run had.
 - **Neovide** draws the window of Neovim, a program apart that no file of the project declares for its start.
-- **Halloy** needs `libasound2-dev`. Its crate `alsa-sys` asks pkg-config and declares nothing, and the project's CI reads the package
-  from a file of its own (`$(cat .github/linux-deps.txt)`). The gap names the package
-  ([Cargo](../../docs/reference/build-tools/cargo.md#programs-with-a-window)).
-- **Supersonic** includes `mpv/client.h`. Its CI and its dev container install `libmpv-dev`, but nothing that its Go build reads names it.
-  Daodan offers the packages of a job that builds the project without choosing them.
+- **Halloy** needs `libasound2-dev`, and **Supersonic** `libmpv-dev`. The first reading of these runs called both a limit, because
+  no manifest declares the package. It was wrong: their own tools say it before the build
+  ([below](#the-libraries-a-program-is-compiled-with)).
 - **DevToys** needs another project built first, an order that only its solution states, and **ILSpy**'s build runs PowerShell
   ([.NET](../../docs/reference/build-tools/dotnet.md#programs-with-a-window)).
+
+## The libraries a program is compiled with
+
+**Question.** Halloy and Supersonic stopped in their build for a library of the system. Do Go and Cargo name such libraries before
+the build, and only those the program needs
+([decision](../../docs/adr/2026-12-27-ask-go-and-cargo-which-system-libraries-a-program-with-a-window-is-compiled-with.md))?
+
+**Go.** [go_libraries.py](go_libraries.py) runs Daodan's own command for ten real programs, nine in Fyne or Gio and portal_patterns in FLTK,
+each at one commit, in Daodan's image with the packages of the toolkit. It needs Docker and compiles nothing. The programs were chosen by name, before any
+answer. Beside each is what its CI installs for the compilation, over the toolkit's packages. 27 December 2026, Go 1.27.3, one minute for the ten:
+
+| Program | Lacks | Package | Its CI adds |
+|---|---|---|---|
+| Supersonic | `libmpv.so` | `libmpv-dev` | the same |
+| FyneDesk | `libpam.so` | `libpam0g-dev` | `libpam-dev`, a name of the same package |
+| portal_patterns | GLU, Pango, HarfBuzz, D-Bus, libdecor | `libglu1-mesa-dev`, `libpango1.0-dev`, `libharfbuzz-dev`, `libdbus-1-dev`, `libdecor-0-dev` | `libglu1-mesa-dev`, `libpango1.0-dev`, which bring some of the others |
+| chapar | `libwgpu_native.so` | none: the library is inside the module, and only the log says it | nothing more |
+| cryptopower, evebuddy, gotraceui, rymdport, slydes, terminal | nothing | | nothing more |
+
+Go names every library that those CIs add for the compilation and the image lacks (it has `libffi-dev` and `libpng-dev`, which two
+of them also install). Of the packages it gives, only `libdbus-1-dev` and `libdecor-0-dev` are in no list of the CIs: the FLTK
+library of portal_patterns gives both to the linker.
+
+**Cargo.** Its build scripts are code of the project, so they run in Kiri alone. The rule for those runs, written before them:
+
+1. Halloy and Supersonic open their window, or stop for something else than a library of a table.
+2. Alacritty, which opened before, still opens.
+3. The question adds at most three minutes to the preparation of a program.
+
+A run that fails point 1 or 2 is a defect to correct, and point 3 decides whether the question stays as it is.
 
 ## Limits
 

@@ -1,9 +1,11 @@
 """Go in a container run: its pin, `go.mod` / `go.work` minimum rules, and `go mod download` restores."""
 from __future__ import annotations
 
+from collections.abc import Sequence
 import posixpath
+import shlex
 
-from .base import IN, T, nearest_toolchains, runs
+from .base import IN, T, folder, nearest_toolchains, runs
 
 # Guidance for the experimental planner, keyed by Stack Analyzer technology ID.
 PLANNING = {
@@ -45,3 +47,15 @@ def toolchains(record: dict, one: dict) -> list[dict]:
     if not used(one):
         return []
     return nearest_toolchains(record.get("toolchains") or (), posixpath.normpath(one.get("root") or "."), {"go"})
+
+
+# https://pkg.go.dev/cmd/go#hdr-List_packages_or_modules, the fields of `#cgo pkg-config:` and `#cgo LDFLAGS:`
+CGO = '{{range .CgoPkgConfig}}{{println (print . ".pc")}}{{end}}{{range .CgoLDFLAGS}}{{println .}}{{end}}'
+
+
+def native_libraries(apps: Sequence[dict]) -> list[str]:
+    """A command for each folder with a program that opens a window, in which the go command says the C libraries of its
+    packages and of those they need (`native_libraries.py`)."""
+    roots = dict.fromkeys(one["root"] for one in apps if used(one) and one.get("surface") == "desktop")
+    command = shlex.join(["go", "list", "-e", "-deps", "-f", CGO, "./..."])
+    return [f"( cd {folder(root)} && /usr/bin/python3 -I {IN}/native_libraries.py {command} )" for root in roots]

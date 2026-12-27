@@ -49,10 +49,18 @@ Every command has `GOTOOLCHAIN=local`, so a `toolchain` line downloads no Go by 
 
 - The preparation installs the development packages both toolkits ask for on Linux, and their C code is compiled by a
   `go build` of its own before the start.
+- It also installs, before that build, the packages of the other C libraries the module's packages are compiled with. The
+  go command reads them from the [`#cgo` lines](https://pkg.go.dev/cmd/cgo#hdr-Using_cgo_with_the_go_command) of every
+  package, and Ubuntu's indexes give the package of each one the image lacks
+  ([decision](../../adr/2026-12-27-ask-go-and-cargo-which-system-libraries-a-program-with-a-window-is-compiled-with.md)).
+  A name in no package, or in several, is a line of the preparation's log.
 - Wails is not read: its programs need the `wails` command and build tags.
 
 **Example.** The shop's module holds `cmd/till`, with a Fyne window, and `cmd/api`, a server. Daodan compiles `cmd/till`,
 starts it on a private screen and waits for its window. It starts `cmd/api` as before and waits for its port.
+
+**Example.** The till plays a video at the end of a sale, and its package `player` has `#cgo LDFLAGS: -lmpv`. Ubuntu has
+`libmpv.so` in `libmpv-dev`: Daodan installs that package before it compiles the till.
 
 ## Commands Daodan runs
 
@@ -71,6 +79,12 @@ Restore, in the preparation, in each module:
 
 ```sh
 go mod download
+```
+
+Then, in each module with a program that opens a window. It compiles nothing:
+
+```sh
+go list -e -deps -f '<CgoPkgConfig and CgoLDFLAGS of each package>' ./...
 ```
 
 Step 5, scip-go built in the preparation with Daodan's Go, then run in the execution with `CGO_ENABLED=1
@@ -170,6 +184,8 @@ have a test file. The unit is `packages`.
 
 - [`tests/test_codebase_map_indexers_go.py`](../../../tests/test_codebase_map_indexers_go.py)
 - [`tests/test_codebase_map_dynamic_go.py`](../../../tests/test_codebase_map_dynamic_go.py)
+- [`tests/test_preparation_native_libraries.py`](../../../tests/test_preparation_native_libraries.py): the libraries of a
+  program with a window
 - [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py), with a Go on the `PATH`
 - [`tests/test_real_compiled_build_tools.py`](../../../tests/test_real_compiled_build_tools.py), with the real tools.
 

@@ -305,6 +305,37 @@ def _rows(at: Path) -> Iterator[tuple[str, list[str]]]:
             yield name, owners.split()
 
 
+def _read(asked: Sequence[str]) -> list[str]:
+    """Each command of `asked` adds the names that it prints, one a line, to those to look up."""
+    return [f"{command} >> {NEEDED} || echo 'DAODAN-LIBRARIES the names a program asks for were not read' >&2"
+            for command in asked]
+
+
+def _look_up(*tables: str) -> str:
+    """The packages of the names to look up, from the `tables`; a name in none or in more than one is a line of the log."""
+    # A typelib's name counts in any case: GirCore writes `Cairo-1.0`, and the file is `cairo-1.0.typelib`.
+    return ("awk -F '\\t' 'function key(n) { return n ~ /\\.typelib$/ ? tolower(n) : n }"
+            " FILENAME == ARGV[1] { need[key($1)]; next } (key($1) in need) { delete need[key($1)];"
+            " if (split($2, p, \" \") == 1) print $2;"
+            " else print \"DAODAN-LIBRARIES \" $1 \" is in more than one package: \" $2 > \"/dev/stderr\" }"
+            " END { for (n in need) print \"DAODAN-LIBRARIES \" n \" is in no package that puts it in the search path\""
+            " > \"/dev/stderr\" }'"
+            f" {NEEDED} {shlex.join(tables)} > {PACKAGES}")
+
+
+def compiled(asked: Sequence[str], install: str, at: str, modules: str) -> list[str]:
+    """Preparation lines that install what a program is compiled with: each command of `asked` prints the libraries and
+    the pkg-config modules that the image lacks (`native_libraries.py`), and the tables at `at` and `modules` give their
+    `-dev` packages. One that APT refuses beside the others keeps none of them out, and none takes away a package."""
+    return [
+        f": > {NEEDED}", *_read(asked), _look_up(at, modules),
+        f"[ ! -s {PACKAGES} ] || {{ echo \"DAODAN-LIBRARIES install $(tr '\\n' ' ' < {PACKAGES})\";"
+        f" {install} --no-remove $(cat {PACKAGES}) || for one in $(cat {PACKAGES}); do {install} --no-remove \"$one\""
+        " || echo \"DAODAN-MISSING libraries@ubuntu $one, which the program is compiled with, did not install"
+        " (prepare.log)\"; done ; } >&2",
+    ] if asked else []
+
+
 def lines(folders: Sequence[str], install: str, at: str, interpreters: Sequence[str] = (),
           asked: Sequence[str] = ()) -> list[str]:
     """Preparation lines that install the libraries the shared objects under `folders` need and the loader does not
@@ -332,16 +363,8 @@ def lines(folders: Sequence[str], install: str, at: str, interpreters: Sequence[
         " sh -c \"for f do ldd \\\"\\$f\\\"; done\" sh \"$@\"; fi;"
         " for f do ldd \"$f\"; done' sh {} + 2>/dev/null"
         f" | awk '$2 == \"=>\" && $3 == \"not\" {{ print $1 }}' | sort -u > {NEEDED}",
-        *(f"{command} >> {NEEDED} || echo 'DAODAN-LIBRARIES the names a program asks for were not read' >&2"
-          for command in asked),
-        # A typelib's name counts in any case: GirCore writes `Cairo-1.0`, and the file is `cairo-1.0.typelib`.
-        "awk -F '\\t' 'function key(n) { return n ~ /\\.typelib$/ ? tolower(n) : n }"
-        " FILENAME == ARGV[1] { need[key($1)]; next } (key($1) in need) { delete need[key($1)];"
-        " if (split($2, p, \" \") == 1) print $2;"
-        " else print \"DAODAN-LIBRARIES \" $1 \" is in more than one package: \" $2 > \"/dev/stderr\" }"
-        " END { for (n in need) print \"DAODAN-LIBRARIES \" n \" is in no package that puts it in the search path\""
-        " > \"/dev/stderr\" }'"
-        f" {NEEDED} {shlex.quote(at)} > {PACKAGES}",
+        *_read(asked),
+        _look_up(at),
         *wheels,
         f"[ ! -s {PACKAGES} ] || {{ echo \"DAODAN-LIBRARIES install $(tr '\\n' ' ' < {PACKAGES})\""
         f" && {install} $(cat {PACKAGES}){verify_dpkg} ; }} >&2"

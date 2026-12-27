@@ -12,7 +12,7 @@ system-deps, Meson, CMake's FindPkgConfig.
 Evaluated and not used: the build tools' own messages (`The file dbus-1.pc needs to be installed`), which differ from
 tool to tool; the `system-deps` tables of the crates' manifests, which only the gtk-rs crates declare (not `libdbus-sys`,
 `alsa-sys`, `libgpg-error-sys`), and which a program with a window has installed before its build
-(`premap.cargo._system_packages`); `links` of a `-sys` crate, a library's name, not its module's (`dbus`, `asound`).
+(`premap.cargo._system_packages`), with what its build scripts then ask for in vain (`native_libraries.py`); `links` of a `-sys` crate, a library's name, not its module's (`dbus`, `asound`).
 
 CPUs and memory: pkg-config starts no workers and takes no shape. A wrapper killed for memory records less, and the
 build's error then names the module it lacked.
