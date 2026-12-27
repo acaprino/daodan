@@ -302,7 +302,7 @@ def facts(run: dict, calls: list[dict], found: dict[str, int]) -> dict[str, dict
     asked = [call for call in calls if call["function"] == "flow_review"]
     score = run.get("score") or {"nodes": {"found": 0}, "precision": {"share": 0}, "flows": {"proved_store_writes": []}}
     flows = (run["map"] or {}).get("flows") or ()
-    return {
+    said = {
         "links": {"read": last.get("flow_rules", False), "added": len(run["added"]), "lost": len(run["lost"]),
                   "of a link rule": sum("shape" not in edge for edge in run["added"]),
                   "confirmed": found["edge confirmed"], "false": found["edge false"]},
@@ -310,11 +310,14 @@ def facts(run: dict, calls: list[dict], found: dict[str, int]) -> dict[str, dict
                         "accepted": sum(bool(flow.get("trace")) for flow in flows), "false": found["path false"]},
         "system map": {"read": last["system_map"], "nodes": score["nodes"]["found"],
                        "precision": score["precision"]["share"], "writes": len(score["flows"]["proved_store_writes"]), "false": found["arrow false"]},
-        **({"cards": {"read": last["flow_cards"] or last["meta_cards"],
+        "cards": {"read": last.get("flow_cards", False) or last.get("meta_cards", False),
                       "false": found["flow card false"] + found["symbol card false"],
                       "judged": sum(n for kind, n in found.items() if "card" in kind),
-                      "flow": len(run["flow_cards"]), "symbol": len(run["symbol_cards"])}} if run["arm"] == "ask" else {}),
+                      "flow": len(run["flow_cards"]), "symbol": len(run["symbol_cards"])},
     }
+    asked_for = {name.replace("_", " ") for name in FUNCTIONS[run["arm"]]}
+    return {name: one for name, one in said.items()
+            if name in asked_for or name == "event paths"}  # the system map asks for them
 
 
 def decide(name: str, runs: list[dict], room: dict, nodes: int, asked: int = 0) -> str:
