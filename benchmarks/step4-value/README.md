@@ -278,6 +278,50 @@ NormCap returned Mukade exit 4, kind `answer`, after 222 seconds. The cause with
 category is unknown. Retry failed comparisons at `low` effort for both arms on the same
 inputs. Report each effort separately. Do not mix trials across settings.
 
+#### Which use shows the role?
+
+**Example.** A shop declares a storage client in its development requirements. Two of
+its files import the client: a helper that sorts first by path, and the command that
+deletes old orders, which an entry point reaches in one call. Today the model sees the
+helper. Show it the command with its entry point, and a test file when one imports the
+client too, and compare the role it answers.
+
+Protocol fixed on 27 December 2026 before any capture or count. The
+[first comparison](resoconto-stack-2026-12-27.md) gave the first use by path, and on
+complete indices Janura's role was right in 20 of 21, 16 of 18 and 14 of 17 valued answers
+on Alacritty and in 5 of 9 on Healthchecks. Hold the instructions, the reply schema, the
+budgets, the revision, the modules and the candidates of B fixed. Change only which
+indexed uses a question shows and what each says about how it is reached.
+
+- **B** shows the first indexed use in another file of the module, in path order.
+- **C** reads the entry points and the evidenced calls of the same scan
+  (`flows.cached_links`, the calls `flows.reached_symbols` follows) and Daodan's own
+  rule for a test file (`semantic_store._is_test_path`). It shows one use per kind:
+  the file an entry point reaches in the fewest calls, with the entry point's kind, its
+  name and the number of calls, a test file, and a file neither covers, as B words it.
+  A file that no entry point reaches says nothing about its role and gets no extra words.
+
+The capture runs through step 6 in Kiri on Windows without a model, and prints how many
+entry points the scan has and how many shown uses are reached, tests or neither. A
+project where no question changes has no treatment to measure. Replay only the modules
+where B and C differ, three paired repetitions on Janura at `low` effort, as the first
+comparison ended. The labels stay with the scorer.
+
+Count valued roles, correct roles, corrections, false additions, false challenges, calls,
+tokens and latency for each repetition. Prefer C on a project only if all three pairs
+complete and in each one C has more correct roles than B, no fewer corrections and no
+more false additions or false challenges. Adopt C for the request only if that holds on
+both projects with a complete index, Alacritty and Healthchecks. At equal counts keep B,
+which sends less. A mixed result is reported by project and chooses nothing. A failed or
+cut pair is not a zero. This compares two selections of indexed uses with one
+wording. It does not test the proposed wording, uses in build scripts or examples, or
+the return of `stack_review` to the analysis.
+
+```sh
+gh workflow run windows-containers.yml --ref develop -f stack_case=alacritty
+gh workflow run windows-containers.yml --ref develop -f stack_case=alacritty -f stack_run=CAPTURE_RUN_ID -f stack_arms=B,C
+```
+
 ### `hosts`
 
 The answer goes to `technologies.runtime_stack`, read by the MCP server and the command line only. It cannot add a service

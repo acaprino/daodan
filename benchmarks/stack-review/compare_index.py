@@ -12,12 +12,16 @@ import score
 from daodan.core import delegated_tasks, secret_mask
 from daodan.core.delegated_tasks import stack_review
 
-ARMS = ("A", "B")
+# The pair to replay: the current questions against the indexed use (A,B), or the first use against one per role (B,C).
+ARMS = tuple(os.getenv("STACK_ARMS", "A,B").split(","))
+if ARMS not in (("A", "B"), ("B", "C")):
+    raise ValueError("STACK_ARMS is A,B or B,C")
+OLD, NEW = ARMS
 
 
 def changed(data):
     calls = {arm: {c["module"]: c for c in data[arm]["calls"]} for arm in ARMS}
-    modules = {m for m in calls["A"].keys() | calls["B"].keys() if calls["A"].get(m) != calls["B"].get(m)}
+    modules = {m for m in calls[OLD].keys() | calls[NEW].keys() if calls[OLD].get(m) != calls[NEW].get(m)}
     return {arm: {**data[arm], "calls": [c for m, c in calls[arm].items() if m in modules]} for arm in ARMS}
 
 
@@ -44,7 +48,7 @@ def measure(data, labels, arms):
         proposed = questions(data[arm])
         stats[arm] = {"questions": len(proposed), "changed_calls": len(arms[arm]["calls"]),
                       "reachable": score.asked(data, labels, base["rows"], proposed)}
-    new = questions(arms["B"]) - questions(arms["A"])
+    new = questions(arms[NEW]) - questions(arms[OLD])
     direct = [{"module": module, "candidate": candidate, "decision": "suggest", "scope": "unknown"}
               for module, candidate, issue in new if issue == "omission"]
     result = score.run_score(data, labels, base, {"output": {"proposals": direct}})
@@ -56,13 +60,13 @@ def measure(data, labels, arms):
 def test_identical_calls_cost_nothing_and_a_new_component_is_not_a_registry_hit():
     same = {"module": "worker", "questions": [{"candidate": "redis", "issue": "scope"}]}
     new = {"module": "shop", "questions": [{"candidate": "pypi:my-client", "issue": "omission"}]}
-    data = {"case": "test", "index": "partial", "A": {"calls": [same]}, "B": {"calls": [same, new]},
+    data = {"case": "test", "index": "partial", OLD: {"calls": [same]}, NEW: {"calls": [same, new]},
             "modules": {name: {"paths": [name], "technologies": []} for name in ("worker", "shop")}}
     arms = changed(data)
-    assert arms == {"A": {"calls": []}, "B": {"calls": [new]}}
+    assert arms == {OLD: {"calls": []}, NEW: {"calls": [new]}}
     label = {"module": "shop", "ids": ["pypi:my_client"], "present": True}
     _, stats = measure(data, [label], arms)
-    assert stats["A"]["reachable"] == 0 and stats["B"]["reachable"] == 1
+    assert stats[OLD]["reachable"] == 0 and stats[NEW]["reachable"] == 1
     assert stats["direct"] == {"added": 1, "corrected": 1, "components_corrected": 1, "false_addition": 0,
                                "unlabelled_proposals": 0}
     _, control = measure(data, [{**label, "present": False}], arms)
@@ -79,7 +83,7 @@ def replay():
     if case not in corpus.CASES:
         pytest.fail("unknown case")
     data = json.loads((Path(os.environ["RUNNER_TEMP"]) / "replay" / f"stack-{case}.json").read_bytes())
-    if (data["case"] != case or data["commit"] != corpus.source(case)["commit"]
+    if (data["case"] != case or data["commit"] != corpus.source(case)["commit"] or not set(ARMS) <= data.keys()
             or data["index"] not in {"fresh", "partial", "missing"} or secret_mask.tool_result(data) != data):
         pytest.fail("unverified input")
     for arm in ARMS:

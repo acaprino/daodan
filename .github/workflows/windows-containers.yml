@@ -24,6 +24,11 @@ on:
         description: Windows capture run ID to compare with Janura (blank to capture without a model)
         type: string
         default: ''
+      stack_arms:
+        description: The pair of question sets to compare (A,B the indexed use, B,C the use shown by role)
+        type: choice
+        options: ['A,B', 'B,C']
+        default: 'A,B'
 
 permissions:
   contents: read
@@ -156,7 +161,7 @@ jobs:
           foreach ($try in 1..5) { wsl --install Debian --no-launch; if (-not $LASTEXITCODE) { break }; Start-Sleep 20 }
           wsl --version
           wsl --list --verbose
-      - name: Capture the two inputs in Kiri without a model
+      - name: Capture the question sets in Kiri without a model
         if: ${{ !inputs.stack_run }}
         run: python -B benchmarks/stack-review/index_cases.py $env:CASE "$env:RUNNER_TEMP/stack-$env:CASE.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -182,5 +187,6 @@ jobs:
         if: inputs.stack_run
         env:
           DAODAN_LIVE_LLM: '1'
+          STACK_ARMS: ${{ inputs.stack_arms }}
           JANURA_LLM_API_KEY: ${{ secrets.JANURA_LLM_API_KEY }}
         run: python -B -m pytest -q -s -x --noconftest --tb=no -rs -m live_llm benchmarks/stack-review/compare_index.py
