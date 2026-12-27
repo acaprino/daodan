@@ -120,9 +120,9 @@ def test_a_job_whose_packages_another_job_installs_says_nothing_of_its_image():
 
 
 def test_a_gitlab_setup_that_installs_after_another_command_names_its_image():
-    """The job runs on `python:3.12`; its `before_script` prints the version, then installs a library and the project.
+    """The job runs on `python:3.12`; its `before_script` adds an archive, then installs a library and the project.
     Correct: the lines run in their own shell on Ubuntu 24.04, and the step's name says the job's image."""
-    lines = ["python --version", "apt-get update", "apt-get install -y libasound2", "pip install -r requirements.txt"]
+    lines = ["./add-archive.sh", "apt-get update", "apt-get install -y libasound2", "pip install -r requirements.txt"]
     record = gitlab(unit={"image": "python:3.12", "before_script": lines, "script": ["pytest"]})
     plan = dynamic.ci_steps(record, [TEST])
     [step] = plan["steps"]
@@ -138,10 +138,10 @@ def test_a_gitlab_setup_that_installs_after_another_command_names_its_image():
 def test_a_gap_and_a_step_of_one_ci_line_are_both_kept():
     """The setup installs a library after another command (a gap), and the tests' line installs a tool first (a step),
     both at that line. Correct: the tool is installed and the gap is said; one never hides the other."""
-    record = gitlab(unit={"image": "ubuntu:24.04", "before_script": ["python --version", "apt-get install -y liba"],
+    record = gitlab(unit={"image": "ubuntu:24.04", "before_script": ["./add-archive.sh", "apt-get install -y liba"],
                           "script": ["pip install pytest-cov && pytest"]})
     plan = dynamic.ci_steps(record, [TEST])
-    assert [step["run"] for step in plan["steps"]] == ["python --version\napt-get install -y liba",
+    assert [step["run"] for step in plan["steps"]] == ["./add-archive.sh\napt-get install -y liba",
                                                        "pip install pytest-cov"]
     assert [gap["kind"] for gap in plan["gaps"]] == ["ci_step_not_run"] and "liba" in plan["gaps"][0]["detail"]
 

@@ -129,8 +129,8 @@ def test_a_suite_like_halloy_s_keeps_its_profile_packages_and_variables(tmp_path
 
 def test_halloy_s_own_job_runs_its_suite_and_says_what_it_does_not_get(tmp_path):
     """The steps of `examples/halloy` as its workflow writes them, annotated as `workflow_linux.mjs` does
-    (`test_findings_ci_conditions.py`). The shell reads some packages from a file and the matrix holds a variable: each
-    is a gap with its name, and the suite runs."""
+    (`test_findings_ci_conditions.py`). The shell reads some packages from a file, so none of that step is prepared, and
+    the matrix holds a variable. A gap says each, with the names the step writes, and the suite runs."""
     document = {**workflow(**{"build-clippy-test": job(
         {"uses": "actions/checkout@v7"},
         {"name": "Install dependencies", "if": "matrix.target.target == 'linux'",
@@ -138,6 +138,8 @@ def test_halloy_s_own_job_runs_its_suite_and_says_what_it_does_not_get(tmp_path)
         {"uses": "dtolnay/rust-toolchain@master", "with": {"toolchain": "stable minus 3 releases"}},
         {"uses": "Swatinem/rust-cache@v2"}, "cargo version",
         "cargo clippy --locked --profile ci --workspace --all-targets -- -D warnings",
+        {"name": "Clippy (x86_64-apple-darwin)", "if": "matrix.target.target == 'macos'", "daodanUbuntu": False,
+         "run": "cargo clippy --locked --profile ci --workspace --all-targets --target x86_64-apple-darwin -- -D warnings"},
         {"uses": "taiki-e/install-action@v2", "with": {"tool": "cargo-nextest"}}, {"name": "Test", "run": " ".join(HALLOY)},
         env={"RUSTFLAGS": "${{ matrix.target.rustflags }}"})}), "env": {"CARGO_TERM_COLOR": "always"}}
     files = {**CRATE, CONFIG: HALLOY_CONFIG}
@@ -151,7 +153,7 @@ def test_halloy_s_own_job_runs_its_suite_and_says_what_it_does_not_get(tmp_path)
         ["cargo", "test", "--locked", "--workspace", "--all-targets", "--no-fail-fast"]]
     before = dynamic.ci_steps(record, picks)
     assert before["env"] == {"CARGO_TERM_COLOR": "always"}
-    [variable] = [gap["detail"] for gap in before["gaps"] if gap["path"] == f"{here}.7"]
+    [variable] = [gap["detail"] for gap in before["gaps"] if gap["path"] == f"{here}.8"]
     assert "the tests do not get RUSTFLAGS" in variable
 
 
@@ -173,7 +175,12 @@ def test_neovide_s_own_job_gives_its_suite_the_packages_and_variables(tmp_path):
         {"name": "Test", "env": {"RUST_BACKTRACE": "full"}, "run": (
             "cargo nextest run --profile ci\n"
             "mv target/nextest/ci/results.xml target/nextest/ci/results-${{ matrix.os }}.xml\n")},
+        {"name": "Prepare test results", "run": (
+            "mkdir -p test-results-${{ matrix.os }}-${{ matrix.toolchain }}\n"
+            "mv target/nextest/ci/results-*.xml test-results-${{ matrix.os }}-${{ matrix.toolchain }}/\n")},
+        {"name": "Upload test results", "uses": "actions/upload-artifact@v4"},
         env={"RUSTUP_TOOLCHAIN": "${{ matrix.toolchain }}"})),
+        "defaults": {"run": {"shell": "bash"}},
         "env": {"CARGO_TERM_COLOR": "always", "MACOSX_DEPLOYMENT_TARGET": "12.0"}}
     files = {**CRATE, CONFIG: NEOVIDE_CONFIG}
     record = pre_map(tmp_path, files, (WORKFLOW, document))
@@ -227,6 +234,14 @@ def test_a_configuration_the_command_names_is_read_where_it_is_inside_the_checko
     outside = pre_map(tmp_path / "outside", CRATE, (WORKFLOW, workflow(
         test=job("cargo nextest run --config-file ../nextest.toml -P ci"))))
     assert "test_profiles" not in outside and "nextest_config" not in outside["tests"][0]
+
+
+def test_a_suite_below_its_package_reads_the_configuration_of_its_workspace(tmp_path):
+    files = {**CRATE, CONFIG: NEOVIDE_CONFIG, "crates/notes.md": "notes\n"}
+    record = pre_map(tmp_path, files, (WORKFLOW, workflow(test=job(
+        {"run": "cargo nextest run -P ci", "working-directory": "crates"}))))
+    [suite] = record["tests"]
+    assert (suite["root"], suite["nextest_config"]) == ("crates", CONFIG)
 
 
 def test_a_member_s_suite_reads_the_configuration_of_its_workspace(tmp_path):
@@ -298,24 +313,44 @@ def test_two_names_or_parts_of_one_suite_are_one(one, other):
     assert len(suites(facts)) == 1
 
 
-@pytest.mark.parametrize("words", ["--test-threads=1", "--test-threads 1", "-j 1", "-j1", "--jobs 1"])
+@pytest.mark.parametrize("words", ["--test-threads=1", "--test-threads 1", "-j 1", "-j1", "--jobs 1", "--no-capture -j 4"])
 def test_a_suite_of_one_test_at_a_time_stays_so(words):
-    """Its tests share something, a database or a port. A number above 1 is the CI machine's: the container has its own."""
+    """Its tests share something, a database or a port. nextest runs one at a time also to show their output. A number
+    above 1 is the CI machine's: the container has its own. The variable is libtest's, so a benchmark with its own harness
+    does not see an option it would refuse."""
     argv = f"cargo nextest run {words} parse".split()
     assert test_runners.as_cargo_test(argv) == (
-        ["cargo", "test", "--tests", "--no-fail-fast", "--", "parse", "--test-threads=1"], [])
+        ["env", "RUST_TEST_THREADS=1", "cargo", "test", "--tests", "--no-fail-fast", "--", "parse"], [])
 
 
-@pytest.mark.parametrize("words, env, serial", [
-    ("", {}, True), ("-j 4", {}, False), ("", {"NEXTEST_TEST_THREADS": "4"}, False), ("-P fast", {}, False),
-    ("-P fast", {"NEXTEST_TEST_THREADS": "1"}, True),
+@pytest.mark.parametrize("line, env, serial", [
+    ("cargo nextest run", {}, True), ("cargo nextest run -j 4", {}, False),
+    ("cargo nextest run", {"NEXTEST_TEST_THREADS": "4"}, False), ("cargo nextest run -P fast", {}, False),
+    ("cargo nextest run -P fast", {"NEXTEST_TEST_THREADS": 1}, True),
+    ("env NEXTEST_TEST_THREADS=1 cargo nextest run -P fast", {}, True),
+    ("env NEXTEST_TEST_THREADS=4 cargo nextest run", {"NEXTEST_TEST_THREADS": "1"}, False),
 ])
-def test_the_threads_are_the_ones_nextest_chooses(tmp_path, words, env, serial):
-    """The command's, else the variable's, else the profile's."""
+def test_the_threads_are_the_ones_nextest_chooses(tmp_path, line, env, serial):
+    """The command's, else the variable's, else the profile's. The GitLab job writes its number as YAML has it."""
     files = {**CRATE, CONFIG: "[profile.default]\ntest-threads = 1\n[profile.fast]\ntest-threads = 8\n"}
-    record = pre_map(tmp_path, files, (WORKFLOW, workflow(test=job({"run": f"cargo nextest run {words}", "env": env}))))
-    _, plan = planned(record, files)
-    assert [run["argv"][-2:] == ["--", "--test-threads=1"] for run in plan["runs"]] == [serial]
+    for name, document in ((WORKFLOW, workflow(test=job({"run": line, "env": env}))),
+                           (".gitlab-ci.yml", {"test": {"image": "rust:1.92", "variables": env, "script": [line]}})):
+        _, plan = planned(pre_map(tmp_path / name, files, (name, document)), files)
+        assert ["RUST_TEST_THREADS=1" in run["argv"] for run in plan["runs"]] == [serial]
+
+
+@pytest.mark.parametrize("line, more, said", [
+    ("cargo nextest run", {"container": "rust:1.92", "daodanUbuntu": None}, "the settings of its profile in"),
+    ('cargo nextest run --profile "$PROFILE"', {}, "the settings of its profile in"),
+    ("cargo nextest run --config-file $CONFIG", {}, "its configuration `$CONFIG`"),
+    ("cargo nextest run -P ci", {"container": "rust:1.92", "daodanUbuntu": None}, None),
+])
+def test_a_profile_daodan_cannot_tell_is_said(tmp_path, line, more, said):
+    """The CI or the shell chooses it, so its threads and filters can miss: silence would blame the project's tests."""
+    files = {**CRATE, CONFIG: "[profile.default]\ntest-threads = 1\n[profile.ci]\ntest-threads = 4\n"}
+    _, plan = planned(pre_map(tmp_path, files, (WORKFLOW, workflow(test=job(line, **more)))), files)
+    assert [run["argv"] for run in plan["runs"]] == [["cargo", "test", "--tests", "--no-fail-fast"]]
+    assert [(gap["kind"], said in gap["detail"]) for gap in plan["gaps"]] == ([("test_selection_widened", True)] if said else [])
 
 
 @pytest.mark.parametrize("argv, words, lost", [
@@ -618,7 +653,7 @@ def test_a_sourcehut_task_gives_the_suite_its_packages():
 @pytest.mark.parametrize("line, left", [
     ("cargo install --locked cargo-nextest", ":"), ("cargo binstall -y cargo-nextest@0.9.154", ":"),
     ("cargo +stable install cargo-nextest --version 0.9.154", ":"), ("cargo nextest --version", ":"),
-    ("cargo nextest run --no-run", ":"), ("# nextest\nsudo cargo install cargo-nextest && cargo nextest list", ":"),
+    ("cargo nextest run --no-run", ":"), ("# nextest\nsudo cargo install cargo-nextest && cargo nextest list", "# nextest\n: && :"),
     ("cargo install cargo-nextest cargo-hack", None), ("cargo install --path nextest", None), ("cargo build", None),
     ("cargo nextest run", None), ("", None),
     ("cargo install cargo-nextest && make fixtures", ": && make fixtures"),
@@ -628,6 +663,34 @@ def test_a_sourcehut_task_gives_the_suite_its_packages():
 ])
 def test_only_what_prepares_nextest_leaves_a_step(line, left):
     assert renovate._without_nextest(line) == (line if left is None else left)
+
+
+@pytest.mark.parametrize("text, answer", [
+    (":", True), ("# nextest\n: && :\n:", True), ("", False), ("# a note", False), (": > made", False),
+    (":\nexport A=1", False), ("if :; then :; fi", False), ("make", False)])
+def test_a_text_that_does_nothing_is_no_step(text, answer):
+    assert shell.nothing(text) is answer
+
+
+def test_the_folder_of_a_suite_is_the_one_after_the_installation_of_nextest():
+    """What declares the suite and what binds its job read the same text, in GitHub Actions and in GitLab."""
+    lines = ["cargo install cargo-nextest --locked", "cd backend", "cargo nextest run --all-features"]
+    for document in ((WORKFLOW, workflow(test=job("sudo apt-get install -y cmake", "\n".join(lines), env={"A": "1"}))),
+                     (".gitlab-ci.yml", {"test": {"image": "ubuntu:24.04", "variables": {"A": "1"}, "script": [
+                         "apt-get install -y cmake", " && ".join(lines[:2]), lines[2]]}})):
+        facts, _ = read_ci(document)
+        assert [test["root"] for test in facts["tests"]] == ["backend"]
+        assert [step["packages"] for step in facts["ci_steps"] if step.get("packages")] == [["cmake"]]
+        assert [step["env"] for step in facts["ci_steps"] if step.get("test")] == [{"A": "1"}]
+
+
+def test_what_follows_an_expression_in_a_test_step_is_said_for_the_next_suite():
+    """Daodan reads the suite before the expression and runs nothing after it: the second suite can miss that."""
+    facts, _ = read_ci((WORKFLOW, workflow(test=job(
+        "cargo test -p core\n./scripts/seed-db.sh ${{ matrix.region }}", "cargo test -p app"))))
+    here = f"{WORKFLOW}#jobs.test.steps"
+    assert [(step["declared_in"], "cause" in step) for step in facts["ci_steps"] if step.get("tests") == f"{here}.1"] == [
+        (f"{here}.0", True), (f"{here}.1", False)]
 
 
 def test_a_step_that_holds_more_than_nextest_runs_without_it():
@@ -711,6 +774,15 @@ def test_a_suite_outside_the_folder_of_its_package_keeps_its_job(root, line):
     assert f"for f in {fetched};" in prepare.replace("'", "") and shlex.join(own["argv"]) in execute
 
 
+def test_a_suite_in_a_folder_the_project_does_not_hold_is_a_gap():
+    """Cargo would look above it, and run the tests of another package in its place."""
+    record = record_of(["cargo", "nextest", "run"])
+    record["tests"][0]["root"] = "missing"
+    plan = rust.plan(record, sorted(CRATE), CRATE.get)
+    assert [run["root"] for run in plan["runs"]] == ["."]
+    assert [(gap["kind"], "no folder missing" in gap["detail"]) for gap in plan["gaps"]] == [("not_planned", True)]
+
+
 def test_a_suite_of_no_package_daodan_knows_is_a_gap():
     record = {**record_of("cargo nextest run --manifest-path fuzz/Cargo.toml".split()),
               "units": [{"kind": "cargo-crate", "root": "cart", "name": "cart"}]}
@@ -746,7 +818,18 @@ def test_the_checks_of_a_module_hold_no_row_without_a_command_beside_the_suite(t
     record = record_of(["cargo", "nextest", "run", "-j", "1"])
     record["tests"].insert(0, {"root": ".", "runner": "cargo test", "declared_in": "Cargo.toml"})
     rows = module_runtime.tests(record, {"root": ".", "family": "cargo"}, tmp_path)
-    assert [row["argv"] for row in rows] == [["cargo", "test", "--tests", "--no-fail-fast", "--", "--test-threads=1"]]
+    assert [row["argv"] for row in rows] == [
+        ["env", "RUST_TEST_THREADS=1", "cargo", "test", "--tests", "--no-fail-fast"]]
+
+
+def test_a_proposed_suite_the_person_chose_is_checked_before_a_start(tmp_path):
+    """A proposal is named by its words too, which are the project's in the pre-map and Cargo's in the choice."""
+    record = {**record_of(), "tests": [{"root": ".", "runner": "cargo test", "argv": ["cargo", "nextest", "run"],
+                                        "declared_in": "README.md", "by": "assistant", "grade": commands.GRADES["assistant"]}]}
+    choices = dynamic.offered(rust, record, sorted(CRATE), CRATE.get)
+    [chosen] = [one for one in choices if one["source"] == "assistant"]
+    rows = module_runtime.tests(record, {"root": ".", "family": "cargo"}, tmp_path, [chosen])
+    assert [row["argv"] for row in rows] == [["cargo", "test", "--tests", "--no-fail-fast"]]
 
 
 @pytest.mark.parametrize("line, runner", [
