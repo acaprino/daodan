@@ -235,11 +235,5 @@ Cases 1 and 2 need Node, a Playwright and a browser, and run no analysed project
 `layout_driver.py` its name after the folder: the cases must then say `WRONG`. The rule and the places of the
 measure in the explorer are tested without a browser: `python -m pytest benchmarks/ui-flows-auth/test_layout.py -q`.
 
-Case 3 waits for its conversion from Modal, like [the other commands of this folder](README.md#rerun):
-
-```sh
-modal run benchmarks/ui-flows-auth/modal_measure.py --layout                    # the eighteen projects, twice
-modal run benchmarks/ui-flows-auth/modal_measure.py --layout --only flower      # one project: the run it lacks, or two new ones
-```
-
-It writes `layout.json`, with the presses of each run and the decision.
+Case 3 used two runs per project on the 18-project panel. [layout.json](layout.json)
+keeps the presses and decision. The [live launcher](README.md#rerun) is retired.

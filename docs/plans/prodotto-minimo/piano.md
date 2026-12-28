@@ -1,16 +1,16 @@
 # Daodan: piano completo verso il prodotto minimo
 
-Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al commit `4bb14d02`.
-
-**Da dove partire.** Consulta il [registro di avanzamento](ciclo/registro.json), i [difetti e le verifiche di W2](#difetti-e-verifiche-di-w2) e il [confronto delle 20 chiamate](#confronto-delle-20-chiamate). La [verifica D03.2b](../../../benchmarks/stack-coverage/ownership.md) distingue i moduli osservati in Kiri dalle attribuzioni della scansione rapida. La sezione 3 riporta la sequenza delle attività principali.
+**Prospetto storico del 20 dicembre 2026**, nato su `develop` a `4bb14d02`. Per riprendere il lavoro
+leggi lo [stato delle fasi](README.md) e il [registro di avanzamento](ciclo/registro.json).
+Le istruzioni e le attese nelle singole schede descrivono il momento in cui sono state scritte.
 
 **Modal non si usa più dal 26 dicembre 2026.** Dove una scheda o un prompt chiede una corsa a pagamento su Modal, vale una [prova vera su GitHub Actions](../../development.md#real-proofs), sempre e solo su tua richiesta. Gli script che esistono solo per Modal aspettano la loro [conversione](../../backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
-**Avanzamento al 26 dicembre 2026.** Il [registro](ciclo/registro.json) conta tutte e 63 le attività principali del prodotto minimo completate (60 su 60 originali più D07.9, D16.4 e [D28.6](../../../benchmarks/minimum-product/README.md#d286--single-candidate-measurement-at-fa44b825f-24-december-2026)): **anche D28.5 e il cancello di W5 sono chiusi** con la pubblicazione di [v0.1.0](https://github.com/acaprino/daodan/releases/tag/v0.1.0) su `main` (`a66b122b1`, [corsa di release `51794072977`](https://github.com/acaprino/daodan/actions/runs/51794072977) verde) il 25 dicembre e l'avvio verificato dello zip Windows pubblicato il 26 dicembre (giro 123). [W0](../../../benchmarks/minimum-product/w0.md), W1, [W2](../../../benchmarks/minimum-product/w2.md), [W3](../../../benchmarks/minimum-product/w3.md) e [W4](../../../benchmarks/minimum-product/w4.md) sono tutti **passati** al giro 121 (`b01b7dc80`): le PR #236 e #237 e i rilanci mirati `DR-D28` del 25 dicembre hanno chiuso tutti e sette i rilievi `R-0017`–`R-0023` (`actual` `3/3` `18/18` unità `31/31` archi, `javapoet` e `klaxon` statici `fresh` e dinamici `confirmed` con `9/10` dirette, `8/20` osservate, `13/20` unione W4 e `0/20` false certezze, `lldap` `ran` in `1.939,8 s` con Callgrind `170/5`, `paperless-ngx` `ran` su Python `3.14.6` con `3.996` pytest passati, `503/503` suite non-Kiri, `6/6` `DOTENV` e `46/46` `MODULE_RUNTIME`). La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) descrive i criteri di chiusura di D28.5.
-
-**Riepilogo storico del 21 dicembre 2026.** W0 era in attesa della pre-release, poi pubblicata lo stesso giorno. [W1](https://github.com/acaprino/daodan/pull/140) è chiusa con 12 attività su 12 dopo [Verify su `develop`](https://github.com/acaprino/daodan/actions/runs/50785960942). La [scheda](../../../benchmarks/minimum-product/README.md#decision-rule) fissa le soglie per le prossime fasi. W2 ha completato 8 attività principali su 12. La [PR #155](https://github.com/acaprino/daodan/pull/155) documenta i [risultati sui moduli](../../../benchmarks/module-discovery/w2/README.md) e le [prove sui passi 4–6](../../../benchmarks/minimum-product/w2.md). La [PR #158](https://github.com/acaprino/daodan/pull/158) completa D04.6. La [PR #159](https://github.com/acaprino/daodan/pull/159) completa D05.2. Restano quattro verifiche sui moduli. Le correzioni di D04.7 sono nella [PR #142](https://github.com/acaprino/daodan/pull/142). D04.8 applica la definizione di modulo del proprietario. In W6 resta da verificare la prova indipendente dei due casi di D17.1. D17.2 deve poi produrre e verificare i rapporti prima che partano D17.3 e D17.4.
-
-**Che cosa contiene.** Su 110 attività in dodici wave, 60 portano al prodotto minimo (W0–W5) e 50 vengono dopo (W6–W11). Ci sono 61 prompt pronti da incollare e 23 decisioni tue della deep review, di cui quattro ancora aperte. La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026) ne aggiunge sette, da DR-D24 a DR-D30, tutte decise il 24 dicembre, e quattro attività nuove con il numero a lettera (41a, 50a, 59a e 69a): D07.9 (41a), D16.4 (50a) e D28.6 (59a) sono nel prodotto minimo e D20.4 (69a) è accettata in W7 dal 25 dicembre. Le attività sono 114, di cui 63 del prodotto minimo; D29.4, in W10, è parcheggiata. La numerazione da 1 a 110 non cambia. D28.3 parte dopo D07.9, senza aspettare il cancello di W3 (DR-D29).
+**Perimetro finale.** La [revisione del 24 dicembre](#15-revisione-del-24-dicembre-2026)
+ha aggiunto alle 110 attività originali D07.9 (41a), D16.4 (50a), D28.6 (59a) e D20.4 (69a).
+Le prime tre rientrano nel prodotto minimo, D20.4 in W7. Gli identificativi originali restano invariati.
+Il [rilancio mirato DR-D28](../../../benchmarks/minimum-product/README.md#dr-d28-targeted-recheck-at-b01b7dc80-25-december-2026)
+ha chiuso i sette rilievi da R-0017 a R-0023 prima della pubblicazione.
 
 **Fonti.** Il foglio `Daodan-Jira.xlsx` (72 attività, 27 etichette, 65 legami), il rapporto della deep review del 13 dicembre, la [matrice di D03.1](../../../benchmarks/stack-coverage/matrix.json), il repository e il [piano a wave originale](https://claude.ai/artifact/F69TmSJyEkSNrt53bAcnk1). I riferimenti ai passi in Ethel descrivono il [carico iniziale](ethel/LEGGIMI.md). Oggi i criteri e le prove si aggiornano nel registro.
 
@@ -33,7 +33,9 @@ Versione del 20 dicembre 2026. Base: ramo `develop` di `acaprino/daodan` al comm
 
 ## 1. Il piano in breve
 
-Il prodotto minimo si raggiunge in sei wave, da W0 a W5, con 60 attività: ogni wave si chiude con un cancello misurabile e lascia un prodotto pubblicabile. Il piano unisce il backlog Jira del 20 dicembre e gli interventi della deep review del 13 dicembre, che il 20 dicembre contavano 92 marcatori `xfail` in 12 dei 13 file `tests/test_findings_*.py`. Il 24 dicembre ne restano tre, uno di F10 e due attribuiti a F10, in `tests/test_findings_model_tasks.py`.
+Il piano iniziale contava 60 attività in sei fasi da W0 a W5. Con le tre aggiunte sono diventate 63.
+Ogni fase ha un criterio di uscita misurabile. Il piano riunisce il backlog Jira del 20 dicembre e gli
+interventi della deep review del 13 dicembre.
 
 ### 1.1 Perimetro del prodotto minimo
 

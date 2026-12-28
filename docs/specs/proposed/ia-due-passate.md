@@ -2,7 +2,7 @@
 
 **Specifica architetturale proposta · v0.2 · 27 dicembre 2026**
 
-> **Alternativa di confronto.** La [specifica sulla corsa unica in avanti](ia-revisione-cumulativa.md) è la proposta da provare per prima. Questa variante serve a misurare quanto si guadagna disponendo dei risultati di una corsa completa prima di scegliere gli avvii.
+> **Alternativa di confronto.** Rispetto alla [corsa unica in avanti](ia-revisione-cumulativa.md), quanto si guadagna disponendo dei risultati di una corsa completa prima di scegliere gli avvii? La [roadmap](../../roadmap.md#ia-nei-nove-passi) descrive le priorità e il comportamento attuale.
 
 Codice di riferimento · [`develop` a c5e24aecf](https://github.com/acaprino/daodan/commit/c5e24aecfb7a042a6dd0016a549b394731cbfa2e)
 
@@ -212,21 +212,16 @@ Identificare il contratto per passo, funzione, modalità e versione. Tenere insi
 
 ## 6. Dialogo tramite Mukade
 
-**Esempio.** Un file di Cedar contiene un segreto riconoscibile dal percorso. Il compito vuole inviarne dieci righe. Daodan controlla il file con il percorso prima di estrarre le righe e blocca il turno se la protezione fallisce.
-
 ### 6.1 Un turno condiviso
 
-La proposta mantiene `ask(system, schema, text)` per testo semplice. Quando il contenuto dipende dal percorso, il chiamante fornisce all’esecutore segmenti ordinati con percorso locale, contenuto completo e intervallo richiesto, prima di concatenare o tagliare. Un percorso necessario mancante blocca l’invio. Il percorso assoluto rimane locale.
+**Esempio.** Un file di Cedar contiene un segreto riconoscibile dal percorso. Nella seconda passata il modello chiede dieci righe salvate nella prima. Daodan deve poter risalire al file e mascherarlo per intero prima del ritaglio. Se manca il percorso necessario, blocca l’invio.
 
-1. Il compito seleziona prove e identificativi, prepara istruzioni di sistema fidate e uno schema di risposta chiuso. I dati del progetto, compresi nomi, commenti e log, restano dati non fidati.
-2. L’esecutore maschera ogni fonte con il relativo percorso, applica i ritagli e i limiti, assembla il messaggio e verifica di nuovo l’intero pacchetto. Ripete i controlli a ogni turno. Nella richiesta entrano solo dati pertinenti e consentiti.
-3. Il motore invoca esclusivamente `mukade ask --json`, in isolamento, senza strumenti o accesso diretto al progetto. Passa lo schema una volta. Delega al trasporto la sola politica di ritentativo transitorio. Controlla l’annullamento prima, durante e dopo la chiamata e durante l’attesa fra tentativi.
-4. `engines._ask_outcome` interpreta la busta `mukade.ask/1`. L’esecutore controlla errore e troncamento **prima** di estrarre o interpretare il JSON applicativo, incluso `answer_of`. Solo una risposta integra supera il controllo strutturale e passa al validatore del compito.
-5. Il chiamante riceve un oggetto controllato o `None`. Un esito locale separato conserva causa, misure e riferimenti del turno. I messaggi di avanzamento non devono esporre contenuto, chiavi o risposte grezze.
+I compiti delegati, la sintesi del grafo e il rilevamento UI usano già [`delegated_tasks.turn`](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md).
+Si applicano le stesse regole di mascheratura, isolamento, annullamento, ritentativo e rifiuto delle risposte troncate.
+Il [protocollo condiviso](../../architecture/services/ai-task-protocol.md) specifica i controlli sulla risposta.
 
-**Esempio.** Mukade restituisce un testo che comincia con `{"ok":true}` e indica `truncated=true`. Daodan scarta l’intero turno anche se il primo oggetto è leggibile. Nessun elemento di quel turno diventa un risultato o alimenta la cache.
-
-Oggi `_ask_outcome` può già segnalare `truncated`. La proposta rende il blocco obbligatorio per `delegated_tasks.run` e la sua `invoke`, `graph_consolidation._ask_json` e `ui_context._EngineUIModel`. Conserva le segnalazioni specifiche già emesse e uniforma la causa del turno. Anche l’adattatore UI riceve `cancelled` e `retry_on_transient`.
+Per la variante in due passate, associare a ogni segmento di B il percorso locale, la fonte completa e l’intervallo richiesto.
+Il percorso assoluto resta locale. Il rendiconto del turno conserva causa, misure e riferimenti alle prove senza esporre testo, chiavi o risposte grezze.
 
 ### 6.2 Domande successive e misure
 
@@ -434,7 +429,7 @@ Per D21.2 eseguire prima `received.py` sui nuovi input. Servono almeno due proge
 ## 10. Ordine di adozione
 
 1. **Isolare la base.** Introdurre politica di esecuzione, viste, persistenza, journal e stato complessivo. Provare una prima passata completa anche in presenza di vecchi prodotti IA.
-2. **Condividere il turno tramite Mukade.** Riprodurre risposte registrate nei tre adattatori e verificare protezioni, errori, troncamento e misure.
+2. **Verificare il turno condiviso nella seconda passata.** Riprodurre risposte registrate nei tre adattatori e verificare protezioni, errori, troncamento e misure sulle prove di B.
 3. **Provare l’intero percorso su una UI.** Usare prima casi controllati come Cedar. Confrontare i tre metodi di revisione su progetti con zero, una e più interfacce. Separare il riconoscimento dalla possibilità di avvio e dalla sintesi finale.
 4. **Decidere per compito.** Per `runnable` verificare separatamente ruolo e filtro. Per `stack_review` misurare prima le prove indicizzate. Per `hosts` distinguere il ruolo del file dalla destinazione e coordinarsi con I2.
 

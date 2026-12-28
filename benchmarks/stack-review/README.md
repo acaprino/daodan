@@ -1,9 +1,11 @@
 # Stack review
 
-**Status · measured, 2026-12-18: neither arm advances.** The labels, the frozen inputs' script, the arms and the scoring are published before any
-model run, as the [spec](../../docs/specs/proposed/stack-review.md#decision-rule) asks. Run on 2026-12-18, see [Result](#result).
-Of the 132 labelled errors the model received one, and could correct none: see
-[Which errors reach the model](#which-errors-reach-the-model).
+**Historical comparison, 18 December 2026.** Neither variant passed. Of 132 labelled errors,
+only one reached the model and the available evidence could not support a correction.
+See [which errors reached the model](#which-errors-reach-the-model).
+
+For the current experiment see [indexed use vs source](../step4-value/README.md#does-the-source-of-a-use-show-the-role).
+Here B and C differ in instructions. In the new comparison B and D differ in the evidence supplied.
 
 ## Question
 
@@ -43,52 +45,22 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    *Components* are labels with only `ecosystem:name` ids (no registry entry). Of the 13 dropped, 12 named a system tool or service
    with neither a registry entry nor a package (tesseract, xclip, wl-clipboard, dylibbundler, flatpak, builds.sr.ht,
    scdoc, terminfo twice, make, snapcraft, nix), and one gave cargo-deny a test scope its CI step does not show.
-2. **Frozen inputs** (`discover.py`, on Modal's VM worker with Daodan's own Kiri, no model): each project fetched at
-   its pin and analysed up to `find_modules`; `inputs/<case>.json` keeps the physical modules (paths, assigned
-   technologies, libraries), the records' gaps, the sources' states, the container engine, the review's input
-   (`stack_review.build`) and, in `open`, every question it would ask with no budget. The members of a monorepo come
-   from the build tools' own models, which run only in Daodan's container: without it `discover.py` stops (measured on
-   `actual`: one virtual module instead of its workspace). Each host Kiri asks for is allowed once for that analysis,
-   as AGENTS.md says, and kept in `network`; unanswered, the models that need one do not run (measured on `actual`'s
-   npm and `atuin`'s cargo). One case per invocation:
-   ```sh
-   for case in actual healthchecks paperless-ngx normcap atuin alacritty; do
-     modal run tests/modal_engine_pytest.py --command "python benchmarks/stack-review/discover.py $case" \
-       --fetch benchmarks/stack-review/inputs/$case.json
-   done
-   ```
-3. **Arms** (`ask.py`, on Modal's live worker with `openrouter-qwen4-35b`: `janura-bench` was offline on 2026-12-18,
-   and the models to test on are Qwen 4 and Sonnet, the owner's rule of the same day). A is the records themselves and
-   asks nothing. B asks the frozen calls with the task contract only, C with the three guidance texts as well. B and C
-   send the same calls, questions and evidence: `build` reserves room for the longest instructions before it selects.
-   Three repetitions each. A guard lets through only the frozen call texts, with no tools, and keeps per call which
-   frozen call it carried, its tokens, cost, time and how it ended (the tool's state and exit code, Mukade's HTTP
-   status, transport error, timeout or error kind, a cut answer; never a message).
+2. **Frozen inputs.** `discover.py` read each pinned project up to `find_modules` in Kiri.
+   `inputs/<case>.json` records the modules, assignments, gaps, source states, container
+   engine, network approvals, questions sent and unbounded questions (`open`).
+   Build models matter. Without its workspace model, `actual` appeared as one virtual module.
+   Network approvals applied once per analysis.
+3. **Arms.** A used the records alone. B added the task contract. C added three guidance
+   texts to B. `ask.py` froze the questions and evidence for three paired repetitions.
+   The same budget reserved space for the longer instructions. Each call logged its index,
+   tokens, cost, duration and outcome without the message body.
 
-   OpenRouter sends each request to one of the model's providers, and not every provider reads the system message,
-   where the task contract and the guidance are. On 2026-12-18, with `qwen/qwen3.5-27b`, seven calls of nine counted the
-   same input tokens in B and C (whose system messages differ by the guidance's 163 tokens, as Qwen's tokenizer counts
-   them): the user message plus a fixed 186 tokens, no system message. The other two counted it to the token. Those
-   three logs (`results/unpinned/`) measure no arm, and `score.py` says so (step 4). Which provider answers is not
-   Daodan's to choose (the owner, 2026-12-18): a log whose counts do not show a system message read is run again
-   (below). `qwen/qwen4-35b-a3b` has 18 endpoints, at int4, fp4, fp8 or bf16; the counts do not show which served a
-   call.
-
-   A call takes up to two minutes (measured on `actual`: about 110 s and 15,000 reasoning tokens), so one invocation runs
-   one repetition of both arms of one case, within the worker's half hour (`run_live`):
-   ```sh
-   mkdir -p benchmarks/stack-review/results
-   for case in actual healthchecks paperless-ngx normcap atuin alacritty; do for r in 1 2 3; do
-     modal run tests/modal_live_llm.py --args "benchmarks/stack-review/ask.py -m live_llm -s -q -k $case-r$r" \
-       | tee benchmarks/stack-review/results/<date>-$case-r$r.log
-   done; done
-   ```
-   An invocation is run again, and its log replaced, whatever the review answered, when a call failed for a cause outside
-   the review: the provider refused the key (`http_401`) or had no credit (`http_402`), the worker stopped before the log
-   ended, or a call's input count does not show its system message read (`guidance_unread` or `input_unproven`, step 4),
-   both arms again and at most twice; past that the case is not measured. A failure the request can cause (another
-   status, a malformed or cut answer) stays in the log. Written on 2026-12-18, after the key was refused in `actual-r3`
-   and the unread system messages were found, before the remaining invocations.
+   The first routing trial could not establish that both instructions reached the model
+   in seven of nine calls. Keep those three logs in `results/unpinned/` out of the score.
+   Both arms were repeated at most twice for an authentication or credit failure,
+   interrupted worker or unproven instructions. Malformed and cut answers remained in
+   the score. This retry rule was set after the first failures, before the remaining runs.
+   The historical live launcher is retired. Use the saved logs to reproduce the score.
 4. **Score** (`score.py`, offline): `python benchmarks/stack-review/score.py benchmarks/stack-review/results/*.log`.
    Against the labels, A's assignments give each label an error (an omission, a wrong assignment) or a control. An
    assignment is a technology among the module's technologies, as the review reads one: a declared package with no
@@ -131,8 +103,8 @@ candidate's id). C keeps the guidance only if it also beats B by the same rule; 
 kept only if removing it reduces the gain. Fewer than two repositories with a labelled error is insufficient evidence.
 No result here says anything about builds, tests or starts.
 
-The review runs in `find_modules` by default with the guidance on (the owner, 2026-12-18); the benchmark says whether
-it and the guidance earn their place.
+The December 18 study used the default of that revision. The current review is available
+through `daodan delegate` while the [new request](../step4-value/README.md) is being measured.
 
 ### D21.2 · Before spending on another comparison
 
@@ -149,7 +121,7 @@ false challenges and false additions separately as well as their combined veto. 
 ## Result
 
 2026-12-18, `qwen/qwen4-35b-a3b` through OpenRouter (`openrouter-qwen4-35b`, Mukade 0.1.8), three repetitions per
-arm and case: the 18 logs in `results/`, the attempts replaced by a rerun in `results/retried/`, the earlier routes in
+arm and case: the 18 scored logs in `results/`, superseded attempts only in `results/retried/`, the earlier routes in
 `results/unpinned/`. `actual` r1–r3, `normcap-r1` and two attempts of `healthchecks-r1` ran on Modal's live worker, the
 rest in a cloud session with the same Mukade, key and environment. Every count shows both system messages read
 (`guidance_unread` and `input_unproven` 0 in every case).

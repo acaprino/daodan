@@ -20,12 +20,7 @@ ADR [Read deployment profiles offline with their official tools](../../docs/adr/
   (`examples/getting-started`), `linkerd/linkerd2` `stable-2.14.10` (`charts/`, `viz/charts/`),
   `elastic/cloud-on-k8s` `v2.16.0` (`deploy/`).
 - **Test:** [`tests/test_real_k8s_profiles.py`](../../tests/test_real_k8s_profiles.py), five tests.
-- **Rerun:**
-
-  ```sh
-  modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_real_k8s_profiles.py -q" \
-      --report benchmarks/tool-coverage/results/k8s-profiles.json
-  ```
+- **Run:** [historical launcher](README.md#status), `BUILD_TOOLS` group.
 
 ## Decision rule
 

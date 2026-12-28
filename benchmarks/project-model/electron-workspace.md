@@ -14,22 +14,13 @@ Does an Electron app that lives in one package of a workspace start, so that its
 ## Method
 
 - **Project:** `actual` (`examples/actual`), app in `packages/desktop-electron`.
-- **Run:** [`modal_engine.py`](modal_engine.py) in fixture mode, which runs the pre-map and `dynamic.app.observe`
-  on the folder, with a real Docker engine in a Modal Sandbox VM.
-- **Rerun:**
-
-  ```sh
-  modal run benchmarks/project-model/modal_engine.py --fixture examples/actual --pilot electron \
-      --out benchmarks/project-model/results/explore/engine-electron-actual.json
-  ```
-
-- **Parameters:** `--fixture`, `--pilot`.
+- **Run:** the [historical launcher](README.md#status) ran the pre-map and `dynamic.app.observe`
+  in fixture mode on `examples/actual` with the Electron pilot.
 
 ## Decision rule
 
-The app passes when it reaches the state of a started app with a window. When it does not, the result must be a gap
-with the cause. One project alone changes no code: a correction enters only when the same cause is measured on
-several projects ([corpus-starts.md](corpus-starts.md)).
+Only a start with a window passed. A failed start had to report its cause.
+The original study deferred changes until the [corpus comparison](corpus-starts.md), which never ran.
 
 ## Result
 

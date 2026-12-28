@@ -36,7 +36,7 @@ The behaviour is covered by tests on written fixtures, with no real project:
 - `tests/test_codebase_map_dynamic_app.py`: what the container needs to compile the window, and the deferred gaps
   of the mobile targets.
 
-A measure on a real project would run as [electron-workspace.md](electron-workspace.md) does, with `--pilot tauri`.
+The original [workspace experiment](electron-workspace.md) covered Electron only.
 
 ## Decision rule
 

@@ -1,5 +1,8 @@
 # Map views at scale
 
+The VM comparisons below are historical. Repeating them requires
+[conversion to GitHub Actions](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+
 ## Question
 
 When a filter hides nodes, does the service keep the same connections and supporting edges?
@@ -75,7 +78,7 @@ Timings are diagnostics. Rendering and layout are measured separately below.
 ### Paired projection benchmark
 
 Compare the two projection modules immediately before and after the NetworkX change in one
-Modal container. Both versions use the same 48 inputs above and run once to warm up. Require
+container. Both versions use the same 48 inputs above and run once to warm up. Require
 the expected pairs, one proved arrow per pair, identical supporting edges irrespective of order,
 and zero gaps. Time only `system_levels._contract`. Alternate which version runs first over
 20 rounds. Measure peak Python allocations per call separately with `tracemalloc` after garbage
@@ -85,13 +88,8 @@ For this comparison, investigate a slowdown further if the median time per view 
 20% and 5 ms in at least two projects. Flag an increase in peak allocations of at least 1 MiB
 per view in at least two projects. Report absolute costs as well as ratios for small inputs.
 
-Run from the repository root with both commits available in Git. The launcher exports only
-the two modules and their package initializer from each revision. The container uses the same
-reference data, dependencies and test helpers for both revisions.
-
-```sh
-modal run benchmarks/codebase-explorer/modal_projection.py --out benchmarks/codebase-explorer/results/projection.json
-```
+The [original driver](modal_projection.py) exported the two modules and package initializer from
+each Git revision, keeping reference data, dependencies and test helpers fixed.
 
 In the [14 December 2026 run](https://modal.com/apps/alfio-caprino/main/ap-VwypoSzcgLoCX2atZ8oN5i)
 both revisions returned all 1,153 expected pairs with identical proof sets and zero gaps.
@@ -123,9 +121,9 @@ Run the same two batches of 2,500 graphs, the traced bidirectional chain, a chai
 refusals and the shared bottleneck with 12 diamonds on each side. The bottleneck must finish
 within five seconds without a gap. The refused chain must retain all causes in one gap.
 
-```sh
-modal run tests/modal_pytest.py --args "tests/test_map_contraction.py tests/test_graph_algorithms.py tests/test_projection_semantics.py -q -n 4 --durations=15"
-```
+The comparison used [contraction](../../tests/test_map_contraction.py),
+[graph algorithms](../../tests/test_graph_algorithms.py) and
+[projection semantics](../../tests/test_projection_semantics.py) with four pytest workers.
 
 | Test duration in seconds | [develop at 231013c03](https://modal.com/apps/alfio-caprino/main/ap-FGf9tgTgf5vMWSeWGvi9dc) | [Before search pruning](https://modal.com/apps/alfio-caprino/main/ap-c9UqipZ2KIhudnwIWpGowW) | [After pruning](https://modal.com/apps/alfio-caprino/main/ap-ypG39VKtiyHbqZmDj1d5hR) |
 |---|---:|---:|---:|
@@ -172,10 +170,7 @@ The projected arrow keeps all three references.
 | The layout worker and its time budget | `viewer/src/layoutClient.ts` (`createLayoutClient`, 5,000 ms), `viewer/src/layout.worker.ts` (ELK) |
 | The canvas | Sigrid's `GraphCanvas`, used in `viewer/src/explorer.tsx` |
 
-The decisions these measures support are
-[Build the map and its views on the service, draw them with Sigrid's GraphCanvas and ELK, and serve them on one local transport](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md),
-[Build the map and its views on the service, draw them with Sigrid's GraphCanvas and ELK, and serve them on one local transport](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md) and
-[Keep node positions with ELK's interactive layout](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
+See the [map service and layout decision](../../docs/adr/2026-12-12-build-the-map-on-the-service-draw-it-with-graphcanvas-and-elk-and-serve-it-on-one-transport.md).
 
 ## Method
 
@@ -217,11 +212,10 @@ The decisions these measures support are
 - **Rerun.**
 
   ```sh
-  modal run benchmarks/codebase-explorer/modal_page_scale.py --out benchmarks/codebase-explorer/results/page-scale.json
   python tests/fixtures/benchmarks/codebase-explorer/view_scale.py --reps 5
   ```
 
-  The real graphs need Node.js, `playwright-core` and its Chromium, and no Modal:
+  The real graphs need Node.js, `playwright-core` and its Chromium.
 
   ```sh
   python benchmarks/codebase-explorer/page_real.py --rank 5

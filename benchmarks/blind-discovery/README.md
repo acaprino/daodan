@@ -43,15 +43,9 @@ does a model recover when Daodan's App asks it, with nothing but Daodan's MCP se
   `--run-commands` (default `preselected`), `--session-timeout` (seconds of each phase, default 3600), `--out`,
   `--handoff` (where the prepared run is kept on the launching machine, by default `daodan-blind-<case>.tgz` in its
   temporary folder; named with `--handoff` and present, it starts no VM and runs only the sessions again).
-- **Rerun.** The run starts Modal, which is no longer used: the command waits for its
-  [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
-  Sessions run again on a kept handoff start no VM.
-
-  ```sh
-  uv run --with 'modal[api-proxy-support]' modal run benchmarks/blind-discovery/modal_blind.py \
-      --case bank-of-anthos --endpoints janura-bench \
-      --out benchmarks/blind-discovery/results/bank-of-anthos-janura.json
-  ```
+- **Rerun.** The original launcher is retired. A fresh measurement awaits
+  [conversion to GitHub Actions](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+  Preserve the separation between preparation and model access when reusing a handoff.
 
 ## Decision rule
 

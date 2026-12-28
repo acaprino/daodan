@@ -11,8 +11,10 @@ another question first. `hosts` and `stack_review` are out of the analysis until
 
 ## Question
 
-If the model were switched off at step 4, which concrete results would be lost? For each of its four calls (`daodan.ui`,
-`runnable`, `stack_review`, `hosts`) the outcome is keep, redesign or remove. The benchmark recommends, the owner decides.
+Which facts does each request add to the tools' results, which correct answers does it
+lose, and what evidence would improve it? Start with [interface and module results](#in-the-container),
+then compare [technology roles](#does-the-source-of-a-use-show-the-role) and
+[service addresses](../service-hosts/README.md#what-does-the-configuration-value-add).
 
 **Example.** The shop has a web storefront and an API. The tools already know that the storefront is a React app, so a
 model that says «web» adds nothing. If the tools know nothing of the admin panel and the model names it, switching the
@@ -377,6 +379,10 @@ gh workflow run windows-containers.yml --ref develop -f stack_case=healthchecks 
 **Captures, 28 December 2026, no model.** The files are in
 [`stack-review/captures/2026-12-28/`](../stack-review/captures/2026-12-28/), from Daodan `5ab6e8f8`.
 Every shown use has its source. The pairs on Janura have not run.
+
+The workflow reads the original Actions artifacts by run ID. Those expire on
+11 January 2027 between 06:40 and 06:48 UTC. The JSON copies in Git remain available
+for inspection. After expiry the current workflow requires a fresh capture.
 
 | Project | Index | Uses shown, assigned + not | Labelled roles, B / D | Rule right, B / D | Calls of D |
 | --- | --- | ---: | ---: | ---: | ---: |

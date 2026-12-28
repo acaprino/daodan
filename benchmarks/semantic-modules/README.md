@@ -2,8 +2,10 @@
 
 ## Status
 
-Measured on 28 December 2026, with the rule published before any verdict. `every` is the request, from the names of the files alone, and the
-map can draw its list as it is. Nothing in `daodan/` asks it yet.
+**Deferred with [map synthesis](../map-synthesis/README.md) until steps 1–8 stabilize.**
+The 28 December 2026 experiment used file names alone for `every`. The 76% coverage
+reported below is under review. Recount against the original rule before deciding
+whether the two-thirds threshold holds. No functional grouping is enabled by this study.
 
 ## Question
 

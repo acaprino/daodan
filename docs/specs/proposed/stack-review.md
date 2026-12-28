@@ -2,20 +2,15 @@
 
 [Specifications](../README.md#implemented-experiments) · [Stack recognition](../../architecture/steps/03-recognize-stack.md) · [Module discovery](../../architecture/steps/04-find-modules.md)
 
-The [proposed revision](stack-review-indice.md) pairs each declaration with an indexed
-use in its module. See the [Windows comparison](../../../benchmarks/step4-value/resoconto-stack-2026-12-27.md).
+**On request only.** Run `daodan delegate stack_review <manifest.sqlite>` to inspect possible missing
+or conflicting module assignments. The [task](../../../daodan/core/delegated_tasks/README.md#the-stack_review-task)
+leaves the recorded assignments intact. The [decision on step 4](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
+keeps it out of automatic analysis until a revised request has been evaluated.
 
-**On request only.** No step asks this review ([ADR](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
-With an engine configured the task uses all three [guidance sources](../../reference/upstream-repositories.md).
-Otherwise it writes a stub and makes no model call. Run the [delegated task](../../../daodan/core/delegated_tasks/README.md#the-stack_review-task)
-separately with `daodan delegate stack_review <manifest.sqlite>`. Suggestions never change the recorded assignments.
-
-The default was enabled on 18 December 2026 before the [benchmark results](../../../benchmarks/stack-review/README.md#result)
-were available. Neither the review nor the added guidance met the [decision rule](#decision-rule).
-On 27 December 2026 the owner switched it off, on the [measure of the four calls of step 4](../../../benchmarks/step4-value/README.md).
-
-Which technologies might Daodan have missed or assigned to the wrong module? Show the evidence
-for each proposed correction so a person can judge it.
+The [original comparison](../../../benchmarks/stack-review/README.md#result) varied the instructions.
+Only one of 132 labelled errors reached the model. The [proposed revision](stack-review-indice.md)
+pairs each declaration with an indexed use. The [new comparison](../../../benchmarks/step4-value/README.md#does-the-source-of-a-use-show-the-role)
+asks whether showing the code around a use helps identify its role.
 
 ## Example · Does the API need Redis?
 
@@ -38,8 +33,8 @@ that Redis ran.
 
 [Step 3](../../architecture/steps/03-recognize-stack.md) runs Stack Analyzer and writes
 `stack.json`. Its `declared` and `mentioned` signs have different meanings. [Step 4](../../architecture/steps/04-find-modules.md)
-assigns evidence to modules. The [hosts review](../../../daodan/core/delegated_tasks/README.md#the-hosts-task)
-classifies HTTP(S) sites. The stack reviewer then reads the module assignments and their evidence.
+assigns evidence to modules. The stack reviewer reads these assignments and their evidence.
+The [hosts review](../../../daodan/core/delegated_tasks/README.md#the-hosts-task) independently classifies HTTP(S) sites.
 
 By then Daodan knows which workspace owns a declaration.
 The review cannot recover a build reader that Step 3 did not select during the same analysis.
@@ -52,10 +47,6 @@ Step 4    premap.json + modules.json + technologies.json
               ├── existing consumers continue unchanged
               └── on request: open questions → model → check citations → stack-review-box.json
 ```
-
-The [pipeline contract](../pipeline-contract.md#the-nine-steps) keeps its nine steps. The first
-consumer is the person inspecting a review. A later experiment may offer checked proposals to
-the module planner as questions. That requires a separate execution comparison.
 
 ## What Daodan sends
 
@@ -179,17 +170,15 @@ retain their own scope.
 
 ## Decision rule
 
-The [benchmark](../../../benchmarks/stack-review/README.md) records the cases, labels, limits and scoring script.
-The following protocol was set before the model runs. Start with `actual`, `healthchecks`, `paperless-ngx`,
-`normcap`, `atuin` and `alacritty` at their [reference commits](../../reference/reference-corpus.md).
-Freeze expected module, technology or component, scope and supporting sites by reading the pinned
-sources independently. Include omissions, wrong assignments and controls for both correct presence and correct absence.
-An absent label is unscored. Report how many cases lack labels.
+This rule applies to the [18 December 2026 benchmark](../../../benchmarks/stack-review/README.md#method)
+with six projects and independently labelled sites. Its letters refer to the instructions used then.
+The [indexed evidence comparison](../../../benchmarks/step4-value/README.md#does-the-source-of-a-use-show-the-role)
+has its own variants and decision rule.
 
 | Arm | Inputs |
 | --- | --- |
-| A | Today's deterministic assignments and gaps |
-| B | A plus the proposed reviewer with only the task contract |
+| A | The frozen assignments and gaps from the tools |
+| B | A plus the reviewer with only the task contract |
 | C | B plus the three candidate instructions |
 
 Use the same snapshots and labelled cases throughout. Fix the model, settings, selected questions,

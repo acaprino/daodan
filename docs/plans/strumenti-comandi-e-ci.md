@@ -1,17 +1,17 @@
-# Roadmap futura degli strumenti per i comandi di build, test, avvio e CI
+# Strumenti per i comandi di build, test, avvio e CI
 
 [Roadmap generale](../roadmap.md) · [Tecnologie supportate](../technology-support.md) · [Task runner](../reference/build-tools/families/task-runners.md) · [Playbook degli strumenti](../reference/tool-playbook.md)
 
-**Proposta del 26 dicembre 2026, fuori dalle wave attive.** Prima rendere visibili le pipeline ignorate,
-poi seguire gli script fino ai comandi di build, test e avvio. Le **79 voci** comprendono le 72 del
-catalogo iniziale e [sette approfondimenti](#9-sette-approfondimenti). I numeri identificano le voci
+**Catalogo del 26 dicembre 2026.** I dieci lotti descrivono l’ordine iniziale delle prove.
+Gli aggiornamenti nelle sezioni dei singoli strumenti indicano quali lettori sono entrati in Daodan.
+Le **79 voci** comprendono le 72 del catalogo iniziale e
+[sette approfondimenti](#9-sette-approfondimenti). I numeri identificano le voci
 anche quando cambia la priorità. La base di riferimento è
 [Daodan a `915a17a3c`](https://github.com/acaprino/daodan/tree/915a17a3c027564ae9bcd7519a0b4577f323c640),
 che già legge dichiarazioni di Make, Just, Task, mise, Poe the Poet, GitHub Actions, GitLab CI e SourceHut Builds.
 
-**Esempio.** Il negozio esegue `pytest` in un `Jenkinsfile`. Oggi il file manca dall’inventario dello snapshot
-e Daodan non segnala che la pipeline resta da leggere. Con il primo lotto la persona vedrebbe il percorso e
-l’avviso `ci_not_read`. Per ricavare il comando servirebbe ancora leggere la pipeline.
+**Esempio.** Il negozio esegue `pytest` in un `Jenkinsfile`. Dopo il primo lotto Daodan mostra il
+percorso e l’avviso `ci_not_read`. Per estrarre il comando serve ancora un lettore della pipeline.
 
 ## Dieci lotti prioritari
 
@@ -79,40 +79,19 @@ prima di promuovere il lotto. Per la sola visibilità vale la [prova del primo l
 
 ## 1. Sistemi CI/CD
 
-[Il lettore CI](../../daodan/core/premap/renovate.py) riconosce i workflow in `.github/workflows/`,
-`.forgejo/workflows/` e `.gitea/workflows/`, `.gitlab-ci.yml` e i manifesti SourceHut `.build.yml` e `.builds/*.{yml,yaml}`. Per le altre CI, `_other_ci`
-confronta i percorsi con i [pattern di Renovate](../../daodan/data/ci-managers.json), anche in alcune cartelle
-nascoste fuori dallo snapshot. L’avviso invita a controllare comandi e servizi a mano.
+Il [lettore CI](../../daodan/core/premap/renovate.py) riconosce i workflow di GitHub, Forgejo e Gitea,
+`.gitlab-ci.yml` e i manifesti SourceHut `.build.yml` e `.builds/*.{yml,yaml}`.
 
-**Esempio.** Se il negozio traccia `Jenkinsfile` in Git, l’[indice dei file per il modello](../../daodan/core/delegated_tasks/commands.py)
-può includerlo come testo anche se manca dal [registro dei formati](../../daodan/formats/data/file-formats.json).
-Senza quell’elenco Git viene meno questa possibilità. In entrambi i casi il gestore Jenkins di Renovate cerca
-`plugins.txt`, `plugins.yml` e `plugins.yaml`, quindi il nome `Jenkinsfile` non produce l’avviso.
+**Lotto 1 · Visibilità.** Per le altre CI, Daodan usa i [pattern di Renovate](../../daodan/data/ci-managers.json)
+e `CI_PIPELINE_PATTERNS`. Gli otto servizi privi di avviso nella base erano Jenkins, Tekton,
+AppVeyor, AWS CodeBuild, Cirrus CI, Semaphore, Concourse e TeamCity.
 
-Le 18 voci della tabella raggruppano **21 servizi**. Per i percorsi indicati, 13 servizi hanno un
-pattern per `ci_not_read`. Gli **otto senza avviso** sono Jenkins, Tekton, AppVeyor, AWS CodeBuild,
-Cirrus CI, Semaphore, Concourse e TeamCity. La ricognizione iniziale su 26 file riferiva nove CI
-segnalate. Per confrontare quel risultato con i pattern disponibili occorre conservare e ripetere
-la prova sugli stessi file.
-
-**Prova di accettazione del primo lotto.** Verificare separatamente inventario e avviso, con e senza elenco
-Git. Ogni pipeline riconosciuta e non letta deve avere un solo `ci_not_read` con il percorso. Una pipeline
-già letta e un file estraneo non devono riceverlo. Rispettare le esclusioni del progetto. Dove i pattern
-[estratti da Renovate](../../benchmarks/minimum-product/ci_managers.py) mancano, documentare la fonte
-del rilevamento e rivedere la [decisione sulle CI](../adr/2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md)
-prima di estenderla.
-
-**Stato del Lotto 1 (visibilità e `ci_not_read`).** Con `Jenkinsfile` in `manifests`, `.groovy` in `documents`, le
-cartelle nascoste CI in `read_dot_directories` ([`file-formats.json`](../../daodan/formats/data/file-formats.json)),
-`.teamcity/` registrato a livello di file (`language` `None`), l’inclusione di `renovate.unread_ci_file` negli indici
-[`evidence`](../../daodan/core/delegated_tasks/commands.py) e [`module_commands`](../../daodan/core/delegated_tasks/module_commands.py)
-e la tabella dichiarativa `CI_PIPELINE_PATTERNS` in [`renovate.py`](../../daodan/core/premap/renovate.py)
-(`ci-prerequisites-v13`), tutti i 21 servizi delle voci 1–18 entrano nello snapshot e nelle evidenze per il modello con
-e senza Git ed emettono un solo `ci_not_read` per file non letto, senza falsi positivi sulle tre CI già lette né su
-`plugins.txt`, `action.yml`, `project.toml`, Compose, Kubernetes o Helm ([matrice di test](../../tests/test_findings_ci.py)). Il riconoscimento in Stack Analyzer resta
-invariato e l’estrazione programmatica dei comandi dalle pipeline non lette resta aperta per i lotti successivi
-(la colonna *Stato attuale per questi file* nella tabella seguente fotografa la base `915a17a3c` prima del Lotto 1).
-Dopo il Lotto 9 i servizi della matrice sono 19: Forgejo e Gitea Actions sono passate tra le CI lette.
+La [matrice](../../tests/test_findings_ci.py) verifica l’inventario e le evidenze per il modello
+con e senza Git. Conta un solo `ci_not_read` per file riconosciuto ma non letto. Esclude i file
+estranei, i percorsi esclusi dal progetto e le pipeline già lette. Dopo il lotto 9 restano 19 servizi
+nella matrice dei file non letti su 21 iniziali. Per aggiungere un percorso confrontare
+i [pattern estratti](../../benchmarks/minimum-product/ci_managers.py) con la
+[decisione sulle CI](../adr/2026-12-21-preserve-ci-alternatives-and-report-unread-configuration.md).
 
 **Stato del Lotto 9 (Forgejo Actions e Gitea Actions, voci 2 e 3).** Il lettore dei workflow di GitHub legge anche i
 file YAML nella radice di `.forgejo/workflows/` e `.gitea/workflows/` (`WORKFLOW_FOLDERS` in
@@ -151,7 +130,7 @@ libreria esterna mancano dal repository.
 - **Dato esterno** indica una lacuna da dichiarare quando la configurazione vive altrove, comprese librerie
   condivise, credenziali e macchine definite solo sul server CI.
 
-| # | Servizio | File o percorso | Stato attuale per questi file | Via da valutare |
+| # | Servizio | File o percorso | Situazione iniziale a `915a17a3c` | Via da valutare |
 | ---: | --- | --- | --- | --- |
 | 1 | Jenkins | `Jenkinsfile`, `.jenkins/` | [Regola di stack](../../stack-analyzer/src/rules/ci/jenkins.ts) presente. `Jenkinsfile` fuori dallo snapshot e senza avviso | Script per il dichiarativo, modello per Groovy imperativo, dato esterno per librerie remote |
 | 2 | Forgejo Actions | `.forgejo/workflows/*.{yml,yaml}` | `ci_not_read` tramite `github-actions`. Manca una regola Forgejo | Script con il lettore Actions |

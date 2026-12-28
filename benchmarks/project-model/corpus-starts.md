@@ -2,7 +2,8 @@
 
 ## Status
 
-Not measured. No run has been made and no results file exists.
+No run took place under this proposal. For later measurements use the
+[runtime catalogue](../module-runtime/README.md) and [five-project pilot](../minimum-product/pilot.md).
 
 ## Question
 
@@ -15,15 +16,8 @@ How many projects of `examples/` does Daodan start, and for which causes do the 
 
 ## Method
 
-[`modal_engine.py`](modal_engine.py) `--corpus` passes every project of `examples/` that has a `source.json` through
-the product as `--case` does, each in a Modal Sandbox VM of its own (4 CPUs, 16 GB, at most 60 minutes).
-
-```sh
-modal run benchmarks/project-model/modal_engine.py --corpus --parallel 8 \
-    --out benchmarks/project-model/results/explore/corpus-starts.json
-```
-
-**Parameters:** `--parallel` (how many projects at once), `--only a,b` (a subset).
+The [retired launcher](README.md#status) would have assigned four CPUs, 16 GB and
+60 minutes to each pinned project, with up to eight projects at once.
 
 ## Decision rule
 

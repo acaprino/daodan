@@ -54,9 +54,7 @@ of the snapshot, and can it run beside Daodan's call recorders?
   - spans: total, frontiers by class, code attributes (`code.filepath`, `code.lineno`, `code.function`), frontiers
     absent from the static links, frontiers bound to a snapshot site;
   - cost: size of the OpenTelemetry packages on disk and install time.
-- **Rerun.** Not possible while `STOPPED` stands. The command was
-  `PYTHONUTF8=1 PYTHONIOENCODING=utf-8 modal run benchmarks/frontiers/modal_frontiers.py`, with `--cases` to name a
-  subset and `--out` for the results file.
+- **Rerun.** Disabled. The archived driver and fixture inputs document the rejected approach.
 
 ## Decision rule
 

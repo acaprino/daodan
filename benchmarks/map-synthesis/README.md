@@ -2,7 +2,10 @@
 
 ## Status
 
-Current. Measured on 27 December 2026 with the Janura model, from 17:00 to 20:20 in Italy. The rule was written before
+Further experiments are deferred with [semantic modules](../semantic-modules/README.md)
+until steps 1–8 stabilize. [Graph assembly](../../docs/architecture/steps/08-assemble-graph.md) continues to run.
+
+Measured on 27 December 2026 with the Janura model, from 17:00 to 20:20 in Italy. The rule was written before
 the counts. The three arms after the first were added during the measure, as written below.
 
 ## Question

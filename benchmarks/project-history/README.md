@@ -47,16 +47,9 @@ does not read it. Every old object is one of these.
 | rewritten | Its line was edited, and its id went on to the only candidate. |
 | ended | Its line was edited or its object is no longer in the flows, and its id ended. |
 
-The engine links, the routes Noir declares and the framework tools need Daodan's container, so these records do not have
-them. `modal_revisions.py` maps the same commits with those analyzers, one VM per commit. It has not been run: it starts
-Modal, which is no longer used, and waits for its [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal):
-
-```bash
-uv run --with 'modal[api-proxy-support]' modal run benchmarks/project-history/modal_revisions.py \
-    --case linkding --clone <clone with both commits> --out <folder>
-```
-
-Repeat it with `--case actual`. It writes `<folder>/<case>.json`, which `revisions.py measure <file>` reads.
+The records exclude engine links, Noir routes and framework tools. The full comparison for Linkding
+and Actual never ran. It needs one Kiri environment per revision and
+[conversion to GitHub Actions](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 ### Controlled shift
 

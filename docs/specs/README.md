@@ -27,24 +27,24 @@ and [planned work on dependency security](../plans/prodotto-minimo/piano.md#09-s
 
 ## Implemented experiments
 
-[AI stack review](proposed/stack-review.md) can flag missing or conflicting technology assignments. It runs only on
-request, with `daodan delegate stack_review`. Its [benchmark](../../benchmarks/stack-review/README.md#result)
-did not establish an improvement under the stated decision rule.
+| Available today | What is still being evaluated |
+|---|---|
+| [AI stack review](proposed/stack-review.md) flags possible assignment errors on request. | The [original comparison](../../benchmarks/stack-review/README.md#result) found no gain. The [current comparison](../../benchmarks/step4-value/README.md#does-the-source-of-a-use-show-the-role) varies the evidence for each package's role. |
+| [Service addresses](../../daodan/core/delegated_tasks/README.md#the-hosts-task) can also be reviewed on request. | [Selecting configuration values](../../benchmarks/service-hosts/README.md#what-does-the-configuration-value-add) for each caller without human hints. |
+| [Uncertain paths](proposed/uncertain-paths.md) are available through `codebase_map_trace` with `uncertain=true`. | Whether the alternatives and their evidence help a model explain the path. |
 
 ## Proposed
 
-Each proposal distinguishes current behaviour from work still under evaluation. A proposal says what Daodan
-would do. Its implementation plan, where there is one, is the page of the same name in [`docs/plans/`](../plans/),
-and its state is one row of the [roadmap](../roadmap.md#stato-generale-dei-filoni).
+The [roadmap](../roadmap.md) tracks priorities and results. The proposals below describe possible changes
+to the current contracts.
 
 | Proposal | Proposes |
 |---|---|
 | [Indexed evidence for module technologies](proposed/stack-review-indice.md) | Link declarations and indexed references before asking about a package's role. Keep registry matches separate. [Measurements](../../benchmarks/step4-value/resoconto-stack-2026-12-27.md) |
-| [AI in one forward analysis](proposed/ia-revisione-cumulativa.md) | Build the complete deterministic graph in steps 1–5, ask static classifications once at step 6, project minimal verifiable subgraphs (Tarjan + BFS, 1-hop slicing, Budgeted Maximum Coverage, U-shaped layout) in steps 6–8, and measure afterwards. Compare with [two passes](proposed/ia-due-passate.md). [Implementation plan](../plans/ia-revisione-cumulativa.md) |
+| [AI in one forward analysis](proposed/ia-revisione-cumulativa.md) | Ask for static classifications after step 6 has found the entry points. Compare with [two passes](proposed/ia-due-passate.md). [Implementation plan](../plans/ia-revisione-cumulativa.md) |
 | [Version compatibility by operation](proposed/compatibilita-versioni.md) | Show evidence and limits for the versions used by each module. Flag upstream changes for review. [Implementation plan](../plans/compatibilita-versioni.md) |
 | [Project guide and review decisions](proposed/guida-e-review.md) | Read a flow through its graph, cards and evidence, then use Mxplain on a single review finding and record a decision. [Implementation plan](../plans/guida-e-review.md) |
-| [Reviewing by property](proposed/review-by-property.md) | Give each review job the relations the map joins by a key as properties to verify, with a verdict for each and a count beside the files; built only if the benchmark's causes ask for it |
-| [Investigating uncertain paths](proposed/uncertain-paths.md) | Give an LLM a bounded subgraph with the alternatives and their evidence, using 0–1 BFS |
+| [Reviewing by property](proposed/review-by-property.md) | Ask for a verdict on each relation joined by a key if the benchmark warrants it. |
 | [Access and credentials](proposed/access-and-credentials.md) | Recognizing access barriers from protocol signals, passing them the project's way first, then with test credentials a person gives |
 | [ZAP passive scan](proposed/zap-passive-scan.md) | A passive proxy inside Kiri. Live capture remains disabled. The [project file](project-file.md#technical_records) defines the saved evidence Daodan can read today. [Implementation plan](../plans/zap-passive-scan.md) |
 | [Progress the tools declare](proposed/avanzamento-degli-strumenti.md) | The tools, steps and runs that do not say yet how far they are, and when to add them. The contract and the readers of the others are in the code |
