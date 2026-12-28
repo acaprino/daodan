@@ -145,6 +145,40 @@ def test_identical_calls_cost_nothing_and_a_new_component_is_not_a_registry_hit(
     assert control["direct"]["false_addition"] == 1
 
 
+def answer_stats(data: dict, labels: list, base: dict, given: dict, results: list, calls: list, elapsed: int) -> dict:
+    gaps = [gap["kind"] for result in results for gap in result["gaps"]]
+    failed = (len(results) != len(given["calls"]) or len(calls) != len(results) or
+              any(result["state"] != "ran" for result in results) or any(kind in FAILED for kind in gaps))
+    stats = {"calls": len(calls), "gaps": sorted(set(gaps))}
+    if failed:
+        return {**stats, "failed": True, "attempts": diagnostics(calls)}
+    proposals = [p for result in results for p in result["output"]["proposals"]]
+    run = {"state": "ran", "output": {"proposals": proposals}, "calls": calls, "ms": elapsed}
+    stats.update(score.run_score(data, labels, base, run))
+    stats["roles"] = roles(data, labels, base, given, proposals)
+    if not all("cost_usd" in c for c in calls):
+        stats["cost_usd"] = None
+    return stats
+
+
+def test_replay_reports_the_outcome_of_all_calls():
+    data = {"modules": {}}
+    given = {"calls": [{"module": "m", "sites": [], "questions": []}] * 2}
+    completed = {"state": "ran", "gaps": [], "output": {"proposals": []}}
+    base = score.baseline(data, [])
+    calls = [{"input_tokens": 2}, {"input_tokens": 3}]
+
+    ok = answer_stats(data, [], base, given, [completed, completed], calls, 10)
+    assert not ok["failed"] and ok["tokens_in"] == 5
+    stopped = {"state": "ran", "gaps": [{"kind": "box_engine_failed"}]}
+    failed = answer_stats(data, [], base, given, [completed, stopped], calls, 10)
+    assert failed["failed"] and "roles" not in failed
+    assert answer_stats(data, [], base, given, [completed], calls[:1], 10)["failed"]
+    assert answer_stats(data, [], base, given, [completed, completed], calls[:1], 10)["failed"]
+    skipped = {"state": "skipped", "gaps": []}
+    assert answer_stats(data, [], base, given, [completed, skipped], calls, 10)["failed"]
+
+
 @pytest.fixture(scope="module")
 def replay():
     if os.getenv("DAODAN_LIVE_LLM") != "1":
@@ -201,19 +235,7 @@ def test_live_index(replay, trial, arm, monkeypatch, tmp_path):
         if any(gap["kind"] in FAILED for gap in results[-1]["gaps"]):
             break
     elapsed = round((time.perf_counter() - started) * 1000)
-    gaps = [gap["kind"] for result in results for gap in result["gaps"]]
-    failed = (any(result["state"] != "ran" for result in results) or len(calls) != len(given["calls"]) or
-              any(kind in FAILED for kind in gaps))
-    stats = {"case": data["case"], "index": data["index"], "trial": trial, "arm": arm, "calls": len(calls),
-             "gaps": sorted(set(gaps)), "failed": failed, "effort": engine.effort}
-    if failed:
-        stats["attempts"] = diagnostics(calls)
-    else:
-        proposals = [p for result in results for p in result["output"]["proposals"]]
-        stats.update(score.run_score(data, labels, base, {"output": {"proposals": proposals}, "calls": calls,
-                                                          "ms": elapsed}))
-        stats["roles"] = roles(data, labels, base, given, proposals)
-        if not all("cost_usd" in c for c in calls):
-            stats["cost_usd"] = None
+    stats = {"case": data["case"], "index": data["index"], "trial": trial, "arm": arm, "effort": engine.effort,
+             **answer_stats(data, labels, base, given, results, calls, elapsed)}
     print("STACK-ANSWERS", json.dumps(stats), flush=True)
-    assert not failed
+    assert not stats["failed"]

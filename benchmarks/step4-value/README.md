@@ -395,6 +395,10 @@ carry questions that B's budget leaves out, four labelled ones on Healthchecks a
 NormCap. The decision above is unchanged. Report the questions both arms ask as well, because
 B cannot answer the others.
 
+**Example.** A module needs two calls. If both finish and pass the checks, the scorer
+receives one completed result with both sets of proposals. If one call is missing or
+fails, the log reports the attempts and the pair has no score.
+
 ### `hosts`
 
 The answer goes to `technologies.runtime_stack`, read by the MCP server and the command line only. It cannot add a service
