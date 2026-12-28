@@ -1,0 +1,273 @@
+{
+ "case": "robot-shop",
+ "modules": [
+  {
+   "name": "Product catalogue",
+   "kind": "feature",
+   "does": "Lists the products by category, finds them by words and shows the page of each one with its price and stock.",
+   "inside": null,
+   "files": [
+    "catalogue/server.js",
+    "mongo/catalogue.js",
+    "web/static/product.html",
+    "web/static/search.html"
+   ],
+   "may": [
+    "web/static/js/controller.js",
+    "web/static/index.html",
+    "web/static/css/style.css",
+    "web/static/images/"
+   ],
+   "seen_at": [
+    "catalogue/server.js:82",
+    "catalogue/server.js:140",
+    "web/static/index.html:40",
+    "web/static/js/controller.js:23"
+   ]
+  },
+  {
+   "name": "User accounts",
+   "kind": "feature",
+   "does": "Registers and logs in shoppers, gives each anonymous visitor a number and keeps the order history of every user.",
+   "inside": null,
+   "files": [
+    "user/server.js",
+    "mongo/users.js",
+    "web/static/login.html"
+   ],
+   "may": [
+    "web/static/js/controller.js",
+    "web/static/css/style.css"
+   ],
+   "seen_at": [
+    "user/server.js:118",
+    "user/server.js:148",
+    "user/server.js:237",
+    "web/static/index.html:32"
+   ]
+  },
+  {
+   "name": "Shopping cart",
+   "kind": "feature",
+   "does": "Keeps what each shopper wants to buy, with quantities, tax and total, until the order is paid.",
+   "inside": null,
+   "files": [
+    "cart/server.js",
+    "web/static/cart.html"
+   ],
+   "may": [
+    "web/static/js/controller.js",
+    "web/static/index.html",
+    "web/static/product.html",
+    "web/static/css/style.css"
+   ],
+   "seen_at": [
+    "cart/server.js:139",
+    "cart/server.js:213",
+    "web/static/index.html:33",
+    "web/static/js/controller.js:32"
+   ]
+  },
+  {
+   "name": "Shipping",
+   "kind": "feature",
+   "does": "Looks up the country and city to deliver to, works out distance and cost, and adds the cost to the cart.",
+   "inside": null,
+   "files": [
+    "shipping/",
+    "mysql/scripts/10-dump.sql.gz",
+    "mysql/convert.sh",
+    "web/static/shipping.html"
+   ],
+   "may": [
+    "cart/server.js",
+    "web/static/js/controller.js",
+    "web/static/js/auto-complete.js",
+    "web/static/css/auto-complete.css"
+   ],
+   "seen_at": [
+    "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:87",
+    "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:108",
+    "shipping/src/main/java/com/instana/robotshop/shipping/Controller.java:131",
+    "web/static/js/controller.js:35"
+   ]
+  },
+  {
+   "name": "Product ratings",
+   "kind": "feature",
+   "does": "Takes votes from one to five for a product and gives back their average and number.",
+   "inside": null,
+   "files": [
+    "ratings/",
+    "mysql/scripts/20-ratings.sql"
+   ],
+   "may": [
+    "web/static/product.html",
+    "web/static/js/controller.js",
+    "web/static/css/style.css"
+   ],
+   "seen_at": [
+    "ratings/html/src/Controller/RatingsApiController.php:42",
+    "ratings/html/src/Controller/RatingsApiController.php:76",
+    "web/static/product.html:11",
+    "web/static/js/controller.js:218"
+   ]
+  },
+  {
+   "name": "Payment",
+   "kind": "feature",
+   "does": "Checks a cart and takes its payment, gives the order its number, puts it on the queue and empties the cart.",
+   "inside": null,
+   "files": [
+    "payment/payment.py",
+    "payment/rabbitmq.py",
+    "payment/payment.ini",
+    "web/static/payment.html"
+   ],
+   "may": [
+    "web/static/js/controller.js",
+    "web/static/css/style.css"
+   ],
+   "seen_at": [
+    "payment/payment.py:54",
+    "web/static/payment.html:31",
+    "web/static/js/controller.js:38"
+   ]
+  },
+  {
+   "name": "Order dispatch",
+   "kind": "feature",
+   "does": "Takes each paid order from the queue and passes it on for processing.",
+   "inside": null,
+   "files": [
+    "dispatch/main.go"
+   ],
+   "may": [
+    "payment/rabbitmq.py"
+   ],
+   "seen_at": [
+    "dispatch/main.go:219",
+    "dispatch/main.go:158",
+    "docker-compose.yaml:132"
+   ]
+  },
+  {
+   "name": "Store front",
+   "kind": "component",
+   "does": "Is the shop as it opens in the browser: the menu and search box around every page, the home page, the routes between pages, the look and the state they share.",
+   "inside": null,
+   "files": [
+    "web/static/index.html",
+    "web/static/js/controller.js",
+    "web/static/css/style.css",
+    "web/static/splash.html"
+   ],
+   "may": [],
+   "seen_at": [
+    "README.md:86",
+    "web/static/index.html:31",
+    "web/static/js/controller.js:19",
+    "docker-compose.yaml:142"
+   ]
+  },
+  {
+   "name": "Web gateway",
+   "kind": "component",
+   "does": "Is the only door from outside: serves the pages and passes each /api call to the service that answers it.",
+   "inside": "Store front",
+   "files": [
+    "web/default.conf.template",
+    "web/entrypoint.sh"
+   ],
+   "may": [],
+   "seen_at": [
+    "web/default.conf.template:60",
+    "web/entrypoint.sh:42"
+   ]
+  },
+  {
+   "name": "End-user monitoring",
+   "kind": "feature",
+   "does": "Reports page views, sessions and the current user from the browser to Instana when a key and an address are set.",
+   "inside": "Store front",
+   "files": [
+    "web/static/eum-tmpl.html",
+    "web/static/empty.html"
+   ],
+   "may": [
+    "web/entrypoint.sh",
+    "web/static/js/controller.js",
+    "web/static/index.html"
+   ],
+   "seen_at": [
+    "README.md:100",
+    "web/static/eum-tmpl.html:6",
+    "web/entrypoint.sh:15",
+    "web/static/js/controller.js:62"
+   ]
+  },
+  {
+   "name": "Load generator",
+   "kind": "feature",
+   "does": "Acts as one or more shoppers who browse, vote, fill a cart and pay, to give the shop traffic.",
+   "inside": null,
+   "files": [
+    "load-gen/robot-shop.py",
+    "load-gen/entrypoint.sh",
+    "load-gen/load-gen.sh"
+   ],
+   "may": [],
+   "seen_at": [
+    "README.md:97",
+    "load-gen/robot-shop.py:46",
+    "load-gen/load-gen.sh:95"
+   ]
+  }
+ ],
+ "shared": [],
+ "other": [
+  ".env",
+  ".github/",
+  ".gitignore",
+  "LICENSE",
+  "README.md",
+  "pullbaseimages.sh",
+  "docker-compose.yaml",
+  "docker-compose-load.yaml",
+  "DCOS/",
+  "K8s/",
+  "OpenShift/",
+  "Swarm/",
+  "fluentd/",
+  "catalogue/Dockerfile",
+  "catalogue/package.json",
+  "user/Dockerfile",
+  "user/package.json",
+  "cart/Dockerfile",
+  "cart/package.json",
+  "shipping/Dockerfile",
+  "shipping/pom.xml",
+  "shipping/.gitignore",
+  "ratings/Dockerfile",
+  "ratings/html/composer.json",
+  "ratings/html/var/",
+  "payment/Dockerfile",
+  "payment/requirements.txt",
+  "payment/docker-compose.yaml",
+  "dispatch/Dockerfile",
+  "dispatch/docker-compose.yaml",
+  "load-gen/Dockerfile",
+  "load-gen/README.md",
+  "load-gen/build.sh",
+  "load-gen/requirements.txt",
+  "mongo/Dockerfile",
+  "mysql/Dockerfile",
+  "mysql/config.sh",
+  "mysql/scripts/99-finished.sh",
+  "web/Dockerfile",
+  "web/static/js/auto-complete.js",
+  "web/static/css/auto-complete.css",
+  "web/static/images/",
+  "web/static/media/"
+ ]
+}

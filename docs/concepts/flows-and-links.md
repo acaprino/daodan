@@ -337,7 +337,7 @@ combining evidence on the map, weakest first (`node_model.STATUSES`).
 | `uncertain` | Several routes tie for the best match. The map can show each candidate. The candidates of a call the analysis leaves open are in the flow's gaps. |
 | `declared` | A project file states the link. |
 | `observed` | A run supplies the evidence, such as a browser request matched to a route. |
-| `inferred` | A registry or UI detection supplies the relation or one of its endpoints. |
+| `inferred` | A registry, UI detection or a model's answer on a Compose service supplies the relation or one of its endpoints. |
 | `confirmed` | A call resolves unambiguously or exactly one route matches. A rule applied to the code can also establish a link. |
 
 **The endpoints limit the grade.** Daodan takes the weakest of the proposed status and the two endpoint

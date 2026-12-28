@@ -18,8 +18,8 @@ where a person's manual edits live. Nothing here analyses the project: every mod
 ## Contract
 
 **Reads.** The run's `state.json` and snapshot, the module graph, the stack record, the recorded link rules
-(`flow-rules.json`) and the links they give, the `runnable` record, `ui.json`, the card store (`cards.sqlite`), the
-service registry and its marks, the recorded and the declared system map (`system-map.json`,
+(`flow-rules.json`) and the links they give, the `runnable` and `compose_services` records, `ui.json`, the card store
+(`cards.sqlite`), the service registry and its marks, the recorded and the declared system map (`system-map.json`,
 `codebase-system-map.json`), and the project file.
 
 **Writes.**
@@ -69,7 +69,8 @@ has between two nodes: its own, or the weaker node's.
 ### Envelope (`visual.py`)
 
 `build_envelope(run_dir, symbols=True)` collects entities and relations by `ref` (`_collector`), in this order:
-modules with the `runnable` classification and their edges; the stack of each build unit; files and directories from
+modules with the `runnable` classification and their edges, with the Compose service each runs on
+(`compose_services`); the stack of each build unit; files and directories from
 the snapshot's file headers; symbols from the outlines with card freshness and purpose (`_symbols`, skipped with
 `symbols=False`); file relations and resolved calls; external services and technology nodes from the stack record;
 memberships; flows and link relations (`_flows`); devices, applications and screens from `ui.json` (`_ui_nodes`).

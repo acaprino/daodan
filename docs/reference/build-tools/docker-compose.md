@@ -19,7 +19,7 @@ services start in Daodan's pod.
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| 4 `find_modules` | host (`compose.file_services`, `command_nodes._compose`: YAML read as data) and container (`TOOLS["compose"]`, `phase: "execute"`, no container engine inside) | Compose itself merges files and overrides, interpolates variables and resolves dependencies, builds and profiles | `packages` (each service's image as Compose resolves it, at the line that declares it; a value of an environment file stays its variable and gives none), `services` (what a CI step's `up` starts), `starts` with `mode: "image"` for each service with `build:`, `profiles` (one per `--profile`, with `only_in_profile` and `env`), `command_files` (a node `docker compose up <service>` per service) |
+| 4 `find_modules` | host (`compose.file_services`, `command_nodes._compose`: YAML read as data) and container (`TOOLS["compose"]`, `phase: "execute"`, no container engine inside) | Compose itself merges files and overrides, interpolates variables and resolves dependencies, builds and profiles | `packages` (each service's image as Compose resolves it, at the line that declares it; a value of an environment file stays its variable and gives none), `services` (what a CI step's `up` starts), `starts` with `mode: "image"` for each service with `build:`, `units` (one per service, with what it runs: `image`, `build`, `entrypoint`, `command`), `profiles` (one per `--profile`, with `only_in_profile` and `env`), `command_files` (a node `docker compose up <service>` per service) |
 | 6 `find_entry_points` | host | each configured service is a declared process start | rows `compose.services` (`flow_entries.py`) |
 | 7 `run_and_observe` | host for published examples, container for the run | Compose reads environment files. Daodan [starts services in its pod](../../adr/2026-12-22-run-ci-and-compose-services-with-their-consuming-modules.md) beside the tests and the app | environment choices, service rows in the run's record and started apps |
 | 8 `assemble_graph` | host | Compose profiles scope edges and flows, as the [family](families/kubernetes-profiles.md#what-a-profile-contributes-to-the-map) | as the family, without workloads, Services or artifacts |
@@ -31,6 +31,10 @@ commands on that line leave the interpreter unknown.
 Each service in a resolved primary Compose model is a module. A `depends_on` declaration gives one
 dependency within that stack. Both ends show the same declaration, outgoing on the consumer and incoming
 on its dependency. Reading the model runs no service.
+
+Compose does not say which module of the project a service starts. With an AI profile, step 4
+[asks a model](../../architecture/steps/04-find-modules.md#which-module-each-compose-service-starts-compose_services) and the map
+draws the relation runs on (`on`) from the module to the service.
 
 How step 7 starts them (`container.start_pod`, `container.start_services`):
 

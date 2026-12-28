@@ -27,7 +27,8 @@ SCHEMA = "daodan/box/v1"
 STATES = ("ran", "stub", "failed")
 ENV, ENV_EVERY = "DAODAN_TASK_", "DAODAN_TASK"
 # each task's module: `TASK`, `given`, `project`, `ensure`
-TASKS = {name: f"daodan.core.delegated_tasks.{name}" for name in ("commands", "runnable", "hosts", "stack_review")}
+TASKS = {name: f"daodan.core.delegated_tasks.{name}"
+         for name in ("commands", "runnable", "compose_services", "hosts", "stack_review")}
 GAP_TEXT = 300  # the characters of a message a gap keeps
 CUT = "Mukade says the model's answer was cut before its end: nothing of it is used"
 STOPPED = "the run was cancelled"

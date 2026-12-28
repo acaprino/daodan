@@ -5,7 +5,7 @@
 The [proposed revision](stack-review-indice.md) pairs each declaration with an indexed
 use in its module. See the [Windows comparison](../../../benchmarks/step4-value/resoconto-stack-2026-12-27.md).
 
-**On request only.** No step asks this review ([ADR](../../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
+**On request only.** No step asks this review ([ADR](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
 With an engine configured the task uses all three [guidance sources](../../reference/upstream-repositories.md).
 Otherwise it writes a stub and makes no model call. Run the [delegated task](../../../daodan/core/delegated_tasks/README.md#the-stack_review-task)
 separately with `daodan delegate stack_review <manifest.sqlite>`. Suggestions never change the recorded assignments.

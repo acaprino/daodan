@@ -241,16 +241,18 @@ Every model call goes through one adapter, the Mukade CLI
 
 - **A model writes no edge directly.** It writes link rules, module proposals, names, descriptions and proposed
   commands, and Daodan checks the form of each before storing it
-  ([ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)). Two kinds of model
+  ([ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)). Three kinds of model
   output still decide edges of the map, and each such edge says so in its `generators`
   ([ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)):
   - a link rule says which calls are a store access or a route. Daodan's code applies it to the syntax trees, and the
     links it yields have the origin `dedotto` (deduced) and the status `confirmed` unless the match is ambiguous,
     with `generators: ["model"]`;
   - each target the UI detection model names becomes an application node with the status `inferred`, joined to the
-    module of its folder by a `uses` edge that is `inferred` too, with `generators: ["model"]`.
-- **What a model receives.** Prompts built from the map (module summaries, manifests, selected source lines) and the
-  answers of the tools it calls, masked by the secret check for the formats it recognises. In the App, a model reaches
+    module of its folder by a `uses` edge that is `inferred` too, with `generators: ["model"]`;
+  - the answer on [which module a Compose service starts](../architecture/steps/04-find-modules.md#which-module-each-compose-service-starts-compose_services)
+    joins the two with an `on` edge, `inferred` with `generators: ["model"]`.
+- **What a model receives.** Prompts built from the map (module summaries, Compose services, the repository's name at its
+  origin or its folder's name where it has none, manifests, selected source lines) and the answers of the tools it calls, masked by the secret check for the formats it recognises. In the App, a model reaches
   Daodan only through the tools the task names. Daodan's MCP server enforces that list on its side, so the model
   cannot start an analysis or run a command.
 - **Prompt injection.** Daodan does not try to detect instructions hidden in project text. It limits what a model's

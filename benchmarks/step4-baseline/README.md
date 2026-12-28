@@ -36,13 +36,14 @@ case and, the first time, the pinned Stack Analyzer and the Node.js that runs it
   its cause, and `summary.json` lists its case in `incomplete`.
 - **No model.** The process loses every setting of an engine, a profile or a task and every variable that ends like a
   key. Its work folder is a new empty one, so no `settings.sqlite` turns a profile on. After step 4, `ui.json`,
-  `runnable-box.json`, `stack-review-box.json` and `hosts-box.json` must be absent or `stub`, else the case fails.
+  `runnable-box.json`, `compose-services-box.json`, `stack-review-box.json` and `hosts-box.json` must be absent or `stub`,
+  else the case fails.
 - **Resuming.** A case with a record of the same `commit`, `daodan_commit` and `scan_mode` is skipped, unless
   `--force`. A fast capture never replaces a container record. `--cases a,b` and `--shard k/N` choose the cases;
   `--work DIR`, outside the repository, keeps each checkout and snapshot.
 
 **Example.** A computer has a profile saved in Daodan and `DAODAN_ENGINE` set. The capture of a shop starts with
-neither, and its four AI records are stubs. If one said `ran`, the shop would get no record and the line would say
+neither, and its AI records are stubs. If one said `ran`, the shop would get no record and the line would say
 `ModelAnswered`.
 
 ### In Kiri, on GitHub Actions

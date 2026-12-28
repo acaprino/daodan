@@ -165,7 +165,8 @@ export function proofLabel(status: string | undefined, conflict = false, generat
   const sources = status === 'confirmed' && generators?.includes('run')
     ? 'dal codice, con osservazioni in esecuzione' : '';
   return [PROOF[status ?? ''] ?? '', conflict && 'destinazioni in conflitto', sources,
-    generators?.includes('model') && 'regola proposta da IA'].filter(Boolean).join(' · ');
+    // A rule applied to the code gives a confirmed link, a model's own answer an inferred relation.
+    generators?.includes('model') && (status === 'inferred' ? PROVENANCE_LABEL.model : 'regola proposta da IA')].filter(Boolean).join(' · ');
 }
 
 export function stepProofLabel(relation: FlowRelation): string {

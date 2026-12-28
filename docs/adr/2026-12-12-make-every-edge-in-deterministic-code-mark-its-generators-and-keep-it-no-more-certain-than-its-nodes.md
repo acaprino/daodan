@@ -22,7 +22,8 @@ was `confirmed` while the application was `inferred`: the edge claimed more than
 - **A model never writes an edge; Daodan's deterministic code makes every edge.** A model may write link rules
   (`flow-rules.json`, checked by `flows.load_rules` and `flows.validate_rules`), classifications (`source: modello`),
   UI targets (`ui.json`: each a `daodan.ui.UITarget` of a closed kind and surface, its start command checked by
-  `daodan/ui/validate.py`), names, labels and descriptions; each is checked before it is stored. `flows.link_facts`
+  `daodan/ui/validate.py`), the module a Compose service starts (`compose-services-box.json`, checked by
+  `compose_services.check`), names, labels and descriptions; each is checked before it is stored. `flows.link_facts`
   applies the rules, so the same snapshot and rules always give the same links; a route or a store access meets its other end only on a literal key the two share (`link_types.join` for routes). A
   link a rule gives is `confirmed`, with the origin `dedotto`, and says that a model generated it.
 - **Every link carries its `origin`**, how it was found: `diretto` (a call the analyzer resolved), `dedotto` (a join
@@ -46,7 +47,8 @@ was `confirmed` while the application was `inferred`: the edge claimed more than
   registry's classifications (`source: registro`) are Daodan's own and are `analysis`. The steps of a flow
   (`visual._flows`) and the relations of the envelope (`visual._finish_relations`, `visual._link_relations`) call
   the same function. A producer states `generators` itself only where the fact is its own: `visual._ui_nodes`, for
-  what exists because the UI model, or the run that explored the folder, gave a target.
+  what exists because the UI model, or the run that explored the folder, gave a target, and `visual.build_envelope`,
+  for the relation of a module to the Compose service that a model says starts it.
 - **An observed edge adds and never removes a static one.** An end seen in a run answers only a call that neither a
   proven row nor the lexical resolver answers (`edge_view.load_edge_view`). Where a run's edge contradicts a proven
   edge at the same call, both are kept and `assemble_graph` reports `observed-conflict`

@@ -299,6 +299,15 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
             relation(edge["kind"], by_id[edge["source"]], by_id[edge["target"]], edge.get("status", "confirmed"),
                      counts={edge["kind"]: edge.get("evidence_total", len(edge.get("evidence", [])))},
                      evidence=[{"path": site.get("path"), "line": site.get("line")} for site in edge.get("evidence", [])[:20]])
+    # A module runs on the Compose service the model says starts it. The proof is the service's: Compose names no module.
+    from daodan.core.delegated_tasks import compose_services
+    started = compose_services.recorded(manifest)
+    if started.get("state") == "missing" and compose_services.path(manifest).exists():
+        gaps.append({"refs": [], "reason": f"{compose_services.FILE}: unreadable or incompatible version"})
+    for one in (started.get("output") or {}).get("services") or ():
+        if isinstance(one, dict) and one.get("id") in by_id and one.get("module") in by_id:
+            relation("on", by_id[one["module"]], by_id[one["id"]], "inferred", generators=["model"],
+                     evidence=list(entities[by_id[one["id"]]]["evidence"]))
 
     for unit in stack.get("modules", stack["units"]):
         if unit["id"] in by_id:
@@ -465,7 +474,7 @@ def _index_languages(manifest, snapshot_stamp):
 def inputs_stamp(run_dir: Path) -> tuple:
     """The live graph depends on the same evidence and reader versions as its persisted links."""
     from daodan.core import flows
-    from daodan.core.delegated_tasks import runnable as runnable_task
+    from daodan.core.delegated_tasks import compose_services, runnable as runnable_task
     from daodan.core.store_graph import source_stamp
     from daodan.core import technologies
     from daodan.core import ui_context
@@ -480,7 +489,7 @@ def inputs_stamp(run_dir: Path) -> tuple:
     read = [run_dir / "state.json", manifest.with_suffix(".json"), technologies.path(manifest),
             ui_context.path(manifest), manifest.with_name("flow-rules.json"),
             manifest.with_name("system-map.json"), manifest.with_name("flow-cards.json"),
-            runnable_task.path(manifest), card_store.default_cards_path(manifest)]
+            runnable_task.path(manifest), compose_services.path(manifest), card_store.default_cards_path(manifest)]
     for path in read:
         for item in (path, path.with_name(path.name + "-wal")):  # a SQLite store writes its log first
             try:

@@ -35,7 +35,7 @@ Ogni compito interviene una sola volta, quando il grafo delle prove che gli serv
 ```text
 1 → 2 → 3 → 4 → 5               Solo strumenti e compilatori: inventario, AST, stack, pre-map, indici SCIP e incrocio pacchetti
                 ↓
-                6               Strumenti rotte/pagine/siti AST → Punto IA ①: forme ignote, runnable, UI, indirizzi dinamici, conflitti stack
+                6               Strumenti rotte/pagine/siti AST → Punto IA ①: forme ignote, runnable, servizi di Compose, UI, indirizzi dinamici, conflitti stack
                 ↓
                 7               Punto IA ②: piano solo sui moduli senza ricetta ready → Kiri → fatti osservati + revise su errore reale
                 ↓
@@ -49,9 +49,9 @@ Ogni compito interviene una sola volta, quando il grafo delle prove che gli serv
 | 1 · Elenco file | Inventario, lingue ed esclusioni | Nessuno |
 | 2 · Lettura codice | Simboli, import, riferimenti e lacune di lettura | Nessuno |
 | 3 · Stack | Segni tecnologici e host letterali dallo Stack Analyzer | Nessuno |
-| 4 · Moduli | `premap.json`, `modules.json` (struttura) e `technologies.json` | **Nessuno** (oggi esegue qui `runnable` e `daodan.ui` su grafo incompleto; fino al 27 dicembre anche `hosts` e `stack_review`) |
+| 4 · Moduli | `premap.json`, `modules.json` (struttura) e `technologies.json` | **Nessuno** (oggi esegue qui `runnable`, `compose_services` e `daodan.ui` su grafo incompleto; fino al 27 dicembre anche `hosts` e `stack_review`) |
 | 5 · Collegamento chiamate | `engine-edges.sqlite`, archi `imports`/`calls` tra moduli e `indexed_dependencies` (pacchetti dichiarati × file che li importano) | Nessuno |
-| 6 · Punti di ingresso | Rotte, pagine, template, callback desktop e siti AST `://` con le righe delle costanti | **Punto IA ① (fine passo 6):** `classify_entry_shapes` (una volta), `runnable` (una volta, su grafo e ingressi completi), `daodan.ui` (con `premap.starts` e pagine del 6), `stack_review` e il giudizio sugli indirizzi dei servizi, ciascuno con il contesto e la domanda che gli esperimenti del §7.1 scelgono |
+| 6 · Punti di ingresso | Rotte, pagine, template, callback desktop e siti AST `://` con le righe delle costanti | **Punto IA ① (fine passo 6):** `classify_entry_shapes` (una volta), `runnable` (una volta, su grafo e ingressi completi), `compose_services`, `daodan.ui` (con `premap.starts` e pagine del 6), `stack_review` e il giudizio sugli indirizzi dei servizi, ciascuno con il contesto e la domanda che gli esperimenti del §7.1 scelgono |
 | 7 · Avvio e osservazione | Ricette d’avvio, esecuzione in Kiri, `observed-controls.json` e tracce | **Punto IA ②:** `module_commands` in ingresso solo sui moduli con obiettivi privi di ricetta `ready`; `module_commands.revise` solo dopo un fallimento reale in Kiri. Nessun riesame delle classificazioni del 6 |
 | 8 · Grafo e sintesi | Unione deterministica dei collegamenti, percorsi numerati e copertura | **Punto IA ③:** `consolidate_links` su gap raggruppati e slice a 1 hop; `consolidate_system_map` in batch per gruppi di risorse; `consolidate_cards` su spina fino all’effetto e simboli in ordine topologico Tarjan bottom-up |
 | 9 · Dipendenze | Confronto tra versioni registrate e catalogo locale degli avvisi | Nessuno |
@@ -106,7 +106,7 @@ Dalla misura restano due regole permanenti:
 
 ### 1.4 Contratti e decisioni
 
-La proposta aggiorna l’[ADR sui profili](../../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) su un punto preciso: **anche il passo 4 (`find_modules`) diventa puramente meccanico** accanto ai passi 1, 2, 3, 5 e 9, mentre i compiti di classificazione statica si spostano in `FindEntryPoints.run` (passo 6). Restano invariati l’isolamento dei segreti, l’unico trasporto tramite `delegated_tasks.turn` e Mukade ([ADR](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md)), il divieto per il modello di scrivere archi ([ADR](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)), l’obbligo di conferma umana per i comandi `proposto` ([ADR](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)) e la regola che `daodan.ui` parli solo per le interfacce che nomina ([ADR](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)). La nuova decisione è raccolta in [`2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md`](../../adr/2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md).
+La proposta aggiorna l’[ADR sui profili](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) su un punto preciso: **anche il passo 4 (`find_modules`) diventa puramente meccanico** accanto ai passi 1, 2, 3, 5 e 9, mentre i compiti di classificazione statica si spostano in `FindEntryPoints.run` (passo 6). Restano invariati l’isolamento dei segreti, l’unico trasporto tramite `delegated_tasks.turn` e Mukade ([ADR](../../adr/2026-12-27-share-structured-model-calls-across-analysis-tasks.md)), il divieto per il modello di scrivere archi ([ADR](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)), l’obbligo di conferma umana per i comandi `proposto` ([ADR](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)) e la regola che `daodan.ui` parli solo per le interfacce che nomina ([ADR](../../adr/2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)). La nuova decisione è raccolta in [`2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md`](../../adr/2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md).
 
 ## 2. Proprietà dei dati
 
@@ -115,7 +115,7 @@ La proposta aggiorna l’[ADR sui profili](../../adr/2026-12-27-run-configured-a
 Ogni fatto ha un solo proprietario su disco (priorità 1 e 2):
 
 - **Fatti degli strumenti:** `stack.json` (passo 3), `premap.json`, `modules.json` e `technologies.json` (passo 4), `engine-edges.sqlite` (passo 5), `entry-points.json` ed `entry-candidates.json` (passo 6), osservazioni dinamiche e `observed-controls.json` (passo 7), `flow-links.json` (passo 8), `security.json` (passo 9). Conservano sempre lacune e conflitti tra fonti.
-- **Valutazioni IA statiche (scritte a fine passo 6, mai riscritte dopo):** `ui.json`, `runnable-box.json`, `stack-review-box.json` e il record degli indirizzi dei servizi (`hosts-box.json` oggi, i siti dinamici in I2).
+- **Valutazioni IA statiche (scritte a fine passo 6, mai riscritte dopo):** `ui.json`, `runnable-box.json`, `compose-services-box.json`, `stack-review-box.json` e il record degli indirizzi dei servizi (`hosts-box.json` oggi, i siti dinamici in I2).
 - **Regole e sintesi IA (passi 6 e 8):** `flow-rules.json`, `entry-reviews.sqlite`, `system-map.json`, `flow-cards.json` e `cards.sqlite`.
 
 Con IA disabilitata ogni vista in lettura (`technologies.runtime_stack`, `reviewed_modules`, `visual.build_envelope`, `flows.load_rules`, App ed export) ignora qualsiasi record o regola chiesta dall’analisi in corse precedenti, conservando le sole regole fornite. Il passo 9 legge sempre e solo i fatti grezzi degli strumenti.
@@ -143,7 +143,7 @@ La chiave di riuso di ogni record IA comprende: versione del compito e dello sch
 | --- | --- |
 | `daodan/core/graph_algorithms.py` | Unica sede degli algoritmi su grafo con nome ([`algorithms.md`](../../architecture/algorithms.md)): `strongly_connected_components` (Tarjan), `lexicographical_topological_sort` (Kahn), `closure` e `reach_counts` (Purdom), `breadth_first_search` (Moore), `least_cost` (Dijkstra / 0-1 BFS), `pagerank` e il nuovo selettore `budgeted_maximum_coverage` (Khuller, Moss & Naor 1999). |
 | `daodan/core/technologies.py` | Incrociare deterministicamente in `runtime_stack` i pacchetti dichiarati del passo 4 con i riferimenti esterni dell’indice del passo 5 (`engine_pass.indexed_dependencies`), ed esporre in lettura un avvio `ready` della revisione corrente accanto al verdetto di `runnable`. |
-| Compiti del passo 6 (`ui_context`, `runnable`, `stack_review`, indirizzi dei servizi, `classify_entry_shapes`) | Costruire pacchetti essenziali sui fatti completi 1–6 senza mutare i record dei passi 1–5; astenersi a costo zero quando non esistono domande aperte verificabili. |
+| Compiti del passo 6 (`ui_context`, `runnable`, `compose_services`, `stack_review`, indirizzi dei servizi, `classify_entry_shapes`) | Costruire pacchetti essenziali sui fatti completi 1–6 senza mutare i record dei passi 1–5; astenersi a costo zero quando non esistono domande aperte verificabili. |
 | Strumenti del passo 7 (`dynamic`, `module_commands`) | Saltare la pianificazione IA iniziale sui moduli i cui obiettivi hanno già tutti ricetta `ready` verificata; eseguire in Kiri solo scelte ammesse; registrare osservazioni complete e attribuibili. |
 | `daodan/core/graph_consolidation.py` | Applicare slicing a 1 hop, Budgeted Maximum Coverage, batching per gruppi di risorse, spina minima fino all’effetto, ordine topologico Tarjan bottom-up e layout posizionale a U (*Lost in the Middle*), lasciando la costruzione degli archi al codice deterministico. |
 

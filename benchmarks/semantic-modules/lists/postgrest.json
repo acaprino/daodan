@@ -1,0 +1,451 @@
+{
+ "case": "postgrest",
+ "modules": [
+  {
+   "name": "HTTP server",
+   "kind": "component",
+   "does": "Listens on the TCP port or Unix socket, takes each request through the steps that answer it (with CORS and the trace header) and shuts down without cutting the requests in progress.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/App.hs",
+    "src/library/PostgREST/Unix.hs",
+    "src/library/PostgREST/Cors.hs"
+   ],
+   "may": [
+    "src/library/PostgREST/Network.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/App.hs:85",
+    "src/library/PostgREST/App.hs:158",
+    "src/library/PostgREST/Unix.hs:26",
+    "docs/references/http_server.rst:3"
+   ]
+  },
+  {
+   "name": "Command line",
+   "kind": "component",
+   "does": "Reads the options of the postgrest command and runs what they ask: start the server, print the version or an example configuration, dump the configuration or the schema, ask a running server whether it is ready.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/CLI.hs",
+    "src/library/PostgREST/Client.hs"
+   ],
+   "may": [
+    "src/executable/Main.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/CLI.hs:31",
+    "src/library/PostgREST/CLI.hs:127",
+    "src/library/PostgREST/Client.hs:32",
+    "docs/references/cli.rst:3"
+   ]
+  },
+  {
+   "name": "Admin server",
+   "kind": "feature",
+   "does": "Tells operators and orchestrators, on a port of its own, whether the server is alive and ready, and gives them its metrics and its loaded schema cache.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/Admin.hs"
+   ],
+   "may": [
+    "src/library/PostgREST/Client.hs",
+    "src/library/PostgREST/App.hs",
+    "src/library/PostgREST/AppState.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/Admin.hs:24",
+    "src/library/PostgREST/Admin.hs:50",
+    "src/library/PostgREST/Admin.hs:52",
+    "docs/references/admin_server.rst:3"
+   ]
+  },
+  {
+   "name": "Authentication",
+   "kind": "component",
+   "does": "Checks the JSON Web Token of a request (signature, time and audience claims) and finds the database role the request runs as.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/Auth.hs",
+    "src/library/PostgREST/Auth/Jwt.hs",
+    "src/library/PostgREST/Auth/Types.hs",
+    "src/library/PostgREST/Config/JSPath.hs"
+   ],
+   "may": [
+    "src/library/PostgREST/Query/PreQuery.hs",
+    "src/library/PostgREST/Config.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/Auth.hs:24",
+    "src/library/PostgREST/Auth/Jwt.hs:45",
+    "src/library/PostgREST/Auth/Jwt.hs:115",
+    "docs/references/auth.rst:3"
+   ]
+  },
+  {
+   "name": "JWT cache",
+   "kind": "component",
+   "does": "Keeps the tokens already verified, in a bounded cache that evicts with the SIEVE algorithm, so the signature is not checked again on every request.",
+   "inside": "Authentication",
+   "files": [
+    "src/library/PostgREST/Auth/JwtCache.hs",
+    "src/library/PostgREST/Cache/Sieve.hs"
+   ],
+   "may": [
+    "src/library/PostgREST/Observation/JwtCache.hs",
+    "src/library/PostgREST/Metrics/JwtCache.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/Auth/JwtCache.hs:109",
+    "src/library/PostgREST/Auth/JwtCache.hs:68",
+    "src/library/PostgREST/Cache/Sieve.hs:87"
+   ]
+  },
+  {
+   "name": "API requests",
+   "kind": "component",
+   "does": "Reads an HTTP request in the syntax of the API (path, query string, Prefer and Range headers, body) and turns it into the action it asks for, or refuses it.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/ApiRequest.hs",
+    "src/library/PostgREST/ApiRequest/"
+   ],
+   "may": [
+    "src/library/PostgREST/RangeQuery.hs",
+    "src/library/PostgREST/MediaType.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/ApiRequest.hs:111",
+    "src/library/PostgREST/ApiRequest/QueryParams.hs:154",
+    "src/library/PostgREST/ApiRequest/Preferences.hs:129",
+    "docs/explanations/architecture.rst:51"
+   ]
+  },
+  {
+   "name": "Query planning",
+   "kind": "component",
+   "does": "Uses the schema cache to turn a request into an internal plan: which relationships to embed, which function to call, which columns to touch, which format to answer in.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/Plan.hs",
+    "src/library/PostgREST/Plan/"
+   ],
+   "may": [
+    "src/library/PostgREST/MediaType.hs",
+    "src/library/PostgREST/RangeQuery.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/Plan.hs:191",
+    "src/library/PostgREST/Plan.hs:403",
+    "src/library/PostgREST/Plan/Negotiate.hs:56",
+    "docs/explanations/architecture.rst:58"
+   ]
+  },
+  {
+   "name": "SQL generation",
+   "kind": "component",
+   "does": "Writes the SQL that answers a request: the main query built from the plan, the settings set before it and the call to the pre-request function.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/Query.hs",
+    "src/library/PostgREST/Query/"
+   ],
+   "may": [
+    "src/library/PostgREST/Catalog/Query.hs",
+    "src/library/PostgREST/RangeQuery.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/Query.hs:53",
+    "src/library/PostgREST/Query/QueryBuilder.hs:48",
+    "src/library/PostgREST/Query/Statements.hs:91",
+    "docs/explanations/architecture.rst:65"
+   ]
+  },
+  {
+   "name": "Transactions",
+   "kind": "component",
+   "does": "Runs the queries of a request in one transaction with the right access mode and isolation level, reads their results and decides whether it ends in a commit or a rollback.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/MainTx.hs"
+   ],
+   "may": [
+    "src/library/PostgREST/Query/PreQuery.hs",
+    "src/hasql/Hasql/Transaction/Sessions.hs",
+    "src/hasql/Hasql/StatementRunner.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/MainTx.hs:171",
+    "src/library/PostgREST/MainTx.hs:224",
+    "docs/references/transactions.rst:3"
+   ]
+  },
+  {
+   "name": "API responses",
+   "kind": "component",
+   "does": "Turns the result of a request into its HTTP answer: status, headers such as Location and Content-Range, the overrides set by the database, and the body.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/Response.hs",
+    "src/library/PostgREST/Response/GucHeader.hs"
+   ],
+   "may": [
+    "src/library/PostgREST/RangeQuery.hs",
+    "src/library/PostgREST/MediaType.hs",
+    "src/library/PostgREST/ApiRequest/Preferences.hs",
+    "src/library/PostgREST/Response/Performance.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/Response.hs:63",
+    "src/library/PostgREST/Response.hs:242"
+   ]
+  },
+  {
+   "name": "OpenAPI description",
+   "kind": "feature",
+   "does": "Describes the tables, views and functions a client may use as an OpenAPI document, served at the root of the API.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/Response/OpenAPI.hs",
+    "src/library/PostgREST/Catalog/Query.hs",
+    "src/library/PostgREST/Config/Proxy.hs"
+   ],
+   "may": [
+    "src/library/PostgREST/MainTx.hs",
+    "src/library/PostgREST/Query.hs",
+    "src/library/PostgREST/Query/SqlFragment.hs",
+    "src/library/PostgREST/Network.hs",
+    "src/library/PostgREST/Config.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/Response/OpenAPI.hs:52",
+    "src/library/PostgREST/Catalog/Query.hs:62",
+    "docs/references/api/openapi.rst:3"
+   ]
+  },
+  {
+   "name": "Errors",
+   "kind": "component",
+   "does": "Gives every failure, of PostgreSQL or of the server itself, a code, a message, a hint and an HTTP status that the client can act on.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/Error.hs",
+    "src/library/PostgREST/Error/Types.hs"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/library/PostgREST/Error.hs:83",
+    "src/library/PostgREST/Error.hs:533",
+    "src/library/PostgREST/Error/Types.hs:30",
+    "docs/references/errors.rst:3"
+   ]
+  },
+  {
+   "name": "Schema cache",
+   "kind": "component",
+   "does": "Reads from the database catalog the tables, relationships, functions, data representations and media type handlers the API is built on, and holds them in memory.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/SchemaCache.hs",
+    "src/library/PostgREST/Catalog/Relationship.hs",
+    "src/library/PostgREST/Catalog/Representations.hs",
+    "src/library/PostgREST/Catalog/Routine.hs",
+    "src/library/PostgREST/Catalog/Table.hs"
+   ],
+   "may": [
+    "src/library/PostgREST/Catalog/Identifiers.hs",
+    "src/library/PostgREST/Catalog/Query.hs",
+    "src/library/PostgREST/AppState/Reload.hs",
+    "src/library/PostgREST/Metrics/SchemaCache.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/SchemaCache.hs:85",
+    "src/library/PostgREST/SchemaCache.hs:122",
+    "docs/explanations/architecture.rst:72",
+    "docs/references/schema_cache.rst:3"
+   ]
+  },
+  {
+   "name": "Listener and reloading",
+   "kind": "component",
+   "does": "Keeps the running server in step with the database: listens for its notifications, loads the schema cache and the configuration again, and retries until the connection is back.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/AppState/Reload.hs",
+    "src/library/PostgREST/TimeIt.hs",
+    "src/hasql/Hasql/Notifications.hs"
+   ],
+   "may": [
+    "src/library/PostgREST/Debounce.hs",
+    "src/library/PostgREST/AppState.hs",
+    "src/library/PostgREST/AppState/Types.hs",
+    "src/library/PostgREST/Unix.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/AppState/Reload.hs:68",
+    "src/library/PostgREST/AppState/Reload.hs:221",
+    "src/hasql/Hasql/Notifications.hs:82",
+    "docs/references/listener.rst:3"
+   ]
+  },
+  {
+   "name": "Configuration",
+   "kind": "component",
+   "does": "Collects the settings from the file, the environment and the database, checks them and gives the rest of the server one set of values.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/Config.hs",
+    "src/library/PostgREST/Config/Database.hs"
+   ],
+   "may": [
+    "src/library/PostgREST/Config/JSPath.hs",
+    "src/library/PostgREST/Config/Proxy.hs",
+    "src/library/PostgREST/Config/PgVersion.hs",
+    "src/library/PostgREST/AppState/Reload.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/Config.hs:81",
+    "src/library/PostgREST/Config.hs:259",
+    "src/library/PostgREST/Config/Database.hs:95",
+    "docs/references/configuration.rst:3"
+   ]
+  },
+  {
+   "name": "Connection pool",
+   "kind": "component",
+   "does": "Lends open database connections to the requests, makes them wait when all are in use, and closes the old, idle and broken ones.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/AppState/Pool.hs",
+    "src/hasql/Hasql/Pool.hs",
+    "src/hasql/Hasql/Pool/"
+   ],
+   "may": [
+    "src/library/PostgREST/Metrics/Pool.hs"
+   ],
+   "seen_at": [
+    "src/hasql/Hasql/Pool.hs:182",
+    "src/library/PostgREST/AppState/Pool.hs:45",
+    "docs/references/connection_pool.rst:3"
+   ]
+  },
+  {
+   "name": "PostgreSQL client (hasql)",
+   "kind": "component",
+   "does": "Talks to PostgreSQL with the hasql library kept in the repository: opens a connection, prepares and sends statements one by one or in a pipeline, encodes parameters and decodes results.",
+   "inside": null,
+   "files": [
+    "src/hasql/"
+   ],
+   "may": [
+    "src/hasql/Hasql/Pool.hs",
+    "src/hasql/Hasql/Pool/",
+    "src/hasql/Hasql/Notifications.hs"
+   ],
+   "seen_at": [
+    "src/hasql/Hasql/Connection/Core.hs:33",
+    "src/hasql/Hasql/Session/Core.hs:26",
+    "src/hasql/Hasql/Pipeline/Core.hs:15",
+    "postgrest.cabal:66"
+   ]
+  },
+  {
+   "name": "Observability",
+   "kind": "component",
+   "does": "Gives everything that happens in the server one form, an observation that any part can report, and tells the client how long each step of its request took.",
+   "inside": null,
+   "files": [
+    "src/library/PostgREST/Observation.hs",
+    "src/library/PostgREST/Observation/JwtCache.hs",
+    "src/library/PostgREST/Response/Performance.hs"
+   ],
+   "may": [
+    "src/library/PostgREST/App.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/Observation.hs:29",
+    "src/library/PostgREST/Response/Performance.hs:78",
+    "docs/references/observability.rst:3"
+   ]
+  },
+  {
+   "name": "Logging",
+   "kind": "component",
+   "does": "Writes the access log and the server messages from the observations, according to the log level.",
+   "inside": "Observability",
+   "files": [
+    "src/library/PostgREST/Logger.hs",
+    "src/library/PostgREST/Logger/Apache.hs"
+   ],
+   "may": [
+    "src/library/PostgREST/Observation/JwtCache.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/Logger.hs:71",
+    "src/library/PostgREST/Logger/Apache.hs:14",
+    "docs/references/observability.rst:15"
+   ]
+  },
+  {
+   "name": "Metrics",
+   "kind": "component",
+   "does": "Counts and measures, from the observations, the connection pool, the schema cache, the JWT cache and the process, in the format Prometheus reads.",
+   "inside": "Observability",
+   "files": [
+    "src/library/PostgREST/Metrics.hs",
+    "src/library/PostgREST/Metrics/"
+   ],
+   "may": [
+    "src/library/PostgREST/Admin.hs"
+   ],
+   "seen_at": [
+    "src/library/PostgREST/Metrics.hs:46",
+    "src/library/PostgREST/Metrics.hs:74",
+    "src/library/PostgREST/Admin.hs:65",
+    "docs/references/observability.rst:129"
+   ]
+  }
+ ],
+ "shared": [
+  "src/executable/Main.hs",
+  "src/library/PostgREST/AppState.hs",
+  "src/library/PostgREST/AppState/Types.hs",
+  "src/library/PostgREST/Debounce.hs",
+  "src/library/PostgREST/Network.hs",
+  "src/library/PostgREST/Version.hs",
+  "src/library/PostgREST/MediaType.hs",
+  "src/library/PostgREST/RangeQuery.hs",
+  "src/library/PostgREST/Config/PgVersion.hs",
+  "src/library/PostgREST/Catalog/Identifiers.hs"
+ ],
+ "other": [
+  ".github/",
+  "docs/",
+  "nix/",
+  "static/",
+  "test/",
+  "vendor/",
+  ".editorconfig",
+  ".gitattributes",
+  ".gitignore",
+  ".readthedocs.yaml",
+  "BACKERS.md",
+  "CHANGELOG.md",
+  "CODE_OF_CONDUCT.md",
+  "CONTRIBUTING.md",
+  "LICENSE",
+  "README.md",
+  "Setup.hs",
+  "cabal.project",
+  "cabal.project.freeze",
+  "default.nix",
+  "docker-hub-readme.md",
+  "flake.lock",
+  "flake.nix",
+  "fourmolu.yaml",
+  "postgrest.cabal",
+  "shell.nix",
+  "stack.yaml",
+  "stack.yaml.lock"
+ ]
+}

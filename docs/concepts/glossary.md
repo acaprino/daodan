@@ -49,8 +49,8 @@ and stops that branch. See [Where a trace stops](flows-and-links.md#where-a-trac
 [06 · Entry points](../architecture/steps/06-find-entry-points.md).
 
 **Box.** The record of a delegated task, in the format `daodan/box/v1`: its `state` (`ran`, `stub`, `failed`), the
-engine that answered, the checked `output` and the `gaps`. `commands-box.json` and `runnable-box.json`, kept beside
-the snapshot, are boxes. See
+engine that answered, the checked `output` and the `gaps`. `commands-box.json`, `runnable-box.json` and
+`compose-services-box.json`, kept beside the snapshot, are boxes. See
 [AI touchpoints](../architecture/services/ai-touchpoints.md).
 
 **Build unit.** A module that a build tool's manifest declares, such as a `package.json` or a `Cargo.toml`. It is a
@@ -105,9 +105,9 @@ of a run is `ready`, `partial` or `failed`. See [08 · Assemble graph](../archit
 [Declared and proposed modules](modules.md#declared-and-proposed-modules).
 
 **Delegated task.** A judgement Daodan hands to a tool the user configures: a model reached through Mukade.
-Daodan builds the input, fixes the JSON schema of the answer and checks the answer against the project. The two tasks
-are `commands` (how to start and test each module) and `runnable` (how to classify each module). See
-[AI touchpoints](../architecture/services/ai-touchpoints.md).
+Daodan builds the input, fixes the JSON schema of the answer and checks the answer against the project. An analysis asks
+`runnable` (how to classify each module), `compose_services` (which module each Compose service starts) and `commands`
+(how to start and test each module). See [AI touchpoints](../architecture/services/ai-touchpoints.md).
 
 **Delivery, phase file, mirror.** In the Codebase Map plugin, the delivery is the set of artifacts a run declares,
 a phase file is one of its `0N-*.md` documents, and the mirror is the store's copy of the published run. See
@@ -127,7 +127,7 @@ profiles. See [Variants and divergences](../specs/visual-envelope.md#variants-an
 
 **Edge (link, relation).** A connection between two nodes of the map: a containment, an import, a dependency, a call,
 an HTTP call that reaches a route, a write or a read of a store. The edge's kind gives its family (`Struttura`,
-`Dipendenza`, `Comunicazione`, `Flusso`). A model writes no edge directly; the two cases where its output decides
+`Dipendenza`, `Comunicazione`, `Flusso`). A model writes no edge directly; the cases where its output decides
 one, marked by the edge's *Generator*, are in the [safety model](../overview/safety-model.md). See
 [Map model](map-model.md#edges-families-and-kinds), *Provenance* and the
 [ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md).

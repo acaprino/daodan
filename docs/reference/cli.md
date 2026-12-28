@@ -195,8 +195,8 @@ The proxy is described in [Container & Egress](../architecture/services/containe
 
 | Argument or option | Default | Meaning |
 |---|---|---|
-| `TASK` | required | `commands` or `runnable` |
-| `SOURCE` | required | A path ending in `.sqlite` is a snapshot's manifest: the input comes from the analysis's records and the record is kept beside it. Anything else is a JSON input file; `-` is standard input |
+| `TASK` | required | `commands`, `runnable`, `compose_services`, `hosts` or `stack_review` |
+| `SOURCE` | required | A path ending in `.sqlite` is a snapshot's manifest: the input comes from the analysis's records and the record is kept beside it. Anything else is a JSON input file; `-` is standard input. `hosts` and `stack_review` take only a snapshot, without `--root` |
 | `--root DIR` | none | The project folder against which a JSON input is read and checked |
 | `--engine JSON` | `DAODAN_TASK_<TASK>`, then `DAODAN_TASK` | The engine setting for this call |
 | `--input` | off | Print the task's input and ask nothing |

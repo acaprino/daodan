@@ -114,8 +114,12 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 7. **`unread`.** The header counts, by Linguist name and type, the walked files no language reader reads: files of a
    kind the snapshot does not record, and inventoried files with `language: null`. A suffix that several languages
    list stays under the suffix with its `candidates`.
-8. **`git`.** `source_files.git_info` records commit, branch and `dirty`. Where a tracked file declares a Git filter,
-   or Git does not say, `git status` is not run and `dirty` is `null` with `dirty_unknown`.
+8. **`git`.** `source_files.git_info` records commit, branch, `dirty` and `repository`, the repository's name at its
+   origin. Where a tracked file declares a Git filter, or Git does not say, `git status` is not run and `dirty` is `null`
+   with `dirty_unknown`.
+
+   **Example.** The shop was cloned from `https://jane:word@host.example/example/shop.git`. The header says
+   `example/shop`. The host, the user and the password are left out. A clone of a folder of this machine has no name.
 
 Step 2 reads every inventoried file. A `vendored` label affects language statistics and records a dependency's
 origin in [the stylesheet graph](05-link-calls.md). The file still supplies declarations and references.

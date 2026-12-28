@@ -1,0 +1,746 @@
+{
+ "case": "kotaemon",
+ "modules": [
+  {
+   "name": "Chat",
+   "kind": "feature",
+   "does": "Shows the chat page and carries a message, with the files, links and settings it names, to the chosen reasoning and back as a streamed answer.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/pages/chat/__init__.py",
+    "libs/ktem/ktem/pages/chat/chat_panel.py",
+    "libs/ktem/ktem/pages/chat/common.py",
+    "libs/ktem/ktem/utils/conversation.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/assets/js/main.js",
+    "libs/ktem/ktem/utils/__init__.py",
+    "libs/ktem/ktem/index/file/ui.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/main.py:56",
+    "libs/ktem/ktem/pages/chat/__init__.py:206",
+    "libs/ktem/ktem/pages/chat/__init__.py:1296",
+    "libs/ktem/ktem/pages/chat/chat_panel.py:21"
+   ]
+  },
+  {
+   "name": "Conversations",
+   "kind": "feature",
+   "does": "Creates, names, lists, reopens, shares and deletes the conversations of a user.",
+   "inside": "Chat",
+   "files": [
+    "libs/ktem/ktem/pages/chat/control.py",
+    "libs/ktem/ktem/reasoning/prompt_optimization/suggest_conversation_name.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/db/base_models.py",
+    "libs/ktem/ktem/db/models.py",
+    "libs/ktem/ktem/pages/chat/__init__.py",
+    "libs/ktem/ktem/utils/conversation.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/pages/chat/control.py:44",
+    "libs/ktem/ktem/pages/chat/control.py:259",
+    "libs/ktem/ktem/db/base_models.py:10",
+    "libs/ktem/ktem/pages/chat/__init__.py:1410"
+   ]
+  },
+  {
+   "name": "Chat suggestions",
+   "kind": "feature",
+   "does": "Offers sample questions at the start and follow-up questions after each answer.",
+   "inside": "Chat",
+   "files": [
+    "libs/ktem/ktem/pages/chat/chat_suggestion.py",
+    "libs/ktem/ktem/reasoning/prompt_optimization/suggest_followup_chat.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/pages/chat/__init__.py",
+    "libs/ktem/ktem/pages/chat/control.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/pages/chat/chat_suggestion.py:6",
+    "libs/ktem/ktem/reasoning/prompt_optimization/suggest_followup_chat.py:11",
+    "libs/ktem/ktem/pages/chat/__init__.py:1425"
+   ]
+  },
+  {
+   "name": "Answer feedback",
+   "kind": "feature",
+   "does": "Lets a user like or dislike an answer, or report what is wrong with it or its evidence, and keeps it with the chat.",
+   "inside": "Chat",
+   "files": [
+    "libs/ktem/ktem/pages/chat/report.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/db/base_models.py",
+    "libs/ktem/ktem/db/models.py",
+    "libs/ktem/ktem/pages/chat/__init__.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/pages/chat/report.py:9",
+    "libs/ktem/ktem/pages/chat/__init__.py:309",
+    "libs/ktem/ktem/pages/chat/__init__.py:1156",
+    "libs/ktem/ktem/db/base_models.py:85"
+   ]
+  },
+  {
+   "name": "Web search",
+   "kind": "feature",
+   "does": "Answers a message that names @WebSearch from pages found on the web instead of the documents.",
+   "inside": "Chat",
+   "files": [
+    "libs/kotaemon/kotaemon/indices/retrievers/",
+    "libs/ktem/ktem/utils/commands.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/pages/chat/__init__.py",
+    "libs/ktem/ktem/index/file/ui.py",
+    "flowsettings.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/pages/chat/__init__.py:1250",
+    "libs/kotaemon/kotaemon/indices/retrievers/tavily_web_search.py:8",
+    "libs/kotaemon/kotaemon/indices/retrievers/jina_web_search.py:10",
+    "libs/ktem/ktem/utils/commands.py:1"
+   ]
+  },
+  {
+   "name": "Question answering",
+   "kind": "feature",
+   "does": "Answers a question from the retrieved passages with the reasoning method and prompts the person chose.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/reasoning/__init__.py",
+    "libs/ktem/ktem/reasoning/base.py",
+    "libs/ktem/ktem/reasoning/simple.py",
+    "libs/kotaemon/kotaemon/indices/qa/citation_qa.py",
+    "libs/kotaemon/kotaemon/indices/qa/format_context.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/pages/chat/__init__.py",
+    "libs/kotaemon/kotaemon/indices/qa/utils.py",
+    "libs/ktem/ktem/utils/render.py",
+    "flowsettings.py"
+   ],
+   "seen_at": [
+    "flowsettings.py:319",
+    "libs/ktem/ktem/reasoning/base.py:6",
+    "libs/ktem/ktem/reasoning/simple.py:86",
+    "libs/kotaemon/kotaemon/indices/qa/citation_qa.py:83"
+   ]
+  },
+  {
+   "name": "Question rewriting and decomposition",
+   "kind": "feature",
+   "does": "Rewrites a question, or splits a complex one into sub-questions, before it is answered.",
+   "inside": "Question answering",
+   "files": [
+    "libs/ktem/ktem/reasoning/prompt_optimization/__init__.py",
+    "libs/ktem/ktem/reasoning/prompt_optimization/decompose_question.py",
+    "libs/ktem/ktem/reasoning/prompt_optimization/rewrite_question.py",
+    "libs/ktem/ktem/reasoning/prompt_optimization/fewshot_rewrite_question.py",
+    "libs/ktem/ktem/reasoning/prompt_optimization/rephrase_question_train.json"
+   ],
+   "may": [
+    "libs/ktem/ktem/reasoning/simple.py",
+    "libs/ktem/ktem/reasoning/react.py",
+    "libs/ktem/ktem/reasoning/rewoo.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/reasoning/prompt_optimization/decompose_question.py:22",
+    "libs/ktem/ktem/reasoning/prompt_optimization/rewrite_question.py:17",
+    "libs/ktem/ktem/reasoning/prompt_optimization/fewshot_rewrite_question.py:19",
+    "libs/ktem/ktem/reasoning/simple.py:487"
+   ]
+  },
+  {
+   "name": "Agents",
+   "kind": "feature",
+   "does": "Answers in several steps with ReAct and ReWOO agents that choose among tools such as document search, Google, Wikipedia and a language model.",
+   "inside": "Question answering",
+   "files": [
+    "libs/ktem/ktem/reasoning/react.py",
+    "libs/ktem/ktem/reasoning/rewoo.py",
+    "libs/ktem/ktem/utils/generator.py",
+    "libs/kotaemon/kotaemon/agents/"
+   ],
+   "may": [
+    "libs/kotaemon/kotaemon/agents/tools/mcp.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/reasoning/react.py:181",
+    "libs/ktem/ktem/reasoning/rewoo.py:211",
+    "libs/kotaemon/kotaemon/agents/react/agent.py:18",
+    "libs/kotaemon/kotaemon/agents/rewoo/agent.py:22"
+   ]
+  },
+  {
+   "name": "Citations and document preview",
+   "kind": "feature",
+   "does": "Finds the passages that support an answer, shows them highlighted and scored beside it and opens the PDF at the right page.",
+   "inside": "Question answering",
+   "files": [
+    "libs/kotaemon/kotaemon/indices/qa/__init__.py",
+    "libs/kotaemon/kotaemon/indices/qa/citation.py",
+    "libs/kotaemon/kotaemon/indices/qa/citation_qa_inline.py",
+    "libs/kotaemon/kotaemon/indices/qa/utils.py",
+    "libs/ktem/ktem/utils/render.py",
+    "libs/ktem/ktem/utils/visualize_cited.py",
+    "libs/ktem/ktem/assets/js/pdf_viewer.js",
+    "scripts/download_pdfjs.sh"
+   ],
+   "may": [
+    "libs/kotaemon/kotaemon/indices/qa/citation_qa.py",
+    "libs/ktem/ktem/assets/js/main.js",
+    "libs/ktem/ktem/reasoning/simple.py"
+   ],
+   "seen_at": [
+    "libs/kotaemon/kotaemon/indices/qa/citation.py:22",
+    "libs/kotaemon/kotaemon/indices/qa/citation_qa_inline.py:86",
+    "libs/ktem/ktem/utils/render.py:75",
+    "libs/ktem/ktem/assets/js/pdf_viewer.js:128"
+   ]
+  },
+  {
+   "name": "Mind map",
+   "kind": "feature",
+   "does": "Draws a mind map of the question and its context beside the answer and exports it.",
+   "inside": "Question answering",
+   "files": [
+    "libs/ktem/ktem/reasoning/prompt_optimization/mindmap.py",
+    "libs/ktem/ktem/utils/plantuml.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/reasoning/simple.py",
+    "libs/ktem/ktem/pages/chat/__init__.py",
+    "libs/ktem/ktem/assets/js/main.js"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/reasoning/prompt_optimization/mindmap.py:37",
+    "libs/ktem/ktem/reasoning/simple.py:166",
+    "libs/ktem/ktem/pages/chat/__init__.py:380"
+   ]
+  },
+  {
+   "name": "File collections",
+   "kind": "feature",
+   "does": "Lets people upload files and links into a collection, see, group, download and delete them, and pick those the chat uses.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/index/file/__init__.py",
+    "libs/ktem/ktem/index/file/index.py",
+    "libs/ktem/ktem/index/file/ui.py",
+    "libs/ktem/ktem/index/file/exceptions.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/index/file/pipelines.py",
+    "libs/ktem/ktem/index/file/base.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/main.py:80",
+    "libs/ktem/ktem/index/file/index.py:24",
+    "libs/ktem/ktem/index/file/ui.py:186",
+    "libs/ktem/ktem/index/file/ui.py:1743"
+   ]
+  },
+  {
+   "name": "GraphRAG",
+   "kind": "feature",
+   "does": "Builds a knowledge graph from the documents of a collection and answers from it, with Microsoft GraphRAG, NanoGraphRAG or LightRAG.",
+   "inside": "File collections",
+   "files": [
+    "libs/ktem/ktem/index/file/graph/",
+    "settings.yaml.example"
+   ],
+   "may": [
+    "flowsettings.py"
+   ],
+   "seen_at": [
+    "flowsettings.py:364",
+    "libs/ktem/ktem/index/file/graph/graph_index.py:9",
+    "libs/ktem/ktem/index/file/graph/pipelines.py:66",
+    "libs/ktem/ktem/index/file/graph/light_graph_index.py:12"
+   ]
+  },
+  {
+   "name": "Knowledge Network",
+   "kind": "feature",
+   "does": "Indexes and searches a collection through an external Knowledge Network service.",
+   "inside": "File collections",
+   "files": [
+    "libs/ktem/ktem/index/file/knet/"
+   ],
+   "may": [],
+   "seen_at": [
+    "libs/ktem/ktem/index/file/knet/knet_index.py:9",
+    "libs/ktem/ktem/index/file/knet/pipelines.py:16",
+    "libs/ktem/ktem/index/file/knet/pipelines.py:45"
+   ]
+  },
+  {
+   "name": "Document indexing and retrieval",
+   "kind": "component",
+   "does": "Splits documents into chunks, stores their text and vectors, and finds the passages for a question with hybrid search, reranking and relevance scores.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/index/file/pipelines.py",
+    "libs/ktem/ktem/index/file/base.py",
+    "libs/kotaemon/kotaemon/indices/__init__.py",
+    "libs/kotaemon/kotaemon/indices/base.py",
+    "libs/kotaemon/kotaemon/indices/vectorindex.py",
+    "libs/kotaemon/kotaemon/indices/splitters/",
+    "libs/kotaemon/kotaemon/indices/rankings/"
+   ],
+   "may": [
+    "libs/kotaemon/kotaemon/indices/extractors/"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/index/file/pipelines.py:82",
+    "libs/ktem/ktem/index/file/pipelines.py:659",
+    "libs/kotaemon/kotaemon/indices/vectorindex.py:21",
+    "libs/kotaemon/kotaemon/indices/vectorindex.py:116"
+   ]
+  },
+  {
+   "name": "Index management",
+   "kind": "component",
+   "does": "Keeps the registry of index types and collections, starts them with the application and lets an admin create, edit and delete them.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/index/__init__.py",
+    "libs/ktem/ktem/index/base.py",
+    "libs/ktem/ktem/index/manager.py",
+    "libs/ktem/ktem/index/models.py",
+    "libs/ktem/ktem/index/ui.py"
+   ],
+   "may": [
+    "flowsettings.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/pages/resources/__init__.py:20",
+    "libs/ktem/ktem/index/manager.py:12",
+    "libs/ktem/ktem/index/ui.py:35",
+    "libs/ktem/ktem/index/base.py:14"
+   ]
+  },
+  {
+   "name": "Document reading",
+   "kind": "component",
+   "does": "Turns files of many formats and web pages into text, tables and figures with the reader the person chose.",
+   "inside": null,
+   "files": [
+    "libs/kotaemon/kotaemon/loaders/",
+    "libs/kotaemon/kotaemon/indices/ingests/",
+    "libs/kotaemon/kotaemon/indices/extractors/"
+   ],
+   "may": [
+    "libs/ktem/ktem/index/file/pipelines.py"
+   ],
+   "seen_at": [
+    "libs/kotaemon/kotaemon/indices/ingests/files.py:48",
+    "libs/kotaemon/kotaemon/indices/ingests/files.py:67",
+    "libs/kotaemon/kotaemon/loaders/base.py:10",
+    "libs/ktem/ktem/index/file/pipelines.py:676"
+   ]
+  },
+  {
+   "name": "Document and vector stores",
+   "kind": "component",
+   "does": "Keeps the chunks of text and their vectors in the chosen databases and searches them by words and by similarity.",
+   "inside": null,
+   "files": [
+    "libs/kotaemon/kotaemon/storages/__init__.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/components.py",
+    "flowsettings.py"
+   ],
+   "seen_at": [
+    "flowsettings.py:92",
+    "libs/ktem/ktem/components.py:22",
+    "libs/ktem/ktem/components.py:31"
+   ]
+  },
+  {
+   "name": "Document stores",
+   "kind": "component",
+   "does": "Keeps the text of the chunks in LanceDB, Elasticsearch, a file or memory and searches it by words.",
+   "inside": "Document and vector stores",
+   "files": [
+    "libs/kotaemon/kotaemon/storages/docstores/"
+   ],
+   "may": [
+    "libs/ktem/ktem/components.py",
+    "flowsettings.py"
+   ],
+   "seen_at": [
+    "libs/kotaemon/kotaemon/storages/docstores/base.py:7",
+    "libs/ktem/ktem/components.py:22"
+   ]
+  },
+  {
+   "name": "Vector stores",
+   "kind": "component",
+   "does": "Keeps the embeddings in Chroma, LanceDB, Milvus, Qdrant, a file or memory and finds the nearest ones.",
+   "inside": "Document and vector stores",
+   "files": [
+    "libs/kotaemon/kotaemon/storages/vectorstores/"
+   ],
+   "may": [
+    "libs/ktem/ktem/components.py",
+    "flowsettings.py"
+   ],
+   "seen_at": [
+    "libs/kotaemon/kotaemon/storages/vectorstores/base.py:14",
+    "libs/ktem/ktem/components.py:31"
+   ]
+  },
+  {
+   "name": "Language models",
+   "kind": "component",
+   "does": "Keeps the registry of language models, lets an admin add, test and choose them, and calls every provider in the same way.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/llms/",
+    "libs/kotaemon/kotaemon/llms/__init__.py",
+    "libs/kotaemon/kotaemon/llms/base.py",
+    "libs/kotaemon/kotaemon/llms/chats/",
+    "libs/kotaemon/kotaemon/llms/completions/"
+   ],
+   "may": [
+    "flowsettings.py",
+    "libs/ktem/ktem/pages/setup.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/pages/resources/__init__.py:23",
+    "libs/ktem/ktem/llms/manager.py:13",
+    "libs/ktem/ktem/llms/ui.py:23",
+    "libs/kotaemon/kotaemon/llms/base.py:8"
+   ]
+  },
+  {
+   "name": "Prompt templates and chains",
+   "kind": "component",
+   "does": "Fills prompt templates and chains prompts, models and output parsing into linear, branching and chain-of-thought steps.",
+   "inside": "Language models",
+   "files": [
+    "libs/kotaemon/kotaemon/llms/prompts/",
+    "libs/kotaemon/kotaemon/llms/linear.py",
+    "libs/kotaemon/kotaemon/llms/branching.py",
+    "libs/kotaemon/kotaemon/llms/cot.py",
+    "libs/kotaemon/kotaemon/parsers/"
+   ],
+   "may": [],
+   "seen_at": [
+    "libs/kotaemon/kotaemon/llms/prompts/template.py:5",
+    "libs/kotaemon/kotaemon/llms/linear.py:10",
+    "libs/kotaemon/kotaemon/llms/cot.py:107",
+    "libs/kotaemon/kotaemon/parsers/regex_extractor.py:9"
+   ]
+  },
+  {
+   "name": "Local model server",
+   "kind": "feature",
+   "does": "Starts a llama.cpp server for a model file on the person's computer so that the application can use it.",
+   "inside": "Language models",
+   "files": [
+    "scripts/serve_local.py",
+    "scripts/server_llamacpp_linux.sh",
+    "scripts/server_llamacpp_macos.sh",
+    "scripts/server_llamacpp_windows.bat"
+   ],
+   "may": [],
+   "seen_at": [
+    "scripts/serve_local.py:17",
+    "scripts/serve_local.py:53"
+   ]
+  },
+  {
+   "name": "Embedding models",
+   "kind": "component",
+   "does": "Keeps the registry of embedding models, lets an admin add, test and choose them, and turns text into vectors with any provider.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/embeddings/",
+    "libs/kotaemon/kotaemon/embeddings/"
+   ],
+   "may": [
+    "flowsettings.py",
+    "libs/ktem/ktem/pages/setup.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/pages/resources/__init__.py:26",
+    "libs/ktem/ktem/embeddings/manager.py:13",
+    "libs/ktem/ktem/embeddings/ui.py:23",
+    "libs/kotaemon/kotaemon/embeddings/base.py:6"
+   ]
+  },
+  {
+   "name": "Reranking models",
+   "kind": "component",
+   "does": "Keeps the registry of reranking models, lets an admin add, test and choose them, and reorders passages with any provider.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/rerankings/",
+    "libs/kotaemon/kotaemon/rerankings/"
+   ],
+   "may": [
+    "flowsettings.py",
+    "libs/kotaemon/kotaemon/indices/rankings/"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/pages/resources/__init__.py:29",
+    "libs/ktem/ktem/rerankings/manager.py:13",
+    "libs/ktem/ktem/rerankings/ui.py:25",
+    "libs/kotaemon/kotaemon/rerankings/base.py:8"
+   ]
+  },
+  {
+   "name": "MCP servers",
+   "kind": "feature",
+   "does": "Lets an admin connect MCP servers and gives their tools to the agents.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/mcp/",
+    "libs/kotaemon/kotaemon/agents/tools/mcp.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/reasoning/react.py",
+    "libs/ktem/ktem/reasoning/rewoo.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/pages/resources/__init__.py:32",
+    "libs/ktem/ktem/mcp/manager.py:19",
+    "libs/ktem/ktem/mcp/ui.py:24",
+    "libs/kotaemon/kotaemon/agents/tools/mcp.py:282"
+   ]
+  },
+  {
+   "name": "Users and sign-in",
+   "kind": "feature",
+   "does": "Signs people in with a password or a Google or Keycloak account and lets an admin create, edit and delete users.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/pages/login.py",
+    "libs/ktem/ktem/pages/resources/user.py",
+    "sso_app.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/db/base_models.py",
+    "libs/ktem/ktem/db/models.py",
+    "libs/ktem/ktem/pages/settings.py",
+    "sso_app_demo.py",
+    "launch.sh"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/main.py:51",
+    "libs/ktem/ktem/pages/login.py:26",
+    "libs/ktem/ktem/pages/resources/user.py:120",
+    "sso_app.py:35"
+   ]
+  },
+  {
+   "name": "User settings",
+   "kind": "feature",
+   "does": "Shows the retrieval, reasoning and account settings of a user and keeps the chosen values.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/pages/settings.py",
+    "libs/ktem/ktem/settings.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/db/base_models.py",
+    "libs/ktem/ktem/db/models.py",
+    "libs/ktem/ktem/app.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/main.py:106",
+    "libs/ktem/ktem/pages/settings.py:60",
+    "libs/ktem/ktem/pages/settings.py:407",
+    "libs/ktem/ktem/settings.py:123"
+   ]
+  },
+  {
+   "name": "First setup",
+   "kind": "feature",
+   "does": "Guides the first start: picks a model provider, downloads or tests its models and sets them as default.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/pages/setup.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/main.py"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/main.py:125",
+    "libs/ktem/ktem/pages/setup.py:49",
+    "libs/ktem/ktem/pages/setup.py:25"
+   ]
+  },
+  {
+   "name": "Help",
+   "kind": "feature",
+   "does": "Shows what the application is, its user guide and the changes of the running version.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/pages/help.py"
+   ],
+   "may": [
+    "docs/about.md",
+    "docs/usage.md"
+   ],
+   "seen_at": [
+    "libs/ktem/ktem/main.py:115",
+    "libs/ktem/ktem/pages/help.py:34"
+   ]
+  },
+  {
+   "name": "Public demo",
+   "kind": "feature",
+   "does": "Runs the application as a public demo on papers, with Google sign-in, paper suggestions, arXiv links and a daily limit per person.",
+   "inside": null,
+   "files": [
+    "libs/ktem/ktem/pages/chat/demo_hint.py",
+    "libs/ktem/ktem/pages/chat/paper_list.py",
+    "libs/ktem/ktem/utils/hf_papers.py",
+    "libs/ktem/ktem/utils/rate_limit.py",
+    "libs/ktem/ktem/index/file/utils.py",
+    "sso_app_demo.py"
+   ],
+   "may": [
+    "libs/ktem/ktem/pages/chat/__init__.py",
+    "libs/ktem/ktem/pages/chat/control.py",
+    "libs/ktem/ktem/index/file/ui.py",
+    "launch.sh"
+   ],
+   "seen_at": [
+    "launch.sh:11",
+    "sso_app_demo.py:72",
+    "libs/ktem/ktem/pages/chat/paper_list.py:8",
+    "libs/ktem/ktem/utils/rate_limit.py:15"
+   ]
+  },
+  {
+   "name": "Prompt engineering UI",
+   "kind": "feature",
+   "does": "Turns a pipeline into a page where non-developers change prompts and parameters, run it or chat with it and export the results.",
+   "inside": null,
+   "files": [
+    "libs/kotaemon/kotaemon/contribs/promptui/",
+    "libs/kotaemon/kotaemon/chatbot/"
+   ],
+   "may": [
+    "libs/kotaemon/kotaemon/cli.py"
+   ],
+   "seen_at": [
+    "libs/kotaemon/kotaemon/cli.py:35",
+    "libs/kotaemon/kotaemon/cli.py:81",
+    "libs/kotaemon/kotaemon/contribs/promptui/ui/__init__.py:12",
+    "libs/kotaemon/kotaemon/chatbot/base.py:21"
+   ]
+  },
+  {
+   "name": "Command line",
+   "kind": "component",
+   "does": "Gives developers the kotaemon command: open a pipeline in the prompt UI, document components and start a project.",
+   "inside": null,
+   "files": [
+    "libs/kotaemon/kotaemon/cli.py",
+    "libs/kotaemon/kotaemon/contribs/docs.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "libs/kotaemon/kotaemon/cli.py:20",
+    "libs/kotaemon/kotaemon/cli.py:81",
+    "libs/kotaemon/kotaemon/cli.py:150",
+    "libs/kotaemon/kotaemon/contribs/docs.py:40"
+   ]
+  },
+  {
+   "name": "Project starter",
+   "kind": "feature",
+   "does": "Creates a new project with an example pipeline and its tests from a template.",
+   "inside": "Command line",
+   "files": [
+    "templates/"
+   ],
+   "may": [
+    "libs/kotaemon/kotaemon/cli.py"
+   ],
+   "seen_at": [
+    "libs/kotaemon/kotaemon/cli.py:173",
+    "templates/project-default/cookiecutter.json:2"
+   ]
+  }
+ ],
+ "shared": [
+  ".env.example",
+  "app.py",
+  "flowsettings.py",
+  "launch.sh",
+  "libs/kotaemon/kotaemon/__init__.py",
+  "libs/kotaemon/kotaemon/base/",
+  "libs/kotaemon/kotaemon/contribs/__init__.py",
+  "libs/ktem/ktem/__init__.py",
+  "libs/ktem/ktem/app.py",
+  "libs/ktem/ktem/main.py",
+  "libs/ktem/ktem/components.py",
+  "libs/ktem/ktem/exceptions.py",
+  "libs/ktem/ktem/extension_protocol.py",
+  "libs/ktem/ktem/db/",
+  "libs/ktem/ktem/assets/__init__.py",
+  "libs/ktem/ktem/assets/theme.py",
+  "libs/ktem/ktem/assets/css/",
+  "libs/ktem/ktem/assets/js/main.js",
+  "libs/ktem/ktem/pages/__init__.py",
+  "libs/ktem/ktem/pages/resources/__init__.py",
+  "libs/ktem/ktem/utils/__init__.py",
+  "libs/ktem/ktem/utils/file.py",
+  "libs/ktem/ktem/utils/lang.py"
+ ],
+ "other": [
+  ".commitlintrc",
+  ".dockerignore",
+  ".gitattributes",
+  ".gitignore",
+  ".pre-commit-config.yaml",
+  ".python-version",
+  ".github/",
+  "CODE_OF_CONDUCT.md",
+  "CONTRIBUTING.md",
+  "Dockerfile",
+  "LICENSE.txt",
+  "README.md",
+  "doc_env_reqs.txt",
+  "docs/",
+  "fly.toml",
+  "mkdocs.yml",
+  "pyproject.toml",
+  "uv.lock",
+  "libs/kotaemon/README.md",
+  "libs/kotaemon/pyproject.toml",
+  "libs/kotaemon/pytest.ini",
+  "libs/kotaemon/tests/",
+  "libs/kotaemon/kotaemon/contribs/promptui/.gitignore",
+  "libs/ktem/.gitignore",
+  "libs/ktem/MANIFEST.in",
+  "libs/ktem/alembic.ini",
+  "libs/ktem/migrations/",
+  "libs/ktem/pyproject.toml",
+  "libs/ktem/requirements.txt",
+  "libs/ktem/ktem_tests/",
+  "libs/ktem/ktem/assets/icons/",
+  "libs/ktem/ktem/assets/img/",
+  "libs/ktem/ktem/assets/md/",
+  "libs/ktem/ktem/assets/js/svg-pan-zoom.min.js",
+  "scripts/migrate/",
+  "scripts/run_linux.sh",
+  "scripts/run_macos.sh",
+  "scripts/run_windows.bat",
+  "scripts/update_linux.sh",
+  "scripts/update_macos.sh",
+  "scripts/update_windows.bat"
+ ]
+}

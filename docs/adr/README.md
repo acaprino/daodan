@@ -194,7 +194,8 @@ reasons live here.
 | 2026-12-14 | [Run a selected Codex in a read-only sandbox](2026-12-14-run-a-selected-codex-in-a-read-only-sandbox.md) | Accepted |
 | 2026-12-22 | [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md) | Accepted |
 | 2026-12-23 | [Plan module commands with the model and resolve tool versions in preparation](2026-12-23-plan-module-commands-with-the-model-and-resolve-tool-versions-in-preparation.md) | Accepted |
-| 2026-12-27 | [Run configured AI profiles across non-mechanical pipeline steps](2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) | Accepted |
+| 2026-12-28 | [Run configured AI profiles across non-mechanical pipeline steps](2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md) | Accepted |
+| 2026-12-28 | [Ask a model which module each Compose service starts, and draw the answer as a relation](2026-12-28-ask-a-model-which-module-each-compose-service-starts.md) | Accepted |
 | 2026-12-27 | [Let a UI model speak only for the interfaces it names, and keep detection a stub until a person configures one](2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) | Accepted |
 | 2026-12-27 | [Share a single structured model call across analysis tasks](2026-12-27-share-structured-model-calls-across-analysis-tasks.md) | Accepted |
 | 2026-12-27 | [Call models on complete evidence with minimal verifiable context in one forward analysis](2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md) | Proposed |

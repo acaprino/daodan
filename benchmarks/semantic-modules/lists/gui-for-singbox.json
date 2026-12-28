@@ -1,0 +1,566 @@
+{
+ "case": "gui-for-singbox",
+ "modules": [
+  {
+   "name": "Core control",
+   "kind": "feature",
+   "does": "Starts, stops and restarts the sing-box core with the chosen profile and shows its state, mode, ports and traffic on the Overview page.",
+   "inside": null,
+   "files": [
+    "frontend/src/views/HomeView/",
+    "frontend/src/stores/kernelApi.ts",
+    "frontend/src/components/TrafficChart/"
+   ],
+   "may": [
+    "frontend/src/utils/helper.ts",
+    "frontend/src/constant/kernel.ts",
+    "frontend/src/views/SettingsView/components/components/CoreConfig.vue",
+    "frontend/src/components/_common/GlobalOverlays.vue"
+   ],
+   "seen_at": [
+    "frontend/src/router/routes.ts:13",
+    "frontend/src/stores/kernelApi.ts:353",
+    "frontend/src/stores/kernelApi.ts:379",
+    "frontend/src/utils/command.ts:59"
+   ]
+  },
+  {
+   "name": "Proxy groups",
+   "kind": "feature",
+   "does": "Lists the proxy groups of the running core, switches the proxy of a group and measures the delays.",
+   "inside": "Core control",
+   "files": [
+    "frontend/src/views/HomeView/components/GroupsController.vue"
+   ],
+   "may": [
+    "frontend/src/utils/helper.ts"
+   ],
+   "seen_at": [
+    "frontend/src/views/HomeView/index.vue:164",
+    "frontend/src/views/HomeView/components/GroupsController.vue:115",
+    "frontend/src/utils/helper.ts:261"
+   ]
+  },
+  {
+   "name": "Connections",
+   "kind": "feature",
+   "does": "Shows the live connections of the running core, closes them and adds their hosts to a rule set.",
+   "inside": "Core control",
+   "files": [
+    "frontend/src/views/HomeView/components/ConnectionsController.vue"
+   ],
+   "may": [
+    "frontend/src/utils/helper.ts",
+    "frontend/src/constant/kernel.ts"
+   ],
+   "seen_at": [
+    "frontend/src/views/HomeView/components/OverView.vue:63",
+    "frontend/src/views/HomeView/components/ConnectionsController.vue:269"
+   ]
+  },
+  {
+   "name": "Core logs",
+   "kind": "feature",
+   "does": "Shows the log lines of the core, live while it runs and from its start-up.",
+   "inside": "Core control",
+   "files": [
+    "frontend/src/views/HomeView/components/LogsController.vue",
+    "frontend/src/views/HomeView/components/KernelLogs.vue"
+   ],
+   "may": [
+    "frontend/src/stores/logs.ts",
+    "frontend/src/utils/helper.ts"
+   ],
+   "seen_at": [
+    "frontend/src/views/HomeView/components/OverView.vue:49",
+    "frontend/src/views/HomeView/components/LogsController.vue:110",
+    "frontend/src/views/HomeView/index.vue:37",
+    "frontend/src/stores/logs.ts:15"
+   ]
+  },
+  {
+   "name": "Core API client",
+   "kind": "component",
+   "does": "Talks to the running core over its REST and websocket interface.",
+   "inside": "Core control",
+   "files": [
+    "frontend/src/api/",
+    "frontend/src/types/kernel.d.ts"
+   ],
+   "may": [],
+   "seen_at": [
+    "frontend/src/api/kernel.ts:65",
+    "frontend/src/api/kernel.ts:123",
+    "frontend/src/api/kernel.ts:155"
+   ]
+  },
+  {
+   "name": "Core versions",
+   "kind": "feature",
+   "does": "Installs, updates, rolls back and switches the sing-box program (stable or alpha) and sets its permissions, environment and arguments.",
+   "inside": null,
+   "files": [
+    "frontend/src/hooks/useCoreBranch.ts",
+    "frontend/src/views/SettingsView/components/CoreSettings.vue",
+    "frontend/src/views/SettingsView/components/components/BranchDetail.vue",
+    "frontend/src/views/SettingsView/components/components/SwitchBranch.vue",
+    "frontend/src/views/SettingsView/components/components/CoreConfig.vue"
+   ],
+   "may": [
+    "frontend/src/utils/helper.ts",
+    "frontend/src/constant/kernel.ts"
+   ],
+   "seen_at": [
+    "frontend/src/views/SettingsView/index.vue:18",
+    "frontend/src/hooks/useCoreBranch.ts:76",
+    "frontend/src/hooks/useCoreBranch.ts:214",
+    "frontend/src/views/SettingsView/components/components/SwitchBranch.vue:12"
+   ]
+  },
+  {
+   "name": "Profiles",
+   "kind": "feature",
+   "does": "Keeps the profiles and edits their inbounds, outbounds, route, DNS, mixin and script.",
+   "inside": null,
+   "files": [
+    "frontend/src/views/ProfilesView/",
+    "frontend/src/stores/profiles.ts",
+    "frontend/src/constant/profile.ts"
+   ],
+   "may": [
+    "frontend/src/constant/kernel.ts",
+    "frontend/src/enums/kernel.ts",
+    "frontend/src/types/app.d.ts",
+    "frontend/src/utils/migration.ts",
+    "frontend/src/views/HomeView/components/QuickStart.vue"
+   ],
+   "seen_at": [
+    "frontend/src/router/routes.ts:22",
+    "frontend/src/stores/profiles.ts:11",
+    "frontend/src/views/ProfilesView/components/ProfileForm.vue:98"
+   ]
+  },
+  {
+   "name": "Configuration generation",
+   "kind": "component",
+   "does": "Turns a profile into the configuration file of sing-box and a configuration back into a profile.",
+   "inside": "Profiles",
+   "files": [
+    "frontend/src/utils/generator.ts",
+    "frontend/src/utils/restorer.ts"
+   ],
+   "may": [],
+   "seen_at": [
+    "frontend/src/utils/generator.ts:437",
+    "frontend/src/utils/generator.ts:513",
+    "frontend/src/utils/restorer.ts:47",
+    "frontend/src/stores/kernelApi.ts:368"
+   ]
+  },
+  {
+   "name": "Subscriptions",
+   "kind": "feature",
+   "does": "Keeps the subscriptions and downloads, filters and edits their proxies.",
+   "inside": null,
+   "files": [
+    "frontend/src/views/SubscribesView/",
+    "frontend/src/stores/subscribes.ts"
+   ],
+   "may": [
+    "frontend/src/hooks/useAppLifecycle.ts",
+    "frontend/src/views/HomeView/components/QuickStart.vue",
+    "frontend/src/types/app.d.ts",
+    "frontend/src/constant/app.ts",
+    "frontend/src/utils/migration.ts",
+    "frontend/src/utils/is.ts"
+   ],
+   "seen_at": [
+    "frontend/src/router/routes.ts:31",
+    "frontend/src/stores/subscribes.ts:85",
+    "frontend/src/hooks/useAppLifecycle.ts:9"
+   ]
+  },
+  {
+   "name": "Rulesets",
+   "kind": "feature",
+   "does": "Keeps the rule sets, downloads and edits them, and offers a hub to add them from.",
+   "inside": null,
+   "files": [
+    "frontend/src/views/RulesetsView/",
+    "frontend/src/stores/rulesets.ts"
+   ],
+   "may": [
+    "frontend/src/utils/helper.ts",
+    "frontend/src/types/app.d.ts",
+    "frontend/src/utils/migration.ts",
+    "frontend/src/constant/kernel.ts",
+    "frontend/src/components/Pagination/"
+   ],
+   "seen_at": [
+    "frontend/src/router/routes.ts:40",
+    "frontend/src/stores/rulesets.ts:185",
+    "frontend/src/views/RulesetsView/components/RulesetHub.vue:56"
+   ]
+  },
+  {
+   "name": "Plugins",
+   "kind": "component",
+   "does": "Installs, configures and runs JavaScript plugins and calls them when something happens in the software.",
+   "inside": null,
+   "files": [
+    "frontend/src/views/PluginsView/",
+    "frontend/src/stores/plugins.ts",
+    "frontend/src/views/SettingsView/components/PluginSettings.vue",
+    "frontend/src/assets/globalMethods.ts",
+    "frontend/src/components/CustomAction/",
+    "frontend/src/utils/completion.ts",
+    "frontend/src/types/global.d.ts"
+   ],
+   "may": [
+    "frontend/src/stores/app.ts",
+    "frontend/src/types/app.d.ts",
+    "frontend/src/constant/app.ts",
+    "frontend/src/enums/app.ts",
+    "frontend/src/components/MultipleSelect/"
+   ],
+   "seen_at": [
+    "frontend/src/router/routes.ts:49",
+    "frontend/src/stores/plugins.ts:297",
+    "frontend/src/stores/plugins.ts:682",
+    "frontend/src/assets/globalMethods.ts:12"
+   ]
+  },
+  {
+   "name": "Scheduled tasks",
+   "kind": "feature",
+   "does": "Runs updates, plugins and scripts at set times and keeps the log of each run.",
+   "inside": null,
+   "files": [
+    "frontend/src/views/ScheduledTasksView/",
+    "frontend/src/stores/scheduledtasks.ts"
+   ],
+   "may": [
+    "frontend/src/stores/logs.ts",
+    "frontend/src/types/app.d.ts",
+    "frontend/src/constant/app.ts",
+    "frontend/src/enums/app.ts"
+   ],
+   "seen_at": [
+    "frontend/src/router/routes.ts:58",
+    "frontend/src/stores/scheduledtasks.ts:29"
+   ]
+  },
+  {
+   "name": "Settings",
+   "kind": "feature",
+   "does": "Keeps the preferences of the person and applies them: look, language, start at login, network and behaviour.",
+   "inside": null,
+   "files": [
+    "frontend/src/views/SettingsView/",
+    "frontend/src/stores/appSettings.ts"
+   ],
+   "may": [
+    "frontend/src/utils/helper.ts",
+    "frontend/src/utils/others.ts",
+    "frontend/src/utils/migration.ts",
+    "frontend/src/stores/app.ts",
+    "frontend/src/types/app.d.ts",
+    "frontend/src/constant/app.ts",
+    "frontend/src/enums/app.ts",
+    "frontend/src/lang/index.ts",
+    "frontend/src/assets/styles/custom.less"
+   ],
+   "seen_at": [
+    "frontend/src/router/routes.ts:67",
+    "frontend/src/stores/appSettings.ts:52",
+    "frontend/src/views/SettingsView/index.vue:11"
+   ]
+  },
+  {
+   "name": "System proxy",
+   "kind": "feature",
+   "does": "Points the proxy and the DNS of the operating system to the core and puts them back.",
+   "inside": null,
+   "files": [
+    "bridge/system_proxy.go",
+    "frontend/src/views/SettingsView/components/components/SystemProxySettings.vue"
+   ],
+   "may": [
+    "frontend/src/stores/env.ts",
+    "frontend/src/bridge/app.ts",
+    "frontend/src/stores/appSettings.ts"
+   ],
+   "seen_at": [
+    "bridge/system_proxy.go:39",
+    "bridge/system_proxy.go:64",
+    "frontend/src/stores/env.ts:76",
+    "frontend/src/utils/command.ts:109"
+   ]
+  },
+  {
+   "name": "Tray",
+   "kind": "feature",
+   "does": "Shows the icon and the menu in the system tray and keeps them in step with the state of the software.",
+   "inside": null,
+   "files": [
+    "bridge/tray.go",
+    "frontend/src/utils/tray.ts"
+   ],
+   "may": [
+    "bridge/types.go",
+    "frontend/src/bridge/app.ts",
+    "frontend/src/types/app.d.ts"
+   ],
+   "seen_at": [
+    "bridge/tray.go:11",
+    "bridge/tray.go:47",
+    "frontend/src/utils/tray.ts:78",
+    "frontend/src/utils/tray.ts:336"
+   ]
+  },
+  {
+   "name": "Command palette",
+   "kind": "feature",
+   "does": "Finds and runs the actions of the software from the keyboard.",
+   "inside": null,
+   "files": [
+    "frontend/src/utils/command.ts",
+    "frontend/src/components/_common/CommandView.vue"
+   ],
+   "may": [
+    "frontend/src/hooks/useAppLifecycle.ts"
+   ],
+   "seen_at": [
+    "frontend/src/hooks/useAppLifecycle.ts:57",
+    "frontend/src/utils/command.ts:44",
+    "frontend/src/components/_common/CommandView.vue:35"
+   ]
+  },
+  {
+   "name": "App updates",
+   "kind": "feature",
+   "does": "Shows the version of the software, looks for a newer one, downloads it and installs it.",
+   "inside": null,
+   "files": [
+    "frontend/src/components/_common/AboutView.vue"
+   ],
+   "may": [
+    "frontend/src/stores/app.ts",
+    "bridge/utils.go",
+    "frontend/src/utils/env.ts",
+    "frontend/src/views/SettingsView/components/components/AdvancedSettings.vue"
+   ],
+   "seen_at": [
+    "frontend/src/stores/app.ts:139",
+    "frontend/src/stores/app.ts:190",
+    "bridge/utils.go:172",
+    "frontend/src/views/SettingsView/index.vue:44"
+   ]
+  },
+  {
+   "name": "App lifecycle",
+   "kind": "component",
+   "does": "Starts the software (data folder, arguments, loading of the data), restarts it, reloads it and closes it in order.",
+   "inside": null,
+   "files": [
+    "bridge/bridge.go",
+    "frontend/src/hooks/useAppBootstrap.ts",
+    "frontend/src/hooks/useAppLifecycle.ts",
+    "frontend/src/components/_common/SplashView.vue"
+   ],
+   "may": [
+    "main.go",
+    "frontend/src/App.vue",
+    "frontend/src/utils/helper.ts",
+    "frontend/src/bridge/app.ts",
+    "bridge/exec_others.go",
+    "bridge/exec_windows.go",
+    "bridge/types.go"
+   ],
+   "seen_at": [
+    "bridge/bridge.go:48",
+    "bridge/bridge.go:96",
+    "frontend/src/hooks/useAppBootstrap.ts:30",
+    "frontend/src/utils/helper.ts:368"
+   ]
+  },
+  {
+   "name": "Native bridge",
+   "kind": "component",
+   "does": "Lets the page and the plugins use the computer: each native function with its wrapper on the side of the page.",
+   "inside": null,
+   "files": [
+    "bridge/types.go",
+    "bridge/utils.go",
+    "frontend/src/bridge/app.ts",
+    "frontend/src/bridge/index.ts"
+   ],
+   "may": [
+    "bridge/bridge.go",
+    "main.go"
+   ],
+   "seen_at": [
+    "main.go:108",
+    "frontend/src/bridge/index.ts:1"
+   ]
+  },
+  {
+   "name": "File access",
+   "kind": "component",
+   "does": "Reads, writes, moves, unpacks and checks files.",
+   "inside": "Native bridge",
+   "files": [
+    "bridge/io.go",
+    "frontend/src/bridge/io.ts"
+   ],
+   "may": [
+    "bridge/types.go",
+    "bridge/utils.go"
+   ],
+   "seen_at": [
+    "bridge/io.go:24",
+    "bridge/io.go:89",
+    "bridge/io.go:259"
+   ]
+  },
+  {
+   "name": "Process execution",
+   "kind": "component",
+   "does": "Runs programs, in front or in the background, and watches and ends them.",
+   "inside": "Native bridge",
+   "files": [
+    "bridge/exec.go",
+    "bridge/exec_others.go",
+    "bridge/exec_windows.go",
+    "frontend/src/bridge/exec.ts"
+   ],
+   "may": [
+    "bridge/types.go"
+   ],
+   "seen_at": [
+    "bridge/exec.go:23",
+    "bridge/exec.go:58",
+    "bridge/exec.go:225"
+   ]
+  },
+  {
+   "name": "Network requests",
+   "kind": "component",
+   "does": "Sends HTTP, TCP and UDP requests and downloads and uploads files, through the chosen proxy.",
+   "inside": "Native bridge",
+   "files": [
+    "bridge/net.go",
+    "frontend/src/bridge/net.ts"
+   ],
+   "may": [
+    "bridge/utils.go",
+    "frontend/src/utils/helper.ts",
+    "frontend/src/utils/others.ts",
+    "frontend/src/views/SettingsView/components/components/NetworkSettings.vue",
+    "bridge/types.go"
+   ],
+   "seen_at": [
+    "bridge/net.go:23",
+    "bridge/net.go:258",
+    "bridge/net.go:326",
+    "frontend/src/bridge/net.ts:67"
+   ]
+  },
+  {
+   "name": "HTTP server",
+   "kind": "component",
+   "does": "Starts local HTTP servers whose requests are answered on the side of the page, by a plugin.",
+   "inside": "Native bridge",
+   "files": [
+    "bridge/server.go",
+    "frontend/src/bridge/server.ts"
+   ],
+   "may": [
+    "bridge/types.go"
+   ],
+   "seen_at": [
+    "bridge/server.go:36",
+    "frontend/src/bridge/server.ts:43"
+   ]
+  },
+  {
+   "name": "IP database",
+   "kind": "component",
+   "does": "Opens MMDB files and answers what they say about an address.",
+   "inside": "Native bridge",
+   "files": [
+    "bridge/mmdb.go",
+    "frontend/src/bridge/mmdb.ts"
+   ],
+   "may": [],
+   "seen_at": [
+    "bridge/mmdb.go:23",
+    "bridge/mmdb.go:79"
+   ]
+  }
+ ],
+ "shared": [
+  "main.go",
+  "frontend/index.html",
+  "frontend/.env",
+  "frontend/env.d.ts",
+  "frontend/src/App.vue",
+  "frontend/src/main.ts",
+  "frontend/src/router/",
+  "frontend/src/assets/main.less",
+  "frontend/src/assets/polyfills.ts",
+  "frontend/src/assets/styles/",
+  "frontend/src/components/",
+  "frontend/src/constant/",
+  "frontend/src/directives/",
+  "frontend/src/enums/",
+  "frontend/src/hooks/index.ts",
+  "frontend/src/hooks/useBool.ts",
+  "frontend/src/lang/index.ts",
+  "frontend/src/stores/app.ts",
+  "frontend/src/stores/env.ts",
+  "frontend/src/stores/index.ts",
+  "frontend/src/stores/logs.ts",
+  "frontend/src/types/app.d.ts",
+  "frontend/src/types/typescript.d.ts",
+  "frontend/src/utils/appContext.ts",
+  "frontend/src/utils/env.ts",
+  "frontend/src/utils/eventBus.ts",
+  "frontend/src/utils/format.ts",
+  "frontend/src/utils/helper.ts",
+  "frontend/src/utils/index.ts",
+  "frontend/src/utils/interaction.ts",
+  "frontend/src/utils/is.ts",
+  "frontend/src/utils/migration.ts",
+  "frontend/src/utils/others.ts"
+ ],
+ "other": [
+  ".github/",
+  ".gitignore",
+  "GUI.for.SingBox.code-workspace",
+  "LICENSE",
+  "README.md",
+  "build/",
+  "docs/",
+  "go.mod",
+  "go.sum",
+  "wails.json",
+  "frontend/.editorconfig",
+  "frontend/.gitattributes",
+  "frontend/.gitignore",
+  "frontend/.oxfmtrc.json",
+  "frontend/.oxlintrc.json",
+  "frontend/.vscode/",
+  "frontend/eslint.config.js",
+  "frontend/package.json",
+  "frontend/pnpm-lock.yaml",
+  "frontend/public/",
+  "frontend/tsconfig.app.json",
+  "frontend/tsconfig.json",
+  "frontend/tsconfig.node.json",
+  "frontend/vite.config.ts",
+  "frontend/src/bridge/wailsjs/",
+  "frontend/src/lang/locale/",
+  "frontend/src/assets/logo.ts"
+ ]
+}

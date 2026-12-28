@@ -99,7 +99,8 @@ command. Their values go in the vault, a file on this computer that only your pa
 3. **Placeholders.** `dotenv_copy` replaces non-example environment files in the private run archive before
    preparation, including Node restores and BuildKit image builds. Each resolved key gets
    `./daodan-dotenv-<file hex>-<name hex>`. Empty values stay empty. Only the blind pre-map and the Dockerfile
-   helper retain boolean words and numbers of up to five digits for structural fields such as ports.
+   helper retain boolean words and numbers of up to five digits for structural fields such as ports. A Compose
+   service's command, which `compose_services` sends to a model, can hold one.
 4. **Blind commands.** Pre-map commands receive placeholders even for examples. Without services or
    `dotenv_env`, the isolated reader returns only the replacement texts. Other runs also receive the resolved
    variables and the values found in other tracked files for masking and service configuration. Only

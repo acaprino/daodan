@@ -169,9 +169,10 @@ Steps 6 and 8, with the request's name first (`flow_cards: …`).
 | `box_places_unchecked` | `commands.py` | no project was given, so no place the answer cites is checked | give the project's folder |
 | `box_commands_dropped` | `commands.py`, `module_commands.py` | commands of the answer, or items of a unit's plan (`module_commands`), fail the checks and are dropped | |
 | `box_read_dropped` | `module_commands.py` | a file the task asked to read was not given | |
-| `box_modules_dropped` | `runnable.py` | an answer for a unit that does not exist or is answered twice | |
+| `box_runnable_failed`, `box_compose_services_failed` | `pipeline/__init__.py` | a question of step 4 stopped with an error, named in the gap; the modules stay as the tools found them | |
+| `box_modules_dropped` | `runnable.py`, `compose_services.py` | an answer for a unit or a Compose service that does not exist or is answered twice; the answer on a service names a module that does not exist, or gives one to somebody else's product | none: the next run asks again only where something is left without an answer (`box_modules_unanswered`) |
 | `box_module_inconsistent` | `runnable.py` | an answer breaks the classification constraints, or says `runnable: false` with no classification; the module stays in the plan | |
-| `box_modules_unanswered` | `runnable.py`, `commands.py`, `module_commands.py` | units left without an answer | none: the next run asks the task again |
+| `box_modules_unanswered` | `runnable.py`, `compose_services.py`, `commands.py`, `module_commands.py` | units, or Compose services, left without an answer | none: the next run asks the task again |
 | `box_hosts_dropped` | `hosts.py` | an answer cites an address twice or one that was not asked | |
 | `box_hosts_unanswered` | `hosts.py` | addresses left without an answer | |
 | `box_stack_review_dropped` | `stack_review.py` | an answer cites another question's site, cites a site twice, repeats a question or lacks the sites its decision needs; `detail` names which | |

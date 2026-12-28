@@ -1,0 +1,617 @@
+{
+ "case": "linkding",
+ "modules": [
+  {
+   "name": "Bookmarks",
+   "kind": "feature",
+   "does": "Shows a person's active, archived and shared bookmarks in lists and lets them archive, mark as read, share, tag or delete one bookmark or many at once.",
+   "inside": null,
+   "files": [
+    "bookmarks/views/bookmarks.py",
+    "bookmarks/views/contexts.py",
+    "bookmarks/services/bookmarks.py",
+    "bookmarks/validators.py",
+    "bookmarks/templates/bookmarks/bookmark_list.html",
+    "bookmarks/templates/bookmarks/bookmark_page.html",
+    "bookmarks/templates/bookmarks/bulk_edit_bar.html",
+    "bookmarks/templates/bookmarks/empty_bookmarks.html",
+    "bookmarks/templates/bookmarks/user_section.html",
+    "bookmarks/frontend/components/bookmark-page.js",
+    "bookmarks/frontend/components/filter-drawer.js",
+    "bookmarks/frontend/shortcuts.js",
+    "bookmarks/styles/bookmark-page.css",
+    "bookmarks/styles/markdown.css"
+   ],
+   "may": [
+    "bookmarks/models.py",
+    "bookmarks/forms.py",
+    "bookmarks/queries.py",
+    "bookmarks/api/routes.py",
+    "bookmarks/api/serializers.py",
+    "bookmarks/admin.py",
+    "bookmarks/utils.py",
+    "bookmarks/templatetags/shared.py"
+   ],
+   "seen_at": [
+    "bookmarks/urls.py:25",
+    "bookmarks/views/bookmarks.py:43",
+    "bookmarks/views/bookmarks.py:361",
+    "bookmarks/templates/shared/nav_menu.html:8"
+   ]
+  },
+  {
+   "name": "Bookmark form",
+   "kind": "feature",
+   "does": "Adds a bookmark or changes an existing one, with the title and description filled in from the website and a hint when the address is already saved.",
+   "inside": "Bookmarks",
+   "files": [
+    "bookmarks/templates/bookmarks/new.html",
+    "bookmarks/templates/bookmarks/edit.html",
+    "bookmarks/templates/bookmarks/form.html",
+    "bookmarks/templates/bookmarks/close.html",
+    "bookmarks/styles/bookmark-form.css",
+    "bookmarks/frontend/components/clear-button.js"
+   ],
+   "may": [
+    "bookmarks/forms.py",
+    "bookmarks/views/bookmarks.py",
+    "bookmarks/api/routes.py"
+   ],
+   "seen_at": [
+    "bookmarks/urls.py:41",
+    "bookmarks/views/bookmarks.py:222",
+    "bookmarks/forms.py:31",
+    "bookmarks/templates/shared/nav_menu.html:5"
+   ]
+  },
+  {
+   "name": "Bookmark details",
+   "kind": "feature",
+   "does": "Opens one bookmark in a dialog with its links, status, files, tags, description and notes, and lets its owner change its state.",
+   "inside": "Bookmarks",
+   "files": [
+    "bookmarks/templates/bookmarks/details/form.html",
+    "bookmarks/templates/bookmarks/details/modal.html",
+    "bookmarks/frontend/components/details-modal.js",
+    "bookmarks/styles/bookmark-details.css"
+   ],
+   "may": [
+    "bookmarks/views/contexts.py",
+    "bookmarks/views/bookmarks.py"
+   ],
+   "seen_at": [
+    "bookmarks/views/contexts.py:567",
+    "bookmarks/templates/bookmarks/details/modal.html:3",
+    "bookmarks/frontend/components/details-modal.js:4"
+   ]
+  },
+  {
+   "name": "Search",
+   "kind": "feature",
+   "does": "Finds bookmarks by words, phrases, tags and logical operators, with sorting, filters, saved preferences and suggestions while typing.",
+   "inside": null,
+   "files": [
+    "bookmarks/queries.py",
+    "bookmarks/services/search_query_parser.py",
+    "bookmarks/templatetags/bookmarks.py",
+    "bookmarks/templates/bookmarks/search.html",
+    "bookmarks/frontend/components/search-autocomplete.js",
+    "bookmarks/frontend/utils/search-history.js"
+   ],
+   "may": [
+    "bookmarks/models.py",
+    "bookmarks/forms.py",
+    "bookmarks/views/bookmarks.py",
+    "bookmarks/views/contexts.py",
+    "bookmarks/signals.py",
+    "bookmarks/views/opensearch.py",
+    "bookmarks/templates/opensearch.xml",
+    "bookmarks/frontend/api.js",
+    "bookmarks/frontend/utils/tag-cache.js",
+    "bookmarks/styles/bookmark-page.css"
+   ],
+   "seen_at": [
+    "bookmarks/services/search_query_parser.py:329",
+    "bookmarks/queries.py:227",
+    "bookmarks/templates/bookmarks/search.html:4",
+    "bookmarks/templatetags/bookmarks.py:12"
+   ]
+  },
+  {
+   "name": "Tags",
+   "kind": "feature",
+   "does": "Keeps each person's tags: creates, renames, merges and deletes them, shows them as a cloud to filter by and suggests them in every tag field.",
+   "inside": null,
+   "files": [
+    "bookmarks/views/tags.py",
+    "bookmarks/services/tags.py",
+    "bookmarks/templates/tags/",
+    "bookmarks/templates/bookmarks/tag_cloud.html",
+    "bookmarks/templates/bookmarks/tag_section.html",
+    "bookmarks/styles/tags.css",
+    "bookmarks/frontend/components/tag-autocomplete.js",
+    "bookmarks/frontend/utils/tag-cache.js"
+   ],
+   "may": [
+    "bookmarks/models.py",
+    "bookmarks/forms.py",
+    "bookmarks/widgets.py",
+    "bookmarks/queries.py",
+    "bookmarks/views/contexts.py",
+    "bookmarks/services/bookmarks.py",
+    "bookmarks/styles/bookmark-page.css",
+    "bookmarks/frontend/api.js",
+    "bookmarks/api/routes.py",
+    "bookmarks/api/serializers.py",
+    "bookmarks/admin.py"
+   ],
+   "seen_at": [
+    "bookmarks/urls.py:64",
+    "bookmarks/views/tags.py:18",
+    "bookmarks/views/contexts.py:460",
+    "bookmarks/frontend/components/tag-autocomplete.js:7"
+   ]
+  },
+  {
+   "name": "Auto tagging",
+   "kind": "feature",
+   "does": "Adds tags to a bookmark from the person's own rules that match its address.",
+   "inside": "Tags",
+   "files": [
+    "bookmarks/services/auto_tagging.py"
+   ],
+   "may": [
+    "bookmarks/services/bookmarks.py",
+    "bookmarks/models.py",
+    "bookmarks/api/routes.py",
+    "bookmarks/templates/bookmarks/form.html",
+    "bookmarks/templates/settings/general.html"
+   ],
+   "seen_at": [
+    "bookmarks/services/auto_tagging.py:7",
+    "bookmarks/services/bookmarks.py:226",
+    "bookmarks/templates/settings/general.html:138"
+   ]
+  },
+  {
+   "name": "Bundles",
+   "kind": "feature",
+   "does": "Saves a set of search conditions under a name, in an order the person chooses, to filter the bookmarks with one click.",
+   "inside": null,
+   "files": [
+    "bookmarks/views/bundles.py",
+    "bookmarks/services/bundles.py",
+    "bookmarks/templates/bundles/",
+    "bookmarks/templates/bookmarks/bundle_section.html",
+    "bookmarks/styles/bundles.css"
+   ],
+   "may": [
+    "bookmarks/models.py",
+    "bookmarks/forms.py",
+    "bookmarks/queries.py",
+    "bookmarks/views/contexts.py",
+    "bookmarks/styles/bookmark-page.css",
+    "bookmarks/api/routes.py",
+    "bookmarks/api/serializers.py",
+    "bookmarks/admin.py"
+   ],
+   "seen_at": [
+    "bookmarks/urls.py:58",
+    "bookmarks/views/bundles.py:16",
+    "bookmarks/services/bundles.py:6"
+   ]
+  },
+  {
+   "name": "Archiving",
+   "kind": "feature",
+   "does": "Keeps a copy of the bookmarked page (HTML snapshot, PDF, copy on the Internet Archive) and the files uploaded to a bookmark, and shows them again.",
+   "inside": null,
+   "files": [
+    "bookmarks/services/assets.py",
+    "bookmarks/services/singlefile.py",
+    "bookmarks/services/monolith.py",
+    "bookmarks/services/wayback.py",
+    "bookmarks/views/assets.py",
+    "bookmarks/templates/bookmarks/details/assets.html",
+    "bookmarks/templates/bookmarks/details/asset_icon.html",
+    "bookmarks/frontend/components/upload-button.js"
+   ],
+   "may": [
+    "bookmarks/services/tasks.py",
+    "bookmarks/services/website_loader.py",
+    "bookmarks/services/bookmarks.py",
+    "bookmarks/models.py",
+    "bookmarks/views/bookmarks.py",
+    "bookmarks/views/contexts.py",
+    "bookmarks/api/routes.py",
+    "bookmarks/api/serializers.py",
+    "bookmarks/admin.py"
+   ],
+   "seen_at": [
+    "bookmarks/urls.py:47",
+    "bookmarks/services/assets.py:42",
+    "bookmarks/services/singlefile.py:17",
+    "bookmarks/templates/bookmarks/details/assets.html:37"
+   ]
+  },
+  {
+   "name": "Reader mode",
+   "kind": "feature",
+   "does": "Shows the latest snapshot of a page as plain readable text.",
+   "inside": "Archiving",
+   "files": [
+    "bookmarks/templates/bookmarks/read.html",
+    "bookmarks/styles/reader-mode.css"
+   ],
+   "may": [
+    "bookmarks/views/assets.py",
+    "bookmarks/static/vendor/Readability.js"
+   ],
+   "seen_at": [
+    "bookmarks/urls.py:52",
+    "bookmarks/views/assets.py:25",
+    "bookmarks/templates/bookmarks/details/form.html:30"
+   ]
+  },
+  {
+   "name": "Website metadata",
+   "kind": "feature",
+   "does": "Reads the title, the description, the icon and the preview image of a bookmarked website.",
+   "inside": null,
+   "files": [
+    "bookmarks/services/website_loader.py",
+    "bookmarks/services/favicon_loader.py",
+    "bookmarks/services/preview_image_loader.py"
+   ],
+   "may": [
+    "bookmarks/services/tasks.py",
+    "bookmarks/services/bookmarks.py",
+    "bookmarks/api/routes.py",
+    "bookmarks/templates/bookmarks/form.html"
+   ],
+   "seen_at": [
+    "bookmarks/services/website_loader.py:31",
+    "bookmarks/services/favicon_loader.py:60",
+    "bookmarks/services/preview_image_loader.py:26",
+    "bookmarks/api/routes.py:105"
+   ]
+  },
+  {
+   "name": "SSRF protection",
+   "kind": "component",
+   "does": "Makes the server's requests to addresses given by users and refuses those that lead to an internal network.",
+   "inside": null,
+   "files": [
+    "bookmarks/services/http_client.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "bookmarks/services/http_client.py:184",
+    "bookmarks/settings/base.py:167",
+    "pyproject.toml:82"
+   ]
+  },
+  {
+   "name": "Import and export",
+   "kind": "feature",
+   "does": "Reads and writes bookmarks in the Netscape HTML format, from the settings page or the command line.",
+   "inside": null,
+   "files": [
+    "bookmarks/services/importer.py",
+    "bookmarks/services/parser.py",
+    "bookmarks/services/exporter.py",
+    "bookmarks/management/commands/import_netscape.py"
+   ],
+   "may": [
+    "bookmarks/views/settings.py",
+    "bookmarks/templates/settings/general.html",
+    "bookmarks/utils.py"
+   ],
+   "seen_at": [
+    "bookmarks/urls.py:87",
+    "bookmarks/services/importer.py:59",
+    "bookmarks/services/exporter.py:8",
+    "bookmarks/management/commands/import_netscape.py:7"
+   ]
+  },
+  {
+   "name": "RSS feeds",
+   "kind": "feature",
+   "does": "Publishes all, unread and shared bookmarks as feeds, the private ones behind a token.",
+   "inside": null,
+   "files": [
+    "bookmarks/feeds.py"
+   ],
+   "may": [
+    "bookmarks/views/settings.py",
+    "bookmarks/templates/settings/integrations.html",
+    "bookmarks/models.py",
+    "bookmarks/admin.py"
+   ],
+   "seen_at": [
+    "bookmarks/urls.py:102",
+    "bookmarks/feeds.py:35",
+    "bookmarks/templates/settings/integrations.html:187"
+   ]
+  },
+  {
+   "name": "REST API",
+   "kind": "component",
+   "does": "Lets other programs read and change bookmarks, files, tags and bundles over HTTP with an API token.",
+   "inside": null,
+   "files": [
+    "bookmarks/api/",
+    "bookmarks/templates/settings/create_api_token_modal.html"
+   ],
+   "may": [
+    "bookmarks/views/settings.py",
+    "bookmarks/templates/settings/integrations.html",
+    "bookmarks/middlewares.py",
+    "bookmarks/models.py",
+    "bookmarks/admin.py",
+    "bookmarks/frontend/api.js"
+   ],
+   "seen_at": [
+    "bookmarks/urls.py:92",
+    "bookmarks/api/routes.py:34",
+    "bookmarks/api/auth.py:8",
+    "bookmarks/templates/settings/integrations.html:105"
+   ]
+  },
+  {
+   "name": "Background tasks",
+   "kind": "component",
+   "does": "Queues the slow work (icons, preview images, metadata, snapshots) and runs it outside the request, with retries.",
+   "inside": null,
+   "files": [
+    "bookmarks/services/tasks.py",
+    "bookmarks/tasks.py",
+    "bookmarks/management/commands/migrate_tasks.py"
+   ],
+   "may": [
+    "bookmarks/admin.py",
+    "bookmarks/templates/admin/background_tasks.html",
+    "supervisord-tasks.conf",
+    "supervisord-all.conf",
+    "bookmarks/settings/base.py"
+   ],
+   "seen_at": [
+    "bookmarks/services/tasks.py:27",
+    "bookmarks/settings/base.py:178",
+    "supervisord-tasks.conf:5"
+   ]
+  },
+  {
+   "name": "Sign-in and accounts",
+   "kind": "feature",
+   "does": "Lets people in with a password, OIDC or an authentication proxy, changes passwords and creates the first administrator.",
+   "inside": null,
+   "files": [
+    "bookmarks/views/auth.py",
+    "bookmarks/templates/registration/",
+    "bookmarks/styles/auth.css",
+    "bookmarks/management/commands/create_initial_superuser.py",
+    "bookmarks/management/commands/ensure_superuser.py"
+   ],
+   "may": [
+    "bookmarks/middlewares.py",
+    "bookmarks/utils.py",
+    "bookmarks/settings/base.py",
+    "bookmarks/api/auth.py",
+    "bookmarks/admin.py"
+   ],
+   "seen_at": [
+    "bookmarks/urls.py:131",
+    "bookmarks/views/auth.py:7",
+    "bookmarks/middlewares.py:15",
+    "bookmarks/settings/base.py:210"
+   ]
+  },
+  {
+   "name": "User settings",
+   "kind": "feature",
+   "does": "Lets each person choose the look and behaviour of the application, and the administrator the choices that hold for everybody.",
+   "inside": null,
+   "files": [
+    "bookmarks/views/settings.py",
+    "bookmarks/views/custom_css.py",
+    "bookmarks/templates/settings/general.html",
+    "bookmarks/styles/settings.css"
+   ],
+   "may": [
+    "bookmarks/models.py",
+    "bookmarks/forms.py",
+    "bookmarks/middlewares.py",
+    "bookmarks/api/routes.py",
+    "bookmarks/api/serializers.py",
+    "bookmarks/templates/settings/integrations.html",
+    "bookmarks/templates/settings/create_api_token_modal.html",
+    "bookmarks/admin.py"
+   ],
+   "seen_at": [
+    "bookmarks/urls.py:70",
+    "bookmarks/views/settings.py:32",
+    "bookmarks/models.py:348",
+    "bookmarks/models.py:541"
+   ]
+  },
+  {
+   "name": "Admin panel",
+   "kind": "feature",
+   "does": "Gives administrators direct access to users, bookmarks, tags, tokens and the queued tasks.",
+   "inside": null,
+   "files": [
+    "bookmarks/admin.py",
+    "bookmarks/templates/admin/background_tasks.html"
+   ],
+   "may": [],
+   "seen_at": [
+    "bookmarks/urls.py:150",
+    "bookmarks/admin.py:77",
+    "bookmarks/templates/shared/nav_menu.html:42"
+   ]
+  },
+  {
+   "name": "Browser integration",
+   "kind": "feature",
+   "does": "Lets a person add and search bookmarks from the browser or the phone: the bookmarklet, the installable app with its share target and the search engine description.",
+   "inside": null,
+   "files": [
+    "bookmarks/templates/settings/bookmarklet.js",
+    "bookmarks/templates/settings/bookmarklet_clientside.js",
+    "bookmarks/views/manifest.py",
+    "bookmarks/views/opensearch.py",
+    "bookmarks/templates/opensearch.xml"
+   ],
+   "may": [
+    "bookmarks/templates/settings/integrations.html",
+    "bookmarks/views/settings.py",
+    "bookmarks/templates/bookmarks/close.html"
+   ],
+   "seen_at": [
+    "bookmarks/urls.py:113",
+    "bookmarks/urls.py:117",
+    "bookmarks/views/manifest.py:87",
+    "bookmarks/templates/settings/integrations.html:29"
+   ]
+  },
+  {
+   "name": "Backup",
+   "kind": "feature",
+   "does": "Copies the database and the stored files into one archive from the command line.",
+   "inside": null,
+   "files": [
+    "bookmarks/management/commands/full_backup.py",
+    "bookmarks/management/commands/backup.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "bookmarks/management/commands/full_backup.py:9",
+    "bookmarks/management/commands/backup.py:7"
+   ]
+  },
+  {
+   "name": "Toast notifications",
+   "kind": "feature",
+   "does": "Shows each user the messages that an update leaves for them until they dismiss them.",
+   "inside": null,
+   "files": [
+    "bookmarks/views/toasts.py"
+   ],
+   "may": [
+    "bookmarks/context_processors.py",
+    "bookmarks/models.py",
+    "bookmarks/templates/shared/layout.html",
+    "bookmarks/admin.py"
+   ],
+   "seen_at": [
+    "bookmarks/urls.py:90",
+    "bookmarks/views/toasts.py:10",
+    "bookmarks/context_processors.py:5",
+    "bookmarks/templates/shared/layout.html:10"
+   ]
+  },
+  {
+   "name": "Access control",
+   "kind": "component",
+   "does": "Decides who may read or change a bookmark, a file, a bundle, a message or an API token.",
+   "inside": null,
+   "files": [
+    "bookmarks/views/access.py"
+   ],
+   "may": [
+    "bookmarks/queries.py"
+   ],
+   "seen_at": [
+    "bookmarks/views/access.py:7",
+    "bookmarks/views/access.py:46",
+    "bookmarks/api/routes.py:181"
+   ]
+  }
+ ],
+ "shared": [
+  "manage.py",
+  "bootstrap.sh",
+  "uwsgi.ini",
+  "supervisord-all.conf",
+  "supervisord-tasks.conf",
+  "bookmarks/__init__.py",
+  "bookmarks/apps.py",
+  "bookmarks/urls.py",
+  "bookmarks/wsgi.py",
+  "bookmarks/settings/",
+  "bookmarks/middlewares.py",
+  "bookmarks/context_processors.py",
+  "bookmarks/signals.py",
+  "bookmarks/type_defs.py",
+  "bookmarks/models.py",
+  "bookmarks/forms.py",
+  "bookmarks/widgets.py",
+  "bookmarks/utils.py",
+  "bookmarks/services/__init__.py",
+  "bookmarks/views/__init__.py",
+  "bookmarks/views/turbo.py",
+  "bookmarks/views/root.py",
+  "bookmarks/views/health.py",
+  "bookmarks/templatetags/__init__.py",
+  "bookmarks/templatetags/pagination.py",
+  "bookmarks/templatetags/shared.py",
+  "bookmarks/management/commands/enable_wal.py",
+  "bookmarks/management/commands/generate_secret_key.py",
+  "bookmarks/templates/shared/",
+  "bookmarks/templates/settings/integrations.html",
+  "bookmarks/frontend/index.js",
+  "bookmarks/frontend/api.js",
+  "bookmarks/frontend/components/confirm-dropdown.js",
+  "bookmarks/frontend/components/dropdown.js",
+  "bookmarks/frontend/components/form.js",
+  "bookmarks/frontend/components/modal.js",
+  "bookmarks/frontend/utils/element.js",
+  "bookmarks/frontend/utils/focus.js",
+  "bookmarks/frontend/utils/input.js",
+  "bookmarks/frontend/utils/position-controller.js",
+  "bookmarks/styles/components.css",
+  "bookmarks/styles/crud.css",
+  "bookmarks/styles/layout.css",
+  "bookmarks/styles/responsive.css",
+  "bookmarks/styles/theme-dark.css",
+  "bookmarks/styles/theme-light.css",
+  "bookmarks/styles/theme/",
+  "bookmarks/static/robots.txt"
+ ],
+ "other": [
+  "bookmarks/tests/",
+  "bookmarks/tests_e2e/",
+  "bookmarks/migrations/",
+  "bookmarks/static/",
+  "bookmarks/styles/theme/LICENSE",
+  "bookmarks/views/reload.py",
+  "bookmarks/frontend/dev.js",
+  "bookmarks/frontend/components/dev-tool.js",
+  "bookmarks/templates/shared/dev_tool.html",
+  "docs/",
+  "scripts/",
+  "assets/",
+  "docker/",
+  ".github/",
+  ".devcontainer/",
+  ".coveragerc",
+  ".dockerignore",
+  ".env.sample",
+  ".gitattributes",
+  ".gitignore",
+  "CHANGELOG.md",
+  "LICENSE.txt",
+  "Makefile",
+  "README.md",
+  "SECURITY.md",
+  "docker-compose.yml",
+  "install-linkding.sh",
+  "package-lock.json",
+  "package.json",
+  "pyproject.toml",
+  "pytest.ini",
+  "uv.lock",
+  "version.txt"
+ ]
+}

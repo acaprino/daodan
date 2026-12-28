@@ -61,6 +61,7 @@ See docs/specs/pipeline-contract.md, «The nine steps».
 from __future__ import annotations
 
 import contextlib
+import importlib
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -127,7 +128,7 @@ class ReadCode(Step[SnapshotContext]):
 
 
 class FindModules(Step[Context]):
-    TASKS = ("runnable",)
+    TASKS = ("runnable", "compose_services")
     NAME, INPUTS, OPTIONAL = "find_modules", ("inventory", "stack"), ("stack",)
     PRODUCTS = {
         "modules": Product({"count": COUNT}, lambda r: {"count": r["modules"]}),
@@ -216,23 +217,26 @@ class FindModules(Step[Context]):
         from daodan.core import delegated_tasks
         fast_env = FindModules._fast_env() if context.fast_scan else None
         ui_ready = False
-        runnable_ready = False
-        try:  # Step 4 module role/category/surface/runnable classification, reused by Step 7 and visual envelope
-            from daodan.core.delegated_tasks import runnable
-            if fast_env is not None and not os.environ.get(f"{delegated_tasks.ENV}{runnable.NAME.upper()}"):
-                if runnable.state(manifest, graph=synced, premap_record=record) == "fresh":
-                    run_rec = runnable.recorded(manifest)
+        ready = {}
+        # The model's questions on the modules: what each is (`runnable`, reused by Step 7 and the visual envelope) and
+        # which one each Compose service starts (`compose_services`).
+        for name in FindModules.TASKS:
+            try:
+                task = importlib.import_module(delegated_tasks.TASKS[name])
+                if fast_env is not None and not os.environ.get(f"{delegated_tasks.ENV}{name.upper()}"):
+                    if task.state(manifest, graph=synced, premap_record=record) == "fresh":
+                        asked = task.recorded(manifest)
+                    else:
+                        asked = task.ensure(manifest, graph=synced, premap_record=record, environment=fast_env)
                 else:
-                    run_rec = runnable.ensure(manifest, graph=synced, premap_record=record, environment=fast_env)
-            else:
-                run_rec = runnable.ensure(manifest, graph=synced, premap_record=record)
-            runnable_ready = run_rec["state"] != "failed"
-            if run_rec["state"] != "stub":
-                for gap in run_rec["gaps"]:
-                    bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
-        except Exception as error:  # noqa: BLE001 - classification failure never blocks module discovery
-            gap = {"kind": "box_runnable_failed", "detail": f"module classification unavailable ({type(error).__name__})"}
-            bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
+                    asked = task.ensure(manifest, graph=synced, premap_record=record)
+                ready[name] = asked["state"] != "failed"
+                if asked["state"] != "stub":
+                    for gap in asked["gaps"]:
+                        bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
+            except Exception as error:  # noqa: BLE001 - a question that fails never blocks module discovery
+                gap = {"kind": f"box_{name}_failed", "detail": f"the answers of {name} are unavailable ({type(error).__name__})"}
+                bus.emit("gap", gap["detail"], step=FindModules.NAME, gap=gap)
         try:  # cached pre-Step-7 UI classification (`ui.json`): read in < 5 ms by plan/visual/dynamic
             ui_kw = {"graph": synced, "tech_record": found if isinstance(found, dict) else None}
             if fast_env is None:
@@ -245,18 +249,17 @@ class FindModules(Step[Context]):
                      cause=f"{type(error).__name__}: {error}",
                      remedy="the analysis goes on without the detected interfaces; analyze again")
         return {**FindModules.summary(manifest, graph, synced, record, found),
-                "runnable_ready": runnable_ready, "ui_ready": ui_ready}
+                "runnable_ready": ready.get("runnable", False), "ui_ready": ui_ready}
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
         """The summary of the records when the module graph, the pre-map (with `run`'s runner), the technologies,
-        `runnable` and `ui.json` are fresh and the graph holds this pre-map; else None."""
+        the step's questions (`TASKS`) and `ui.json` are fresh and the graph holds this pre-map; else None."""
         from daodan.core import delegated_tasks
         from daodan.core import modules
         from daodan.core import premap
         from daodan.core import technologies
         from daodan.core import ui_context
-        from daodan.core.delegated_tasks import runnable
         manifest = context.manifest
         try:
             record = premap.current(manifest, runner=context.runner)
@@ -273,21 +276,21 @@ class FindModules(Step[Context]):
         tech = technologies.fresh(manifest, facts=record)
         if not tech:
             return None
-        if runnable.state(manifest, graph=synced, premap_record=record) != "fresh" and not (
-                fast_env is not None
-                and not os.environ.get(f"{delegated_tasks.ENV}{runnable.NAME.upper()}")
-                and runnable.state(manifest, graph=synced, premap_record=record, environment=fast_env) == "fresh"):
-            return None
+        for name in FindModules.TASKS:
+            task = importlib.import_module(delegated_tasks.TASKS[name])
+            if task.state(manifest, graph=synced, premap_record=record) != "fresh" and not (
+                    fast_env is not None
+                    and not os.environ.get(f"{delegated_tasks.ENV}{name.upper()}")
+                    and task.state(manifest, graph=synced, premap_record=record, environment=fast_env) == "fresh"):
+                return None
         if ui_context.state(manifest, graph=synced, tech_record=tech) != "fresh" and not (
                 fast_env is not None
                 and ui_context.state(manifest, graph=synced, tech_record=tech, environment=fast_env) == "fresh"):
             return None
         if context.runner is not None:
             premap.ask_again(record)
-        run_rec = runnable.recorded(manifest)
         return {**FindModules.summary(manifest, {**graph, "action": "none"}, synced, record, tech),
-                "runnable_ready": bool(run_rec and run_rec["state"] != "failed"),
-                "ui_ready": True}
+                "runnable_ready": True, "ui_ready": True}
 
     @staticmethod
     def summary(manifest: Path, graph: dict, synced: dict, record: dict, found: dict | str) -> dict:
@@ -1027,7 +1030,7 @@ def _fresh(step, context: Context) -> dict | None:
     try:
         result = step.fresh(context)
         return step.checked(result, views=context.views) if result is not None else None
-    except (OSError, ValueError, KeyError, TypeError):
+    except Exception:  # noqa: BLE001 - whatever the error, the step runs, and says it as its own where it meets it again
         return None
 
 

@@ -1,0 +1,329 @@
+{
+ "case": "pywebview-lib",
+ "modules": [
+  {
+   "name": "Window management",
+   "kind": "feature",
+   "does": "Creates windows and lets the application control them: what they load, their size, position, state and screen, their dialogs and cookies, the areas that drag them, and whether the page can be zoomed and its text selected.",
+   "inside": null,
+   "files": [
+    "webview/window.py",
+    "webview/screen.py",
+    "webview/js/customize.js"
+   ],
+   "may": [
+    "webview/__init__.py"
+   ],
+   "seen_at": [
+    "webview/__init__.py:391",
+    "webview/window.py:103",
+    "webview/screen.py:1",
+    "webview/js/customize.js:64"
+   ]
+  },
+  {
+   "name": "Native menus",
+   "kind": "feature",
+   "does": "Lets the application describe its menu bar, for the whole application or for one window, with menus, actions and separators that each backend draws natively.",
+   "inside": null,
+   "files": [
+    "webview/menu.py"
+   ],
+   "may": [
+    "webview/platforms/winforms.py",
+    "webview/platforms/winui3.py",
+    "webview/platforms/cocoa.py",
+    "webview/platforms/gtk.py",
+    "webview/platforms/qt.py"
+   ],
+   "seen_at": [
+    "webview/menu.py:10",
+    "webview/platforms/winforms.py:489",
+    "webview/platforms/cocoa.py:1302",
+    "webview/platforms/gtk.py:1046"
+   ]
+  },
+  {
+   "name": "Events",
+   "kind": "feature",
+   "does": "Tells the application what happens to its windows, its pages, their requests and the application itself, and runs the subscribed handlers, waiting for them when their answer decides what follows.",
+   "inside": null,
+   "files": [
+    "webview/event.py",
+    "webview/models.py"
+   ],
+   "may": [
+    "webview/window.py",
+    "webview/__init__.py",
+    "webview/util.py"
+   ],
+   "seen_at": [
+    "webview/event.py:40",
+    "webview/window.py:195",
+    "webview/__init__.py:162",
+    "webview/models.py:7"
+   ]
+  },
+  {
+   "name": "JS-Python bridge",
+   "kind": "feature",
+   "does": "Exposes Python functions to the page as window.pywebview.api, decides which pages may call them, and runs Javascript from Python, with results and errors carried both ways.",
+   "inside": null,
+   "files": [
+    "webview/js/api.js",
+    "webview/js/finish.js"
+   ],
+   "may": [
+    "webview/util.py",
+    "webview/window.py",
+    "webview/js/customize.js"
+   ],
+   "seen_at": [
+    "webview/util.py:551",
+    "webview/util.py:806",
+    "webview/window.py:587",
+    "webview/js/api.js:9"
+   ]
+  },
+  {
+   "name": "Shared state",
+   "kind": "feature",
+   "does": "Keeps window.state in Python and pywebview.state in the page equal, and tells both sides when a value changes or is deleted.",
+   "inside": null,
+   "files": [
+    "webview/state.py",
+    "webview/js/state.js"
+   ],
+   "may": [],
+   "seen_at": [
+    "webview/state.py:30",
+    "webview/js/state.js:18",
+    "webview/window.py:254"
+   ]
+  },
+  {
+   "name": "DOM API",
+   "kind": "feature",
+   "does": "Lets Python find, create, change, move and listen to the elements of the page, dropped files with their full path included.",
+   "inside": null,
+   "files": [
+    "webview/dom/"
+   ],
+   "may": [
+    "webview/util.py",
+    "webview/js/api.js"
+   ],
+   "seen_at": [
+    "webview/dom/dom.py:9",
+    "webview/dom/element.py:51",
+    "webview/dom/element.py:387",
+    "webview/window.py:217"
+   ]
+  },
+  {
+   "name": "Built-in HTTP server",
+   "kind": "feature",
+   "does": "Serves the local files of the application, or a WSGI application, to its windows on 127.0.0.1, over HTTPS when asked.",
+   "inside": null,
+   "files": [
+    "webview/http.py"
+   ],
+   "may": [
+    "webview/__init__.py",
+    "webview/window.py",
+    "webview/util.py"
+   ],
+   "seen_at": [
+    "webview/http.py:91",
+    "webview/http.py:201",
+    "webview/__init__.py:336",
+    "webview/window.py:646"
+   ]
+  },
+  {
+   "name": "Application launches and single instance",
+   "kind": "feature",
+   "does": "Tells the application how it was launched and which files or URLs it is asked to open, and in single instance mode hands a later launch over to the instance that is already running.",
+   "inside": null,
+   "files": [
+    "webview/instance.py"
+   ],
+   "may": [
+    "webview/__init__.py",
+    "webview/platforms/cocoa.py",
+    "webview/platforms/qt.py",
+    "webview/platforms/android/__init__.py"
+   ],
+   "seen_at": [
+    "webview/instance.py:89",
+    "webview/instance.py:529",
+    "webview/__init__.py:288",
+    "webview/__init__.py:607"
+   ]
+  },
+  {
+   "name": "Backend selection",
+   "kind": "component",
+   "does": "Picks and loads the GUI library that will draw the windows, from the platform, the caller's choice and what is installed, and falls back to the next one.",
+   "inside": null,
+   "files": [
+    "webview/guilib.py"
+   ],
+   "may": [
+    "webview/__init__.py"
+   ],
+   "seen_at": [
+    "webview/guilib.py:23",
+    "webview/guilib.py:75",
+    "webview/__init__.py:298"
+   ]
+  },
+  {
+   "name": "Windows backend",
+   "kind": "component",
+   "does": "Runs pywebview on Windows: the WebView2 logic and the Win32 calls (window frame, dragging, monitors, mouse, file pickers) that its two hosts draw on.",
+   "inside": null,
+   "files": [
+    "webview/platforms/webview2core.py",
+    "webview/platforms/win32.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "webview/platforms/webview2core.py:51",
+    "webview/platforms/win32.py:379",
+    "webview/platforms/win32.py:895"
+   ]
+  },
+  {
+   "name": "WinForms backend",
+   "kind": "component",
+   "does": "Draws the windows with Windows Forms through pythonnet and hosts the Edge WebView2 control in them, choosing the .NET runtime first.",
+   "inside": "Windows backend",
+   "files": [
+    "webview/platforms/winforms.py",
+    "webview/platforms/edgechromium.py",
+    "webview/_pythonnet.py",
+    "webview/lib/pywebview-runtimeconfig.json"
+   ],
+   "may": [
+    "webview/util.py",
+    "webview/platforms/win32.py"
+   ],
+   "seen_at": [
+    "webview/guilib.py:51",
+    "webview/platforms/winforms.py:166",
+    "webview/platforms/edgechromium.py:59",
+    "webview/_pythonnet.py:13"
+   ]
+  },
+  {
+   "name": "WinUI 3 backend",
+   "kind": "component",
+   "does": "Draws the windows with WinUI 3 and the Windows App Runtime and hosts the WebView2 control in them.",
+   "inside": "Windows backend",
+   "files": [
+    "webview/platforms/winui3.py"
+   ],
+   "may": [
+    "webview/platforms/win32.py"
+   ],
+   "seen_at": [
+    "webview/guilib.py:55",
+    "webview/platforms/winui3.py:335",
+    "webview/platforms/winui3.py:862"
+   ]
+  },
+  {
+   "name": "Cocoa backend",
+   "kind": "component",
+   "does": "Draws the windows on macOS with Cocoa and hosts the system web view, WKWebView, in them.",
+   "inside": null,
+   "files": [
+    "webview/platforms/cocoa.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "webview/guilib.py:39",
+    "webview/platforms/cocoa.py:153",
+    "webview/platforms/cocoa.py:1728"
+   ]
+  },
+  {
+   "name": "GTK backend",
+   "kind": "component",
+   "does": "Draws the windows on Linux with GTK 3 and hosts the WebKit2 web view in them.",
+   "inside": null,
+   "files": [
+    "webview/platforms/gtk.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "webview/guilib.py:43",
+    "webview/platforms/gtk.py:77",
+    "webview/platforms/gtk.py:871"
+   ]
+  },
+  {
+   "name": "Qt backend",
+   "kind": "component",
+   "does": "Draws the windows with Qt 5 or 6 on any desktop system and hosts QtWebEngine, or the older QtWebKit, in them.",
+   "inside": null,
+   "files": [
+    "webview/platforms/qt.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "webview/guilib.py:47",
+    "webview/platforms/qt.py:167",
+    "webview/platforms/qt.py:1127"
+   ]
+  },
+  {
+   "name": "Android backend",
+   "kind": "component",
+   "does": "Runs the application on Android: the activity's life cycle, the system WebView and the Java classes that carry its calls, requests and dialogs to and from Python.",
+   "inside": null,
+   "files": [
+    "webview/platforms/android/",
+    "interop/android/lib/"
+   ],
+   "may": [],
+   "seen_at": [
+    "webview/guilib.py:35",
+    "webview/platforms/android/__init__.py:82",
+    "webview/platforms/android/__init__.py:580",
+    "interop/android/lib/src/main/java/com/pywebview/PyWebViewClient.java:22"
+   ]
+  }
+ ],
+ "shared": [
+  "webview/__init__.py",
+  "webview/util.py",
+  "webview/errors.py",
+  "webview/platforms/__init__.py"
+ ],
+ "other": [
+  ".editorconfig",
+  ".github/",
+  ".gitignore",
+  ".pre-commit-config.yaml",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "CONTRIBUTING.md",
+  "LICENSE",
+  "MANIFEST.in",
+  "README.md",
+  "SECURITY.md",
+  "assets/",
+  "docs/",
+  "examples/",
+  "interop/",
+  "pyproject.toml",
+  "tests/",
+  "webview/__pyinstaller/",
+  "webview/js/lib/",
+  "webview/lib/",
+  "webview/localization.py",
+  "webview/py.typed"
+ ]
+}

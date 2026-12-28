@@ -20,7 +20,8 @@ For project files, a second official query lists service names without resolving
 It supplies partial command nodes when the full model fails and inherits the declarations' source
 and dependencies. Its result has no runtime configuration.
 
-Each resolved stack gives module units linked by Compose dependencies. `read` also states each service's image as a `packages` fact, at
+Each resolved stack gives module units linked by Compose dependencies, each with what Compose says it runs (`_program`).
+`read` also states each service's image as a `packages` fact, at
 the line of the file that declares it: the image with its variables and defaults filled, a value of a tracked `.env`
 read as its variable (and none where the name is one).
 
@@ -201,7 +202,7 @@ def _prepared(commands: list[dict], results: list[dict]) -> tuple[list[dict], li
 
 
 NAME, VERSION, RANK = "compose", "5.6.1", "model"
-CACHE_KEYS = ("compose-command-files-v7", "image-pull-policy-v1")
+CACHE_KEYS = ("compose-command-files-v7", "image-pull-policy-v1", "service-programs-v1")
 COMPOSE_FILES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")  # Compose's order
 COMMAND_NODES = True
 SERVICE_NAMES = ("--services", "--no-interpolate", "--no-normalize", "--no-consistency", "--no-env-resolution")
@@ -791,6 +792,34 @@ def _build_spec(compose_rel: str | None, folder: str, name: str, build: dict, ro
             **({"dotenv": files} if files else {})}
 
 
+def _hidden(services: dict, env: dict) -> dict:
+    """The `services` Compose resolved with a CI step's `env`, each value that the secret check hides in the workflow back to
+    its name: the check knows it there by that name, which an image, an address or a command does not say."""
+    from daodan.core import secret_mask
+    said = json.dumps(services)
+    for name, value in env.items():
+        line = f"{name}: {value}\n"
+        try:
+            hidden = secret_mask.mask_prompt(line, "env.yaml") != line
+        except ValueError:  # with no check no question goes out either
+            break
+        if hidden:
+            said = said.replace(json.dumps(str(value).replace("$", "$$"))[1:-1], f"${{{name}}}")  # Compose doubles each `$`
+    return json.loads(said)
+
+
+def _program(compose_rel: str, name: str, service: dict, root: str) -> dict:
+    """What a service runs, for its unit: the `image`, the `build` (`context` and `dockerfile` from the project's root; no
+    `dockerfile` where the Compose file holds its text), the `entrypoint` and the `command`, each where Compose gives it."""
+    said = _named({key: service[key] for key in ("image", "build", "entrypoint", "command") if service.get(key)}, {})
+    build = said.pop("build", None)
+    if not isinstance(build, dict):
+        return said
+    spec = _build_spec(compose_rel, posixpath.dirname(compose_rel), name, build, root, {})
+    return {**said, "build": {"context": spec["context"],
+                              **({} if build.get("dockerfile_inline") else {"dockerfile": spec["dockerfile"]})}}
+
+
 def _build_start(compose_rel: str, folder: str, name: str, service: dict, all_services: dict, root: str) -> dict | None:
     """Compose's app and its transitive dependencies. Each service carries only its own build and direct edges."""
     from daodan.core import container
@@ -948,7 +977,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
     units = {}
     primaries = {PurePosixPath(rel).parent: rel for rel in _primary_files(context)}
 
-    def remember(manifest, services, listing=None):
+    def remember(manifest, services, root, listing=None):
         """One unit per service per stack, retaining primary declaration sites across CI and profile queries."""
         sites = {node["name"]: node for node in (listing or {}).get("nodes", ())}
         for name, service in sorted(services.items()):
@@ -957,6 +986,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 units[manifest, name] = {
                     "kind": "compose-service", "root": posixpath.dirname(manifest) or ".", "name": name,
                     "manifest": manifest, "depends_on": sorted(service.get("depends_on") or ()),
+                    **_program(manifest, name, service, root),
                     **({"origin": {"path": site["file"], "line": site["line"]}} if site else {})}
 
     for step, result in zip(steps, results[:len(steps)]):
@@ -970,7 +1000,8 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             gaps.append({"kind": "model_partial", "path": path,
                          "detail": f"{path}: docker compose config: {' | '.join(unset)[-400:]}"})
         given, named, no_deps, env = options(step["argv"])
-        first = _first_file(given, {**(step.get("env") or {}), **env})  # the environment `commands` runs it with
+        env = {**(step.get("env") or {}), **env}  # the environment `commands` runs it with
+        first = _first_file(given, env)
         cwd = PurePosixPath(step["cwd"])
         if first:
             candidate = posixpath.normpath(posixpath.join(step["cwd"], first))
@@ -980,7 +1011,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             compose_rel = next((primaries[p] for p in (cwd, *cwd.parents) if p in primaries), None)
         services = (json.loads(result["stdout"]) or {}).get("services") or {}
         if compose_rel:
-            remember(compose_rel, services)
+            remember(compose_rel, _hidden(services, env), result.get("root") or "")
         for name, service in sorted(services.items()):
             if not (no_deps and named and name not in named):
                 fact = _service(compose_rel, name, service, result.get("root") or "", step.get("job_env"), step=step)
@@ -1029,7 +1060,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         services = (json.loads(result["stdout"]) or {}).get("services") or {}
         if prof is not None:
             # the services of a run are its first file's stack, as a CI step's are: a layer's join its primary's
-            remember(compose_rel, services)
+            remember(compose_rel, services, result.get("root") or "")
             profile_facts.append(_profile_fact(owner, prof, services))
             continue
         resolved.add(compose_rel)
@@ -1039,7 +1070,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         gaps.extend(missing)
         declared = _image_lines(context, [posixpath.normpath(posixpath.join(cwd, name))
                                           for name in argv[2:argv.index("config"):2]])
-        remember(compose_rel, services, listing)
+        remember(compose_rel, services, result.get("root") or "", listing)
         for name, service in sorted(services.items()):
             # the image as Compose resolved it; a value of an env file is a placeholder, read as its variable
             image = declared_image(_named(service["image"], {})) if isinstance(service.get("image"), str) else ""

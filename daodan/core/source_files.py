@@ -5,8 +5,9 @@ from __future__ import annotations
 import hashlib
 import os
 import subprocess
-from pathlib import Path, PurePath, PurePosixPath
+from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import Iterator
+from urllib.parse import urlsplit
 
 from daodan import secrets
 from daodan.core.languages import SUPPORTED_EXTENSIONS
@@ -251,10 +252,35 @@ FILTERED = "the checkout declares a Git filter, which Daodan does not run on the
 UNASKED = "Git did not say which filters the checkout declares"
 
 
+def repository_name(address: str) -> str | None:
+    """
+    The path of the repository `address` names at its host (`owner/name`, or
+    deeper), without `.git`. Never the host, nor the user or the password an
+    address can hold; None for a folder of this machine, whose path is the
+    person's, and where a `:` or an `@` is left, which can belong to a host or
+    to another address in the path. The forms are those of git-clone(1), "GIT
+    URLS": Git gives an address whole and splits none, and `repository.parse`
+    takes GitHub's https form alone.
+    """
+    if "://" in address:
+        try:
+            parts = urlsplit(address)
+        except ValueError:
+            return None
+        path = parts.path if parts.netloc and parts.scheme != "file" else ""
+    else:  # [user@]host:path, where no slash comes before the first colon
+        host, _, path = address.partition(":")
+        if "/" in host or path.startswith(":") or PureWindowsPath(address).drive:
+            return None
+    name = path.strip("/").removesuffix(".git")
+    return name if name and not {":", "@"} & set(name) else None
+
+
 def git_info(root: Path) -> dict | None:
     """
-    Commit, branch and dirtiness, as metadata, of the work tree that holds the
-    root: none for a root no work tree holds. Nothing in the diff depends on it.
+    Commit, branch, the repository's name at its origin (`repository_name`) and
+    dirtiness, as metadata, of the work tree that holds the root: none for a
+    root no work tree holds. Nothing in the diff depends on it.
 
     `git status` reads the content of a changed file through the filter the
     checkout declares for it (.gitattributes, its configuration's program),
@@ -275,6 +301,11 @@ def git_info(root: Path) -> dict | None:
     if not commit:
         return None
     info = {"commit": commit[:12], "branch": (run("rev-parse", "--abbrev-ref", "HEAD") or b"").decode().strip() or None}
+    # The project's own configuration alone: `remote get-url` also reads old files beside it, which can link to any
+    # file of this machine, and rewrites the address as the person's settings say (`insteadOf`).
+    declared = (run("config", "--local", "--get-all", "remote.origin.url") or b"").decode("utf-8", "replace").split("\n")[0]
+    if name := repository_name(declared.strip()):
+        info["repository"] = name
     listed = run("ls-files", "-z", at=top)
     said = run("check-attr", "--stdin", "-z", "filter", at=top, given=listed) if listed is not None else None
     if said is None or any(value not in (b"unspecified", b"unset") for value in said.split(b"\0")[2::3]):

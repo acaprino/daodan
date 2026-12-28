@@ -146,10 +146,10 @@ def test_a_capture_runs_the_steps_without_the_settings_and_in_its_mode(cases, mo
     assert seen == [(True, None, None), (False, None, None)]
 
 
-def test_the_four_ai_records_are_those_of_the_product():
+def test_the_ai_records_are_those_of_the_product():
     from daodan.core import ui_context
-    from daodan.core.delegated_tasks import hosts, runnable, stack_review
-    assert set(baseline.AI_RECORDS) == {ui_context.FILE, runnable.FILE, stack_review.FILE, hosts.FILE}
+    from daodan.core.delegated_tasks import compose_services, hosts, runnable, stack_review
+    assert set(baseline.AI_RECORDS) == {ui_context.FILE, runnable.FILE, compose_services.FILE, stack_review.FILE, hosts.FILE}
 
 
 @pytest.mark.parametrize("name", baseline.AI_RECORDS)

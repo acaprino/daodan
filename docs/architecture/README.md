@@ -24,7 +24,8 @@ caller (command line, MCP server, App)
 │
 └─ pipeline.run, the seven steps of pipeline.STEPS in order, on that snapshot
      3 recognize_stack     host                      stack.json
-     4 find_modules        container                 modules.json, premap.json, technologies.json, ui.json
+     4 find_modules        container                 modules.json, premap.json, technologies.json, ui.json,
+│                                                      runnable-box.json, compose-services-box.json
      5 link_calls          container                 engine-edges.sqlite
      6 find_entry_points   container                 entry-points.json
      7 run_and_observe     container, unless off     commands-box.json, observed edges
@@ -93,7 +94,7 @@ The linked section gives the details.
 | Area | The contract states | The code does | Details |
 |---|---|---|---|
 | `find_modules` | One owner per fact: a build tool is recognized by `recognize_stack` | Only the pre-map sources that `build-tools.json` names are gated by the stack. The others (CMake, Meson, Bazel, Make, autotools, sbt and .NET among them) look for their own files on every project | [04](steps/04-find-modules.md#contract-departures) |
-| `find_modules` | A step knows no model engine | `ui_context.ensure` resolves its own engine inside the step (`ui_context._runtime_engine`) | [04](steps/04-find-modules.md#contract-departures) · [AI touchpoints](services/ai-touchpoints.md#contract-departures) |
+| `find_modules` | A step knows no model engine | `ui_context.ensure` (`ui_context._runtime_engine`) and the questions of `FindModules.TASKS` (`delegated_tasks.ensure`) resolve their own engine inside the step | [04](steps/04-find-modules.md#contract-departures) · [AI touchpoints](services/ai-touchpoints.md#contract-departures) |
 | `find_entry_points` | The step writes the routes and pages in `entry-points.json` | The tree-sitter entry readers of `entries.py` and the union of the sources (`entry_points.one_entry`, `flows._read_once`) run with the links, in `flows.link_facts`; their rows are kept in `entry-candidates.json` | [05](steps/06-find-entry-points.md#contract-departures) |
 | `assemble_graph` | The step writes the static links | The links are `flow-links.json`, a cache that any reader of `flows.cached_links` writes first. Its key includes the link readers and strategies (`flows._links_reader_digest`) | [08](steps/08-assemble-graph.md#contract-departures) |
 | `assemble_graph` | Registries are data: a new entry is a row, not a branch in the code | Tauri is named in the link code: `link_strategies.IpcCommandAdapter`, and the `tauri_event` branch of `flows.link_facts` | [08](steps/08-assemble-graph.md#contract-departures) |
