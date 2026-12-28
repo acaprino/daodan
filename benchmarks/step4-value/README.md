@@ -399,6 +399,10 @@ B cannot answer the others.
 receives one completed result with both sets of proposals. If one call is missing or
 fails, the log reports the attempts and the pair has no score.
 
+To recover an interrupted third pair, add `-f stack_trial=3` to the comparison command
+with the same case, capture ID and arms. Both arms run for that repetition alone.
+Keep the failed attempt in the report. Never replace a completed pair.
+
 ### `hosts`
 
 The answer goes to `technologies.runtime_stack`, read by the MCP server and the command line only. It cannot add a service

@@ -29,6 +29,11 @@ on:
         type: choice
         options: ['A,B', 'B,C', 'B,D']
         default: 'A,B'
+      stack_trial:
+        description: Replay all stack pairs or recover one interrupted repetition
+        type: choice
+        options: ['all', '1', '2', '3']
+        default: 'all'
 
 permissions:
   contents: read
@@ -188,5 +193,15 @@ jobs:
         env:
           DAODAN_LIVE_LLM: '1'
           STACK_ARMS: ${{ inputs.stack_arms }}
+          STACK_TRIAL: ${{ inputs.stack_trial }}
           JANURA_LLM_API_KEY: ${{ secrets.JANURA_LLM_API_KEY }}
-        run: python -B -m pytest -q -s -x --noconftest --tb=no -rs -m live_llm benchmarks/stack-review/compare_index.py
+        run: |
+          $suite = 'benchmarks/stack-review/compare_index.py'
+          $targets = @($suite)
+          if ($env:STACK_TRIAL -ne 'all') {
+            if ($env:STACK_TRIAL -notin '1','2','3') { throw 'Invalid repetition' }
+            $targets = foreach ($arm in $env:STACK_ARMS.Split(',')) {
+              "${suite}::test_live_index[${env:STACK_TRIAL}-$arm]"
+            }
+          }
+          python -B -m pytest -q -s -x --noconftest --tb=no -rs -m live_llm @targets
