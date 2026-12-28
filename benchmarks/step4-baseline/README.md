@@ -94,7 +94,7 @@ modules would get credit for a gap of the network.
 
 A record never holds a line of a project, a value or an address. Of a command it keeps the program and the SHA-256 of
 the whole, because any later word can be a password. A library whose name is a command line is left out for the same
-reason: Renovate reports the tasks of a `deno.json` as dependencies, and Daodan takes them for packages. Each file also passes Daodan's secret rules
+reason: at the Daodan of these records the tasks of a `deno.json` were packages (corrected 28 December 2026). Each file also passes Daodan's secret rules
 (`secret_mask`) before it is written, when it is imported and in `verify`.
 
 **Example.** A shop declares `node server.js --token abc`. The record says `node` and a digest. If the

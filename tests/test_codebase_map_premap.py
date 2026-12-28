@@ -1461,6 +1461,27 @@ def test_a_constraint_renovate_extracts_from_the_file_is_a_toolchain_not_a_packa
                                    "version": "^13"}]}
 
 
+def test_a_deno_task_is_no_package_and_the_npm_package_it_runs_is_one(tmp_path):
+    """Renovate 44.239.1's own answer for this file: a task whose command names no package is a dependency named by the
+    whole command, password included. One that runs `npm:vite@5.4.0` names Vite, without the rest of the command."""
+    word = "hunter2"  # invented, and out of the commands: a scanner of secrets reads this file
+    text = json.dumps({"tasks": {"start": f"API_PASSWORD={word} deno run -A main.ts",
+                                 "seed": {"command": f"deno run seed.ts --token {word}"},
+                                 "build": f"TOKEN={word} deno run -A npm:vite@5.4.0 build"},
+                       "imports": {"preact": "npm:preact@^10.19.0"}})
+    unsupported = {"skipStage": "extract", "skipReason": "unsupported"}
+    facts = _renovate(tmp_path, {"web/deno.json": text}, {"deno": [{"packageFile": "web/deno.json", "deps": [
+        {"datasource": "npm", "versioning": "deno", "depName": "preact", "currentValue": "^10.19.0",
+         "depType": "imports", "currentRawValue": "npm:preact@^10.19.0", "packageName": "preact"},
+        *({"depType": kind, "depName": command, "packageName": command, **unsupported} for kind, command in (
+            ("tasks", f"API_PASSWORD={word} deno run -A main.ts"),
+            ("tasks.command", f"deno run seed.ts --token {word}"))),
+        {"datasource": "npm", "versioning": "deno", "depName": "vite", "currentValue": "5.4.0", "depType": "tasks",
+         "currentRawValue": "npm:vite@5.4.0", "packageName": "vite"}]}]})
+    assert [(p["ecosystem"], p["name"]) for p in facts["packages"]] == [("npm", "preact"), ("npm", "vite")]
+    assert word not in json.dumps(facts)
+
+
 def test_a_pub_sdk_is_the_module_graph_s_toolchain_and_no_package(tmp_path):
     """`flutter: {sdk: flutter}` is the Flutter SDK, which the pubspec's `sdk:` names: a toolchain, not the package
     Renovate's pub manager reports; `flutter_test`, a package the SDK ships, stays one."""

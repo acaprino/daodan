@@ -112,6 +112,7 @@ CACHE_KEYS = (
     "ci-builds-lookups-v1",
     "composer-scripts-ci-v2",
     "forgejo-gitea-workflows-v1",
+    "deno-tasks-v1",
 )
 # The report goes to stdout, the log to stderr: nothing else is printed on stdout.
 ENV = {"LOG_LEVEL": "fatal", "LOG_FILE": "/dev/stderr", "LOG_FILE_LEVEL": "warn", "NO_COLOR": "1",
@@ -119,6 +120,7 @@ ENV = {"LOG_LEVEL": "fatal", "LOG_FILE": "/dev/stderr", "LOG_FILE_LEVEL": "warn"
 VERSION_MANAGERS = {"asdf", "mise", "proto", "nvm", "nodenv", "pyenv", "rust-toolchain", "gradle-wrapper",
                     "maven-wrapper", "bazelisk", "ruby-version", "bun-version", "terraform-version"}
 TOOL_DEPTYPES = {"engines", "packageManager", "volta", "golang", "toolchain", "requires-python", "required_version"}
+DENO_TASKS = {"tasks", "tasks.command"}  # a `deno.json` task, a string or an object (lib/modules/manager/deno/schema.ts)
 WRAPPER_SELF = {"maven-wrapper", "gradle-wrapper"}  # a wrapper manager's entry for the wrapper itself, not the tool
 # A package that a build downloads to manage or inherit others, not to compile with: its `role`, by the depType Renovate's
 # maven manager gives it (`import`, a BOM in `dependencyManagement`; `parent`, `parent-root`, the POM parent). One field
@@ -2437,6 +2439,9 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 if name and manager == "github-actions":  # its address on GitHub is the same action as its short name
                     name = (_safe_include(name) if "://" in name else name).removeprefix("https://github.com/")
                 if not name or (manager in WRAPPER_SELF and name in WRAPPER_SELF):
+                    continue
+                # Renovate's deno manager names a task that holds no package by its whole command, where a password can be.
+                if manager == "deno" and dep.get("depType") in DENO_TASKS and dep.get("skipReason") == "unsupported":
                     continue
                 raw = dep.get("currentRawValue") or current
                 if eco == "npm" and isinstance(raw, str) and raw.startswith("workspace:"):

@@ -1069,7 +1069,7 @@ provenance, without a container CLI or preparation specialist:
 | Bundler / RubyGems | `Gemfile`, `*.gemspec` | `.rb` included in stack inventory; `.gemspec` deps attributed to own file |
 | Pub / Melos (Dart/Flutter) | `pubspec.yaml`, `melos.yaml` | `flutter: {sdk: flutter}` treated as toolchain; Dart root preserved |
 | SwiftPM | `Package.swift` | `// swift-tools-version:` and imports read (Stack Analyzer `.23`) |
-| Deno | `deno.json`, `deno.jsonc` | `npm:`, `jsr:` and URL specifiers emit `deno_specifier_unread` |
+| Deno | `deno.json`, `deno.jsonc` | `npm:`, `jsr:` and URL specifiers emit `deno_specifier_unread`. Renovate gives a task that names no package as a dependency, with the whole command and its passwords as the name: `renovate.py` drops it (28 December 2026). A task that runs `npm:vite@5.4.0` still gives Vite |
 | Cabal & Stack (Haskell) | `*.cabal`, `stack.yaml` | `manifest_partial` (no Cabal grammar in pinned pack; no GHC model) |
 | Dune (OCaml) | `dune-project` | `manifest_partial` (no Dune grammar; no `dune describe` model) |
 | MSBuild C++ | `*.vcxproj`, `*.vcproj` | Recognized (Stack Analyzer `.23`), no `compile_commands.json` -> no step 5 |
