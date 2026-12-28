@@ -59,6 +59,28 @@ def by_meaning(verdicts: list[dict], written: str) -> dict[str, int]:
             "parts": len(part), "parts_right": count(part, "same", "inside"), "parts_wrong": count(part, "none", "parts")}
 
 
+def f1(count: Counter) -> float:
+    there, right = count["there"] / max(1, count["written"]), count["right"] / max(1, count["boxes"])
+    return 2 * there * right / (there + right) if there + right else 0.0
+
+
+def agreement(rows: list[tuple[list[dict], list[dict], str]]) -> dict[str, float]:
+    """How far two judges of the same pages agree, as Cohen's kappa: on the four verdicts, and on what is counted, a written module that is
+    there and a box that is right. A row holds the verdicts of the first, those of the second and the letter of the written list."""
+    both = [(one["id"], written, one["verdict"], {other["id"]: other["verdict"] for other in second}[one["id"]]) for first, second, written in rows for one in first]
+    top = [(entry[0] == written, a, b) for entry, written, a, b in both if "." not in entry]
+    return {"entries": len(both), "verdicts": _kappa([(a, b) for _, _, a, b in both]),
+            "there": _kappa([(a == "same", b == "same") for written, a, b in top if written]),
+            "right": _kappa([(a in ("same", "inside"), b in ("same", "inside")) for written, a, b in top if not written])}
+
+
+def _kappa(pairs: list[tuple]) -> float:
+    """Cohen's kappa. scikit-learn has it (`cohen_kappa_score`), and nothing else here needs that library."""
+    first, second = Counter(a for a, _ in pairs), Counter(b for _, b in pairs)
+    alike, chance = sum(a == b for a, b in pairs) / len(pairs), sum(first[one] * second[one] for one in first) / len(pairs) ** 2
+    return (alike - chance) / (1 - chance) if chance < 1 else 1.0
+
+
 def tied(verdicts: list[dict], written: str) -> set[tuple[int, int]]:
     """(box, written module) by position, where a verdict on either of them, or on a part, rests on the other."""
     at = lambda entry: int(entry[1:].partition(".")[0]) - 1  # noqa: E731

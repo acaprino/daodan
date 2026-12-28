@@ -4,8 +4,10 @@
     python benchmarks/semantic-modules/measure.py ask <calls at once> <way>,... <case>:<repeat> ...     [PROJECTS=<their folders> for `-docs`]
     python benchmarks/semantic-modules/measure.py files <way>,... <case> ...          the answers against lists/ by their files
     python benchmarks/semantic-modules/measure.py pairs <folder> <way>,... <case> ... the pages for the judges (JUDGE.md)
-    python benchmarks/semantic-modules/measure.py keep <folder>                       their verdicts, checked, in results/
+    python benchmarks/semantic-modules/measure.py keep <folder> [second]              their verdicts, checked, in results/
     python benchmarks/semantic-modules/measure.py meaning <way>,... <case> ...        the answers against lists/ by what the modules do
+    python benchmarks/semantic-modules/measure.py rule <case> ...                     what the decision rule of README.md says on them
+    python benchmarks/semantic-modules/measure.py agree                               how far the second judge agrees with the first
     pytest --noconftest benchmarks/semantic-modules/test_modules.py
 
 A way is the question that names the modules (`one`, `every`, `fine`), what it shows beside the names of the files (`-uses`, `-groups`,
@@ -32,10 +34,13 @@ sys.path[:0] = [str(HERE), str(REPO)]
 import judged  # noqa: E402
 import modules_by_words as by_words  # noqa: E402
 import questions  # noqa: E402
+import rule  # noqa: E402
 from asked import LIMIT, Asked, rows  # noqa: E402
+from judged import f1  # noqa: E402
+from rule import REPEATS  # noqa: E402
 
-REPEATS, FOLDERS = (1, 2, 3), "folders"
-ANSWERS, VERDICTS = HERE / "results" / "answers.jsonl", HERE / "results" / "verdicts.jsonl"
+FOLDERS = "folders"
+ANSWERS, VERDICTS, SECOND = (HERE / "results" / name for name in ("answers.jsonl", "verdicts.jsonl", "second-judge.jsonl"))
 
 
 def case_of(case: str) -> dict:
@@ -93,11 +98,6 @@ def cost(asked: Asked, case: str, way: str, repeat: int) -> tuple[int, int]:
     steps = [] if way == FOLDERS else ["scope", way.partition("+")[0], *([way] if "+" in way else [])]
     spent = [row for step in steps if (row := asked.kept.get((case, step, repeat)))]
     return sum(row["seconds"] for row in spent), sum(row["input"] + row["output"] + LIMIT * len(row["lost"]) for row in spent)
-
-
-def f1(count: Counter) -> float:
-    there, right = count["there"] / max(1, count["written"]), count["right"] / max(1, count["boxes"])
-    return 2 * there * right / (there + right) if there + right else 0.0
 
 
 def table(asked: Asked, counts: dict[tuple[str, str, int], dict]) -> None:
@@ -160,9 +160,9 @@ def pairs(asked: Asked, folder: Path, ways: list[str], cases: list[str]) -> None
     (folder / "key.json").write_text(json.dumps(key, indent=1), encoding="utf-8")
 
 
-def keep(folder: Path) -> None:
+def keep(folder: Path, kept: Path) -> None:
     """Every page needs a whole verdict file. A verdict on a list that was judged before is not taken twice."""
-    before = {(row["case"], row["way"], row["repeat"]) for row in rows(VERDICTS)}
+    before = {(row["case"], row["way"], row["repeat"]) for row in rows(kept)}
     new = []
     for name, key in json.loads((folder / "key.json").read_text(encoding="utf-8")).items():
         verdicts = json.loads((folder / f"{name}.verdict.json").read_text(encoding="utf-8"))["verdicts"]
@@ -170,8 +170,31 @@ def keep(folder: Path) -> None:
             raise SystemExit(f"{name}: {bad}")
         if (key["case"], key["way"], key["repeat"]) not in before:
             new.append({**key, "verdicts": verdicts})
-    with VERDICTS.open("a", encoding="utf-8") as stream:
+    with kept.open("a", encoding="utf-8") as stream:
         stream.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in new)
+
+
+def decide(asked: Asked, cases: list[str]) -> None:
+    """The rule of README.md on these projects, with the figures each point rests on."""
+    counts = by_meaning(asked, [*rule.REQUESTS, "every+picture"], cases)
+    spent = {way: sum(cost(asked, case, way, repeat)[1] for case in cases for repeat in REPEATS) for way in rule.REQUESTS}
+    said = rule.decided(counts, spent, cases)
+    mean, stands = said["mean"], said["request"]
+    print("1. the request, from the cheapest: " + ", ".join(f"{way} {mean[way]['f1']:.1f} ({spent[way] / len(cases) / len(REPEATS):.0f} tokens)" for way in said["order"]))
+    print(f"   {stands}; without each project in turn: " + ", ".join(f"{case} {way}" for case, way in said["without"].items()))
+    for way, passes in said["show"].items():
+        plain = way.partition("-")[0]
+        print(f"2. {way}: {mean[way]['f1'] - mean[plain]['f1']:+.1f} points on {plain}, higher in {rule.higher(mean[way], mean[plain])} projects: {'shown' if passes else 'not shown'}")
+    print(f"3. the picture: {mean['every+picture']['f1'] - mean['every']['f1']:+.1f} points on every: {'drawn' if said['picture'] else 'not drawn'}")
+    print(f"4. {stands} shows {mean[stands]['shown']:.0%} of the written modules, {mean[stands]['right']:.0%} of its boxes are right: "
+          + ("the map draws the list" if said["drawn"] else "the list is a proposal"))
+
+
+def agree() -> None:
+    first = {(row["case"], row["way"], row["repeat"]): row for row in rows(VERDICTS)}
+    both = [(first[key]["verdicts"], row["verdicts"], row["written"]) for row in rows(SECOND) if (key := (row["case"], row["way"], row["repeat"])) in first]
+    said = judged.agreement(both)
+    print(f"{len(both)} lists, {said.pop('entries')} entries, Cohen's kappa: " + ", ".join(f"{name} {value:.2f}" for name, value in said.items()))
 
 
 def software(project: Path, db: sqlite3.Connection, excluded: dict[str, str]) -> list[str]:
@@ -224,12 +247,16 @@ def main(command: str, *given: str) -> None:
     if command == "take":
         return take(given[0], Path(given[1]), Path(given[2]), *given[3:])
     if command == "keep":
-        return keep(Path(given[0]))
+        return keep(Path(given[0]), SECOND if given[1:] == ("second",) else VERDICTS)
+    if command == "agree":
+        return agree()
     if command == "ask":
         return ask(int(given[0]), given[1].split(","), [(case, int(repeat)) for case, repeat in (one.split(":") for one in given[2:])])
     asked = Asked(ANSWERS)
     if command == "pairs":
         return pairs(asked, Path(given[0]), given[1].split(","), list(given[2:]))
+    if command == "rule":
+        return decide(asked, list(given))
     table(asked, {"files": by_files, "meaning": by_meaning}[command](asked, given[0].split(","), list(given[1:])))
 
 

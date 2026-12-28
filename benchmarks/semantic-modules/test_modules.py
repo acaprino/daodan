@@ -16,6 +16,7 @@ import judged  # noqa: E402
 import measure  # noqa: E402
 import modules_by_words as by_words  # noqa: E402
 import questions  # noqa: E402
+import rule  # noqa: E402
 
 FILES = ["shop/api/order_list.py", "shop/api/refunds.py", "shop/core/order_rules.py", "shop/core/refund_rules.py", "shop/pages/orders.css",
          "shop/pages/orders.html", "shop/search/engine.py", "shop/search/words.py", "tests/orders.py"]
@@ -127,3 +128,37 @@ def test_a_lost_answer_is_asked_once_more_and_a_closed_gateway_keeps_nothing(tmp
     assert asked.ask("shop", "every", 3, "system", {}, "text")["lost"] == ["unreachable"] * 2  # cut after five minutes, and again
     assert [measure.cost(asked, "shop", "every", repeat) for repeat in (1, 2, 3)] == [(310, 150 + answers.LIMIT), (0, 0), (602, 2 * answers.LIMIT)]
     assert set(answers.Asked(tmp_path / "answers.jsonl").kept) == {("shop", "every", 1), ("shop", "every", 3)}
+
+
+PROJECTS = [f"p{number}" for number in range(8)]
+FLAT = {way: [5] * 8 for way in (*rule.REQUESTS, "every+picture")}
+SPENT = {way: at for at, way in enumerate(("one", "every", "one-declares", "every-uses", "every-groups", "every-declares"))}
+
+
+def told(**ways: list[int]) -> dict:
+    """What the rule says when each project has 10 written modules and 10 boxes, and a way finds this many of them in each."""
+    counts = {(case, way, repeat): {"written": 10, "there": found, "split": 0, "boxes": 10, "right": found}
+              for way, each in {**FLAT, **ways}.items() for case, found in zip(PROJECTS, each) for repeat in rule.REPEATS}
+    return rule.decided(counts, SPENT, PROJECTS)
+
+
+def test_a_dearer_way_takes_the_place_of_a_cheaper_one_only_with_enough_points_in_enough_projects() -> None:
+    assert told()["request"] == "one"
+    five = told(every=[6, 6, 6, 6, 6, 5, 5, 5])  # 6 points more, higher in five projects
+    assert five["request"] == "every" and five["without"] == {case: "one" if at < 5 else "every" for at, case in enumerate(PROJECTS)}
+    assert told(every=[9, 9, 9, 9, 5, 5, 5, 5])["request"] == "one"  # 20 points more, in four
+    assert told(every=[6, 6, 6, 6, 4, 6, 4, 5])["request"] == "one"  # five projects, 4 points more
+    last = told(every=[6] * 8, **{"every-uses": [6] * 8, "every-declares": [7] * 8})
+    assert last["request"] == "every-declares" and [way for way, shown in last["show"].items() if shown] == ["every-declares"]
+
+
+def test_the_map_draws_a_list_that_shows_enough_and_is_right_enough() -> None:
+    high = told(every=[9] * 8, **{"every+picture": [8] * 8})
+    assert (high["request"], high["picture"], high["drawn"]) == ("every", False, True)  # the picture loses ten points
+    assert told(every=[9] * 8, **{"every+picture": [9] * 7 + [6]})["picture"] and not told(every=[8] * 8)["drawn"]
+
+
+def test_two_judges_agree_as_far_as_chance_would_not_make_them() -> None:
+    said = lambda *verdicts: [{"id": entry, "verdict": verdict, "with": []} for entry, verdict in zip(("A1", "A2", "B1", "B2"), verdicts)]  # noqa: E731
+    got = judged.agreement([(said("same", "none", "same", "none"), said("same", "none", "none", "same"), "A")])
+    assert got == {"entries": 4, "verdicts": 0, "there": 1, "right": -1}

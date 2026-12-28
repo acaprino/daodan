@@ -82,6 +82,9 @@ judges are AI agents, one for each project and repetition, who read all the ways
 
 The files are counted too: how many files of the written modules end in a box that the judge tied to their module.
 
+A second judge of each project reads the pages of the first repetition again, without the verdicts of the first. How far the two agree is
+told as Cohen's kappa and decides nothing.
+
 **Example.** The written list has Orders and Payments. A way shows Orders, Refunds and Utilities. Orders is there and right. Refunds is a
 part of Payments, so its box is right, but Payments is not there. Utilities is wrong. There 1 of 2, right 2 of 3.
 
@@ -93,8 +96,11 @@ W=one,one-declares,every,every-uses,every-groups,every-declares,every+picture
 python $B/measure.py ask 5 $W $(for r in 1 2 3; do for c in $T; do echo $c:$r; done; done)      # JANURA_LLM_API_KEY, DAODAN_MUKADE
 python $B/measure.py pairs <folder> $W $T       # the pages, and key.json that says which is which
 python $B/measure.py keep <folder>              # the verdicts of the judges, checked
+python $B/measure.py keep <folder> second       # those of the second judge, in a file of their own
 python $B/measure.py meaning $W $T
 python $B/measure.py files folders,$W $T
+python $B/measure.py rule $T                    # the decision rule, point by point
+python $B/measure.py agree
 ```
 
 The model is `janura-bench` at `low` effort, asked through Mukade with the product's own call: masked, with no tool, the answer checked
@@ -164,6 +170,7 @@ Not asked yet.
 ## Limits
 
 - Agents wrote the lists and gave the verdicts. No person of these projects has said that their modules are these.
+- The written list comes back in every page of a project, so a judge can notice which of the two lists it is.
 - A list of modules has no single right form: two careful readers agree on most of it, not on all.
 - The names of the files are what the model reads. A project whose files say little gives it little.
 - One model, asked through one gateway that can change what it serves.
