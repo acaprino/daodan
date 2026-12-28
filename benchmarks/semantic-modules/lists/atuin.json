@@ -1,0 +1,952 @@
+{
+ "case": "atuin",
+ "modules": [
+  {
+   "name": "Shell history",
+   "kind": "feature",
+   "does": "Records every command with its directory, exit code, duration, host and author, keeps them in a database and lists, deletes and prunes them.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/history.rs",
+    "crates/atuin-client/src/history.rs",
+    "crates/atuin-client/src/history/",
+    "crates/atuin-client/src/database.rs",
+    "crates/atuin-daemon/src/history_journal.rs",
+    "crates/atuin-daemon/src/grpc/history/",
+    "crates/atuin-daemon/proto/history.proto",
+    "crates/atuin-domain/src/record/cmd_origin.rs",
+    "crates/atuin-common/src/sync/sharded_mutex.rs"
+   ],
+   "may": [
+    "crates/atuin-daemon/src/client.rs"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/history.rs:48",
+    "crates/atuin-client/src/history.rs:347",
+    "crates/atuin-daemon/src/history_journal.rs:206",
+    "crates/atuin-daemon/proto/history.proto:244"
+   ]
+  },
+  {
+   "name": "History import",
+   "kind": "feature",
+   "does": "Brings in the history that a shell or another history tool already keeps.",
+   "inside": "Shell history",
+   "files": [
+    "crates/atuin/src/command/client/import.rs",
+    "crates/atuin-client/src/import/"
+   ],
+   "may": [
+    "crates/atuin-client/src/history/builder.rs"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/import.rs:27",
+    "crates/atuin-client/src/import/mod.rs:24"
+   ]
+  },
+  {
+   "name": "History search",
+   "kind": "feature",
+   "does": "Finds past commands, in the full screen search opened by ctrl-r and the up arrow or on the command line, and hands the chosen one back to the shell.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/search.rs",
+    "crates/atuin/src/command/client/search/",
+    "crates/atuin-client/src/ordering.rs",
+    "crates/atuin-client/src/settings/shells.rs",
+    "crates/atuin-history/src/sort.rs",
+    "crates/atuin/whats-new.txt"
+   ],
+   "may": [
+    "crates/atuin-client/src/database.rs",
+    "crates/atuin-client/src/tui/"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/search.rs:37",
+    "crates/atuin/src/command/client/search/interactive.rs:1850",
+    "crates/atuin/src/command/client/search/engines.rs:63"
+   ]
+  },
+  {
+   "name": "Search index",
+   "kind": "component",
+   "does": "Keeps every command in the memory of the daemon and answers fuzzy searches ranked by how often and how recently it ran.",
+   "inside": "History search",
+   "files": [
+    "crates/atuin-daemon/src/search/",
+    "crates/atuin-daemon/src/components/search.rs",
+    "crates/atuin-daemon/proto/search.proto"
+   ],
+   "may": [
+    "crates/atuin/src/command/client/search/engines/daemon.rs",
+    "crates/atuin/src/command/client/internal.rs",
+    "crates/atuin-daemon/src/client.rs"
+   ],
+   "seen_at": [
+    "crates/atuin-daemon/src/components/search.rs:45",
+    "crates/atuin-daemon/proto/search.proto:84",
+    "crates/atuin-daemon/src/search/index.rs:17"
+   ]
+  },
+  {
+   "name": "Key bindings",
+   "kind": "feature",
+   "does": "Decides which action each key does in the search, with emacs and vim key maps and the ones the person writes.",
+   "inside": "History search",
+   "files": [
+    "crates/atuin/src/command/client/search/keybindings/"
+   ],
+   "may": [
+    "crates/atuin-client/src/tui/key.rs",
+    "crates/atuin-client/src/settings.rs"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/search/keybindings/keymap.rs:24",
+    "crates/atuin/src/command/client/search/keybindings/defaults.rs:49"
+   ]
+  },
+  {
+   "name": "Inspector",
+   "kind": "feature",
+   "does": "Shows one command of the search in detail: its statistics, what it printed and the commands around it.",
+   "inside": "History search",
+   "files": [
+    "crates/atuin/src/command/client/search/inspector.rs",
+    "crates/atuin/src/command/client/search/inspector/"
+   ],
+   "may": [],
+   "seen_at": [
+    "crates/atuin/src/command/client/search/inspector.rs:151",
+    "crates/atuin/src/command/client/search/inspector/browser.rs:71"
+   ]
+  },
+  {
+   "name": "Shell integration",
+   "kind": "feature",
+   "does": "Gives each shell the script that records commands, binds the keys that open the search and completes atuin's own commands.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/init.rs",
+    "crates/atuin/src/command/client/init/",
+    "crates/atuin/src/shell.rs",
+    "crates/atuin/src/shell/",
+    "crates/atuin/src/command/gen_completions.rs",
+    "atuin.plugin.zsh"
+   ],
+   "may": [
+    "crates/atuin-ai/src/shell.rs",
+    "crates/atuin-common/src/shell.rs",
+    "crates/atuin-dotfiles/src/shell/"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/init.rs:18",
+    "crates/atuin/src/shell.rs:15",
+    "crates/atuin/src/command/gen_completions.rs:54"
+   ]
+  },
+  {
+   "name": "Statistics",
+   "kind": "feature",
+   "does": "Counts the most used commands of a period and tells the year in review.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/stats.rs",
+    "crates/atuin/src/command/client/wrapped.rs",
+    "crates/atuin/src/command/client/trick_or_treat.rs",
+    "crates/atuin-history/src/stats.rs"
+   ],
+   "may": [
+    "crates/atuin/src/command/client/halloween.rs"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/stats.rs:28",
+    "crates/atuin/src/command/client/wrapped.rs:283",
+    "crates/atuin-history/src/stats.rs:12"
+   ]
+  },
+  {
+   "name": "Output capture",
+   "kind": "feature",
+   "does": "Keeps what each command printed, within a limit of disk space, and lets people and agents read it and search in it.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/output/",
+    "crates/atuin-client/src/history/capture.rs",
+    "crates/atuin-client/src/settings/output.rs",
+    "crates/atuin-client/src/settings/disk_usage_limit.rs",
+    "crates/atuin-daemon/src/output_capture/",
+    "crates/atuin-pty-proxy/src/capture.rs",
+    "crates/atuin-ai/src/tools/output/",
+    "crates/atuin-common/src/string/bounded_buffer.rs",
+    "crates/atuin-common/src/range/py_style.rs",
+    "crates/atuin-common/src/range/numbering.rs",
+    "crates/atuin-common/src/range/windows.rs",
+    "crates/atuin-common/src/futures/stream/merge.rs",
+    "crates/atuin-common/src/units/",
+    "crates/atuin-common/src/os/disk.rs",
+    "crates/atuin-common/src/os/unix/disk.rs",
+    "crates/atuin-common/src/os/windows/disk.rs"
+   ],
+   "may": [
+    "crates/atuin/src/command/mod.rs",
+    "crates/atuin-daemon/src/grpc/history/",
+    "crates/atuin-daemon/proto/history.proto",
+    "crates/atuin-daemon/proto/search.proto",
+    "crates/atuin/src/command/client/search/inspector/output.rs",
+    "crates/atuin-pty-proxy/src/parser.rs",
+    "crates/atuin-pty-proxy/src/screen.rs"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/output/mod.rs:12",
+    "crates/atuin-daemon/src/output_capture/engine/mod.rs:19",
+    "crates/atuin-pty-proxy/src/capture.rs:56"
+   ]
+  },
+  {
+   "name": "PTY proxy",
+   "kind": "component",
+   "does": "Runs the shell inside a terminal of its own, so that atuin can draw over the screen, set the title and see where each command starts and ends.",
+   "inside": null,
+   "files": [
+    "crates/atuin-pty-proxy/src/",
+    "crates/atuin-common/src/os/unix/tty.rs",
+    "crates/atuin-common/src/os/unix/io.rs"
+   ],
+   "may": [
+    "crates/atuin/src/command/client/internal.rs",
+    "crates/atuin/src/command/mod.rs"
+   ],
+   "seen_at": [
+    "crates/atuin-pty-proxy/src/pty_proxy.rs:8",
+    "crates/atuin/src/command/mod.rs:44"
+   ]
+  },
+  {
+   "name": "Agent threads",
+   "kind": "feature",
+   "does": "Keeps the conversations that the person had with coding agents and lists, shows, searches, follows and imports them.",
+   "inside": null,
+   "files": [
+    "crates/atuin-ai/src/commands/session.rs",
+    "crates/atuin-ai/src/tools/session/",
+    "crates/atuin/src/command/client/ai_sessions.rs",
+    "crates/atuin-client/src/ai_session/",
+    "crates/atuin-client/src/settings/threads.rs",
+    "crates/atuin-daemon/src/grpc/ai/",
+    "crates/atuin-daemon/proto/ai/",
+    "crates/atuin-common/src/harnesstools/mod.rs",
+    "crates/atuin-common/src/harnesstools/amp/mod.rs",
+    "crates/atuin-common/src/harnesstools/ccode/mod.rs",
+    "crates/atuin-common/src/harnesstools/codex/mod.rs",
+    "crates/atuin-common/src/harnesstools/copilot/mod.rs",
+    "crates/atuin-common/src/harnesstools/grok/mod.rs",
+    "crates/atuin-common/src/harnesstools/hermes/mod.rs",
+    "crates/atuin-common/src/harnesstools/kiro/mod.rs",
+    "crates/atuin-common/src/harnesstools/opencode/mod.rs",
+    "crates/atuin-common/src/harnesstools/pi/mod.rs",
+    "crates/atuin-common/src/harnesstools/hermes/cli.rs",
+    "crates/atuin-common/src/harnesstools/hermes/home.rs"
+   ],
+   "may": [
+    "crates/atuin-ai/src/commands.rs",
+    "crates/atuin-daemon/src/client.rs",
+    "crates/atuin-common/src/harnesstools/session/model.rs"
+   ],
+   "seen_at": [
+    "crates/atuin-ai/src/commands/session.rs:45",
+    "crates/atuin-daemon/proto/ai/session.proto:179",
+    "crates/atuin-client/src/ai_session/store.rs:39",
+    "crates/atuin-common/src/harnesstools/mod.rs:48"
+   ]
+  },
+  {
+   "name": "Thread capture",
+   "kind": "component",
+   "does": "Watches the files and databases where each coding agent writes its sessions, turns them into one form and records what is new.",
+   "inside": "Agent threads",
+   "files": [
+    "crates/atuin-daemon/src/session_capture/",
+    "crates/atuin-common/src/harnesstools/session/",
+    "crates/atuin-common/src/harnesstools/ccode/session.rs",
+    "crates/atuin-common/src/harnesstools/codex/session.rs",
+    "crates/atuin-common/src/harnesstools/copilot/session.rs",
+    "crates/atuin-common/src/harnesstools/grok/session.rs",
+    "crates/atuin-common/src/harnesstools/hermes/session.rs",
+    "crates/atuin-common/src/harnesstools/kiro/session.rs",
+    "crates/atuin-common/src/harnesstools/opencode/session.rs",
+    "crates/atuin-common/src/harnesstools/pi/session.rs",
+    "crates/atuin-common/src/harnesstools/opencode/session/v2.rs",
+    "crates/atuin-common/src/harnesstools/amp/export.rs",
+    "crates/atuin-common/src/harnesstools/hermes/store.rs",
+    "crates/atuin-common/src/harnesstools/access.rs",
+    "crates/atuin-common/src/harnesstools/access/",
+    "crates/atuin-common/src/fs/tree_watcher/",
+    "crates/atuin-common/src/db/sqlite/observe/",
+    "crates/atuin-common/src/io/",
+    "crates/atuin-common/src/json/",
+    "crates/atuin-common/src/num.rs"
+   ],
+   "may": [
+    "crates/atuin-common/src/harnesstools/note.rs",
+    "crates/atuin-common/res/harnesstools/amp/atuin.ts"
+   ],
+   "seen_at": [
+    "crates/atuin-daemon/src/session_capture/mod.rs:922",
+    "crates/atuin-common/src/harnesstools/session/mod.rs:330",
+    "crates/atuin-daemon/src/session_capture/engine/mod.rs:47"
+   ]
+  },
+  {
+   "name": "Thread resume",
+   "kind": "feature",
+   "does": "Lets the person pick a captured thread and go on with it, in the same agent or another one, writing it out in that agent's own format when needed.",
+   "inside": "Agent threads",
+   "files": [
+    "crates/atuin-ai/src/commands/resume.rs",
+    "crates/atuin-ai/src/resume_tui/",
+    "crates/atuin-common/src/harnesstools/resume.rs",
+    "crates/atuin-common/src/harnesstools/rehydrate.rs",
+    "crates/atuin-common/src/harnesstools/continuation.rs",
+    "crates/atuin-common/src/harnesstools/continuation/",
+    "crates/atuin-common/src/harnesstools/fork.rs",
+    "crates/atuin-common/src/harnesstools/note.rs",
+    "crates/atuin-common/src/harnesstools/sync.rs",
+    "crates/atuin-common/src/harnesstools/sync/",
+    "crates/atuin-common/src/harnesstools/ccode/rehydrate.rs",
+    "crates/atuin-common/src/harnesstools/codex/rehydrate.rs",
+    "crates/atuin-common/src/harnesstools/copilot/rehydrate.rs",
+    "crates/atuin-common/src/harnesstools/grok/rehydrate.rs",
+    "crates/atuin-common/src/harnesstools/hermes/rehydrate.rs",
+    "crates/atuin-common/src/harnesstools/kiro/rehydrate.rs",
+    "crates/atuin-common/src/harnesstools/opencode/rehydrate.rs",
+    "crates/atuin-common/src/harnesstools/pi/rehydrate.rs",
+    "crates/atuin-common/src/harnesstools/opencode/rehydrate/v2.rs",
+    "crates/atuin-common/src/harnesstools/opencode/session/projection.rs",
+    "crates/atuin-common/src/harnesstools/codex/state_db.rs"
+   ],
+   "may": [
+    "crates/atuin-common/src/harnesstools/hermes/store.rs",
+    "crates/atuin-client/src/ai_session/database/heads.rs",
+    "crates/atuin-common/src/harnesstools/amp/mod.rs",
+    "crates/atuin-common/src/harnesstools/ccode/mod.rs",
+    "crates/atuin-common/src/harnesstools/codex/mod.rs",
+    "crates/atuin-common/src/harnesstools/copilot/mod.rs",
+    "crates/atuin-common/src/harnesstools/grok/mod.rs",
+    "crates/atuin-common/src/harnesstools/hermes/mod.rs",
+    "crates/atuin-common/src/harnesstools/kiro/mod.rs",
+    "crates/atuin-common/src/harnesstools/opencode/mod.rs",
+    "crates/atuin-common/src/harnesstools/pi/mod.rs"
+   ],
+   "seen_at": [
+    "crates/atuin-ai/src/commands/resume.rs:85",
+    "crates/atuin-common/src/harnesstools/resume.rs:63",
+    "crates/atuin-common/src/harnesstools/rehydrate.rs:34",
+    "crates/atuin-common/src/harnesstools/sync.rs:217"
+   ]
+  },
+  {
+   "name": "Agent hooks",
+   "kind": "feature",
+   "does": "Installs in each coding agent the hook or plugin that records the commands the agent runs, and reads what it reports.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/hook.rs",
+    "crates/atuin/src/command/client/hook/",
+    "crates/atuin-common/src/harnesstools/json_hooks.rs",
+    "crates/atuin-common/src/harnesstools/codex/hook_trust.rs",
+    "crates/atuin-common/src/harnesstools/hermes/hooks.rs",
+    "crates/atuin-common/src/harnesstools/kiro/hooks.rs",
+    "crates/atuin-common/res/harnesstools/"
+   ],
+   "may": [
+    "crates/atuin-common/src/harnesstools/amp/mod.rs",
+    "crates/atuin-common/src/harnesstools/ccode/mod.rs",
+    "crates/atuin-common/src/harnesstools/codex/mod.rs",
+    "crates/atuin-common/src/harnesstools/copilot/mod.rs",
+    "crates/atuin-common/src/harnesstools/grok/mod.rs",
+    "crates/atuin-common/src/harnesstools/hermes/mod.rs",
+    "crates/atuin-common/src/harnesstools/kiro/mod.rs",
+    "crates/atuin-common/src/harnesstools/opencode/mod.rs",
+    "crates/atuin-common/src/harnesstools/pi/mod.rs"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/hook.rs:35",
+    "crates/atuin-common/src/harnesstools/json_hooks.rs:30"
+   ]
+  },
+  {
+   "name": "MCP server",
+   "kind": "component",
+   "does": "Offers history, captured output and threads as tools to other agents over the Model Context Protocol, and registers itself in their settings.",
+   "inside": null,
+   "files": [
+    "crates/atuin-ai/src/mcp.rs",
+    "crates/atuin-ai/src/tools/search_terms.rs",
+    "crates/atuin/src/command/client/mcp.rs",
+    "crates/atuin-common/src/harnesstools/mcp.rs",
+    "crates/atuin-common/src/harnesstools/hermes/mcp.rs"
+   ],
+   "may": [
+    "crates/atuin-ai/src/tools/session/",
+    "crates/atuin-ai/src/tools/output/",
+    "crates/atuin-ai/src/tools/mod.rs"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/mcp.rs:25",
+    "crates/atuin-ai/src/mcp.rs:49",
+    "crates/atuin-common/src/harnesstools/mcp.rs:73"
+   ]
+  },
+  {
+   "name": "Atuin AI",
+   "kind": "feature",
+   "does": "Answers a question typed at the prompt with a command or an explanation, in a conversation that goes on inside the terminal.",
+   "inside": null,
+   "files": [
+    "crates/atuin-ai/src/commands.rs",
+    "crates/atuin-ai/src/commands/inline.rs",
+    "crates/atuin-ai/src/context.rs",
+    "crates/atuin-ai/src/context_window.rs",
+    "crates/atuin-ai/src/event_serde.rs",
+    "crates/atuin-ai/src/fsm/",
+    "crates/atuin-ai/src/models.rs",
+    "crates/atuin-ai/src/session.rs",
+    "crates/atuin-ai/src/shell.rs",
+    "crates/atuin-ai/src/store.rs",
+    "crates/atuin-ai/src/stream.rs",
+    "crates/atuin-ai/src/usage.rs",
+    "crates/atuin-ai/src/tui/",
+    "crates/atuin-client/src/distro.rs"
+   ],
+   "may": [],
+   "seen_at": [
+    "crates/atuin-ai/src/commands/inline.rs:19",
+    "crates/atuin-ai/src/fsm/mod.rs:183",
+    "crates/atuin-ai/src/stream.rs:93"
+   ]
+  },
+  {
+   "name": "AI tools",
+   "kind": "component",
+   "does": "Does on the machine what the assistant asks for: runs commands, reads, writes and edits files and looks in the history.",
+   "inside": "Atuin AI",
+   "files": [
+    "crates/atuin-ai/src/tools/mod.rs",
+    "crates/atuin-ai/src/tools/descriptor.rs",
+    "crates/atuin-ai/src/diff.rs",
+    "crates/atuin-ai/src/file_tracker.rs",
+    "crates/atuin-ai/src/snapshots.rs",
+    "crates/atuin-ai/src/history_format.rs",
+    "crates/atuin-ai/src/fsm/tools.rs",
+    "crates/atuin-ai/src/tui/tools_exec.rs",
+    "crates/atuin-common/src/ansi.rs",
+    "crates/atuin-common/src/time/system_time.rs"
+   ],
+   "may": [
+    "crates/atuin-ai/src/tools/output/"
+   ],
+   "seen_at": [
+    "crates/atuin-ai/src/tools/mod.rs:185",
+    "crates/atuin-ai/src/tools/descriptor.rs:6"
+   ]
+  },
+  {
+   "name": "AI tool permissions",
+   "kind": "component",
+   "does": "Decides whether the assistant may use a tool, from the permission files and the person's answers.",
+   "inside": "Atuin AI",
+   "files": [
+    "crates/atuin-ai/src/permissions/",
+    "crates/atuin-ai/src/edit_permissions.rs"
+   ],
+   "may": [
+    "crates/atuin-ai/src/tui/events.rs"
+   ],
+   "seen_at": [
+    "crates/atuin-ai/src/permissions/check.rs:20",
+    "crates/atuin-ai/src/permissions/resolver.rs:11",
+    "crates/atuin-ai/src/edit_permissions.rs:27"
+   ]
+  },
+  {
+   "name": "AI skills",
+   "kind": "feature",
+   "does": "Finds the instruction files that a person or a project writes for the assistant and gives them to it on request.",
+   "inside": "Atuin AI",
+   "files": [
+    "crates/atuin-ai/src/skills/"
+   ],
+   "may": [
+    "crates/atuin-ai/src/tui/slash.rs"
+   ],
+   "seen_at": [
+    "crates/atuin-ai/src/skills/mod.rs:45"
+   ]
+  },
+  {
+   "name": "Record store",
+   "kind": "component",
+   "does": "Keeps everything that is synchronised as an append-only log of records for each machine and kind of data, and checks, rebuilds and compacts it.",
+   "inside": null,
+   "files": [
+    "crates/atuin-client/src/record/",
+    "crates/atuin-domain/src/record/",
+    "crates/atuin/src/command/client/store.rs",
+    "crates/atuin/src/command/client/store/"
+   ],
+   "may": [],
+   "seen_at": [
+    "crates/atuin/src/command/client/store.rs:32",
+    "crates/atuin-client/src/record/sqlite_store.rs:27",
+    "crates/atuin-domain/src/record/mod.rs:90"
+   ]
+  },
+  {
+   "name": "Encryption",
+   "kind": "component",
+   "does": "Holds the person's key and encrypts each record, so that the server only ever stores what it cannot read.",
+   "inside": "Record store",
+   "files": [
+    "crates/atuin-common/src/encryption/",
+    "crates/atuin/src/command/client/store/rekey.rs"
+   ],
+   "may": [
+    "crates/atuin/src/command/client/sync.rs"
+   ],
+   "seen_at": [
+    "crates/atuin-common/src/encryption/paseto_v4.rs:126",
+    "crates/atuin-common/src/encryption/paseto_v4.rs:754",
+    "crates/atuin/src/command/client/sync.rs:49"
+   ]
+  },
+  {
+   "name": "Sync",
+   "kind": "component",
+   "does": "Compares the records of this machine with the server's, sends and fetches what is missing and rebuilds the data from it.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/sync.rs",
+    "crates/atuin/src/command/client/sync/",
+    "crates/atuin/src/sync.rs",
+    "crates/atuin/src/command/client/store/push.rs",
+    "crates/atuin/src/command/client/store/pull.rs",
+    "crates/atuin-client/src/record/sync/",
+    "crates/atuin-client/src/packfile/",
+    "crates/atuin-client/src/api_client.rs",
+    "crates/atuin-domain/src/caps/",
+    "crates/atuin-daemon/src/sync/",
+    "crates/atuin-common/src/range/chunks.rs"
+   ],
+   "may": [
+    "crates/atuin-client/src/meta.rs",
+    "crates/atuin-domain/src/api.rs",
+    "crates/atuin-server/src/handlers/v0/record.rs",
+    "crates/atuin-server/src/handlers/v0/store.rs"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/sync.rs:30",
+    "crates/atuin-client/src/record/sync/mod.rs:132",
+    "crates/atuin-daemon/src/sync/engine/mod.rs:20"
+   ]
+  },
+  {
+   "name": "Sync server",
+   "kind": "component",
+   "does": "The program that people can host themselves: keeps the encrypted records of every account and hands them to the machines that synchronise.",
+   "inside": null,
+   "files": [
+    "crates/atuin-server/src/",
+    "crates/atuin-server/server.toml"
+   ],
+   "may": [
+    "crates/atuin-domain/src/api.rs",
+    "crates/atuin-domain/src/caps/",
+    "crates/atuin-server/src/handlers/user.rs",
+    "crates/atuin-server/src/handlers/v0/me.rs",
+    "crates/atuin-server/src/admin/user.rs"
+   ],
+   "seen_at": [
+    "crates/atuin-server/src/router.rs:118",
+    "crates/atuin-server/src/bin/main.rs:16",
+    "crates/atuin-server/src/db/mod.rs:164"
+   ]
+  },
+  {
+   "name": "Accounts",
+   "kind": "feature",
+   "does": "Registers a person, signs in and out, changes the password, deletes the account and links it to Atuin Hub.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/account.rs",
+    "crates/atuin/src/command/client/account/",
+    "crates/atuin-client/src/auth.rs",
+    "crates/atuin-client/src/hub.rs",
+    "crates/atuin-client/src/logout.rs",
+    "crates/atuin-server/src/handlers/user.rs",
+    "crates/atuin-server/src/handlers/v0/me.rs",
+    "crates/atuin-server/src/admin/user.rs"
+   ],
+   "may": [
+    "crates/atuin-client/src/meta.rs",
+    "crates/atuin-client/src/api_client.rs",
+    "crates/atuin-domain/src/api.rs",
+    "crates/atuin/src/command/client/sync.rs",
+    "crates/atuin-server/src/admin/mod.rs",
+    "crates/atuin-server/src/db/mod.rs",
+    "crates/atuin-server/src/db/models.rs"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/account.rs:73",
+    "crates/atuin-client/src/auth.rs:53",
+    "crates/atuin-client/src/hub.rs:36",
+    "crates/atuin-server/src/handlers/user.rs:72"
+   ]
+  },
+  {
+   "name": "Background daemon",
+   "kind": "component",
+   "does": "Keeps a process running that serves the other atuin commands over local calls and does the work that must go on between them.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/daemon.rs",
+    "crates/atuin-client/src/settings/daemon.rs",
+    "crates/atuin-daemon/src/",
+    "crates/atuin-daemon/proto/common.proto",
+    "crates/atuin-daemon/proto/userio.proto"
+   ],
+   "may": [],
+   "seen_at": [
+    "crates/atuin/src/command/client/daemon.rs:36",
+    "crates/atuin-daemon/src/daemon.rs:305",
+    "crates/atuin-daemon/src/server.rs:23"
+   ]
+  },
+  {
+   "name": "Daemon lifecycle",
+   "kind": "component",
+   "does": "Finds the daemon, starts it on demand or at login with launchd or systemd, and stops or replaces it when it is old or stuck.",
+   "inside": "Background daemon",
+   "files": [
+    "crates/atuin-daemon/src/service/",
+    "crates/atuin-common/src/os/macos/",
+    "crates/atuin-common/src/os/linux/",
+    "crates/atuin-common/src/os/process.rs",
+    "crates/atuin-common/src/os/windows/process.rs",
+    "crates/atuin-common/src/os/unix/process/close_fds.rs",
+    "crates/atuin-common/src/string/auto_os_string.rs"
+   ],
+   "may": [
+    "crates/atuin/src/command/client/daemon.rs",
+    "crates/atuin-client/src/settings/daemon.rs",
+    "crates/atuin-common/src/os/unix/secure_temp_dir.rs",
+    "crates/atuin-common/src/os/unix/socket.rs",
+    "crates/atuin-common/src/fs/lock.rs"
+   ],
+   "seen_at": [
+    "crates/atuin-daemon/src/service/mod.rs:40",
+    "crates/atuin-daemon/src/service/backend/mod.rs:61"
+   ]
+  },
+  {
+   "name": "Configuration",
+   "kind": "component",
+   "does": "Reads the settings file and the environment, reports unknown keys, follows changes and lets the person read and change values from the command line.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/config.rs",
+    "crates/atuin/src/command/client/config/",
+    "crates/atuin/src/command/client/default_config.rs",
+    "crates/atuin-client/config.toml",
+    "crates/atuin-client/src/settings.rs",
+    "crates/atuin-client/src/settings/aliases.rs",
+    "crates/atuin-client/src/settings/db_location.rs",
+    "crates/atuin-client/src/settings/meta.rs",
+    "crates/atuin-client/src/settings/unknown_keys.rs",
+    "crates/atuin-client/src/settings/watcher.rs",
+    "crates/atuin-common/src/config.rs"
+   ],
+   "may": [
+    "crates/atuin-client/src/lua_config/"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/config.rs:25",
+    "crates/atuin-client/src/settings.rs:1099",
+    "crates/atuin-client/src/settings/watcher.rs:57"
+   ]
+  },
+  {
+   "name": "Themes",
+   "kind": "feature",
+   "does": "Gives the full screen views their colours, from the themes that come with atuin or from the person's own.",
+   "inside": "Configuration",
+   "files": [
+    "crates/atuin-client/src/theme.rs"
+   ],
+   "may": [],
+   "seen_at": [
+    "crates/atuin-client/src/theme.rs:63"
+   ]
+  },
+  {
+   "name": "Key-value store",
+   "kind": "feature",
+   "does": "Keeps small named values that follow the person on every machine.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/kv.rs",
+    "crates/atuin-kv/src/",
+    "crates/atuin-client/src/settings/kv.rs"
+   ],
+   "may": [],
+   "seen_at": [
+    "crates/atuin/src/command/client/kv.rs:15",
+    "crates/atuin-kv/src/store.rs:19"
+   ]
+  },
+  {
+   "name": "Scripts",
+   "kind": "feature",
+   "does": "Saves scripts, also from recent commands, fills in their variables, runs them and keeps them on every machine.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/scripts.rs",
+    "crates/atuin-scripts/src/",
+    "crates/atuin-client/src/settings/scripts.rs"
+   ],
+   "may": [],
+   "seen_at": [
+    "crates/atuin/src/command/client/scripts.rs:110",
+    "crates/atuin-scripts/src/store.rs:17"
+   ]
+  },
+  {
+   "name": "Dotfiles",
+   "kind": "feature",
+   "does": "Keeps the aliases and shell variables that earlier versions put on every machine, and lists them.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/dotfiles.rs",
+    "crates/atuin/src/command/client/dotfiles/",
+    "crates/atuin-dotfiles/src/"
+   ],
+   "may": [],
+   "seen_at": [
+    "crates/atuin/src/command/client/dotfiles.rs:12",
+    "crates/atuin-dotfiles/src/store.rs:119"
+   ]
+  },
+  {
+   "name": "Atuin for Teams",
+   "kind": "feature",
+   "does": "Sends threads and commands to the hosted service and shares those of a workspace with the organizations that its settings file names.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/workspace.rs",
+    "crates/atuin/src/command/client/setup/teams.rs",
+    "crates/atuin/src/command/client/setup/upload.rs",
+    "crates/atuin-client/src/lua_config/",
+    "crates/atuin-daemon/src/octavo/",
+    "crates/atuin-octavo/src/",
+    "crates/atuin-octavo/proto/atuin/",
+    "crates/atuin-common/src/string/bounded.rs",
+    "crates/atuin-common/src/futures/debounce.rs"
+   ],
+   "may": [
+    "crates/atuin-ai/src/mcp.rs"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/workspace.rs:13",
+    "crates/atuin-daemon/src/octavo/client/active/engine.rs:73",
+    "crates/atuin-client/src/lua_config/mod.rs:43"
+   ]
+  },
+  {
+   "name": "Secret redaction",
+   "kind": "component",
+   "does": "Recognises passwords, tokens and files with credentials, so that they are left out of history, captured output and threads.",
+   "inside": null,
+   "files": [
+    "crates/atuin-common/src/secrets.rs",
+    "crates/atuin-common/src/secrets/",
+    "crates/atuin-client/src/settings/security.rs"
+   ],
+   "may": [
+    "crates/atuin-daemon/src/session_capture/policy.rs",
+    "crates/atuin/src/command/mod.rs"
+   ],
+   "seen_at": [
+    "crates/atuin-common/src/secrets.rs:625",
+    "crates/atuin-common/src/secrets.rs:717",
+    "crates/atuin-client/src/settings/security.rs:10"
+   ]
+  },
+  {
+   "name": "Setup wizard",
+   "kind": "feature",
+   "does": "Asks the person what to turn on, from the shell hooks to the agents and the sync, imports what is already there and sets it all up.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/setup.rs",
+    "crates/atuin/src/command/client/setup/view.rs"
+   ],
+   "may": [
+    "crates/atuin/src/command/client/setup/teams.rs",
+    "crates/atuin/src/command/client/setup/upload.rs"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/setup.rs:44"
+   ]
+  },
+  {
+   "name": "Diagnostics",
+   "kind": "feature",
+   "does": "Reports the state of the shell, the system, the settings and the sync, and what is wrong with them.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/doctor.rs",
+    "crates/atuin/src/command/client/info.rs"
+   ],
+   "may": [],
+   "seen_at": [
+    "crates/atuin/src/command/client/doctor.rs:444",
+    "crates/atuin/src/command/client/info.rs:6"
+   ]
+  },
+  {
+   "name": "Self-update",
+   "kind": "feature",
+   "does": "Checks for a newer version and installs it over this one, when atuin came from its own installer.",
+   "inside": null,
+   "files": [
+    "crates/atuin/src/command/client/update.rs",
+    "crates/atuin-client/src/plugin.rs"
+   ],
+   "may": [
+    "crates/atuin/src/command/external.rs",
+    "crates/atuin-client/src/api_client.rs",
+    "crates/atuin-client/src/meta.rs"
+   ],
+   "seen_at": [
+    "crates/atuin/src/command/client/update.rs:11",
+    "crates/atuin-client/src/plugin.rs:21"
+   ]
+  }
+ ],
+ "shared": [
+  "crates/atuin/src/",
+  "crates/atuin-client/src/",
+  "crates/atuin-common/src/",
+  "crates/atuin-domain/src/",
+  "crates/atuin-ai/src/",
+  "crates/atuin-history/src/"
+ ],
+ "other": [
+  "crates/atuin/",
+  "crates/atuin-ai/",
+  "crates/atuin-client/",
+  "crates/atuin-common/",
+  "crates/atuin-daemon/",
+  "crates/atuin-domain/",
+  "crates/atuin-dotfiles/",
+  "crates/atuin-history/",
+  "crates/atuin-kv/",
+  "crates/atuin-octavo/",
+  "crates/atuin-pty-proxy/",
+  "crates/atuin-scripts/",
+  "crates/atuin-server/",
+  "crates/atuin/src/command/CONTRIBUTORS",
+  "crates/atuin/src/shell/.gitattributes",
+  "crates/atuin-common/src/string/normalize.rs",
+  "crates/atuin-common/src/test_utils.rs",
+  "crates/atuin-common/src/test_utils/",
+  "crates/atuin-client/src/ai_session/migrations/",
+  "crates/atuin-client/src/ai_session/database/heads/tests.rs",
+  "crates/atuin-common/src/harnesstools/continuation/tests.rs",
+  "crates/atuin-common/src/harnesstools/fork/tests.rs",
+  "crates/atuin-common/src/harnesstools/rehydrate/tests.rs",
+  "crates/atuin-common/src/harnesstools/sync/tests.rs",
+  "crates/atuin-common/src/harnesstools/sync/ccode/tests.rs",
+  "crates/atuin-common/src/harnesstools/sync/codex/tests.rs",
+  "crates/atuin-common/src/harnesstools/sync/liveness/tests.rs",
+  "crates/atuin-common/src/harnesstools/sync/opencode/tests.rs",
+  "crates/atuin-common/src/harnesstools/sync/pi/tests.rs",
+  "crates/atuin-common/src/harnesstools/ccode/rehydrate/tests.rs",
+  "crates/atuin-common/src/harnesstools/copilot/rehydrate/tests.rs",
+  "crates/atuin-common/src/harnesstools/hermes/rehydrate/tests.rs",
+  "crates/atuin-common/src/harnesstools/kiro/rehydrate/tests.rs",
+  "crates/atuin-common/src/harnesstools/pi/rehydrate/tests.rs",
+  "crates/atuin-common/src/harnesstools/opencode/rehydrate/v2/tests.rs",
+  "crates/atuin-common/src/harnesstools/opencode/session/v2/tests.rs",
+  "crates/atuin-common/src/harnesstools/hermes/session/tests.rs",
+  "crates/atuin-daemon/src/output_capture/persistence/blob/failing.rs",
+  "crates/atuin-daemon/src/output_capture/persistence/index/failing.rs",
+  "crates/atuin-daemon/src/session_capture/hooks.rs",
+  "crates/atuin-daemon/src/octavo/client/recording.rs",
+  "crates/atuin-ai/src/fsm/tests.rs",
+  "crates/atuin-ai/src/resume_tui/tests.rs",
+  "crates/atuin-ai/src/resume_tui/fake.rs",
+  "crates/atuin-ai/src/resume_tui/catchup/tests.rs",
+  "crates/atuin-ai/src/resume_tui/resumer/tests.rs",
+  "crates/atuin-server/src/db/mysql/migrations/",
+  "crates/atuin-server/src/db/postgres/migrations/",
+  "crates/atuin-server/src/db/sqlite/migrations/",
+  ".atuin.lua",
+  ".atuin/",
+  ".buildkite/",
+  ".cargo/",
+  ".claude/",
+  ".codespellrc",
+  ".config/",
+  ".depot/",
+  ".devcontainer/",
+  ".dockerignore",
+  ".editorconfig",
+  ".fossier.db",
+  ".gitattributes",
+  ".github/",
+  ".gitignore",
+  ".greptile/",
+  ".mailmap",
+  ".nvim.lua",
+  ".rgignore",
+  ".rustfmt.toml",
+  ".vale/",
+  ".vale.ini",
+  "AGENTS.md",
+  "CHANGELOG.md",
+  "CODE_OF_CONDUCT.md",
+  "CONTRIBUTING.md",
+  "CONTRIBUTORS",
+  "Cargo.lock",
+  "Cargo.toml",
+  "Cross.toml",
+  "Dockerfile",
+  "LICENSE",
+  "README.md",
+  "SECURITY.md",
+  "VOUCHED.td",
+  "assets/",
+  "atuin.nix",
+  "cliff.toml",
+  "clippy.toml",
+  "default.nix",
+  "demo.gif",
+  "demos/",
+  "deny.toml",
+  "depot.json",
+  "devenv.lock",
+  "devenv.nix",
+  "devenv.yaml",
+  "dist-workspace.toml",
+  "docs/",
+  "flake.lock",
+  "flake.nix",
+  "fossier.toml",
+  "install.sh",
+  "k8s/",
+  "rust-toolchain.toml",
+  "scripts/",
+  "systemd/",
+  "vendor/"
+ ]
+}

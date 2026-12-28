@@ -1,0 +1,674 @@
+{
+ "case": "pake",
+ "modules": [
+  {
+   "name": "Command line",
+   "kind": "component",
+   "does": "Takes the pake command with a web address or a local page and its options, checks them, asks for what is missing and starts the packaging.",
+   "inside": null,
+   "files": [
+    "bin/cli.ts",
+    "bin/dev.ts",
+    "bin/helpers/cli-program.ts",
+    "bin/defaults.ts",
+    "bin/options/index.ts",
+    "bin/utils/validate.ts",
+    "bin/utils/url.ts"
+   ],
+   "may": [
+    "bin/utils/info.ts"
+   ],
+   "seen_at": [
+    "bin/helpers/cli-program.ts:7",
+    "bin/cli.ts:90",
+    "bin/options/index.ts:46"
+   ]
+  },
+  {
+   "name": "Config file",
+   "kind": "feature",
+   "does": "Reads the options of an app from a JSON file (--config) and checks every field against the published form.",
+   "inside": "Command line",
+   "files": [
+    "bin/helpers/config-file.ts",
+    "schema/pake.schema.json"
+   ],
+   "may": [],
+   "seen_at": [
+    "bin/helpers/config-file.ts:66",
+    "bin/cli.ts:113"
+   ]
+  },
+  {
+   "name": "Machine-readable output",
+   "kind": "feature",
+   "does": "Gives scripts and agents one JSON result with stable error and exit codes (--json) and keeps every other line off standard output.",
+   "inside": "Command line",
+   "files": [
+    "bin/utils/output.ts"
+   ],
+   "may": [
+    "bin/utils/error.ts",
+    "bin/cli.ts"
+   ],
+   "seen_at": [
+    "bin/utils/output.ts:52",
+    "bin/utils/output.ts:90",
+    "bin/cli.ts:181"
+   ]
+  },
+  {
+   "name": "App icon",
+   "kind": "feature",
+   "does": "Finds or takes the icon of the app and converts it to what each system wants.",
+   "inside": null,
+   "files": [
+    "bin/options/icon.ts",
+    "bin/utils/ico.ts",
+    "bin/utils/icon-source.ts",
+    "bin/helpers/icon-composer.ts"
+   ],
+   "may": [
+    "bin/helpers/merge.ts"
+   ],
+   "seen_at": [
+    "bin/options/icon.ts:468",
+    "bin/options/icon.ts:662",
+    "bin/utils/ico.ts:208",
+    "bin/helpers/icon-composer.ts:219"
+   ]
+  },
+  {
+   "name": "App configuration",
+   "kind": "component",
+   "does": "Prepares what the app is compiled with, from the chosen options and local pages, and gives the running app its settings.",
+   "inside": null,
+   "files": [
+    "bin/helpers/merge.ts",
+    "bin/helpers/tauriConfig.ts",
+    "src-tauri/src/app/config.rs",
+    "src-tauri/pake.json"
+   ],
+   "may": [
+    "src-tauri/src/util.rs",
+    "src-tauri/tauri.conf.json",
+    "src-tauri/tauri.linux.conf.json",
+    "src-tauri/tauri.macos.conf.json",
+    "src-tauri/tauri.windows.conf.json"
+   ],
+   "seen_at": [
+    "bin/helpers/merge.ts:603",
+    "bin/helpers/merge.ts:574",
+    "src-tauri/src/app/config.rs:135"
+   ]
+  },
+  {
+   "name": "Custom CSS and JS",
+   "kind": "feature",
+   "does": "Puts the person's own CSS and JavaScript files (--inject) into the packaged page.",
+   "inside": null,
+   "files": [
+    "bin/utils/combine.ts",
+    "src-tauri/src/inject/custom.js"
+   ],
+   "may": [
+    "bin/helpers/merge.ts",
+    "src-tauri/src/inject/styles.js"
+   ],
+   "seen_at": [
+    "bin/helpers/merge.ts:502",
+    "bin/utils/combine.ts:3",
+    "src-tauri/src/app/window.rs:1091"
+   ]
+  },
+  {
+   "name": "Installers",
+   "kind": "feature",
+   "does": "Compiles the app and packs it as the installer or bundle of each system, and installs it when asked.",
+   "inside": null,
+   "files": [
+    "bin/builders/BaseBuilder.ts",
+    "bin/builders/BuilderProvider.ts",
+    "bin/builders/LinuxBuilder.ts",
+    "bin/builders/MacBuilder.ts",
+    "bin/builders/WinBuilder.ts",
+    "bin/utils/targets.ts",
+    "src-tauri/assets/main.wxs"
+   ],
+   "may": [
+    "bin/helpers/merge.ts"
+   ],
+   "seen_at": [
+    "bin/builders/BaseBuilder.ts:244",
+    "bin/builders/BuilderProvider.ts:18",
+    "bin/cli.ts:167"
+   ]
+  },
+  {
+   "name": "Build workspace",
+   "kind": "component",
+   "does": "Builds each app in a private copy with a shared cache under a lock, and stops every build process when the build is cancelled.",
+   "inside": "Installers",
+   "files": [
+    "bin/utils/build-workspace.ts",
+    "bin/utils/shell.ts"
+   ],
+   "may": [
+    "bin/utils/dir.ts",
+    "bin/utils/tauri-cli.ts"
+   ],
+   "seen_at": [
+    "bin/utils/build-workspace.ts:44",
+    "bin/utils/build-workspace.ts:87",
+    "bin/utils/shell.ts:60"
+   ]
+  },
+  {
+   "name": "Toolchain setup",
+   "kind": "component",
+   "does": "Finds or installs Rust, the package manager and the libraries a build needs, and sets their environment and mirrors.",
+   "inside": "Installers",
+   "files": [
+    "bin/helpers/rust.ts",
+    "bin/builders/env.ts",
+    "bin/utils/mirror.ts",
+    "bin/utils/tauri-cli.ts",
+    "src-tauri/rust_proxy.toml"
+   ],
+   "may": [],
+   "seen_at": [
+    "bin/helpers/rust.ts:70",
+    "bin/builders/env.ts:15",
+    "bin/builders/env.ts:226"
+   ]
+  },
+  {
+   "name": "App windows",
+   "kind": "feature",
+   "does": "Opens the windows that hold the packaged page, more than one when allowed, and brings back their size and last page.",
+   "inside": null,
+   "files": [
+    "src-tauri/src/app/window.rs",
+    "src-tauri/src/app/tab_bar.rs"
+   ],
+   "may": [
+    "src-tauri/src/util.rs",
+    "src-tauri/src/lib.rs"
+   ],
+   "seen_at": [
+    "src-tauri/src/app/window.rs:219",
+    "src-tauri/src/app/window.rs:553",
+    "src-tauri/src/app/window.rs:762"
+   ]
+  },
+  {
+   "name": "Title bar",
+   "kind": "feature",
+   "does": "Draws the title bar where the system draws none and paints it with the colour at the top of the page.",
+   "inside": "App windows",
+   "files": [
+    "src-tauri/src/app/header_bar.rs",
+    "src-tauri/src/inject/title_bar.js"
+   ],
+   "may": [
+    "src-tauri/src/app/invoke.rs",
+    "src-tauri/src/util.rs",
+    "src-tauri/src/app/nav_buttons.rs"
+   ],
+   "seen_at": [
+    "src-tauri/src/app/header_bar.rs:26",
+    "src-tauri/src/inject/title_bar.js:72",
+    "src-tauri/src/app/invoke.rs:1391"
+   ]
+  },
+  {
+   "name": "Dark mode",
+   "kind": "feature",
+   "does": "Keeps the look of the window in step with the theme of the page and of the desktop.",
+   "inside": "App windows",
+   "files": [
+    "src-tauri/src/app/color_scheme.rs",
+    "src-tauri/src/inject/theme_refresh.js"
+   ],
+   "may": [
+    "src-tauri/src/app/invoke.rs"
+   ],
+   "seen_at": [
+    "src-tauri/src/app/color_scheme.rs:187",
+    "src-tauri/src/inject/theme_refresh.js:13",
+    "src-tauri/src/app/invoke.rs:1376"
+   ]
+  },
+  {
+   "name": "Full screen",
+   "kind": "feature",
+   "does": "Lets a video player on the page fill the screen where the web view cannot.",
+   "inside": "App windows",
+   "files": [
+    "src-tauri/src/inject/fullscreen.js"
+   ],
+   "may": [
+    "src-tauri/src/inject/event.js"
+   ],
+   "seen_at": [
+    "src-tauri/src/inject/fullscreen.js:28",
+    "src-tauri/src/inject/event.js:209"
+   ]
+  },
+  {
+   "name": "Site styles",
+   "kind": "feature",
+   "does": "Adjusts the look of known sites so they fit an app window.",
+   "inside": "App windows",
+   "files": [
+    "src-tauri/src/inject/style.js"
+   ],
+   "may": [
+    "src-tauri/src/inject/styles.js"
+   ],
+   "seen_at": [
+    "src-tauri/src/inject/style.js:37"
+   ]
+  },
+  {
+   "name": "Page dialogs",
+   "kind": "feature",
+   "does": "Shows the alert, confirm and prompt questions of a page on macOS.",
+   "inside": "App windows",
+   "files": [
+    "src-tauri/src/app/script_dialogs.rs"
+   ],
+   "may": [],
+   "seen_at": [
+    "src-tauri/src/app/script_dialogs.rs:230"
+   ]
+  },
+  {
+   "name": "Device permissions",
+   "kind": "feature",
+   "does": "Lets the page use camera, microphone, screen and location after the person agrees.",
+   "inside": "App windows",
+   "files": [
+    "src-tauri/src/app/media_permission.rs",
+    "src-tauri/Info.plist",
+    "src-tauri/entitlements.plist"
+   ],
+   "may": [
+    "bin/helpers/merge.ts"
+   ],
+   "seen_at": [
+    "src-tauri/src/app/media_permission.rs:45",
+    "bin/helpers/merge.ts:543"
+   ]
+  },
+  {
+   "name": "Page recovery",
+   "kind": "feature",
+   "does": "Brings the page back after a failed load or a crash of the web process.",
+   "inside": "App windows",
+   "files": [
+    "src-tauri/src/app/recovery.rs"
+   ],
+   "may": [],
+   "seen_at": [
+    "src-tauri/src/app/recovery.rs:36",
+    "src-tauri/src/app/recovery.rs:126"
+   ]
+  },
+  {
+   "name": "Tray and activation shortcut",
+   "kind": "feature",
+   "does": "Keeps the app within reach while its window is hidden, with a tray icon and a global shortcut that show and hide it.",
+   "inside": null,
+   "files": [
+    "src-tauri/src/app/setup.rs"
+   ],
+   "may": [
+    "src-tauri/src/lib.rs",
+    "src-tauri/src/util.rs"
+   ],
+   "seen_at": [
+    "src-tauri/src/app/setup.rs:186",
+    "src-tauri/src/app/setup.rs:383"
+   ]
+  },
+  {
+   "name": "Menu bar",
+   "kind": "feature",
+   "does": "Gives the app its macOS menu bar, in five languages, with the commands behind every item.",
+   "inside": null,
+   "files": [
+    "src-tauri/src/app/menu.rs"
+   ],
+   "may": [
+    "src-tauri/src/util.rs"
+   ],
+   "seen_at": [
+    "src-tauri/src/app/menu.rs:284",
+    "src-tauri/src/app/menu.rs:611"
+   ]
+  },
+  {
+   "name": "Page navigation",
+   "kind": "feature",
+   "does": "Goes back, forward, home and reloads the page from a shortcut, a button, a swipe or a menu, even on an error page.",
+   "inside": null,
+   "files": [
+    "src-tauri/src/app/navigation.rs",
+    "src-tauri/src/app/nav_buttons.rs"
+   ],
+   "may": [
+    "src-tauri/src/inject/event.js",
+    "src-tauri/src/app/invoke.rs",
+    "src-tauri/src/app/menu.rs"
+   ],
+   "seen_at": [
+    "src-tauri/src/app/navigation.rs:54",
+    "src-tauri/src/app/navigation.rs:71",
+    "src-tauri/src/inject/event.js:47"
+   ]
+  },
+  {
+   "name": "Links and popups",
+   "kind": "feature",
+   "does": "Decides whether a link or a new window opens in the app, in a popup or in the person's browser.",
+   "inside": null,
+   "files": [
+    "src-tauri/src/inject/link_policy.js",
+    "src-tauri/src/inject/frame_links.js",
+    "src-tauri/src/app/popup_close.rs"
+   ],
+   "may": [
+    "src-tauri/src/inject/event.js",
+    "src-tauri/src/app/window.rs",
+    "src-tauri/src/inject/auth.js"
+   ],
+   "seen_at": [
+    "src-tauri/src/inject/link_policy.js:88",
+    "src-tauri/src/inject/frame_links.js:53",
+    "src-tauri/src/inject/event.js:1050",
+    "src-tauri/src/app/window.rs:360"
+   ]
+  },
+  {
+   "name": "Sign-in",
+   "kind": "feature",
+   "does": "Keeps sign-in pages inside the app and asks for the name and password of sites behind HTTP Basic.",
+   "inside": null,
+   "files": [
+    "src-tauri/src/inject/auth.js",
+    "src-tauri/src/app/auth.rs"
+   ],
+   "may": [
+    "src-tauri/src/inject/event.js",
+    "src-tauri/src/app/popup_close.rs"
+   ],
+   "seen_at": [
+    "src-tauri/src/inject/auth.js:5",
+    "src-tauri/src/app/auth.rs:82"
+   ]
+  },
+  {
+   "name": "Passkeys",
+   "kind": "feature",
+   "does": "Makes and uses passkeys for the page on macOS, kept behind Touch ID.",
+   "inside": "Sign-in",
+   "files": [
+    "src-tauri/src/app/passkey/",
+    "src-tauri/src/inject/passkey.js"
+   ],
+   "may": [],
+   "seen_at": [
+    "src-tauri/src/app/passkey/mod.rs:444",
+    "src-tauri/src/inject/passkey.js:17"
+   ]
+  },
+  {
+   "name": "Downloads",
+   "kind": "feature",
+   "does": "Saves files from the page into the chosen folder under a free name and tells the person how it went.",
+   "inside": null,
+   "files": [
+    "src-tauri/src/app/download.rs",
+    "src-tauri/src/inject/toast.js"
+   ],
+   "may": [
+    "src-tauri/src/app/invoke.rs",
+    "src-tauri/src/util.rs",
+    "src-tauri/src/inject/event.js",
+    "src-tauri/src/app/window.rs"
+   ],
+   "seen_at": [
+    "src-tauri/src/app/invoke.rs:1177",
+    "src-tauri/src/app/download.rs:14",
+    "src-tauri/src/util.rs:298",
+    "src-tauri/src/inject/event.js:886"
+   ]
+  },
+  {
+   "name": "Notifications",
+   "kind": "feature",
+   "does": "Tells the person what is new on the page: system notifications whose click goes back to the page, and the unread count on the app icon.",
+   "inside": null,
+   "files": [
+    "src-tauri/src/app/notification.rs"
+   ],
+   "may": [
+    "src-tauri/src/app/invoke.rs",
+    "src-tauri/src/inject/event.js"
+   ],
+   "seen_at": [
+    "src-tauri/src/app/notification.rs:146",
+    "src-tauri/src/inject/event.js:1439",
+    "src-tauri/src/app/invoke.rs:106"
+   ]
+  },
+  {
+   "name": "Find in page",
+   "kind": "feature",
+   "does": "Searches the text of the page and moves between the matches.",
+   "inside": null,
+   "files": [
+    "src-tauri/src/inject/find.js"
+   ],
+   "may": [
+    "src-tauri/src/app/menu.rs"
+   ],
+   "seen_at": [
+    "src-tauri/src/inject/find.js:8",
+    "src-tauri/src/app/menu.rs:695"
+   ]
+  },
+  {
+   "name": "Content blocking",
+   "kind": "feature",
+   "does": "Blocks ads, trackers and cookie notices with filter lists built into the app.",
+   "inside": null,
+   "files": [
+    "src-tauri/src/app/content_blocking.rs",
+    "filters/",
+    "scripts/update-filter-lists.mjs"
+   ],
+   "may": [],
+   "seen_at": [
+    "src-tauri/src/app/content_blocking.rs:25",
+    "src-tauri/src/app/content_blocking.rs:1016",
+    "scripts/update-filter-lists.mjs:15"
+   ]
+  },
+  {
+   "name": "Browser extensions",
+   "kind": "feature",
+   "does": "Runs browser extensions in the app and keeps their settings.",
+   "inside": null,
+   "files": [
+    "src-tauri/src/app/extensions/"
+   ],
+   "may": [
+    "src-tauri/src/app/menu.rs"
+   ],
+   "seen_at": [
+    "src-tauri/src/app/extensions/mod.rs:59",
+    "src-tauri/src/app/extensions/macos.rs:352",
+    "src-tauri/src/app/extensions/windows.rs:59",
+    "src-tauri/src/app/menu.rs:521"
+   ]
+  },
+  {
+   "name": "Prebuilt runtime",
+   "kind": "component",
+   "does": "Lets an app be made without a compiler: a program built once takes its settings and its own pages from a folder beside it.",
+   "inside": null,
+   "files": [
+    "src-tauri/src/app/local_site.rs"
+   ],
+   "may": [
+    "src-tauri/src/util.rs",
+    "src-tauri/src/app/config.rs"
+   ],
+   "seen_at": [
+    "src-tauri/src/util.rs:73",
+    "src-tauri/src/app/local_site.rs:43",
+    "src-tauri/src/lib.rs:324",
+    "src-tauri/Cargo.toml:137"
+   ]
+  },
+  {
+   "name": "Open at login",
+   "kind": "feature",
+   "does": "Starts the app when the person logs in and keeps its login item in step on each system.",
+   "inside": "Prebuilt runtime",
+   "files": [
+    "src-tauri/src/app/autostart.rs"
+   ],
+   "may": [],
+   "seen_at": [
+    "src-tauri/src/app/autostart.rs:14",
+    "src-tauri/src/lib.rs:306"
+   ]
+  },
+  {
+   "name": "Native bridge",
+   "kind": "component",
+   "does": "Carries the calls of the page's scripts to the native side, only for the commands and sites that are allowed.",
+   "inside": null,
+   "files": [
+    "src-tauri/src/app/invoke.rs",
+    "src-tauri/src/inject/bridge.js",
+    "src-tauri/capabilities/default.json"
+   ],
+   "may": [
+    "src-tauri/build.rs",
+    "src-tauri/src/lib.rs",
+    "src-tauri/src/app/config.rs"
+   ],
+   "seen_at": [
+    "src-tauri/src/inject/bridge.js:49",
+    "src-tauri/capabilities/default.json:6",
+    "src-tauri/src/lib.rs:434"
+   ]
+  },
+  {
+   "name": "Gallery",
+   "kind": "feature",
+   "does": "Offers the Pake apps a choice of sites already set up as desktop apps.",
+   "inside": null,
+   "files": [
+    "gallery/"
+   ],
+   "may": [],
+   "seen_at": [
+    "gallery/schema.json:4",
+    "docs/contributing.md:25"
+   ]
+  },
+  {
+   "name": "Online build",
+   "kind": "feature",
+   "does": "Builds an app on GitHub's machines, for people who have no build tools of their own.",
+   "inside": null,
+   "files": [
+    "action.yml",
+    ".github/workflows/pake-cli.yaml"
+   ],
+   "may": [],
+   "seen_at": [
+    "action.yml:8",
+    ".github/workflows/pake-cli.yaml:71"
+   ]
+  }
+ ],
+ "shared": [
+  "bin/types.ts",
+  "bin/options/logger.ts",
+  "bin/utils/dir.ts",
+  "bin/utils/name.ts",
+  "bin/utils/platform.ts",
+  "bin/utils/info.ts",
+  "bin/utils/error.ts",
+  "src-tauri/src/main.rs",
+  "src-tauri/src/lib.rs",
+  "src-tauri/src/util.rs",
+  "src-tauri/src/app/mod.rs",
+  "src-tauri/src/inject/event.js",
+  "src-tauri/src/inject/styles.js",
+  "src-tauri/build.rs",
+  "src-tauri/tauri.conf.json",
+  "src-tauri/tauri.linux.conf.json",
+  "src-tauri/tauri.macos.conf.json",
+  "src-tauri/tauri.windows.conf.json"
+ ],
+ "other": [
+  "tests/",
+  "docs/",
+  ".github/",
+  ".agents/",
+  ".claude/",
+  ".claude-plugin/",
+  "plugins/",
+  "assets/",
+  "dist/",
+  "scripts/",
+  "filters/README.md",
+  "gallery/README.md",
+  "src-tauri/icons/",
+  "src-tauri/png/",
+  "src-tauri/assets/macos/dmg/background.png",
+  "src-tauri/Cargo.toml",
+  "src-tauri/Cargo.lock",
+  "src-tauri/.gitignore",
+  "src-tauri/.npmignore",
+  "src-tauri/src/app/native_download_smoke.rs",
+  ".dockerignore",
+  ".editorconfig",
+  ".gitattributes",
+  ".gitignore",
+  ".npmignore",
+  ".npmrc",
+  ".prettierignore",
+  "AGENTS.md",
+  "CODE_OF_CONDUCT.md",
+  "CONTRIBUTING.md",
+  "CONTRIBUTORS.svg",
+  "Dockerfile",
+  "LICENSE",
+  "LICENSE-EXCEPTION",
+  "README.md",
+  "README_CN.md",
+  "README_DE.md",
+  "README_FR.md",
+  "README_JA.md",
+  "README_KR.md",
+  "README_TW.md",
+  "TRADEMARK.md",
+  "default_app_list.json",
+  "icns2png.py",
+  "llms.txt",
+  "package.json",
+  "pnpm-lock.yaml",
+  "rollup.config.js",
+  "rust-toolchain.toml",
+  "tsconfig.json",
+  "vitest.config.ts"
+ ]
+}

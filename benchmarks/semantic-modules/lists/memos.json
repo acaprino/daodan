@@ -1,0 +1,1501 @@
+{
+ "case": "memos",
+ "modules": [
+  {
+   "name": "Memos",
+   "kind": "feature",
+   "does": "Lets a person write, read, change, pin, archive and delete notes, each with its own page, its visibility and its menu of actions.",
+   "inside": null,
+   "files": [
+    "server/api/memo_service.go",
+    "server/api/memo_service_converter.go",
+    "server/api/memo_service_filter.go",
+    "server/api/memo_service_query.go",
+    "server/api/memo_create_helpers.go",
+    "server/api/memo_update_helpers.go",
+    "core/memopayload/",
+    "store/memo.go",
+    "store/memo_delete_policy.go",
+    "store/db/sqlite/memo.go",
+    "store/db/mysql/memo.go",
+    "store/db/postgres/memo.go",
+    "store/db/sqlite/memo_delete_policy.go",
+    "store/db/mysql/memo_delete_policy.go",
+    "store/db/postgres/memo_delete_policy.go",
+    "proto/api/memo_service.proto",
+    "proto/store/memo.proto",
+    "web/src/components/MemoView/",
+    "web/src/components/MemoActionMenu/",
+    "web/src/components/MemoDetailSidebar/",
+    "web/src/components/MemoPreview/",
+    "web/src/components/MemoMetadata/",
+    "web/src/components/ClampedSection.tsx",
+    "web/src/components/VisibilityIcon.tsx",
+    "web/src/pages/MemoDetail.tsx",
+    "web/src/hooks/useMemoQueries.ts",
+    "web/src/hooks/useMemoDetailError.ts",
+    "web/src/utils/memo.ts"
+   ],
+   "may": [
+    "server/api/memo_attachment_service.go",
+    "server/api/memo_access.go",
+    "store/db/sqlite/memo_policy.go",
+    "store/db/mysql/memo_policy.go",
+    "store/db/postgres/memo_policy.go",
+    "web/src/components/MemoPanel/",
+    "web/src/utils/markdown-task-actions.ts"
+   ],
+   "seen_at": [
+    "server/api/memo_service.go:25",
+    "server/api/memo_service.go:287",
+    "web/src/pages/MemoDetail.tsx:92",
+    "web/src/components/MemoView/MemoView.tsx:23"
+   ]
+  },
+  {
+   "name": "Timeline",
+   "kind": "feature",
+   "does": "Shows the notes of the home, archive and space pages as a stream that loads as the person scrolls, in one or more columns and in the order the person chose.",
+   "inside": "Memos",
+   "files": [
+    "web/src/components/PagedMemoList/",
+    "web/src/components/ColumnGrid/",
+    "web/src/components/MemoDisplaySettingMenu.tsx",
+    "web/src/contexts/ViewContext.tsx",
+    "web/src/contexts/NewMemoContext.tsx",
+    "web/src/hooks/useMemoSorting.ts",
+    "web/src/pages/Home.tsx",
+    "web/src/pages/Archived.tsx"
+   ],
+   "may": [
+    "web/src/components/MemoPanel/",
+    "web/src/components/ClampedSection.tsx",
+    "web/src/hooks/useMemoQueries.ts",
+    "web/src/hooks/useDelayedFlag.ts",
+    "server/api/memo_service_query.go"
+   ],
+   "seen_at": [
+    "web/src/pages/Home.tsx:19",
+    "web/src/components/PagedMemoList/PagedMemoList.tsx:134",
+    "web/src/components/MemoDisplaySettingMenu.tsx:107",
+    "web/src/contexts/ViewContext.tsx:36"
+   ]
+  },
+  {
+   "name": "Memo editor",
+   "kind": "feature",
+   "does": "Lets a person compose a note anywhere in the app, with toolbar, slash menu, suggestions, drafts, visibility and date, as formatted text or as Markdown.",
+   "inside": "Memos",
+   "files": [
+    "web/src/components/MemoEditor/",
+    "web/src/contexts/GlobalMemoEditorContext.tsx",
+    "web/src/components/Settings/EditorSection.tsx",
+    "web/src/hooks/useSourceMode.ts",
+    "web/src/hooks/useMemoSuggestions.ts",
+    "web/src/lib/memo-suggestions.ts",
+    "web/src/lib/context-suggestions.ts",
+    "web/src/lib/suggestion-expression.ts",
+    "web/src/lib/tag-suggestions.ts"
+   ],
+   "may": [
+    "web/src/components/MemoEditor/MemoMarkdown.tsx",
+    "web/src/components/MemoEditor/edit/uploadAnchors.ts",
+    "web/src/components/MemoEditor/edit/hooks/useBlobUrls.ts",
+    "web/src/components/MemoEditor/edit/hooks/useFileUpload.ts",
+    "web/src/components/MemoEditor/edit/hooks/useInlineImageUpload.ts",
+    "web/src/components/MemoEditor/edit/services/mediaMetadataService.ts",
+    "web/src/components/MemoEditor/edit/services/uploadService.ts",
+    "web/src/components/MemoEditor/edit/types/attachment.ts",
+    "web/src/components/MemoEditor/edit/utils/attachmentOrder.ts",
+    "web/src/components/MemoEditor/edit/components/AudioRecorderPanel.tsx",
+    "web/src/components/MemoEditor/edit/components/VoiceWaveform.tsx",
+    "web/src/components/MemoEditor/edit/hooks/useAttachmentTranscription.ts",
+    "web/src/components/MemoEditor/edit/hooks/useAudioRecorder.ts",
+    "web/src/components/MemoEditor/edit/hooks/useAudioWaveform.ts",
+    "web/src/components/MemoEditor/edit/services/transcriptionService.ts",
+    "web/src/components/MemoEditor/edit/hooks/useDrawing.ts",
+    "web/src/components/MemoEditor/edit/hooks/useLinkMemo.ts",
+    "web/src/components/MemoEditor/edit/hooks/useLocation.ts",
+    "web/src/components/MemoEditor/edit/types/insertMenu.ts"
+   ],
+   "seen_at": [
+    "web/src/components/MemoEditor/MemoEditor.tsx:120",
+    "web/src/components/MemoEditor/edit/EditSession.tsx:46",
+    "web/src/contexts/GlobalMemoEditorContext.tsx:40",
+    "web/src/components/Settings/EditorSection.tsx:7"
+   ]
+  },
+  {
+   "name": "Comments",
+   "kind": "feature",
+   "does": "Lets people answer a note with notes of their own, shown as a thread under it.",
+   "inside": "Memos",
+   "files": [
+    "server/api/memo_service_comments.go",
+    "store/memo_comment.go",
+    "store/db/sqlite/memo_comment.go",
+    "store/db/mysql/memo_comment.go",
+    "store/db/postgres/memo_comment.go",
+    "web/src/components/MemoCommentSection.tsx",
+    "web/src/components/MemoParentPlaceholder.tsx",
+    "web/src/components/MemoView/components/MemoCommentListView.tsx",
+    "web/src/lib/memo-comments.ts"
+   ],
+   "may": [
+    "web/src/components/Inbox/MemoCommentMessage.tsx",
+    "web/src/hooks/useMemoQueries.ts",
+    "proto/api/memo_service.proto"
+   ],
+   "seen_at": [
+    "server/api/memo_service_comments.go:19",
+    "web/src/components/MemoCommentSection.tsx:28"
+   ]
+  },
+  {
+   "name": "Reactions",
+   "kind": "feature",
+   "does": "Lets people react to a note with an emoji and shows who reacted.",
+   "inside": "Memos",
+   "files": [
+    "server/api/reaction_service.go",
+    "store/reaction.go",
+    "store/reaction_policy.go",
+    "store/db/sqlite/reaction.go",
+    "store/db/mysql/reaction.go",
+    "store/db/postgres/reaction.go",
+    "store/db/sqlite/reaction_policy.go",
+    "store/db/mysql/reaction_policy.go",
+    "store/db/postgres/reaction_policy.go",
+    "web/src/components/MemoReactionListView/",
+    "web/src/hooks/useReactionQueries.ts",
+    "web/src/lib/emoji.ts"
+   ],
+   "may": [
+    "proto/api/memo_service.proto",
+    "web/src/hooks/useMemoQueries.ts"
+   ],
+   "seen_at": [
+    "server/api/reaction_service.go:53",
+    "web/src/components/MemoReactionListView/ReactionSelector.tsx:147"
+   ]
+  },
+  {
+   "name": "Memo links",
+   "kind": "feature",
+   "does": "Ties a note to other notes it refers to and shows the links in both directions.",
+   "inside": "Memos",
+   "files": [
+    "server/api/memo_relation_service.go",
+    "store/memo_relation.go",
+    "store/db/sqlite/memo_relation.go",
+    "store/db/mysql/memo_relation.go",
+    "store/db/postgres/memo_relation.go",
+    "store/db/sqlite/memo_relation_policy.go",
+    "store/db/mysql/memo_relation_policy.go",
+    "store/db/postgres/memo_relation_policy.go",
+    "web/src/components/MemoMetadata/Relation/",
+    "web/src/components/MemoEditor/edit/hooks/useLinkMemo.ts"
+   ],
+   "may": [
+    "proto/api/memo_service.proto",
+    "web/src/components/MemoDetailSidebar/MemoDetailSidebar.tsx"
+   ],
+   "seen_at": [
+    "server/api/memo_relation_service.go:16",
+    "web/src/components/MemoMetadata/Relation/LinkMemoDialog.tsx:20"
+   ]
+  },
+  {
+   "name": "Mentions",
+   "kind": "feature",
+   "does": "Recognises @username in a note, checks that the account exists and decides who has to be told.",
+   "inside": "Memos",
+   "files": [
+    "markdown/ast/mention.go",
+    "markdown/extensions/mention.go",
+    "markdown/parser/mention.go",
+    "server/api/memo_mention_helpers.go",
+    "web/src/contexts/MentionResolutionContext.tsx"
+   ],
+   "may": [
+    "web/src/components/Inbox/MemoMentionMessage.tsx",
+    "markdown/markdown.go",
+    "web/src/components/MemoEditor/useMemoDecorations.ts"
+   ],
+   "seen_at": [
+    "server/api/memo_mention_helpers.go:113",
+    "markdown/parser/mention.go:28",
+    "web/src/contexts/MentionResolutionContext.tsx:24"
+   ]
+  },
+  {
+   "name": "Sharing",
+   "kind": "feature",
+   "does": "Opens one private note to whoever has its link, until it expires or is revoked, and makes a picture of a note to share.",
+   "inside": "Memos",
+   "files": [
+    "server/api/memo_share_service.go",
+    "store/memo_share.go",
+    "store/db/sqlite/memo_share.go",
+    "store/db/mysql/memo_share.go",
+    "store/db/postgres/memo_share.go",
+    "web/src/components/MemoDetailSidebar/MemoSharePanel.tsx",
+    "web/src/hooks/useMemoShareQueries.ts",
+    "web/src/components/MemoActionMenu/MemoShareImageDialog.tsx",
+    "web/src/components/MemoActionMenu/MemoShareImagePreview.tsx",
+    "web/src/components/MemoActionMenu/memoShareImage.ts",
+    "web/src/components/MemoActionMenu/memoShareImagePreviewModel.ts"
+   ],
+   "may": [
+    "proto/api/memo_service.proto",
+    "web/src/pages/MemoDetail.tsx"
+   ],
+   "seen_at": [
+    "server/api/memo_share_service.go:25",
+    "server/api/memo_share_service.go:172",
+    "web/src/components/MemoDetailSidebar/MemoSharePanel.tsx:101",
+    "web/src/components/MemoActionMenu/MemoShareImageDialog.tsx:21"
+   ]
+  },
+  {
+   "name": "Link previews",
+   "kind": "feature",
+   "does": "Reads the title, description and picture of a web page written in a note and shows them as a card.",
+   "inside": "Memos",
+   "files": [
+    "server/api/memo_service_link_metadata.go",
+    "internal/linkmeta/",
+    "web/src/components/MemoEditor/view/linkCards.ts",
+    "web/src/components/MemoEditor/view/LinkMetadataCard.tsx"
+   ],
+   "may": [
+    "web/src/hooks/useMemoQueries.ts",
+    "web/src/hooks/useDevicePreferences.ts",
+    "proto/api/memo_service.proto"
+   ],
+   "seen_at": [
+    "server/api/memo_service_link_metadata.go:20",
+    "internal/linkmeta/html_meta.go:190",
+    "web/src/components/MemoEditor/view/linkCards.ts:35",
+    "web/src/components/MemoEditor/view/LinkMetadataCard.tsx:20"
+   ]
+  },
+  {
+   "name": "Attachments",
+   "kind": "feature",
+   "does": "Uploads pictures, videos, audio and files, ties them to notes, serves them with thumbnails and shows them in notes and in a library.",
+   "inside": null,
+   "files": [
+    "server/api/attachment_media_metadata.go",
+    "server/api/attachment_motion.go",
+    "server/api/attachment_service.go",
+    "server/api/attachment_service_image.go",
+    "server/api/attachment_service_replace.go",
+    "server/api/attachment_upload.go",
+    "server/api/memo_attachment_service.go",
+    "server/fileserver/fileserver.go",
+    "internal/imagelimit/",
+    "internal/motionphoto/",
+    "store/attachment.go",
+    "store/attachment_delete.go",
+    "store/memo_attachment.go",
+    "store/db/sqlite/attachment.go",
+    "store/db/mysql/attachment.go",
+    "store/db/postgres/attachment.go",
+    "store/db/sqlite/attachment_delete.go",
+    "store/db/mysql/attachment_delete.go",
+    "store/db/postgres/attachment_delete.go",
+    "store/db/sqlite/memo_attachment.go",
+    "store/db/mysql/memo_attachment.go",
+    "store/db/postgres/memo_attachment.go",
+    "proto/api/attachment_service.proto",
+    "proto/store/attachment.proto",
+    "web/src/components/AttachmentLibrary/",
+    "web/src/components/MemoMetadata/Attachment/",
+    "web/src/components/MediaMetadataDetails.tsx",
+    "web/src/components/MotionPhotoPlayer.tsx",
+    "web/src/components/MotionPhotoPreview.tsx",
+    "web/src/components/PreviewImageDialog.tsx",
+    "web/src/components/VideoPoster.tsx",
+    "web/src/components/MemoView/hooks/useImagePreview.ts",
+    "web/src/components/MemoEditor/edit/uploadAnchors.ts",
+    "web/src/components/MemoEditor/edit/hooks/useBlobUrls.ts",
+    "web/src/components/MemoEditor/edit/hooks/useFileUpload.ts",
+    "web/src/components/MemoEditor/edit/hooks/useInlineImageUpload.ts",
+    "web/src/components/MemoEditor/edit/services/mediaMetadataService.ts",
+    "web/src/components/MemoEditor/edit/services/uploadService.ts",
+    "web/src/components/MemoEditor/edit/types/attachment.ts",
+    "web/src/components/MemoEditor/edit/utils/attachmentOrder.ts",
+    "web/src/hooks/useAttachmentLibrary.ts",
+    "web/src/hooks/useAttachmentQueries.ts",
+    "web/src/pages/Attachments.tsx",
+    "web/src/utils/attachment.ts",
+    "web/src/utils/managed-attachment.ts",
+    "web/src/utils/media-item.ts",
+    "web/src/utils/media-metadata.ts"
+   ],
+   "may": [
+    "server/api/upload_session.go",
+    "server/api/attachment_service_storage.go",
+    "proto/api/memo_service.proto",
+    "web/src/components/Settings/UserStatsSection.tsx"
+   ],
+   "seen_at": [
+    "server/api/attachment_service.go:163",
+    "server/api/attachment_upload.go:49",
+    "server/fileserver/fileserver.go:138",
+    "web/src/pages/Attachments.tsx:68"
+   ]
+  },
+  {
+   "name": "File storage",
+   "kind": "component",
+   "does": "Keeps the bytes of the files in the database, on the disk or in an S3 bucket, as the administrator chose.",
+   "inside": "Attachments",
+   "files": [
+    "provider/storage/",
+    "store/storage.go",
+    "server/api/attachment_service_storage.go",
+    "web/src/components/Settings/StorageSection.tsx"
+   ],
+   "may": [
+    "proto/store/instance_setting.proto",
+    "store/attachment_delete.go"
+   ],
+   "seen_at": [
+    "provider/storage/driver.go:25",
+    "store/storage.go:214",
+    "server/api/attachment_service_storage.go:69",
+    "web/src/components/Settings/StorageSection.tsx:147"
+   ]
+  },
+  {
+   "name": "Drawings",
+   "kind": "feature",
+   "does": "Lets a person draw by hand on a canvas or over a picture, keep the drawing in a note and open it again to change it.",
+   "inside": "Attachments",
+   "files": [
+    "web/src/components/DrawingSheet/",
+    "web/src/components/MemoEditor/edit/hooks/useDrawing.ts"
+   ],
+   "may": [
+    "server/api/attachment_service_replace.go",
+    "web/src/components/MemoEditor/edit/EditSession.tsx"
+   ],
+   "seen_at": [
+    "web/src/components/DrawingSheet/DrawingSheet.tsx:65",
+    "web/src/components/DrawingSheet/DrawingViewer.tsx:39",
+    "web/src/components/MemoEditor/edit/hooks/useDrawing.ts:35"
+   ]
+  },
+  {
+   "name": "Search and filters",
+   "kind": "feature",
+   "does": "Finds notes by words, tag, date and properties, keeps the active filters in the address and marks the words found.",
+   "inside": null,
+   "files": [
+    "web/src/components/AppSidebar/QuickFindDialog.tsx",
+    "web/src/components/MemoFilters.tsx",
+    "web/src/contexts/MemoFilterContext.tsx",
+    "web/src/hooks/useMemoFilters.ts",
+    "web/src/lib/cel-filter.ts",
+    "web/src/utils/search-match.ts",
+    "web/src/components/MemoEditor/view/useSearchMatchHighlight.ts",
+    "server/api/filter_access.go"
+   ],
+   "may": [
+    "web/src/components/AppSidebar/routes.ts",
+    "server/api/memo_service_filter.go"
+   ],
+   "seen_at": [
+    "web/src/components/AppSidebar/QuickFindDialog.tsx:76",
+    "web/src/components/MemoFilters.tsx:144",
+    "web/src/contexts/MemoFilterContext.tsx:77",
+    "server/api/filter_access.go:15"
+   ]
+  },
+  {
+   "name": "Saved views",
+   "kind": "feature",
+   "does": "Lets a person keep a filter under a name and an icon and open it from the sidebar.",
+   "inside": "Search and filters",
+   "files": [
+    "server/api/user_service_memo_views.go",
+    "server/api/memo_view_icon.go",
+    "store/memo_view_icon.go",
+    "web/src/components/AppSidebar/ViewsSection.tsx",
+    "web/src/components/MemoViewIcon.tsx",
+    "web/src/lib/memo-views.ts",
+    "web/src/pages/MemoViews.tsx"
+   ],
+   "may": [
+    "store/user_setting.go",
+    "store/custom_icon.go",
+    "proto/api/user_service.proto",
+    "proto/store/user_setting.proto",
+    "web/src/hooks/useUserQueries.ts",
+    "web/src/components/CustomIconPicker.tsx"
+   ],
+   "seen_at": [
+    "server/api/user_service_memo_views.go:128",
+    "web/src/pages/MemoViews.tsx:310",
+    "web/src/components/AppSidebar/ViewsSection.tsx:37"
+   ]
+  },
+  {
+   "name": "Filter engine",
+   "kind": "component",
+   "does": "Checks a filter expression written in CEL and turns it into the SQL condition of each database.",
+   "inside": "Search and filters",
+   "files": [
+    "filter/"
+   ],
+   "may": [],
+   "seen_at": [
+    "filter/engine.go:54",
+    "filter/engine.go:102",
+    "server/api/filter_access.go:31"
+   ]
+  },
+  {
+   "name": "Tags",
+   "kind": "feature",
+   "does": "Recognises #tags in notes, lists them as a tree to browse with their counts, and lets a person give each one a colour or blur its notes.",
+   "inside": null,
+   "files": [
+    "markdown/ast/tag.go",
+    "markdown/extensions/tag.go",
+    "markdown/parser/tag.go",
+    "web/src/components/TagTree.tsx",
+    "web/src/components/AppSidebar/TagsSection.tsx",
+    "web/src/components/Settings/TagsSection.tsx",
+    "web/src/components/MemoEditor/view/useTagNavigation.ts",
+    "web/src/lib/tag.ts",
+    "web/src/lib/color.ts",
+    "web/src/utils/tag-grammar.ts"
+   ],
+   "may": [
+    "web/src/lib/tag-suggestions.ts",
+    "markdown/markdown.go",
+    "core/memopayload/runner.go",
+    "server/api/user_service_settings.go",
+    "server/api/user_service_stats.go",
+    "server/api/instance_service_validation.go",
+    "web/src/components/MemoEditor/useMemoDecorations.ts",
+    "web/src/hooks/useUserQueries.ts",
+    "web/src/hooks/useLocalStorage.ts",
+    "proto/store/user_setting.proto",
+    "proto/store/instance_setting.proto"
+   ],
+   "seen_at": [
+    "markdown/parser/tag.go:229",
+    "web/src/utils/tag-grammar.ts:178",
+    "web/src/components/AppSidebar/TagsSection.tsx:72",
+    "web/src/components/Settings/TagsSection.tsx:47"
+   ]
+  },
+  {
+   "name": "Calendar and statistics",
+   "kind": "feature",
+   "does": "Shows on which days notes were written, as a heat map and as a calendar page, and counts them by kind and tag.",
+   "inside": null,
+   "files": [
+    "web/src/components/ActivityCalendar/",
+    "web/src/components/CalendarView/",
+    "web/src/components/StatisticsView/",
+    "web/src/pages/Calendar.tsx",
+    "web/src/lib/calendar-utils.ts",
+    "web/src/hooks/useDateFilterNavigation.ts",
+    "web/src/hooks/useFilteredMemoStats.ts",
+    "web/src/types/statistics.ts",
+    "server/api/user_service_stats.go"
+   ],
+   "may": [
+    "web/src/components/MemoPanel/",
+    "web/src/components/Settings/UserStatsSection.tsx",
+    "web/src/components/MemoEditor/edit/utils/deriveDefaultCreateTime.ts",
+    "web/src/hooks/useUserQueries.ts",
+    "proto/api/user_service.proto"
+   ],
+   "seen_at": [
+    "web/src/components/CalendarView/CalendarView.tsx:54",
+    "server/api/user_service_stats.go:56",
+    "web/src/components/StatisticsView/StatisticsView.tsx:14",
+    "web/src/components/ActivityCalendar/MonthCalendar.tsx:41"
+   ]
+  },
+  {
+   "name": "Map and places",
+   "kind": "feature",
+   "does": "Ties a place to a note, chosen on a map or from the position of the device, and shows all the notes with a place on a map.",
+   "inside": null,
+   "files": [
+    "web/src/components/MapView/",
+    "web/src/components/map/",
+    "web/src/components/MemoMetadata/Location/",
+    "web/src/pages/Map.tsx",
+    "web/src/components/MemoEditor/edit/hooks/useLocation.ts",
+    "web/src/components/MemoEditor/edit/types/insertMenu.ts"
+   ],
+   "may": [
+    "web/src/components/MemoPanel/",
+    "web/src/components/MediaMetadataDetails.tsx",
+    "web/src/components/MemoEditor/edit/Toolbar/InsertMenu.tsx"
+   ],
+   "seen_at": [
+    "web/src/components/MapView/MapView.tsx:26",
+    "web/src/components/MemoMetadata/Location/LocationDialog.tsx:18"
+   ]
+  },
+  {
+   "name": "Spaces",
+   "kind": "feature",
+   "does": "Lets several people share a place for their notes, with members, roles, invitations, an icon and its own pages.",
+   "inside": null,
+   "files": [
+    "server/api/space_service.go",
+    "server/api/space_service_converters.go",
+    "server/api/space_service_notifications.go",
+    "store/space.go",
+    "store/space_icon.go",
+    "store/db/sqlite/space.go",
+    "store/db/mysql/space.go",
+    "store/db/postgres/space.go",
+    "store/db/sqlite/space_delete.go",
+    "store/db/mysql/space_delete.go",
+    "store/db/postgres/space_delete.go",
+    "proto/api/space_service.proto",
+    "proto/store/space.proto",
+    "web/src/components/CreateSpaceDialog.tsx",
+    "web/src/components/SpaceIcon.tsx",
+    "web/src/components/SpaceIconPicker.tsx",
+    "web/src/components/SpaceMark.tsx",
+    "web/src/components/SpaceRoleBadge.tsx",
+    "web/src/components/SpaceSelectItem.tsx",
+    "web/src/components/Settings/SpacesSection.tsx",
+    "web/src/components/Settings/InviteSpaceMemberDialog.tsx",
+    "web/src/components/AppSidebar/SpaceSwitcher.tsx",
+    "web/src/components/MemoView/components/MemoSpaceBadge.tsx",
+    "web/src/contexts/SpaceContext.tsx",
+    "web/src/hooks/useSpaceQueries.ts",
+    "web/src/lib/space-display.ts",
+    "web/src/router/SpaceRoute.tsx"
+   ],
+   "may": [
+    "web/src/components/Inbox/SpaceInvitationMessage.tsx",
+    "web/src/components/MemoEditor/edit/Toolbar/AudienceMenu.tsx",
+    "server/api/memo_access.go",
+    "store/custom_icon.go",
+    "web/src/lib/space-emoji.ts"
+   ],
+   "seen_at": [
+    "server/api/space_service.go:87",
+    "server/api/space_service.go:263",
+    "web/src/components/AppSidebar/SpaceSwitcher.tsx:50",
+    "web/src/components/Settings/SpacesSection.tsx:103"
+   ]
+  },
+  {
+   "name": "User accounts",
+   "kind": "feature",
+   "does": "Keeps the accounts of the instance: profile, avatar, role, own settings, creation, archiving and deletion.",
+   "inside": null,
+   "files": [
+    "server/api/user_service.go",
+    "server/api/user_service_converters.go",
+    "server/api/user_service_settings.go",
+    "server/api/user_service_filter.go",
+    "server/api/user_resource_name.go",
+    "core/user/",
+    "store/user.go",
+    "store/user_delete.go",
+    "store/user_unique.go",
+    "store/user_setting.go",
+    "store/email.go",
+    "store/db/sqlite/user.go",
+    "store/db/mysql/user.go",
+    "store/db/postgres/user.go",
+    "store/db/sqlite/user_delete.go",
+    "store/db/mysql/user_delete.go",
+    "store/db/postgres/user_delete.go",
+    "store/db/sqlite/user_setting.go",
+    "store/db/mysql/user_setting.go",
+    "store/db/postgres/user_setting.go",
+    "proto/api/user_service.proto",
+    "proto/store/user_setting.proto",
+    "web/src/components/ChangeMemberPasswordDialog.tsx",
+    "web/src/components/CreateUserDialog.tsx",
+    "web/src/components/UpdateAccountDialog.tsx",
+    "web/src/components/UserAvatar.tsx",
+    "web/src/components/Settings/MemberSection.tsx",
+    "web/src/components/Settings/MyAccountSection.tsx",
+    "web/src/components/Settings/UserStatsSection.tsx",
+    "web/src/hooks/useUserQueries.ts",
+    "web/src/utils/username.ts",
+    "web/src/router/LegacyProfileRedirect.tsx"
+   ],
+   "may": [
+    "internal/identifier/username.go",
+    "web/src/contexts/AuthContext.tsx",
+    "web/src/contexts/MentionResolutionContext.tsx",
+    "web/src/hooks/useCurrentUser.ts",
+    "server/fileserver/fileserver.go"
+   ],
+   "seen_at": [
+    "server/api/user_service.go:202",
+    "server/api/user_service.go:339",
+    "server/api/user_service_settings.go:53",
+    "web/src/components/Settings/MemberSection.tsx:26"
+   ]
+  },
+  {
+   "name": "Sign-in",
+   "kind": "feature",
+   "does": "Lets a person register, enter with a password, stay signed in through short and refreshed sessions, and leave.",
+   "inside": null,
+   "files": [
+    "server/auth/",
+    "server/api/auth_service.go",
+    "server/api/auth_service_session.go",
+    "store/auth_config.go",
+    "store/db/sqlite/auth_config.go",
+    "store/db/mysql/auth_config.go",
+    "store/db/postgres/auth_config.go",
+    "proto/api/auth_service.proto",
+    "web/src/auth-state.ts",
+    "web/src/components/AuthNotice.tsx",
+    "web/src/components/AuthPageLayout.tsx",
+    "web/src/components/CredentialFields.tsx",
+    "web/src/components/PasswordSignInForm.tsx",
+    "web/src/contexts/AuthContext.tsx",
+    "web/src/hooks/useCurrentUser.ts",
+    "web/src/hooks/useTokenRefreshOnFocus.ts",
+    "web/src/pages/SignIn.tsx",
+    "web/src/pages/SignUp.tsx",
+    "web/src/pages/AdminSignIn.tsx",
+    "web/src/router/guards.tsx",
+    "web/src/utils/auth-redirect.ts",
+    "web/src/utils/redirect-safety.ts"
+   ],
+   "may": [
+    "web/src/connect.ts",
+    "web/src/components/AuthFooter.tsx",
+    "web/src/components/ChallengeWidget.tsx",
+    "store/user_setting.go",
+    "proto/store/user_setting.proto",
+    "server/api/user_service.go"
+   ],
+   "seen_at": [
+    "server/api/auth_service.go:53",
+    "server/api/auth_service_session.go:115",
+    "server/auth/authenticator.go:243",
+    "web/src/pages/SignIn.tsx:19"
+   ]
+  },
+  {
+   "name": "Single sign-on",
+   "kind": "feature",
+   "does": "Lets a person enter with an outside account through OAuth 2.0, and the administrator set up its providers.",
+   "inside": "Sign-in",
+   "files": [
+    "server/api/auth_service_sso.go",
+    "server/api/sso_username.go",
+    "server/api/idp_service.go",
+    "server/api/user_service_identities.go",
+    "core/identityprovider/",
+    "provider/idp/",
+    "store/idp.go",
+    "store/user_identity.go",
+    "store/db/sqlite/idp.go",
+    "store/db/mysql/idp.go",
+    "store/db/postgres/idp.go",
+    "store/db/sqlite/user_identity.go",
+    "store/db/mysql/user_identity.go",
+    "store/db/postgres/user_identity.go",
+    "proto/api/idp_service.proto",
+    "proto/store/idp.proto",
+    "web/src/components/CreateIdentityProviderDialog.tsx",
+    "web/src/components/IdentityProviderButtons.tsx",
+    "web/src/components/Settings/SSOSection.tsx",
+    "web/src/components/Settings/LinkedIdentitySection.tsx",
+    "web/src/components/Settings/sso-display.ts",
+    "web/src/hooks/useIdentityProviderQueries.ts",
+    "web/src/pages/AuthCallback.tsx",
+    "web/src/utils/oauth.ts",
+    "web/src/utils/sso.ts"
+   ],
+   "may": [
+    "store/user_unique.go",
+    "store/auth_config.go",
+    "proto/api/user_service.proto"
+   ],
+   "seen_at": [
+    "server/api/auth_service_sso.go:19",
+    "server/api/idp_service.go:19",
+    "provider/idp/oauth2/oauth2.go:27",
+    "web/src/pages/AuthCallback.tsx:22"
+   ]
+  },
+  {
+   "name": "Access tokens",
+   "kind": "feature",
+   "does": "Lets a person create, see and revoke personal tokens with which other programs use the API in their name.",
+   "inside": "Sign-in",
+   "files": [
+    "server/api/user_service_access_tokens.go",
+    "web/src/components/CreateAccessTokenDialog.tsx",
+    "web/src/components/Settings/AccessTokenSection.tsx"
+   ],
+   "may": [
+    "store/user_setting.go",
+    "server/auth/token.go",
+    "server/auth/authenticator.go",
+    "proto/api/user_service.proto",
+    "proto/store/user_setting.proto"
+   ],
+   "seen_at": [
+    "server/api/user_service_access_tokens.go:71",
+    "web/src/components/Settings/AccessTokenSection.tsx:209"
+   ]
+  },
+  {
+   "name": "Notifications",
+   "kind": "feature",
+   "does": "Tells a person about comments, mentions and invitations in the inbox of the app and, when set up, by email.",
+   "inside": null,
+   "files": [
+    "server/api/user_service_notifications.go",
+    "server/api/notification_email.go",
+    "server/api/memo_batch_helpers.go",
+    "core/notification/",
+    "internal/email/",
+    "store/inbox.go",
+    "store/db/sqlite/inbox.go",
+    "store/db/mysql/inbox.go",
+    "store/db/postgres/inbox.go",
+    "proto/store/inbox.proto",
+    "web/src/components/Inbox/",
+    "web/src/pages/Inboxes.tsx",
+    "web/src/components/Settings/NotificationSection.tsx"
+   ],
+   "may": [
+    "server/api/memo_mention_helpers.go",
+    "server/api/space_service_notifications.go",
+    "web/src/hooks/useUserQueries.ts",
+    "proto/api/user_service.proto",
+    "proto/store/instance_setting.proto"
+   ],
+   "seen_at": [
+    "server/api/user_service_notifications.go:21",
+    "web/src/pages/Inboxes.tsx:13",
+    "core/notification/email.go:40",
+    "web/src/components/Settings/NotificationSection.tsx:77"
+   ]
+  },
+  {
+   "name": "Webhooks",
+   "kind": "feature",
+   "does": "Sends a request, signed when a secret is set, to an address the person chose each time one of their notes changes.",
+   "inside": null,
+   "files": [
+    "server/api/user_service_webhooks.go",
+    "server/api/memo_service_webhooks.go",
+    "internal/webhook/",
+    "web/src/components/CreateWebhookDialog.tsx",
+    "web/src/components/Settings/WebhookSection.tsx"
+   ],
+   "may": [
+    "store/user_setting.go",
+    "server/api/user_service_filter.go",
+    "proto/api/user_service.proto",
+    "proto/store/user_setting.proto"
+   ],
+   "seen_at": [
+    "server/api/user_service_webhooks.go:54",
+    "server/api/memo_service_webhooks.go:19",
+    "internal/webhook/webhook.go:141",
+    "web/src/components/Settings/WebhookSection.tsx:15"
+   ]
+  },
+  {
+   "name": "Export and import",
+   "kind": "feature",
+   "does": "Writes all the notes and files of a person in one archive and reads such an archive back.",
+   "inside": null,
+   "files": [
+    "server/api/user_service_memo_export.go",
+    "server/api/user_service_memo_import.go",
+    "server/api/user_service_memo_transfer.go",
+    "core/memoexport/",
+    "server/fileserver/memo_export.go",
+    "web/src/components/Settings/MemoExportSection.tsx",
+    "web/src/components/Settings/useExportMemos.ts",
+    "web/src/lib/memo-export.ts"
+   ],
+   "may": [
+    "server/api/upload_session.go",
+    "web/src/components/Settings/MemberSection.tsx",
+    "proto/api/user_service.proto"
+   ],
+   "seen_at": [
+    "server/api/user_service_memo_transfer.go:50",
+    "server/api/user_service_memo_export.go:41",
+    "web/src/components/Settings/MemoExportSection.tsx:56",
+    "web/src/lib/memo-export.ts:36"
+   ]
+  },
+  {
+   "name": "Audio recording and transcription",
+   "kind": "feature",
+   "does": "Records the voice in the editor and turns the audio into text with the AI provider the administrator set up.",
+   "inside": null,
+   "files": [
+    "server/api/ai_service.go",
+    "provider/ai/",
+    "proto/api/ai_service.proto",
+    "web/src/components/Settings/AISection.tsx",
+    "web/src/components/MemoEditor/edit/components/AudioRecorderPanel.tsx",
+    "web/src/components/MemoEditor/edit/components/VoiceWaveform.tsx",
+    "web/src/components/MemoEditor/edit/hooks/useAttachmentTranscription.ts",
+    "web/src/components/MemoEditor/edit/hooks/useAudioRecorder.ts",
+    "web/src/components/MemoEditor/edit/hooks/useAudioWaveform.ts",
+    "web/src/components/MemoEditor/edit/services/transcriptionService.ts"
+   ],
+   "may": [
+    "web/src/components/MemoEditor/edit/EditSession.tsx",
+    "web/src/components/MemoMetadata/Attachment/AudioAttachmentItem.tsx",
+    "proto/store/instance_setting.proto"
+   ],
+   "seen_at": [
+    "server/api/ai_service.go:49",
+    "provider/ai/stt/openai/openai.go:46",
+    "web/src/components/MemoEditor/edit/hooks/useAudioRecorder.ts:57",
+    "web/src/components/Settings/AISection.tsx:100"
+   ]
+  },
+  {
+   "name": "Instance settings",
+   "kind": "feature",
+   "does": "Lets the administrator set how the whole instance behaves and looks, and see its version and what it holds.",
+   "inside": null,
+   "files": [
+    "server/api/instance_service.go",
+    "server/api/instance_service_converters.go",
+    "server/api/instance_service_validation.go",
+    "server/api/instance_stats.go",
+    "core/instancesetting/",
+    "store/instance_setting.go",
+    "store/db/sqlite/instance_setting.go",
+    "store/db/mysql/instance_setting.go",
+    "store/db/postgres/instance_setting.go",
+    "proto/api/instance_service.proto",
+    "proto/store/instance_setting.proto",
+    "web/src/contexts/InstanceContext.tsx",
+    "web/src/hooks/useInstanceQueries.ts",
+    "web/src/components/Settings/InstanceSection.tsx",
+    "web/src/components/Settings/ResourceStatsSection.tsx",
+    "web/src/components/Settings/useInstanceSettingUpdater.ts",
+    "web/src/components/UpdateCustomizedProfileDialog.tsx"
+   ],
+   "may": [
+    "web/src/components/MemosLogo.tsx",
+    "web/src/lib/branding.ts",
+    "web/src/components/Settings/StorageSection.tsx",
+    "web/src/components/Settings/AISection.tsx",
+    "web/src/components/Settings/NotificationSection.tsx",
+    "web/src/App.tsx",
+    "web/src/pages/Setting.tsx"
+   ],
+   "seen_at": [
+    "server/api/instance_service.go:43",
+    "server/api/instance_service.go:198",
+    "server/api/instance_stats.go:47",
+    "web/src/components/Settings/InstanceSection.tsx:28"
+   ]
+  },
+  {
+   "name": "Declarative configuration",
+   "kind": "feature",
+   "does": "Reads the wanted settings, providers and accounts from files, shows what would change and applies it, from the command line or at start.",
+   "inside": "Instance settings",
+   "files": [
+    "core/configuration/",
+    "cmd/memos/config.go",
+    "server/api/instance_service_configuration.go",
+    "store/configuration_state.go",
+    "proto/api/configuration.proto",
+    "web/src/components/Settings/ConfigurationSection.tsx",
+    "web/src/components/Settings/ManagedByConfigurationChip.tsx",
+    "web/src/hooks/useConfigurationQueries.ts"
+   ],
+   "may": [
+    "core/identityprovider/convert.go",
+    "core/instancesetting/convert.go",
+    "cmd/memos/main.go",
+    "proto/store/instance_setting.proto"
+   ],
+   "seen_at": [
+    "cmd/memos/config.go:33",
+    "core/configuration/plan.go:99",
+    "core/configuration/apply.go:38",
+    "server/api/instance_service_configuration.go:23"
+   ]
+  },
+  {
+   "name": "Usage limits",
+   "kind": "feature",
+   "does": "Caps how many notes and how much storage each person can use, for everyone or for one, and shows what was used.",
+   "inside": "Instance settings",
+   "files": [
+    "core/usagelimit/",
+    "server/api/instance_service_usage_limits.go",
+    "server/api/usage_limit.go",
+    "server/api/user_service_usage.go",
+    "store/usage_limit.go",
+    "web/src/components/Settings/UsageLimitDialog.tsx",
+    "web/src/components/Settings/UsageLimitsSection.tsx",
+    "web/src/components/Settings/UsageSection.tsx",
+    "web/src/components/Settings/usageLimitValues.ts",
+    "web/src/hooks/useUsageLimitQueries.ts"
+   ],
+   "may": [
+    "server/api/ratelimit.go",
+    "web/src/lib/error.ts",
+    "web/src/hooks/useUserQueries.ts",
+    "proto/api/user_service.proto",
+    "proto/store/instance_setting.proto"
+   ],
+   "seen_at": [
+    "core/usagelimit/usagelimit.go:106",
+    "server/api/user_service_usage.go:17",
+    "store/usage_limit.go:58",
+    "web/src/components/Settings/UsageLimitsSection.tsx:45"
+   ]
+  },
+  {
+   "name": "Access control",
+   "kind": "component",
+   "does": "Decides who may read or change each note and file, by visibility, space, role and share link, and which calls need an account.",
+   "inside": null,
+   "files": [
+    "core/access/",
+    "server/api/acl_config.go",
+    "server/api/authz.go",
+    "server/api/memo_access.go",
+    "store/db/sqlite/memo_access.go",
+    "store/db/mysql/memo_access.go",
+    "store/db/postgres/memo_access.go",
+    "store/db/sqlite/memo_policy.go",
+    "store/db/mysql/memo_policy.go",
+    "store/db/postgres/memo_policy.go",
+    "web/src/utils/user.ts"
+   ],
+   "may": [
+    "server/api/filter_access.go",
+    "store/memo.go",
+    "store/db/sqlite/memo_relation_policy.go",
+    "store/db/mysql/memo_relation_policy.go",
+    "store/db/postgres/memo_relation_policy.go",
+    "store/db/sqlite/reaction_policy.go",
+    "store/db/mysql/reaction_policy.go",
+    "store/db/postgres/reaction_policy.go",
+    "store/db/sqlite/memo_delete_policy.go",
+    "store/db/mysql/memo_delete_policy.go",
+    "store/db/postgres/memo_delete_policy.go",
+    "store/reaction_policy.go",
+    "server/api/connect_interceptors.go",
+    "web/src/router/guards.tsx"
+   ],
+   "seen_at": [
+    "server/api/authz.go:29",
+    "server/api/acl_config.go:11",
+    "server/api/memo_access.go:17",
+    "core/access/memo.go:92"
+   ]
+  },
+  {
+   "name": "Connect and REST API",
+   "kind": "component",
+   "does": "Offers every function of the server to the web client and to other programs, over Connect and as plain REST.",
+   "inside": null,
+   "files": [
+    "server/api/api.go",
+    "server/api/common.go",
+    "server/api/connect_handler.go",
+    "server/api/connect_interceptors.go",
+    "server/api/connect_services.go",
+    "server/api/gateway_route_resolver.go",
+    "server/api/header_carrier.go",
+    "server/api/resource_name.go",
+    "server/cors.go",
+    "proto/api/common.proto"
+   ],
+   "may": [
+    "server/server.go",
+    "server/api/authz.go",
+    "web/src/connect.ts"
+   ],
+   "seen_at": [
+    "server/api/api.go:140",
+    "server/api/connect_handler.go:32",
+    "server/api/gateway_route_resolver.go:36"
+   ]
+  },
+  {
+   "name": "MCP server",
+   "kind": "component",
+   "does": "Lets an AI assistant use the notes, by turning a chosen part of the REST API into tools of the Model Context Protocol.",
+   "inside": "Connect and REST API",
+   "files": [
+    "server/mcp/",
+    "proto/openapi_embed.go"
+   ],
+   "may": [],
+   "seen_at": [
+    "server/mcp/service.go:39",
+    "server/mcp/service.go:153",
+    "server/mcp/catalog.go:190",
+    "server/mcp/adapter.go:29"
+   ]
+  },
+  {
+   "name": "Rate limiting",
+   "kind": "component",
+   "does": "Holds back who calls too often, by account or address, and asks for a human check on sign-in and sign-up.",
+   "inside": "Connect and REST API",
+   "files": [
+    "internal/ratelimit/",
+    "internal/clientip/",
+    "server/api/ratelimit.go",
+    "web/src/components/ChallengeWidget.tsx"
+   ],
+   "may": [
+    "server/api/authz.go",
+    "web/src/lib/error.ts"
+   ],
+   "seen_at": [
+    "internal/ratelimit/ratelimit.go:166",
+    "server/api/ratelimit.go:210",
+    "internal/clientip/clientip.go:45",
+    "web/src/components/ChallengeWidget.tsx:66"
+   ]
+  },
+  {
+   "name": "Live updates",
+   "kind": "component",
+   "does": "Tells the open pages that notes or spaces changed, so they refresh without a reload.",
+   "inside": null,
+   "files": [
+    "server/api/sse_handler.go",
+    "server/api/sse_hub.go",
+    "web/src/hooks/useLiveMemoRefresh.ts"
+   ],
+   "may": [],
+   "seen_at": [
+    "server/api/sse_handler.go:22",
+    "server/api/sse_hub.go:19",
+    "web/src/hooks/useLiveMemoRefresh.ts:79"
+   ]
+  },
+  {
+   "name": "Markdown",
+   "kind": "component",
+   "does": "Reads the Markdown of notes, on the server to take out their properties and a summary, in the browser to show them safely and tick their tasks.",
+   "inside": null,
+   "files": [
+    "markdown/",
+    "web/src/lib/code-highlight.ts",
+    "web/src/lib/html-sanitize-schema.ts",
+    "web/src/lib/markdownStyles.ts",
+    "web/src/lib/memo-ast.ts",
+    "web/src/lib/memo-markdown.ts",
+    "web/src/lib/sanitized-html.ts",
+    "web/src/utils/markdown-manipulation.ts",
+    "web/src/utils/markdown-task-actions.ts",
+    "web/src/components/MemoEditor/MemoMarkdown.tsx",
+    "web/src/components/MemoEditor/useMemoDecorations.ts",
+    "web/src/components/MemoEditor/view/MemoContentView.tsx",
+    "web/src/components/MemoEditor/view/headings.ts"
+   ],
+   "may": [
+    "core/memopayload/runner.go",
+    "web/src/utils/managed-attachment.ts",
+    "web/src/components/MemoDetailSidebar/MemoOutline.tsx",
+    "markdown/ast/tag.go",
+    "markdown/ast/mention.go",
+    "markdown/extensions/tag.go",
+    "markdown/extensions/mention.go",
+    "markdown/parser/tag.go",
+    "markdown/parser/mention.go"
+   ],
+   "seen_at": [
+    "markdown/markdown.go:43",
+    "markdown/markdown.go:442",
+    "web/src/components/MemoEditor/MemoMarkdown.tsx:59",
+    "web/src/lib/memo-ast.ts:33"
+   ]
+  },
+  {
+   "name": "Database",
+   "kind": "component",
+   "does": "Keeps the data in SQLite, MySQL or PostgreSQL through one interface, with transactions, a cache and the upgrade of the schema.",
+   "inside": null,
+   "files": [
+    "store/cache/",
+    "store/cache.go",
+    "store/common.go",
+    "store/doc.go",
+    "store/driver.go",
+    "store/migrator.go",
+    "store/schema_version.go",
+    "store/store.go",
+    "store/transaction.go",
+    "store/db/"
+   ],
+   "may": [],
+   "seen_at": [
+    "store/driver.go:10",
+    "store/migrator.go:98",
+    "store/transaction.go:26",
+    "store/db/db.go:14"
+   ]
+  },
+  {
+   "name": "App shell and navigation",
+   "kind": "component",
+   "does": "Holds the pages in one frame, with the sidebar of places, the drawer on a phone and the menu of the account.",
+   "inside": null,
+   "files": [
+    "web/src/components/AppSidebar/",
+    "web/src/components/UserMenu.tsx",
+    "web/src/contexts/AppSidebarContext.tsx",
+    "web/src/layouts/"
+   ],
+   "may": [
+    "web/src/components/Settings/settingSections.ts",
+    "web/src/pages/Setting.tsx",
+    "web/src/router/routes.ts",
+    "web/src/components/AppSidebar/SpaceSwitcher.tsx",
+    "web/src/components/AppSidebar/QuickFindDialog.tsx",
+    "web/src/components/AppSidebar/TagsSection.tsx",
+    "web/src/components/AppSidebar/ViewsSection.tsx"
+   ],
+   "seen_at": [
+    "web/src/layouts/RootLayout.tsx:48",
+    "web/src/components/AppSidebar/AppSidebar.tsx:389",
+    "web/src/components/AppSidebar/routes.ts:15",
+    "web/src/components/UserMenu.tsx:143"
+   ]
+  },
+  {
+   "name": "Appearance and language",
+   "kind": "feature",
+   "does": "Lets a person choose the theme, the language and how the app shows on this device.",
+   "inside": "App shell and navigation",
+   "files": [
+    "web/src/i18n.ts",
+    "web/src/utils/i18n.ts",
+    "web/src/utils/theme.ts",
+    "web/src/themes/default.css",
+    "web/src/themes/paper.css",
+    "web/src/components/AuthFooter.tsx",
+    "web/src/components/LocalePicker.tsx",
+    "web/src/components/LocaleSelect.tsx",
+    "web/src/components/ThemeSelect.tsx",
+    "web/src/components/Settings/PreferencesSection.tsx",
+    "web/src/hooks/useDevicePreferences.ts",
+    "web/src/hooks/useResolvedTheme.ts",
+    "web/src/hooks/useUserLocale.ts",
+    "web/src/hooks/useUserTheme.ts",
+    "web/src/types/i18n.d.ts",
+    "web/src/types/modules/setting.d.ts"
+   ],
+   "may": [
+    "web/src/index.css",
+    "web/src/components/UserMenu.tsx",
+    "server/api/user_service_settings.go"
+   ],
+   "seen_at": [
+    "web/src/utils/theme.ts:36",
+    "web/src/utils/i18n.ts:93",
+    "web/src/components/Settings/PreferencesSection.tsx:18",
+    "web/src/components/ThemeSelect.tsx:21"
+   ]
+  },
+  {
+   "name": "Welcome guide",
+   "kind": "feature",
+   "does": "Explains the app to the person, with a guide at the first use and the About page, which opens it again and gives the version and the project's links.",
+   "inside": "App shell and navigation",
+   "files": [
+    "web/src/components/WelcomeGuide/",
+    "web/src/pages/About.tsx",
+    "web/src/lib/release-version.ts"
+   ],
+   "may": [],
+   "seen_at": [
+    "web/src/components/WelcomeGuide/WelcomeGuideDialog.tsx:49",
+    "web/src/components/WelcomeGuide/useWelcomeGuide.ts:33",
+    "web/src/pages/About.tsx:47"
+   ]
+  }
+ ],
+ "shared": [
+  "cmd/memos/",
+  "server/server.go",
+  "server/doc.go",
+  "server/frontend/frontend.go",
+  "server/api/upload_session.go",
+  "store/custom_icon.go",
+  "internal/httphandler/",
+  "internal/identifier/",
+  "internal/profile/",
+  "internal/random/",
+  "internal/version/",
+  "web/index.html",
+  "web/src/App.tsx",
+  "web/src/main.tsx",
+  "web/src/connect.ts",
+  "web/src/index.css",
+  "web/src/router/index.tsx",
+  "web/src/router/routes.ts",
+  "web/src/components/ConfirmDialog/",
+  "web/src/components/CustomIcon.tsx",
+  "web/src/components/CustomIconPicker.tsx",
+  "web/src/components/DateTimeInput.tsx",
+  "web/src/components/ErrorBoundary.tsx",
+  "web/src/components/IdentityLabel.tsx",
+  "web/src/components/LearnMore.tsx",
+  "web/src/components/MemosLogo.tsx",
+  "web/src/components/MemosMark.tsx",
+  "web/src/components/RelativeTime.tsx",
+  "web/src/components/MemoPanel/",
+  "web/src/components/Placeholder/",
+  "web/src/components/kit/",
+  "web/src/components/Settings/InfoChip.tsx",
+  "web/src/components/Settings/SettingGroup.tsx",
+  "web/src/components/Settings/SettingList.tsx",
+  "web/src/components/Settings/SettingSection.tsx",
+  "web/src/components/Settings/SettingTable.tsx",
+  "web/src/components/Settings/settingSections.ts",
+  "web/src/hooks/index.ts",
+  "web/src/hooks/useAsyncEffect.ts",
+  "web/src/hooks/useDebouncedEffect.ts",
+  "web/src/hooks/useDelayedFlag.ts",
+  "web/src/hooks/useDialog.ts",
+  "web/src/hooks/useFieldErrors.ts",
+  "web/src/hooks/useLoading.ts",
+  "web/src/hooks/useLocalStorage.ts",
+  "web/src/hooks/useMediaQuery.ts",
+  "web/src/hooks/useNavigateTo.ts",
+  "web/src/hooks/useNearViewport.ts",
+  "web/src/hooks/useOverflowTitle.ts",
+  "web/src/lib/branding.ts",
+  "web/src/lib/browser.ts",
+  "web/src/lib/constants.ts",
+  "web/src/lib/custom-icons.ts",
+  "web/src/lib/error.ts",
+  "web/src/lib/query-client.ts",
+  "web/src/lib/resource-names.ts",
+  "web/src/lib/space-emoji.ts",
+  "web/src/lib/toast.ts",
+  "web/src/lib/utils.ts",
+  "web/src/utils/format.ts",
+  "web/src/utils/lazy.ts",
+  "web/src/utils/platform.ts",
+  "web/src/pages/NotFound.tsx",
+  "web/src/pages/PermissionDenied.tsx",
+  "web/src/pages/Setting.tsx",
+  "web/src/types/common.d.ts",
+  "web/src/types/common.ts",
+  "web/src/types/relative-time-element.d.ts",
+  "web/src/types/view.d.ts"
+ ],
+ "other": [
+  ".agents/",
+  ".dockerignore",
+  ".github/",
+  ".gitignore",
+  ".golangci.yaml",
+  "AGENTS.md",
+  "CODEOWNERS",
+  "CONTEXT.md",
+  "LICENSE",
+  "README.md",
+  "SECURITY.md",
+  "docs/",
+  "scripts/",
+  "go.mod",
+  "go.sum",
+  "core/README.md",
+  "internal/README.md",
+  "internal/testutil/",
+  "internal/email/README.md",
+  "provider/README.md",
+  "filter/README.md",
+  "filter/MAINTENANCE.md",
+  "proto/README.md",
+  "proto/api/CHANGELOG.md",
+  "proto/api/README.md",
+  "proto/buf.gen.yaml",
+  "proto/buf.lock",
+  "proto/buf.yaml",
+  "proto/gen/",
+  "server/testdata/",
+  "server/test/",
+  "server/api/test/",
+  "server/frontend/dist/",
+  "server/fileserver/README.md",
+  "server/mcp/README.md",
+  "server/mcp/evals/",
+  "store/migration/",
+  "store/seed/",
+  "store/test/",
+  "markdown/parser/tag_unicode_tables.go",
+  "markdown/parser/tagdata/",
+  "web/.gitignore",
+  "web/biome.json",
+  "web/docs/",
+  "web/package.json",
+  "web/patches/",
+  "web/pnpm-lock.yaml",
+  "web/pnpm-workspace.yaml",
+  "web/public/",
+  "web/scripts/",
+  "web/tests/",
+  "web/tsconfig.json",
+  "web/vite.config.mts",
+  "web/vitest.config.mts",
+  "web/src/locales/",
+  "web/src/types/proto/",
+  "web/src/lib/emoji-data.ts",
+  "web/src/utils/tag-unicode-data.ts",
+  "web/src/themes/README.md",
+  "web/src/components/ConfirmDialog/README.md",
+  "web/src/components/MemoEditor/README.md",
+  "cmd/memos/config_test.go",
+  "cmd/memos/log_test.go",
+  "cmd/memos/main_test.go",
+  "core/access/memo_test.go",
+  "core/configuration/apply_test.go",
+  "core/configuration/configuration_test.go",
+  "core/configuration/guard_test.go",
+  "core/configuration/plan_test.go",
+  "core/configuration/testdata/compat/26.10.0/instance.json",
+  "core/configuration/testdata/compat/unreleased/README.md",
+  "core/configuration/testdata/compat/unreleased/instance.json",
+  "core/identityprovider/identityprovider_test.go",
+  "core/instancesetting/convert_test.go",
+  "core/instancesetting/instancesetting_test.go",
+  "core/memoexport/expansion_test.go",
+  "core/memoexport/memoexport_test.go",
+  "core/memoexport/testdata/1.0/golden.zip",
+  "core/memoexport/testdata/1.0/legacy.zip",
+  "core/memopayload/runner_test.go",
+  "core/notification/email_test.go",
+  "core/usagelimit/usagelimit_test.go",
+  "core/user/user_test.go",
+  "filter/engine_test.go",
+  "filter/functions_test.go",
+  "filter/render_test.go",
+  "filter/time_test.go",
+  "internal/clientip/clientip_test.go",
+  "internal/email/client_test.go",
+  "internal/email/config_test.go",
+  "internal/email/email_test.go",
+  "internal/email/message_test.go",
+  "internal/httphandler/httphandler_test.go",
+  "internal/identifier/resource_name_test.go",
+  "internal/identifier/username_test.go",
+  "internal/imagelimit/imagelimit_test.go",
+  "internal/linkmeta/html_meta_test.go",
+  "internal/motionphoto/motionphoto_test.go",
+  "internal/motionphoto/reader_test.go",
+  "internal/profile/profile_test.go",
+  "internal/ratelimit/ratelimit_test.go",
+  "internal/version/version_test.go",
+  "internal/webhook/webhook_test.go",
+  "markdown/extensions/mention_test.go",
+  "markdown/markdown_test.go",
+  "markdown/parser/gfm_email_test.go",
+  "markdown/parser/math_test.go",
+  "markdown/parser/mention_test.go",
+  "markdown/parser/tag_test.go",
+  "markdown/renderer/markdown_renderer_test.go",
+  "provider/ai/audio/webm_test.go",
+  "provider/ai/audiollm/gemini/gemini_test.go",
+  "provider/ai/stt/openai/openai_test.go",
+  "provider/idp/oauth2/oauth2_test.go",
+  "provider/storage/driver_test.go",
+  "provider/storage/s3/s3_test.go",
+  "server/api/acl_config_test.go",
+  "server/api/api_test.go",
+  "server/api/attachment_exif_sniff_test.go",
+  "server/api/attachment_exif_test.go",
+  "server/api/attachment_media_metadata_test.go",
+  "server/api/attachment_mime_test.go",
+  "server/api/attachment_service_replace_test.go",
+  "server/api/attachment_service_storage_test.go",
+  "server/api/attachment_upload_test.go",
+  "server/api/attachment_upload_transport_test.go",
+  "server/api/auth_service_client_info_test.go",
+  "server/api/auth_service_session_status_test.go",
+  "server/api/authz_test.go",
+  "server/api/common_test.go",
+  "server/api/connect_handler_test.go",
+  "server/api/connect_interceptors_test.go",
+  "server/api/gateway_marshaler_test.go",
+  "server/api/gateway_route_resolver_test.go",
+  "server/api/instance_stats_test.go",
+  "server/api/link_metadata_test.go",
+  "server/api/memo_comment_relations_test.go",
+  "server/api/memo_create_helpers_test.go",
+  "server/api/memo_delete_webhook_test.go",
+  "server/api/ratelimit_test.go",
+  "server/api/reaction_service_policy_test.go",
+  "server/api/request_body_limit_test.go",
+  "server/api/resource_name_test.go",
+  "server/api/space_icon_test.go",
+  "server/api/space_service_test.go",
+  "server/api/sse_hub_test.go",
+  "server/api/sse_service_test.go",
+  "server/api/sso_username_test.go",
+  "server/api/user_resource_name_test.go",
+  "server/api/user_webhook_test.go",
+  "server/auth/authenticator_test.go",
+  "server/auth/token_test.go",
+  "server/cors_test.go",
+  "server/fileserver/attachment_replace_test.go",
+  "server/fileserver/drawing_png_test.go",
+  "server/fileserver/fileserver_test.go",
+  "server/fileserver/memo_export_test.go",
+  "server/fileserver/testdata/v1.canvas.png",
+  "server/frontend/frontend_test.go",
+  "server/http_compat_test.go",
+  "server/mcp/adapter_test.go",
+  "server/mcp/catalog_test.go",
+  "server/mcp/openapi_test.go",
+  "server/mcp/service_test.go",
+  "server/mcp/validation_test.go",
+  "store/cache/cache_test.go",
+  "store/db/mysql/auth_config_test.go",
+  "store/db/mysql/space_test.go",
+  "store/db/mysql/user_delete_test.go",
+  "store/db/postgres/auth_config_test.go",
+  "store/db/postgres/space_test.go",
+  "store/db/postgres/user_setting_test.go",
+  "store/db/sqlite/functions_test.go",
+  "store/db/sqlite/memo_validation_test.go",
+  "store/db/sqlite/space_test.go",
+  "store/demo_seed_test.go",
+  "store/email_test.go",
+  "store/memo_attachment_test.go",
+  "store/memo_relation_policy_test.go",
+  "store/memo_share_test.go",
+  "store/memo_view_icon_test.go",
+  "store/schema_version_test.go",
+  "store/space_icon_test.go",
+  "store/storage_test.go",
+  "store/user_unique_test.go"
+ ]
+}

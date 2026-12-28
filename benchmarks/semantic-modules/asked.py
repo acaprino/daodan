@@ -18,6 +18,8 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO), str(REPO / "tests")]
 
 PROFILE, EFFORT, SECONDS, TRIES = "janura-bench", "low", 900, 2
+LIMIT = 16384  # tokens of one answer (`max_output` of the endpoint): what a lost one is taken to have cost, because nobody says it
+CUT = 290  # seconds: a call is cut off on the way after five minutes, so one that ends later was too long an answer, not a closed gateway
 NO_ANSWER = ("unreachable", "withheld")  # the road failed, not the model: the gateway is closed, or the text could not be masked
 
 
@@ -44,14 +46,17 @@ class Asked:
                **more, "seconds": 0, "input": 0, "output": 0, "lost": []}
         for _ in range(TRIES):
             got = _turn(step, system, schema, text)
-            if got["ended"] in NO_ANSWER:
+            cut = got["ended"] == "unreachable" and got["seconds"] > CUT
+            if got["ended"] in NO_ANSWER and not cut:
                 raise SystemExit(f"{case} {step} {repeat}: {got['ended']}, nothing kept")
             for name in ("seconds", "input", "output"):
                 row[name] += got[name]
             row["answer"] = got["answer"]
             if got["ended"] == "done":
                 break
-            row["lost"].append(got["ended"])
+            row["lost"] += [got["ended"]] * (2 if cut else 1)
+            if cut:  # the engine asks a cut call again by itself
+                break
         with self.lock:
             self.kept[case, step, repeat] = row
             self.answers.parent.mkdir(exist_ok=True)

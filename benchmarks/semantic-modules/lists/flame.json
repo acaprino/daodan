@@ -1,0 +1,508 @@
+{
+ "case": "flame",
+ "modules": [
+  {
+   "name": "Applications",
+   "kind": "feature",
+   "does": "Keeps the list of the user's applications: adds, edits, deletes, pins, hides and reorders them, and shows each one as a card that opens its address.",
+   "inside": null,
+   "files": [
+    "client/src/components/Apps/",
+    "client/src/interfaces/App.ts",
+    "client/src/store/action-creators/app.ts",
+    "client/src/store/actions/app.ts",
+    "client/src/store/reducers/app.ts",
+    "client/src/utility/templateObjects/appTemplate.ts",
+    "controllers/apps/",
+    "models/App.js",
+    "routes/apps.js"
+   ],
+   "may": [
+    "client/src/components/Settings/GeneralSettings/GeneralSettings.tsx",
+    "client/src/store/action-types/index.ts",
+    "middleware/multer.js"
+   ],
+   "seen_at": [
+    "client/src/App.tsx:84",
+    "api.js:18",
+    "routes/apps.js:17",
+    "client/src/components/Apps/Apps.tsx:81"
+   ]
+  },
+  {
+   "name": "Docker and Kubernetes integration",
+   "kind": "feature",
+   "does": "Reads the labels of the running Docker containers and the annotations of the Kubernetes ingresses, and adds or updates the matching applications by itself.",
+   "inside": null,
+   "files": [
+    "client/src/components/Settings/DockerSettings/",
+    "controllers/apps/docker/"
+   ],
+   "may": [
+    "client/src/interfaces/Forms.ts",
+    "client/src/utility/templateObjects/settingsTemplate.ts",
+    "controllers/apps/getAllApps.js"
+   ],
+   "seen_at": [
+    "controllers/apps/docker/useDocker.js:7",
+    "controllers/apps/docker/useKubernetes.js:7",
+    "client/src/components/Settings/DockerSettings/DockerSettings.tsx:59",
+    "client/src/components/Settings/settings.json:24"
+   ]
+  },
+  {
+   "name": "Bookmarks",
+   "kind": "feature",
+   "does": "Keeps the user's links: adds, edits, deletes, hides and reorders them, shows them by category and imports those exported by a browser.",
+   "inside": null,
+   "files": [
+    ".dev/bookmarks_importer.py",
+    "client/src/components/Bookmarks/",
+    "client/src/interfaces/Bookmark.ts",
+    "client/src/store/action-creators/bookmark.ts",
+    "client/src/store/actions/bookmark.ts",
+    "client/src/store/reducers/bookmark.ts",
+    "client/src/utility/templateObjects/bookmarkTemplate.ts",
+    "controllers/bookmarks/",
+    "models/Bookmark.js",
+    "models/associateModels.js",
+    "routes/bookmark.js"
+   ],
+   "may": [
+    "client/src/components/Settings/GeneralSettings/GeneralSettings.tsx",
+    "client/src/store/action-types/index.ts",
+    "middleware/multer.js"
+   ],
+   "seen_at": [
+    "client/src/App.tsx:85",
+    "api.js:22",
+    "client/src/components/Bookmarks/Bookmarks.tsx:146",
+    ".dev/bookmarks_importer.py:70"
+   ]
+  },
+  {
+   "name": "Bookmark categories",
+   "kind": "feature",
+   "does": "Groups the bookmarks: creates, renames, pins, hides, reorders and deletes the categories, and returns each one with its bookmarks.",
+   "inside": "Bookmarks",
+   "files": [
+    "client/src/components/Bookmarks/Form/CategoryForm.tsx",
+    "client/src/components/Bookmarks/Table/CategoryTable.tsx",
+    "client/src/interfaces/Category.ts",
+    "client/src/utility/templateObjects/categoryTemplate.ts",
+    "controllers/categories/",
+    "models/Category.js",
+    "routes/category.js"
+   ],
+   "may": [
+    "client/src/components/Bookmarks/Form/Form.tsx",
+    "client/src/components/Bookmarks/Table/Table.tsx",
+    "client/src/components/Settings/GeneralSettings/GeneralSettings.tsx",
+    "client/src/store/action-creators/bookmark.ts",
+    "client/src/store/action-types/index.ts",
+    "client/src/store/actions/bookmark.ts",
+    "client/src/store/reducers/bookmark.ts",
+    "models/associateModels.js"
+   ],
+   "seen_at": [
+    "api.js:21",
+    "routes/category.js:17",
+    "client/src/components/Bookmarks/Bookmarks.tsx:151",
+    "client/src/components/Bookmarks/Bookmarks.tsx:161"
+   ]
+  },
+  {
+   "name": "Home page",
+   "kind": "feature",
+   "does": "Shows the start page: the greeting with date and time, the pinned applications and the pinned bookmark categories.",
+   "inside": null,
+   "files": [
+    "client/src/components/Home/",
+    "client/src/components/UI/Headlines/SectionHeadline/"
+   ],
+   "may": [
+    "client/src/components/Settings/UISettings/UISettings.tsx",
+    "client/src/utility/escapeRegex.ts",
+    "client/src/utility/storeUIConfig.ts"
+   ],
+   "seen_at": [
+    "client/src/App.tsx:82",
+    "client/src/components/Home/Home.tsx:28",
+    "client/src/components/Home/Header/Header.tsx:18",
+    "client/src/components/Home/Home.tsx:126"
+   ]
+  },
+  {
+   "name": "Search",
+   "kind": "feature",
+   "does": "Takes what is typed in the search bar and filters applications and bookmarks, opens an address, or sends the words to the web search provider chosen by a prefix.",
+   "inside": null,
+   "files": [
+    "client/src/components/SearchBar/",
+    "client/src/interfaces/Query.ts",
+    "client/src/interfaces/SearchResult.ts",
+    "client/src/utility/escapeRegex.ts",
+    "client/src/utility/redirectUrl.ts",
+    "client/src/utility/searchParser.ts",
+    "client/src/utility/searchQueries.json"
+   ],
+   "may": [
+    "client/src/components/Home/Home.tsx",
+    "client/src/components/Settings/GeneralSettings/GeneralSettings.tsx",
+    "client/src/components/Settings/UISettings/UISettings.tsx",
+    "client/src/utility/validators.ts"
+   ],
+   "seen_at": [
+    "client/src/components/SearchBar/SearchBar.tsx:66",
+    "client/src/utility/searchParser.ts:6",
+    "client/src/components/Home/Home.tsx:64",
+    "client/src/utility/searchQueries.json:2"
+   ]
+  },
+  {
+   "name": "Custom search providers",
+   "kind": "feature",
+   "does": "Lets the owner add, edit and delete search providers of their own, each with a prefix and an address template.",
+   "inside": "Search",
+   "files": [
+    "client/src/components/Settings/GeneralSettings/CustomQueries/",
+    "controllers/queries/",
+    "routes/queries.js"
+   ],
+   "may": [
+    "client/src/components/Settings/GeneralSettings/GeneralSettings.tsx",
+    "client/src/interfaces/Query.ts",
+    "client/src/store/action-creators/config.ts",
+    "client/src/store/action-types/index.ts",
+    "client/src/store/actions/config.ts",
+    "client/src/store/reducers/config.ts",
+    "utils/init/initialFiles.json"
+   ],
+   "seen_at": [
+    "api.js:23",
+    "routes/queries.js:15",
+    "client/src/components/Settings/GeneralSettings/GeneralSettings.tsx:238",
+    "controllers/queries/addQuery.js:9"
+   ]
+  },
+  {
+   "name": "Weather",
+   "kind": "feature",
+   "does": "Fetches the current weather of the chosen place every 15 minutes, keeps the last reading and shows it in a widget that updates while the page is open.",
+   "inside": null,
+   "files": [
+    "Socket.js",
+    "Sockets.js",
+    "client/src/components/Settings/WeatherSettings/",
+    "client/src/components/UI/Icons/WeatherIcon/",
+    "client/src/components/Widgets/WeatherWidget/",
+    "client/src/interfaces/Weather.ts",
+    "client/src/types/WeatherData.ts",
+    "client/src/utility/templateObjects/weatherTemplate.ts",
+    "controllers/weather/",
+    "models/Weather.js",
+    "routes/weather.js",
+    "utils/clearWeatherData.js",
+    "utils/getExternalWeather.js",
+    "utils/jobs.js"
+   ],
+   "may": [
+    "client/src/interfaces/Forms.ts",
+    "client/src/utility/templateObjects/settingsTemplate.ts"
+   ],
+   "seen_at": [
+    "api.js:20",
+    "utils/jobs.js:14",
+    "client/src/components/Widgets/WeatherWidget/WeatherWidget.tsx:18",
+    "client/src/components/Settings/settings.json:19"
+   ]
+  },
+  {
+   "name": "Themes",
+   "kind": "feature",
+   "does": "Lists the colour themes, applies the one a visitor picks and remembers it, and keeps the default theme for new visitors.",
+   "inside": null,
+   "files": [
+    "client/src/components/Settings/Themer/",
+    "client/src/interfaces/Theme.ts",
+    "client/src/store/action-creators/theme.ts",
+    "client/src/store/actions/theme.ts",
+    "client/src/store/reducers/theme.ts",
+    "client/src/utility/arrayPartition.ts",
+    "client/src/utility/parseTheme.ts",
+    "controllers/themes/",
+    "routes/themes.js",
+    "utils/init/normalizeTheme.js",
+    "utils/init/themes.json"
+   ],
+   "may": [
+    "client/src/App.tsx",
+    "client/src/index.css",
+    "client/src/interfaces/Forms.ts",
+    "client/src/store/action-types/index.ts",
+    "client/src/utility/templateObjects/settingsTemplate.ts",
+    "utils/init/initialFiles.json"
+   ],
+   "seen_at": [
+    "client/src/components/Settings/settings.json:4",
+    "api.js:25",
+    "client/src/store/action-creators/theme.ts:15",
+    "client/src/components/Settings/Themer/Themer.tsx:76"
+   ]
+  },
+  {
+   "name": "Theme builder",
+   "kind": "feature",
+   "does": "Lets the owner create, edit and delete colour themes of their own.",
+   "inside": "Themes",
+   "files": [
+    "client/src/components/Settings/Themer/ThemeBuilder/",
+    "controllers/themes/addTheme.js",
+    "controllers/themes/deleteTheme.js",
+    "controllers/themes/updateTheme.js"
+   ],
+   "may": [
+    "client/src/store/action-creators/theme.ts",
+    "client/src/store/action-types/index.ts",
+    "client/src/store/actions/theme.ts",
+    "client/src/store/reducers/theme.ts",
+    "routes/themes.js"
+   ],
+   "seen_at": [
+    "client/src/components/Settings/Themer/Themer.tsx:69",
+    "client/src/components/Settings/Themer/ThemeBuilder/ThemeBuilder.tsx:76",
+    "routes/themes.js:17",
+    "controllers/themes/addTheme.js:8"
+   ]
+  },
+  {
+   "name": "Custom CSS",
+   "kind": "feature",
+   "does": "Keeps a style sheet written by the owner and loads it with the page.",
+   "inside": null,
+   "files": [
+    "client/public/flame.css",
+    "client/src/components/Settings/StyleSettings/",
+    "controllers/config/getCSS.js",
+    "controllers/config/updateCSS.js"
+   ],
+   "may": [
+    "client/public/index.html",
+    "controllers/config/index.js",
+    "routes/config.js",
+    "utils/init/initialFiles.json"
+   ],
+   "seen_at": [
+    "client/src/components/Settings/settings.json:29",
+    "routes/config.js:16",
+    "client/src/components/Settings/StyleSettings/StyleSettings.tsx:55",
+    "client/public/index.html:55"
+   ]
+  },
+  {
+   "name": "Settings",
+   "kind": "feature",
+   "does": "Holds the owner's options, saves and reads them for the whole software, and shows them in the settings page.",
+   "inside": null,
+   "files": [
+    "client/src/components/Settings/GeneralSettings/GeneralSettings.tsx",
+    "client/src/components/Settings/Settings.module.css",
+    "client/src/components/Settings/Settings.tsx",
+    "client/src/components/Settings/UISettings/",
+    "client/src/components/Settings/settings.json",
+    "client/src/interfaces/Config.ts",
+    "client/src/interfaces/Forms.ts",
+    "client/src/interfaces/Route.ts",
+    "client/src/store/action-creators/config.ts",
+    "client/src/store/actions/config.ts",
+    "client/src/store/reducers/config.ts",
+    "client/src/types/ConfigFormData.ts",
+    "client/src/utility/storeUIConfig.ts",
+    "client/src/utility/templateObjects/configTemplate.ts",
+    "client/src/utility/templateObjects/settingsTemplate.ts",
+    "controllers/config/",
+    "models/Config.js",
+    "routes/config.js",
+    "utils/checkFileExists.js",
+    "utils/init/initConfig.js",
+    "utils/init/initialConfig.json",
+    "utils/loadConfig.js"
+   ],
+   "may": [
+    "client/src/components/Routing/ProtectedRoute.tsx",
+    "client/src/components/Settings/AppDetails/AppDetails.tsx",
+    "client/src/components/UI/Headlines/SettingsHeadline/",
+    "client/src/store/action-types/index.ts",
+    "client/src/types/index.ts"
+   ],
+   "seen_at": [
+    "client/src/App.tsx:83",
+    "api.js:19",
+    "client/src/components/Settings/Settings.tsx:41",
+    "utils/loadConfig.js:5"
+   ]
+  },
+  {
+   "name": "Authentication",
+   "kind": "component",
+   "does": "Checks the password, issues and verifies the session token, and decides who may change things and see what is hidden from guests.",
+   "inside": null,
+   "files": [
+    "client/src/components/Routing/",
+    "client/src/components/Settings/AppDetails/AuthForm/",
+    "client/src/store/action-creators/auth.ts",
+    "client/src/store/actions/auth.ts",
+    "client/src/store/reducers/auth.ts",
+    "client/src/utility/applyAuth.ts",
+    "client/src/utility/decodeToken.ts",
+    "controllers/auth/",
+    "middleware/auth.js",
+    "middleware/requireAuth.js",
+    "routes/auth.js",
+    "utils/init/initSecret.js",
+    "utils/signToken.js"
+   ],
+   "may": [
+    "client/src/App.tsx",
+    "client/src/components/Settings/AppDetails/AppDetails.module.css",
+    "client/src/components/Settings/AppDetails/AppDetails.tsx",
+    "client/src/interfaces/Api.ts",
+    "client/src/store/action-types/index.ts",
+    "utils/init/initDockerSecrets.js"
+   ],
+   "seen_at": [
+    "api.js:24",
+    "routes/auth.js:7",
+    "middleware/auth.js:3",
+    "client/src/components/Settings/AppDetails/AuthForm/AuthForm.tsx:14"
+   ]
+  },
+  {
+   "name": "Notifications",
+   "kind": "component",
+   "does": "Shows short messages in a corner of the page about what just happened and removes them after a few seconds.",
+   "inside": null,
+   "files": [
+    "client/src/components/NotificationCenter/",
+    "client/src/components/UI/Notification/",
+    "client/src/interfaces/Notification.ts",
+    "client/src/store/action-creators/notification.ts",
+    "client/src/store/actions/notification.ts",
+    "client/src/store/reducers/notification.ts"
+   ],
+   "may": [
+    "client/src/store/action-types/index.ts"
+   ],
+   "seen_at": [
+    "client/src/App.tsx:88",
+    "client/src/components/NotificationCenter/NotificationCenter.tsx:9",
+    "client/src/store/action-creators/notification.ts:9"
+   ]
+  },
+  {
+   "name": "Update check",
+   "kind": "feature",
+   "does": "Compares the installed version with the newest one published and tells the user when a new version is available.",
+   "inside": null,
+   "files": [
+    "client/src/components/Settings/AppDetails/AppDetails.module.css",
+    "client/src/components/Settings/AppDetails/AppDetails.tsx",
+    "client/src/utility/checkVersion.ts"
+   ],
+   "may": [
+    "client/.env"
+   ],
+   "seen_at": [
+    "client/src/utility/checkVersion.ts:5",
+    "client/src/App.tsx:63",
+    "client/src/components/Settings/AppDetails/AppDetails.tsx:51"
+   ]
+  },
+  {
+   "name": "Database",
+   "kind": "component",
+   "does": "Opens the SQLite database that holds applications, bookmarks and weather, saves a copy of it for each version of the software and runs the pending migrations.",
+   "inside": null,
+   "files": [
+    "db/index.js",
+    "db/utils/"
+   ],
+   "may": [
+    "models/associateModels.js"
+   ],
+   "seen_at": [
+    "db/index.js:27",
+    "db/utils/backupDb.js:4",
+    "server.js:24"
+   ]
+  }
+ ],
+ "shared": [
+  ".env",
+  "api.js",
+  "client/.env",
+  "client/public/index.html",
+  "client/src/App.tsx",
+  "client/src/components/Actions/",
+  "client/src/components/UI/",
+  "client/src/index.css",
+  "client/src/index.tsx",
+  "client/src/interfaces/Api.ts",
+  "client/src/interfaces/index.ts",
+  "client/src/store/action-creators/index.ts",
+  "client/src/store/action-types/index.ts",
+  "client/src/store/actions/index.ts",
+  "client/src/store/index.ts",
+  "client/src/store/reducers/index.ts",
+  "client/src/store/store.ts",
+  "client/src/types/index.ts",
+  "client/src/utility/iconParser.ts",
+  "client/src/utility/index.ts",
+  "client/src/utility/inputHandler.ts",
+  "client/src/utility/parseTime.ts",
+  "client/src/utility/sortData.ts",
+  "client/src/utility/templateObjects/index.ts",
+  "client/src/utility/urlParser.ts",
+  "client/src/utility/validators.ts",
+  "middleware/asyncWrapper.js",
+  "middleware/errorHandler.js",
+  "middleware/index.js",
+  "middleware/multer.js",
+  "middleware/requireBody.js",
+  "server.js",
+  "utils/ErrorResponse.js",
+  "utils/File.js",
+  "utils/Logger.js",
+  "utils/init/createFile.js",
+  "utils/init/index.js",
+  "utils/init/initDockerSecrets.js",
+  "utils/init/initFiles.js",
+  "utils/init/initialFiles.json"
+ ],
+ "other": [
+  ".dev/",
+  ".docker/",
+  ".dockerignore",
+  ".github/",
+  ".gitignore",
+  ".prettierignore",
+  ".prettierrc",
+  "CHANGELOG.md",
+  "LICENSE.md",
+  "README.md",
+  "client/.gitignore",
+  "client/package-lock.json",
+  "client/package.json",
+  "client/public/icons/",
+  "client/public/robots.txt",
+  "client/src/assets/",
+  "client/src/react-app-env.d.ts",
+  "client/src/setupProxy.js",
+  "client/tsconfig.json",
+  "db/migrations/",
+  "k8s/",
+  "package-lock.json",
+  "package.json",
+  "skaffold.yaml"
+ ]
+}

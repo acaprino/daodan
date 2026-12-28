@@ -1,0 +1,771 @@
+{
+ "case": "wallabag",
+ "modules": [
+  {
+   "name": "Entries",
+   "kind": "feature",
+   "does": "Saves, lists, shows, edits, archives, stars and deletes the articles a person keeps to read later.",
+   "inside": null,
+   "files": [
+    "src/Controller/EntryController.php",
+    "src/Controller/Api/EntryRestController.php",
+    "src/Entity/Entry.php",
+    "src/Repository/EntryRepository.php",
+    "src/Form/Type/NewEntryType.php",
+    "src/Form/Type/EditEntryType.php",
+    "src/Security/Voter/EntryVoter.php",
+    "src/Event/EntrySavedEvent.php",
+    "src/Event/EntryDeletedEvent.php",
+    "src/Command/CleanDuplicatesCommand.php",
+    "src/Command/GenerateUrlHashesCommand.php",
+    "src/Helper/UrlHasher.php",
+    "src/Helper/PreparePagerForEntries.php",
+    "src/DependencyInjection/Compiler/ArticleReportingUrlPass.php",
+    "templates/Entry/",
+    "assets/controllers/batch_edit_controller.js",
+    "assets/controllers/topbar_controller.js",
+    "assets/controllers/mathjax_controller.js",
+    "assets/controllers/scroll_indicator_controller.js",
+    "assets/controllers/scroll_storage_controller.js",
+    "assets/controllers/sticky_nav_controller.js",
+    "assets/scss/_article.scss",
+    "assets/scss/_cards.scss",
+    "assets/scss/_entries.scss",
+    "assets/scss/_print.scss"
+   ],
+   "may": [
+    "src/Twig/WallabagExtension.php",
+    "src/Tools/Utils.php",
+    "templates/layout.html.twig",
+    "templates/Entry/_tags.html.twig",
+    "templates/Entry/_feed_link.html.twig",
+    "assets/controllers/highlight_controller.js",
+    "assets/controllers/entries_navigation_controller.js",
+    "assets/controllers/materialize/fab_controller.js",
+    "src/Command/ReloadEntryCommand.php",
+    "src/Command/Import/UrlCommand.php",
+    "templates/Static/_bookmarklet.html.twig"
+   ],
+   "seen_at": [
+    "src/Controller/EntryController.php:181",
+    "src/Controller/EntryController.php:305",
+    "src/Controller/EntryController.php:399",
+    "src/Controller/Api/EntryRestController.php:751"
+   ]
+  },
+  {
+   "name": "Search and filters",
+   "kind": "feature",
+   "does": "Finds articles by words and by status, language, domain, reading time or date.",
+   "inside": "Entries",
+   "files": [
+    "src/Form/Type/SearchEntryType.php",
+    "src/Form/Type/EntryFilterType.php",
+    "src/Controller/Api/SearchRestController.php",
+    "src/Event/Subscriber/CustomDoctrineORMSubscriber.php",
+    "templates/Entry/search_form.html.twig",
+    "assets/scss/_filters.scss"
+   ],
+   "may": [
+    "src/Controller/EntryController.php",
+    "src/Repository/EntryRepository.php",
+    "templates/Entry/entries.html.twig",
+    "assets/controllers/topbar_controller.js"
+   ],
+   "seen_at": [
+    "src/Controller/EntryController.php:155",
+    "src/Controller/Api/SearchRestController.php:60",
+    "templates/Entry/entries.html.twig:158"
+   ]
+  },
+  {
+   "name": "Sharing",
+   "kind": "feature",
+   "does": "Gives an article a public page and sends its link to other services.",
+   "inside": "Entries",
+   "files": [
+    "templates/Entry/share.html.twig",
+    "assets/share.js",
+    "assets/scss/share.scss"
+   ],
+   "may": [
+    "src/Controller/EntryController.php",
+    "src/Entity/Entry.php",
+    "templates/Entry/entry.html.twig",
+    "assets/scss/_icons.scss"
+   ],
+   "seen_at": [
+    "src/Controller/EntryController.php:553",
+    "src/Controller/EntryController.php:601",
+    "templates/Entry/entry.html.twig:165"
+   ]
+  },
+  {
+   "name": "Content fetching",
+   "kind": "component",
+   "does": "Fetches a page from its address and fills the article with its title, text, picture, language and dates.",
+   "inside": null,
+   "files": [
+    "src/Helper/ContentProxy.php",
+    "src/HttpClient/WallabagClient.php",
+    "src/Command/ReloadEntryCommand.php"
+   ],
+   "may": [
+    "app/config/services.yml",
+    "src/DependencyInjection/Compiler/ArticleReportingUrlPass.php"
+   ],
+   "seen_at": [
+    "src/Helper/ContentProxy.php:43",
+    "src/Command/ReloadEntryCommand.php:21",
+    "src/Controller/EntryController.php:415"
+   ]
+  },
+  {
+   "name": "Site credentials",
+   "kind": "feature",
+   "does": "Keeps a person's encrypted logins for paywalled sites and signs in there when an article is fetched.",
+   "inside": "Content fetching",
+   "files": [
+    "src/Controller/SiteCredentialController.php",
+    "src/Entity/SiteCredential.php",
+    "src/Repository/SiteCredentialRepository.php",
+    "src/Form/Type/SiteCredentialType.php",
+    "src/Security/Voter/SiteCredentialVoter.php",
+    "src/Helper/CryptoProxy.php",
+    "src/HttpClient/Authenticator.php",
+    "src/SiteConfig/",
+    "src/ExpressionLanguage/",
+    "templates/SiteCredential/"
+   ],
+   "may": [
+    "src/HttpClient/WallabagClient.php"
+   ],
+   "seen_at": [
+    "src/Controller/SiteCredentialController.php:37",
+    "src/HttpClient/Authenticator.php:15",
+    "src/SiteConfig/LoginFormAuthenticator.php:10"
+   ]
+  },
+  {
+   "name": "Ignore origin rules",
+   "kind": "feature",
+   "does": "Decides by rules of the instance and of the person when the address an article came from is not kept as its origin.",
+   "inside": "Content fetching",
+   "files": [
+    "src/Helper/RuleBasedIgnoreOriginProcessor.php",
+    "src/Entity/IgnoreOriginInstanceRule.php",
+    "src/Entity/IgnoreOriginUserRule.php",
+    "src/Entity/IgnoreOriginRuleInterface.php",
+    "src/Repository/IgnoreOriginInstanceRuleRepository.php",
+    "src/Repository/IgnoreOriginUserRuleRepository.php",
+    "src/Form/Type/IgnoreOriginInstanceRuleType.php",
+    "src/Form/Type/IgnoreOriginUserRuleType.php",
+    "src/Security/Voter/IgnoreOriginInstanceRuleVoter.php",
+    "src/Security/Voter/IgnoreOriginUserRuleVoter.php",
+    "src/Controller/IgnoreOriginInstanceRuleController.php",
+    "templates/IgnoreOriginInstanceRule/",
+    "src/Operator/PHP/PatternMatches.php"
+   ],
+   "may": [
+    "src/Controller/ConfigController.php",
+    "templates/Config/index.html.twig",
+    "src/Entity/RuleInterface.php",
+    "app/config/wallabag.yml"
+   ],
+   "seen_at": [
+    "src/Controller/IgnoreOriginInstanceRuleController.php:32",
+    "src/Controller/ConfigController.php:519",
+    "src/Helper/ContentProxy.php:368"
+   ]
+  },
+  {
+   "name": "Image download",
+   "kind": "feature",
+   "does": "Keeps local copies of the pictures of saved articles and cleans them up.",
+   "inside": null,
+   "files": [
+    "src/Helper/DownloadImages.php",
+    "src/Event/Subscriber/DownloadImagesSubscriber.php",
+    "src/Command/CleanDownloadedImagesCommand.php",
+    "src/Command/UpdatePicturesPathCommand.php"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/Event/Subscriber/DownloadImagesSubscriber.php:13",
+    "src/Command/CleanDownloadedImagesCommand.php:16",
+    "src/Command/UpdatePicturesPathCommand.php:15"
+   ]
+  },
+  {
+   "name": "Tags",
+   "kind": "feature",
+   "does": "Lets a person label articles, rename and delete labels and open the articles of one label.",
+   "inside": null,
+   "files": [
+    "src/Controller/TagController.php",
+    "src/Controller/Api/TagRestController.php",
+    "src/Entity/Tag.php",
+    "src/Repository/TagRepository.php",
+    "src/Form/Type/NewTagType.php",
+    "src/Form/Type/RenameTagType.php",
+    "src/Security/Voter/TagVoter.php",
+    "src/Helper/TagsAssigner.php",
+    "templates/Tag/",
+    "templates/Entry/_tags.html.twig",
+    "assets/controllers/add_tag_controller.js",
+    "assets/controllers/tag_controller.js",
+    "assets/controllers/leftbar_controller.js",
+    "assets/scss/_tag_chip.scss"
+   ],
+   "may": [
+    "src/Controller/EntryController.php",
+    "src/Controller/Api/EntryRestController.php",
+    "templates/Entry/entry.html.twig"
+   ],
+   "seen_at": [
+    "src/Controller/TagController.php:40",
+    "src/Controller/TagController.php:116",
+    "src/Controller/Api/TagRestController.php:31"
+   ]
+  },
+  {
+   "name": "Tagging rules",
+   "kind": "feature",
+   "does": "Tags articles by itself when they match the rules a person wrote.",
+   "inside": "Tags",
+   "files": [
+    "src/Helper/RuleBasedTagger.php",
+    "src/Entity/TaggingRule.php",
+    "src/Repository/TaggingRuleRepository.php",
+    "src/Form/Type/TaggingRuleType.php",
+    "src/Form/Type/TaggingRuleImportType.php",
+    "src/Form/DataTransformer/StringToListTransformer.php",
+    "src/Security/Voter/TaggingRuleVoter.php",
+    "src/Controller/Api/TaggingRuleRestController.php",
+    "src/Command/TagAllCommand.php",
+    "src/Operator/PHP/Matches.php",
+    "src/Operator/PHP/NotMatches.php"
+   ],
+   "may": [
+    "src/Controller/ConfigController.php",
+    "templates/Config/index.html.twig",
+    "src/Entity/RuleInterface.php"
+   ],
+   "seen_at": [
+    "src/Controller/ConfigController.php:483",
+    "src/Controller/Api/TaggingRuleRestController.php:28",
+    "src/Command/TagAllCommand.php:18"
+   ]
+  },
+  {
+   "name": "Annotations",
+   "kind": "feature",
+   "does": "Lets a person highlight a passage of an article and write a note on it.",
+   "inside": null,
+   "files": [
+    "src/Controller/AnnotationController.php",
+    "src/Controller/Api/AnnotationRestController.php",
+    "src/Entity/Annotation.php",
+    "src/Repository/AnnotationRepository.php",
+    "src/Form/Type/NewAnnotationType.php",
+    "src/Form/Type/EditAnnotationType.php",
+    "src/Form/Type/RangeType.php",
+    "src/Security/Voter/AnnotationVoter.php",
+    "assets/controllers/annotations_controller.js"
+   ],
+   "may": [
+    "src/Controller/EntryController.php",
+    "templates/Entry/entry.html.twig"
+   ],
+   "seen_at": [
+    "src/Controller/AnnotationController.php:37",
+    "src/Controller/Api/AnnotationRestController.php:40",
+    "templates/Entry/entry.html.twig:363"
+   ]
+  },
+  {
+   "name": "Import",
+   "kind": "feature",
+   "does": "Brings in articles from the export files of other services, of browsers and of wallabag itself.",
+   "inside": null,
+   "files": [
+    "src/Import/",
+    "src/Controller/Import/",
+    "src/Command/Import/ImportCommand.php",
+    "src/Command/Import/UrlCommand.php",
+    "src/Form/Type/UploadImportType.php",
+    "templates/Import/"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/Controller/Import/ImportController.php:22",
+    "src/Command/Import/ImportCommand.php:34",
+    "src/Command/Import/UrlCommand.php:37"
+   ]
+  },
+  {
+   "name": "Import queue",
+   "kind": "component",
+   "does": "Puts the articles of a large import in a RabbitMQ or Redis queue and saves them in background workers.",
+   "inside": "Import",
+   "files": [
+    "src/Consumer/",
+    "src/Redis/",
+    "src/Command/Import/RedisWorkerCommand.php",
+    "templates/Import/check_queue.html.twig"
+   ],
+   "may": [
+    "app/config/services_rabbit.yml",
+    "app/config/services_redis.yml",
+    "app/config/config.yml",
+    "src/Import/AbstractImport.php",
+    "src/Controller/Import/ImportController.php",
+    "templates/Import/_information.html.twig"
+   ],
+   "seen_at": [
+    "src/Command/Import/RedisWorkerCommand.php:16",
+    "src/Consumer/AbstractConsumer.php:17",
+    "src/Redis/Producer.php:16"
+   ]
+  },
+  {
+   "name": "Export",
+   "kind": "feature",
+   "does": "Turns one article or a list of them into an EPUB, PDF, CSV, JSON, XML, text or Markdown file.",
+   "inside": null,
+   "files": [
+    "src/Controller/ExportController.php",
+    "src/Helper/EntriesExport.php",
+    "src/Command/ExportCommand.php"
+   ],
+   "may": [
+    "src/Controller/Api/EntryRestController.php",
+    "templates/Entry/entries.html.twig",
+    "templates/Entry/entry.html.twig"
+   ],
+   "seen_at": [
+    "src/Controller/ExportController.php:26",
+    "src/Controller/ExportController.php:46",
+    "src/Command/ExportCommand.php:17",
+    "src/Controller/Api/EntryRestController.php:468"
+   ]
+  },
+  {
+   "name": "Feeds",
+   "kind": "feature",
+   "does": "Publishes a person's articles as Atom feeds behind a personal token.",
+   "inside": null,
+   "files": [
+    "src/Controller/FeedController.php",
+    "src/ParamConverter/",
+    "src/Form/Type/FeedType.php",
+    "templates/Entry/entries.xml.twig",
+    "templates/Entry/_feed_link.html.twig"
+   ],
+   "may": [
+    "src/Controller/ConfigController.php",
+    "src/Entity/Config.php",
+    "templates/Config/index.html.twig",
+    "app/config/routing.yml",
+    "src/Tools/Utils.php"
+   ],
+   "seen_at": [
+    "src/Controller/FeedController.php:35",
+    "src/Controller/ConfigController.php:431",
+    "templates/Config/index.html.twig:184"
+   ]
+  },
+  {
+   "name": "OPDS catalog",
+   "kind": "feature",
+   "does": "Lets e-reader apps browse a person's articles and download them as EPUB files.",
+   "inside": null,
+   "files": [
+    "src/Controller/OpdsController.php",
+    "templates/Opds/"
+   ],
+   "may": [
+    "src/ParamConverter/UsernameFeedTokenConverter.php",
+    "src/Helper/EntriesExport.php",
+    "templates/Config/index.html.twig"
+   ],
+   "seen_at": [
+    "src/Controller/OpdsController.php:47",
+    "src/Controller/OpdsController.php:83",
+    "src/Controller/OpdsController.php:127"
+   ]
+  },
+  {
+   "name": "User settings",
+   "kind": "feature",
+   "does": "Keeps each person's choices, such as language, article look, items per page and home page, and applies them.",
+   "inside": null,
+   "files": [
+    "src/Controller/ConfigController.php",
+    "src/Controller/Api/ConfigRestController.php",
+    "src/Entity/Config.php",
+    "src/Repository/ConfigRepository.php",
+    "src/Form/Type/ConfigType.php",
+    "src/Event/ConfigUpdatedEvent.php",
+    "src/Event/Subscriber/GenerateCustomCSSSubscriber.php",
+    "src/Event/Listener/CreateConfigListener.php",
+    "src/Event/Listener/LocaleListener.php",
+    "src/Event/Listener/UserLocaleListener.php",
+    "src/Enum/",
+    "templates/Config/index.html.twig",
+    "assets/controllers/config_controller.js"
+   ],
+   "may": [
+    "src/Helper/Redirect.php",
+    "assets/controllers/qrcode_controller.js",
+    "assets/controllers/materialize/range_controller.js",
+    "app/config/wallabag.yml"
+   ],
+   "seen_at": [
+    "src/Controller/ConfigController.php:60",
+    "src/Controller/ConfigController.php:667",
+    "src/Controller/Api/ConfigRestController.php:28"
+   ]
+  },
+  {
+   "name": "User accounts",
+   "kind": "feature",
+   "does": "Lets a person register, sign in, reset or change the password, edit personal details and delete the account.",
+   "inside": null,
+   "files": [
+    "src/Entity/User.php",
+    "src/Repository/UserRepository.php",
+    "src/Form/Type/RegistrationFormType.php",
+    "src/Form/Type/ChangePasswordType.php",
+    "src/Form/Type/UserInformationType.php",
+    "src/Form/Type/CompromisedPasswordExtension.php",
+    "src/Event/Listener/RegistrationListener.php",
+    "src/Event/Listener/PasswordResettingListener.php",
+    "src/Event/Listener/AuthenticationFailureListener.php",
+    "src/Controller/Api/UserRestController.php",
+    "templates/bundles/FOSUserBundle/",
+    "templates/Resetting/",
+    "templates/Mail/"
+   ],
+   "may": [
+    "src/Controller/ConfigController.php",
+    "templates/Config/index.html.twig",
+    "app/config/security.yml",
+    "src/Form/Type/NewUserType.php"
+   ],
+   "seen_at": [
+    "templates/bundles/FOSUserBundle/Security/login.html.twig:4",
+    "src/Event/Listener/RegistrationListener.php:11",
+    "src/Controller/Api/UserRestController.php:101",
+    "src/Controller/ConfigController.php:611"
+   ]
+  },
+  {
+   "name": "Two-factor authentication",
+   "kind": "feature",
+   "does": "Asks for a one-time code, sent by e-mail or made by an app, after the password.",
+   "inside": "User accounts",
+   "files": [
+    "src/Mailer/",
+    "templates/TwoFactor/",
+    "templates/Authentication/",
+    "templates/Config/otp_app.html.twig"
+   ],
+   "may": [
+    "src/Controller/ConfigController.php",
+    "templates/Config/index.html.twig",
+    "src/Entity/User.php",
+    "assets/controllers/qrcode_controller.js",
+    "assets/controllers/fake_radio_controller.js",
+    "app/config/security.yml",
+    "app/config/config.yml"
+   ],
+   "seen_at": [
+    "src/Controller/ConfigController.php:277",
+    "src/Controller/ConfigController.php:333",
+    "src/Mailer/AuthCodeMailer.php:17"
+   ]
+  },
+  {
+   "name": "User administration",
+   "kind": "feature",
+   "does": "Lets the administrator create, find, change and delete the accounts of the instance.",
+   "inside": "User accounts",
+   "files": [
+    "src/Controller/UserController.php",
+    "src/Form/Type/UserType.php",
+    "src/Form/Type/SearchUserType.php",
+    "src/Form/Type/NewUserType.php",
+    "src/Security/Voter/UserVoter.php",
+    "templates/User/",
+    "src/Command/ListUserCommand.php",
+    "src/Command/ShowUserCommand.php",
+    "assets/controllers/fake_radio_controller.js"
+   ],
+   "may": [
+    "src/Repository/UserRepository.php"
+   ],
+   "seen_at": [
+    "src/Controller/UserController.php:42",
+    "src/Controller/UserController.php:147",
+    "src/Command/ListUserCommand.php:15",
+    "src/Command/ShowUserCommand.php:16"
+   ]
+  },
+  {
+   "name": "API access",
+   "kind": "component",
+   "does": "Registers the applications that may use the REST API, keeps their OAuth tokens and answers what every endpoint shares.",
+   "inside": null,
+   "files": [
+    "src/Controller/Api/WallabagRestController.php",
+    "src/Controller/Api/DeveloperController.php",
+    "src/Entity/Api/",
+    "src/Repository/Api/",
+    "src/Form/Type/Api/",
+    "src/Command/CreateApiClientCommand.php",
+    "templates/Developer/",
+    "assets/controllers/clipboard_controller.js"
+   ],
+   "may": [
+    "app/config/security.yml",
+    "app/config/config.yml",
+    "src/Controller/Api/UserRestController.php",
+    "assets/controllers/highlight_controller.js"
+   ],
+   "seen_at": [
+    "src/Controller/Api/DeveloperController.php:24",
+    "src/Controller/Api/WallabagRestController.php:79",
+    "src/Command/CreateApiClientCommand.php:19"
+   ]
+  },
+  {
+   "name": "Access control",
+   "kind": "component",
+   "does": "Decides what a signed-in person and an administrator may do and hides what they may not see.",
+   "inside": null,
+   "files": [
+    "src/Security/Voter/MainVoter.php",
+    "src/Security/Voter/AdminVoter.php",
+    "src/Event/Subscriber/AccessDeniedToNotFoundSubscriber.php"
+   ],
+   "may": [
+    "app/config/security.yml",
+    "src/Security/Voter/AnnotationVoter.php",
+    "src/Security/Voter/EntryVoter.php",
+    "src/Security/Voter/IgnoreOriginInstanceRuleVoter.php",
+    "src/Security/Voter/IgnoreOriginUserRuleVoter.php",
+    "src/Security/Voter/SiteCredentialVoter.php",
+    "src/Security/Voter/TagVoter.php",
+    "src/Security/Voter/TaggingRuleVoter.php",
+    "src/Security/Voter/UserVoter.php"
+   ],
+   "seen_at": [
+    "src/Security/Voter/MainVoter.php:9",
+    "src/Security/Voter/AdminVoter.php:10",
+    "src/Event/Subscriber/AccessDeniedToNotFoundSubscriber.php:11"
+   ]
+  },
+  {
+   "name": "Internal settings",
+   "kind": "feature",
+   "does": "Lets the administrator switch features of the whole instance on and off, such as sharing, export formats and import queues.",
+   "inside": null,
+   "files": [
+    "src/Entity/InternalSetting.php",
+    "templates/bundles/CraueConfigBundle/"
+   ],
+   "may": [
+    "app/config/wallabag.yml",
+    "app/config/routing.yml",
+    "src/Command/InstallCommand.php"
+   ],
+   "seen_at": [
+    "app/config/routing.yml:24",
+    "app/config/wallabag.yml:42"
+   ]
+  },
+  {
+   "name": "Installation",
+   "kind": "feature",
+   "does": "Checks the server, creates the database and the first administrator and loads the default settings.",
+   "inside": null,
+   "files": [
+    "src/Command/InstallCommand.php"
+   ],
+   "may": [
+    "app/config/wallabag.yml"
+   ],
+   "seen_at": [
+    "src/Command/InstallCommand.php:30"
+   ]
+  },
+  {
+   "name": "Help and getting started",
+   "kind": "feature",
+   "does": "Shows how to save links from browsers and phones, the first steps and who makes wallabag.",
+   "inside": null,
+   "files": [
+    "src/Controller/StaticController.php",
+    "templates/Static/"
+   ],
+   "may": [
+    "app/config/parameters_addons.yml"
+   ],
+   "seen_at": [
+    "src/Controller/StaticController.php:17",
+    "src/Controller/StaticController.php:29",
+    "src/Controller/StaticController.php:42"
+   ]
+  },
+  {
+   "name": "Database compatibility",
+   "kind": "component",
+   "does": "Makes the same tables work on MySQL, PostgreSQL and SQLite and with the prefix chosen for their names.",
+   "inside": null,
+   "files": [
+    "src/Doctrine/",
+    "src/Event/Subscriber/TablePrefixSubscriber.php",
+    "src/Event/Subscriber/SchemaAdapterSubscriber.php",
+    "src/Event/Subscriber/SQLiteCascadeDeleteSubscriber.php"
+   ],
+   "may": [],
+   "seen_at": [
+    "src/Event/Subscriber/TablePrefixSubscriber.php:19",
+    "src/Event/Subscriber/SchemaAdapterSubscriber.php:9",
+    "src/Event/Subscriber/SQLiteCascadeDeleteSubscriber.php:18"
+   ]
+  },
+  {
+   "name": "Keyboard shortcuts",
+   "kind": "feature",
+   "does": "Lets a person move between pages and articles and act on them from the keyboard.",
+   "inside": null,
+   "files": [
+    "assets/controllers/shortcuts_controller.js",
+    "assets/controllers/entries_navigation_controller.js"
+   ],
+   "may": [
+    "templates/Static/howto.html.twig"
+   ],
+   "seen_at": [
+    "templates/base.html.twig:3",
+    "assets/controllers/shortcuts_controller.js:14",
+    "templates/Static/howto.html.twig:58"
+   ]
+  },
+  {
+   "name": "Dark theme",
+   "kind": "feature",
+   "does": "Switches the pages between a light and a dark look, by hand or following the device.",
+   "inside": null,
+   "files": [
+    "assets/controllers/dark_theme_controller.js",
+    "assets/scss/_dark_theme.scss"
+   ],
+   "may": [
+    "src/Twig/WallabagExtension.php",
+    "templates/layout.html.twig",
+    "templates/Entry/entry.html.twig"
+   ],
+   "seen_at": [
+    "templates/base.html.twig:3",
+    "templates/layout.html.twig:143",
+    "templates/Entry/entry.html.twig:146"
+   ]
+  }
+ ],
+ "shared": [
+  "src/.htaccess",
+  "src/Controller/AbstractController.php",
+  "src/Entity/RuleInterface.php",
+  "src/Helper/EntityTimestampsTrait.php",
+  "src/Helper/Redirect.php",
+  "src/Tools/",
+  "src/Twig/",
+  "app/",
+  "templates/base.html.twig",
+  "templates/layout.html.twig",
+  "templates/Form/",
+  "templates/bundles/TwigBundle/",
+  "assets/bootstrap.js",
+  "assets/index.js",
+  "assets/controllers.json",
+  "assets/controllers/materialize/",
+  "assets/controllers/highlight_controller.js",
+  "assets/controllers/qrcode_controller.js",
+  "assets/scss/index.scss",
+  "assets/scss/_fonts.scss",
+  "assets/scss/_icons.scss",
+  "assets/scss/_layout.scss",
+  "assets/scss/_material-icons.scss",
+  "assets/scss/_media_queries.scss",
+  "assets/scss/_nav.scss",
+  "assets/scss/_sidenav.scss",
+  "assets/scss/_utilities.scss",
+  "assets/scss/_variables.scss",
+  "assets/scss/_various.scss",
+  "web/.htaccess",
+  "web/app.php",
+  "web/app_dev.php",
+  "web/index.php",
+  "web/manifest.json",
+  "web/robots.txt",
+  "bin/console",
+  ".env"
+ ],
+ "other": [
+  "tests/",
+  "translations/",
+  "migrations/",
+  "fixtures/",
+  "doc/",
+  "docker/",
+  ".github/",
+  "scripts/",
+  "data/",
+  "var/",
+  "app/config/config_test.yml",
+  "app/config/services_test.yml",
+  ".env.test",
+  "assets/img/",
+  "assets/vendor/",
+  "templates/README.md",
+  "templates/screenshot.jpg",
+  "web/favicon.ico",
+  "web/img/",
+  "web/js/",
+  "web/assets/",
+  "web/bundles/",
+  "web/uploads/",
+  ".composer-auth.json",
+  ".editorconfig",
+  ".eslintrc.json",
+  ".gitattributes",
+  ".gitignore",
+  ".nvmrc",
+  ".php-cs-fixer.dist.php",
+  "CHANGELOG.md",
+  "CODE_OF_CONDUCT.md",
+  "COPYING.md",
+  "CREDITS.md",
+  "Makefile",
+  "README.md",
+  "RELEASE_PROCESS.md",
+  "SECURITY.md",
+  "codecov.yml",
+  "compose.yaml",
+  "composer-dependency-analyser.php",
+  "composer.json",
+  "composer.lock",
+  "package.json",
+  "phpstan-baseline.neon",
+  "phpstan.neon",
+  "phpunit.xml.dist",
+  "postcss.config.js",
+  "rector.php",
+  "stylelint.config.mjs",
+  "webpack.config.js",
+  "yarn.lock"
+ ]
+}

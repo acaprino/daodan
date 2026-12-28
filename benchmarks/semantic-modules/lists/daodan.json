@@ -1,0 +1,1258 @@
+{
+ "case": "daodan",
+ "modules": [
+  {
+   "name": "File inventory",
+   "kind": "component",
+   "does": "Walks the project folder and records every file it holds, with its size, hash and language, and says what is left out and why.",
+   "inside": null,
+   "files": [
+    "daodan/core/file_inventory.py",
+    "daodan/core/tree_scope.py",
+    "daodan/core/source_files.py"
+   ],
+   "may": [
+    "viewer/app/premap.ts",
+    "viewer/app/premap-screen.tsx"
+   ],
+   "seen_at": [
+    "daodan/core/pipeline/__init__.py:100",
+    "daodan/core/file_inventory.py:186",
+    "daodan/core/tree_scope.py:168"
+   ]
+  },
+  {
+   "name": "File formats and language detection",
+   "kind": "component",
+   "does": "Holds the register of the file formats Daodan reads and tells the language of a file from its name and its text.",
+   "inside": "File inventory",
+   "files": [
+    "daodan/formats/"
+   ],
+   "may": [],
+   "seen_at": [
+    "daodan/__main__.py:34",
+    "daodan/formats/register.py:18",
+    "daodan/formats/detection.py:104"
+   ]
+  },
+  {
+   "name": "Code snapshot",
+   "kind": "component",
+   "does": "Reads the source of a project once and keeps its files, symbols, imports and calls in a versioned store that every later step reads.",
+   "inside": null,
+   "files": [
+    "daodan/core/snapshot.py",
+    "daodan/core/snapshot_store.py",
+    "daodan/core/json_snapshot.py",
+    "daodan/core/symbol_records.py",
+    "daodan/core/parser_identity.py"
+   ],
+   "may": [
+    "viewer/app/premap-screen.tsx"
+   ],
+   "seen_at": [
+    "daodan/core/pipeline/__init__.py:112",
+    "daodan/core/snapshot.py:490",
+    "daodan/core/snapshot_store.py:334"
+   ]
+  },
+  {
+   "name": "Language readers",
+   "kind": "component",
+   "does": "Turns the text of a source file into symbols, imports and calls, with one reader for each language.",
+   "inside": "Code snapshot",
+   "files": [
+    "daodan/core/languages/",
+    "daodan/core/ast_parser.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "daodan/core/ast_parser.py:43",
+    "daodan/core/languages/__init__.py:103"
+   ]
+  },
+  {
+   "name": "Name and import resolution",
+   "kind": "component",
+   "does": "Binds the names, calls and imports of a snapshot to the symbols and files they certainly mean, and answers what an edit touches.",
+   "inside": "Code snapshot",
+   "files": [
+    "daodan/core/semantic_store.py",
+    "daodan/core/semantic_index.py",
+    "daodan/core/resolution.py",
+    "daodan/core/import_resolution.py",
+    "daodan/core/dependency_graph.py",
+    "daodan/core/store_graph.py",
+    "daodan/core/store_graph_metrics.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "daodan/core/semantic_store.py:846",
+    "daodan/core/semantic_store.py:1908",
+    "daodan/core/import_resolution.py:401",
+    "daodan/core/mcp_server.py:248"
+   ]
+  },
+  {
+   "name": "Analysis runs and refresh",
+   "kind": "component",
+   "does": "Keeps each analysis of a project as a run on disk, publishes it, and works out what changed since an earlier run and what can be carried over.",
+   "inside": "Code snapshot",
+   "files": [
+    "daodan/core/run_store.py",
+    "daodan/core/change_set.py"
+   ],
+   "may": [
+    "daodan/core/snapshot.py",
+    "daodan/core/mcp_service.py"
+   ],
+   "seen_at": [
+    "daodan/core/run_store.py:368",
+    "daodan/core/change_set.py:203",
+    "daodan/core/snapshot.py:1336",
+    "daodan/core/mcp_server.py:130"
+   ]
+  },
+  {
+   "name": "Stack recognition",
+   "kind": "feature",
+   "does": "Tells which technologies, frameworks, build tools and services the files of a project show, each with its evidence.",
+   "inside": null,
+   "files": [
+    "daodan/core/stack_recognition.py",
+    "daodan/core/stack_analyser.py",
+    "daodan/core/delegated_tasks/hosts.py",
+    "daodan/core/delegated_tasks/stack_review.py",
+    "stack-analyzer/src/"
+   ],
+   "may": [
+    "daodan/core/technologies.py",
+    "viewer/app/premap.ts",
+    "viewer/app/premap-screen.tsx"
+   ],
+   "seen_at": [
+    "daodan/core/pipeline/__init__.py:397",
+    "daodan/core/stack_recognition.py:590",
+    "stack-analyzer/src/analyser/index.ts:107",
+    "daodan/core/mcp_server.py:363"
+   ]
+  },
+  {
+   "name": "Service registry",
+   "kind": "component",
+   "does": "Keeps the catalog of known technologies and external services, with name, category, site and logo, and builds it from public catalogs.",
+   "inside": "Stack recognition",
+   "files": [
+    "daodan/core/service_registry.py",
+    "daodan/core/registry_build.py",
+    "daodan/core/registry_catalog.py",
+    "daodan/core/mark_svg.py",
+    "daodan/data/service-registry.json",
+    "daodan/data/registry-additions.json"
+   ],
+   "may": [
+    "daodan/data/marks/",
+    "daodan/data/REGISTRY-NOTICES.md",
+    "viewer/src/marks.ts",
+    "viewer/src/mark.tsx"
+   ],
+   "seen_at": [
+    "daodan/core/service_registry.py:32",
+    "daodan/core/service_registry.py:54",
+    "daodan/core/registry_build.py:571"
+   ]
+  },
+  {
+   "name": "Module discovery",
+   "kind": "feature",
+   "does": "Finds the modules of a project from its build files, what each declares and uses, what kind each is and how they depend on each other.",
+   "inside": null,
+   "files": [
+    "daodan/core/modules.py",
+    "daodan/core/module_derive.py",
+    "daodan/core/module_inventory.py",
+    "daodan/core/module_records.py",
+    "daodan/core/module_taxonomy.py",
+    "daodan/core/build_units.py",
+    "daodan/core/technologies.py",
+    "daodan/core/manifest_syntax.py",
+    "daodan/core/python_manifests.py",
+    "daodan/core/delegated_tasks/runnable.py"
+   ],
+   "may": [
+    "viewer/app/premap.ts",
+    "viewer/app/premap-screen.tsx"
+   ],
+   "seen_at": [
+    "daodan/core/pipeline/__init__.py:129",
+    "daodan/core/modules.py:148",
+    "daodan/core/module_derive.py:690",
+    "daodan/core/mcp_server.py:165"
+   ]
+  },
+  {
+   "name": "Build model",
+   "kind": "component",
+   "does": "Records, for each build tool of a project, its units, packages, tests, starts, services and CI steps, read from its files or asked to the tool itself (the pre-map).",
+   "inside": "Module discovery",
+   "files": [
+    "daodan/core/premap/",
+    "daodan/data/build-tools.json",
+    "daodan/data/ci-managers.json"
+   ],
+   "may": [
+    "daodan/core/build_units.py",
+    "daodan/core/manifest_syntax.py",
+    "daodan/core/python_manifests.py"
+   ],
+   "seen_at": [
+    "daodan/core/premap/__init__.py:63",
+    "daodan/core/premap/__init__.py:858"
+   ]
+  },
+  {
+   "name": "UI detection",
+   "kind": "component",
+   "does": "Asks a small or configured model which user interfaces a project has, of what kind, and which command starts each.",
+   "inside": "Module discovery",
+   "files": [
+    "daodan/ui/",
+    "daodan/core/ui_context.py",
+    "daodan/core/ui_runtime.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "daodan/__main__.py:44",
+    "daodan/ui/__init__.py:503",
+    "daodan/core/ui_context.py:478"
+   ]
+  },
+  {
+   "name": "Call resolution",
+   "kind": "component",
+   "does": "Runs the official analyzer of each language to say where every call and reference of the code really goes, and keeps the proven links.",
+   "inside": null,
+   "files": [
+    "daodan/core/engine_pass.py",
+    "daodan/core/resolve_edges.py",
+    "daodan/core/code_graph.py",
+    "daodan/core/edge_store.py",
+    "daodan/core/edge_view.py",
+    "daodan/core/edge_grading.py",
+    "daodan/core/source_positions.py",
+    "daodan/core/analyzer_strategy.py",
+    "daodan/core/indexers/",
+    "viewer/app/calls-screen.tsx"
+   ],
+   "may": [
+    "daodan/core/engine_tools.py"
+   ],
+   "seen_at": [
+    "daodan/core/pipeline/__init__.py:427",
+    "daodan/core/engine_pass.py:556",
+    "daodan/core/code_graph.py:1123",
+    "viewer/app/calls-screen.tsx:85"
+   ]
+  },
+  {
+   "name": "Stylesheet graph",
+   "kind": "component",
+   "does": "Links every class, variable and import of the stylesheets to the places of markup and code that use it.",
+   "inside": "Call resolution",
+   "files": [
+    "daodan/core/indexers/css.py",
+    "daodan/core/indexers/css_astro.js",
+    "daodan/core/indexers/css_astro.py",
+    "daodan/core/indexers/css_contracts.py",
+    "daodan/core/indexers/css_csstree.js",
+    "daodan/core/indexers/css_csstree.py",
+    "daodan/core/indexers/css_engines/",
+    "daodan/core/indexers/css_expressions.js",
+    "daodan/core/indexers/css_less.js",
+    "daodan/core/indexers/css_less.py",
+    "daodan/core/indexers/css_packages.js",
+    "daodan/core/indexers/css_sass.js",
+    "daodan/core/indexers/css_sass.py",
+    "daodan/core/indexers/css_stylus.js",
+    "daodan/core/indexers/css_stylus.py",
+    "daodan/core/indexers/css_svelte.js",
+    "daodan/core/indexers/css_svelte.py",
+    "daodan/core/indexers/css_tailwind.js",
+    "daodan/core/indexers/css_tailwind.py",
+    "daodan/core/indexers/css_typescript.js",
+    "daodan/core/indexers/css_typescript.py",
+    "daodan/core/indexers/css_vue.js",
+    "daodan/core/indexers/css_vue.py"
+   ],
+   "may": [
+    "daodan/core/languages/stylesheet.py"
+   ],
+   "seen_at": [
+    "daodan/core/indexers/css.py:225",
+    "daodan/core/indexers/css.py:810"
+   ]
+  },
+  {
+   "name": "Entry points",
+   "kind": "feature",
+   "does": "Finds where a flow of the program can start (routes, commands, jobs, screens and handlers) and the function that answers each.",
+   "inside": null,
+   "files": [
+    "daodan/core/entry_points/",
+    "daodan/core/entries.py",
+    "daodan/core/binder.py",
+    "daodan/data/entry-queries.json",
+    "viewer/app/entries.ts",
+    "viewer/app/entries-screen.tsx"
+   ],
+   "may": [
+    "daodan/core/graph_consolidation.py",
+    "daodan/core/flow_questions.py"
+   ],
+   "seen_at": [
+    "daodan/core/pipeline/__init__.py:302",
+    "daodan/core/entry_points/__init__.py:128",
+    "daodan/core/app.py:984",
+    "viewer/app/entries-screen.tsx:69"
+   ]
+  },
+  {
+   "name": "Run and observe",
+   "kind": "feature",
+   "does": "Runs the chosen tests and starts of a project in a container and joins to the map what was seen to happen.",
+   "inside": null,
+   "files": [
+    "daodan/core/dynamic/__init__.py",
+    "daodan/core/dynamic/execution_cache.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "daodan/core/pipeline/__init__.py:468",
+    "daodan/core/dynamic/__init__.py:1766",
+    "daodan/core/app.py:741"
+   ]
+  },
+  {
+   "name": "Command discovery and choice",
+   "kind": "feature",
+   "does": "Finds the commands that prepare, build, test and start each module, and lets the person choose, change and confirm what runs.",
+   "inside": "Run and observe",
+   "files": [
+    "daodan/core/commands.py",
+    "daodan/core/script_discovery/",
+    "daodan/core/delegated_tasks/commands.py",
+    "daodan/core/delegated_tasks/module_commands.py",
+    "daodan/core/delegated_tasks/module_graph.py",
+    "viewer/app/commands.ts",
+    "viewer/app/command-form.tsx",
+    "viewer/app/command-list.tsx",
+    "viewer/app/readiness.ts"
+   ],
+   "may": [
+    "daodan/core/delegated_tasks/runnable.py",
+    "daodan/core/premap/command_nodes.py",
+    "daodan/core/dynamic/recipe.py"
+   ],
+   "seen_at": [
+    "daodan/core/commands.py:569",
+    "daodan/core/delegated_tasks/module_commands.py:1548",
+    "daodan/core/app.py:689",
+    "viewer/app/command-list.tsx:160"
+   ]
+  },
+  {
+   "name": "Call recorders",
+   "kind": "component",
+   "does": "Records which function calls which while the tests of a project run, with one recorder for each language.",
+   "inside": "Run and observe",
+   "files": [
+    "daodan/core/dynamic/python.py",
+    "daodan/core/dynamic/python_record.py",
+    "daodan/core/dynamic/python_progress.py",
+    "daodan/core/dynamic/javascript.py",
+    "daodan/core/dynamic/javascript_record.js",
+    "daodan/core/dynamic/javascript_record_bun.cjs",
+    "daodan/core/dynamic/javascript_record_bun.sh",
+    "daodan/core/dynamic/javascript_progress.cjs",
+    "daodan/core/dynamic/jvm.py",
+    "daodan/core/dynamic/jvm_record/",
+    "daodan/core/dynamic/go.py",
+    "daodan/core/dynamic/go_record.go",
+    "daodan/core/dynamic/dotnet.py",
+    "daodan/core/dynamic/dotnet_record/",
+    "daodan/core/dynamic/rust.py",
+    "daodan/core/dynamic/clang.py",
+    "daodan/core/dynamic/callgrind.py",
+    "daodan/core/dynamic/callgrind_run.py",
+    "daodan/core/dynamic/callgrind_sites.py",
+    "daodan/core/dynamic/playwright_controls.cjs",
+    "daodan/core/dynamic/playwright_prepare.cjs",
+    "daodan/core/dynamic/control_coverage.js"
+   ],
+   "may": [],
+   "seen_at": [
+    "daodan/core/dynamic/python.py:623",
+    "daodan/core/dynamic/javascript.py:537",
+    "daodan/core/dynamic/jvm.py:652"
+   ]
+  },
+  {
+   "name": "Module builds and starts",
+   "kind": "component",
+   "does": "Builds and starts the chosen modules in the container, waits for their port or window, runs their tests and says what each start needs or lacked.",
+   "inside": "Run and observe",
+   "files": [
+    "daodan/core/dynamic/runner.py",
+    "daodan/core/dynamic/module_runtime.py",
+    "daodan/core/dynamic/app.cjs",
+    "daodan/core/dynamic/recipe.py",
+    "daodan/core/dynamic/start_dialogue.py",
+    "daodan/core/dynamic/deployment.py",
+    "daodan/core/dynamic/window_probe.py"
+   ],
+   "may": [
+    "daodan/core/compose_env.py",
+    "viewer/app/readiness.ts"
+   ],
+   "seen_at": [
+    "daodan/core/dynamic/runner.py:852",
+    "daodan/core/dynamic/recipe.py:233",
+    "daodan/core/dynamic/start_dialogue.py:380",
+    "daodan/core/dynamic/module_runtime.py:93"
+   ]
+  },
+  {
+   "name": "UI exploration",
+   "kind": "feature",
+   "does": "Opens the running app, presses its controls one by one, records what each one calls and talks with the person when it needs something.",
+   "inside": "Run and observe",
+   "files": [
+    "daodan/core/dynamic/app.py",
+    "daodan/core/dynamic/explore.cjs",
+    "daodan/core/dynamic/webkit.cjs",
+    "daodan/core/dynamic/login_wall.cjs",
+    "daodan/core/dynamic/window_reader.py",
+    "daodan/core/dynamic/window_tk.py",
+    "daodan/core/dynamic/ui_buttons.cjs",
+    "daodan/core/dynamic/ui_window.cjs",
+    "daodan/core/dynamic/ui_dialogue.py",
+    "daodan/core/dynamic/ui_session.py",
+    "daodan/core/observed_entries.py",
+    "viewer/app/dialogue.ts",
+    "viewer/app/exploration-screen.tsx"
+   ],
+   "may": [
+    "daodan/core/dynamic/control_coverage.js",
+    "daodan/core/dynamic/window_probe.py",
+    "daodan/core/dynamic/app.cjs"
+   ],
+   "seen_at": [
+    "daodan/core/dynamic/app.py:1264",
+    "daodan/core/dynamic/explore.cjs:596",
+    "daodan/core/app.py:620",
+    "viewer/app/places.tsx:20"
+   ]
+  },
+  {
+   "name": "Passive security scan",
+   "kind": "feature",
+   "does": "Passes the visit of a running web app through ZAP and reports the security problems its answers show.",
+   "inside": "Run and observe",
+   "files": [
+    "daodan/core/dynamic/zap.py",
+    "daodan/core/dynamic/zap_reader.py",
+    "daodan/core/dynamic/passive_route.py",
+    "daodan/core/dynamic/passive_run.py",
+    "daodan/core/passive.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "daodan/core/dynamic/passive_run.py:217",
+    "daodan/core/dynamic/zap.py:71",
+    "daodan/core/passive.py:20"
+   ]
+  },
+  {
+   "name": "Flows and links",
+   "kind": "feature",
+   "does": "Joins the parts of a system that meet over HTTP, stores, events and commands, and follows a flow from its entry to its effects.",
+   "inside": null,
+   "files": [
+    "daodan/core/flows.py",
+    "daodan/core/flow_paths.py",
+    "daodan/core/flow_questions.py",
+    "daodan/core/flow_evidence.py",
+    "daodan/core/http_wrappers.py",
+    "daodan/core/link_types.py",
+    "daodan/core/link_strategies.py",
+    "daodan/core/profile_flows.py",
+    "daodan/core/memory_stores.py",
+    "daodan/core/protocol_stores.py",
+    "daodan/data/http-clients.json",
+    "daodan/data/protocol-stores.json",
+    "viewer/app/paths.ts",
+    "viewer/app/paths-section.tsx"
+   ],
+   "may": [
+    "daodan/core/graph_consolidation.py",
+    "viewer/app/calls-screen.tsx",
+    "viewer/src/flow-steps.ts",
+    "viewer/src/flow-details.tsx",
+    "viewer/src/profiles.ts"
+   ],
+   "seen_at": [
+    "daodan/core/flows.py:1374",
+    "daodan/core/flow_paths.py:361",
+    "daodan/core/mcp_server.py:213",
+    "viewer/app/paths-section.tsx:84"
+   ]
+  },
+  {
+   "name": "System map",
+   "kind": "feature",
+   "does": "Describes the whole system in named parts, processes and areas, proposed by a model and checked against the links of the code.",
+   "inside": null,
+   "files": [
+    "daodan/core/system_map.py",
+    "daodan/core/system_levels.py",
+    "daodan/core/system_brief.py",
+    "daodan/core/graph_consolidation.py",
+    "daodan/references/system-map.md"
+   ],
+   "may": [],
+   "seen_at": [
+    "daodan/core/system_map.py:1014",
+    "daodan/core/graph_consolidation.py:469",
+    "daodan/core/system_levels.py:543",
+    "daodan/core/app.py:1973"
+   ]
+  },
+  {
+   "name": "Code cards",
+   "kind": "feature",
+   "does": "Keeps a model's description of each function or class (purpose, contracts, side effects) and says when the code has changed since.",
+   "inside": "System map",
+   "files": [
+    "daodan/core/card_store.py",
+    "daodan/core/semantic_map.py"
+   ],
+   "may": [
+    "daodan/core/semantic_store.py",
+    "daodan/core/graph_consolidation.py"
+   ],
+   "seen_at": [
+    "daodan/core/card_store.py:127",
+    "daodan/core/semantic_map.py:277",
+    "daodan/core/graph_consolidation.py:752",
+    "daodan/core/mcp_server.py:280"
+   ]
+  },
+  {
+   "name": "Dependency security",
+   "kind": "feature",
+   "does": "Compares the dependencies found in a project with the known advisories and says which are vulnerable, malicious or cannot be judged.",
+   "inside": null,
+   "files": [
+    "daodan/security/",
+    "viewer/app/security.ts",
+    "viewer/app/dependency-security.tsx"
+   ],
+   "may": [
+    "daodan/core/ecosystems.py",
+    "daodan/core/premap/origins.py",
+    "daodan/core/premap/npm_installed.py",
+    "daodan/core/premap/npm_installed.cjs",
+    "viewer/app/problems.ts",
+    "viewer/app/code-problems.tsx"
+   ],
+   "seen_at": [
+    "daodan/core/pipeline/__init__.py:765",
+    "daodan/security/scan.py:87",
+    "daodan/core/app.py:975",
+    "viewer/app/dependency-security.tsx:112"
+   ]
+  },
+  {
+   "name": "Advisory catalog",
+   "kind": "component",
+   "does": "Collects the public security advisories in a local cache and can serve a signed copy of them to other installations.",
+   "inside": "Dependency security",
+   "files": [
+    "daodan/security/catalog.py",
+    "daodan/security/sources.py",
+    "daodan/security/transport.py",
+    "daodan/security/distribution.py",
+    "daodan/security/service.py",
+    "daodan/security/access.py",
+    "daodan/security/runtime.py"
+   ],
+   "may": [
+    "daodan/security/cli.py"
+   ],
+   "seen_at": [
+    "daodan/security/cli.py:31",
+    "daodan/security/cli.py:41",
+    "daodan/security/service.py:59",
+    "daodan/security/distribution.py:165"
+   ]
+  },
+  {
+   "name": "Container engine",
+   "kind": "component",
+   "does": "Runs every command of an analysed project in Daodan's own isolated container, over a disposable copy of the project, never on the host.",
+   "inside": null,
+   "files": [
+    "daodan/core/container.py",
+    "daodan/core/container_runner.py",
+    "daodan/core/kiri_linux.py",
+    "daodan/core/compose_env.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "daodan/core/container.py:2937",
+    "daodan/core/container.py:644",
+    "daodan/core/container_runner.py:315",
+    "daodan/core/kiri_linux.py:623"
+   ]
+  },
+  {
+   "name": "Toolchain and dependency preparation",
+   "kind": "component",
+   "does": "Installs in the container the tools, versions, system packages and dependencies a project declares before its commands run.",
+   "inside": "Container engine",
+   "files": [
+    "daodan/core/preparation/",
+    "daodan/core/node_preparation.py",
+    "daodan/core/docker_build.py",
+    "daodan/data/system-cmake.tsv",
+    "daodan/data/system-libraries.tsv",
+    "daodan/data/system-pkgconfig.tsv"
+   ],
+   "may": [
+    "daodan/core/engine_tools.py"
+   ],
+   "seen_at": [
+    "daodan/core/preparation/__init__.py:128",
+    "daodan/core/preparation/__init__.py:572",
+    "daodan/core/docker_build.py:206"
+   ]
+  },
+  {
+   "name": "Network egress and approvals",
+   "kind": "component",
+   "does": "Decides which hosts a container may reach, stops the others at a proxy and asks the person about the new ones.",
+   "inside": "Container engine",
+   "files": [
+    "daodan/core/egress.py",
+    "daodan/core/egress_proxy.py",
+    "daodan/core/network_guard.py",
+    "daodan/data/package-managers.json",
+    "viewer/app/egress.ts"
+   ],
+   "may": [
+    "viewer/app/requests-drawer.tsx",
+    "viewer/app/requests.ts"
+   ],
+   "seen_at": [
+    "daodan/core/egress.py:301",
+    "daodan/core/egress_proxy.py:555",
+    "daodan/core/app.py:614",
+    "viewer/app/requests-drawer.tsx:67"
+   ]
+  },
+  {
+   "name": "Linux machine",
+   "kind": "feature",
+   "does": "Shows the Linux machine Daodan runs its containers in, with their use and output, and turns it on and off.",
+   "inside": "Container engine",
+   "files": [
+    "daodan/core/machine.py",
+    "viewer/app/machine.ts",
+    "viewer/app/machines-screen.tsx"
+   ],
+   "may": [],
+   "seen_at": [
+    "daodan/core/machine.py:150",
+    "daodan/core/app.py:772",
+    "viewer/app/places.tsx:22",
+    "viewer/app/machines-screen.tsx:82"
+   ]
+  },
+  {
+   "name": "Secret masking",
+   "kind": "component",
+   "does": "Finds secrets in the text of a project and masks them before the text reaches a model, a page or a saved file.",
+   "inside": null,
+   "files": [
+    "daodan/secrets/",
+    "daodan/core/secret_mask.py",
+    "daodan/data/secret-patterns.json"
+   ],
+   "may": [
+    "daodan/core/review_guard.py"
+   ],
+   "seen_at": [
+    "daodan/__main__.py:41",
+    "daodan/core/secret_mask.py:119",
+    "daodan/secrets/engine.py:410"
+   ]
+  },
+  {
+   "name": "Vault",
+   "kind": "feature",
+   "does": "Keeps the values and files the person gives to the starts of a project in one file encrypted with a password.",
+   "inside": "Secret masking",
+   "files": [
+    "daodan/core/vault.py",
+    "daodan/core/sealing.py",
+    "viewer/app/vault.ts",
+    "viewer/app/vault-dialog.tsx"
+   ],
+   "may": [
+    "viewer/app/password.ts",
+    "viewer/app/password-form.tsx",
+    "viewer/app/hidden.ts",
+    "viewer/app/hidden-value.tsx"
+   ],
+   "seen_at": [
+    "daodan/core/vault.py:80",
+    "daodan/core/app.py:662",
+    "viewer/app/vault-dialog.tsx:22"
+   ]
+  },
+  {
+   "name": "AI engines and questions",
+   "kind": "component",
+   "does": "Lets the person choose and configure the model Daodan works with, and gives it the tasks of the analysis and the person's questions on the project.",
+   "inside": null,
+   "files": [
+    "daodan/core/engines.py",
+    "daodan/core/llm_orchestrator.py",
+    "daodan/core/delegated_tasks/__init__.py",
+    "viewer/app/engine.ts",
+    "viewer/app/engine-form.tsx",
+    "viewer/app/engine-screen.tsx"
+   ],
+   "may": [
+    "daodan/core/graph_consolidation.py",
+    "daodan/core/delegated_tasks/commands.py",
+    "daodan/core/delegated_tasks/module_commands.py",
+    "daodan/core/delegated_tasks/runnable.py",
+    "daodan/core/delegated_tasks/hosts.py",
+    "daodan/core/delegated_tasks/stack_review.py",
+    "daodan/core/ui_context.py"
+   ],
+   "seen_at": [
+    "daodan/core/engines.py:773",
+    "daodan/core/llm_orchestrator.py:52",
+    "daodan/core/app.py:1891",
+    "viewer/app/places.tsx:21"
+   ]
+  },
+  {
+   "name": "Analysis pipeline",
+   "kind": "component",
+   "does": "Runs the steps of an analysis in order, plans which analyzer works on which files, keeps the journal of what happens and reuses what is still fresh.",
+   "inside": null,
+   "files": [
+    "daodan/core/pipeline/",
+    "daodan/core/analysis.py"
+   ],
+   "may": [
+    "daodan/core/analysis_services.py",
+    "daodan/core/router.py"
+   ],
+   "seen_at": [
+    "daodan/core/pipeline/__init__.py:856",
+    "daodan/core/pipeline/plan.py:128",
+    "daodan/core/pipeline/events.py:29",
+    "daodan/core/analysis.py:43"
+   ]
+  },
+  {
+   "name": "Analysis page",
+   "kind": "feature",
+   "does": "Shows an analysis as a path of steps, with the progress, the times, what each step found and what is missing.",
+   "inside": "Analysis pipeline",
+   "files": [
+    "viewer/app/analysis.tsx",
+    "viewer/app/path.ts",
+    "viewer/app/step.tsx",
+    "viewer/app/step-tools.tsx",
+    "viewer/app/plan-step.tsx",
+    "viewer/app/activity.tsx",
+    "viewer/app/advice.ts",
+    "viewer/app/notices.ts",
+    "viewer/app/plan.ts",
+    "viewer/app/plan-graph.ts",
+    "viewer/app/plan-graph-screen.tsx",
+    "viewer/app/plan-times.ts",
+    "viewer/app/premap.ts",
+    "viewer/app/premap-screen.tsx"
+   ],
+   "may": [
+    "viewer/app/calls-screen.tsx",
+    "viewer/app/synthesis-screen.tsx",
+    "viewer/pipeline/data.ts"
+   ],
+   "seen_at": [
+    "viewer/app/places.tsx:15",
+    "viewer/app/analysis.tsx:35",
+    "viewer/app/plan-step.tsx:39",
+    "viewer/app/plan-graph-screen.tsx:149"
+   ]
+  },
+  {
+   "name": "Pipeline page",
+   "kind": "feature",
+   "does": "Shows which tool each step of the pipeline uses, for which language and at which version, from what the code itself declares.",
+   "inside": "Analysis pipeline",
+   "files": [
+    "daodan/core/pipeline_tree.py",
+    "viewer/pipeline/index.html",
+    "viewer/pipeline/main.tsx",
+    "viewer/pipeline/tree.ts"
+   ],
+   "may": [
+    "viewer/pipeline/data.ts"
+   ],
+   "seen_at": [
+    "daodan/core/pipeline_tree.py:99",
+    "viewer/pipeline/main.tsx:91"
+   ]
+  },
+  {
+   "name": "App",
+   "kind": "component",
+   "does": "Serves Daodan's local app: one server with every endpoint, the frame with its places, the state every page reads, the overview and the requests that wait for the person.",
+   "inside": null,
+   "files": [
+    "daodan/core/app.py",
+    "viewer/app/index.html",
+    "viewer/app/main.tsx",
+    "viewer/app/places.tsx",
+    "viewer/app/model.ts",
+    "viewer/app/use-model.ts",
+    "viewer/app/server.ts",
+    "viewer/app/snapshot.ts",
+    "viewer/app/storage.ts",
+    "viewer/app/requests.ts",
+    "viewer/app/requests-drawer.tsx",
+    "viewer/app/overview.ts",
+    "viewer/app/overview-screen.tsx"
+   ],
+   "may": [
+    "viewer/app/frame.tsx",
+    "viewer/app/work.tsx",
+    "viewer/app/states.tsx",
+    "viewer/app/facet.ts"
+   ],
+   "seen_at": [
+    "daodan/core/app.py:165",
+    "daodan/core/app.py:2111",
+    "viewer/app/main.tsx:204",
+    "viewer/app/places.tsx:13"
+   ]
+  },
+  {
+   "name": "Repository choice and checkout",
+   "kind": "feature",
+   "does": "Checks the address of a public repository, lists its branches and copies the chosen one to analyse it.",
+   "inside": "App",
+   "files": [
+    "daodan/core/repository.py",
+    "viewer/app/repository.ts",
+    "viewer/app/repository-screen.tsx"
+   ],
+   "may": [],
+   "seen_at": [
+    "daodan/core/repository.py:153",
+    "daodan/core/app.py:325",
+    "viewer/app/repository-screen.tsx:64"
+   ]
+  },
+  {
+   "name": "Code browser",
+   "kind": "feature",
+   "does": "Shows the files of the analysed project with their text, what changed since another commit and the problems found, each at its line.",
+   "inside": "App",
+   "files": [
+    "daodan/core/commit_changes.py",
+    "viewer/app/code.ts",
+    "viewer/app/code-screen.tsx",
+    "viewer/app/changes.ts",
+    "viewer/app/code-changes.tsx",
+    "viewer/app/problems.ts",
+    "viewer/app/code-problems.tsx"
+   ],
+   "may": [],
+   "seen_at": [
+    "viewer/app/places.tsx:17",
+    "viewer/app/code-screen.tsx:126",
+    "daodan/core/app.py:1042",
+    "daodan/core/commit_changes.py:137"
+   ]
+  },
+  {
+   "name": "Desktop window",
+   "kind": "feature",
+   "does": "Opens Daodan as a desktop program: starts its local server, shows its pages in a window and starts it again when it stops.",
+   "inside": "App",
+   "files": [
+    "apps/desktop/src-tauri/src/",
+    "apps/desktop/src-tauri/capabilities/",
+    "apps/desktop/src-tauri/tauri.conf.json",
+    "viewer/start/"
+   ],
+   "may": [
+    "apps/desktop/src-tauri/Cargo.toml",
+    "apps/desktop/src-tauri/build.rs",
+    "daodan-debug.bat"
+   ],
+   "seen_at": [
+    "apps/desktop/src-tauri/src/main.rs:59",
+    "apps/desktop/src-tauri/src/server.rs:75",
+    "viewer/start/main.tsx:49"
+   ]
+  },
+  {
+   "name": "Map explorer",
+   "kind": "feature",
+   "does": "Draws the map of a project as a graph to explore, with groups that open in place, flows, natures and the proof of each relation, on its own page and in the app.",
+   "inside": null,
+   "files": [
+    "daodan/core/visual.py",
+    "daodan/core/app_view.py",
+    "daodan/core/view_cache.py",
+    "viewer/index.html",
+    "viewer/src/",
+    "viewer/app/graph.ts",
+    "viewer/app/graph-screen.tsx",
+    "viewer/app/group.ts",
+    "viewer/app/group-details.tsx",
+    "viewer/app/scene.ts",
+    "viewer/app/preview.tsx",
+    "viewer/app/relations-table.tsx",
+    "viewer/app/provenance.tsx",
+    "viewer/app/synthesis-screen.tsx",
+    "viewer/app/explorer-link.tsx",
+    "viewer/app/whole.ts"
+   ],
+   "may": [
+    "daodan/core/node_model.py",
+    "viewer/src/marks.ts",
+    "viewer/src/mark.tsx"
+   ],
+   "seen_at": [
+    "daodan/core/visual.py:222",
+    "daodan/core/visual.py:1272",
+    "viewer/src/main.tsx:180",
+    "viewer/app/graph-screen.tsx:324"
+   ]
+  },
+  {
+   "name": "Requests to the coding agent",
+   "kind": "feature",
+   "does": "Lets the person ask the coding agent's session, from the map, for a review or a new map, and shows the findings it sends back.",
+   "inside": "Map explorer",
+   "files": [
+    "viewer/src/session.tsx",
+    "viewer/src/requests.ts"
+   ],
+   "may": [
+    "daodan/core/mcp_service.py"
+   ],
+   "seen_at": [
+    "daodan/core/mcp_server.py:353",
+    "daodan/core/mcp_service.py:1463",
+    "viewer/src/session.tsx:43"
+   ]
+  },
+  {
+   "name": "Project file",
+   "kind": "feature",
+   "does": "Keeps the map, the person's edits, choices and confirmations and their whole history in one .daodan file that can be saved, protected and opened elsewhere.",
+   "inside": null,
+   "files": [
+    "daodan/core/project_file.py",
+    "daodan/core/project_rows.py",
+    "daodan/core/project_records.py",
+    "daodan/core/project_recording.py",
+    "daodan/core/project_schema.sql",
+    "viewer/app/project.ts",
+    "viewer/app/project-screen.tsx"
+   ],
+   "may": [
+    "daodan/core/sealing.py",
+    "daodan/core/node_model.py",
+    "viewer/app/password.ts",
+    "viewer/app/password-form.tsx"
+   ],
+   "seen_at": [
+    "daodan/core/project_file.py:335",
+    "daodan/core/project_recording.py:29",
+    "daodan/core/app.py:1133",
+    "viewer/app/project-screen.tsx:143"
+   ]
+  },
+  {
+   "name": "MCP server",
+   "kind": "component",
+   "does": "Gives coding agents the runs, the map, the flows and the source of a project as tools, over the standard protocol.",
+   "inside": null,
+   "files": [
+    "daodan/core/mcp_server.py",
+    "daodan/core/mcp_service.py"
+   ],
+   "may": [],
+   "seen_at": [
+    "daodan/core/mcp_server.py:83",
+    "daodan/core/mcp_service.py:130"
+   ]
+  },
+  {
+   "name": "Code search and context",
+   "kind": "component",
+   "does": "Finds the code a request is about and packs the verified lines, symbols and uses an agent needs within its limits.",
+   "inside": "MCP server",
+   "files": [
+    "daodan/core/retrieval.py",
+    "daodan/core/embedding_worker.py",
+    "daodan/core/context_packet.py",
+    "daodan/core/scope_planner.py",
+    "daodan/core/map_slice.py",
+    "daodan/core/symbols_at.py",
+    "daodan/core/source_reader.py",
+    "daodan/core/store_consumers.py",
+    "daodan/core/usage_finder.py",
+    "daodan/core/analyze_file.py",
+    "daodan/core/classifier.py"
+   ],
+   "may": [
+    "daodan/core/store_graph.py",
+    "daodan/core/semantic_store.py"
+   ],
+   "seen_at": [
+    "daodan/core/retrieval.py:348",
+    "daodan/core/context_packet.py:624",
+    "daodan/core/source_reader.py:243",
+    "daodan/core/mcp_server.py:174"
+   ]
+  },
+  {
+   "name": "Codebase Map plugin",
+   "kind": "feature",
+   "does": "Teaches a coding agent to analyse a project in phases, alone or as a team, and to consult the map before it reads or changes code.",
+   "inside": null,
+   "files": [
+    "plugins/codebase-map/"
+   ],
+   "may": [
+    "daodan/core/change_set.py",
+    "daodan/core/snapshot.py"
+   ],
+   "seen_at": [
+    "plugins/codebase-map/plugin.toml:2",
+    "plugins/codebase-map/skills/map/SKILL.md:9",
+    "plugins/codebase-map/hooks/hooks.json:9"
+   ]
+  },
+  {
+   "name": "Comment and documentation checks",
+   "kind": "feature",
+   "does": "Judges the comments of the code and checks the documentation of a project against its source, for the last phases of the analysis.",
+   "inside": "Codebase Map plugin",
+   "files": [
+    "daodan/core/comment_rewriter.py",
+    "daodan/core/rewrite_comments.py",
+    "daodan/core/doc_review.py"
+   ],
+   "may": [
+    "daodan/core/languages/comments.py"
+   ],
+   "seen_at": [
+    "daodan/core/comment_rewriter.py:670",
+    "daodan/core/rewrite_comments.py:665",
+    "daodan/core/doc_review.py:110"
+   ]
+  },
+  {
+   "name": "Senior Review",
+   "kind": "feature",
+   "does": "Reviews a change or a project with specialised reviewers: chooses them from the evidence, guards what they may touch, checks what they covered and writes the report.",
+   "inside": null,
+   "files": [
+    "daodan/review/",
+    "plugins/senior-review/",
+    "daodan/core/composition.py",
+    "daodan/core/review_roster.py",
+    "daodan/core/review_diff.py",
+    "daodan/core/review_dependencies.py",
+    "daodan/core/review_experience.py",
+    "daodan/core/review_guard.py",
+    "daodan/core/review_html.py"
+   ],
+   "may": [
+    "viewer/app/problems.ts",
+    "viewer/app/code-problems.tsx"
+   ],
+   "seen_at": [
+    "plugins/senior-review/plugin.toml:2",
+    "daodan/core/composition.py:505",
+    "daodan/core/review_roster.py:707",
+    "daodan/core/review_guard.py:349"
+   ]
+  }
+ ],
+ "shared": [
+  "daodan/__init__.py",
+  "daodan/__main__.py",
+  "daodan/core/__init__.py",
+  "daodan/core/shared.py",
+  "daodan/core/paths.py",
+  "daodan/core/confinement.py",
+  "daodan/core/graph_algorithms.py",
+  "daodan/core/versions.py",
+  "daodan/core/ecosystems.py",
+  "daodan/core/database_identity.py",
+  "daodan/core/engine_tools.py",
+  "daodan/core/test_runners.py",
+  "daodan/core/tool_progress.py",
+  "daodan/core/node_model.py",
+  "daodan/core/analysis_services.py",
+  "daodan/core/router.py",
+  "viewer/src/http.ts",
+  "viewer/src/page.ts",
+  "viewer/src/token.ts",
+  "viewer/src/words.ts",
+  "viewer/src/states.tsx",
+  "viewer/src/listed.tsx",
+  "viewer/src/marks.ts",
+  "viewer/src/mark.tsx",
+  "viewer/app/frame.tsx",
+  "viewer/app/work.tsx",
+  "viewer/app/states.tsx",
+  "viewer/app/facet.ts",
+  "viewer/app/password.ts",
+  "viewer/app/password-form.tsx",
+  "viewer/app/hidden.ts",
+  "viewer/app/hidden-value.tsx"
+ ],
+ "other": [
+  ".claude/",
+  ".claude-plugin/",
+  ".codex/",
+  ".github/",
+  ".mukade/",
+  ".gitattributes",
+  ".gitignore",
+  "AGENTS.md",
+  "CHANGELOG.md",
+  "CLAUDE.md",
+  "LICENSE",
+  "README.md",
+  "daodan-debug.bat",
+  "docs/",
+  "pyproject.toml",
+  "site/",
+  "uv.lock",
+  "daodan/core/requirements.txt",
+  "daodan/core/scip_pb2.py",
+  "daodan/core/premap/dockerfile_stages_test.go",
+  "daodan/core/delegated_tasks/README.md",
+  "daodan/core/delegated_tasks/NOTICE.txt",
+  "daodan/formats/README.md",
+  "daodan/secrets/README.md",
+  "daodan/ui/README.md",
+  "daodan/security/NOTICE.txt",
+  "daodan/data/REGISTRY-NOTICES.md",
+  "daodan/data/marks/",
+  "plugins/codebase-map/README.md",
+  "plugins/senior-review/README.md",
+  "plugins/senior-review/.gitignore",
+  "apps/desktop/.gitignore",
+  "apps/desktop/src-tauri/.gitignore",
+  "apps/desktop/src-tauri/Cargo.lock",
+  "apps/desktop/src-tauri/Cargo.toml",
+  "apps/desktop/src-tauri/build.rs",
+  "apps/desktop/src-tauri/examples/",
+  "apps/desktop/src-tauri/icons/",
+  "apps/desktop/src-tauri/rust-toolchain.toml",
+  "viewer/.gitignore",
+  "viewer/package-lock.json",
+  "viewer/package.json",
+  "viewer/public/",
+  "viewer/sigrid-check.config.json",
+  "viewer/test/",
+  "viewer/tsconfig.json",
+  "viewer/vite.config.ts",
+  "viewer/pipeline/data.ts",
+  "stack-analyzer/",
+  "stack-analyzer/src/scripts/",
+  "stack-analyzer/src/tests/",
+  "stack-analyzer/src/provider/fake.ts",
+  "stack-analyzer/src/analyser/declarations.test.ts",
+  "stack-analyzer/src/analyser/evidence.test.ts",
+  "stack-analyzer/src/analyser/index.test.ts",
+  "stack-analyzer/src/catalogue.test.ts",
+  "stack-analyzer/src/cli.test.ts",
+  "stack-analyzer/src/common/packageIdentity.test.ts",
+  "stack-analyzer/src/matchAllFiles.test.ts",
+  "stack-analyzer/src/matchDependencies.test.ts",
+  "stack-analyzer/src/payload/evidence.test.ts",
+  "stack-analyzer/src/payload/helpers.test.ts",
+  "stack-analyzer/src/payload/index.test.ts",
+  "stack-analyzer/src/provider/fs.test.ts",
+  "stack-analyzer/src/rules/all.test.ts",
+  "stack-analyzer/src/rules/ci.test.ts",
+  "stack-analyzer/src/rules/cloud.test.ts",
+  "stack-analyzer/src/rules/files.test.ts",
+  "stack-analyzer/src/rules/hosting.test.ts",
+  "stack-analyzer/src/rules/packageIdentities.test.ts",
+  "stack-analyzer/src/rules/quality.test.ts",
+  "stack-analyzer/src/rules/registryPort.test.ts",
+  "stack-analyzer/src/rules/spec/deno/lockfile.test.ts",
+  "stack-analyzer/src/rules/spec/directManifests.test.ts",
+  "stack-analyzer/src/rules/spec/docker/component.test.ts",
+  "stack-analyzer/src/rules/spec/docker/dockerfile.test.ts",
+  "stack-analyzer/src/rules/spec/dotenv/index.test.ts",
+  "stack-analyzer/src/rules/spec/githubActions/component.test.ts",
+  "stack-analyzer/src/rules/spec/githubActions/evidence.test.ts",
+  "stack-analyzer/src/rules/spec/golang/component.test.ts",
+  "stack-analyzer/src/rules/spec/golang/lockfile.test.ts",
+  "stack-analyzer/src/rules/spec/hostile.test.ts",
+  "stack-analyzer/src/rules/spec/hosts/index.test.ts",
+  "stack-analyzer/src/rules/spec/html/index.test.ts",
+  "stack-analyzer/src/rules/spec/jvm/ant.test.ts",
+  "stack-analyzer/src/rules/spec/jvm/component.test.ts",
+  "stack-analyzer/src/rules/spec/licenses/index.test.ts",
+  "stack-analyzer/src/rules/spec/maestro/component.test.ts",
+  "stack-analyzer/src/rules/spec/nativeManifests.test.ts",
+  "stack-analyzer/src/rules/spec/nodejs/component.test.ts",
+  "stack-analyzer/src/rules/spec/php/component.test.ts",
+  "stack-analyzer/src/rules/spec/python/lockfile.test.ts",
+  "stack-analyzer/src/rules/spec/readerEvidence.test.ts",
+  "stack-analyzer/src/rules/spec/ruby/declarations.test.ts",
+  "stack-analyzer/src/rules/spec/ruby/lockfile.test.ts",
+  "stack-analyzer/src/rules/spec/rust/component.test.ts",
+  "stack-analyzer/src/rules/spec/sharedExtensions/index.test.ts",
+  "stack-analyzer/src/rules/spec/terraform/lockfile.test.ts",
+  "stack-analyzer/src/rules/spec/terraform/resource.test.ts",
+  "stack-analyzer/src/rules/spec/withoutDeclarations.test.ts",
+  "stack-analyzer/src/analyser/__snapshots__/",
+  "stack-analyzer/src/payload/__snapshots__/",
+  "stack-analyzer/src/rules/__snapshots__/",
+  "stack-analyzer/src/rules/spec/deno/__snapshots__/",
+  "stack-analyzer/src/rules/spec/docker/__snapshots__/",
+  "stack-analyzer/src/rules/spec/dotenv/__snapshots__/",
+  "stack-analyzer/src/rules/spec/githubActions/__snapshots__/",
+  "stack-analyzer/src/rules/spec/golang/__snapshots__/",
+  "stack-analyzer/src/rules/spec/nodejs/__snapshots__/",
+  "stack-analyzer/src/rules/spec/php/__snapshots__/",
+  "stack-analyzer/src/rules/spec/python/__snapshots__/",
+  "stack-analyzer/src/rules/spec/ruby/__snapshots__/",
+  "stack-analyzer/src/rules/spec/rust/__snapshots__/",
+  "stack-analyzer/src/rules/spec/terraform/__snapshots__/"
+ ]
+}
