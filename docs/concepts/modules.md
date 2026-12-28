@@ -166,13 +166,13 @@ Four fields say what a build unit is for. None may contradict another
 | `surfaces` | a list without repeats from `web`, `webview`, `desktop`, `tui`, `android`, `ios`, `windows` | At least one if and only if the unit is `module` / `app`; otherwise `[]`. |
 | `runnable` | `true`, `false` | `true` if and only if the unit is a `module` of kind `app`, `service`, `worker` or `cli`. |
 
-The judgement is a model's. The [delegated task](../architecture/services/ai-touchpoints.md) `runnable` sends one
-row of facts per physical module and receives the four fields and a one-sentence `description`. The pipeline does not
-run it: it runs on request (`daodan delegate runnable`) and keeps its record, `runnable-box.json`, beside the
-snapshot. Where that record exists, the envelope shows the fields on the module as `module_category`, `module_kind`,
-`surfaces` and `runnable`; the prefix is there because `kind` in `modules.json` is the manifest's format
-(`npm-package`, `cargo-crate`, `maven-module`). Daodan does not correct the answer
-(see [Structural limits](#structural-limits)). See the
+The judgement is a model's. The [delegated task](../architecture/services/ai-touchpoints.md) `runnable` sends one row
+of facts per physical module and receives the four fields and a one-sentence `description`. With an AI profile
+[step 4](../architecture/steps/04-find-modules.md) asks it, and so does `daodan delegate runnable` on request. Its
+record, `runnable-box.json`, stays beside the snapshot. Where that record exists, the envelope shows the fields on the
+module as `module_category`, `module_kind`, `surfaces` and `runnable`; the prefix is there because `kind` in
+`modules.json` is the manifest's format (`npm-package`, `cargo-crate`, `maven-module`). Daodan does not correct the
+answer (see [Structural limits](#structural-limits)). See the
 [ADR](../adr/2026-12-09-classify-modules-with-runnable-v10-on-the-canonical-taxonomy.md).
 
 ### Kinds
@@ -191,6 +191,14 @@ snapshot. Where that record exists, the envelope shows the fields on the module 
 | `support` | `test`, `benchmark` | A test or benchmark suite with a manifest of its own. | Tests inside a module's folder belong to that module. |
 | `support` | `example` | A demo or sample beside the product. | |
 | `support` | `docs` | A documentation site, even with a development preview server. | |
+
+### The module a Compose service starts
+
+Each service of a Compose file is a build unit of its own, beside the module whose program it starts. No build tool says that
+the two go together. With an AI profile, step 4 asks a model which module each service starts, and the map draws the relation
+runs on (`on`) from the module to the service. Both stay on the map. A service that is somebody else's product gets no relation. See
+[the question](../architecture/steps/04-find-modules.md#which-module-each-compose-service-starts-compose_services) and
+[an example](../architecture/steps/04-find-modules.md#contract).
 
 ### Surfaces
 
@@ -355,7 +363,8 @@ The corpus accepts the last three only as declared commands, never as proposals.
   (`box_modules_dropped`), tells the units left without an answer (`box_modules_unanswered`), and flags an answer
   that breaks the constraints (`box_module_inconsistent`) without rewriting it. A `runnable: false` that breaks them
   does not take the module out of the plan
-  ([example](../../daodan/core/delegated_tasks/README.md#the-runnable-task)).
+  ([example](../../daodan/core/delegated_tasks/README.md#the-runnable-task)). In the same way `compose_services` drops an
+  answer that does not fit the list. A wrong module of the list stays on the map, as a relation that a model gave.
 - **Surfaces the dynamic step does not run.** The step explores `web`, `webview` and, where a start states it,
   `desktop`. A module on another surface keeps its surface and gets the gap `ui_execution_deferred:<surface>`. See
   [07 · Run and observe](../architecture/steps/07-run-and-observe.md).

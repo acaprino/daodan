@@ -4,7 +4,7 @@ A delegated task is a question Daodan gives to a tool the person chose, an engin
 agent, always called through Mukade). Daodan builds the input from the analysis records, fixes the JSON schema of the
 answer, checks the answer against the project and keeps the result as a record beside the snapshot. The code gathers
 facts, the model judges, and only a person confirms
-([ADR](../../../docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)). `TASKS` lists `commands`, `runnable`, `hosts` and `stack_review`.
+([ADR](../../../docs/adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)). `TASKS` lists `commands`, `runnable`, `compose_services`, `hosts` and `stack_review`.
 See the [task protocol](../../../docs/architecture/services/ai-task-protocol.md) for the division of
 responsibilities and examples of a single question and a follow-up.
 
@@ -15,7 +15,7 @@ Every task answers with the same record, schema `daodan/box/v1`:
 | Field | Value |
 | --- | --- |
 | `schema` | `daodan/box/v1` |
-| `box` | `commands`, `runnable`, `hosts` or `stack_review` |
+| `box` | `commands`, `runnable`, `compose_services`, `hosts` or `stack_review` |
 | `version` | `Task.version`. The reader treats another version as `missing`. |
 | `state` | `ran`, `stub` or `failed` |
 | `engine` | the name of the engine that answered (`remote`, or a harness such as `claude_code` or `codex`); `null` without one |
@@ -93,7 +93,7 @@ A private `ran` record also becomes stale on any gap outside the task's `settled
 
 ## The `hosts` task
 
-No step asks this task and no view reads its record ([ADR](../../../docs/adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
+No step asks this task and no view reads its record ([ADR](../../../docs/adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
 `daodan delegate hosts <manifest.sqlite>` asks it on request. It requires a fresh, verified snapshot and accepts no
 raw JSON or project root. With no setting (`DAODAN_TASK_HOSTS` or the shared setting) it writes a
 stub. With no eligible site it makes no call. A failed scanner's historical sites stay out.
@@ -264,21 +264,38 @@ input alone. `VERSION` is 10 and the record is `runnable-box.json`.
   `MapService.modules`, `app_view.premap` and the envelope builder (`daodan/core/visual.py`) overlay its
   classifications and description (`provenance: "model"`); an unreadable record in `visual.py` is a gap.
 
+## The `compose_services` task
+
+Which module of the project each Compose service starts, or that the service is somebody else's product
+([ADR](../../../docs/adr/2026-12-28-ask-a-model-which-module-each-compose-service-starts.md)). `VERSION` is 1 and the
+record is `compose-services-box.json`. What it asks, when, and what is dropped are
+[in the page of step 4](../../../docs/architecture/steps/04-find-modules.md#which-module-each-compose-service-starts-compose_services).
+
+- **Input** (`daodan/box/compose-services-input/v1`): `project`; `modules`, one row per module a build tool declares, as
+  `runnable` reads it; `services`, one row per Compose service, with `image`, `build` and `command` as Compose resolved
+  them and `after`, the services it waits for. `at` numbers the modules and the services together, so that the number of
+  a service names no module.
+- **Output**: `services`, each the graph `id` of the service, `whose` (`project` or `others`) and `module`, the graph id
+  of the module it starts or `null`.
+- **Who runs it**: `find_modules` (`FindModules.run`) and `daodan delegate compose_services`. `visual.build_envelope`
+  reads the record.
+
 ## Commands
 
 ```sh
-daodan delegate <commands|runnable|hosts|stack_review> SOURCE [--root DIR] [--engine JSON | --profile ID] [--input | --prompt]
+daodan delegate <commands|runnable|compose_services|hosts|stack_review> SOURCE [--root DIR] [--engine JSON | --profile ID] [--input | --prompt]
 
 daodan delegate commands <manifest.sqlite>            # the record, asked of the set engine and written beside it
 daodan delegate commands <manifest.sqlite> --input    # the input, nothing asked
 daodan delegate commands <manifest.sqlite> --prompt   # the texts of the first calls, nothing asked
 daodan delegate commands input.json --root <project> --engine '{"engine": "claude_code"}'
 daodan delegate runnable <manifest.sqlite> --prompt
+daodan delegate compose_services <manifest.sqlite> --prompt
 daodan delegate hosts <manifest.sqlite> --input
 daodan delegate stack_review <manifest.sqlite> --prompt
 ```
 
-For commands and runnable, `SOURCE` is a manifest (a path ending in `.sqlite`) or an input JSON file (`-` for standard input); an input file's
+For `commands`, `runnable` and `compose_services`, `SOURCE` is a manifest (a path ending in `.sqlite`) or an input JSON file (`-` for standard input); an input file's
 record is printed and not written. `--engine` takes the place of the environment's setting. The exit code is 0 with the
 JSON on standard output, and 2 with the cause on standard error for an unreadable source or setting.
 
@@ -298,7 +315,7 @@ JSON on standard output, and 2 with the cause on standard error for an unreadabl
   A unit with no valid answer is named in `box_modules_unanswered`, and the record is asked again on the next run.
   The [pilot](../../../benchmarks/module-runtime/README.md) measures this variant separately.
 - Tests: `tests/test_boxes.py` (the record, engines, settings and `commands`), `tests/test_box_runnable.py`
-  (`runnable`), `tests/test_box_hosts.py` (`hosts`), `tests/test_box_stack_review.py` (`stack_review`),
-  `tests/test_module_commands.py` (`module_commands`).
+  (`runnable`), `tests/test_box_compose_services.py` (`compose_services`), `tests/test_box_hosts.py` (`hosts`),
+  `tests/test_box_stack_review.py` (`stack_review`), `tests/test_module_commands.py` (`module_commands`).
 - Limits: Secretlint masks the token and key shapes it knows, not a password a project chose. Without Git's listing
   the evidence index holds the snapshot's files only (`box_evidence_partial`).

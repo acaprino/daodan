@@ -139,7 +139,7 @@ An edge also carries a **status**, one of `uncertain`, `declared`, `observed`, `
 edge to or from an `inferred` node is `inferred`. It carries its **generators** too, who produced it: `analysis`,
 `model`, `run`. What each status means, and how status, generators and a link's `origin` differ, is in
 [Candidate and proven links](flows-and-links.md#candidate-and-proven-links). Every edge is made by
-deterministic code, from analysis, from observation, or from a rule or a UI target a model wrote and the code checked;
+deterministic code, from analysis, from observation, or from a rule or an answer a model wrote and the code checked;
 its generators say which ([ADR](../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)).
 
 ### The `attiva` edge
@@ -315,7 +315,9 @@ A correspondence ties nodes of different natures that are the same thing seen fr
 
 - **realized by** (`members`): a system-map node and the files, symbols and stores that realize it. The same file
   can realize more than one node.
-- **runs on** (`on`): a node and what it runs on, for example an application and its device.
+- **runs on** (`on`): a node and what it runs on, for example an application and its device. A module and the
+  [Compose service that starts it](modules.md#the-module-a-compose-service-starts) have the same relation, though both are
+  modules (`codice`).
 
 In a system-map flow, a view at `fisico` puts a hidden node on what it runs on, and a view at `codice` replaces a
 node with those of its files that the flow's links touch. Each node of such a view lists, under `also`, the same

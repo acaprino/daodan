@@ -4,7 +4,7 @@
 
 > **Contract:** [Pipeline contract](../../specs/pipeline-contract.md) ·
 > **Decisions:** [every model through Mukade, harnesses through Vago](../../adr/2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md),
-> [configured AI profiles across non-mechanical steps](../../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md),
+> [configured AI profiles across non-mechanical steps](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md),
 > [code gathers, the model judges, a person confirms](../../adr/2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md),
 > [no edge from a model](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md) ·
 > **Related:** [Secrets and masking](secrets-and-masking.md) · [`daodan.core.delegated_tasks`](../../../daodan/core/delegated_tasks/README.md) ·
@@ -59,8 +59,8 @@ Where the code departs from the [pipeline contract](../../specs/pipeline-contrac
 - **Observation over MCP.** Omitting `run_commands` uses the saved choices or the preselection. Passing
   `preselected` overrides the selection for the pass. Passing `none` skips tests and apps for the pass.
   [Command discovery and build tools](../../overview/safety-model.md#what-runs-by-default) can still run.
-- **Engine inside a step.** `ui_context.ensure`, called by `find_modules`, resolves its own engine
-  (`_runtime_engine`).
+- **Engine inside a step.** `ui_context.ensure` (`_runtime_engine`) and the questions of `FindModules.TASKS`
+  (`delegated_tasks.ensure`), called by `find_modules`, resolve their own engine.
 - **Silent empty answer.** A UI model answer with no valid target and no `ui_model_error` gap is stored as `ran` with
   no targets (`daodan.ui.detect`).
 
@@ -150,6 +150,7 @@ For each touchpoint: where it is, what goes in, what comes out, how it is checke
 | Stack review | On request only: `daodan delegate stack_review` (`CALLS = 64`, guidance on) | masked, numbered questions and sites of one module from the verified Step 4 records | `stack-review-box.json`, which no view reads | schema, then `stack_review.check`: the question's own citations and the sites each decision needs | stub, no calls |
 | [UI detection](#ui-detection-model) | `find_modules` → `ui_context.ensure`; standalone `daodan ui detect` | masked packet of at most 20,000 characters | `ui.json`: targets and proposed starts | `--schema`, `daodan/ui/validate.py` | stub record, gap `ui_model_unavailable` |
 | `runnable` task | `find_modules` → `runnable.ensure` (reused by `module_commands.ensure`), `daodan delegate runnable` | masked module rows | `runnable-box.json`: module category, kind, surfaces, `runnable` and description overlaid on `runtime_stack`, MCP, pre-map view and `visual.build_envelope` | schema, then `runnable.check` | stub record, `box_engine_unavailable` |
+| `compose_services` task | `find_modules` → `compose_services.ensure`, `daodan delegate compose_services` | masked list of the modules and the Compose services, with the repository's name at its origin, or its folder's name where it has none | `compose-services-box.json`: the module each service starts, which `visual.build_envelope` draws as `on` | schema, then `compose_services.check` | stub record, `box_engine_unavailable`. With an engine and no Compose service, no call |
 | Module proposals | MCP `codebase_map_modules(proposals=…)` → `modules.propose` | what the assistant read over MCP (masked) | `proposals.json` (`daodan/module-proposals/v1`) | `module_records.validate_modules` | nothing is proposed |
 | [Command discovery](#command-discovery-task) | `run_and_observe` → `RunAndObserve.discover_commands` when `variant: "commands"`; `daodan delegate commands` | masked unit headers and files | `commands-box.json` | schema, then `commands.check` | stub record, gap `box_engine_unavailable` |
 | [Module planner](#module-planner-variant) | `run_and_observe` → `RunAndObserve.discover_commands` by default whenever an engine is configured, and post-Kiri `module_commands.revise` on failed modules | masked evidence of one module (`FILES:` operational index included), Daodan's base plan, registered guidance, masked Kiri failure report | the planner record: a plan per module | schema, then `module_commands.check` | not selected: the setting names no engine |
@@ -225,10 +226,15 @@ input, calls, output and checks. See [`commands.py`](../../../daodan/core/delega
   `proposed_by: daodan.box.commands`.
 
 The `runnable` task (`runnable.py`, `VERSION = 10`) classifies each module (`category`, `kind`, `surfaces`,
-`runnable`, `description`). In `daodan/` the command line asks it (`daodan delegate runnable <manifest>`, which
-calls `runnable.ensure`), and so does the [module planner](#module-planner-variant) when the `commands` setting
-selects it (`module_commands.ensure`). `visual.py` overlays a record that ran and reports an unreadable or
-incompatible file as a gap.
+`runnable`, `description`). Step 4 asks it (`FindModules.run`), and so do the command line
+(`daodan delegate runnable <manifest>`) and the [module planner](#module-planner-variant) when the `commands` setting
+selects it (`module_commands.ensure`): all call `runnable.ensure`. `visual.py` overlays a record that ran and reports an
+unreadable or incompatible file as a gap.
+
+The `compose_services` task (`compose_services.py`, `VERSION = 1`) says which module of the project each Compose service
+starts, or that the service is somebody else's product. Step 4 asks it after `runnable`, once for the whole project.
+[Its contract and examples](../steps/04-find-modules.md#which-module-each-compose-service-starts-compose_services) are in
+the step's page.
 
 ### Module planner variant
 
@@ -352,8 +358,11 @@ through a rule says `rule: true`; the counts and the gap do not say that rules t
    (`_module_for_root`), it also emits `uses` from the application to that module. The target and its root are the
    model's answer: the three relations are `inferred` with `generators: ["model"]`. A folder the browser explored and
    no target names gets its `applicazione` from the run (`generators: ["run"]`), with no device.
+3. **Compose services.** For each service of `compose-services-box.json` with a module, `visual.build_envelope` emits `on`
+   from that module to the service, `inferred` with `generators: ["model"]`. Its evidence is the service's own line,
+   because the Compose file does not name the module.
 
-Both follow the
+All follow the
 [decision](../../adr/2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)
 that every edge names its generators and is no more certain than the weaker of its two nodes.
 
@@ -378,8 +387,9 @@ No text leaves the machine and no secret check runs.
 | `box_answer_malformed`, `box_item_malformed` | the answer, or one item of it, breaks the schema |
 | `box_commands_dropped` | `commands.check` did not find the command in the project |
 | `box_places_unchecked`, `box_evidence_partial` | no project was given to check against; Git could not list the files outside the snapshot |
+| `box_modules_dropped` | an answer of `runnable` or `compose_services` for something that is not in the list, or a second one for the same thing. For `compose_services` also a module that is not in the list, or one given to somebody else's product |
 | `box_module_inconsistent` | a `runnable` answer contradicts the module taxonomy, or says `false` with no classification; the model's words are kept, and its `false` does not take the module out of the plan |
-| `box_modules_unanswered` | a unit or module no call answered; the record is asked again on the next run |
+| `box_modules_unanswered` | a unit, a module or a Compose service no call answered; the record is asked again on the next run |
 | `ui_model_unavailable`, `ui_runtime_error` | no UI engine is configured; the configured one could not be built |
 | `ui_model_error` | the UI model call failed, its answer was cut, or its prompt could not be masked |
 | `ui_execution_deferred:<surface>` | a detected surface that the dynamic step does not run |
@@ -392,8 +402,8 @@ Kinds are defined in the [gap-kind reference](../../reference/gap-kinds.md).
 - [04 · `find_modules`](../steps/04-find-modules.md) writes `ui.json` and merges module proposals;
   [07 · `run_and_observe`](../steps/07-run-and-observe.md) reads `commands-box.json` and `ui.json` when it plans;
   [08 · `assemble_graph`](../steps/08-assemble-graph.md) reads `flow-rules.json` for the route union.
-- [Views and project file](views-and-project-file.md) builds the envelope from `flow-links.json`, `ui.json` and
-  `runnable-box.json`, and writes `.daodan`.
+- [Views and project file](views-and-project-file.md) builds the envelope from `flow-links.json`, `ui.json`,
+  `runnable-box.json` and `compose-services-box.json`, and writes `.daodan`.
 - [Review](review.md) owns the `senior-review` workflow; [Secrets and masking](secrets-and-masking.md) owns the
   masking of every text named here.
 - [Configuration](../../reference/configuration.md) lists the environment variables; [MCP tools](../../reference/mcp-tools.md)

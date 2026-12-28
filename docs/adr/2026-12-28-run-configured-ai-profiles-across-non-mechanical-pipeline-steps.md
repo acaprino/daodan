@@ -1,7 +1,7 @@
 # Run configured AI profiles across non-mechanical pipeline steps
 
 - **Status:** Accepted
-- **Date:** 2026-12-27
+- **Date:** 2026-12-28
 
 ## Context
 
@@ -34,11 +34,14 @@ was about one of the 638 technologies the tools leave out.
 - **Static mechanical steps make zero model calls.** Steps 1 (`list_files`), 2 (`read_code`), 3 (`recognize_stack`),
   5 (`link_calls`) and 9 (`check_dependencies`) invoke no language model. Step 9 reads only raw `technologies.json` and
   indexer/runtime dependency facts, never model overlays.
-- **Step 4 (`find_modules`) classifies the modules and finds the interfaces, and asks nothing else**
-  (`FindModules.TASKS = ("runnable",)`, `technologies.runtime_stack`, `mcp_service.MapService.modules`, `app_view.premap`,
-  `visual.build_envelope`). `FindModules.run` executes `runnable` (`runnable-box.json`, reused by Step 7 without a second
-  call) and `ui_context.ensure`. Read-time views overlay module category, kind, surfaces, `runnable`, AI description and UI
-  targets, with `provenance: "model"`, while leaving `technologies.json` untouched on disk.
+- **Step 4 (`find_modules`) classifies the modules, says which one each Compose service starts, finds the interfaces, and
+  asks nothing else** (`FindModules.TASKS = ("runnable", "compose_services")`, `technologies.runtime_stack`,
+  `mcp_service.MapService.modules`, `app_view.premap`, `visual.build_envelope`). `FindModules.run` executes `runnable`
+  (`runnable-box.json`, reused by Step 7 without a second call), `compose_services` (`compose-services-box.json`,
+  [its decision](2026-12-28-ask-a-model-which-module-each-compose-service-starts.md)) and `ui_context.ensure`. Read-time
+  views overlay module category, kind, surfaces, `runnable`, AI description and UI targets with `provenance: "model"`, while
+  leaving `technologies.json` untouched on disk. `visual.build_envelope` alone draws the relation of a module to its Compose
+  service, with `generators: ["model"]`.
 - **`hosts` and `stack_review` run only on request** (`daodan delegate hosts`, `daodan delegate stack_review`). No step asks
   them, whatever the settings, and no view reads `hosts-box.json` or `stack-review-box.json`: a record that an earlier
   version left has no effect.
@@ -88,8 +91,8 @@ was about one of the 638 technologies the tools leave out.
 
 - With a model the modules keep their kind and the map its interfaces. The review marks and the suggested technologies are
   gone from the map, the App and `codebase_map_stack`.
-- The kind that `runnable` gives stays as it is: 75 to 79% right with no container, under the 80% of the rule, and 86 to
-  90% on the rows that hold one module. A run in the container has to settle it before a redesign.
+- The kind that `runnable` gives stays as it is. With the facts of the container it is right on 87 to 89% of the modules,
+  over the 80% of the rule, and on 75 to 79% with no container.
 - App, CLI and MCP runs share the same multi-profile engine catalog and produce consolidated module metadata, joined
   route links, `system-map.json`, `flow-cards.json` and `cards.sqlite` in one full pass whenever a profile is selected.
 - `App._follow` reuses fresh `flow-rules.json`, `system-map.json` and cards written by Step 8 without duplicate model
@@ -105,7 +108,8 @@ was about one of the 638 technologies the tools leave out.
 
 ## Evidence
 
-- [What the four model calls of step 4 are worth](../../benchmarks/step4-value/README.md): measured with no container
+- [What the four model calls of step 4 are worth](../../benchmarks/step4-value/README.md), with and without the container
+- [Which module does each service start](../../benchmarks/service-modules/README.md)
 - [AI touchpoints](../architecture/services/ai-touchpoints.md)
 - [04 · `find_modules`](../architecture/steps/04-find-modules.md),
   [06 · `find_entry_points`](../architecture/steps/06-find-entry-points.md),
@@ -119,5 +123,6 @@ was about one of the 638 technologies the tools leave out.
 
 - [Call every model through Mukade CLI and discover harnesses with Vago CLI](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)
 - [Let the commands model choose from an index of files what it reads](2026-12-04-let-the-commands-model-choose-from-an-index-what-it-reads.md)
+- [Ask a model which module each Compose service starts, and draw the answer as a relation](2026-12-28-ask-a-model-which-module-each-compose-service-starts.md)
 - [Make every edge in deterministic code, mark its generators, and keep it no more certain than its nodes](2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)
 - [Separate a model proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)

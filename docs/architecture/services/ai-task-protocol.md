@@ -22,7 +22,7 @@ the proposed role while step 9 still sees exactly the packages the tools found.
 | How do these calls form a flow? | Step 8 can ask for rules and explanations, then verify their references. |
 | Is an installed version affected by an advisory? | Step 9 uses recorded dependency facts and the local advisory catalog. |
 
-[Steps 1, 2, 3, 5 and 9 make no model calls](../../adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
+[Steps 1, 2, 3, 5 and 9 make no model calls](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
 Keep a missing declaration with its reader. Keep an ambiguous interpretation with the step that has the context.
 Daodan alone resolves tool versions, including during corrections.
 

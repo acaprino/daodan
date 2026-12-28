@@ -46,7 +46,7 @@ e non trova archi dovuti alle regole dei collegamenti. Il confronto con
 soltanto con una seconda esecuzione.
 
 **Quando conviene chiedere all’IA?** I passi 1, 2, 3, 5 e 9 restano
-[deterministici](adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
+[deterministici](adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
 Per gli altri, il [protocollo di scambio tramite Mukade](architecture/services/ai-task-protocol.md)
 descrive chi prepara la domanda, quali prove può chiedere il modello e chi controlla la risposta.
 Prima di aggiungere una chiamata, verifichiamo se le prove inviate permettono di correggere un errore noto.
@@ -61,7 +61,7 @@ Per dimostrare uno sblocco serve osservare il passaggio alla schermata successiv
 | 1 · Elenco dei file | Nessuna chiamata. Gli strumenti delimitano i file da acquisire. | Se un file manca, si verifica il perimetro di acquisizione. |
 | 2 · Lettura del codice | Nessuna chiamata. Daodan conserva testo e riferimenti al sorgente. | Le parti illeggibili restano lacune esplicite. |
 | 3 · Riconoscimento dello stack | Nessuna chiamata. Gli strumenti riconoscono tecnologie e dichiarazioni. | La revisione IA si fa solo su richiesta. |
-| 4 · Moduli e interfacce | Classifica i moduli, valuta quali si possono avviare e cerca interfacce. L’esame dei riferimenti a servizi e la revisione dello stack si fanno solo su richiesta. | [Misure e prove mancanti per le quattro funzioni IA](#come-misurare-il-passo-4). |
+| 4 · Moduli e interfacce | Classifica i moduli, valuta quali si possono avviare, dice quale modulo avvia ogni servizio di Compose e cerca interfacce. L’esame dei riferimenti a servizi e la revisione dello stack si fanno solo su richiesta. | [Misure e prove mancanti per le funzioni IA](#come-misurare-il-passo-4). |
 | 5 · Collegamento delle chiamate | Nessuna chiamata al modello. Gli indicizzatori risolvono le destinazioni. | Il passo 7 può osservare una chiamata rimasta incerta. |
 | 6 · Punti di ingresso | Classifica gli ingressi ambigui e propone regole che Daodan controlla. | Manca il conteggio degli ingressi corretti aggiunti e dei falsi positivi rispetto agli strumenti. |
 | 7 · Avvio, test e correzioni | Propone comandi e correzioni dopo un errore in Kiri. La persona sceglie quali eseguire. | [Tre confronti su cinque progetti](../benchmarks/minimum-product/pilot.md#d193-on-23-december-2026) hanno dato zero obiettivi recuperati e zero persi. In 10 visite assistite su 15 è rimasto il piano di base. |
@@ -87,7 +87,8 @@ e mantiene gli avvii previsti.
 | Funzione IA | Cosa sappiamo | Prova che manca |
 | --- | --- | --- |
 | Interfacce (`daodan.ui`) | Nella [misura del 27 dicembre](../benchmarks/step4-value/README.md#result), su 40 progetti e tre ripetizioni, porta le interfacce giuste da 5 a 33, 32 e 33. Ne perde una. | Provare una variante sul solo caso che sbaglia, gli esempi di una libreria chiamati interfacce. Contare per piattaforma. Verificare quanti comandi aprono l’interfaccia attesa al passo 7. Ripetere con i dati del container. |
-| Ruolo e avviabilità (`runnable`) | Nella stessa misura la selezione tiene 19, 22 e 21 dei 22 moduli che si avviano e toglie 28, 28 e 30 dei 35 che non si avviano. Il tipo del modulo è giusto nel 75%, 79% e 79% delle risposte. Un terzo degli errori è un `workspace` chiamato `app`. | Confrontare tre righe per il tipo: quelle di oggi, quelle con i dati del container, quelle con i moduli figli elencati per i contenitori. |
+| Ruolo e avviabilità (`runnable`) | Nella stessa misura la selezione tiene 19, 22 e 21 dei 22 moduli che si avviano e toglie 28, 28 e 30 dei 35 che non si avviano. Il tipo del modulo è giusto nell'87–89% delle risposte con i dati del container ([misura](../benchmarks/step4-value/README.md#in-the-container)), nel 75–79% senza. | Nessuno per il tipo: la richiesta resta com'è. |
+| Servizi di Compose (`compose_services`) | Il passo 4 chiede quale modulo avvia ogni servizio, o se è un prodotto di altri, e la mappa lo mostra con una relazione dal modulo al servizio. Il 28 dicembre 2026, su 40 progetti mai visti, il modello Janura è giusto su 172, 171 e 168 servizi di 183, la migliore delle due regole senza modello su 162 ([misura](../benchmarks/service-modules/README.md)). | Provarla in una corsa vera nel container, dove i dati dei servizi vengono da Compose. |
 | Tecnologie per modulo (`stack_review`) | Su 254 progetti gli strumenti lasciano fuori 638 tecnologie e nessuna domanda inviata ne nomina una. Nei [dati storici](../benchmarks/stack-review/README.md#which-errors-reach-the-model) 1 errore su 132 era arrivato al modello. Il difetto è nella domanda. Dal 27 dicembre l’analisi non lo chiama, si chiede a mano. | Confrontare le domande di oggi con domande costruite dalle tecnologie mancanti, con le prove dell’incrocio fra pacchetti dichiarati e indice. L’incrocio corregge 6 errori su 18 in un progetto, con un indice parziale: servono indici completi. |
 | Riferimenti a servizi (`hosts`) | La risposta arriva solo allo strumento MCP dello stack e alla riga di comando: mappa e App non la mostrano. La richiesta porta sei campi senza codice. Dal 27 dicembre l’analisi non lo chiama, si chiede a mano. | Confrontare tre richieste: i sei campi, la chiamata con le righe che dichiarano i nomi usati, e la stessa con i valori dei file di configurazione. Mostrare la risposta a chi usa Daodan. Vedi il [piano su indirizzi e connessioni](plans/indirizzi-e-connessioni.md). |
 

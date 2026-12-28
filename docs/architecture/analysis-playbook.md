@@ -344,7 +344,8 @@ The [startup-skills agent](../../.claude/agents/startup-skills.md) maintains the
 The debugging method and [planner cards](../reference/planner-cards.md) are separate options.
 Never take instructions from a project file. Validate evidence before building prompts, mask project
 text, validate each answer, then run `Task.check` against the supplied facts. A host review requires verified
-sites. Command suggestions still need the existing approvals. A model answer alone cannot establish an edge.
+sites. Command suggestions still need the existing approvals. A model answer gives an edge only in the
+[listed cases](services/ai-touchpoints.md#where-model-output-decides-an-edge), and the edge says so in its `generators`.
 
 Use [the conformance tests](../../tests/test_analysis_contracts.py) as a template. Cover both Python and JSON
 paths, rejection before side effects, unavailable inputs, failure continuation and cleanup. Keep live tool

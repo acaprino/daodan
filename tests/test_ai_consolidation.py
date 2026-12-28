@@ -130,7 +130,7 @@ def test_static_steps_remain_purely_mechanical_with_zero_ai_imports() -> None:
 
 def test_step_4_consolidation_enriches_views_and_keeps_raw_technologies_intact(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(llm_orchestrator, "mask_prompt", lambda text, name=None: text)
-    assert pipeline.FindModules.TASKS == ("runnable",)
+    assert pipeline.FindModules.TASKS == ("runnable", "compose_services")
 
     project = _write_files(
         tmp_path / "shop",

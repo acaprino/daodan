@@ -555,6 +555,22 @@ def test_the_services_a_step_starts_are_units_of_the_file_compose_reads_for_it()
         assert [(unit["manifest"], unit["name"]) for unit in out["facts"]["units"]] == [("ci/compose.ci.yml", "db")]
 
 
+def test_a_value_of_a_step_that_the_secret_check_hides_in_the_workflow_is_its_name_in_the_unit():
+    """Compose writes the values of the step's environment where the file has their names, and the unit goes to a model:
+    without its name nothing says that the value is a secret. The other values stay."""
+    plain, dollar = "0123456789abcdef" * 2, "0123456789$abcdef" * 2
+    env = {"DB_PASSWORD": plain, "JWT_SECRET": dollar, "REGISTRY": "registry.example"}
+    model = {"api": {"image": f"registry.example/{plain}/api:1", "build": {"context": f"https://{plain}@git.example/shop.git"},
+                     "entrypoint": ["serve"], "command": ["--key", dollar.replace("$", "$$"), f"--db={plain}"]}}
+    files = {"compose.yaml": "services:\n  api:\n    build: api\n"}
+    context = SimpleNamespace(inventory=SimpleNamespace(files=sorted(files), text=files.get),
+                              stated={"compose": [{**UP, "env": env}]})
+    [unit] = compose.read(context, compose.commands(context)[:1], [{
+        "returncode": 0, "stdout": json.dumps({"services": model}), "stderr": "", "root": "/work"}])["facts"]["units"]
+    assert unit["image"] == "registry.example/${DB_PASSWORD}/api:1" and "${DB_PASSWORD}@git.example" in unit["build"]["context"]
+    assert (unit["entrypoint"], unit["command"]) == (["serve"], ["--key", "${JWT_SECRET}", "--db=${DB_PASSWORD}"])
+
+
 def test_a_tracked_env_value_in_compose_s_words_for_a_step_is_its_name():
     """Compose's error and its warnings for a step name a tracked .env's value by its placeholder: the gap says
     `${NAME}`, as it does for a project's file."""

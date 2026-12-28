@@ -42,7 +42,7 @@ contract (`ui_context.proposed_starts`, `dynamic.app.plan`), the coherent-exclus
 `runnable.units`, the engine-aware UI cache key (`ui_context._inputs_digest`) and the separation of
 supplied link rules from analysis-requested rules (`graph_consolidation._current_rules`, `flows.load_rules`).
 The remaining points below are proposed and, once implemented, replace the module-step placement in
-[Run configured AI profiles across non-mechanical pipeline steps](2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
+[Run configured AI profiles across non-mechanical pipeline steps](2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md).
 
 - **Preserve the complete graph on disk and make module discovery purely mechanical.** `ListFiles`,
   `ReadCode`, `RecognizeStack`, `FindModules`, `LinkCalls` and `CheckDependencies` invoke no language
@@ -64,9 +64,10 @@ The remaining points below are proposed and, once implemented, replace the modul
     tools miss, with the evidence of the deterministic index cross-check; for addresses, the call with
     the lines that declare the interpolated names and the values of configuration files. The answer
     on addresses is shown to the person: today only the MCP stack tool and the command line return it.
-  - The kind `runnable` gives a module is right in 75% to 79% of the answers: the rows of today, the
-    rows with the container's facts and the rows that list the child modules of a container are
-    compared, and the best one is sent.
+  - The kind `runnable` gives a module is right in 87% to 89% of the answers on the rows of the container,
+    against 75% to 79% without it, so its question stays as it is.
+  - `compose_services.ensure` runs here too. It reads what Compose resolved and the names of the modules,
+    so the later place changes nothing in its question.
 - **Keep every model task and measure its request.** The owner's rule of 27 December 2026: that a
   model answers a task is not in question. A measure never ends in removing a task: it compares
   variants of context and of question on the same projects, with the rule written before the counts,
@@ -148,7 +149,7 @@ The remaining points below are proposed and, once implemented, replace the modul
 
 ## Related
 
-- [Run configured AI profiles across non-mechanical pipeline steps](2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
+- [Run configured AI profiles across non-mechanical pipeline steps](2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
 - [Let a UI model speak only for the interfaces it names](2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md)
 - [Share a single structured model call across analysis tasks](2026-12-27-share-structured-model-calls-across-analysis-tasks.md)
 - [Give each graph algorithm one named implementation](2026-12-11-give-each-graph-algorithm-one-named-implementation.md)

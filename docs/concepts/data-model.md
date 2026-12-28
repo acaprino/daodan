@@ -25,7 +25,8 @@ project files
 snapshot/manifest.sqlite ── file inventory, then every file as read (symbols, references, imports)
    │
    ├─ 3 recognize_stack ──► stack.json
-   ├─ 4 find_modules ─────► premap.json, modules.json (+ modules.md) ─► technologies.json ─► ui.json
+   ├─ 4 find_modules ─────► premap.json, modules.json (+ modules.md) ─► technologies.json ─► runnable-box.json,
+   │                         compose-services-box.json ─► ui.json
    ├─ 5 link_calls ───────► engine-edges.sqlite (+ engine-report.json, engine-pass.log)
    ├─ 6 find_entry_points ► entry-points.json
    ├─ 7 run_and_observe ──► commands-box.json, observed edges in engine-edges.sqlite, observed-controls.json
@@ -93,7 +94,8 @@ All paths are relative to `runs/<run-id>/snapshot/` unless they start with anoth
 | `entry-points.json` | JSON `daodan/entry-points/v1` | Step 6 `find_entry_points` (`entry_points.ensure`) | The links, the envelope, the App's entry list | Where flows start: the routes and pages the frameworks' own tools report, bound to functions of the snapshot |
 | `security.json` | JSON `daodan/security/v1` | Step 9 replaces it atomically | The person reviewing the [dependency check](../architecture/steps/09-check-dependencies.md) | Exact matches, unresolved requests, registry tags, release notices, catalog status and coverage gaps |
 | `commands-box.json` | JSON box | Step 7, before it runs anything (the delegated task `commands`) | Step 7, the plan | The start and test commands the task checked or proposed; a stub when no engine is set |
-| `runnable-box.json` | JSON box | The delegated task `runnable` (`daodan delegate runnable`) | The envelope | Per module, its category, kind, surfaces and whether it runs |
+| `runnable-box.json` | JSON box | Step 4 (the delegated task `runnable`) | Step 7, the envelope | Per module, its category, kind, surfaces and whether it runs |
+| `compose-services-box.json` | JSON box | Step 4 (the delegated task `compose_services`) | The envelope | Per Compose service, whether it starts something of the project, and which module |
 | `observed-controls.json` | JSON | Step 7, when it explores an app in a browser (`observed_entries.write`) | The links, the envelope | Per explored app, the pages opened and the controls pressed |
 | `model-calls.jsonl` | JSON lines | Every structured model call (`delegated_tasks.turn`) | Nothing yet; it is there to read what a run cost | One line per Mukade process: task, attempt, how it ended, elapsed time, and the tokens and cost the reply gave. No text of the project or of the model |
 | `pipeline-events.jsonl` | JSON lines | The event bus of the pipeline (`pipeline.events`) | The App's and the explorer's live view, `pipeline.runtime` | The journal: one line per event (`step.started`, `step.finished`, `step.skipped`, `gap`, `graph.ready`, ...) |

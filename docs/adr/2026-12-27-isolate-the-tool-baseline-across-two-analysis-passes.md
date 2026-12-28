@@ -61,7 +61,7 @@ launch. No efficacy gain or default activation follows from this proposal.
 
 ## Related
 
-- [Run configured AI profiles across non-mechanical steps](2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
+- [Run configured AI profiles across non-mechanical steps](2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
 - [Build every edge in deterministic code](2026-12-12-make-every-edge-in-deterministic-code-mark-its-generators-and-keep-it-no-more-certain-than-its-nodes.md)
 - [Separate a proposal from permission to run it](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
 - [Share a single structured model call across analysis tasks](2026-12-27-share-structured-model-calls-across-analysis-tasks.md)

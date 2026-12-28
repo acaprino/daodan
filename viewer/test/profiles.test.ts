@@ -83,6 +83,7 @@ test('profile helpers normalize, reconcile, format options, params, edge labels 
   assert.equal(proofLabel('declared'), 'dichiarata');
   assert.match(proofLabel('confirmed', false, ['analysis', 'run']), /osservazioni in esecuzione/);
   assert.match(proofLabel('confirmed', false, ['model']), /regola proposta da IA/);
+  assert.equal(proofLabel('inferred', false, ['model']), 'proposta dell’IA');
   assert.equal(proofLabel('confirmed', false, ['analysis']), '');
   assert.deepEqual([divergenceSummary(undefined), divergenceSummary(0), divergenceSummary(1), divergenceSummary(2)], [null, null, '1 divergenza', '2 divergenze']);
 });
