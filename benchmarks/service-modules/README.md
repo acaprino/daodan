@@ -72,7 +72,21 @@ relation to an entry (`web` starts module 1, `db` is of others) and never takes 
 
 ## Result
 
-The questions on the 40 projects are not asked yet.
+28 December 2026, 40 projects, 183 services, the Janura model. **The question enters Step 4**: in all three repetitions it is right on more
+services than the better rule, and on more than 90%.
+
+| Right on | Repetition 1 | Repetition 2 | Repetition 3 |
+| --- | ---: | ---: | ---: |
+| The question | 172 (94%) | 171 (93%) | 168 (92%) |
+| The rule on the names | 162 (89%) | 162 | 162 |
+| The rule on the folders | 146 (80%) | 146 | 146 |
+
+- **What it adds.** Over the rule on the names the question gains 8 services of 183. It is better in 7 projects, worse in 4 and equal in 29.
+- **What it costs.** 4 seconds and about 1,050 tokens a project, read and written. No answer was lost.
+- **Where it is wrong.** Nine services are wrong in all three repetitions. `otel-demo` builds in its own folders the products of others
+  (`frontend-proxy` is Envoy), and the model says that they are the project's. `simplenote-electron` runs its own source on a stock `node`
+  image, and the model says that it is of others. For `web` of `opengym` the list of what is right says the root module, the model says the
+  frontend.
 
 ## Limits
 
