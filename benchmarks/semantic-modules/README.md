@@ -2,7 +2,8 @@
 
 ## Status
 
-The question, the measure and the rule are fixed on 28 December 2026. The answers on the eight projects of the test are not asked yet.
+Measured on 28 December 2026, with the rule published before any verdict. `every` is the request, from the names of the files alone, and the
+map can draw its list as it is. Nothing in `daodan/` asks it yet.
 
 ## Question
 
@@ -165,7 +166,76 @@ answers, the seconds and the tokens.
 
 ## Result
 
-Not asked yet.
+28 December 2026, 8 projects never seen before, 135 written modules, the Janura model. **The names of the files are enough, and the question
+must ask for every responsibility.** `every` shows 76% of the written modules, 64% as one box and 12% in parts, and 93% of its boxes are
+right.
+
+**Example.** In `flame` the bookmarks are in the pages of the client, in its store, in the controllers, the models and the routes of the
+server: 39 files in 14 folders. The model answers `Bookmarks` with the words `bookmark` and `bookmarks`. The program finds 26 files with
+them, all right, across client and server. All three repetitions show the module.
+
+### The rule, point by point
+
+1. **The request: `every`.** From the cheapest to the dearest, `one` scores 62.2, `one-declares` 65.5, `every` 75.6, `every-uses` 78.2,
+   `every-groups` 77.7 and `every-declares` 75.0. Only `every` passes the one that stands before it, by 13.4 points and in 5 projects of 8.
+2. **What to show: nothing beside the names.** On `every` the graph adds 2.6 points, in 4 projects. The groups of files add 2.2, in 3. The
+   declared names take 0.6 away. On `one` the declared names add 3.2 points, in 3 projects.
+3. **The picture is drawn.** It costs 2.5 points: 15 boxes a project on average in place of 25, and 78% of them right.
+4. **The map draws the list as it is.** It shows 76% of the written modules, where two thirds were asked, and 93% of its boxes are right,
+   where 85% was asked.
+
+**How firm point 1 is.** `every` passes in exactly 5 projects. Without any one of those five the same rule takes `every-uses`, never `one`.
+The two are 2.6 points apart. With the graph the three repetitions are also steadier: 78.5, 78.1 and 78.0. The choice that is firm is the
+long list against the one picture. The graph is a small gain that this test does not prove.
+
+### Every repetition
+
+| Way | There, of 135 | In parts | In a wider one | Boxes | Right | F1 | Files placed | Misplaced | Seconds | Tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `one` | 68, 71, 66 | 4, 11, 3 | 42, 29, 45 | 107, 125, 107 | 78, 86, 79% | 61.1, 65.4, 60.3 | 73, 73, 71% | 11, 12, 17% | 133 | 13,753 |
+| `one-declares` | 76, 75, 68 | 5, 2, 7 | 30, 31, 38 | 112, 118, 117 | 83, 85, 81% | 67.1, 67.1, 62.2 | 73, 74, 66% | 10, 12, 15% | 132 | 15,404 |
+| `every` | 92, 91, 76 | 14, 22, 13 | 6, 8, 6 | 193, 225, 164 | 95, 90, 94% | 79.3, 77.0, 70.4 | 66, 71, 69% | 12, 13, 7% | 159 | 15,442 |
+| `every-uses` | 91, 91, 89 | 22, 17, 19 | 3, 7, 6 | 235, 209, 237 | 94, 93, 95% | 78.5, 78.1, 78.0 | 65, 62, 65% | 11, 14, 8% | 149 | 16,204 |
+| `every-groups` | 97, 93, 84 | 13, 18, 19 | 3, 3, 8 | 211, 230, 199 | 94, 90, 91% | 81.4, 77.9, 73.9 | 66, 64, 63% | 14, 13, 10% | 161 | 16,627 |
+| `every-declares` | 94, 73, 90 | 24, 13, 18 | 2, 3, 8 | 226, 166, 236 | 93, 92, 91% | 79.8, 68.2, 77.0 | 65, 65, 61% | 17, 13, 16% | 167 | 18,335 |
+| `every+picture` | 96, 98, 86 | 10, 15, 3 | 8, 8, 6 | 122, 121, 104 | 81, 73, 80% | 75.8, 72.7, 70.9 | 69, 73, 70% | 10, 11, 6% | 203 | 19,821 |
+
+Seconds and tokens are means for a project, read and written, with the lost answers. The median project takes 110 seconds with `every`. The
+largest, `atuin`, takes 407.
+
+### Every project
+
+Mean F1 of the three repetitions.
+
+| Way | flame | auto-dark-mode | atuin | robot-shop | kotaemon | pywebview-lib | postgrest | pake |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `one` | 83 | 40 | 61 | 96 | 67 | 70 | 58 | 43 |
+| `one-declares` | 80 | 59 | 67 | 94 | 60 | 64 | 55 | 57 |
+| `every` | 79 | 70 | 54 | 89 | 77 | 75 | 76 | 83 |
+| `every-uses` | 89 | 69 | 76 | 93 | 71 | 77 | 75 | 80 |
+| `every-groups` | 79 | 73 | 79 | 86 | 83 | 75 | 67 | 79 |
+| `every-declares` | 81 | 72 | 49 | 88 | 85 | 71 | 75 | 78 |
+| `every+picture` | 77 | 70 | 44 | 84 | 77 | 78 | 75 | 74 |
+
+`atuin` is low for `every` because one of its three lists was lost. The other two score 83 and 78.
+
+### What else the test says
+
+- **What no folder says.** 104 of the 135 written modules have files in more than one folder, 32 in six or more. Counting only the files, a
+  written module is found when a box and the module share more than half of what they hold together. So counted, the folders by themselves
+  find 32 modules of 135 with 603 boxes, 12% of them right. `every` finds 57, 57 and 48, with 40% of its boxes right.
+- **The names are better than the files behind them.** By meaning `every` shows 76% of the modules, by files 40%. A box gets the files that
+  carry its words. Of the files of the written modules, 69% end in the right box, 11% in another and 20% in none.
+- **What it misses.** 14 of the 135 modules never show, whole or in parts. Two stand in a folder that the first question put apart:
+  `gallery/` of `pake` always, `load-gen/` of `robot-shop` twice. Nine are one or two files, often with a general name: the tray icon of
+  `auto-dark-mode` is in `Service.cs`, the activation shortcut of `pake` in `setup.rs`.
+- **What it adds.** 36 of the 582 boxes are no written module. Most are plumbing with a name of its own: starting up, translations, logging,
+  file storage. Seven more hold several written modules.
+- **The list changes when it is asked again.** On the seven projects with no lost list, 77 of the 111 written modules show in all three
+  repetitions, 21 in one or two, 13 in none. A list has to be kept and brought up to date, not asked anew at each analysis.
+- **Lost answers.** 191 of the 192 answers are there. Two lists of 144 were lost twice, both on `atuin`: `every` in repetition 3, so its
+  picture could not be asked, and `every-declares` in repetition 2. Four more first answers were lost and came at the second call.
+- **The second judge.** On 56 lists and 2,678 entries Cohen's kappa is 0.95 on the verdict, 0.96 on `there` and 0.94 on `right`.
 
 ## Limits
 
