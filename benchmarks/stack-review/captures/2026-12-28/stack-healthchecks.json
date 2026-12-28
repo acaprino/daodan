@@ -1,0 +1,3643 @@
+{
+  "A": {
+    "calls": [
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "model_partial",
+            "paths": [
+              "docker/docker-compose.yml"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "db",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "postgresql",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "conflict"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "service db image postgres:16 declared at L5",
+            "id": 1,
+            "kind": "configuration",
+            "line": 6,
+            "path": "docker/docker-compose.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 7,
+            "kind": "code_outside_units",
+            "paths": [
+              "hc/integrations/ntfy/static/js",
+              "hc/integrations/po/static/js",
+              "hc/integrations/signal/static/js"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/tests.yml",
+              "docker/docker-compose.yml"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "project",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "postgresql",
+            "component": false,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "conflict"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "python",
+            "component": false,
+            "evidence": [
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pip",
+            "component": false,
+            "evidence": [
+              8,
+              9,
+              10
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "docker",
+            "component": false,
+            "evidence": [
+              11,
+              12,
+              13
+            ],
+            "id": 4,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "mypy",
+            "component": false,
+            "evidence": [
+              14
+            ],
+            "id": 5,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "django",
+            "component": false,
+            "evidence": [
+              15
+            ],
+            "id": 6,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pydantic",
+            "component": false,
+            "evidence": [
+              16
+            ],
+            "id": 7,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:actions/checkout",
+            "component": true,
+            "evidence": [
+              17,
+              18,
+              19,
+              20
+            ],
+            "id": 8,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:python",
+            "component": true,
+            "evidence": [
+              21,
+              22,
+              23
+            ],
+            "id": 9,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:ubuntu",
+            "component": true,
+            "evidence": [
+              24,
+              25,
+              26,
+              27
+            ],
+            "id": 10,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "service db image postgres:16 declared at L5",
+            "id": 1,
+            "kind": "configuration",
+            "line": 6,
+            "path": "docker/docker-compose.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package psycopg",
+            "id": 2,
+            "kind": "declaration",
+            "line": 8,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 4,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 5,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "package python",
+            "id": 6,
+            "kind": "declaration",
+            "line": 1,
+            "path": "docker/Dockerfile",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "file requirements.txt",
+            "id": 7,
+            "kind": "filename",
+            "line": null,
+            "path": "requirements.txt",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import pip install",
+            "id": 8,
+            "kind": "source",
+            "line": 25,
+            "path": ".github/workflows/coverage.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import pip install",
+            "id": 9,
+            "kind": "source",
+            "line": 25,
+            "path": ".github/workflows/mypy.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import pip install",
+            "id": 10,
+            "kind": "source",
+            "line": 52,
+            "path": ".github/workflows/tests.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package docker/login-action",
+            "id": 11,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/publish_docker_image.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "file Dockerfile",
+            "id": 12,
+            "kind": "filename",
+            "line": null,
+            "path": "docker/Dockerfile",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "file docker-compose.yml",
+            "id": 13,
+            "kind": "filename",
+            "line": null,
+            "path": "docker/docker-compose.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package mypy",
+            "id": 14,
+            "kind": "declaration",
+            "line": 5,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package django",
+            "id": 15,
+            "kind": "declaration",
+            "line": 2,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pydantic",
+            "id": 16,
+            "kind": "declaration",
+            "line": 10,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 17,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 18,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 19,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/publish_docker_image.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 20,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 21,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 22,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 23,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 24,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 25,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 26,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/publish_docker_image.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 27,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      }
+    ],
+    "gaps": [],
+    "guidance": [
+      "acquire-codebase-knowledge",
+      "meta-config-stack-detect",
+      "stack-detection"
+    ],
+    "schema": "daodan/box/stack-review-input/v1"
+  },
+  "B": {
+    "calls": [
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "model_partial",
+            "paths": [
+              "docker/docker-compose.yml"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "db",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "postgresql",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "conflict"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "service db image postgres:16 declared at L5",
+            "id": 1,
+            "kind": "configuration",
+            "line": 6,
+            "path": "docker/docker-compose.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 7,
+            "kind": "code_outside_units",
+            "paths": [
+              "hc/integrations/ntfy/static/js",
+              "hc/integrations/po/static/js",
+              "hc/integrations/signal/static/js"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/tests.yml",
+              "docker/docker-compose.yml"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "project",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "postgresql",
+            "component": false,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "conflict"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "python",
+            "component": false,
+            "evidence": [
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pip",
+            "component": false,
+            "evidence": [
+              8,
+              9,
+              10
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "docker",
+            "component": false,
+            "evidence": [
+              11,
+              12,
+              13
+            ],
+            "id": 4,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "mypy",
+            "component": false,
+            "evidence": [
+              14
+            ],
+            "id": 5,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "django",
+            "component": false,
+            "evidence": [
+              15
+            ],
+            "id": 6,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pydantic",
+            "component": false,
+            "evidence": [
+              16
+            ],
+            "id": 7,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:actions/checkout",
+            "component": true,
+            "evidence": [
+              17,
+              18,
+              19,
+              20
+            ],
+            "id": 8,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:python",
+            "component": true,
+            "evidence": [
+              21,
+              22,
+              23
+            ],
+            "id": 9,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:ubuntu",
+            "component": true,
+            "evidence": [
+              24,
+              25,
+              26,
+              27
+            ],
+            "id": 10,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:django-stubs-ext",
+            "component": true,
+            "evidence": [
+              28,
+              29
+            ],
+            "id": 11,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:pyotp",
+            "component": true,
+            "evidence": [
+              30,
+              31
+            ],
+            "id": 12,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:time-machine",
+            "component": true,
+            "evidence": [
+              32,
+              33
+            ],
+            "id": 13,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:segno",
+            "component": true,
+            "evidence": [
+              34,
+              35
+            ],
+            "id": 14,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:minio",
+            "component": true,
+            "evidence": [
+              36,
+              37
+            ],
+            "id": 15,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:statsd",
+            "component": true,
+            "evidence": [
+              38,
+              39
+            ],
+            "id": 16,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:minismtpd",
+            "component": true,
+            "evidence": [
+              40,
+              41
+            ],
+            "id": 17,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:cronsim",
+            "component": true,
+            "evidence": [
+              42,
+              43
+            ],
+            "id": 18,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:oncalendar",
+            "component": true,
+            "evidence": [
+              44,
+              45
+            ],
+            "id": 19,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:pygments",
+            "component": true,
+            "evidence": [
+              46,
+              47
+            ],
+            "id": 20,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:markdown",
+            "component": true,
+            "evidence": [
+              48,
+              49
+            ],
+            "id": 21,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "service db image postgres:16 declared at L5",
+            "id": 1,
+            "kind": "configuration",
+            "line": 6,
+            "path": "docker/docker-compose.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package psycopg",
+            "id": 2,
+            "kind": "declaration",
+            "line": 8,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 4,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 5,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "package python",
+            "id": 6,
+            "kind": "declaration",
+            "line": 1,
+            "path": "docker/Dockerfile",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "file requirements.txt",
+            "id": 7,
+            "kind": "filename",
+            "line": null,
+            "path": "requirements.txt",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import pip install",
+            "id": 8,
+            "kind": "source",
+            "line": 25,
+            "path": ".github/workflows/coverage.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import pip install",
+            "id": 9,
+            "kind": "source",
+            "line": 25,
+            "path": ".github/workflows/mypy.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import pip install",
+            "id": 10,
+            "kind": "source",
+            "line": 52,
+            "path": ".github/workflows/tests.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package docker/login-action",
+            "id": 11,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/publish_docker_image.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "file Dockerfile",
+            "id": 12,
+            "kind": "filename",
+            "line": null,
+            "path": "docker/Dockerfile",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "file docker-compose.yml",
+            "id": 13,
+            "kind": "filename",
+            "line": null,
+            "path": "docker/docker-compose.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package mypy",
+            "id": 14,
+            "kind": "declaration",
+            "line": 5,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package django",
+            "id": 15,
+            "kind": "declaration",
+            "line": 2,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pydantic",
+            "id": 16,
+            "kind": "declaration",
+            "line": 10,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 17,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 18,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 19,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/publish_docker_image.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 20,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 21,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 22,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 23,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 24,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 25,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 26,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/publish_docker_image.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 27,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package django-stubs-ext",
+            "id": 28,
+            "kind": "source",
+            "line": null,
+            "path": "hc/accounts/admin.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package django-stubs-ext",
+            "id": 29,
+            "kind": "declaration",
+            "line": 4,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package pyotp",
+            "id": 30,
+            "kind": "source",
+            "line": null,
+            "path": "hc/accounts/forms.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pyotp",
+            "id": 31,
+            "kind": "declaration",
+            "line": 12,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package time-machine",
+            "id": 32,
+            "kind": "source",
+            "line": null,
+            "path": "hc/accounts/tests/test_profile_model.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package time-machine",
+            "id": 33,
+            "kind": "declaration",
+            "line": 7,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package segno",
+            "id": 34,
+            "kind": "source",
+            "line": null,
+            "path": "hc/accounts/views.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package segno",
+            "id": 35,
+            "kind": "declaration",
+            "line": 13,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package minio",
+            "id": 36,
+            "kind": "source",
+            "line": null,
+            "path": "hc/api/management/commands/pruneobjects.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package minio",
+            "id": 37,
+            "kind": "declaration",
+            "line": 4,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package statsd",
+            "id": 38,
+            "kind": "source",
+            "line": null,
+            "path": "hc/api/management/commands/sendalerts.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package statsd",
+            "id": 39,
+            "kind": "declaration",
+            "line": 14,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package minismtpd",
+            "id": 40,
+            "kind": "source",
+            "line": null,
+            "path": "hc/api/management/commands/smtpd.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package minismtpd",
+            "id": 41,
+            "kind": "declaration",
+            "line": 6,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package cronsim",
+            "id": 42,
+            "kind": "source",
+            "line": null,
+            "path": "hc/api/models.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package cronsim",
+            "id": 43,
+            "kind": "declaration",
+            "line": 1,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package oncalendar",
+            "id": 44,
+            "kind": "source",
+            "line": null,
+            "path": "hc/api/models.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package oncalendar",
+            "id": 45,
+            "kind": "declaration",
+            "line": 7,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package pygments",
+            "id": 46,
+            "kind": "source",
+            "line": null,
+            "path": "hc/front/management/commands/pygmentize.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pygments",
+            "id": 47,
+            "kind": "declaration",
+            "line": 6,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package markdown",
+            "id": 48,
+            "kind": "source",
+            "line": null,
+            "path": "hc/front/management/commands/render_docs.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package markdown",
+            "id": 49,
+            "kind": "declaration",
+            "line": 3,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "detail": "4 questions left out by the budget of 64 calls of 12000 characters",
+        "kind": "box_stack_review_questions_skipped"
+      }
+    ],
+    "guidance": [
+      "acquire-codebase-knowledge",
+      "meta-config-stack-detect",
+      "stack-detection"
+    ],
+    "schema": "daodan/box/stack-review-input/v1"
+  },
+  "C": {
+    "calls": [
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "model_partial",
+            "paths": [
+              "docker/docker-compose.yml"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "db",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "postgresql",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "conflict"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "service db image postgres:16 declared at L5",
+            "id": 1,
+            "kind": "configuration",
+            "line": 6,
+            "path": "docker/docker-compose.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 7,
+            "kind": "code_outside_units",
+            "paths": [
+              "hc/integrations/ntfy/static/js",
+              "hc/integrations/po/static/js",
+              "hc/integrations/signal/static/js"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/tests.yml",
+              "docker/docker-compose.yml"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "project",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "postgresql",
+            "component": false,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "conflict"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "python",
+            "component": false,
+            "evidence": [
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pip",
+            "component": false,
+            "evidence": [
+              8,
+              9,
+              10
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "docker",
+            "component": false,
+            "evidence": [
+              11,
+              12,
+              13
+            ],
+            "id": 4,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "mypy",
+            "component": false,
+            "evidence": [
+              14
+            ],
+            "id": 5,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "django",
+            "component": false,
+            "evidence": [
+              15
+            ],
+            "id": 6,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pydantic",
+            "component": false,
+            "evidence": [
+              16
+            ],
+            "id": 7,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:actions/checkout",
+            "component": true,
+            "evidence": [
+              17,
+              18,
+              19,
+              20
+            ],
+            "id": 8,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:python",
+            "component": true,
+            "evidence": [
+              21,
+              22,
+              23
+            ],
+            "id": 9,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:ubuntu",
+            "component": true,
+            "evidence": [
+              24,
+              25,
+              26,
+              27
+            ],
+            "id": 10,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:django-stubs-ext",
+            "component": true,
+            "evidence": [
+              28,
+              29,
+              30
+            ],
+            "id": 11,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:time-machine",
+            "component": true,
+            "evidence": [
+              31,
+              32
+            ],
+            "id": 12,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:pyotp",
+            "component": true,
+            "evidence": [
+              33,
+              34
+            ],
+            "id": 13,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:segno",
+            "component": true,
+            "evidence": [
+              35,
+              36
+            ],
+            "id": 14,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:minio",
+            "component": true,
+            "evidence": [
+              37,
+              38,
+              39,
+              40
+            ],
+            "id": 15,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:statsd",
+            "component": true,
+            "evidence": [
+              41,
+              42,
+              43,
+              44
+            ],
+            "id": 16,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:minismtpd",
+            "component": true,
+            "evidence": [
+              45,
+              46
+            ],
+            "id": 17,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:cronsim",
+            "component": true,
+            "evidence": [
+              47,
+              48
+            ],
+            "id": 18,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "service db image postgres:16 declared at L5",
+            "id": 1,
+            "kind": "configuration",
+            "line": 6,
+            "path": "docker/docker-compose.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package psycopg",
+            "id": 2,
+            "kind": "declaration",
+            "line": 8,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 4,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 5,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "package python",
+            "id": 6,
+            "kind": "declaration",
+            "line": 1,
+            "path": "docker/Dockerfile",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "file requirements.txt",
+            "id": 7,
+            "kind": "filename",
+            "line": null,
+            "path": "requirements.txt",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import pip install",
+            "id": 8,
+            "kind": "source",
+            "line": 25,
+            "path": ".github/workflows/coverage.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import pip install",
+            "id": 9,
+            "kind": "source",
+            "line": 25,
+            "path": ".github/workflows/mypy.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import pip install",
+            "id": 10,
+            "kind": "source",
+            "line": 52,
+            "path": ".github/workflows/tests.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package docker/login-action",
+            "id": 11,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/publish_docker_image.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "file Dockerfile",
+            "id": 12,
+            "kind": "filename",
+            "line": null,
+            "path": "docker/Dockerfile",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "file docker-compose.yml",
+            "id": 13,
+            "kind": "filename",
+            "line": null,
+            "path": "docker/docker-compose.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package mypy",
+            "id": 14,
+            "kind": "declaration",
+            "line": 5,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package django",
+            "id": 15,
+            "kind": "declaration",
+            "line": 2,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pydantic",
+            "id": 16,
+            "kind": "declaration",
+            "line": 10,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 17,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 18,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 19,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/publish_docker_image.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 20,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 21,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 22,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 23,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 24,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 25,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 26,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/publish_docker_image.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 27,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package django-stubs-ext",
+            "id": 28,
+            "kind": "source",
+            "line": null,
+            "path": "hc/accounts/admin.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package django-stubs-ext; entry point rotta hc/front/views.py::add_check is in this file",
+            "id": 29,
+            "kind": "source",
+            "line": null,
+            "path": "hc/front/views.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package django-stubs-ext",
+            "id": 30,
+            "kind": "declaration",
+            "line": 4,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package time-machine; a test file",
+            "id": 31,
+            "kind": "source",
+            "line": null,
+            "path": "hc/accounts/tests/test_profile_model.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package time-machine",
+            "id": 32,
+            "kind": "declaration",
+            "line": 7,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package pyotp; entry point rotta hc/accounts/views.py::add_project is in this file",
+            "id": 33,
+            "kind": "source",
+            "line": null,
+            "path": "hc/accounts/views.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pyotp",
+            "id": 34,
+            "kind": "declaration",
+            "line": 12,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package segno; entry point rotta hc/accounts/views.py::add_project is in this file",
+            "id": 35,
+            "kind": "source",
+            "line": null,
+            "path": "hc/accounts/views.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package segno",
+            "id": 36,
+            "kind": "declaration",
+            "line": 13,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package minio",
+            "id": 37,
+            "kind": "source",
+            "line": null,
+            "path": "hc/api/management/commands/pruneobjects.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package minio; entry point rotta hc/api/views.py::ping reaches this file in 2 calls",
+            "id": 38,
+            "kind": "source",
+            "line": null,
+            "path": "hc/lib/s3.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package minio; a test file",
+            "id": 39,
+            "kind": "source",
+            "line": null,
+            "path": "hc/lib/tests/test_s3.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package minio",
+            "id": 40,
+            "kind": "declaration",
+            "line": 4,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package statsd",
+            "id": 41,
+            "kind": "source",
+            "line": null,
+            "path": "hc/api/management/commands/sendalerts.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package statsd; entry point rotta hc/api/views.py::ping reaches this file in 2 calls",
+            "id": 42,
+            "kind": "source",
+            "line": null,
+            "path": "hc/lib/s3.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package statsd; a test file",
+            "id": 43,
+            "kind": "source",
+            "line": null,
+            "path": "hc/lib/tests/test_statsd.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package statsd",
+            "id": 44,
+            "kind": "declaration",
+            "line": 14,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package minismtpd",
+            "id": 45,
+            "kind": "source",
+            "line": null,
+            "path": "hc/api/management/commands/smtpd.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package minismtpd",
+            "id": 46,
+            "kind": "declaration",
+            "line": 6,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package cronsim; entry point rotta hc/api/views.py::badge is in this file",
+            "id": 47,
+            "kind": "source",
+            "line": null,
+            "path": "hc/api/views.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package cronsim",
+            "id": 48,
+            "kind": "declaration",
+            "line": 1,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "detail": "7 questions left out by the budget of 64 calls of 12000 characters",
+        "kind": "box_stack_review_questions_skipped"
+      }
+    ],
+    "guidance": [
+      "acquire-codebase-knowledge",
+      "meta-config-stack-detect",
+      "stack-detection"
+    ],
+    "schema": "daodan/box/stack-review-input/v1"
+  },
+  "D": {
+    "calls": [
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "model_partial",
+            "paths": [
+              "docker/docker-compose.yml"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "db",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "postgresql",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "conflict"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "service db image postgres:16 declared at L5",
+            "id": 1,
+            "kind": "configuration",
+            "line": 6,
+            "path": "docker/docker-compose.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 7,
+            "kind": "code_outside_units",
+            "paths": [
+              "hc/integrations/ntfy/static/js",
+              "hc/integrations/po/static/js",
+              "hc/integrations/signal/static/js"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/tests.yml",
+              "docker/docker-compose.yml"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "project",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "postgresql",
+            "component": false,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "conflict"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "python",
+            "component": false,
+            "evidence": [
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pip",
+            "component": false,
+            "evidence": [
+              8,
+              9,
+              10
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "docker",
+            "component": false,
+            "evidence": [
+              11,
+              12,
+              13
+            ],
+            "id": 4,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "mypy",
+            "component": false,
+            "evidence": [
+              14
+            ],
+            "id": 5,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "django",
+            "component": false,
+            "evidence": [
+              15,
+              16
+            ],
+            "id": 6,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pydantic",
+            "component": false,
+            "evidence": [
+              17,
+              18
+            ],
+            "id": 7,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:actions/checkout",
+            "component": true,
+            "evidence": [
+              19,
+              20,
+              21,
+              22
+            ],
+            "id": 8,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "service db image postgres:16 declared at L5",
+            "id": 1,
+            "kind": "configuration",
+            "line": 6,
+            "path": "docker/docker-compose.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package psycopg",
+            "id": 2,
+            "kind": "declaration",
+            "line": 8,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 4,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 5,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "package python",
+            "id": 6,
+            "kind": "declaration",
+            "line": 1,
+            "path": "docker/Dockerfile",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "file requirements.txt",
+            "id": 7,
+            "kind": "filename",
+            "line": null,
+            "path": "requirements.txt",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import pip install",
+            "id": 8,
+            "kind": "source",
+            "line": 25,
+            "path": ".github/workflows/coverage.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import pip install",
+            "id": 9,
+            "kind": "source",
+            "line": 25,
+            "path": ".github/workflows/mypy.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import pip install",
+            "id": 10,
+            "kind": "source",
+            "line": 52,
+            "path": ".github/workflows/tests.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package docker/login-action",
+            "id": 11,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/publish_docker_image.yml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "file Dockerfile",
+            "id": 12,
+            "kind": "filename",
+            "line": null,
+            "path": "docker/Dockerfile",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "file docker-compose.yml",
+            "id": 13,
+            "kind": "filename",
+            "line": null,
+            "path": "docker/docker-compose.yml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package mypy",
+            "id": 14,
+            "kind": "declaration",
+            "line": 5,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package django",
+            "id": 15,
+            "kind": "declaration",
+            "line": 2,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package django; source:\n40:     else:\n41:         tmpl += \"<strong>{} channels</strong>\"\n43:     return format_html(tmpl, num_checks, num_channels)\n46: class NumChecksFilter(admin.SimpleListFilter):",
+            "id": 16,
+            "kind": "source",
+            "line": 43,
+            "path": "hc/accounts/admin.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pydantic",
+            "id": 17,
+            "kind": "declaration",
+            "line": 10,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package pydantic; source:\n883:             ping.duration = None\n886: class WebhookSpec(BaseModel):\n887:     method: str\n888:     url: str\n889:     body: str\n910:     def load(cls, data: Any) -> PdConf:\n911:         # Is it plain service_key value?\n912:         if not data.startswith(\"{\"):\n913:             return cls.model_validate({\"service_key\": data})\n915:         return super().model_validate_json(data)",
+            "id": 18,
+            "kind": "source",
+            "line": 886,
+            "path": "hc/api/models.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 19,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 20,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 21,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/publish_docker_image.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 22,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 7,
+            "kind": "code_outside_units",
+            "paths": [
+              "hc/integrations/ntfy/static/js",
+              "hc/integrations/po/static/js",
+              "hc/integrations/signal/static/js"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/tests.yml",
+              "docker/docker-compose.yml"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "project",
+        "questions": [
+          {
+            "assignment": null,
+            "candidate": "github-actions:python",
+            "component": true,
+            "evidence": [
+              1,
+              2,
+              3
+            ],
+            "id": 1,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:ubuntu",
+            "component": true,
+            "evidence": [
+              4,
+              5,
+              6,
+              7
+            ],
+            "id": 2,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:django-stubs-ext",
+            "component": true,
+            "evidence": [
+              8,
+              9
+            ],
+            "id": 3,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:pyotp",
+            "component": true,
+            "evidence": [
+              10,
+              11
+            ],
+            "id": 4,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:time-machine",
+            "component": true,
+            "evidence": [
+              12,
+              13
+            ],
+            "id": 5,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:segno",
+            "component": true,
+            "evidence": [
+              14,
+              15
+            ],
+            "id": 6,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:minio",
+            "component": true,
+            "evidence": [
+              16,
+              17
+            ],
+            "id": 7,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:statsd",
+            "component": true,
+            "evidence": [
+              18,
+              19
+            ],
+            "id": 8,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "github-actions package python",
+            "id": 1,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 2,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 4,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/coverage.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 5,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/mypy.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 6,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/publish_docker_image.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 7,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/tests.yml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package django-stubs-ext; source:\n59:         )\n61:     def queryset(\n62:         self, r: HttpRequest, qs: QuerySet[WithAnnotations[Profile, ProfileAnnotations]]\n63:     ) -> QuerySet[WithAnnotations[Profile, ProfileAnnotations]]:\n64:         value = self.value()\n65:         if value:",
+            "id": 8,
+            "kind": "source",
+            "line": 62,
+            "path": "hc/accounts/admin.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package django-stubs-ext",
+            "id": 9,
+            "kind": "declaration",
+            "line": 4,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package pyotp; source:\n171:     error_css_class = \"has-error\"\n172:     code = forms.RegexField(regex=r\"^\\d{6}$\")\n174:     def __init__(self, totp: TOTP, post: Any = None):\n175:         self.totp = totp\n176:         super().__init__(post)\n178:     def clean_code(self) -> str:\n179:         assert isinstance(self.cleaned_data[\"code\"], str)\n180:         if not self.totp.verify(self.cleaned_data[\"code\"], valid_window=1):\n181:             raise forms.ValidationError(\"The code you entered was incorrect.\")\n183:         return self.cleaned_data[\"code\"]",
+            "id": 10,
+            "kind": "source",
+            "line": 174,
+            "path": "hc/accounts/forms.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pyotp",
+            "id": 11,
+            "kind": "declaration",
+            "line": 12,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package time-machine; source:\n45: @override_settings(SITE_NAME=\"Mychecks\")\n46: @time_machine.travel(CURRENT_TIME)\n47: class ProfileModelTestCase(BaseTestCase):\n48:     def setUp(self) -> None:\n49:         super().setUp()",
+            "id": 12,
+            "kind": "source",
+            "line": 46,
+            "path": "hc/accounts/tests/test_profile_model.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package time-machine",
+            "id": 13,
+            "kind": "declaration",
+            "line": 7,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package segno; source:\n777:         form = forms.TotpForm(totp)\n779:     uri = totp.provisioning_uri(name=request.user.email, issuer_name=settings.SITE_NAME)\n780:     qr_data_uri = segno.make(uri).png_data_uri(scale=8)\n781:     ctx = {\n782:         \"form\": form,\n783:         \"qr_data_uri\": qr_data_uri,",
+            "id": 14,
+            "kind": "source",
+            "line": 780,
+            "path": "hc/accounts/views.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package segno",
+            "id": 15,
+            "kind": "declaration",
+            "line": 13,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package minio; source:\n23:         c = client()\n24:         delete_list = []\n25:         for obj in c.list_objects(settings.S3_BUCKET):\n26:             try:\n27:                 UUID(obj.object_name[:-1])\n28:             except ValueError:",
+            "id": 16,
+            "kind": "source",
+            "line": 25,
+            "path": "hc/api/management/commands/pruneobjects.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package minio",
+            "id": 17,
+            "kind": "declaration",
+            "line": 4,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package statsd; source:\n45:         code8 = str(ch.code)[:8]\n46:         if error:\n47:             logs.append(f\"  {code8} ({ch.kind}) Error in {secs:.1f}s: {error}\")\n48:             statsd.incr(f\"hc.notifications.{ch.kind}.fail\")\n49:         else:\n50:             logs.append(f\"  {code8} ({ch.kind}) OK in {secs:.1f}s\")\n51:             statsd.incr(f\"hc.notifications.{ch.kind}.success\")",
+            "id": 18,
+            "kind": "source",
+            "line": 48,
+            "path": "hc/api/management/commands/sendalerts.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package statsd",
+            "id": 19,
+            "kind": "declaration",
+            "line": 14,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 7,
+            "kind": "code_outside_units",
+            "paths": [
+              "hc/integrations/ntfy/static/js",
+              "hc/integrations/po/static/js",
+              "hc/integrations/signal/static/js"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/tests.yml",
+              "docker/docker-compose.yml"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "project",
+        "questions": [
+          {
+            "assignment": null,
+            "candidate": "pypi:minismtpd",
+            "component": true,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:cronsim",
+            "component": true,
+            "evidence": [
+              3,
+              4
+            ],
+            "id": 2,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:oncalendar",
+            "component": true,
+            "evidence": [
+              5,
+              6
+            ],
+            "id": 3,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:pygments",
+            "component": true,
+            "evidence": [
+              7,
+              8
+            ],
+            "id": 4,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:markdown",
+            "component": true,
+            "evidence": [
+              9,
+              10
+            ],
+            "id": 5,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:apprise",
+            "component": true,
+            "evidence": [
+              11,
+              12
+            ],
+            "id": 6,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:pyjwt",
+            "component": true,
+            "evidence": [
+              13,
+              14
+            ],
+            "id": 7,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:pycurl",
+            "component": true,
+            "evidence": [
+              15,
+              16
+            ],
+            "id": 8,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package minismtpd; source:\n101:     return f\"Processed ping for {mailto}\"\n104: class Server(SMTPServer):\n105:     def __init__(self, server_address: tuple[str, int], stdout: LogSink):\n106:         super().__init__(server_address)\n107:         self.stdout = stdout\n109:     def process_rcpt(self, rcptto: str) -> str | None:",
+            "id": 1,
+            "kind": "source",
+            "line": 104,
+            "path": "hc/api/management/commands/smtpd.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package minismtpd",
+            "id": 2,
+            "kind": "declaration",
+            "line": 6,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package cronsim; source:\n315:             # Don't convert to naive datetimes (and so avoid ambiguities around\n316:             # DST transitions). cronsim will handle the timezone-aware datetimes.\n317:             last_local = self.last_ping.astimezone(ZoneInfo(self.tz))\n318:             result = next(CronSim(self.schedule, last_local))\n319:             # Important: convert from the local timezone back to UTC.\n320:             # If the result is kept in the local timezone, adding\n321:             # a timedelta to it later (in `going_down_after` and in `get_status`)",
+            "id": 3,
+            "kind": "source",
+            "line": 318,
+            "path": "hc/api/models.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package cronsim",
+            "id": 4,
+            "kind": "declaration",
+            "line": 1,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package oncalendar; source:\n325:             assert self.last_ping is not None\n326:             last_local = self.last_ping.astimezone(ZoneInfo(self.tz))\n327:             try:\n328:                 result = next(OnCalendar(self.schedule, last_local))\n329:                 # Same as for cron, convert back to UTC:\n330:                 result = result.astimezone(timezone.utc)\n331:             except StopIteration:",
+            "id": 5,
+            "kind": "source",
+            "line": 328,
+            "path": "hc/api/models.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package oncalendar",
+            "id": 6,
+            "kind": "declaration",
+            "line": 7,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package pygments; source:\n14:     have_pygments = False\n17: def _process(name: str, lexer: Lexer) -> None:\n18:     with open(f\"templates/front/snippets/{name}.txt\") as f:\n19:         source = f.read()\n20:     processed = highlight(source, lexer, HtmlFormatter())\n21:     processed = processed.replace(\"PING_URL\", \"{{ ping_url }}\")\n22:     processed = processed.replace(\"SITE_ROOT\", \"{{ SITE_ROOT }}\")\n23:     processed = processed.replace(\"PING_ENDPOINT\", \"{{ PING_ENDPOINT }}\")",
+            "id": 7,
+            "kind": "source",
+            "line": 17,
+            "path": "hc/front/management/commands/pygmentize.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pygments",
+            "id": 8,
+            "kind": "declaration",
+            "line": 6,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package markdown; source:\n37:                 print(f\"Rendering {src_path.name}\")\n39:                 text = src_path.open(\"r\", encoding=\"utf-8\").read()\n40:                 html = markdown.markdown(\n41:                     text, extensions=extensions, extension_configs=extension_configs\n42:                 )",
+            "id": 9,
+            "kind": "source",
+            "line": 40,
+            "path": "hc/front/management/commands/render_docs.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package markdown",
+            "id": 10,
+            "kind": "declaration",
+            "line": 3,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package apprise; source:\n18:         if not settings.APPRISE_ENABLED or not have_apprise:\n19:             raise TransportError(\"Apprise is disabled and/or not installed\")\n21:         a = apprise.Apprise()\n22:         check, status = flip.owner, flip.new_status\n23:         title = self.tmpl(\"apprise_title.html\", check=check, status=status)\n24:         body = self.tmpl(",
+            "id": 11,
+            "kind": "source",
+            "line": 21,
+            "path": "hc/integrations/apprise/transport.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package apprise",
+            "id": 12,
+            "kind": "declaration",
+            "line": 1,
+            "path": "requirements-dev.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package pyjwt; source:\n123:     }\n125:     assert settings.GITHUB_PRIVATE_KEY\n126:     encoded = jwt.encode(payload, settings.GITHUB_PRIVATE_KEY, algorithm=\"RS256\")\n127:     url = f\"https://api.github.com/app/installations/{installation_id}/access_tokens\"\n128:     result = curl.post(url, headers={\"Authorization\": f\"Bearer {encoded}\"})\n129:     if result.status_code == 404:",
+            "id": 13,
+            "kind": "source",
+            "line": 126,
+            "path": "hc/integrations/github/client.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pyjwt",
+            "id": 14,
+            "kind": "declaration",
+            "line": 11,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package pycurl; source:\n131:         family, socktype, protocol, address = curl_address\n132:         if not settings.INTEGRATIONS_ALLOW_PRIVATE_IPS and _is_private(address[0]):\n133:             opensocket_rejected_ips.append(address[0])\n134:             return pycurl.SOCKET_BAD\n136:         return socket.socket(family, socktype, protocol)",
+            "id": 15,
+            "kind": "source",
+            "line": 134,
+            "path": "hc/lib/curl.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pycurl",
+            "id": 16,
+            "kind": "declaration",
+            "line": 9,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 7,
+            "kind": "code_outside_units",
+            "paths": [
+              "hc/integrations/ntfy/static/js",
+              "hc/integrations/po/static/js",
+              "hc/integrations/signal/static/js"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/tests.yml",
+              "docker/docker-compose.yml"
+            ]
+          },
+          {
+            "count": 2,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "project",
+        "questions": [
+          {
+            "assignment": null,
+            "candidate": "pypi:fido2",
+            "component": true,
+            "evidence": [
+              1,
+              2
+            ],
+            "id": 1,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package fido2; source:\n17: class CreateHelper:\n18:     def __init__(self, rp_id: str, credentials: Iterable[bytes]):\n19:         rp = PublicKeyCredentialRpEntity(id=rp_id, name=\"healthchecks\")\n20:         self.server = Fido2Server(rp)\n21:         self.credentials = [AttestedCredentialData(blob) for blob in credentials]",
+            "id": 1,
+            "kind": "source",
+            "line": 19,
+            "path": "hc/lib/webauthn.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package fido2",
+            "id": 2,
+            "kind": "declaration",
+            "line": 5,
+            "path": "requirements.txt",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      }
+    ],
+    "gaps": [],
+    "guidance": [
+      "acquire-codebase-knowledge",
+      "meta-config-stack-detect",
+      "stack-detection"
+    ],
+    "schema": "daodan/box/stack-review-input/v1"
+  },
+  "case": "healthchecks",
+  "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f",
+  "index": "fresh",
+  "modules": {
+    "db": {
+      "libraries": [],
+      "paths": [],
+      "technologies": [
+        "docker",
+        "docker-compose",
+        "postgresql"
+      ]
+    },
+    "project": {
+      "libraries": [
+        [
+          "",
+          "apt",
+          "libcurl4-openssl-dev"
+        ],
+        [
+          "",
+          "apt",
+          "libpython3-dev"
+        ],
+        [
+          "",
+          "apt",
+          "libssl-dev"
+        ],
+        [
+          "",
+          "github-actions",
+          "actions/checkout"
+        ],
+        [
+          "",
+          "github-actions",
+          "ankane/setup-mariadb"
+        ],
+        [
+          "",
+          "github-actions",
+          "docker/build-push-action"
+        ],
+        [
+          "",
+          "github-actions",
+          "docker/metadata-action"
+        ],
+        [
+          "",
+          "github-actions",
+          "docker/setup-buildx-action"
+        ],
+        [
+          "",
+          "github-actions",
+          "docker/setup-qemu-action"
+        ],
+        [
+          "",
+          "github-actions",
+          "python"
+        ],
+        [
+          "",
+          "github-actions",
+          "ubuntu"
+        ],
+        [
+          "",
+          "pypi",
+          "apprise"
+        ],
+        [
+          "",
+          "pypi",
+          "cronsim"
+        ],
+        [
+          "",
+          "pypi",
+          "django-compressor"
+        ],
+        [
+          "",
+          "pypi",
+          "django-stubs"
+        ],
+        [
+          "",
+          "pypi",
+          "django-stubs-ext"
+        ],
+        [
+          "",
+          "pypi",
+          "fido2"
+        ],
+        [
+          "",
+          "pypi",
+          "markdown"
+        ],
+        [
+          "",
+          "pypi",
+          "minio"
+        ],
+        [
+          "",
+          "pypi",
+          "minismtpd"
+        ],
+        [
+          "",
+          "pypi",
+          "oncalendar"
+        ],
+        [
+          "",
+          "pypi",
+          "pycurl"
+        ],
+        [
+          "",
+          "pypi",
+          "pygments"
+        ],
+        [
+          "",
+          "pypi",
+          "pyjwt"
+        ],
+        [
+          "",
+          "pypi",
+          "pyotp"
+        ],
+        [
+          "",
+          "pypi",
+          "segno"
+        ],
+        [
+          "",
+          "pypi",
+          "statsd"
+        ],
+        [
+          "",
+          "pypi",
+          "time-machine"
+        ],
+        [
+          "",
+          "pypi",
+          "types-markdown"
+        ],
+        [
+          "",
+          "pypi",
+          "types-pycurl"
+        ],
+        [
+          "",
+          "pypi",
+          "types-pygments"
+        ],
+        [
+          "",
+          "pypi",
+          "whitenoise"
+        ],
+        [
+          "django",
+          "pypi",
+          "django"
+        ],
+        [
+          "docker",
+          "github-actions",
+          "docker/login-action"
+        ],
+        [
+          "mypy",
+          "pypi",
+          "mypy"
+        ],
+        [
+          "postgresql",
+          "pypi",
+          "psycopg"
+        ],
+        [
+          "pydantic",
+          "pypi",
+          "pydantic"
+        ],
+        [
+          "python",
+          "github-actions",
+          "actions/setup-python"
+        ]
+      ],
+      "paths": [
+        "."
+      ],
+      "technologies": [
+        "bash",
+        "css",
+        "django",
+        "docker",
+        "docker-compose",
+        "github.actions",
+        "javascript",
+        "mypy",
+        "pip",
+        "postgresql",
+        "pydantic",
+        "python"
+      ]
+    },
+    "web": {
+      "libraries": [],
+      "paths": [],
+      "technologies": [
+        "docker",
+        "docker-compose"
+      ]
+    }
+  },
+  "network": [
+    {
+      "host": "github.com",
+      "reply": "once"
+    },
+    {
+      "host": "release-assets.githubusercontent.com",
+      "reply": "once"
+    },
+    {
+      "host": "tuf-repo-cdn.sigstore.dev",
+      "reply": "once"
+    },
+    {
+      "host": "tuf-repo.github.com",
+      "reply": "once"
+    }
+  ]
+}

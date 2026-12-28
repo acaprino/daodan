@@ -374,6 +374,21 @@ gh workflow run windows-containers.yml --ref develop -f stack_case=healthchecks
 gh workflow run windows-containers.yml --ref develop -f stack_case=healthchecks -f stack_run=CAPTURE_RUN_ID -f stack_arms=B,D
 ```
 
+**Captures, 28 December 2026, no model.** The files are in
+[`stack-review/captures/2026-12-28/`](../stack-review/captures/2026-12-28/), from Daodan `5ab6e8f8`.
+Every shown use has its source. The pairs on Janura have not run.
+
+| Project | Index | Uses shown, assigned + not | Labelled roles, B / D | Rule right, B / D | Calls of D |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [Healthchecks](https://github.com/acaprino/daodan/actions/runs/52240413184) | complete | 2 + 15 | 12 / 16 | 9 / 13 | 4 |
+| [NormCap](https://github.com/acaprino/daodan/actions/runs/52240415501) | partial | 2 + 6 | 16 / 17 | 9 / 9 | 4 |
+| [Alacritty](https://github.com/acaprino/daodan/actions/runs/52240417873) | complete | 3 + 34 | 24 / 24 | 24 / 24 | 7 |
+
+Labelled roles and calls count the modules where B and D differ. The smaller calls of D also
+carry questions that B's budget leaves out, four labelled ones on Healthchecks and one on
+NormCap. The decision above is unchanged. Report the questions both arms ask as well, because
+B cannot answer the others.
+
 ### `hosts`
 
 The answer goes to `technologies.runtime_stack`, read by the MCP server and the command line only. It cannot add a service

@@ -1,0 +1,3605 @@
+{
+  "A": {
+    "calls": [
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/cicd.yaml"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "normcap",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "coveralls",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "github.codeql",
+            "component": false,
+            "evidence": [
+              2
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "github.pages",
+            "component": false,
+            "evidence": [
+              3
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "python",
+            "component": false,
+            "evidence": [
+              4,
+              5
+            ],
+            "id": 4,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "poethepoet",
+            "component": false,
+            "evidence": [
+              6,
+              7,
+              8
+            ],
+            "id": 5,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "hatchling",
+            "component": false,
+            "evidence": [
+              9
+            ],
+            "id": 6,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "zensical",
+            "component": false,
+            "evidence": [
+              10,
+              7
+            ],
+            "id": 7,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pytest-cov",
+            "component": false,
+            "evidence": [
+              11,
+              7
+            ],
+            "id": 8,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pytest",
+            "component": false,
+            "evidence": [
+              12,
+              7
+            ],
+            "id": 9,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "ruff",
+            "component": false,
+            "evidence": [
+              13,
+              7
+            ],
+            "id": 10,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:python",
+            "component": true,
+            "evidence": [
+              14,
+              15
+            ],
+            "id": 11,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:actions/checkout",
+            "component": true,
+            "evidence": [
+              16,
+              17
+            ],
+            "id": 12,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:ubuntu",
+            "component": true,
+            "evidence": [
+              18,
+              19
+            ],
+            "id": 13,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "github-actions package coverallsapp/github-action",
+            "id": 1,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package github/codeql-action/analyze",
+            "id": 2,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package peaceiris/actions-gh-pages",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 4,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 5,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/actions/setup-python-uv/action.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "file pyproject.toml",
+            "id": 6,
+            "kind": "filename",
+            "line": null,
+            "path": "pyproject.toml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "tests run with pytest installing dependency-groups.dev",
+            "id": 7,
+            "kind": "configuration",
+            "line": null,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "pypi package poethepoet; group dependency-groups.dev",
+            "id": 8,
+            "kind": "declaration",
+            "line": 81,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package hatchling; group build-system.requires",
+            "id": 9,
+            "kind": "declaration",
+            "line": 2,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package zensical; group dependency-groups.dev",
+            "id": 10,
+            "kind": "declaration",
+            "line": 67,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pytest-cov; group dependency-groups.dev",
+            "id": 11,
+            "kind": "declaration",
+            "line": 70,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pytest; group dependency-groups.dev",
+            "id": 12,
+            "kind": "declaration",
+            "line": 74,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package ruff; group dependency-groups.dev",
+            "id": 13,
+            "kind": "declaration",
+            "line": 77,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 14,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/actions/setup-python-uv/action.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 15,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 16,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/action-updater.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 17,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 18,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/action-updater.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 19,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "detail": "1 questions left out by the budget of 64 calls of 12000 characters",
+        "kind": "box_stack_review_questions_skipped"
+      }
+    ],
+    "guidance": [
+      "acquire-codebase-knowledge",
+      "meta-config-stack-detect",
+      "stack-detection"
+    ],
+    "schema": "daodan/box/stack-review-input/v1"
+  },
+  "B": {
+    "calls": [
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/cicd.yaml"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "normcap",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "coveralls",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "github.codeql",
+            "component": false,
+            "evidence": [
+              2
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "github.pages",
+            "component": false,
+            "evidence": [
+              3
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "python",
+            "component": false,
+            "evidence": [
+              4,
+              5
+            ],
+            "id": 4,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "poethepoet",
+            "component": false,
+            "evidence": [
+              6,
+              7,
+              8
+            ],
+            "id": 5,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "hatchling",
+            "component": false,
+            "evidence": [
+              9
+            ],
+            "id": 6,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "zensical",
+            "component": false,
+            "evidence": [
+              10,
+              7
+            ],
+            "id": 7,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pytest-cov",
+            "component": false,
+            "evidence": [
+              11,
+              7
+            ],
+            "id": 8,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pytest",
+            "component": false,
+            "evidence": [
+              12,
+              7
+            ],
+            "id": 9,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "ruff",
+            "component": false,
+            "evidence": [
+              13,
+              7
+            ],
+            "id": 10,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:python",
+            "component": true,
+            "evidence": [
+              14,
+              15
+            ],
+            "id": 11,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:actions/checkout",
+            "component": true,
+            "evidence": [
+              16,
+              17
+            ],
+            "id": 12,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:ubuntu",
+            "component": true,
+            "evidence": [
+              18,
+              19
+            ],
+            "id": 13,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:babel",
+            "component": true,
+            "evidence": [
+              20,
+              7,
+              21,
+              22
+            ],
+            "id": 14,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:retry2",
+            "component": true,
+            "evidence": [
+              23,
+              7,
+              24
+            ],
+            "id": 15,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:zxing-cpp",
+            "component": true,
+            "evidence": [
+              25,
+              26
+            ],
+            "id": 16,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:typing-extensions",
+            "component": true,
+            "evidence": [
+              27,
+              7,
+              28
+            ],
+            "id": 17,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:jeepney",
+            "component": true,
+            "evidence": [
+              29,
+              30
+            ],
+            "id": 18,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:pytest-qt",
+            "component": true,
+            "evidence": [
+              7,
+              31,
+              32
+            ],
+            "id": 19,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "github-actions package coverallsapp/github-action",
+            "id": 1,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package github/codeql-action/analyze",
+            "id": 2,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package peaceiris/actions-gh-pages",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 4,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 5,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/actions/setup-python-uv/action.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "file pyproject.toml",
+            "id": 6,
+            "kind": "filename",
+            "line": null,
+            "path": "pyproject.toml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "tests run with pytest installing dependency-groups.dev",
+            "id": 7,
+            "kind": "configuration",
+            "line": null,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "pypi package poethepoet; group dependency-groups.dev",
+            "id": 8,
+            "kind": "declaration",
+            "line": 81,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package hatchling; group build-system.requires",
+            "id": 9,
+            "kind": "declaration",
+            "line": 2,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package zensical; group dependency-groups.dev",
+            "id": 10,
+            "kind": "declaration",
+            "line": 67,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pytest-cov; group dependency-groups.dev",
+            "id": 11,
+            "kind": "declaration",
+            "line": 70,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pytest; group dependency-groups.dev",
+            "id": 12,
+            "kind": "declaration",
+            "line": 74,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package ruff; group dependency-groups.dev",
+            "id": 13,
+            "kind": "declaration",
+            "line": 77,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 14,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/actions/setup-python-uv/action.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 15,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 16,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/action-updater.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 17,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 18,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/action-updater.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 19,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package babel",
+            "id": 20,
+            "kind": "source",
+            "line": null,
+            "path": "bundle/l10n.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package babel; group project.optional-dependencies.build",
+            "id": 21,
+            "kind": "declaration",
+            "line": null,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "pypi package babel; group dependency-groups.dev",
+            "id": 22,
+            "kind": "declaration",
+            "line": 59,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package retry2",
+            "id": 23,
+            "kind": "source",
+            "line": null,
+            "path": "bundle/platforms/macos_briefcase.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package retry2; group dependency-groups.dev",
+            "id": 24,
+            "kind": "declaration",
+            "line": 75,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package zxing-cpp",
+            "id": 25,
+            "kind": "source",
+            "line": null,
+            "path": "normcap/detection/codes/detector.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package zxing-cpp; group project.dependencies",
+            "id": 26,
+            "kind": "declaration",
+            "line": 36,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package typing-extensions",
+            "id": 27,
+            "kind": "source",
+            "line": null,
+            "path": "normcap/gui/language_manager.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package typing-extensions; group dependency-groups.dev",
+            "id": 28,
+            "kind": "declaration",
+            "line": 80,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package jeepney",
+            "id": 29,
+            "kind": "source",
+            "line": null,
+            "path": "normcap/notification/handlers/dbus_portal.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package jeepney; group project.dependencies",
+            "id": 30,
+            "kind": "declaration",
+            "line": 35,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "pypi package pytest-qt; group dependency-groups.dev",
+            "id": 31,
+            "kind": "declaration",
+            "line": 72,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package pytest-qt",
+            "id": 32,
+            "kind": "source",
+            "line": null,
+            "path": "tests/tests_gui/test_downloader.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "detail": "1 questions left out by the budget of 64 calls of 12000 characters",
+        "kind": "box_stack_review_questions_skipped"
+      }
+    ],
+    "guidance": [
+      "acquire-codebase-knowledge",
+      "meta-config-stack-detect",
+      "stack-detection"
+    ],
+    "schema": "daodan/box/stack-review-input/v1"
+  },
+  "C": {
+    "calls": [
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/cicd.yaml"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "normcap",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "coveralls",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "github.codeql",
+            "component": false,
+            "evidence": [
+              2
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "github.pages",
+            "component": false,
+            "evidence": [
+              3
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "python",
+            "component": false,
+            "evidence": [
+              4,
+              5
+            ],
+            "id": 4,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "poethepoet",
+            "component": false,
+            "evidence": [
+              6,
+              7,
+              8
+            ],
+            "id": 5,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "hatchling",
+            "component": false,
+            "evidence": [
+              9
+            ],
+            "id": 6,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "zensical",
+            "component": false,
+            "evidence": [
+              10,
+              7
+            ],
+            "id": 7,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pytest-cov",
+            "component": false,
+            "evidence": [
+              11,
+              7
+            ],
+            "id": 8,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pytest",
+            "component": false,
+            "evidence": [
+              12,
+              7
+            ],
+            "id": 9,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "ruff",
+            "component": false,
+            "evidence": [
+              13,
+              7
+            ],
+            "id": 10,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:python",
+            "component": true,
+            "evidence": [
+              14,
+              15
+            ],
+            "id": 11,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:actions/checkout",
+            "component": true,
+            "evidence": [
+              16,
+              17
+            ],
+            "id": 12,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:ubuntu",
+            "component": true,
+            "evidence": [
+              18,
+              19
+            ],
+            "id": 13,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:babel",
+            "component": true,
+            "evidence": [
+              20,
+              7,
+              21,
+              22
+            ],
+            "id": 14,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:retry2",
+            "component": true,
+            "evidence": [
+              23,
+              7,
+              24
+            ],
+            "id": 15,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:zxing-cpp",
+            "component": true,
+            "evidence": [
+              25,
+              26,
+              27
+            ],
+            "id": 16,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:typing-extensions",
+            "component": true,
+            "evidence": [
+              28,
+              7,
+              29
+            ],
+            "id": 17,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:jeepney",
+            "component": true,
+            "evidence": [
+              30,
+              31
+            ],
+            "id": 18,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:pytest-qt",
+            "component": true,
+            "evidence": [
+              7,
+              32,
+              33
+            ],
+            "id": 19,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "github-actions package coverallsapp/github-action",
+            "id": 1,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package github/codeql-action/analyze",
+            "id": 2,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package peaceiris/actions-gh-pages",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 4,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 5,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/actions/setup-python-uv/action.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "file pyproject.toml",
+            "id": 6,
+            "kind": "filename",
+            "line": null,
+            "path": "pyproject.toml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "tests run with pytest installing dependency-groups.dev",
+            "id": 7,
+            "kind": "configuration",
+            "line": null,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "pypi package poethepoet; group dependency-groups.dev",
+            "id": 8,
+            "kind": "declaration",
+            "line": 81,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package hatchling; group build-system.requires",
+            "id": 9,
+            "kind": "declaration",
+            "line": 2,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package zensical; group dependency-groups.dev",
+            "id": 10,
+            "kind": "declaration",
+            "line": 67,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pytest-cov; group dependency-groups.dev",
+            "id": 11,
+            "kind": "declaration",
+            "line": 70,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pytest; group dependency-groups.dev",
+            "id": 12,
+            "kind": "declaration",
+            "line": 74,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package ruff; group dependency-groups.dev",
+            "id": 13,
+            "kind": "declaration",
+            "line": 77,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 14,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/actions/setup-python-uv/action.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 15,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 16,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/action-updater.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 17,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 18,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/action-updater.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 19,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package babel",
+            "id": 20,
+            "kind": "source",
+            "line": null,
+            "path": "bundle/l10n.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package babel; group project.optional-dependencies.build",
+            "id": 21,
+            "kind": "declaration",
+            "line": null,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "pypi package babel; group dependency-groups.dev",
+            "id": 22,
+            "kind": "declaration",
+            "line": 59,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package retry2",
+            "id": 23,
+            "kind": "source",
+            "line": null,
+            "path": "bundle/platforms/macos_briefcase.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package retry2; group dependency-groups.dev",
+            "id": 24,
+            "kind": "declaration",
+            "line": 75,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package zxing-cpp; entry point controllo dell'interfaccia normcap/gui/application.py::function@316:16 reaches this file in 3 calls",
+            "id": 25,
+            "kind": "source",
+            "line": null,
+            "path": "normcap/detection/codes/detector.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package zxing-cpp; group project.dependencies",
+            "id": 26,
+            "kind": "declaration",
+            "line": 36,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package zxing-cpp; a test file",
+            "id": 27,
+            "kind": "source",
+            "line": null,
+            "path": "tests/tests_detection/tests_codes/test_detector.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package typing-extensions; entry point controllo dell'interfaccia normcap/gui/language_manager.py::LanguageManager._on_delete_btn_clicked is in this file",
+            "id": 28,
+            "kind": "source",
+            "line": null,
+            "path": "normcap/gui/language_manager.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package typing-extensions; group dependency-groups.dev",
+            "id": 29,
+            "kind": "declaration",
+            "line": 80,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package jeepney",
+            "id": 30,
+            "kind": "source",
+            "line": null,
+            "path": "normcap/notification/handlers/dbus_portal.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package jeepney; group project.dependencies",
+            "id": 31,
+            "kind": "declaration",
+            "line": 35,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "pypi package pytest-qt; group dependency-groups.dev",
+            "id": 32,
+            "kind": "declaration",
+            "line": 72,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package pytest-qt; a test file",
+            "id": 33,
+            "kind": "source",
+            "line": null,
+            "path": "tests/tests_gui/test_downloader.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "detail": "1 questions left out by the budget of 64 calls of 12000 characters",
+        "kind": "box_stack_review_questions_skipped"
+      }
+    ],
+    "guidance": [
+      "acquire-codebase-knowledge",
+      "meta-config-stack-detect",
+      "stack-detection"
+    ],
+    "schema": "daodan/box/stack-review-input/v1"
+  },
+  "D": {
+    "calls": [
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/cicd.yaml"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "normcap",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "coveralls",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "github.codeql",
+            "component": false,
+            "evidence": [
+              2
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "github.pages",
+            "component": false,
+            "evidence": [
+              3
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "python",
+            "component": false,
+            "evidence": [
+              4,
+              5
+            ],
+            "id": 4,
+            "issue": "scope"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "github-actions package coverallsapp/github-action",
+            "id": 1,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package github/codeql-action/analyze",
+            "id": 2,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package peaceiris/actions-gh-pages",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 4,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/setup-python",
+            "id": 5,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/actions/setup-python-uv/action.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/cicd.yaml"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "normcap",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "pyside",
+            "component": false,
+            "evidence": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "poethepoet",
+            "component": false,
+            "evidence": [
+              68,
+              69,
+              70
+            ],
+            "id": 2,
+            "issue": "scope"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "import PySide6",
+            "id": 1,
+            "kind": "source",
+            "line": 8,
+            "path": "normcap/app.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 2,
+            "kind": "source",
+            "line": 7,
+            "path": "normcap/clipboard/handlers/qtclipboard.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 3,
+            "kind": "source",
+            "line": 8,
+            "path": "normcap/clipboard/handlers/qtclipboard_wayland.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 4,
+            "kind": "source",
+            "line": 8,
+            "path": "normcap/detection/codes/detector.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 5,
+            "kind": "source",
+            "line": 5,
+            "path": "normcap/detection/detector.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 6,
+            "kind": "source",
+            "line": 8,
+            "path": "normcap/detection/ocr/enhance.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 7,
+            "kind": "source",
+            "line": 9,
+            "path": "normcap/detection/ocr/enhance.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 8,
+            "kind": "source",
+            "line": 7,
+            "path": "normcap/detection/ocr/models.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 9,
+            "kind": "source",
+            "line": 11,
+            "path": "normcap/detection/ocr/recognize.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 10,
+            "kind": "source",
+            "line": 14,
+            "path": "normcap/detection/ocr/tesseract.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 11,
+            "kind": "source",
+            "line": 10,
+            "path": "normcap/gui/application.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 12,
+            "kind": "source",
+            "line": 9,
+            "path": "normcap/gui/dbus_application_service.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 13,
+            "kind": "source",
+            "line": 5,
+            "path": "normcap/gui/downloader.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 14,
+            "kind": "source",
+            "line": 15,
+            "path": "normcap/gui/introduction.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 15,
+            "kind": "source",
+            "line": 6,
+            "path": "normcap/gui/language_manager.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 16,
+            "kind": "source",
+            "line": 4,
+            "path": "normcap/gui/loading_indicator.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 17,
+            "kind": "source",
+            "line": 6,
+            "path": "normcap/gui/menu_button.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 18,
+            "kind": "source",
+            "line": 8,
+            "path": "normcap/gui/notification_utils.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 19,
+            "kind": "source",
+            "line": 9,
+            "path": "normcap/gui/permissions_dialog.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 20,
+            "kind": "source",
+            "line": 7,
+            "path": "normcap/gui/resources.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 21,
+            "kind": "source",
+            "line": 3,
+            "path": "normcap/gui/settings.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 22,
+            "kind": "source",
+            "line": 4,
+            "path": "normcap/gui/socket_server.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 23,
+            "kind": "source",
+            "line": 12,
+            "path": "normcap/gui/tray.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 24,
+            "kind": "source",
+            "line": 6,
+            "path": "normcap/gui/update_check.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 25,
+            "kind": "source",
+            "line": 6,
+            "path": "normcap/gui/utils.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 26,
+            "kind": "source",
+            "line": 18,
+            "path": "normcap/gui/window.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 27,
+            "kind": "source",
+            "line": 8,
+            "path": "normcap/logger_config.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 28,
+            "kind": "source",
+            "line": 3,
+            "path": "normcap/notification/handlers/qt.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 29,
+            "kind": "source",
+            "line": 10,
+            "path": "normcap/positioning/handlers/kscript.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 30,
+            "kind": "source",
+            "line": 7,
+            "path": "normcap/positioning/handlers/window_calls.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 31,
+            "kind": "source",
+            "line": 6,
+            "path": "normcap/positioning/main.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 32,
+            "kind": "source",
+            "line": 4,
+            "path": "normcap/positioning/models.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 33,
+            "kind": "source",
+            "line": 10,
+            "path": "normcap/screenshot/handlers/dbus_portal.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 34,
+            "kind": "source",
+            "line": 7,
+            "path": "normcap/screenshot/handlers/gnome_screenshot.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 35,
+            "kind": "source",
+            "line": 7,
+            "path": "normcap/screenshot/handlers/grim.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 36,
+            "kind": "source",
+            "line": 3,
+            "path": "normcap/screenshot/handlers/qt.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 37,
+            "kind": "source",
+            "line": 7,
+            "path": "normcap/screenshot/handlers/spectacle.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 38,
+            "kind": "source",
+            "line": 4,
+            "path": "normcap/screenshot/main.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 39,
+            "kind": "source",
+            "line": 4,
+            "path": "normcap/screenshot/models.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 40,
+            "kind": "source",
+            "line": 8,
+            "path": "normcap/screenshot/permissions.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 41,
+            "kind": "source",
+            "line": 3,
+            "path": "normcap/screenshot/post_processing.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 42,
+            "kind": "source",
+            "line": 13,
+            "path": "normcap/system/info.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 43,
+            "kind": "source",
+            "line": 14,
+            "path": "normcap/system/info.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 44,
+            "kind": "source",
+            "line": 7,
+            "path": "normcap/system/models.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package PySide6-Essentials; group project.dependencies",
+            "id": 45,
+            "kind": "declaration",
+            "line": 34,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 46,
+            "kind": "source",
+            "line": 25,
+            "path": "tests/conftest.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 47,
+            "kind": "source",
+            "line": 2,
+            "path": "tests/integration/test_settings_menu.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 48,
+            "kind": "source",
+            "line": 4,
+            "path": "tests/integration/test_tray_menu.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 49,
+            "kind": "source",
+            "line": 5,
+            "path": "tests/integration/testcases/data.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package pyside6-essentials; source:\n113:     for arg in argparser_defaults:\n114:         if arg in args_without_setting:\n115:             continue\n116:         assert arg.replace(\"_\", \"-\") in settings.allKeys()\n119: def test_settings_in_argparser_attributes():",
+            "id": 50,
+            "kind": "source",
+            "line": 116,
+            "path": "tests/test_argparser.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 51,
+            "kind": "source",
+            "line": 5,
+            "path": "tests/test_logging.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 52,
+            "kind": "source",
+            "line": 2,
+            "path": "tests/test_notification/test_handlers/test_qt.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 53,
+            "kind": "source",
+            "line": 8,
+            "path": "tests/tests_detection/tests_codes/test_detector.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 54,
+            "kind": "source",
+            "line": 4,
+            "path": "tests/tests_detection/tests_ocr/test_enhance.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 55,
+            "kind": "source",
+            "line": 4,
+            "path": "tests/tests_detection/tests_ocr/test_recognize.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 56,
+            "kind": "source",
+            "line": 5,
+            "path": "tests/tests_detection/tests_ocr/test_tesseract.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 57,
+            "kind": "source",
+            "line": 2,
+            "path": "tests/tests_gui/test_introduction.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 58,
+            "kind": "source",
+            "line": 4,
+            "path": "tests/tests_gui/test_loading_indicator.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 59,
+            "kind": "source",
+            "line": 1,
+            "path": "tests/tests_gui/test_menu_button.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 60,
+            "kind": "source",
+            "line": 5,
+            "path": "tests/tests_gui/test_resources.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 61,
+            "kind": "source",
+            "line": 6,
+            "path": "tests/tests_gui/test_update_check.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 62,
+            "kind": "source",
+            "line": 7,
+            "path": "tests/tests_gui/test_utils.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 63,
+            "kind": "source",
+            "line": 2,
+            "path": "tests/tests_gui/test_window.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 64,
+            "kind": "source",
+            "line": 4,
+            "path": "tests/tests_screenshot/test_handlers/test_grim.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 65,
+            "kind": "source",
+            "line": 4,
+            "path": "tests/tests_screenshot/test_handlers/test_qt.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 66,
+            "kind": "source",
+            "line": 4,
+            "path": "tests/tests_screenshot/test_main.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "import PySide6",
+            "id": 67,
+            "kind": "source",
+            "line": 3,
+            "path": "tests/tests_screenshot/test_post_processing.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "file pyproject.toml",
+            "id": 68,
+            "kind": "filename",
+            "line": null,
+            "path": "pyproject.toml",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "tests run with pytest installing dependency-groups.dev",
+            "id": 69,
+            "kind": "configuration",
+            "line": null,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "pypi package poethepoet; group dependency-groups.dev",
+            "id": 70,
+            "kind": "declaration",
+            "line": 81,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/cicd.yaml"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "normcap",
+        "questions": [
+          {
+            "assignment": "declared",
+            "candidate": "hatchling",
+            "component": false,
+            "evidence": [
+              1
+            ],
+            "id": 1,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "zensical",
+            "component": false,
+            "evidence": [
+              2,
+              3
+            ],
+            "id": 2,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pytest-cov",
+            "component": false,
+            "evidence": [
+              4,
+              3
+            ],
+            "id": 3,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "pytest",
+            "component": false,
+            "evidence": [
+              5,
+              3,
+              6
+            ],
+            "id": 4,
+            "issue": "scope"
+          },
+          {
+            "assignment": "declared",
+            "candidate": "ruff",
+            "component": false,
+            "evidence": [
+              7,
+              3
+            ],
+            "id": 5,
+            "issue": "scope"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:python",
+            "component": true,
+            "evidence": [
+              8,
+              9
+            ],
+            "id": 6,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:actions/checkout",
+            "component": true,
+            "evidence": [
+              10,
+              11
+            ],
+            "id": 7,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "github-actions:ubuntu",
+            "component": true,
+            "evidence": [
+              12,
+              13
+            ],
+            "id": 8,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "pypi package hatchling; group build-system.requires",
+            "id": 1,
+            "kind": "declaration",
+            "line": 2,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package zensical; group dependency-groups.dev",
+            "id": 2,
+            "kind": "declaration",
+            "line": 67,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "tests run with pytest installing dependency-groups.dev",
+            "id": 3,
+            "kind": "configuration",
+            "line": null,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "pypi package pytest-cov; group dependency-groups.dev",
+            "id": 4,
+            "kind": "declaration",
+            "line": 70,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package pytest; group dependency-groups.dev",
+            "id": 5,
+            "kind": "declaration",
+            "line": 74,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package pytest; source:\n30: from normcap.system import info\n33: @pytest.fixture(scope=\"session\")\n34: def qapp_cls():\n35:     normcap = application.NormcapApp\n36:     normcap._exit_application = lambda *args, **kwargs: None",
+            "id": 6,
+            "kind": "source",
+            "line": 33,
+            "path": "tests/conftest.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package ruff; group dependency-groups.dev",
+            "id": 7,
+            "kind": "declaration",
+            "line": 77,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap",
+              "stack"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 8,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/actions/setup-python-uv/action.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package python",
+            "id": 9,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 10,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/action-updater.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package actions/checkout",
+            "id": 11,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 12,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/action-updater.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "github-actions package ubuntu",
+            "id": 13,
+            "kind": "declaration",
+            "line": null,
+            "path": ".github/workflows/cicd.yaml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          }
+        ]
+      },
+      {
+        "coverage": [
+          {
+            "count": 1,
+            "kind": "evidence_outside_snapshot",
+            "paths": [
+              ".github"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "model_partial",
+            "paths": [
+              ".github/workflows/cicd.yaml"
+            ]
+          },
+          {
+            "count": 1,
+            "kind": "no_analyzer",
+            "paths": []
+          }
+        ],
+        "module": "normcap",
+        "questions": [
+          {
+            "assignment": null,
+            "candidate": "pypi:babel",
+            "component": true,
+            "evidence": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "id": 1,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:retry2",
+            "component": true,
+            "evidence": [
+              5,
+              2,
+              6
+            ],
+            "id": 2,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:zxing-cpp",
+            "component": true,
+            "evidence": [
+              7,
+              8
+            ],
+            "id": 3,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:typing-extensions",
+            "component": true,
+            "evidence": [
+              9,
+              2,
+              10
+            ],
+            "id": 4,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:jeepney",
+            "component": true,
+            "evidence": [
+              11,
+              12
+            ],
+            "id": 5,
+            "issue": "omission"
+          },
+          {
+            "assignment": null,
+            "candidate": "pypi:pytest-qt",
+            "component": true,
+            "evidence": [
+              2,
+              13,
+              14
+            ],
+            "id": 6,
+            "issue": "omission"
+          }
+        ],
+        "sites": [
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package babel; source:\n82: def compile_locales() -> None:\n83:     CommandLineInterface().run(\n84:         [\n85:             \"pybabel\",\n86:             \"compile\",",
+            "id": 1,
+            "kind": "source",
+            "line": 83,
+            "path": "bundle/l10n.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "tests run with pytest installing dependency-groups.dev",
+            "id": 2,
+            "kind": "configuration",
+            "line": null,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "pypi package babel; group project.optional-dependencies.build",
+            "id": 3,
+            "kind": "declaration",
+            "line": null,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "pypi package babel; group dependency-groups.dev",
+            "id": 4,
+            "kind": "declaration",
+            "line": 59,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package retry2; source:\n87:         )\n88:         shutil.copy(tesseract_source, tesseract_target)\n90:     @retry(tries=5, delay=1, backoff=2)\n91:     def install_system_deps(self) -> None:\n92:         self.run(cmd=\"brew install tesseract\")\n93:         self.run(cmd=\"brew install dylibbundler\")",
+            "id": 5,
+            "kind": "source",
+            "line": 90,
+            "path": "bundle/platforms/macos_briefcase.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package retry2; group dependency-groups.dev",
+            "id": 6,
+            "kind": "declaration",
+            "line": 75,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package zxing-cpp; source:\n68:         logger.debug(\"Convert %s to RGB888 for zxingcpp\", image.format())\n69:         image = image.convertToFormat(QtGui.QImage.Format.Format_RGB888)\n71:     results = zxingcpp.read_barcodes(image)\n73:     if not results:\n74:         return",
+            "id": 7,
+            "kind": "source",
+            "line": 71,
+            "path": "normcap/detection/codes/detector.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package zxing-cpp; group project.dependencies",
+            "id": 8,
+            "kind": "declaration",
+            "line": 36,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package typing-extensions; source:\n273:             return self.languages[index.row()][index.column()]\n274:         return None\n276:     @override\n277:     def rowCount(\n278:         self,\n279:         parent: QtCore.QModelIndex | QtCore.QPersistentModelIndex | None = None,",
+            "id": 9,
+            "kind": "source",
+            "line": 276,
+            "path": "normcap/gui/language_manager.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package typing-extensions; group dependency-groups.dev",
+            "id": 10,
+            "kind": "declaration",
+            "line": 80,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package jeepney; source:\n22: INTROSPECTABLE_SERVICE = \"org.freedesktop.DBus.Introspectable\"\n25: class DBusNotificationPortal(MessageGenerator):\n26:     \"\"\"jeepney MessageGenerator for the notification portal.\"\"\"\n28:     interface = NOTIFICATION_INTERFACE\n32:         object_path: str = DESKTOP_PATH,\n33:         bus_name: str = DESKTOP_SERVICE,\n34:     ) -> None:\n35:         super().__init__(object_path=object_path, bus_name=bus_name)\n37:     def add_notification(self, app_id: str, notification_data: dict) -> object:\n38:         return new_method_call(",
+            "id": 11,
+            "kind": "source",
+            "line": 25,
+            "path": "normcap/notification/handlers/dbus_portal.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          },
+          {
+            "fact": "pypi package jeepney; group project.dependencies",
+            "id": 12,
+            "kind": "declaration",
+            "line": 35,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "pypi package pytest-qt; group dependency-groups.dev",
+            "id": 13,
+            "kind": "declaration",
+            "line": 72,
+            "path": "pyproject.toml",
+            "source": "premap",
+            "sources": [
+              "premap"
+            ]
+          },
+          {
+            "fact": "Step 5 scip-python@0.6.8 reference to pypi package pytest-qt; source:\n10: @pytest.mark.gui\n11: @pytest.mark.skipif(\"GITHUB_ACTIONS\" in os.environ, reason=\"Skip on Action Runner\")\n12: def test_downloader_retrieves_website(qtbot: QtBot):\n13:     # GIVEN a Downloader instance\n14:     downloader = Downloader()\n16:     # WHEN downloading an existing url\n17:     test_url = \"https://www.google.com\"\n18:     with qtbot.wait_signal(downloader.com.on_download_finished) as result:\n19:         downloader.get(test_url)\n21:     # THEN the triggered signal should receive raw data and the source url",
+            "id": 14,
+            "kind": "source",
+            "line": 12,
+            "path": "tests/tests_gui/test_downloader.py",
+            "source": "stack",
+            "sources": [
+              "stack"
+            ]
+          }
+        ]
+      }
+    ],
+    "gaps": [],
+    "guidance": [
+      "acquire-codebase-knowledge",
+      "meta-config-stack-detect",
+      "stack-detection"
+    ],
+    "schema": "daodan/box/stack-review-input/v1"
+  },
+  "case": "normcap",
+  "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+  "index": "partial",
+  "modules": {
+    "normcap": {
+      "libraries": [
+        [
+          "",
+          "apt",
+          "ca-certificates"
+        ],
+        [
+          "",
+          "apt",
+          "flatpak"
+        ],
+        [
+          "",
+          "apt",
+          "flatpak-builder"
+        ],
+        [
+          "",
+          "apt",
+          "libegl1"
+        ],
+        [
+          "",
+          "apt",
+          "libegl1-mesa-dev"
+        ],
+        [
+          "",
+          "apt",
+          "libxcb-cursor0"
+        ],
+        [
+          "",
+          "apt",
+          "libxcb-icccm4"
+        ],
+        [
+          "",
+          "apt",
+          "libxcb-image0"
+        ],
+        [
+          "",
+          "apt",
+          "libxcb-keysyms1"
+        ],
+        [
+          "",
+          "apt",
+          "libxcb-randr0"
+        ],
+        [
+          "",
+          "apt",
+          "libxcb-render-util0"
+        ],
+        [
+          "",
+          "apt",
+          "libxcb-shape0"
+        ],
+        [
+          "",
+          "apt",
+          "libxcb-xfixes0"
+        ],
+        [
+          "",
+          "apt",
+          "libxcb-xinerama0"
+        ],
+        [
+          "",
+          "apt",
+          "libxkbcommon-x11-0"
+        ],
+        [
+          "",
+          "apt",
+          "python3-pil"
+        ],
+        [
+          "",
+          "apt",
+          "tesseract-ocr"
+        ],
+        [
+          "",
+          "apt",
+          "tesseract-ocr-chi-sim"
+        ],
+        [
+          "",
+          "apt",
+          "tesseract-ocr-eng"
+        ],
+        [
+          "",
+          "apt",
+          "tesseract-ocr-jpn"
+        ],
+        [
+          "",
+          "apt",
+          "xclip"
+        ],
+        [
+          "",
+          "apt",
+          "xvfb"
+        ],
+        [
+          "",
+          "github-actions",
+          "SamKirkland/FTP-Deploy-Action"
+        ],
+        [
+          "",
+          "github-actions",
+          "actions/checkout"
+        ],
+        [
+          "",
+          "github-actions",
+          "actions/setup-python"
+        ],
+        [
+          "",
+          "github-actions",
+          "astral-sh/setup-uv"
+        ],
+        [
+          "",
+          "github-actions",
+          "astral-sh/uv"
+        ],
+        [
+          "",
+          "github-actions",
+          "github/codeql-action"
+        ],
+        [
+          "",
+          "github-actions",
+          "github/codeql-action/autobuild"
+        ],
+        [
+          "",
+          "github-actions",
+          "github/codeql-action/init"
+        ],
+        [
+          "",
+          "github-actions",
+          "pypa/gh-action-pypi-publish"
+        ],
+        [
+          "",
+          "github-actions",
+          "python"
+        ],
+        [
+          "",
+          "github-actions",
+          "saadmk11/github-actions-version-updater"
+        ],
+        [
+          "",
+          "github-actions",
+          "ubuntu"
+        ],
+        [
+          "",
+          "pypi",
+          "babel"
+        ],
+        [
+          "",
+          "pypi",
+          "briefcase"
+        ],
+        [
+          "",
+          "pypi",
+          "coverage"
+        ],
+        [
+          "",
+          "pypi",
+          "coveralls"
+        ],
+        [
+          "",
+          "pypi",
+          "jeepney"
+        ],
+        [
+          "",
+          "pypi",
+          "mdformat-frontmatter"
+        ],
+        [
+          "",
+          "pypi",
+          "mdformat-gfm"
+        ],
+        [
+          "",
+          "pypi",
+          "mdformat-mkdocs"
+        ],
+        [
+          "",
+          "pypi",
+          "mdformat-simple-breaks"
+        ],
+        [
+          "",
+          "pypi",
+          "prek"
+        ],
+        [
+          "",
+          "pypi",
+          "pydeps"
+        ],
+        [
+          "",
+          "pypi",
+          "pytest-instafail"
+        ],
+        [
+          "",
+          "pypi",
+          "pytest-qt"
+        ],
+        [
+          "",
+          "pypi",
+          "pytest-xvfb"
+        ],
+        [
+          "",
+          "pypi",
+          "radon"
+        ],
+        [
+          "",
+          "pypi",
+          "retry2"
+        ],
+        [
+          "",
+          "pypi",
+          "rope"
+        ],
+        [
+          "",
+          "pypi",
+          "shiboken6"
+        ],
+        [
+          "",
+          "pypi",
+          "tbump"
+        ],
+        [
+          "",
+          "pypi",
+          "ty"
+        ],
+        [
+          "",
+          "pypi",
+          "types-retry"
+        ],
+        [
+          "",
+          "pypi",
+          "typing-extensions"
+        ],
+        [
+          "",
+          "pypi",
+          "viztracer"
+        ],
+        [
+          "",
+          "pypi",
+          "vulture"
+        ],
+        [
+          "",
+          "pypi",
+          "zizmor"
+        ],
+        [
+          "",
+          "pypi",
+          "zxing-cpp"
+        ],
+        [
+          "coveralls",
+          "github-actions",
+          "coverallsapp/github-action"
+        ],
+        [
+          "github.codeql",
+          "github-actions",
+          "github/codeql-action/analyze"
+        ],
+        [
+          "github.pages",
+          "github-actions",
+          "peaceiris/actions-gh-pages"
+        ],
+        [
+          "hatchling",
+          "pypi",
+          "hatchling"
+        ],
+        [
+          "poethepoet",
+          "pypi",
+          "poethepoet"
+        ],
+        [
+          "pyside",
+          "pypi",
+          "PySide6-Essentials"
+        ],
+        [
+          "pytest",
+          "pypi",
+          "pytest"
+        ],
+        [
+          "pytest-cov",
+          "pypi",
+          "pytest-cov"
+        ],
+        [
+          "python",
+          "github-actions",
+          "actions/setup-python"
+        ],
+        [
+          "ruff",
+          "pypi",
+          "ruff"
+        ],
+        [
+          "zensical",
+          "pypi",
+          "zensical"
+        ]
+      ],
+      "paths": [
+        "."
+      ],
+      "technologies": [
+        "coveralls",
+        "github.actions",
+        "github.codeql",
+        "github.pages",
+        "hatch",
+        "hatchling",
+        "poethepoet",
+        "pypi",
+        "pyside",
+        "pytest",
+        "pytest-cov",
+        "python",
+        "ruff",
+        "uv",
+        "zensical"
+      ]
+    }
+  },
+  "network": [
+    {
+      "host": "github.com",
+      "reply": "once"
+    },
+    {
+      "host": "codeload.github.com",
+      "reply": "once"
+    },
+    {
+      "host": "objects.githubusercontent.com",
+      "reply": "once"
+    },
+    {
+      "host": "release-assets.githubusercontent.com",
+      "reply": "once"
+    },
+    {
+      "host": "tuf-repo.github.com",
+      "reply": "once"
+    },
+    {
+      "host": "tuf-repo-cdn.sigstore.dev",
+      "reply": "once"
+    }
+  ]
+}
