@@ -67,7 +67,7 @@ Across the three original agent modules and the new extraction the size went fro
 
 ## Reproduce
 
-Run the comparisons on Modal, with project code confined to Kiri and live inference off.
+The historical comparisons used Kiri for project code and kept live inference off.
 For stock FlowState, stage just the pinned `engine/identity.py`, `engine/schemas.py`, license and
 [probe](flowstate_probe.py) in a fresh project. Supply binary wheels for Pillow 13.0.0 and
 pydantic 2.14.4 with dependencies for CPython 3.13 on musllinux x86-64, unpacked at the
@@ -84,10 +84,10 @@ For the project controls use `frontier` in [ConvertX](convertx.md) and
 on the same source pins and CTk index. Keep the two CTk output directories separate.
 Compare actual sites and declarations as sets. Timing includes installation and cache effects.
 
-For the UI checks use the Modal test setup from [the agent](agent.md) with Chromium,
+For the UI checks use the [agent test setup](agent.md) with Chromium,
 Midscene 1.20.1, the scripted Mukade endpoint and Xvfb. Point `NODE_PATH` at the
 same installed modules as `MIDSCENE_NODE_MODULES` for the reader tests.
-Run these commands in the Modal VM from the repository root.
+The original checks ran from the repository root in the test environment.
 
 ```bash
 node --test tests/ui_gestures.test.cjs benchmarks/ui-vision/{generalize,readers}.test.cjs

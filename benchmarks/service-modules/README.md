@@ -6,8 +6,9 @@ Daodan lists the modules that the build tools of a project declare and, beside t
 module does each service start, or is it somebody else's product? Does a model say it better than a rule that asks nothing?
 
 **Example.** The shop's Compose file starts `web` from the image `example/shop`, `jobs` from the folder `web/` and `db` from
-`postgres:16`. The first two start the module `shop-web`. The third is a database made by others. In the list of today they are
-three more entries, and nothing says that two of them are the shop itself.
+`postgres:16`. When the model identifies the first two as starts of `shop-web`, the map draws
+an inferred `on` relation from the module to each service. All entries stay visible.
+The external database has no such relation.
 
 ### Why only this is asked
 

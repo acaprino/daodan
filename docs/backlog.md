@@ -194,14 +194,18 @@ I numeri si riferiscono alla review di novembre.
 
 ### 8. Prove che aspettano la conversione da Modal
 
-Dal 26 dicembre 2026 [Modal non si usa più](../AGENTS.md#prove-vere-su-github-actions-mai-su-modal-la-regola-del-proprietario-2026-12-26). Le prove che seguono giravano solo lì: restano nel repository con i loro risultati, non si lanciano, e si convertono quando serve la misura. I container veri su Windows e la finestra dell'App hanno già il loro workflow ([Real proofs](development.md#real-proofs)).
+Dal 26 dicembre 2026 [Modal non si usa più](../AGENTS.md#prove-vere-su-github-actions-mai-su-modal-la-regola-del-proprietario-2026-12-26).
+I [benchmark](../benchmarks/README.md) conservano misure, dati e codice per rileggerli.
+I launcher rimossi e i parametri originali restano nella [revisione precedente alla pulizia](https://github.com/acaprino/daodan/tree/c3f116eca/benchmarks).
+Quando serve una nuova misura si converte la prova per GitHub Actions. I container veri su Windows
+e la finestra dell'App hanno già un [workflow](development.md#real-proofs).
 
 **Esempio.** `tests/test_codebase_map_preparation.py` prova un vero pnpm solo dove c'è `MODAL_TASK_ID`, la variabile che mette Modal. Oggi pytest salta quel test ovunque, anche in `windows-containers.yml`. Una corsa verde di quella suite non dice nulla su pnpm.
 
 - **I test dietro `MODAL_TASK_ID`** (`git grep MODAL_TASK_ID -- tests`), lanciati da `tests/modal_pytest.py`: gestori di pacchetti, browser, lettori CSS e clang, servizi, catalogo dei segreti. Eseguono codice fuori da Kiri: anche su GitHub Actions chiedono un container, mai il runner nudo. Solo le registrazioni di `tests/test_codebase_map_dynamic.py` usano il motore di Daodan. Con loro i test che cercano i programmi di quell'immagine: `test_codebase_map_components.py`, `test_codebase_map_css_graph.py` e le finestre di `test_codebase_map_dynamic_app.py`.
 - **Le suite del motore**, lanciate da `tests/modal_engine_pytest.py`: su Windows partono già, ma [diverse sono rosse](../benchmarks/minimum-product/findings.md#tests-known-to-be-red) perché nessuno risponde alle loro richieste di rete. La conversione risponde «consenti una volta» per la sola analisi, con `egress.analysis(nome, allow_all_hosts=True)` come fa `tests/test_tool_progress.py`. Spegne anche il motore: `RealContainerSmokeTest` lo lascia acceso e la suite dopo lo trova occupato ([corsa](https://github.com/acaprino/daodan/actions/runs/51943984474)).
 - **I test con un modello vero**, lanciati da `tests/modal_live_llm.py`: su Linux costruisce `mukade`, che le release pubblicano solo per Windows.
-- **Le misure**: `benchmarks/*/modal_*.py` e chi li lancia, come `corpus.py`, `pilot.py` e `toolchain_releases.py` di `benchmarks/module-runtime/`. I comandi per rifarle, nei loro README, si riscrivono con la conversione.
+- **Le misure in attesa** includono il corpus e il pilota di `module-runtime`, i profili di `project-model`, le prove di `kiri-everywhere` e `zap-proxy`, i conteggi di `ui-flows-auth` e la prova di `review-recall`. I file `modal_*.py` rimasti contengono parte dell’esperimento o funzioni usate anche offline. La conversione riguarda solo l’esecuzione della prova che serve.
 - **I registratori delle risposte degli strumenti**: `tests/fixtures/premap/**/record.py`, i due `tests/fixtures/http-wrapper*/record_index.py` e quello in fondo a `tests/test_codebase_map_preparation.py`. Partono solo in un container, e quello con gli strumenti lo costruiva `tests/modal_pytest.py`. I due `record_index.py` costruiscono il loro; `outputs/record.py --node` usa Kiri.
 
 Resta da provare Kiri su un runner Ubuntu con cgroup v2 per le prove che richiedono Linux.

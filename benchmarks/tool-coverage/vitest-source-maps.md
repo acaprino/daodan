@@ -16,7 +16,8 @@ ADR [Observe calls with exact recorders injected through the environment](../../
 
 ## Method
 
-Three measures on Modal, in Daodan's container, on public repositories at pinned commits.
+Three [historical trials](README.md#shared-corpus-and-reproduction) used Daodan's container on public
+repositories at pinned commits.
 
 1. **Kind of map with and without an inspector.** `ng test --watch=false` on Ionic Conference App (`bfc859271135`,
    Vitest 5.1.2, Angular 22.3.0) and on JHipster Sample App (`6b000b5d23a3`, Vitest 4.1.11). The probe turns the
@@ -28,11 +29,9 @@ Three measures on Modal, in Daodan's container, on public repositories at pinned
    NestJS Config, with the command nodes, the build and the start of Ionic, and a planning test that the listener is
    off when the run shares its network with CI services.
 
-```sh
-modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_real_package_build_tools.py -k angular_unit_test_source_maps -q" --report benchmarks/tool-coverage/results/angular-source-maps.json
-modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args "tests/test_real_package_build_tools.py -k vitest_source_maps_place_nest -q" --report benchmarks/tool-coverage/results/nestjs-vitest-source-maps.json
-modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args 'tests/test_real_package_build_tools.py tests/test_codebase_map_dynamic_javascript.py -k "angular_targets_are or vitest_records_nest or vitest_source_maps_place_nest or tests_run_as_declared_under or recorder_opens_no_inspector or playwright_control_observations_stay" -q' --report benchmarks/tool-coverage/results/vitest-standard-tests.json
-```
+The first two trials used `angular_unit_test_source_maps` and `vitest_source_maps_place_nest` in the
+[package tests](../../tests/test_real_package_build_tools.py). The third added the
+[JavaScript recorder tests](../../tests/test_codebase_map_dynamic_javascript.py).
 
 ## Decision rule
 

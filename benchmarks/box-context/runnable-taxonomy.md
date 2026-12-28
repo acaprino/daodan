@@ -20,14 +20,14 @@ classifies each unit as the corpus' references do, with a large model and with a
   ([ADR](../../docs/adr/2026-12-21-preserve-technical-module-identity-across-nested-builds.md);
   [step 4](../../docs/architecture/steps/04-find-modules.md)).
 
-In `daodan/` the command line asks this task (`daodan delegate runnable`), and so does the pipeline's per-module
-planner when the `commands` setting selects it (`module_commands.ensure`).
+Today [step 4](../../docs/architecture/steps/04-find-modules.md) asks this question.
+The planner reuses its answer in step 7.
 
 ## Method
 
 ```sh
-python benchmarks/box-context/selection.py given <work> --out benchmarks/box-context/results/runnable-given-static.json   # on Modal
-python benchmarks/box-context/selection.py ask benchmarks/box-context/results/runnable-given-static.json --runs 2 --out <file>
+python benchmarks/box-context/selection.py given <work> --out <input.json>
+python benchmarks/box-context/selection.py ask <input.json> --runs 2 --out <file>
 python benchmarks/box-context/selection.py gate <before.json> <after.json>
 ```
 
@@ -74,5 +74,5 @@ input `results/runnable-given-static.json`.
 - Thirteen cases, on which the instruction was tuned.
 - The selection in the runs of [starts-and-tests.md](starts-and-tests.md) used an earlier instruction, not
   version 10: no run of the per-module task after a version 10 selection is kept here.
-- A wrong `runnable: false` removes a module's commands in a run with selection; in doubt the instruction says
-  `true`.
+- Since 27 December an exclusion requires a complete, consistent classification.
+  The original counts predate this change.

@@ -258,7 +258,7 @@ if __name__ == "__main__":
     if (not __debug__ or os.environ.get("Z1_RUNTIME") != "vm" or Path(__file__).parent != Path("/opt/probe")
             or len(sys.argv) != 3 or sys.argv[1] not in ("namespace", "worker")
             or sys.argv[2] not in ("preflight", "complete", "import", "queue")):
-        raise SystemExit("use modal_handoff.py")
+        raise SystemExit("Z1 requires the isolated benchmark VM and a valid worker phase")
     os.umask(0o077)
     if sys.argv[1] == "namespace":
         namespace(sys.argv[2])

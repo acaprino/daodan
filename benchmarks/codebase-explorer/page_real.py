@@ -1,5 +1,5 @@
-"""The page measure of `modal_page_scale.py` on real graphs, with this machine's Chromium: no Modal, nothing of a project
-runs.
+"""Measure the page on real graphs using the same Chromium probe as `page_scale.py`.
+No project code runs.
 
     NODE_PATH=<the folder that holds playwright-core> python benchmarks/codebase-explorer/page_real.py \\
         polar+web tududi+all scale:400 [--repeat 5] [--out benchmarks/codebase-explorer/results/page-real.json]

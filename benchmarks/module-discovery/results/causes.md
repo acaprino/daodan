@@ -1,6 +1,11 @@
 # Causes of the deviations
 
-Every deviation of the `full` mode in [report.md](report.md) has one cause below. For each group of cases an analyst followed Step 4's code from `FindModules` (`daodan/core/pipeline/__init__.py`) through the pre-map's sources to the module graph, with the run outputs and the checkout, and gave each deviation line a cause; for every case the counts of its causes add up to its row of the deviation matrix. Three reviewers then tried to refute each cause: they opened every cited line, recounted, and decided the class from the documented contract. Counts are those of one run: the three runs of each case were identical, except polar, where one run of three finished. Code paths are under `daodan/core/`, test paths under `tests/`. Nothing in `daodan/` was changed.
+Each deviation in [the full scan](report.json) has one cause below. An analyst traced the measured
+revision from `FindModules` in `daodan/core/pipeline/__init__.py` through the pre-map sources to the
+module graph, using the checkout and run outputs. Three reviewers checked each citation and count
+against the contract. The counts for each case sum to its row in the [deviation matrix](../README.md#reading-the-saved-results).
+They represent one run. All three repetitions agreed except on Polar, where only one finished.
+Code paths are under `daodan/core/`, test paths under `tests/`.
 
 | Class | Meaning |
 | --- | --- |
@@ -11,7 +16,9 @@ Every deviation of the `full` mode in [report.md](report.md) has one cause below
 
 ## Ranked by impact
 
-The order of [decision rule 3](../README.md#decision-rule): cases affected, then units lost or added, then internal dependencies lost or added, then files given to the wrong unit. The last column applies rule 2 (at least two cases).
+[Rule 3](../README.md#decision-rule) ranks causes by cases affected, then units lost or added,
+then internal dependencies lost or added, then files given to the wrong unit.
+The last column records the historical two-case threshold of rule 2.
 
 | # | Cause | Class | Cases | Units lost | Units added | Edges lost | Edges added | Files wrong | Rule 2 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

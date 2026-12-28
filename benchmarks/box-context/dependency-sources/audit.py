@@ -1,4 +1,4 @@
-"""Measure the effect of dropping package facts, keeping all other outputs fixed. Run on Modal only."""
+"""Historical container comparison of dropping package facts while keeping other outputs fixed."""
 from __future__ import annotations
 
 import argparse

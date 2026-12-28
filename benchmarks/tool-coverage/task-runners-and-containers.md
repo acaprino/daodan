@@ -24,9 +24,9 @@ Decisions: [Model Makefiles with Make's own database](../../docs/adr/2026-12-11-
 ## Method
 
 Tests of [`tests/test_real_native_task_tools.py`](../../tests/test_real_native_task_tools.py) and
-[`tests/test_zig_build_steps.py`](../../tests/test_zig_build_steps.py), on Modal with Daodan's engine, on public
-repositories at pinned commits. A host outside the default policy is approved once, for that checkout only.
-[replay-and-scope.md](replay-and-scope.md) has the commands that replay the folder.
+[`tests/test_zig_build_steps.py`](../../tests/test_zig_build_steps.py) used Daodan's engine on public
+repositories at pinned commits. A host outside the default policy was approved once, for that checkout only.
+See [the historical test groups](replay-and-scope.md).
 
 ## Decision rule
 
@@ -85,10 +85,9 @@ service. The pre-map refreshes the BuildKit facts once using cache key v10.
 | [Full Stack FastAPI](https://github.com/fastapi/full-stack-fastapi-template/blob/aabb90126964a164e02aff39e7c385bb0598236d/compose.override.yml) | playwright | `frontend/Dockerfile.playwright` | `NODE_ENV=production` | 1 |
 | [Pocket ID](https://github.com/pocket-id/pocket-id/blob/6f00a50bc603812d68d9e44ceed7ccd17fae9028/packages/tests/setup/docker-compose.yml) | pocket-id | `docker/Dockerfile` | `BUILD_TAGS=e2etest` | 3 |
 
-```sh
-modal run tests/modal_engine_pytest.py --smoke BUILD_TOOLS --args 'tests/test_real_native_task_tools.py::test_real_compose_list_args_reach_buildkit -q' --report benchmarks/tool-coverage/results/compose-build-args.json
-modal run tests/modal_engine_pytest.py --smoke PREMAP --args 'tests/test_codebase_map_premap_dockerfile.py -q'
-```
+The [native task tests](../../tests/test_real_native_task_tools.py) cover this case in
+`test_real_compose_list_args_reach_buildkit`. The [Dockerfile tests](../../tests/test_codebase_map_premap_dockerfile.py)
+cover the pre-map.
 
 The [two receipts](results/compose-build-args.json) contain the public arguments.
 The [helper and Docker tests](https://modal.com/apps/alfio-caprino/main/ap-k7LMPlaoFqaclladv6x3Xa)

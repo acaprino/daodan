@@ -23,11 +23,11 @@ is a registry id; the unit of `sources` is one registered input of a step, which
 ```sh
 python benchmarks/tool-coverage/catalog.py --out catalog.json
 python benchmarks/tool-coverage/catalog.py --upstream-json <export>.json --out catalog.json
-modal run tests/modal_pytest.py --command "python benchmarks/tool-coverage/catalog.py --upstream --out benchmarks/tool-coverage/results/catalog.json" --fetch benchmarks/tool-coverage/results/catalog.json
 ```
 
 The first form reads the checkout. The second adds the types of Stack Analyser's `--catalogue` export and checks
-its ids against the registry. The third takes that export from the pinned release, on Modal. With the same inputs
+its ids against the registry. The [recorded run](README.md#shared-corpus-and-reproduction) used `--upstream`
+to obtain that export from the pinned release. With the same inputs
 the output is sorted and reproducible.
 
 | Field | What it holds |

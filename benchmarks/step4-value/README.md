@@ -1,24 +1,28 @@
-# What the four model calls of step 4 are worth
+# Evidence for module classification, interfaces, technologies and services
 
 ## Status
 
-Measured on 27 December 2026 with no container, and again [on the records of the container](#in-the-container): there the kind of
-`runnable` is right on 87 to 89% of the modules and stays as it is. The owner then set the direction: **the four calls stay**, and what is
-measured is what to give the model and how to ask
-([ADR](../../docs/adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)). The outcomes below
-are no longer keep or remove. They say which call gives too little as it asks today, and so where to try other facts and
-another question first. `hosts` and `stack_review` are out of the analysis until their new request is measured.
+**The four integrations stay.** The [decision](../../docs/adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
+asks which facts and wording help each task. Step 4 uses `runnable` and `daodan.ui` alongside
+the separate [Compose question](../service-modules/README.md). Only explicit requests run
+`stack_review` or `hosts`. No pipeline step or view consumes their answers.
+
+- **27 December 2026, Janura.** After the fast scan, the [container comparison](#in-the-container)
+  matched 226 modules instead of 57. `runnable` classified 87–89% correctly. Library examples
+  still confused interface detection.
+- **28 December 2026, Janura.** Eight of nine [B/D pairs](#janura-bd-results) completed.
+  Showing source around a package use failed the decision rule. D challenged six correct assignments.
 
 ## Question
 
-Which facts does each request add to the tools' results, which correct answers does it
-lose, and what evidence would improve it? Start with [interface and module results](#in-the-container),
+Which facts should accompany each request, and how should the model see them?
+Start with [interface and module results](#in-the-container),
 then compare [technology roles](#does-the-source-of-a-use-show-the-role) and
 [service addresses](../service-hosts/README.md#what-does-the-configuration-value-add).
 
-**Example.** The shop has a web storefront and an API. The tools already know that the storefront is a React app, so a
-model that says «web» adds nothing. If the tools know nothing of the admin panel and the model names it, switching the
-model off loses the admin panel. If the model calls the API an interface, switching it off removes an error.
+**Example.** A shop has a storefront, an API and an admin panel. The tools identify the
+storefront as a web app. A request that also identifies the admin panel recovers one
+interface. Calling the API a web interface counts separately as an error.
 
 ## Component
 
@@ -451,19 +455,20 @@ the reported flag. No scores or labels were changed.
 
 ### `hosts`
 
-The answer goes to `technologies.runtime_stack`, read by the MCP server and the command line only. It cannot add a service
-either: the tools miss 1,201 of 2,384 external services, and no site gives a hint of one. 84 projects have a site to
-ask about.
+On 27 December the MCP server and command line read the answer through `technologies.runtime_stack`.
+The tools missed 1,201 of 2,384 external services. The 84 projects with a site to ask about
+provided no hints of those missing services. The [service host study](../service-hosts/README.md)
+examines what the call and its configuration can establish.
 
 ## Limits
 
-- **The counts of a run in the container move these.** Modules and starts a build tool declares are missing without it, so the
-  tools look weaker and only 57 modules are paired. `daodan.ui` and `runnable` have [both](#in-the-container), `stack_review` and `hosts` do not.
+- The original 40-project comparison has [container records](#in-the-container) for
+  `daodan.ui` and `runnable` only. The indexed stack comparisons used separate samples.
 - The rule did not change after the counts. The code of the selection did: the merge of `develop` brought the check that a
   «does not run» agrees with its own kind. Without it the removals are 29, 29 and 30, and the outcome is the same.
 - The first repetition ran mostly one call at a time (median 15 seconds for `daodan.ui`, 9 for `runnable`), the others three
   at a time: their times are not comparable.
-- One model on one day. The references are not a random sample of software.
+- Each dated experiment used one model. The references are not a random sample of software.
 - With no container the off arm is weaker than the product's where a build tool declares modules or starts. Both arms share
   the gap, but a fact the container would give counts here as recovered by the model.
 - A technology or a service of the reference with no registry id is not a fact here.

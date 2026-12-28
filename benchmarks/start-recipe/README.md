@@ -68,10 +68,7 @@ External causes, such as a remote service that is down, do not count. If no case
 Base group of the five-project pilot and Bank of Anthos, one repetition, six machines, 22 minutes. Nothing was
 interrupted, refused by the plan or taken from a kept result.
 
-```
-uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --out <folder> --groups base-1 \
-  --only normcap,healthchecks,paperless-ngx,alacritty,lldap,bank-of-anthos
-```
+The `base-1` selection covered normcap, healthchecks, paperless-ngx, alacritty, lldap and bank-of-anthos.
 
 | | Started | Failed | Inconclusive |
 | --- | --- | --- | --- |

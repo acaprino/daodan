@@ -1,7 +1,5 @@
 """One blind Senior Review of a case's repository, by Claude Code without a person, in a Modal VM with Kiri.
 
-    modal run benchmarks/review-recall/modal_review.py --case CASE.json --configuration map-docs --model MODEL --out RUN_DIR
-
 Only the case's `source` (repository and commit) enters the VM: its defects stay on the machine that starts the run.
 Modal is no longer used: this script waits for its conversion (docs/backlog.md, section 8). A tree with changes under
 `daodan/`, `plugins/` or this folder is refused, so `run.json` always names the code that ran.
@@ -532,7 +530,7 @@ def measure(source: dict, configuration: str, model: str, max_usd: float, target
 
 if __name__ == "__main__":
     if os.environ.get(MARKER) != "1" or Path(__file__).resolve() != Path(DRIVER):
-        raise SystemExit("use modal run benchmarks/review-recall/modal_review.py")
+        raise SystemExit("the review measurement needs an isolated worker, pending conversion")
     if sys.argv[7:] == ["static"]:  # `--sessions-here`: the analysis alone, packed for the machine that asked
         row = analysis(WORK / "project", json.loads(sys.argv[1]))
         if "static" in row:

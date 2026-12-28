@@ -1,4 +1,4 @@
-"""Runs INSIDE the VM Sandbox of `modal_engine.py`, where a real Docker daemon answers.
+"""Historical Docker exploration driver. Revision c3f116eca preserves the retired VM launcher.
 
 In `--case` mode (`mode == "case"`), clones `/work/real/source.json`, runs Daodan's full pipeline (`snapshot.read_project`
 followed by steps 3–8 through `pipeline.run(..., run_commands="preselected")`) with `container.find_engine()`, approves

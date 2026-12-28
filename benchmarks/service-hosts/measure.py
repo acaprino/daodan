@@ -1,4 +1,4 @@
-"""On Modal only. Compare a fixed sample at two pins without retaining source or CLI output."""
+"""Historical scanner comparison at two pins without retaining source or CLI output."""
 import hashlib
 import json
 import os

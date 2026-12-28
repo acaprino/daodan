@@ -1,4 +1,4 @@
-"""Runs INSIDE the Modal VM Sandbox with real Docker (`benchmarks/frontiers/modal_frontiers.py`).
+"""Historical driver for the closed comparison on Docker 29.10.0 (see README).
 
 Measures official OpenTelemetry auto-instrumentation (Node + Python, file exporter, zero network in execution)
 against Daodan's real static pipeline (`flows.cached_links`, `stores`, `entries`, `routes`) and Daodan's

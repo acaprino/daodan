@@ -1,8 +1,8 @@
 """One run of Step 4 (`find_modules`) on a checkout, through the pipeline's own API (`snapshot.read_project`, then
 `pipeline.run` through `find_modules`), reduced to what `compare.py` scores: the build units and virtual modules of
 `modules.json` with their files, the `declares` and `contains` edges, the pre-map's sources, units and gaps, and the
-network answers of the analysis. The host launcher (`run.py`) and the Modal launcher (`modal_discovery.py`) both call
-`measure`; inside a Modal VM this file is the program (`__main__`), which prints `RESULT <json>`."""
+network answers of the analysis. The fast scan (`run.py`) calls `measure` directly. In a dedicated worker
+this driver prints `RESULT <json>`."""
 from __future__ import annotations
 
 import json
@@ -81,7 +81,7 @@ def measure(project: Path, out: Path, *, fast_scan: bool) -> dict:
     return {"state": "ran", "seconds": seconds, "network": _answers(out), **reduce(out)}
 
 
-if __name__ == "__main__":  # in a Modal VM: python discovery.py '<source.json>' full|fast
+if __name__ == "__main__":  # dedicated worker: python discovery.py '<source.json>' full|fast
     source, mode = json.loads(sys.argv[1]), sys.argv[2]
     work = Path("/work")
     try:

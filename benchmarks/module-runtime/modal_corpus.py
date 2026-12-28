@@ -427,7 +427,7 @@ def brief(row: dict) -> dict:
 
 if __name__ == "__main__":
     if os.environ.get(MARKER) != "1" or Path(__file__).resolve() != Path(DRIVER):
-        raise SystemExit("use modal run benchmarks/module-runtime/modal_corpus.py")
+        raise SystemExit("the corpus measurement needs an isolated worker, pending conversion")
     mode = sys.argv[2] if len(sys.argv) > 2 else "native"
     review = json.load(sys.stdin) if mode in ("resume", "handler_audit") else None
     print("RESULT " + json.dumps(measure(json.loads(sys.argv[1]), mode, review), ensure_ascii=False), flush=True)

@@ -2,8 +2,9 @@
 
 ## Question
 
-What do the tools of steps 1 to 4 find by themselves on every case of [`examples/`](../../examples/), with no model
-set, and how much is left for each of the four AI tasks of step 4 (`daodan.ui`, `runnable`, `stack_review`, `hosts`)?
+What did steps 1 to 4 find on [`examples/`](../../examples/) before asking a model?
+The [comparison](../step4-value/README.md) uses this baseline for the four questions
+studied on 27 December 2026 (`daodan.ui`, `runnable`, `stack_review`, `hosts`).
 
 ## Component
 
@@ -135,7 +136,9 @@ surface and give `tools` a desktop one. One interface of two is covered, one is 
 
 ## Decision rule
 
-Written on 2026-12-27, before any count.
+The original rules below were fixed on 27 December 2026 before counting.
+The [28 December decision](../../docs/adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
+keeps all four integrations. The thresholds now guide the choice of evidence and wording.
 
 1. **What is compared.** A task's answer is compared with the zero line of the same case, `commit`, `daodan_commit` and
    `scan_mode`. A `fast` record never stands in for a `container` one: it runs no build tool, so it says what the map
@@ -150,9 +153,6 @@ Written on 2026-12-27, before any count.
    when the room the zero line leaves it is under 5% of the expected items: there is nothing worth a call.
 5. **`hosts`** adds no item: it says in which context a site stands. The zero line gives the sites it is asked about,
    and with no site on a case its call is not worth making there.
-
-The [decision on the four tasks](../../docs/adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
-keeps all four. These measures guide the choice of evidence and wording. Rules 3 and 4 still say how to read them.
 
 **Example.** The zero line of a shop finds a start for 6 of its 8 programs and gives one to its test project. A
 `runnable` answer gives the two missing programs their start and takes away the wrong one, but calls a library a

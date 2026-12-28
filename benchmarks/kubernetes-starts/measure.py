@@ -1,8 +1,6 @@
 """What each start of the reference projects with Kubernetes manifests takes from them, and what links to nothing.
 
-    uv run --with 'modal[api-proxy-support]' modal run tests/modal_engine_pytest.py \
-        --command "python benchmarks/kubernetes-starts/measure.py" \
-        --fetch benchmarks/kubernetes-starts/results/links.json
+The original worker is retired. The comparison is saved in results/links.json.
 
 On the VM worker with Daodan's own Kiri: Skaffold, Kustomize, Helm, Compose and BuildKit read the project there with no
 network, as in step 4. No start runs and no model is asked. The project is fetched at the commit of its reference. The

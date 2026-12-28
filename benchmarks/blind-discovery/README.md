@@ -1,5 +1,10 @@
 # Blind discovery of the system map
 
+**Historical runs.** Use [the saved results](results/) with [the offline scorer](score_blind.py).
+The [retired launcher at `c3f116eca`](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/blind-discovery/modal_blind.py)
+documents the original parameters and isolation. A new measurement needs an owner request
+and a GitHub Actions workflow that keeps project execution separate from model credentials.
+
 ## Question
 
 Given only a repository at a pinned commit, how much of a hand-written reference map (`examples/<case>/system.json`)
@@ -30,22 +35,19 @@ does a model recover when Daodan's App asks it, with nothing but Daodan's MCP se
   Each phase is closed after `--session-timeout` seconds, as when the person closes the App, and a closed App starts no
   map (`App._follow`): links closed at their time leave `mapped` empty. The App sends these two tasks with no system
   prompt (only `App.ask` has one), and so does the benchmark. They run in a second sandbox, the only one with the
-  `daodan-llm` secret, which never runs the project's code: the launcher carries the prepared run there from the VM,
-  which never holds the key (as `tests/modal_live_llm.py` and `ui-vision/modal_kiri.py` keep them apart). A short sandbox checks that the secret holds the profile's key before the VM starts, and the sessions'
-  sandbox starts only once the run is prepared.
+  model key. It never runs project code. The original launcher checked for the key in an isolated
+  process before starting the VM. Only after preparation did it transfer the run and its receipts
+  to the sessions sandbox. The VM never held the key.
 - **Score.** `score_blind.py` compares the recorded map with `system.json` on the launching machine. Names never
   count. An internal node matches at a Jaccard similarity of at least 0.5 over its files, symbols and stores; an
   external node matches by registry id, or by position and evidence files. A flow matches by shape when at least two
   thirds of the reference nodes are present and at least half of the proposed nodes match. See the
   [D20.4 rule](#decision-rule) for how directions and effects count.
-- **Parameters.** `--case`, `--endpoints` (profiles of `.mukade/endpoints.json`, default `janura-bench`; the models to
-  test on are the Janura model and Sonnet, and runs 1 to 6 used `openrouter-qwen4-35b`), `--commit`,
+- **Historical parameters.** `--case`, `--endpoints` (profiles of `.mukade/endpoints.json`, default `janura-bench`,
+  runs 1 to 6 used `openrouter-qwen4-35b`), `--commit`,
   `--run-commands` (default `preselected`), `--session-timeout` (seconds of each phase, default 3600), `--out`,
   `--handoff` (where the prepared run is kept on the launching machine, by default `daodan-blind-<case>.tgz` in its
   temporary folder; named with `--handoff` and present, it starts no VM and runs only the sessions again).
-- **Rerun.** The original launcher is retired. A fresh measurement awaits
-  [conversion to GitHub Actions](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
-  Preserve the separation between preparation and model access when reusing a handoff.
 
 ## Decision rule
 

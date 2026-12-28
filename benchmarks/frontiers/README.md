@@ -2,11 +2,10 @@
 
 ## Status
 
-Stopped. The measure is closed by
-[Reject OpenTelemetry auto-instrumentation for runtime frontiers](../../docs/adr/2026-12-01-reject-opentelemetry-for-runtime-frontiers.md):
-the decision rule below gave `reject`. `modal_frontiers.py` exits before it creates a sandbox (`STOPPED`), because the
-measure ran on Docker 29.10.0 and Docker is not Daodan's engine
-([Use only Daodan's own pinned Kiri as the container engine](../../docs/adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md)).
+**Closed.** Neither primary application yielded a new frontier tied to a source location.
+Daodan [rejected this form of instrumentation](../../docs/adr/2026-12-01-reject-opentelemetry-for-runtime-frontiers.md).
+The [historical launcher](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/frontiers/modal_frontiers.py)
+used Docker 29.10.0. Daodan now uses [Kiri](../../docs/adr/2026-12-07-use-only-daodans-own-kiri-as-the-container-engine.md).
 
 It last measured four apps (two primary, two diagnostic) under the official auto-instrumentation for Node.js and
 Python. The product contains no OpenTelemetry code: an explored app that runs beside non-HTTP services gets the gap

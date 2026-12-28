@@ -1,6 +1,6 @@
 """The selection of the box `runnable`, asked of a real model on the static records of the thirteen cases.
 
-    python benchmarks/box-context/selection.py given <work> --out results/runnable-given-static.json   # on Modal
+    python benchmarks/box-context/selection.py given <work> --out results/runnable-given-static.json
     python benchmarks/box-context/selection.py ask results/runnable-given-static.json [--endpoint janura-bench] [--model <id>] --runs 2 --out <file>
     python benchmarks/box-context/selection.py gate <before.json> <after.json>
 

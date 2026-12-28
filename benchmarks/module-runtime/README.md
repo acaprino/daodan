@@ -1,5 +1,12 @@
 # Dynamic start over the whole catalogue
 
+**Reproduction.** The Modal measurements are historical. See the [archived commands at `c3f116eca`](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/module-runtime/README.md)
+for their original setup. New runs with real tools require an explicit request and a
+[GitHub Actions workflow](../../docs/development.md#real-proofs). The catalogue and pilot still
+await [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+[corpus.py](corpus.py) and [pilot.py](pilot.py) preserve the settings and shard handling
+used by the offline tests. Their original command lines have been retired.
+
 ## Question
 
 Does Daodan build, test and start the modules of every project of `examples/`, and what stops the ones it does not?
@@ -139,14 +146,10 @@ in the saved pilot 118 rows of 123 did not resolve, some with an id among their 
 native start away, since a row that does not resolve is ignored. A Cargo crate is no unit here, so the texts are not those of the pilot. This says
 nothing of what a model answers on v16 nor of what starts.
 
-```sh
-uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/replay.py <work> \
-  --pilot <artifacts> --out benchmarks/module-runtime/results/planner-replay.json
-```
-
-`<work>` is a folder outside the repository. `<artifacts>` holds the extracted `kiri-pilot-*` folders of the saved pilot
-(`gh run download 50270699220`). The `modal` package is only imported, for the pilot's selection. The
-[results](results/planner-replay.json) have every count and cause, and the command exits 1 if a check fails.
+`replay.py` takes a work folder outside the repository and `--pilot` with the extracted `kiri-pilot-*` folders
+from [run 50270699220](https://github.com/acaprino/daodan/actions/runs/50270699220). It imports `modal` only
+for the pilot's selection, writes every count and cause to [`--out`](results/planner-replay.json)
+and exits 1 if a check fails.
 
 **A start no longer waits for the tests. Rule met.** In the
 [pilot of 18 December](https://github.com/acaprino/daodan/actions/runs/50343247474) four of the five projects had a
@@ -160,7 +163,7 @@ the images are tried.
 
 Measured on the pilot of 18 and 19 December, 45 cases of 45 at Daodan `956cdbb1`: 24 from [run 50376656734](https://github.com/acaprino/daodan/actions/runs/50376656734) at [`956cdbb1`](https://github.com/acaprino/daodan/commit/956cdbb17ed78495e434d4151679b56af9312112),
 whose other 21 were lost to a GitHub outage at checkout, and those 21 launched again on 19 December from a cloud
-session at the same commit, outside GitHub Actions (six `modal run` of `modal_corpus.py` at once, 40 minutes, 353
+session at the same commit, outside GitHub Actions (six parallel runs of `modal_corpus.py`, 40 minutes, 353
 VM-minutes). Healthchecks started in nine cases of nine: `ready` in seven, `not_verified` in two of the larger model,
 which had started it in none of three. NormCap started `not_verified` in nine of nine, never tried before. The starts
 of Paperless-ngx's `src-ui` and image and of LLDAP's image and three programs were tried in nine of nine and failed
@@ -190,7 +193,7 @@ still require Kiri measurements.
 
 ### Does replacing the environment file change what the app can connect to?
 
-Run `modal run tests/modal_engine_pytest.py --smoke DOTENV --args "tests/test_kiri_dotenv.py -q --tb=short"`.
+The `DOTENV` case uses `tests/test_kiri_dotenv.py`.
 This is the [Kiri prerequisite](../../docs/plans/indirizzi-e-connessioni.md) for addresses and connections.
 Measure the actual settings object and a database connection. A successful query does not establish web readiness.
 
@@ -200,7 +203,7 @@ in `app.core.config.settings`. Keep their source unchanged. In a disposable chec
 `.env` with a generated test password and a `DATABASE_URL` using it. This models an in-scope file even where
 the upstream normally ignores it. Use no personal values. Give the other required settings independently.
 
-In Kiri on Modal run each project three times with the same inputs and a fresh PostgreSQL service in its pod.
+Each project ran three times in Kiri with the same inputs and a fresh PostgreSQL service in its pod.
 The service gets `POSTGRES_PASSWORD` through `container.filled`. Use the normal proxy policy and record one-time
 answers separately for each analysis. Only the settings loader's input changes.
 
@@ -283,7 +286,7 @@ a held private host received a denial and a different host remained available fo
 
 ### Worker counts in Kiri
 
-Run `modal run tests/modal_engine_pytest.py --smoke WORKERS --args "tests/test_dynamic_workers.py -q"`.
+The `WORKERS` case uses `tests/test_dynamic_workers.py`.
 Assign two CPUs on a host with more than two. The preparation, lifecycle commands, CI steps and execution must
 all see two. Check each runtime with its own API and each build with the job count it passes to its children.
 
@@ -298,8 +301,8 @@ application thread counts require separate measurements.
 
 ### Catalogue
 
-Corpus: every `examples/*/source.json`, at its commit. `modal_corpus.py` gives each project a Modal VM (4 CPUs,
-16 GB), clones it, takes the plans from Daodan's pre-map and uses Kiri to verify and start the modules. A project can
+The catalogue covered every `examples/*/source.json` at its commit. `modal_corpus.py` gave each project a Modal VM
+(4 CPUs, 16 GB), cloned it, took the plans from Daodan's pre-map and used Kiri to verify and start the modules. A project can
 declare several modules: each uses Daodan's preselected start, with its builds, dependencies and services. The
 observers then run the suites they find for the modules without a start, or left without a verification in that run.
 A project that declares no app is measured all the same; a failed checkout, a time limit or a missing requirement
@@ -307,11 +310,13 @@ gives an outcome with its phase and cause. Each phase has 30 minutes (`LIMIT`).
 
 ### Parameters
 
+These flags and environment variables describe the saved runs.
+
 | Parameter | Setting | Effect |
 | --- | --- | --- |
 | Projects | `--only` | Comma-separated cases; empty for the whole catalogue. |
 | Catalogue | `KIRI_CATALOGUE` | The folders of the cases, separated by spaces (`plan.catalogue`); empty for `examples`. A case is a folder with its `source.json`, and `commands.json` for the discovery; `benchmarks/gui-python` adds `benchmarks/gui-python/cases`. |
-| Revision | the checkout | The run measures the checkout it is launched from. In a checkout of an earlier revision, one without `corpus.py`, start `modal_corpus.py` directly (below). |
+| Revision | the checkout | Each run measured its checkout. Earlier revisions used `modal_corpus.py` directly before `corpus.py` was introduced. |
 | Network | `KIRI_AUTO_APPROVE` | `1`, the default: the analysis of each project runs as with `--dangerously-allow-all-hosts` (`egress.analysis(project, allow_all_hosts=True)`, the entry that flag sets): a request for a public host is answered «allow once» for the analysis of that project only, one for an address of the user's network «no», and Kiri's proxy checks again that the destination is public. The benchmark copies each answer, with its author (`by`: `flag`), into `network_decisions` under the phase that asked. No host is added to a pre-approved list. `0`: Daodan's normal handling of requests. |
 | Memory | `KIRI_MEMORY_GB` | GB for each container that builds, tests and starts a project, as when a person sets it (`commands.set_memory_gb`); empty, Daodan sizes each container from the free memory of the VM (`runner.automatic`). The run's file carries the value in `memory_gb`. |
 | Discovery | `--discovery` (`KIRI_CORPUS_LLM=1`) | The model reads the same commit and its proposals are compared with `examples/<case>/commands.json` (below). |
@@ -319,7 +324,7 @@ gives an outcome with its phase and cause. Each phase has 30 minutes (`LIMIT`).
 | Correction | `KIRI_CORRECT` | Run zero to three correction rounds from Kiri's report. The launcher's default is three with the planner, none without. Each round can incur additional inference and VM costs. |
 | Guidance | `KIRI_SKILLS` | Select `both` (planner default: startup skills, method and cards), `repository`, `off`, `method` or `technology`. In a pilot the base run always has guidance and corrections disabled. |
 | Width | `--wide` | The size of the shards and how many run at once (`plan.py`). |
-| Reader | `KIRI_CORPUS_ENDPOINT` | Select `janura-bench` (default), `openrouter-sonnet`, `openrouter-qwen-9b` or `openrouter-qwen-27b` from `.mukade/endpoints.json`. OpenRouter uses `OPENROUTER_API_KEY` in the Modal secret `daodan-llm`. Compare each profile against its own baseline. |
+| Reader | `KIRI_CORPUS_ENDPOINT` | Historical profiles in `.mukade/endpoints.json` were `janura-bench` (default), `openrouter-sonnet`, `openrouter-qwen-9b` and `openrouter-qwen-27b`. OpenRouter read `OPENROUTER_API_KEY` from the Modal secret `daodan-llm`. Compare each profile against its own baseline. |
 
 The other switches are variables too: `KIRI_VERIFY=0` measures the start alone, `KIRI_EXPLORE=1` also explores each
 started app, `KIRI_READERS` sets how many readers ask the model at once (one by default, the internal gateway having
@@ -415,17 +420,8 @@ row per project.
 
 ### Rerun
 
-`corpus.py` starts Modal, which is no longer used: the commands below wait for their
-[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal). It starts the shards `plan.py` sizes, each
-a `modal run` of `modal_corpus.py`, and writes the shards, their logs and the report in `--out`:
-
-```sh
-launch="uv run --with modal[api-proxy-support] python benchmarks/module-runtime/corpus.py"
-$launch --out runs/all
-KIRI_MEMORY_GB=4 $launch --out runs/two --only solid-hackernews,spring-petclinic
-$launch --out runs/discovery --discovery --wide
-KIRI_CORPUS_ENDPOINT=openrouter-sonnet $launch --out runs/planner --only normcap,lldap --planner
-```
+`corpus.py` saved the shards, logs and report in `--out`. Each `modal_corpus.py` shard used the settings
+above and an index and total from `plan.py` (for example `--shard 0 --shards 8`).
 
 `summarize.py` alone writes the report of a run that is still going or of one repeated in part: with `--partial` the
 projects not yet written are marked `in_attesa`, and `--supplement <folder>` adds the projects of a second run at
@@ -436,14 +432,6 @@ python benchmarks/module-runtime/summarize.py --inputs runs/all --out runs/all -
 ```
 
 `windows_memory.py` measures the memory a container gets on a Windows PC with WSL 2, from a checkout there.
-
-One shard runs directly on Modal with the same variables: `KIRI_CORPUS_LLM=1` for discovery and `KIRI_PLANNER=1` for
-the per-module planner, `KIRI_CORRECT` for correction rounds and `KIRI_SKILLS` for guidance.
-
-```sh
-modal run benchmarks/module-runtime/modal_corpus.py --out kiri-corpus-0.json --shard 0 --shards 8
-modal run benchmarks/module-runtime/modal_corpus.py --out smoke.json --only solid-hackernews,spring-petclinic
-```
 
 ## Decision rule
 
@@ -528,11 +516,9 @@ killed: chakra-ui, heroui, koel, paperless-ngx, umami, halloy, czkawka, lapce.
   - A correction round is one call: at most `CALL_CHARS` of the unit's text, the plan so far, the report and the
     instruction with the correction's paragraph, within B (`tests/test_module_commands.py`).
   - For this pilot the owner authorized OpenRouter. The small model is `qwen/qwen3.5-9b` and the large one
-    `qwen/qwen3.5-27b`, each with a 262144-token context and a 16384-token output limit. The paid schema check
-    is `modal run tests/modal_live_llm.py --args "tests/live_pilot.py -m live_llm -v"`.
-    `pilot.py` runs all 45 cases at the checked-out commit and the five revisions in `examples/*/source.json`. It starts
-    Modal, which is no longer used, and waits for its [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal):
-    `uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --out <folder>`.
+    `qwen/qwen3.5-27b`, each with a 262144-token context and a 16384-token output limit. The pilot used
+    `tests/live_pilot.py` (`live_llm`) for the paid schema check. `pilot.py` targeted 45 cases at the checked-out
+    commit and the five revisions in `examples/*/source.json`, saving each group under `--out`.
     Three repetitions each run the base plan and both planners with verification
     enabled. Guidance (`skills=both`) and three correction rounds are the defaults. The nine groups run at once, each with
     its five project VMs and one reader per project (`KIRI_READERS`); a run lasts about as long as its slowest project.
@@ -764,9 +750,9 @@ For both repositories require the same package names and workflow sites in the m
 and installation commands. A shared workflow must leave unrelated modules untouched. Model-only suggestions
 stay out of the project's declared dependencies.
 
-Run `modal run tests/modal_engine_pytest.py --smoke CI_PACKAGES --args "tests/test_ci_prerequisites.py -q"`.
-Use `--smoke NORMCAP` for the desktop suite and `--smoke NORMCAP_DBUS` to include a reviewer's proposed
-`dbus-x11` and `xdg-desktop-portal-gtk` packages. Each analysis uses one-time network approvals.
+`CI_PACKAGES` used `tests/test_ci_prerequisites.py`. `NORMCAP` ran the desktop suite and `NORMCAP_DBUS`
+added a reviewer's proposed `dbus-x11` and `xdg-desktop-portal-gtk` packages. Each analysis used one-time
+network approvals.
 
 - Kiri run `ap-q7kzIX5pDolPSxZD9Zn8jw` found all seven required packages with the pinned Stack Analyser active.
   The graph and module stack assigned each set to one module. The installation commands cited the same workflow
@@ -793,7 +779,7 @@ problem. The standalone recorder invoked npm despite the pnpm declaration. In Zu
 the test script then failed to find pnpm (127). In Elk the CI setup could not find pnpm and the test
 also lacked a module from UnoCSS.
 
-Repeat with `pilot.py --groups base-1 --only elk,zustand` on the same pins. Check which manager actually
+The repeat used `--groups base-1 --only elk,zustand` on the same pins. Check which manager actually
 invoked the package script, whether the nested pnpm command was available and where the run stopped.
 Keep unrelated failures visible. A change of manager alone earns no successful suite.
 
@@ -843,11 +829,12 @@ its selection and its execution are distinct events.
 
 [22 December results, fallback cases and Kiri timings](../minimum-product/pilot.md#d192--what-janura-added)
 
-Run the [base group](#d071--base-pilot-targets-before-execution) and the assisted group from the same
-Daodan checkout. Use the same five pins and one repetition for this diagnostic. The assisted group
-uses the Janura benchmark profile, one reader, both types of guidance and at most three corrections
-on the modules that failed. The benchmark flag selects the proposals for this run only. The product
-keeps its normal selection rules. This single pair cannot establish a median or qualify a rollout.
+The [base group](#d071--base-pilot-targets-before-execution) and assisted group shared one Daodan checkout
+and five pins (NormCap, Healthchecks, Paperless-ngx, Alacritty and LLDAP). Both used repetition 1 with
+verification and one-time approvals on, exploration off. The assisted group used `janura-bench`,
+three workers, one reader, discovery and the planner on, `skills=both` and at most three corrections on failed modules.
+The benchmark selected proposals for this run only. The product keeps its normal selection rules.
+This single pair cannot establish a median or qualify a rollout.
 
 For a separate check of the Janura profile and the planner, use the synthetic package in
 [`live_pilot.py`](../../tests/live_pilot.py). Its README names the same `pytest -q` as its test plan.
@@ -855,16 +842,9 @@ The [22 December 2026 check](https://modal.com/apps/alfio-caprino/main/ap-IVmhrD
 kept that command with no gaps. This exercises the response and its validation without running a
 project or measuring a launch. The historical two-profile checks used the older test at `7c1df4cbe`.
 
-```sh
-uv run --no-project --with 'modal[api-proxy-support]' python -m modal run tests/modal_live_llm.py \
-  --args 'tests/live_pilot.py -m live_llm -q -s --tb=short'
-```
+Read the saved shards with `pilot_evidence.py`, adding `--janura` for the assisted group.
 
 ```sh
-export KIRI_PILOT_REPEAT=1 KIRI_VERIFY=1 KIRI_AUTO_APPROVE=1 KIRI_EXPLORE=0 KIRI_READERS=1
-KIRI_CORPUS_ENDPOINT=janura-bench KIRI_CORPUS_LLM=1 KIRI_PLANNER=1 KIRI_SKILLS=both KIRI_CORRECT=3 \
-  uv run --no-project --with 'modal[api-proxy-support]' python -m modal run benchmarks/module-runtime/modal_corpus.py \
-  --only normcap,healthchecks,paperless-ngx,alacritty,lldap --parallel 3 --out runs/janura-1/kiri-corpus-0.json
 python -I -B benchmarks/module-runtime/pilot_evidence.py runs/d07-base/base-1/kiri-corpus-0.json
 python -I -B benchmarks/module-runtime/pilot_evidence.py --janura runs/janura-1/kiri-corpus-0.json
 ```
@@ -920,11 +900,8 @@ For each project the reader sent the same input and schema twice, first with the
 then with low effort. Consider low effort for a larger test only if both replies match the schema,
 at least one failure is recovered and no usable answer is lost.
 
-```sh
-KIRI_COMPARE_EFFORT=1 KIRI_CORPUS_LLM=1 KIRI_PLANNER=1 KIRI_SKILLS=both KIRI_READERS=1 \
-  uv run --no-project --with 'modal[api-proxy-support]' python -m modal run benchmarks/module-runtime/modal_corpus.py \
-  --only normcap:1,healthchecks:1 --out runs/effort.json
-```
+The comparison used `KIRI_COMPARE_EFFORT=1` and `--only normcap:1,healthchecks:1` with one reader,
+discovery and the planner on, and `skills=both`.
 
 | Project | Default effort | Low effort |
 | --- | --- | --- |
@@ -974,12 +951,8 @@ and one previously answered unit from each other project. Prepare each checkout 
 and compare default effort at both caps on the same initial input, with a temporary profile for the second
 arm. Allow the usual follow-up read in each arm. Keep network decisions in the private run file.
 
-```sh
-KIRI_COMPARE_OUTPUT=1 KIRI_CORPUS_LLM=1 KIRI_PLANNER=1 KIRI_SKILLS=both KIRI_READERS=1 \
-  uv run --no-project --with 'modal[api-proxy-support]' python -m modal run benchmarks/module-runtime/modal_corpus.py \
-  --only normcap:normcap,healthchecks:project,paperless-ngx:paperless-ui,alacritty:alacritty,lldap:lldap_set_password \
-  --out runs/planning-output.json
-```
+The five units in the table below used `KIRI_COMPARE_OUTPUT=1` with one reader, discovery and the
+planner on, and `skills=both`.
 
 Record date, revision, request times, extra reads and any loss of declared commands. Count only checked
 build, test and start items with a declaration, by the planner's existing item IDs. A schema-valid empty
@@ -1028,7 +1001,7 @@ it. The reader repeats both and adds `make preview` in the API folder. The repor
 a known alternative and one new invocation. A second suggestion for the same preview with another port
 counts as a repeat of that invocation.
 
-Run the same five pairs once with `KIRI_COMPARE_OUTPUT=reverse` in the command above. The larger cap
+Repeat the five pairs once with `KIRI_COMPARE_OUTPUT=reverse`. The larger cap
 goes first. Keep request order in the file. In either order `lost` counts the smaller cap's item IDs
 absent at the larger cap. Apply the same timeout, loss and recovery rules. Require at least two real
 projects with checked commands at the smaller cap to assess retention. Record the date of each run.
@@ -1040,13 +1013,9 @@ Report any exact matches by one-based position in the pinned `commands.json`. Th
 look up an observation in Kiri. They grant no permission to run a command. The reader never gets the
 reference answers in its prompt. The earlier comparison retained counts alone and cannot be reclassified.
 
-The positive control checks whether both caps keep the same declared suite from a small synthetic project.
+The positive control (`tests/live_pilot.py::test_output_control_keeps_the_same_declared_suite_at_both_caps`)
+checks whether both caps keep the same declared suite from a small synthetic project.
 It does not count towards either threshold.
-
-```sh
-uv run --no-project --with 'modal[api-proxy-support]' python -m modal run tests/modal_live_llm.py \
-  --args 'tests/live_pilot.py::test_output_control_keeps_the_same_declared_suite_at_both_caps -s -q'
-```
 
 On 22 December 2026 the [live control](https://modal.com/apps/alfio-caprino/main/ap-TJeCAWoU9QJ67yub4Sc00Z)
 kept `pytest -q` as a base command at both caps with no gaps or retries. The larger cap needed one
@@ -1111,14 +1080,9 @@ without calling Janura.
 
 [Regression checks on Modal](https://modal.com/apps/alfio-caprino/main/ap-n3dMYvCKhy14p0huk5gYxs)
 on 22 December 2026 passed 126 tests. Ten required separate source samples or archived runs. The client
-test ran separately with the pinned CLI. Eight live tests were excluded. Reproduce the offline checks with
-
-```sh
-uv run --no-project --with 'modal[api-proxy-support]' python -m modal run tests/modal_pytest.py \
-  --args 'tests/test_llm_gateway.py tests/test_module_commands.py tests/test_planner_context.py tests/test_module_runtime_report.py -m "not live_llm" -q'
-uv run --no-project --with 'modal[api-proxy-support]' python -m modal run tests/modal_live_llm.py \
-  --args 'tests/test_llm_gateway.py::test_planning_output_budget_on_the_wire -q'
-```
+test `tests/test_llm_gateway.py::test_planning_output_budget_on_the_wire` ran separately with the pinned CLI.
+The offline suites in `tests/` were `test_llm_gateway.py`, `test_module_commands.py`, `test_planner_context.py`
+and `test_module_runtime_report.py`. They excluded eight `live_llm` tests.
 
 ## D07.1 · Base pilot targets before execution
 
@@ -1150,17 +1114,12 @@ mismatch or absence of that capability is inapplicable. Keep missing references 
 start even if tests fail and report the two outcomes independently. Record discovery of the remaining
 declared commands separately, without running administrative operations to improve the score.
 
-For one **authorized D07.3 run only**, from the repository root, use
-
-```sh
-uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/pilot.py --groups base-1 --out runs/d07-base
-```
-
-[The launcher](pilot.py) enables verification and automatic network approvals within this pilot, with the
-planner, skills and corrections off. [The runner](modal_corpus.py) limits the group to five project VMs,
-four CPUs and 16,384 MiB each, 1,800 seconds per invocation and 1,860 seconds per VM. Leave
-`KIRI_MEMORY_GB` unset for automatic sizing. Stop at these limits. Report suite and launch ratios separately,
-plus the count of distinct causes and missing references. See [the D07.3 baseline](../minimum-product/pilot.md).
+For the single authorized D07.3 run [the launcher](pilot.py) used `--groups base-1 --out runs/d07-base`,
+verification and automatic network approvals on, planner, skills and corrections off.
+[The runner](modal_corpus.py) limited the group to five project VMs, four CPUs and 16,384 MiB each,
+1,800 seconds per invocation and 1,860 seconds per VM. `KIRI_MEMORY_GB` was unset for automatic sizing.
+Report suite and launch ratios separately, plus the count of distinct causes and missing references.
+See [the D07.3 baseline](../minimum-product/pilot.md).
 
 ### Planning failures exposed by the base pilot
 
@@ -1179,9 +1138,8 @@ query uses Go import specs and the component query uses the selected
 TypeScript or TSX grammar. The repeat establishes reader behavior. A working
 Alacritty launch still requires a Kiri observation.
 
-```sh
-modal run tests/modal_pytest.py --args "tests/test_codebase_map_dynamic_rust.py tests/test_codebase_map_indexers_go.py tests/test_codebase_map_css_graph.py -q --tb=short -rs -k 'not real_kiri'"
-```
+The suites in `tests/` were `test_codebase_map_dynamic_rust.py`, `test_codebase_map_indexers_go.py`
+and `test_codebase_map_css_graph.py`, excluding `real_kiri` cases.
 
 ### Resolving pilot labels after a catalogue review
 
@@ -1225,11 +1183,7 @@ the exit code. This check gives no credit for automatic discovery, a model answe
 Use a separate private output folder per call. Each checkout gets one-time approvals for public hosts within
 that analysis. Keep `receipt.json` private because it contains those decisions, diagnostics and log excerpts.
 
-```sh
-modal run tests/modal_engine_pytest.py \
-  --command "python -B benchmarks/module-runtime/selected_command.py alacritty dynamic-callgrind-rust 4 5 6 --pilot --execute" \
-  --fetch receipt.json
-```
+The Alacritty selection used `alacritty dynamic-callgrind-rust 4 5 6 --pilot --execute`.
 
 **Rule fixed before measuring.** Require two separate workspaces where Cargo identifies a member and the
 observer loses its explicitly selected CI suite. Keep the default workspace run and the requirement for a new
@@ -1315,8 +1269,8 @@ were 192.938 and 185.454 s. The second run used the committed driver's interface
 
 The [initial regressions](https://modal.com/apps/alfio-caprino/main/ap-qBvYAZyDLXGpsZcUkel3hd) included
 three failures. The [expanded check](https://modal.com/apps/alfio-caprino/main/ap-PIyAY7SGm0oAhh7YF3FizX)
-passed 541 tests with 35 skips. Repeat the focused cases with
-`modal run tests/modal_pytest.py --args "tests/test_findings_outcomes.py tests/test_module_runtime_report.py -q"`.
+passed 541 tests with 35 skips. The focused suites are `tests/test_findings_outcomes.py`
+and `tests/test_module_runtime_report.py`.
 
 ### Choosing an unbound job's settings
 
@@ -1345,8 +1299,8 @@ shows each name and job. The value stays hidden and starts receive none of these
 options. See the [decision](../../docs/adr/2026-12-23-offer-unbound-ci-job-settings-only-for-explicit-test-selections.md).
 The [initial run](https://modal.com/apps/alfio-caprino/main/ap-6wW6JEyhPGQynVCHLtOFqP) had two failures.
 The [expanded run](https://modal.com/apps/alfio-caprino/main/ap-QY7PLP9lMyUMujNZXOp3cR) passed
-645 tests with 43 skips and five warnings. Recheck the selection rules with
-`modal run tests/modal_pytest.py --args "tests/test_findings_selection.py tests/test_module_runtime_report.py -q"`.
+645 tests with 43 skips and five warnings. The focused suites are `tests/test_findings_selection.py`
+and `tests/test_module_runtime_report.py`.
 
 ### Checking one start on its own
 
@@ -1495,12 +1449,8 @@ In the final runs Bottom reached 2,347 locations, retaining 293 of the original 
 All 11 differences on the original side are in the runner helper. LLDAP kept the same
 724 locations and the two timeouts. Location counts vary across runs and cannot
 prove graph edges by themselves. The [regression suite](https://modal.com/apps/alfio-caprino/main/ap-pScprF5D81FS6VeHLB5T87)
-passed 431 tests with 30 skips. To verify child recording on the pinned assert_cmd suite, run
-
-```sh
-modal run tests/modal_engine_pytest.py --smoke CARGO_RUNNER \
-  --args "tests/test_codebase_map_dynamic_rust.py::test_the_cargo_runner_stays_out_of_a_real_suites_child_commands -q"
-```
+passed 431 tests with 30 skips. The `CARGO_RUNNER` case for child recording on the pinned assert_cmd suite
+was `tests/test_codebase_map_dynamic_rust.py::test_the_cargo_runner_stays_out_of_a_real_suites_child_commands`.
 
 ### Leaving time to collect a partial run
 
@@ -1521,12 +1471,8 @@ For [one selected test](#checking-an-explicit-suite-selection) add the flag to t
 - `axum dynamic-callgrind-rust 15 --execute` and `pywebview-lib dynamic-record-python 7 --execute`
   must report their own runner outcomes to count as saved receipts.
 
-Use the original call sites and a new output directory for the second control.
-
-```sh
-modal run benchmarks/minimum-product/modal_gate.py --observed --only atuin,geolibre,chi \
-  --test-seconds 900 --out runs/short-tests
-```
+The second control used the original call sites and a separate output directory
+(`--observed --only atuin,geolibre,chi --test-seconds 900`).
 
 Require both recorded destinations on chi. Keep the control only if at least two previously
 lost results return with the suite state. Record incomplete coverage separately. Only a
@@ -1684,32 +1630,16 @@ a different observation and pay for another machine.
 
 **23 December 2026.** In the [paired pilot](../minimum-product/pilot.md#receipts-and-cost)
 and [call observations](#outcomes-with-the-shorter-timer), the client disappeared
-before some reports were collected. Keep the terminal log private. The local Modal
-launchers now print `KIRI_EXEC` with the sandbox and process IDs at the start of a run.
-The discovery and corpus drivers also include the project's commit. The corpus adds
-the phase and prints `KIRI_CALL` with the sandbox and call IDs for the planner and its
-corrections. The engine test launcher prints the process IDs for commands with
-`--fetch`. The public receipts omit these IDs.
+before some reports were collected. The Modal launchers recorded sandbox and process IDs
+in `KIRI_EXEC`, including the project commit for discovery and corpus runs. The corpus
+also recorded the phase and the planner's call IDs in `KIRI_CALL` for initial plans and
+corrections. The engine test launcher logged process IDs with `--fetch`. These IDs, terminal
+logs, raw results and model output stay private.
 
-Use the IDs from the local launcher for the intended run and the authenticated Modal SDK.
-Verify the project and phase first. Treat project output as untrusted. Read remaining
-results only while the VM is live. Version 1.7.1 of the SDK permits process recovery
-for up to 600 seconds after exit, ending sooner if the VM stops. The normal cleanup
-still applies. There is no new retry or longer VM lifetime.
-
-```python
-import modal
-
-sandbox = modal.Sandbox.from_id(sandbox_id)
-process = sandbox.processes.get(process_id)
-exit_code = process.poll()  # None while running
-```
-
-If the original client is gone, use the recovered process's streams or the sandbox
-filesystem to retrieve the original result. A planner request has its own handle,
-`modal.FunctionCall.from_id(call_id)`. Keep raw results and model output private.
-An expired handle leaves a gap. Keep the paid slot reserved and never fill it by
-silently submitting another job.
+After checking the project and phase, a second client could retrieve the original process
+streams or saved files. Modal SDK 1.7.1 allowed up to 600 seconds after exit while the VM
+was live. The lifetime and cleanup were unchanged. Treat project output as untrusted.
+An expired handle leaves a gap. Keep the paid slot reserved without submitting another job.
 
 A second client retrieved the same live process ID during [module discovery](https://modal.com/apps/alfio-caprino/main/ap-OUBaoZK02LqBMnwG51XySO)
 and a [selected build, check and start](https://modal.com/apps/alfio-caprino/main/ap-t7Y5jMshUoJpSu7hJDDZwC).
@@ -1739,13 +1669,8 @@ to count progress. Check that the working launch and suite observations from the
 unanswered request, fallback or unchanged plan separately. These two cases cannot
 change the paired pilot, establish a gain for the full sample or promote a model.
 
-```sh
-KIRI_PILOT_REPEAT=1 KIRI_CORPUS_ENDPOINT=janura-bench KIRI_CORPUS_LLM=1 KIRI_PLANNER=1 \
-KIRI_SKILLS=both KIRI_CORRECT=3 KIRI_READERS=1 KIRI_VERIFY=1 KIRI_EXPLORE=0 KIRI_AUTO_APPROVE=1 \
-  modal run benchmarks/module-runtime/modal_corpus.py --only alacritty,lldap --parallel 2 \
-  --out runs/correction-check/kiri-corpus-0.json
-```
-
+The protocol used repetition 1 with `janura-bench`, `--only alacritty,lldap --parallel 2`,
+discovery, planner, verification and one-time approvals on, exploration off.
 
 ### Checking calls in a selected suite
 
@@ -1769,11 +1694,8 @@ default if the observer cannot offer the selection. Report missing evidence and
 new targets separately for each run. A command that stops before any test starts
 earns no observation. No change to the product or the W3 totals follows from this check.
 
-```sh
-modal run tests/modal_engine_pytest.py \
-  --command 'python -B benchmarks/module-runtime/selected_command.py chi dynamic-record-go 3 --execute --test-seconds 900 --calls benchmarks/minimum-product' \
-  --fetch receipt.json
-```
+`selected_command.py` used `chi dynamic-record-go 3` as the control, with
+`--execute --test-seconds 900 --calls benchmarks/minimum-product`. Each result went to `receipt.json`.
 
 Use a private directory for each receipt. Keep paths and arguments out of the
 published test logs. The other project, observer and number combinations are
@@ -1811,14 +1733,9 @@ Among commands with a declared source, 627 starts in 119 projects omit their sur
 These are potential mismatches. None of those omissions proves the presence of a web server.
 The benchmark now records `fallback_surface` in that case. Any other surface still stops the visit.
 
-```sh
-modal run tests/modal_engine_pytest.py \
-  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx app 40 --pilot --execute --uv-extra webserver' \
-  --fetch receipt.json
-```
-
-Use the same command without `--uv-extra webserver` for the first visit. For Mealie use
-`mealie app 27 --execute` with and without `--uv-extra pgsql`. Keep the separate Paperless
+The two pairs in `selected_command.py` used `paperless-ngx app 40 --pilot --execute` and
+`mealie app 27 --execute`. Only the second visits added `--uv-extra webserver` and
+`--uv-extra pgsql` respectively. Keep the separate Paperless
 consumer (`paperless-ngx app 41 --pilot --execute`) outside both pairs and all server counts.
 
 [Selection and preparation checks](https://modal.com/apps/alfio-caprino/main/ap-JoROqR01yCwcTsYofBEQKy)
@@ -1928,12 +1845,7 @@ The benchmark allows one declared extra with such inputs. Build and test combina
 remain excluded. [147 tests passed](https://modal.com/apps/alfio-caprino/main/ap-0CAtVNpjlagK2xJzbkDuSi)
 including checks of redaction and cleanup on interruption. Another 17 were skipped.
 
-```sh
-modal run tests/modal_engine_pytest.py \
-  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx app 40 --pilot --execute --uv-extra webserver --fresh PAPERLESS_SECRET_KEY' \
-  --fetch receipt.json
-```
-
+The follow-up added `--fresh PAPERLESS_SECRET_KEY` to the Paperless 40 selection with `--uv-extra webserver`.
 The controls leave the pilot and all default selections unchanged.
 
 ### Checking a lock with an inherited frozen setting
@@ -1967,10 +1879,7 @@ alone. With the pinned uv the inherited setting [prevented the test server from 
 [Both cases passed](https://modal.com/apps/alfio-caprino/main/ap-T6VZyAthziULUQYINSvxH2)
 afterwards. The server saw `UV_FROZEN=1` and the prepared Python prefix in both runs.
 
-```sh
-modal run tests/modal_engine_pytest.py --smoke MODULE_RUNTIME \
-  --args 'tests/test_findings_execution.py::test_real_kiri_a_uv_run_start_uses_the_prepared_environment -q'
-```
+The `MODULE_RUNTIME` case was `tests/test_findings_execution.py::test_real_kiri_a_uv_run_start_uses_the_prepared_environment`.
 
 The [wider run](https://modal.com/apps/alfio-caprino/main/ap-4lTtSae5XyTeuYjf4Nt084)
 caught a stale recorded command. With `UV_FROZEN=1` set in Kiri, the
@@ -2040,11 +1949,7 @@ The two npm selections reported that a dependency check was unavailable.
 The two separate responses do not prove an interaction between the services.
 The [backend on 8000](#two-optional-python-dependencies-in-kiri) has a different purpose.
 
-```sh
-modal run tests/modal_engine_pytest.py \
-  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx app 26 --pilot --execute' \
-  --fetch receipt.json
-```
+The wrapper selection used `paperless-ngx app 26 --pilot --execute` in `selected_command.py`.
 
 ### Running the selected Playwright command in Kiri
 
@@ -2125,14 +2030,8 @@ lost call sites. Require a second independent callback failure before
 changing the recorder. For runner outcome reporting, prefer Playwright's
 own test results over a guess based on whether Node recorded a call.
 
-The following command reproduces the unmodified baseline. The other
-rows describe instrumented comparisons in disposable benchmark processes.
-
-```sh
-modal run tests/modal_engine_pytest.py \
-  --command 'python -B benchmarks/module-runtime/selected_command.py paperless-ngx dynamic-record-javascript 17 --pilot --execute --test-seconds 600' \
-  --fetch receipt.json
-```
+The unmodified baseline used `paperless-ngx dynamic-record-javascript 17 --pilot --execute --test-seconds 600`
+in `selected_command.py`. The other rows describe instrumented comparisons in disposable benchmark processes.
 
 ## Project tool releases
 
@@ -2173,15 +2072,15 @@ with the initial checkout enabled.
 The .NET probe's request to the link-local metadata address was denied in both runs. The benchmark gives
 one-time approval to eligible hosts for each synthetic project. Product approval settings stay unchanged.
 
-From the repository root, run these commands on Modal with Kiri and four workers of 4 CPUs and 16 GiB each.
+`toolchain_releases.py` used Kiri and four workers of 4 CPUs and 16 GiB each. The `--projects` group
+covered the twelve projects above. The `--cases` groups covered the following releases.
 
-```sh
-modal run benchmarks/module-runtime/toolchain_releases.py --cases 'node java rust python go dotnet ruby swift zig bun deno cmake bazel uv gradle maven ant sbt clojure just task meson tox poetry helm ninja pnpm yarn npm node@22.14.0 python@3.12.9 go@1.23.7 bun@1.2.5'
-modal run benchmarks/module-runtime/toolchain_releases.py --cases 'vcpkg conan arm-none-eabi'
-modal run benchmarks/module-runtime/toolchain_releases.py --cases 'arm-none-eabi@15.2.rel1 conan@2.34.0 vcpkg@2026-10-29'
-modal run benchmarks/module-runtime/toolchain_releases.py --projects
-```
+| Sample | Tools |
+| --- | --- |
+| Unpinned | `node java rust python go dotnet ruby swift zig bun deno cmake bazel uv gradle maven ant sbt clojure just task meson tox poetry helm ninja pnpm yarn npm` |
+| Unpinned, separate group | `vcpkg conan arm-none-eabi` |
+| Pinned with the first group | `node@22.14.0 python@3.12.9 go@1.23.7 bun@1.2.5` |
+| Pinned, separate group | `arm-none-eabi@15.2.rel1 conan@2.34.0 vcpkg@2026-10-29` |
+| Baseline with the same driver at `0f22be9bb` (`--bundled`) | `node go python rust dotnet java bun cmake bazel uv` |
 
-For the baseline, copy the driver to the same location in a checkout of `0f22be9bb` and run
-`modal run benchmarks/module-runtime/toolchain_releases.py --bundled --cases "node go python rust dotnet java bun cmake bazel uv"`.
-The comparison measures the bundled tools on that image. No AI service participates in version selection.
+The baseline measures the tools bundled on that image. No AI service participates in version selection.

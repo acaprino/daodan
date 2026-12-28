@@ -1,9 +1,6 @@
 """Ask Docker Compose itself which environment files a project's services read, where a Compose file names one.
 
-    modal run tests/modal_pytest.py --command "python benchmarks/box-context/compose_env.py /tmp/work <case> ... \
-        --out benchmarks/box-context/results/compose-env.json" --fetch benchmarks/box-context/results/compose-env.json
-
-Only on Modal: Compose is a tool of the project, which runs in a container and never on this machine. It needs no
+The original worker is retired. Compose runs only in a container. It needs no
 engine and starts nothing: `docker-compose -f <file> config --format json` (the binary of `premap/compose.DOWNLOAD`,
 checked by its sha256) reads the files and prints the model `up` would start.
 
@@ -104,7 +101,7 @@ def asked(case: str, work: Path, binary: Path, home: str) -> dict:
 
 if __name__ == "__main__":
     if not (os.environ.get("MODAL_TASK_ID") or os.environ.get("MODAL_ENVIRONMENT")):
-        raise SystemExit("run compose_env.py on Modal only")
+        raise SystemExit("the Compose measurement needs an isolated worker, pending conversion")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path)
     parser.add_argument("names", nargs="+")

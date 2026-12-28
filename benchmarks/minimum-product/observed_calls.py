@@ -144,7 +144,7 @@ def measure(source):
 
 if __name__ == "__main__":
     if HERE != Path("/repo/benchmarks/minimum-product") or sys.argv[2:] != ["full"]:
-        raise SystemExit("use modal_gate.py --observed")
+        raise SystemExit("this measurement requires the dedicated Kiri worker")
     try:
         result = measure(json.loads(sys.argv[1]))
     except Exception as error:

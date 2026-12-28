@@ -52,13 +52,12 @@ The separate [retry](https://modal.com/apps/alfio-caprino/main/ap-tk03g1o6o0Hgmi
 also lost its stream at 3,151 seconds. It supplies no map and stays outside
 the original 45 attempts. Both successful Polar runs have identical signatures.
 
-Reproduce each wave with the corresponding checkout, using the W2 driver
-(`cases.json`, `discovery.py`, `modal_discovery.py`) also on W1. Use one W1
-replay and three W2 runs. Keep retries in separate output directories and add
-`--only polar --repeat 1` for that case. Omit retry options when unnecessary.
+Both waves used the W2 [case list](../cases.json) and [driver](../discovery.py) with
+the corresponding checkout. The [historical launcher](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/module-discovery/modal_discovery.py)
+scheduled one W1 replay and three W2 runs with up to four workers. It retried only Polar,
+keeping retries separate. Use the original run directories to compare these waves.
 
 ```sh
-modal run benchmarks/module-discovery/modal_discovery.py --out <wave> --repeat 3 --parallel 4
 python -I -B benchmarks/module-discovery/compare_waves.py <w2>
 python -I -B benchmarks/module-discovery/reader_comparison.py <w1> <w2> --readers 46 --w1-retry <retry1> --w2-retry <retry2>
 ```
@@ -294,7 +293,7 @@ The dependency reaches the graph as a name and has two local candidates.
 The [predeclared check](../README.md#independent-python-package-check) covers 75 distinct
 reference revisions. Of these, 16 have Python manifests (32 parsed, zero skipped).
 Only Elia and Polar declare a uv path. Only Polar has a colliding target name.
-The sample gives no second occurrence to justify a new rule.
+This first sample did not meet the study's [historical two-case threshold](../README.md#decision-rule).
 
 The [audit](uv.jsonl) is reproducible with
 `python benchmarks/module-discovery/uv_paths.py <directory-of-checkouts>` at the listed
@@ -331,11 +330,8 @@ unrelated link and select neither namesake
 There were no network decisions in these Kiri runs. These are isolated comparisons.
 The 15-project map remains a separate measurement.
 
-Run from the cloud environment with Modal configured.
-
-```sh
-modal run tests/modal_engine_pytest.py --smoke UV_PATHS --args 'tests/test_uv_local_paths.py -q'
-```
+New runs of the [local path tests](../../../tests/test_uv_local_paths.py) require
+[GitHub Actions with Kiri](../../../docs/development.md#real-proofs).
 
 [Reader controls](../../../tests/test_module_discovery_readers.py) also cover a missing
 tree and multiple exported directories in one lock. A [mismatched name and path](../../../tests/test_w2_modules.py)
@@ -410,4 +406,15 @@ Measured under `DR-D25` against the 24 December `examples/<case>/graph.json` ref
 | Correct file assignments | 21,450 / 21,802 (`352` wrong) | **21,512 / 21,825** (`313` wrong) |
 | Structured gaps with a cause (`DR-D26`) | — | **`257 / 257` `module_gaps` and `481 / 481` `premap.gaps`** on the 15 first maps (`2,214 / 2,214` across all 45 runs) |
 
-Fourteen of the 15 projects preserved every previously matched unit and link (with `kuvasz` gaining `+1` unit `6/8 -> 7/8` and cutting wrong file owners from `77` to `25`, and `bruno`, `bank-of-anthos` and `kotaemon` reflecting the 23 December `examples/` intake updates). **One project regressed (`R-0017`):** `actual` dropped from `17/18` to `15/18` units (`31/31 -> 30/31` links, `13 -> 35` wrong files) because `packages/mobile-client/android` failed `gradle settings` with `Unsupported class file major version 71` when `container_runner.py` (`2987079d2`) installed `mise` `java@latest` (JDK 27) instead of Temurin JDK 17. That single root cause also explains the `javapoet` and `klaxon` pre-map failures in the 20-call panel and keeps W2 open for `DR-D28` repair before `D28.5`.
+Fourteen projects preserved every previously matched unit and link. Kuvasz went from
+6/8 to 7/8 units and from 77 to 25 wrong file owners. Bruno, Bank of Anthos and Kotaemon
+reflect the 23 December reference updates.
+
+**Regression R-0017.** Actual fell from 17/18 to 15/18 units and from 31/31 to 30/31 links.
+Wrong file assignments rose from 13 to 35. With JDK 27 selected by `mise` at `2987079d2`,
+Gradle rejected class file version 71 for `packages/mobile-client/android`.
+The same issue affected JavaPoet and Klaxon on the [call panel](../../minimum-product/w4-calls.md).
+
+**Targeted recheck, 25 December.** [Actual at `7644a8117`](candidate-recheck-2026-12-25-actual.json)
+returned to 17/18 units, 31/31 links and 13 wrong file assignments in all three repetitions.
+The other 14 projects retain their 24 December results.

@@ -1,7 +1,6 @@
 """Verification test for T2.F.1: corpus profile-mechanism counts and adoption rule.
 
-Verifies the committed measurement in `benchmarks/project-model/results/profile-mechanisms.json` (produced by
-`modal run benchmarks/project-model/modal_profiles.py --mode corpus`):
+Verifies the historical counts in `benchmarks/project-model/results/profile-mechanisms.json`:
 - All 66 real projects in `examples/` scanned with zero clone/parse errors.
 - Adoption rule (`T1.C.14` + `map-model.md`, «Following a flow across groups»):
   - Mandatory from spec: `kustomize`, `skaffold` (and Kubernetes manifests).

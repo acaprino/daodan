@@ -20,7 +20,7 @@ Does an Electron app that lives in one package of a workspace start, so that its
 ## Decision rule
 
 Only a start with a window passed. A failed start had to report its cause.
-The original study deferred changes until the [corpus comparison](corpus-starts.md), which never ran.
+The original study deferred changes until the [corpus comparison](README.md#unmeasured-proposals), which never ran.
 
 ## Result
 

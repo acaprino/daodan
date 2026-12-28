@@ -80,24 +80,11 @@ opens none, so any desktop surface there is a false one.
 
 ### Runs
 
-Each configuration is a run of the Kiri corpus on this catalogue, with one-time network approvals (the default),
-launched by [`corpus.py`](../module-runtime/README.md#rerun), which waits for its conversion from Modal:
-
-```sh
-CASES=ctk-theme-builder,porcupine,fluent-m3u8,normcap,suncal,pyfa,gtimelog,dialect,gaphor,katrain,ibackep,\
-tap-adql-sandbox,syncplay,elia,frogmouth,mitmproxy
-launch="uv run --with modal[api-proxy-support] python benchmarks/module-runtime/corpus.py"
-export KIRI_CATALOGUE="examples benchmarks/gui-python/cases" KIRI_VERIFY=0
-$launch --out runs/<name> --only "$CASES"
-$launch --out runs/<name> --only "$CASES" --discovery
-# F4, the presses: the cases that open their own window, explored
-KIRI_EXPLORE=1 $launch --out runs/<name> --only ctk-theme-builder,gtimelog,normcap,porcupine,suncal,syncplay,tap-adql-sandbox
-# B0: develop without the recorder on desktop starts, on the cases of examples/ only (its catalogue): in a checkout
-# of 9699f66e4702d9f0ae95448cd38a4e9c6ddee440, which has no launcher, with neither variable set
-modal run benchmarks/module-runtime/modal_corpus.py --out runs/<base name>/kiri-corpus-0.json \
-  --only ctk-theme-builder,fluent-m3u8,normcap,pyfa,dialect
-python benchmarks/gui-python/score.py runs/<name> --base runs/<base name>
-```
+Each configuration ran on the Kiri catalogue with one-time network approvals.
+The [original case lists](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/gui-python/README.md#L86-L100)
+cover 16 projects for discovery, seven for F4 presses and five for the B0 control at `9699f66e`.
+The original launcher awaits [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+[score.py](score.py) compares a recorded run with its baseline via `--base`.
 
 `verify=false` starts each app without first running its module's required tests (Alfio's choice, 14 December 2026):
 the benchmark measures the start, the window and its calls, not the project's tests, and a test that cannot run in the
@@ -126,10 +113,9 @@ without the recorder: their F3 measure is the calls alone.
 
 ### Static handlers and the presses
 
-Repeat the seven-case F4 command above with `--wide`, without discovery.
-Launch from a checkout of the revision under test: **both** numbered shards land in the launch's folder; run
-`score.py` on that folder. Each VM measures the graph before the app starts. The comparison needs no model,
-new project instrumentation or change to the presses.
+The seven F4 cases ran with `--wide` and discovery disabled. Each VM measured the graph before the
+app started. Give [score.py](score.py) the directory containing **both** numbered shards from the
+same revision. Scoring uses the saved data alone.
 
 - `window_handlers.py` shares `daodan/core/entry_points/desktop.py` with Step 6. The call must have a single external SCIP symbol whose
   module matches one desktop technology in the stack's imports, as in `launchers`. The entire value node of
@@ -641,15 +627,9 @@ The review adds no toolkit-specific rules to the product or scorer.
 [49760639687](https://github.com/acaprino/daodan/actions/runs/49760639687) returned four projects and
 failed on two calls at the same column in Suncal. The [Suncal retry](https://github.com/acaprino/daodan/actions/runs/49761148694)
 used the SCIP callee to disambiguate them. The run checks the pinned revision and stops after the syntax
-snapshot. It does not prepare or start the application. To repeat from a checkout containing this change (the first
-command waits for the same conversion):
-
-```sh
-KIRI_HANDLER_AUDIT=49752491758 KIRI_CATALOGUE="examples benchmarks/gui-python/cases" KIRI_VERIFY=0 \
-  uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/corpus.py --out runs/handlers --wide \
-  --only ctk-theme-builder,normcap,porcupine,suncal,tap-adql-sandbox
-uv run --frozen --no-progress --with pytest pytest benchmarks/gui-python/test_score.py benchmarks/gui-python/test_window_handlers.py -q
-```
+snapshot. It does not prepare or start the application. The handler audit used `49752491758` on
+ctk-theme-builder, normcap, porcupine, suncal and tap-adql-sandbox. The offline checks are in
+[test_score.py](test_score.py) and [test_window_handlers.py](test_window_handlers.py).
 
 In the numbered shard, each project's `sites` contains the three extracted fields in order. Compare them with
 columns 4–6 in the annotations. The tests check the join, completeness and totals offline. They cannot validate

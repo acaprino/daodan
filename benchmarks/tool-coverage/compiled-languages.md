@@ -20,9 +20,8 @@ Decisions: [Meet a project's minimum with the latest release and the tool's own 
 
 ## Method
 
-Tests of [`tests/test_real_compiled_build_tools.py`](../../tests/test_real_compiled_build_tools.py), on Modal with
-Daodan's engine, on public repositories at pinned commits. [replay-and-scope.md](replay-and-scope.md) has the
-commands that replay the folder.
+The [compiled build tests](../../tests/test_real_compiled_build_tools.py) used Daodan's engine on public
+repositories at pinned commits. See [the historical test groups](replay-and-scope.md).
 
 ## Decision rule
 

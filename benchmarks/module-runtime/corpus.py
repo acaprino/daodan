@@ -1,14 +1,7 @@
-"""Launch a Kiri corpus run on Modal. Modal is no longer used: this script waits for its conversion (docs/backlog.md,
-section 8).
+"""Historical corpus settings and shard scheduling, exercised with a mock worker.
 
-`plan.py` sizes the run: its shards, each one `modal run` of `modal_corpus.py` with its own VMs, and how many go at
-once. The shards (`kiri-corpus-<shard>.json`), each launch's output (`launch-<shard>.log`) and the report of
-`summarize.py` land in `--out`. The other settings are the `KIRI_*` variables `modal_corpus.py` reads, taken from the
-environment of whoever launches (README, «Parameters»).
-
-    uv run --with 'modal[api-proxy-support]' python benchmarks/module-runtime/corpus.py --out <folder> --only <cases>
+The original CLI is archived at c3f116eca. New runs need a GitHub Actions worker.
 """
-import argparse
 import os
 import subprocess
 import sys
@@ -16,8 +9,6 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-import plan  # noqa: E402  (the sibling script, as `modal_corpus.py` takes it)
 
 
 def environment(discovery: bool, planner: bool, given=os.environ) -> dict[str, str]:
@@ -47,26 +38,3 @@ def launch(out: Path, only: str, shards: int, workers: int, limit: int, env: dic
         subprocess.run([sys.executable, str(HERE / "summarize.py"), "--inputs", str(out), "--out", str(out),
                         "--only", only], env=env, stdout=log, stderr=subprocess.STDOUT, check=False)
     return 1 if any(codes) else 0
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path, required=True, help="the folder of the shards, the logs and the report")
-    parser.add_argument("--only", default="", help="comma-separated cases; default: the whole catalogue")
-    parser.add_argument("--discovery", action="store_true", help="the model reads each project's commands")
-    parser.add_argument("--planner", action="store_true", help="discovery with the per-module planner")
-    parser.add_argument("--wide", action="store_true", help="more shards at once (plan.py)")
-    args = parser.parse_args()
-    catalogue = set(plan.catalogue(HERE.parents[1]))
-    selected = set(filter(None, args.only.split(","))) or catalogue
-    if unknown := selected - catalogue:  # a wrong name stops the launch before anything is paid
-        raise SystemExit(f"unknown cases: {', '.join(sorted(unknown))}")
-    shards, workers, limit = plan.plan(len(selected), discovery=args.discovery or args.planner, wide=args.wide,
-                                       bounded_reader=True)
-    code = launch(args.out, args.only, shards, workers, limit, environment(args.discovery, args.planner))
-    print(f"complete, see {args.out}" if code == 0 else f"incomplete, see {args.out}/launch-*.log", flush=True)
-    raise SystemExit(code)
-
-
-if __name__ == "__main__":
-    main()

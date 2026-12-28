@@ -1,4 +1,4 @@
-"""Compare Kiri paths on the fixed Z0 fixture. Start only via modal_handoff.py --kiri."""
+"""Compare Kiri paths on the fixed Z0 fixture in an isolated benchmark VM."""
 import contextlib
 import json
 import os
@@ -242,7 +242,7 @@ def failure(data, error):
 
 if __name__ == "__main__":
     if not __debug__ or os.environ.get("Z1_RUNTIME") != "vm" or HERE != Path("/opt/probe"):
-        raise SystemExit("use modal_handoff.py --kiri")
+        raise SystemExit("the Kiri comparison requires the isolated benchmark VM")
     result = {}
     try:
         with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet):

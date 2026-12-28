@@ -31,8 +31,13 @@ Tk/ttk, Qt 6 and GTK 3/4 on Linux. Advisory checks cover npm, PyPI and crates.io
 
 The drivers below share [_meter.py](_meter.py) for the main comparisons. The [results](results/)
 preserve the original records and targeted retries. For a new run follow
-[Real proofs](../../docs/development.md#real-proofs). The historical VM launcher is retired. A case
-without a GitHub Actions runner awaits [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+[Real proofs](../../docs/development.md#real-proofs). The [retired VM launcher](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/minimum-product/modal_gate.py)
+scheduled [native](native.py), [edited](edited_calls.py) and [observed](observed_calls.py) cases.
+A case without a GitHub Actions runner awaits [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+
+The thresholds in the wave reports describe the release decisions. Since 26 December 2026,
+one project can demonstrate a general mechanism when the official tool or contract supports it
+and positive and negative tests distinguish the cases. See [the project rules](../../AGENTS.md).
 
 ## Decision rule
 

@@ -1,4 +1,4 @@
-"""Recheck the six skipped Python manifests with the pinned analyser on Modal."""
+"""Historical check of six skipped Python manifests with the pinned analyser."""
 import json
 import sys
 from pathlib import Path

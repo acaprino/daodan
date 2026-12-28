@@ -1,6 +1,6 @@
 """Measure native command discovery on the pinned corpus, without asking a model.
 
-Run this in the Modal VM with Daodan's engine. The pipeline stops before it
+The historical worker used Daodan's Kiri container. The pipeline stops before it
 chooses or executes project start and test commands. Use a fresh work folder
 for a new measurement. The folder retains the snapshots for replay.
 """

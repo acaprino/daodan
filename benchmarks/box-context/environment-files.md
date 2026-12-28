@@ -26,8 +26,10 @@ services read?
 
 ```sh
 python benchmarks/box-context/measure_env_files.py <work> <work-python> --out benchmarks/box-context/results/env-files.json
-modal run tests/modal_pytest.py --command "python benchmarks/box-context/compose_env.py /tmp/work <case> ... --out benchmarks/box-context/results/compose-env.json" --fetch benchmarks/box-context/results/compose-env.json
 ```
+
+The separate [Compose result](results/compose-env.json) came from [compose_env.py](compose_env.py)
+in the retired environment. Its isolation requirement still applies.
 
 `measure_env_files.py` reads fetched projects (each `<work>/<case>/project`): the thirteen cases and the 33 Python
 projects of the corpus, 46 in all. It opens no file but the command files, runs nothing and asks no model. Per

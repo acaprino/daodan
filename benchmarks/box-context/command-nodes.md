@@ -25,9 +25,10 @@ No model is asked.
 
 ```sh
 python benchmarks/box-context/reach.py <work> --out benchmarks/box-context/results/reach-nodes.json
-modal run tests/modal_engine_pytest.py --command "python benchmarks/box-context/native.py /tmp/native --out benchmarks/box-context/results/run7-native-compose.json" --fetch benchmarks/box-context/results/run7-native-compose.json
-modal run tests/modal_engine_pytest.py --command "python benchmarks/box-context/native.py /tmp/control --control --out benchmarks/box-context/results/run7-control.json" --fetch benchmarks/box-context/results/run7-control.json
 ```
+
+The [native](results/run7-native-compose.json) and [control](results/run7-control.json) runs used
+[native.py](native.py) with and without `--control` in the historical environment.
 
 `reach.py` takes every group of needs that the pre-map's own starts and tests do not cover (`score.py`, run on the
 pre-map record alone) and says, for each way of the group: `in_node` (a node of the project is the need's command),
@@ -103,6 +104,5 @@ label problem.
 - A static node resolves no variable, parameter or include.
 - `zls` has no node: `build.zig` has no reader, and in the container `zig build` could not download the
   dependencies (HTTP 403).
-- The native results were measured with the engine the result files name (`docker`);
-  `tests/modal_engine_pytest.py` runs Daodan's Kiri.
+- These native results used Docker. Repeating the measurement in Kiri requires [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 - `compose.agent.yaml` of `otel-demo` is refused by Compose alone and over the primary; no label asks for it.

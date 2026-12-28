@@ -480,7 +480,7 @@ def markdown(data: dict) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--results", type=Path, required=True, help="the folder of run.py or modal_discovery.py")
+    parser.add_argument("--results", type=Path, required=True, help="parent of the fast or full run directories")
     parser.add_argument("--out", type=Path, help="where report.json and report.md go; default: --results")
     args = parser.parse_args()
     data = report(args.results)

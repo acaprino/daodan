@@ -1,4 +1,4 @@
-"""Z1 synthetic fixture. Only modal_handoff.py starts this controller inside a disposable VM."""
+"""Z1 synthetic fixture for a disposable guest VM. The original launcher is retired."""
 import contextlib
 import fcntl
 import json
@@ -350,7 +350,7 @@ def measure(report):
 
 if __name__ == "__main__":
     if not __debug__ or os.environ.get("Z1_RUNTIME") != "vm" or HERE != Path("/opt/probe"):
-        raise SystemExit("use modal_handoff.py")
+        raise SystemExit("Z1 requires the isolated benchmark VM")
     result = {"stage": "preflight", "passed": False}
     os.umask(0o077)
     try:

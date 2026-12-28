@@ -4,8 +4,8 @@
 only one reached the model and the available evidence could not support a correction.
 See [which errors reached the model](#which-errors-reach-the-model).
 
-For the current experiment see [indexed use vs source](../step4-value/README.md#does-the-source-of-a-use-show-the-role).
-Here B and C differ in instructions. In the new comparison B and D differ in the evidence supplied.
+For the [28 December results](../step4-value/README.md#janura-bd-results), see the indexed comparison.
+Here B and C differed in instructions. B and D in the later study also differed in evidence and batching.
 
 ## Question
 
@@ -51,17 +51,22 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    Build models matter. Without its workspace model, `actual` appeared as one virtual module.
    Network approvals applied once per analysis.
 3. **Arms.** A used the records alone. B added the task contract. C added three guidance
-   texts to B. `ask.py` froze the questions and evidence for three paired repetitions.
-   The pilot (`b0399769`) allowed one call per module, up to four per snapshot. Both arms reserved space
-   for the longer instructions within 12,000 characters per call. Each call logged its index,
+   texts to B. The [original B/C runner](ask.py)
+   used the same frozen questions and evidence for three paired repetitions.
+   The pilot (`b0399769`) allowed one call per module, up to four per snapshot. The runner set a
+   300-second timeout for the remote engine. Both arms reserved space for the longer instructions
+   within 12,000 characters per call. Each call logged its index,
    tokens, cost, duration and outcome without the message body.
 
    The first routing trial could not establish that both instructions reached the model
-   in seven of nine calls. Keep those three logs in `results/unpinned/` out of the score.
+   in seven of nine calls. This excluded three logs.
    Both arms were repeated at most twice for an authentication or credit failure,
    interrupted worker or unproven instructions. Malformed and cut answers remained in
    the score. This retry rule was set after the first failures, before the remaining runs.
-   The historical live launcher is retired. Use the saved logs to reproduce the score.
+   The [archive at `c3f116eca`](https://github.com/acaprino/daodan/tree/c3f116eca/benchmarks/stack-review/results)
+   retains those three routing logs (`unpinned/`) and 13 superseded attempts (`retried/`).
+   The 18 logs in [results/](results/) reproduce the score offline. The indexed comparison
+   uses the same call guard and has its own Janura test in [compare_index.py](compare_index.py).
 4. **Score** (`score.py`, offline): `python benchmarks/stack-review/score.py benchmarks/stack-review/results/*.log`.
    Against the labels, A's assignments give each label an error (an omission, a wrong assignment) or a control. An
    assignment is a technology among the module's technologies, as the review reads one: a declared package with no
@@ -105,26 +110,26 @@ kept only if removing it reduces the gain. Fewer than two repositories with a la
 No result here says anything about builds, tests or starts.
 
 The December 18 study used the default of that revision. The current review is available
-through `daodan delegate` while the [new request](../step4-value/README.md) is being measured.
+through [`daodan delegate stack_review`](../../daodan/core/delegated_tasks/README.md#the-stack_review-task).
 
 ### D21.2 · Before spending on another comparison
 
 **Example.** A shop has two misassigned libraries. The question about the first cites a single file where the
 checker requires two sites. The second never reaches the model. Even a perfect review cannot correct either.
 
-Keep the decision rule above for the six new inputs after W2. First run `received.py` on those inputs alone.
+For a repeat of this six-project protocol, first apply `received.py` to the new inputs alone.
 `possible_wins` lists projects where the number of labelled errors that can change exceeds A's existing credit.
 With fewer than two such projects, stop before inference and report the input limitation. Reaching two only
-makes a comparison possible. Keep the 18 December inputs paired with their original logs, separate from the
-new run. The offline checks replay all 18 logs, including the false challenge on NormCap. The score reports
+makes a comparison possible. Keep the 18 December inputs paired with their original logs. The offline
+checks replay all 18 logs, including the false challenge on NormCap. The score reports
 false challenges and false additions separately as well as their combined veto. This changes no product default.
 
 ## Result
 
-2026-12-18, `qwen/qwen4-35b-a3b` through OpenRouter (`openrouter-qwen4-35b`, Mukade 0.1.8), three repetitions per
-arm and case: the 18 scored logs in `results/`, superseded attempts only in `results/retried/`, the earlier routes in
-`results/unpinned/`. `actual` r1–r3, `normcap-r1` and two attempts of `healthchecks-r1` ran on Modal's live worker, the
-rest in a cloud session with the same Mukade, key and environment. Every count shows both system messages read
+On 18 December 2026 each arm ran three times per case with `qwen/qwen4-35b-a3b` through OpenRouter
+(`openrouter-qwen4-35b`, Mukade 0.1.8). `actual` r1–r3, `normcap-r1` and two attempts of `healthchecks-r1`
+ran on Modal's live worker. The rest ran in a cloud session with the same Mukade, key and environment.
+Every count shows both system messages read
 (`guidance_unread` and `input_unproven` 0 in every case).
 
 **Neither arm advances.** B: rejected, a false challenge on a control (`normcap`). C: rejected, it beats A in no

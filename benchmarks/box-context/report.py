@@ -95,9 +95,7 @@ def evidence() -> str:
                   "File nell'indice", "Caratteri dell'indice"], rows)
 
 
-BOX = {"Passo 1: 24.000": "ask-box-step1-24000-{model}.json", "Passo 2: 72.000": "ask-box-step2-72000-{model}.json",
-       "Passo 3: 72.000, ogni target": "ask-box-step3-every-72000-{model}.json",
-       "Scatola, 24.000": "ask-box-24000-{model}.json", "Scatola, 72.000": "ask-box-72000-{model}.json",
+BOX = {"Scatola, 24.000": "ask-box-24000-{model}.json", "Scatola, 72.000": "ask-box-72000-{model}.json",
        "Scatola con le toolchain": "ask-box-toolchains-{model}.json"}
 
 

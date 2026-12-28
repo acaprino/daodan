@@ -1,7 +1,4 @@
-"""Compare the projection change in one Modal process on the reference views.
-
-    modal run benchmarks/codebase-explorer/modal_projection.py --out benchmarks/codebase-explorer/results/projection.json
-"""
+"""Compare two pinned projection revisions in one worker with both commits available."""
 import gc
 import importlib
 import json
@@ -13,20 +10,9 @@ import time
 import tracemalloc
 from pathlib import Path
 
-import modal
-
+ROOT = Path(__file__).resolve().parents[2]
 REVISIONS = {"before": "72cb979cadb793e80e10b5b5c856c4ece101ec18", "after": "6477fdd87c2ad54f14c0bb807bf24eaeb201a793"}
 ROUNDS = 20
-CPU, MEMORY = 2, 4096
-
-if modal.is_local():
-    ROOT = Path(__file__).resolve().parents[2]
-    sys.path.insert(0, str(ROOT / "tests"))
-    from modal_pytest import image
-else:
-    image = None
-
-app = modal.App("daodan-projection", image=image)
 
 
 def _projection(folder: Path, label: str, archive: bytes):
@@ -87,9 +73,8 @@ def _measure(projectors: dict, views: dict) -> dict:
     return results
 
 
-@app.function(cpu=(CPU, CPU), memory=(MEMORY, MEMORY), timeout=600)
 def run(archives: dict[str, bytes]) -> dict:
-    sys.path[:0] = ["/repo", "/repo/tests"]
+    sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
     import networkx
     from test_map_contraction import REFERENCE_CASES, STRIDES, expected_pairs, reference_view
 
@@ -104,19 +89,12 @@ def run(archives: dict[str, bytes]) -> dict:
             pairs += len(expected)
         assert len(views) == 48 and pairs == 1153
         return {"revisions": REVISIONS, "python": sys.version.split()[0], "networkx": networkx.__version__,
-                "cpu": CPU, "memory_mb": MEMORY, "rounds": ROUNDS, "pairs": pairs, **_measure(projectors, views)}
+                "rounds": ROUNDS, "pairs": pairs, **_measure(projectors, views)}
 
 
-@app.local_entrypoint()
-def main(out: str = "") -> None:
-    """Git exports source only. Both implementations load and execute inside Modal."""
+if __name__ == "__main__":
     archives = {key: subprocess.check_output(
         ["git", "archive", "--format=zip", f"--prefix={key}/", f"{rev}:daodan/core",
          "__init__.py", "graph_algorithms.py", "system_levels.py"], cwd=ROOT, timeout=30)
         for key, rev in REVISIONS.items()}
-    rendered = json.dumps(run.remote(archives), indent=2)
-    if out:
-        target = Path(out)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(rendered + "\n", encoding="utf-8")
-    print(rendered)
+    print(json.dumps(run(archives), indent=2))

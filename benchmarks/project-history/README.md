@@ -11,7 +11,8 @@ controlled shift? How much does the file grow when one citation per symbol moves
 
 ## Method
 
-Run both scripts from the repository root with the test dependencies and `PYTHONPATH=.`.
+The replay and synthetic comparison use the test dependencies and `PYTHONPATH=.` at the repository root.
+The separate launcher for the unmeasured container comparison is archived at `c3f116eca`.
 
 ### Real revisions
 

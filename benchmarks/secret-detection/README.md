@@ -2248,9 +2248,7 @@ Per project the median was 0.325 s, mean 1.292 s, 95th percentile 6.722 s (neare
 10.752 s. These times include file reads, store checks and first use of the engine. They exclude checkout,
 file listing, scoring and VM setup. The earlier engine-only timings used a different machine and scope.
 
-```sh
-modal run tests/modal_pytest.py --command 'python -B -I benchmarks/secret-detection/repeat.py --out benchmarks/secret-detection/results/repeat.json' --fetch benchmarks/secret-detection/results/repeat.json
-modal run tests/modal_pytest.py --args 'benchmarks/secret-detection/test_repeat.py tests/test_secrets_minimum_product.py tests/test_secrets_channels.py -q'
-```
-
-For a failed checkout, keep the fetched JSON and append `--only` and the failed case names to the Python command.
+The [recorded run](results/repeat.json) used [repeat.py](repeat.py) in a retired environment.
+The [offline checks](test_repeat.py) cover the scoring. A fresh capture requires
+[conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+For a failed checkout keep the JSON and select only the missing cases with `--only`.

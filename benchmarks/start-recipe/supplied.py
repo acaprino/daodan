@@ -1,9 +1,7 @@
 """Start one image of a pinned project as a person does in the App: with the file its manifests take from a Secret, the
 values they leave to choose, then the variables of `--set`. The first try whose page answers ends the measure.
 
-    uv run --with 'modal[api-proxy-support]' modal run tests/modal_engine_pytest.py \
-        --command "python -B benchmarks/start-recipe/supplied.py bank-of-anthos src/frontend publickey \
-                   extras/jwt/jwt-secret.yaml jwtRS256.key.pub --set ENABLE_TRACING=false" --fetch receipt.json
+The original worker tested bank-of-anthos, src/frontend with ENABLE_TRACING=false.
 
 `publickey` is the name of the file in the container, `extras/jwt/jwt-secret.yaml` the project's demo Secret and
 `jwtRS256.key.pub` its key. The project is fetched at the commit of its reference and read as in `kubernetes-starts`. The

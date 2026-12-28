@@ -4,10 +4,7 @@ The probe runs only inside a Modal VM with the network blocked: the local entryp
 image, starts this same file in it (`inside`) and writes the JSON it prints. Nothing of the probe runs on the machine
 that launches it, and no code of an analysed project runs anywhere: the application is the three pages below.
 
-    modal run benchmarks/zap-proxy/modal_probe.py --candidate crossplatform --har --out benchmarks/zap-proxy/results/z0-vm.json
-
-Standard library, Playwright for Python (the browser's proxy behaviour is Chromium's, whichever language drives it)
-and modal.
+The historical worker is retired. See results/z0-vm.json for the saved comparison.
 """
 from __future__ import annotations
 

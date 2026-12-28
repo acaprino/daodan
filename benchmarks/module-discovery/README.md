@@ -2,6 +2,11 @@
 
 [W2 results and independent pnpm check](w2/README.md) · [Commands, calls and entries](../minimum-product/w2.md)
 
+**Historical comparison.** The 20–21 December 2026 runs used a two-project threshold for
+investigating detector changes. Since 26 December [the project rules](../../AGENTS.md) allow
+one case to establish a general mechanism with evidence from the tool or its contract and
+positive and negative tests. The original thresholds below explain the decisions made then.
+
 ## Question
 
 How reliably does Step 4 (`find_modules`) find the build units of a real project, give each file to the unit that
@@ -138,26 +143,27 @@ contradicted it. The differences and their verdicts are in [`results/truth-revie
 - **Repeatability.** Each run gets three digests (units, owners of the files, edges), by folder and never by id: an
   unnamed unit takes its checkout folder's name, which differs between machines.
 
-### Runs
+### Original runs
 
 | Mode | Where | Launcher | Repetitions |
 | --- | --- | --- | --- |
-| `full` | one Modal VM per run (4 CPUs, 16 GB), Kiri inside: every model source of the pre-map runs | `modal_discovery.py` | 3 |
+| `full` | One VM per run (4 CPUs, 16 GB), with Kiri for every pre-map model source | [Retired launcher](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/module-discovery/modal_discovery.py) | 3 |
 | `fast` | a cloud session, no container: the readers only, as the map opens before the container pass | `run.py` | 3 |
 
-Every run starts from a fresh checkout or snapshot and no record of an earlier run. In `full`, every public host a
-model command asks for is allowed once for that run's analysis (`pipeline.run(allow_all_hosts=True)`) and the answers
-are kept in the run's `network`; no host is added to any preapproved list.
+Each run started from a fresh checkout or snapshot. In `full`, each public host requested by a
+model command received one-time approval for that analysis. The `network` record kept the answers.
+New full runs need a [GitHub Actions worker](../../docs/development.md#real-proofs) for
+[the measurement driver](discovery.py). Keep failed runs and repeat only the affected cases.
+
+### Reading the saved results
+
+[The JSON report](results/report.json) contains both modes, their deviation matrices and
+the evidence for each case. To display the same tables as the [original report](https://github.com/acaprino/daodan/blob/c3f116eca/benchmarks/module-discovery/results/report.md)
+without running a project, use Daodan's Python environment from this directory.
 
 ```sh
-uv run --with 'modal[api-proxy-support]' modal run benchmarks/module-discovery/modal_discovery.py --out <folder>
-uv run python benchmarks/module-discovery/run.py --out <folder>
-uv run python benchmarks/module-discovery/compare.py --results <folder> --out benchmarks/module-discovery/results
+python -B -c "import json, compare; print(compare.markdown(json.loads((compare.HERE / 'results/report.json').read_bytes())))"
 ```
-
-A run that failed is kept with its state and cause; to run it again, delete its `<mode>/<case>-<run>.json` and launch
-the same command, which runs only the missing ones. The first command starts Modal, which is no longer used, and waits
-for its [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
 
 ## Decision rule
 
@@ -165,8 +171,8 @@ Written before the results were read:
 
 1. Step 4 is repeatable on a case when its three `full` runs give the same three digests. One part that differs
    makes it not repeatable there, with that part named.
-2. A cause of deviation gets work on the detector, in a change of its own, only if it recurs in at least two cases.
-   A cause seen in one case stays a gap with its cause (AGENTS.md, «Niente overfitting»).
+2. In this study, a detector change required the same cause in at least two cases.
+   The report recorded isolated cases as gaps.
 3. Causes are ranked by impact: first by the number of cases they affect, then by the expected units they lose or
    the units they add, then by the internal dependencies they lose or add, then by the files they misassign.
 
@@ -176,7 +182,7 @@ Measured on 2026-12-20 with Daodan `5c46b2bf` (nothing in `daodan/` changed) on 
 `full`: Modal app `ap-z83FWjuJFcA4x0lE7TOLvs`, 45 runs, 13,520 VM seconds, 7,202 of them polar's two stopped runs; the
 model commands asked for 17 public hosts (GitHub, package and release registries), each allowed once for its run (154
 answers `once` in the runs' `network`), none added to a list. `fast`: 45 runs in a cloud session. Every deviation is in
-[`results/report.md`](results/report.md) (data in `report.json`), its cause in [`results/causes.md`](results/causes.md),
+[`results/report.json`](results/report.json), its cause in [`results/causes.md`](results/causes.md),
 the review of the reference in [`results/truth-review.md`](results/truth-review.md).
 
 ### Repeatability (rule 1)
@@ -217,9 +223,8 @@ No duplicate unit in any run. Pooled over the 43 runs that finished (polar count
 | node | 22 | 74% | 76% | 77% | 82% | 64% |
 | python | 16 | 55% | 68% | 90% | 49% | 57% |
 
-The [deviation matrix](results/report.md#deviation-matrix-mode-full) counts, case by case, the units missing in and
-outside Step 4's scope, the extra units, the files given to the wrong unit and the edges missing, extra or of the other
-relation; the lines under it name each one.
+The [deviation matrix](#reading-the-saved-results) counts, case by case, the units missing in and
+outside Step 4's scope, extra units, files given to the wrong unit and missing, extra or misclassified edges.
 
 ### Before the container, mode `fast`
 
@@ -281,8 +286,7 @@ the code and the contract of each, and the count of each cause by case. Rule 2 g
 - Names are compared and listed, not scored: the corpus writes Maven units as `groupId:artifactId`, Step 4 as the
   artifact id, and a Gradle path with dashes for its colons.
 - Step 4 states no code dependency, so the internal dependencies are the declared ones only.
-- polar's two stopped runs left no output, so where Step 4 stopped is not known; a run of the launcher now writes the
-  limit into the cause.
+- Polar's two stopped runs left no output. The time limit is known, but where Step 4 stopped is unknown.
 - The corpus writes a Terraform module call as a membership on polar and not on bank-of-anthos (C07). It was seen
   through Daodan's output, so this review left it to a case review of its own
   ([Reference corpus](../../docs/reference/reference-corpus.md)).

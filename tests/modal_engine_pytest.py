@@ -3,12 +3,6 @@ Sandbox running Daodan's own Kiri as root (`daodan.core.kiri_linux`, Phase B1). 
 kernel/engine, and those tests skip there. Modal is no longer used: this launcher waits for its conversion (docs/backlog.md, section 8).
 On GitHub Actions they start with `windows-containers.yml` (docs/development.md, «Real proofs»).
 
-    modal run tests/modal_engine_pytest.py --smoke CONTAINER --args "tests/test_codebase_map_container.py -k RealEngineSmokeTest -q"
-    modal run tests/modal_engine_pytest.py --smoke CLANG --args "tests/test_codebase_map_indexers_clang.py -k smoke -q"
-    modal run tests/modal_engine_pytest.py --command "python benchmarks/box-context/native.py /tmp/corsa7 --out report.json" --fetch report.json
-    modal run tests/modal_engine_pytest.py --command "python benchmarks/stack-review/discover.py atuin" \
-        --fetch benchmarks/stack-review/inputs/atuin.json
-
 Daodan's runs go through `container.find_engine()` -> `kiri_linux.start()` (no Docker or Podman is installed): the
 preparation behind Daodan's proxy on its internal network, the execution with no network. The output is streamed and
 the process exit code is preserved. A `--command` gets `examples/` and the folder of each benchmark it names (box-context
@@ -26,7 +20,7 @@ import modal
 REPO = Path(__file__).resolve().parents[1]
 REMOTE = "/repo"
 
-# What Kiri needs in the VM, before any file of the checkout (benchmarks/ui-vision/modal_kiri.py layers on it).
+# What Kiri needed in the historical VM, before any file of the checkout.
 base = (modal.Image.debian_slim(python_version="3.13")
         .apt_install("ca-certificates", "coreutils", "findutils", "iproute2", "nftables",
                      "procps", "kmod", "util-linux", "xz-utils", "git")

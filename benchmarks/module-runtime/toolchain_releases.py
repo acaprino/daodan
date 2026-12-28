@@ -1,4 +1,4 @@
-"""Resolve, install and invoke a project tool in clean Kiri containers. Run with modal run."""
+"""Historical measurement of tool resolution, installation and invocation in clean Kiri containers."""
 from __future__ import annotations
 
 import json

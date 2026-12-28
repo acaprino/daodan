@@ -1,8 +1,8 @@
 """Which nodes, flows and calls keep their identity between two real revisions of one project.
 
 `record` maps both commits without a container and keeps the rows of the flows in `results/`; `measure` writes them in a
-project file as two analyses and compares the ids with the lines Git maps. In the VM of `modal_revisions.py` the same
-script maps one commit with the container's analyzers. No code of the project runs on the host."""
+project file as two analyses and compares the ids with the lines Git maps. The separate container driver maps
+one commit with Kiri. Revision c3f116eca preserves its retired launcher. No project code runs on the host."""
 from __future__ import annotations
 
 from collections import Counter
@@ -243,7 +243,7 @@ def measure(record: dict) -> dict:
 
 
 def in_vm(source: dict) -> dict:
-    """One commit with the container's analyzers, in the VM `modal_revisions.py` starts."""
+    """Map one commit with the container's analyzers."""
     sys.path.insert(0, str(HERE.parent / "module-discovery"))
     import discovery
     entries, = (chosen["entries"] for chosen in cases().values() if source["commit"] in chosen["commits"])

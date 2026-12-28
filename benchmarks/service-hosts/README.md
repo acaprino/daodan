@@ -243,9 +243,8 @@ Their presence cannot establish a true endpoint or count as an improvement in re
 
 ## Reproduction and decision
 
-- The command that waits for the conversion, on a checkout of the revision, is
-  `python tests/modal_pytest.py benchmarks/service-hosts/measure.py -s -q`. For the old pin see
-  [b972a8222](https://github.com/acaprino/daodan/actions/runs/49124754904).
+- The original [inventory trial](measure.py) awaits [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-conversione-da-modal).
+  For the old pin see [b972a8222](https://github.com/acaprino/daodan/actions/runs/49124754904).
   Fetch just the regular files in the sample. No install or command from those projects runs.
 - The example revisions are Atuin `fd95859e`, Healthchecks `6c05a7ad`, Caprine `c3cbcf94`.
   The digest covers sorted tuples of technology, hostname, relative path and one-based line.

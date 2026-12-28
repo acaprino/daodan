@@ -223,8 +223,9 @@ reviewed sources. The remaining 4,063 unresolved labels occur in one to four pro
 singletons. Their names alone cannot establish the publisher. Package lookups, project roles and
 unreviewed aliases are leads only. No present-day precision or recall is claimed.
 
-Before any rule change, freeze positive and negative sites on independent pins and record the expected
-ID, path, line, strength, module and downstream reader. Require reproduction on multiple projects and
-preservation of the nearby negatives. Compare actual `stack.json` at step 3 separately from step 4
+This audit required reproduction on multiple projects. For a new investigation, freeze positive and
+negative sites and record the expected ID, path, line, strength, module and downstream reader. A single
+project can expose a general mechanism. Compare actual `stack.json` at step 3 separately from step 4
 assignments. Follow the [stack-catalog profile](../../.claude/agents/stack-catalog.md) for a future change,
-including the dependency and credential reviews. Real-tool evidence requires a separate authorized Modal run.
+including the dependency and credential reviews. Fresh evidence from real tools requires an explicit owner
+request and a [GitHub Actions run](../../docs/development.md#real-proofs).
