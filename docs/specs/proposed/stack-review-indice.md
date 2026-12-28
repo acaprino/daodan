@@ -128,12 +128,12 @@ Nessuna proposta modifica piani di avvio, permessi, versioni o inventario di sic
 
 ## 5. Come scegliere la richiesta
 
-1. Usare le stesse revisioni e lo stesso testo della domanda. Confrontare la selezione di oggi,
-   l’aggiunta del riferimento indicizzato, il percorso verso un ingresso e le
-   [righe di codice dell’uso](../../../benchmarks/step4-value/README.md#does-the-source-of-a-use-show-the-role),
-   che è la prossima prova (scelta del proprietario, 27 dicembre). Sul ruolo il modello
-   deve superare anche una regola senza IA applicata alle stesse prove.
+1. Il [confronto del 28 dicembre 2026 su Janura](../../../benchmarks/step4-value/README.md#janura-bd-results)
+   esclude la variante D. Mostrare il codice ha coinciso con un cambio dei file scelti,
+   della copertura e del numero di domande per chiamata. Il risultato riguarda l’insieme
+   di queste scelte. La variante C con il percorso verso un ingresso resta da misurare.
 2. Fissare le stesse prove e confrontare il testo corrente con la domanda del §3.
+   Sul ruolo il modello deve superare anche una regola senza IA applicata alle stesse prove.
    Separare le omissioni dai giudizi sul ruolo per misurare anche il costo di ogni compito.
 3. Per ogni modulo contare gli errori raggiunti dalle domande, le correzioni già possibili
    con il solo incrocio, le correzioni aggiuntive del modello, le attribuzioni errate e

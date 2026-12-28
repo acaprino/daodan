@@ -96,7 +96,9 @@ Written before the counts. Already known then: the results of the three earlier 
 `runnable` had excluded Healthchecks, and the record of Linkding, read to check the script. The results of `step4-baseline`
 had not been read.
 
-The gates apply in this order, to each task. The first that decides gives the outcome.
+These gates explain the original 27 December experiment. Its keep/remove labels describe
+the requests tested then. The [current decision](#status) retains all four integrations.
+The first applicable gate determined the label.
 
 1. **No reader, remove.** No later step, and neither the map nor the App, reads the answer.
 2. **No reach.** The questions sent could add less than 10% of the missing facts, or do so in fewer than two projects.
@@ -129,7 +131,7 @@ never a zero.
 27 December 2026, records and answers of Daodan `74f2c864` (`runnable.units` as in `f40e1e343`). 254 projects for the ceiling. 40 projects, 240 calls to
 the Janura model, all readable ([answers](results/2026-12-27.jsonl)).
 
-| Task | What is lost with the model off | Gate | Outcome |
+| Task | What is lost with the model off | Gate | Original verdict without a container |
 | --- | --- | --- | --- |
 | `daodan.ui` | About 29 of the 40 interfaces of the sample, in 23 of 29 projects | 4, met in two repetitions of three | **Keep** |
 | `runnable`, kind | The kind of 43 to 45 modules of 57: no tool gives one | 5: right 75%, 79% and 79%, under 80% | **Redesign** |
@@ -378,7 +380,7 @@ gh workflow run windows-containers.yml --ref develop -f stack_case=healthchecks 
 
 **Captures, 28 December 2026, no model.** The files are in
 [`stack-review/captures/2026-12-28/`](../stack-review/captures/2026-12-28/), from Daodan `5ab6e8f8`.
-Every shown use has its source. The pairs on Janura have not run.
+Every shown use has its source. See the [paired results](#janura-bd-results).
 
 The workflow reads the original Actions artifacts by run ID. Those expire on
 11 January 2027 between 06:40 and 06:48 UTC. The JSON copies in Git remain available
@@ -402,6 +404,51 @@ fails, the log reports the attempts and the pair has no score.
 To recover an interrupted third pair, add `-f stack_trial=3` to the comparison command
 with the same case, capture ID and arms. Both arms run for that repetition alone.
 Keep the failed attempt in the report. Never replace a completed pair.
+
+#### Janura B/D results
+
+**28 December 2026 · Keep D out of automatic analysis.** Showing source alongside
+the other changes in D produced two more correct roles on the 144 shared judgements,
+six false challenges and 80% more tokens. The rule without a model got 117 roles
+right on the same questions. It was designed with these labels in view.
+
+**Example.** In Healthchecks, D correctly identifies Django and Pydantic as application
+dependencies where B answers `unknown`. The rule also gets both right. Four additional
+corrections per repetition come from omissions that only D asks about. The index and
+declarations already establish all four without a model.
+
+Each cell lists correct roles per repetition. The denominator is per repetition.
+An unknown or unanswered role earns no credit. Shared questions have the same module,
+candidate and issue. Each repeated answer counts once, so 144 is not a count of distinct packages.
+
+| Project | B | D on B's questions | Rule on B's questions | D on all its questions | Rule on all D's questions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Healthchecks](https://github.com/acaprino/daodan/actions/runs/52268571134) | 6, 6 / 12 | 8, 8 / 12 | 9 / 12 | 12, 11 / 16 | 13 / 16 |
+| [NormCap](https://github.com/acaprino/daodan/actions/runs/52268575684) · partial index | 8, 7, 9 / 16 | 6, 9, 6 / 16 | 9 / 16 | 6, 9, 7 / 17 | 9 / 17 |
+| [Alacritty](https://github.com/acaprino/daodan/actions/runs/52268580449) · control | 14, 14, 20 / 24 | 18, 16, 15 / 24 | 24 / 24 | 18, 16, 15 / 24 | 24 / 24 |
+| Eight completed pairs | 84 / 144 | 86 / 144 | 117 / 144 | 94 / 155 | 125 / 155 |
+
+| Project | Corrections B → D | False challenges by D | Calls B / D | Input + output tokens B / D | Elapsed seconds B / D |
+| --- | --- | --- | ---: | ---: | ---: |
+| Healthchecks | 8, 8 → 12, 12 | 0, 0 | 2 / 8 | 24,128 / 34,157 | 191 / 212 |
+| NormCap | 6, 6, 6 → 6, 6, 6 | 1, 0, 0 | 3 / 12 | 38,060 / 66,377 | 325 / 459 |
+| Alacritty | 16, 15, 16 → 15, 15, 15 | 1, 3, 1 | 12 / 21 | 57,971 / 115,509 | 374 / 779 |
+
+B made no false challenges. Neither arm made a false addition on labelled controls.
+Each arm also made 87 proposals without labels. Their correctness is unknown.
+The eight pairs used 120,159 tokens for B and 216,043 for D. Token and time totals
+exclude the two interrupted attempts. Janura reported no monetary cost.
+Healthchecks B hit the output limit on repetition 3 and on the
+[isolated retry](https://github.com/acaprino/daodan/actions/runs/52270633899) at `513c27523`.
+D did not run for that pair. Even a perfect third pair could not undo the control failures.
+
+The [saved records](results/2026-12-28-stack-bd.jsonl) preserve the comparison and answer
+payloads by Actions run. At `ab107bdc3`, the scorer received a combined answer without
+its completion state. This set `answer.failed` to true even on passing tests.
+`scored` identifies the 16 completed arms with all expected calls, zero failed calls,
+roles and a passing test. Both real failures have `attempts` and no roles. The
+[fix](https://github.com/acaprino/daodan/commit/88349b5bb) preserves the state and checks
+the reported flag. No scores or labels were changed.
 
 ### `hosts`
 

@@ -40,7 +40,7 @@ to the current contracts.
 
 | Proposal | Proposes |
 |---|---|
-| [Indexed evidence for module technologies](proposed/stack-review-indice.md) | Link declarations and indexed references before asking about a package's role. Keep registry matches separate. [Measurements](../../benchmarks/step4-value/resoconto-stack-2026-12-27.md) |
+| [Indexed evidence for module technologies](proposed/stack-review-indice.md) | Link declarations and indexed references before asking about a package's role. Keep registry matches separate. [Indexed evidence](../../benchmarks/step4-value/resoconto-stack-2026-12-27.md) · [Source excerpts](../../benchmarks/step4-value/README.md#janura-bd-results) |
 | [AI in one forward analysis](proposed/ia-revisione-cumulativa.md) | Ask for static classifications after step 6 has found the entry points. Compare with [two passes](proposed/ia-due-passate.md). [Implementation plan](../plans/ia-revisione-cumulativa.md) |
 | [Version compatibility by operation](proposed/compatibilita-versioni.md) | Show evidence and limits for the versions used by each module. Flag upstream changes for review. [Implementation plan](../plans/compatibilita-versioni.md) |
 | [Project guide and review decisions](proposed/guida-e-review.md) | Read a flow through its graph, cards and evidence, then use Mxplain on a single review finding and record a decision. [Implementation plan](../plans/guida-e-review.md) |

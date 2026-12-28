@@ -9,8 +9,8 @@ keeps it out of automatic analysis until a revised request has been evaluated.
 
 The [original comparison](../../../benchmarks/stack-review/README.md#result) varied the instructions.
 Only one of 132 labelled errors reached the model. The [proposed revision](stack-review-indice.md)
-pairs each declaration with an indexed use. The [new comparison](../../../benchmarks/step4-value/README.md#does-the-source-of-a-use-show-the-role)
-asks whether showing the code around a use helps identify its role.
+pairs each declaration with an indexed use. In the [28 December comparison](../../../benchmarks/step4-value/README.md#janura-bd-results),
+the variant with source excerpts missed the role threshold and challenged correct assignments.
 
 ## Example · Does the API need Redis?
 

@@ -16,7 +16,7 @@ una chiamata al servizio pagamenti serve anche il legame tra la funzione e la de
 | --- | --- | --- |
 | `daodan.ui` | [Con i dati del container](../../benchmarks/step4-value/README.md#in-the-container) le interfacce corrette passano da 8 a 33–35 su 40. | Confrontare una variante sugli esempi di libreria, contando interfacce vere e spurie. |
 | `runnable` | Con gli stessi dati il tipo è corretto nell’87–89% dei casi appaiati. | Conservare la selezione. Una classificazione incoerente lascia il modulo nel piano. |
-| `stack_review` | La [prima misura con gli indici](../../benchmarks/step4-value/resoconto-stack-2026-12-27.md) raggiunge 24 omissioni etichettate. | [Confrontare uso indicizzato e sorgente](#4-esperimenti-sulla-richiesta-e-chiusura). |
+| `stack_review` | La [prima misura con gli indici](../../benchmarks/step4-value/resoconto-stack-2026-12-27.md) raggiunge 24 omissioni etichettate. Il [confronto B/D](../../benchmarks/step4-value/README.md#janura-bd-results) esclude la variante D. | [Confrontare le formulazioni a prove fisse](#4-esperimenti-sulla-richiesta-e-chiusura). |
 | `hosts` | Aggiungendo il valore della chiave selezionata a mano, host e tipo corretti passano da [0 a 7 casi su 7](../../benchmarks/service-hosts/README.md#what-does-the-configuration-value-add) nelle tre ripetizioni. | Scegliere le prove dal grafo e verificare le rotte interne. |
 
 `hosts` e `stack_review` si chiedono con `daodan delegate`. Il rientro automatico dipende dalla misura
@@ -26,11 +26,10 @@ separata sul modulo avviato da ogni servizio. Il [riesame dopo l’esecuzione](.
 
 ## 4. Esperimenti sulla richiesta e chiusura
 
-1. **Tecnologie.** Usare le [tre catture B/D](../../benchmarks/step4-value/README.md#does-the-source-of-a-use-show-the-role)
-   di Healthchecks, NormCap e Alacritty. Confrontare tre volte su Janura il riferimento indicizzato
-   (B) con la selezione che mostra anche il sorgente (D) e con la regola senza modello.
-   Riportare sia tutte le domande sia quelle comuni. Separare l’indice parziale di NormCap.
-   Per il confronto a prove fisse seguire la [specifica della richiesta](../specs/proposed/stack-review-indice.md).
+1. **Tecnologie.** Fissare prove, candidati e dimensione delle richieste. Confrontare il testo
+   attuale con la [domanda proposta](../specs/proposed/stack-review-indice.md), distinguendo le
+   omissioni recuperabili dai soli strumenti dai ruoli che richiedono un giudizio. Tenere separato
+   l’indice parziale di NormCap. Verificare che il limite di risposta consenta di finire una coppia.
 2. **Indirizzi.** A domanda invariata confrontare le prove scelte automaticamente con quelle annotate.
    Distinguere la destinazione sbagliata, la prova mancante e la funzione sbagliata. Includere una rotta
    esposta dal progetto. I casi limite e la regola sono nel [piano I0](indirizzi-e-connessioni.md#i0--misurare-prima-di-implementare-la-scansione).
