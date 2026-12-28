@@ -27,6 +27,11 @@ def rows(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.is_file() else []
 
 
+def digest(system: str, schema: dict, text: str) -> str:
+    """The name of a question, which its answer keeps: another instruction, schema or text is another question."""
+    return hashlib.sha256(json.dumps([system, schema, text]).encode()).hexdigest()[:16]
+
+
 class Asked:
     """The kept answers, by project, step and repetition, and the way to a new one."""
 
@@ -37,7 +42,7 @@ class Asked:
 
     def ask(self, case: str, step: str, repeat: int, system: str, schema: dict, text: str, **more: object) -> dict:
         """The answer to this very question. A lost one is asked once more, and what both cost stays in the row."""
-        asked = hashlib.sha256(json.dumps([system, schema, text]).encode()).hexdigest()[:16]
+        asked = digest(system, schema, text)
         if row := self.kept.get((case, step, repeat)):
             if row["question"] != asked:
                 raise SystemExit(f"{case} {step} {repeat}: the kept answer is to another question")

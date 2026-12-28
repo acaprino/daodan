@@ -39,7 +39,7 @@ import real_references  # noqa: E402
 SCHEMA, SUMMARY_SCHEMA = "daodan/step4-baseline/v1", "daodan/step4-baseline-summary/v1"
 CASES, SUMMARY = HERE / "cases", HERE / "summary.json"
 MODES = ("container", "fast")
-AI_RECORDS = ("ui.json", "runnable-box.json", "stack-review-box.json", "hosts-box.json")
+AI_RECORDS = ("ui.json", "runnable-box.json", "compose-services-box.json", "stack-review-box.json", "hosts-box.json")
 RECORDS = {"stack": "stack.json", "premap": "premap.json", "modules": "modules.json", "technologies": "technologies.json"}
 ISSUES = ("conflict", "omission", "scope")
 UI_NODES = ("applicazione", "dispositivo")

@@ -5,7 +5,7 @@
 Measured on 27 December 2026 with no container, and again [on the records of the container](#in-the-container): there the kind of
 `runnable` is right on 87 to 89% of the modules and stays as it is. The owner then set the direction: **the four calls stay**, and what is
 measured is what to give the model and how to ask
-([ADR](../../docs/adr/2026-12-27-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)). The outcomes below
+([ADR](../../docs/adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)). The outcomes below
 are no longer keep or remove. They say which call gives too little as it asks today, and so where to try other facts and
 another question first. `hosts` and `stack_review` are out of the analysis until their new request is measured.
 
