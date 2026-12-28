@@ -184,9 +184,10 @@ them, all right, across client and server. All three repetitions show the module
 4. **The map draws the list as it is.** It shows 76% of the written modules, where two thirds were asked, and 93% of its boxes are right,
    where 85% was asked.
 
-**How firm point 1 is.** `every` passes in exactly 5 projects. Without any one of those five the same rule takes `every-uses`, never `one`.
-The two are 2.6 points apart. With the graph the three repetitions are also steadier: 78.5, 78.1 and 78.0. The choice that is firm is the
-long list against the one picture. The graph is a small gain that this test does not prove.
+**How firm this is.** `every` passes `one` in exactly 5 projects. Without any one of those five the same rule takes `every-uses`, never
+`one`: the long list against the one picture is firm. What stands beside the names makes no difference. The 2.6 points of the graph are one
+list of `atuin` that `every` lost and `every-uses` did not. On the seven other projects `every`, `every-uses`, `every-groups` and
+`every-declares` score 78.1, 78.3, 77.4 and 78.6. This was counted after the rule and decided nothing.
 
 ### Every repetition
 
