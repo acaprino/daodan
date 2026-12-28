@@ -40,6 +40,8 @@ to the current contracts.
 
 | Proposal | Proposes |
 |---|---|
+| [AI in the pipeline](proposed/daodan-pipeline.md) | Select evidence for each AI task, validate its answers and pass the consolidated facts to later steps. Start with the project stack in step 3. |
+| [Daodan’s semantic model](proposed/daodan-semantico.md) | Explore the same graph through technical and functional views of structure and behavior. |
 | [Version compatibility by operation](proposed/compatibilita-versioni.md) | Show evidence and limits for the versions used by each module. Flag upstream changes for review. [Implementation plan](../plans/compatibilita-versioni.md) |
 | [Project guide and review decisions](proposed/guida-e-review.md) | Read a flow through its graph, cards and evidence, then use Mxplain on a single review finding and record a decision. [Implementation plan](../plans/guida-e-review.md) |
 | [Reviewing by property](proposed/review-by-property.md) | Ask for a verdict on each relation joined by a key if the benchmark warrants it. |
