@@ -29,7 +29,7 @@ and [planned work on dependency security](../plans/prodotto-minimo/piano.md#09-s
 
 | Available today | What is still being evaluated |
 |---|---|
-| [AI stack review](proposed/stack-review.md) flags possible assignment errors on request. | The [original comparison](../../benchmarks/stack-review/README.md#result) found no gain. The [current comparison](../../benchmarks/step4-value/README.md#does-the-source-of-a-use-show-the-role) varies the evidence for each package's role. |
+| [AI stack review](../../daodan/core/delegated_tasks/README.md#the-stack_review-task) flags possible assignment errors on request. | [Indexed references](../../benchmarks/step4-value/resoconto-stack-2026-12-27.md) help identify omissions. The [source excerpt variant](../../benchmarks/step4-value/README.md#janura-bd-results) missed the threshold for assigning roles. |
 | [Service addresses](../../daodan/core/delegated_tasks/README.md#the-hosts-task) can also be reviewed on request. | [Selecting configuration values](../../benchmarks/service-hosts/README.md#what-does-the-configuration-value-add) for each caller without human hints. |
 | [Uncertain paths](proposed/uncertain-paths.md) are available through `codebase_map_trace` with `uncertain=true`. | Whether the alternatives and their evidence help a model explain the path. |
 
@@ -40,8 +40,6 @@ to the current contracts.
 
 | Proposal | Proposes |
 |---|---|
-| [Indexed evidence for module technologies](proposed/stack-review-indice.md) | Link declarations and indexed references before asking about a package's role. Keep registry matches separate. [Indexed evidence](../../benchmarks/step4-value/resoconto-stack-2026-12-27.md) · [Source excerpts](../../benchmarks/step4-value/README.md#janura-bd-results) |
-| [AI in one forward analysis](proposed/ia-revisione-cumulativa.md) | Ask for static classifications after step 6 has found the entry points. Compare with [two passes](proposed/ia-due-passate.md). [Implementation plan](../plans/ia-revisione-cumulativa.md) |
 | [Version compatibility by operation](proposed/compatibilita-versioni.md) | Show evidence and limits for the versions used by each module. Flag upstream changes for review. [Implementation plan](../plans/compatibilita-versioni.md) |
 | [Project guide and review decisions](proposed/guida-e-review.md) | Read a flow through its graph, cards and evidence, then use Mxplain on a single review finding and record a decision. [Implementation plan](../plans/guida-e-review.md) |
 | [Reviewing by property](proposed/review-by-property.md) | Ask for a verdict on each relation joined by a key if the benchmark warrants it. |

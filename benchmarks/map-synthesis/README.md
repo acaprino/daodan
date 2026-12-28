@@ -10,9 +10,9 @@ the counts. The three arms after the first were added during the measure, as wri
 
 ## Question
 
-With an AI engine, step 8 asks the model for link rules, a map of the whole system and cards
-([proposal, section 4](../../docs/specs/proposed/ia-revisione-cumulativa.md)). What does this add to the map the code
-builds alone, and how many of the additions are false?
+In a full analysis with an AI engine, [step 8](../../docs/architecture/steps/08-assemble-graph.md) asks the model
+for link rules, a map of the whole system and cards. What does this add to the map the code builds alone,
+and how many of the additions are false?
 
 **Example.** The code sees that the shop's checkout calls `payments.charge` and that `payments` writes `orders`. The
 model adds the name «Customer payment», the arrow to the external provider and a card that says when the charge fails.

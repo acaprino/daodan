@@ -1,5 +1,5 @@
 """Score the stack review offline: arm A from the frozen records, arms B and C from their logged runs, all against the
-labels read from the pinned sources. The decision rule is the spec's (docs/specs/proposed/stack-review.md).
+labels read from the pinned sources. See the decision rule in benchmarks/stack-review/README.md.
 
     python benchmarks/stack-review/score.py benchmarks/stack-review/results/*.log
 

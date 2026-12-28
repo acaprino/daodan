@@ -1,6 +1,6 @@
 """Ask about the technologies of each module, never change them: questions from verified Step 4 records, proposals out.
 
-The spec is docs/specs/proposed/stack-review.md. `build` reads the current scan of `technologies.json`, `premap.json`
+`build` reads the current scan of `technologies.json`, `premap.json`
 and `modules.json` and asks three kinds of question per physical module: a conflicting attribution, a possible
 omission, the unclear role of a declared technology. Each comes with the numbered sites of that module that bear on it,
 whose fact Daodan renders from allowlisted fields, and the records' gaps on the module's files and folders. The links
@@ -52,9 +52,8 @@ SYSTEM = (
     "example, mixed or unknown. coverage counts, by kind, what Daodan could not read in full for this module, with "
     "some of the paths: no site there is no evidence of absence. Return only the requested JSON."
 )
-# Locally reviewed adaptations of three MIT sources, in Daodan's words (docs/specs/proposed/stack-review.md, «Three
-# candidate sources»; the revisions are in docs/reference/upstream-repositories.md under `intake`). Off by default:
-# only the benchmark's arm C turns them on. Nothing is fetched, installed or run.
+# Local adaptations of the three MIT sources listed in NOTICE.txt and docs/reference/upstream-repositories.md.
+# The task uses them by default. Arm B of the historical benchmark omits them.
 GUIDANCE = {
     # github/awesome-copilot@b90a917 skills/acquire-codebase-knowledge (SKILL.md, references/stack-detection.md)
     "acquire-codebase-knowledge": (

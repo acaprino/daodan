@@ -49,10 +49,6 @@ falsi positivi, risposte mancanti, stabilità tra ripetizioni, tempi e token. Re
 | **Interfacce** · `daodan.ui` | [Misurata sui dati del container](../benchmarks/step4-value/README.md#in-the-container) il 27 dicembre 2026. Su 40 interfacce gli strumenti ne trovano 8, con Janura diventano 34, 33 e 35. In due prove il modello scambia 35 esempi di una libreria per interfacce. |
 | **Ruolo e avviabilità** · `runnable` | Nella stessa misura il modello classifica bene l’87–89% dei 226 moduli e conserva nel piano 49 dei 51 avviabili in tutte e tre le prove. La richiesta sul tipo resta invariata. |
 
-Il [piano degli esperimenti](plans/ia-revisione-cumulativa.md) raccoglie i criteri di scelta.
-La proposta di [spostare le classificazioni statiche a fine passo 6](specs/proposed/ia-revisione-cumulativa.md)
-e l’alternativa [in due passate](specs/proposed/ia-due-passate.md) restano da valutare.
-
 ## Esplorazione dinamica
 
 **Esempio.** Un pannello si apre solo dopo la scelta del negozio. Per attribuire un guadagno alla guida IA
@@ -77,7 +73,7 @@ e il [registro](plans/prodotto-minimo/ciclo/registro.json) conservano esiti, lim
 
 | Filone | Stato e riferimento |
 | --- | --- |
-| Moduli, stack e connessioni | [Mappa tecnica in uso](specs/pipeline-contract.md). Per le integrazioni IA vedi [passo 4](#come-misurare-il-passo-4), [tecnologie per modulo](specs/proposed/stack-review-indice.md) e [indirizzi e connessioni](plans/indirizzi-e-connessioni.md). |
+| Moduli, stack e connessioni | [Mappa tecnica in uso](specs/pipeline-contract.md). Per le integrazioni IA vedi [passo 4](#come-misurare-il-passo-4), [tecnologie per modulo](../daodan/core/delegated_tasks/README.md#the-stack_review-task) e [indirizzi e connessioni](plans/indirizzi-e-connessioni.md). |
 | Compatibilità delle versioni | [Registro manuale](upstream-gaps.md#version-support) e prima misura su Next.js 14–16. Restano consultazione nell’App, altre tecnologie e aggiornamenti automatici ([piano](plans/compatibilita-versioni.md)). |
 | Dipendenze e avvisi | Il passo 9 confronta npm, PyPI e crates.io e mostra anche gli esclusi. La [matrice di copertura](plans/copertura-dipendenze.md) distingue le lacune per fase. |
 | Progetti di riferimento | [Revisione statica](plans/revisione-corpus.md) conclusa sui 238 casi presenti il 23 dicembre 2026. Le schede conservano le lacune per progetto. |

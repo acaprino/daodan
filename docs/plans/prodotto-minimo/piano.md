@@ -5268,7 +5268,9 @@ progetto. Una contestazione infondata su NormCap esclude la variante B. Nei dati
 offre abbastanza errori correggibili per superare la base. Prima di interpellare il modello, servono nuovi
 ingressi dopo W2 e almeno due progetti su cui sia possibile migliorare. La configurazione resta invariata.
 
-**Revisione del 24 dicembre.** La [misura del 18 dicembre](../../../benchmarks/stack-review/README.md#result) non fa avanzare nessun braccio, e la revisione dello stack è predefinita dallo stesso giorno per tua scelta. Ciò che resta è una decisione più che una misura: propongo di rinominare l’attività «Decidere il default della revisione dello stack». Il titolo resta quello di oggi finché non accetti. Numeri di partenza: al modello sono arrivati 1 errore su 132 e 0 assenze corrette su 52; gli ingressi sono congelati a `b0399769`, prima delle correzioni di W2. Lavoro: scrivere la soglia prima di ogni corsa; ricongelare gli ingressi dopo W2, su richiesta; ricontare senza costo con `python benchmarks/stack-review/received.py`. La [specifica](../../specs/proposed/stack-review.md) lascia aperto il default.
+La [misura del 18 dicembre](../../../benchmarks/stack-review/README.md#result) usa gli ingressi di `b0399769`,
+prima delle correzioni di W2. Al modello è arrivato un errore su 132. La [decisione del 28 dicembre](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
+mantiene la revisione dello stack disponibile su richiesta.
 
 **Prompt.** Si scrive quando la wave si apre, con i numeri misurati in W1–W5: scriverlo oggi vorrebbe dire inventare il contesto. Fino ad allora vale la scheda del foglio Jira qui sotto.
 

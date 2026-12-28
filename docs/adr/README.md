@@ -198,8 +198,6 @@ reasons live here.
 | 2026-12-28 | [Ask a model which module each Compose service starts, and draw the answer as a relation](2026-12-28-ask-a-model-which-module-each-compose-service-starts.md) | Accepted |
 | 2026-12-27 | [Let a UI model speak only for the interfaces it names, and keep detection a stub until a person configures one](2026-12-27-let-a-ui-model-speak-only-for-the-interfaces-it-names.md) | Accepted |
 | 2026-12-27 | [Share a single structured model call across analysis tasks](2026-12-27-share-structured-model-calls-across-analysis-tasks.md) | Accepted |
-| 2026-12-27 | [Call models on complete evidence with minimal verifiable context in one forward analysis](2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md) | Proposed |
-| 2026-12-27 | [Isolate the tool baseline across two analysis passes](2026-12-27-isolate-the-tool-baseline-across-two-analysis-passes.md) | Proposed |
 
 ### Map, project file and UI
 

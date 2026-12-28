@@ -67,5 +67,3 @@ check of the whole prompt. The log grows by a line a process and nothing in the 
 - [Call every model through Mukade](2026-12-09-call-every-model-through-mukade-and-discover-harnesses-with-vago.md)
 - [Run configured AI profiles across non-mechanical steps](2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
 - [Separate proposals from execution](2026-12-22-separate-a-model-proposal-from-permission-to-run-it.md)
-- [Call models on complete evidence with minimal verifiable context in one forward analysis](2026-12-27-call-models-on-complete-evidence-with-minimal-verifiable-context.md)
-- [Isolate the tool baseline across two analysis passes](2026-12-27-isolate-the-tool-baseline-across-two-analysis-passes.md)

@@ -52,7 +52,8 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
    Network approvals applied once per analysis.
 3. **Arms.** A used the records alone. B added the task contract. C added three guidance
    texts to B. `ask.py` froze the questions and evidence for three paired repetitions.
-   The same budget reserved space for the longer instructions. Each call logged its index,
+   The pilot (`b0399769`) allowed one call per module, up to four per snapshot. Both arms reserved space
+   for the longer instructions within 12,000 characters per call. Each call logged its index,
    tokens, cost, duration and outcome without the message body.
 
    The first routing trial could not establish that both instructions reached the model
@@ -96,7 +97,7 @@ Corpus: `actual`, `healthchecks`, `paperless-ngx`, `normcap`, `atuin` and `alacr
 
 ## Decision rule
 
-Written before any run, as the spec gives it. An arm **advances** only if its median number of errors corrected per
+The rule was set before the first run. An arm **advances** only if its median number of errors corrected per
 repository beats A in at least two repositories, never falls below A elsewhere, and no repetition makes a false
 addition or a false challenge on a control. A gets credit for an error a gap of its own record names (a gap with the
 candidate's id). C keeps the guidance only if it also beats B by the same rule; then each source is removed in turn and

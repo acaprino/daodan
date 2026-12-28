@@ -1,6 +1,6 @@
 # Tecnologie dei moduli · Resoconto del 27 dicembre 2026
 
-[Specifica proposta](../../docs/specs/proposed/stack-review-indice.md) · [Protocollo e comandi](README.md#which-technology-questions-does-the-evidence-support) · [Acquisizione in Kiri su Windows](https://github.com/acaprino/daodan/actions/runs/52172473658)
+[Protocollo e comandi](README.md#which-technology-questions-does-the-evidence-support) · [Acquisizione in Kiri su Windows](https://github.com/acaprino/daodan/actions/runs/52172473658)
 
 **Partire dal collegamento fra dichiarazione e uso del pacchetto.** Nei due progetti con
 indice completo, questo incrocio ha individuato da solo 24 omissioni verificate che le
@@ -121,5 +121,4 @@ Il gateway non ha fornito un costo fatturato.
    mostra il vantaggio di porre domande pertinenti. Non dimostra ancora un guadagno
    dell’IA rispetto al solo incrocio sulle omissioni né una formula ottimale per il ruolo.
 
-La revisione automatica resta disattivata nel prodotto. I cambiamenti riguardano
-il benchmark e la [specifica proposta](../../docs/specs/proposed/stack-review-indice.md).
+La [revisione dello stack](../../daodan/core/delegated_tasks/README.md#the-stack_review-task) resta disponibile su richiesta.

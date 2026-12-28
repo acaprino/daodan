@@ -32,7 +32,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-Stack detection guidance used in stack_review.py (GUIDANCE, off by default)
+Stack detection guidance used in stack_review.py (GUIDANCE)
 
 Adapted guidance from the following MIT-licensed works
 

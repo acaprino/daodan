@@ -9,10 +9,9 @@ measure (`fc6db4f1`, `d90e0e71`).
 
 ## Question
 
-When this was measured, the [proposal of one forward analysis](../../docs/specs/proposed/ia-revisione-cumulativa.md) kept
-the four AI answers of step 4 and asked again, once, the questions that the run of step 7 touches. Does the run leave
-the model anything to correct that the tools cannot settle alone from the same evidence? On the result below the
-proposal [dropped the review](../../docs/specs/proposed/ia-revisione-cumulativa.md#12-perché-non-riesaminare-dopo-lesecuzione).
+The experiment considered revisiting the four step 4 answers once, after step 7.
+Does the run leave the model anything to correct that the tools cannot settle alone from the same evidence?
+The results below ruled out a second review on this sample.
 
 **Example.** Cedar's admin panel was judged «does not start» at step 4. At step 7 its start answers on its port. The
 start itself settles the question: no model is needed. A page that opens does not say whether it is the product or its

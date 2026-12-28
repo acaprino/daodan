@@ -51,8 +51,7 @@ exact host set from the full request, adds no extra-host cases and uses fewer in
 20/20 threshold still describes the full challenge. A green run means the comparison ran.
 Transport failures leave quality unmeasured.
 
-For the [three repetitions](../../docs/plans/ia-revisione-cumulativa.md#4-esperimenti-sulla-richiesta-e-chiusura)
-use the same inputs and instructions each time. Report paired gains and losses for each run,
+Use the same inputs and instructions for all three repetitions. Report paired gains and losses for each run,
 cases that change, and the median input tokens. Only recommend a reduction that meets the rule
 in all three runs. This isolates the source lines to send. Hand-picked proof cannot establish
 automatic retrieval, the value of other configuration files, caller attribution or network use.

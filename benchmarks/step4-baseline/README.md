@@ -151,8 +151,8 @@ Written on 2026-12-27, before any count.
 5. **`hosts`** adds no item: it says in which context a site stands. The zero line gives the sites it is asked about,
    and with no site on a case its call is not worth making there.
 
-Later the same day the owner decided that these measures choose the context and the question of a task, not whether it
-stays ([specification](../../docs/specs/proposed/ia-revisione-cumulativa.md)). Rules 3 and 4 still say how to read them.
+The [decision on the four tasks](../../docs/adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)
+keeps all four. These measures guide the choice of evidence and wording. Rules 3 and 4 still say how to read them.
 
 **Example.** The zero line of a shop finds a start for 6 of its 8 programs and gives one to its test project. A
 `runnable` answer gives the two missing programs their start and takes away the wrong one, but calls a library a

@@ -43,7 +43,7 @@ retried on the next analysis with a runner. Reading the existing map runs no bui
 Read-time views (`technologies.runtime_stack`, `MapService.modules`, `app_view.premap`, `visual.build_envelope`)
 consolidate `runnable` and `ui.json` with `provenance: "model"` without overwriting raw `technologies.json`
 declarations read by Step 9 security. Without an engine each task records a stub. The step does not ask `hosts` or
-[`stack_review`](../../specs/proposed/stack-review.md), which run only on request with `daodan delegate`
+[`stack_review`](../../../daodan/core/delegated_tasks/README.md#the-stack_review-task), which run only on request with `daodan delegate`
 ([ADR](../../adr/2026-12-28-run-configured-ai-profiles-across-non-mechanical-pipeline-steps.md)).
 
 **Example.** `shop-api` configures Redis in two Python files without declaring a Redis client in `pyproject.toml`.
