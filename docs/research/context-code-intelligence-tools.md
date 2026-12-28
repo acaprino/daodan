@@ -1,4 +1,4 @@
-# Daodan and seven alternatives for understanding and reviewing code
+# Daodan and eight alternatives for understanding and reviewing code
 
 This note founds no algorithm of Daodan: it is a comparison of documented features, used to position Codebase Map and
 senior-review. One decision cites it: the explorer of the map takes its exploration ideas from Floorplan and none of
@@ -6,7 +6,7 @@ its code ([Build the map and its views on the service, draw them with Sigrid's G
 would inform any choice about cross-repository contracts, hybrid search as a default, or decision memory, none of
 which is in the product.
 
-Among the seven tools, **Gortex is Daodan's most direct competitor** for those who want to go from the map of the
+Among the eight tools, **Gortex is Daodan's most direct competitor** for those who want to go from the map of the
 code to the review of a change. Gortex follows the impact across services and helps to manage pull requests (PRs).
 Daodan documents how a finding is reached, which evidence supports it and which parts remain to be verified. For
 those who mainly want to find code, remember decisions or explain an app to a colleague, the comparison changes.
@@ -21,6 +21,7 @@ those who mainly want to find code, remember decisions or explain an app to a co
 | [SocratiCode](#socraticode) | To search for a behaviour without knowing the name of the function | Search by meaning and by exact words, extended to linked projects, schemas and specifications |
 | [Graphify](#graphify) | To reconstruct the link between a design choice, the documents and the code | A queryable graph that brings together sources, documents and media |
 | [Floorplan](#floorplan) | To explain what happens behind a screen or to discuss an app to build | A navigable visual map, guided paths and a preliminary design from a specification |
+| [FlexUML](#flexuml) | To design a service interaction with an agent before writing code | UML and C4 diagrams you can edit visually and version in Git as Markdown |
 | [Gortex](#gortex) | To assess the effects of a change on the services that depend on an API | Contracts between repositories, a preview of the change and a review with comments on the lines |
 | [Sourcebot](#sourcebot) | To give people and agents a single point of access to the company's repositories | Self-hosted search, navigation and shareable answers with citations |
 
@@ -129,6 +130,21 @@ to endpoints, data and external services, even when frontend and backend live in
 - **Where Daodan prevails.** To establish which handler a control of the interface triggers, Daodan can start the app
   in the container and record the interaction on the supported paths.
   [Observation of interactions](https://github.com/acaprino/daodan/blob/2fd9b7aa78902698d0857ba23364afea77db7127/docs/architecture/steps/07-run-and-observe.md)
+
+## FlexUML
+
+[FlexUML](https://github.com/DanielRossi1/FlexUML/blob/b209656c19f0fda5d8a28ce1b69d3890de3df2ae/README.md)
+is a desktop diagram editor. It keeps the canvas and the Markdown file in sync. An agent can read, edit and
+lay out the open diagram through the [local MCP server](https://github.com/DanielRossi1/FlexUML/blob/b209656c19f0fda5d8a28ce1b69d3890de3df2ae/docs/mcp.md).
+
+- **Pros against Daodan.** A team can agree on how checkout should handle a declined payment before implementing
+  it. FlexUML's [checkout example](https://github.com/DanielRossi1/FlexUML/blob/b209656c19f0fda5d8a28ce1b69d3890de3df2ae/examples/sample-sequence.md)
+  shows both outcomes and a retry loop in one sequence diagram.
+- **Cons.** The [CLI](https://github.com/DanielRossi1/FlexUML/blob/b209656c19f0fda5d8a28ce1b69d3890de3df2ae/README.md#cli)
+  checks the diagram's rules and layout. A valid diagram can still show a retry that the application never makes.
+- **Where Daodan prevails.** When a test exercises the failure path, Daodan can
+  [record the calls](../architecture/steps/07-run-and-observe.md) that reached the payment handler.
+  A successful checkout alone leaves the failure path unverified.
 
 ## Gortex
 
