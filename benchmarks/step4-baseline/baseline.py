@@ -206,8 +206,9 @@ def _start(fact: dict, project: Path) -> dict:
 
 
 def _library(library: dict) -> dict | None:
-    """The library without its versions, or nothing when what Daodan calls its name is no name: Renovate reports each task
-    of a `deno.json` as a dependency named by its whole command line, where any word can be a password."""
+    """The library without its versions, or nothing when what Daodan calls its name is no name: until `deno-tasks-v1`
+    (`premap/renovate.py`) a task of a `deno.json` was a library named by its whole command, where any word can be a
+    password."""
     name = library.get("package_name") or library["name"]
     if "://" in name:  # a library imported by its address, at times inside a `jsr:`: its host and path, no user, no query
         try:
