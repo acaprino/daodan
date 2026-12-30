@@ -147,6 +147,17 @@ and [profile configuration](../../daodan/core/profile_flows.py). The [seven conf
 cases](#what-does-the-configuration-value-add) used hand-selected keys and profiles. They do
 not measure whether the graph can select the right setting for a caller automatically.
 
+### Can step 5 resolve the four remaining sites?
+
+On request use `gh workflow run windows-containers.yml --ref develop -f tests=benchmarks/service-hosts/indexed.py`.
+For one failure append `::test_indexed[9]` with the affected number. Use the same single
+public file, snapshot, candidate and scorer before and after the real Kiri indexer.
+Indexing runs in isolation without a project launch or an AI task. Compare 7, 8, 9 and 13
+only. Require a fresh index and a usable edge view, otherwise report that case as
+unmeasured. Count an exact host set as a gain and reject any new wrong answer, including
+a single answer for a two-host reference. Count abstentions separately. An indexed
+binding alone cannot demonstrate contact or enumerate all arguments at call sites.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic

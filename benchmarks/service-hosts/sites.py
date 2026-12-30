@@ -78,8 +78,7 @@ def test_evidence_scoring():
                     None) == ("exact", "unanswered", True, True, True)
 
 
-@pytest.mark.parametrize("number", range(1, len(CASES) + 1))
-def test_candidate(tmp_path, number):
+def candidate(tmp_path, number):
     from daodan.core import address_sites
 
     case = CASES[number - 1]
@@ -99,6 +98,13 @@ def test_candidate(tmp_path, number):
     hit = bool(matches)
     print("I1", number, "hit", hit, "candidates", len(record["sites"]), "gaps", len(record["gaps"]))
     assert hit
+    return manifest, matches
+
+
+@pytest.mark.parametrize("number", range(1, len(CASES) + 1))
+def test_candidate(tmp_path, number):
+    case = CASES[number - 1]
+    manifest, matches = candidate(tmp_path, number)
     folded = flow_literal(manifest, matches[0]) if len(matches) == 1 and matches[0]["pattern"] is not None else None
     direct, flow, linked, nearby, combined = evidence(case, matches, folded)
     print("I1 evidence", number, "pattern", direct, "flow", flow, "linked", linked, "nearby", nearby, "union", combined)

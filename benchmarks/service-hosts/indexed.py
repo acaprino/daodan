@@ -1,0 +1,33 @@
+"""Paired step 5 comparison using the same snapshot. No project command, endpoint or model."""
+import os
+from pathlib import Path
+
+import pytest
+
+from sites import CASES, candidate, evidence, flow_literal
+from daodan.core import edge_view, pipeline
+
+
+@pytest.mark.skipif(os.environ.get("DAODAN_ADDRESS_INDEX_SMOKE") != "1", reason="requires Kiri")
+@pytest.mark.parametrize("number", [7, 8, 9, 13])
+def test_indexed(tmp_path, monkeypatch, number):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "step4-baseline"))
+    import baseline
+
+    with baseline.no_model():
+        baseline.require_kiri()
+        case = CASES[number - 1]
+        manifest, matches = candidate(tmp_path, number)
+        if len(matches) != 1 or matches[0]["pattern"] is None:
+            pytest.fail("missing, ambiguous or withheld address", pytrace=False)
+        before = evidence(case, matches, flow_literal(manifest, matches[0]))[1]
+        result = pipeline.run(manifest, start="link_calls", stop="link_calls", run_commands="none")
+        report = result["link_calls"]
+        view = edge_view.load_edge_view(manifest)
+        states = {language: row["state"] for language, row in report.get("languages", {}).items()}
+        print("INDEX", number, states, view["coverage"]["status"], flush=True)
+        if not states or not view["profile"]["engine_available"] or set(states.values()) != {"fresh"}:
+            pytest.fail("no usable index for the comparison", pytrace=False)
+        after = evidence(case, matches, flow_literal(manifest, matches[0]))[1]
+        print("SCIP", number, "before", before, "after", after, flush=True)
+        assert before == "unanswered" and after != "wrong"
