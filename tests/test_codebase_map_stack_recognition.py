@@ -22,13 +22,12 @@ from daodan.core import container  # noqa: E402
 from daodan.core import registry_build  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import file_inventory  # noqa: E402
-from daodan.core import parser_identity  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import stack_analyser  # noqa: E402
 from daodan.core import stack_recognition  # noqa: E402
 from daodan.core import technologies  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
-from daodan.formats import catalog as format_catalog, register, scanner  # noqa: E402
+from daodan.formats import criteria, register  # noqa: E402
 
 PAYLOAD = ROOT / "tests/fixtures/stack/py-fastapi-compose.payload.json"
 
@@ -789,7 +788,8 @@ def test_found_ids_rejects_missing_or_empty_digest(tmp_path, monkeypatch):
 
 # ----------------------------------------- the snapshot records every file a rule of the release names by its name
 # A rule of Stack Analyzer that names a file fires only when the snapshot hands it that file. The names are the
-# release's own (`daodan/formats/data/stack-analyzer-files.json`, written from its catalogue), never a list of Daodan's.
+# release's own, in the register of step 1 (`daodan/formats/data/file-criteria.json`), never a list of Daodan's.
+# The register itself is tested in `test_file_criteria.py`.
 
 # One name each file-name expression of the release matches, with its folders where the expression reads them.
 SAMPLES = {
@@ -814,30 +814,24 @@ FOLDERS = {".builds", ".circleci", ".github", ".jekyll-cache", ".jenkins", ".leg
 def test_the_snapshot_records_every_file_a_rule_of_the_release_names():
     """The loss of `tiny-rdm`, `geolibre` and `whisper-webui`: each holds an `nginx.conf` in a folder, nginx's rule names
     that file, and the snapshot did not record it, so the release never saw it and nothing said so."""
-    from daodan.core.source_files import is_inventory_path, is_stack_file
+    from daodan.core.source_files import is_inventory_path
 
-    assert is_inventory_path(Path("shop/docker/nginx.conf")) and is_inventory_path(Path("shop/src/Orders.hs"))
-    lost = [name for name in sorted(register.STACK_FILES) if not is_inventory_path(Path("shop/docker") / name)]
-    lost += [suffix for suffix in sorted(register.STACK_EXTENSIONS)
-             if not is_inventory_path(Path("shop/src") / f"orders{suffix}")]
-    assert lost == []
+    asked = [criterion for criterion, consumers in register.CRITERIA.items() if register.SCANNER in consumers]
+    expressions = {criterion for criterion in asked if register.is_expression(criterion)}
     # a new expression of the release needs its sample here, and the sample is a file the snapshot records
-    assert set(SAMPLES) <= {pattern.pattern for pattern in register.STACK_PATTERNS}
+    assert {f"/{pattern}/" for pattern in SAMPLES} <= {criterion.rstrip("gimsuy") for criterion in expressions}
     # The walk reaches every sample: a dot folder an expression names is one the walk enters (`.codesandbox`).
     assert {part for sample in SAMPLES.values() for part in Path(sample).parts[:-1] if part.startswith(".")
             } <= register.READ_DOT_DIRECTORIES
     examples = [*SAMPLES.values(), *READER_FILES, "..m", "..hs", "requirements/.txt", ".env.local.example", ".gemspec",
-                ".swift", ".exs", ".tf", ".yaml", ".VCXPROJ", ".pyw", "app.MTS"]
-    for pattern in register.STACK_PATTERNS:
-        assert any(pattern.search(sample) or pattern.search(Path(sample).name) for sample in examples), pattern
-    for sample in examples:
-        assert is_stack_file(Path("/work/shop") / sample), sample
-    # a name is whole and a suffix keeps its case, as the release compares them; a kind nobody names stays out
-    for name in ("shop/my-nginx.conf", "shop/nginx.conf.bak", "shop/src/Orders.HS", "shop/.hs", "shop/photo.heic",
-                 "shop/dependabot.yml.orig"):
-        assert not is_stack_file(Path(name)), name
-    for name in ("shop/redis.conf", "shop/photo.heic", "shop/Gemfile.lock.bak", "shop/requirements.pip.old",
-                 "shop/Dockerfile.dev.dockerignore", "shop/orders.pip", "shop/Containerfilex.dev"):
+                ".swift", ".exs", ".tf", ".yaml", ".VCXPROJ", ".pyw", "app.MTS", "ci/.maestro/login.yaml", "docker-compose.override.yml"]
+    assert [criterion for criterion in expressions
+            if not any(Path(sample) in register.Criteria([criterion]) for sample in examples)] == []
+    for sample in ("docker/nginx.conf", "src/Orders.hs", *examples):
+        assert is_inventory_path(Path("/work/shop") / sample), sample
+    # a name is whole, and a kind nobody asks for stays out
+    for name in ("shop/my-nginx.conf", "shop/nginx.conf.bak", "shop/photo.heic", "shop/dependabot.yml.orig",
+                 "shop/redis.conf", "shop/Gemfile.lock.bak", "shop/requirements.pip.old", "shop/orders.pip"):
         assert not is_inventory_path(Path(name)), name
 
 
@@ -857,8 +851,16 @@ READER_FILES = {
 }
 
 
+# Each folder with one file of its own kind, which no other criterion asks for: a Meteor project whose `.meteor/` holds only
+# `packages` was no Meteor project to Daodan.
+FOLDER_FILES = {f"{folder}/{name}": "shop\n" for folder, name in {
+    **dict.fromkeys(FOLDERS, "notes"), ".meteor": "packages", ".github": "CODEOWNERS", ".sonarlint": "shop.slconfig"}.items()}
+# Files a rule knows by their name, which Git calls binary. One is alone in its folder.
+BINARY_FILES = {"api/bun.lockb": "\0bun", "db/schema.sqlite": "SQLite format 3\0"}
+
+
 def test_reader_and_folder_inputs_reach_the_scanner_intact(tmp_path, monkeypatch):
-    wanted = {**READER_FILES, **{f"{folder}/config.yml": "shop: true\n" for folder in FOLDERS},
+    wanted = {**READER_FILES, **FOLDER_FILES, **BINARY_FILES,
               "vendor/api/Dockerfile.dev": "FROM redis\n", "api/.sbt": "\n"}
     refused = {"docs/Dockerfile.dev": "FROM nginx\n", ".other/config.yml": "no\n",
                ".daodan/config.yml": "no\n", "api/photo.heic": "no\n", "api/bin.m": "a\0b"}
@@ -875,9 +877,23 @@ def test_reader_and_folder_inputs_reach_the_scanner_intact(tmp_path, monkeypatch
     assert received == {name: content.encode() for name, content in wanted.items()}
 
 
+def sites(payload):
+    """Each sign and declaration of the scanner's answer, with its path. `benchmarks/stack-coverage/folders.py` counts
+    them on real projects."""
+    found, pending = set(), [payload]
+    while pending:
+        component = pending.pop()
+        pending.extend(component["childs"])
+        for key in ("evidence", "declarations"):
+            found.update((row["path"].lstrip("/"), json.dumps(row, sort_keys=True)) for row in component.get(key, ()))
+    return found
+
+
 def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack, tmp_path, monkeypatch):
-    """Compare the release on a controlled fixture and the same release inside Daodan, before sign placement."""
-    manifest = inventory_of(tmp_path, READER_FILES | {f"{folder}/config.yml": "{}\n" for folder in FOLDERS})
+    """Compare the release alone on a controlled fixture with the same release inside Daodan, before sign placement. What
+    the second loses is counted too: only what Daodan leaves out on purpose."""
+    left_out = {"docs/Dockerfile.dev": "FROM nginx:1\n", ".other/Dockerfile.dev": "FROM nginx:1\n"}
+    manifest = inventory_of(tmp_path, READER_FILES | FOLDER_FILES | BINARY_FILES | left_out)
     run = stack_analyser.run
     direct = run(tmp_path / "app", skip_dirs=(".git",))
     staged = {}
@@ -890,26 +906,17 @@ def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack,
     answer = stack_recognition.run(manifest)
     assert answer["ran"] == ["stack-analyser"], answer["gaps"]
 
-    def sites(payload):
-        found, pending = set(), [payload]
-        while pending:
-            component = pending.pop()
-            pending.extend(component["childs"])
-            for key in ("evidence", "declarations"):
-                found.update((row["path"].lstrip("/"), json.dumps(row, sort_keys=True))
-                             for row in component.get(key, ()))
-        return found
-
-    paths = {path for path, _ in sites(direct)}
-    assert (set(READER_FILES) | FOLDERS) - paths == set()
-    assert sites(staged) == sites(direct)
+    alone, inside = sites(direct), sites(staged)
+    assert (set(READER_FILES) | set(BINARY_FILES) | set(left_out) | FOLDERS) - {path for path, _ in alone} == set()
+    assert {path for path, _ in alone - inside} == set(left_out)
+    assert inside - alone == set()
     placed = {sign["path"] for entry in answer["found"] for sign in entry["signs"] if sign["sign"] == "folder"}
-    assert placed == {f"{folder}/config.yml" for folder in FOLDERS}
+    assert placed == set(FOLDER_FILES)
     assert not [gap for gap in answer["gaps"] if gap["kind"] == "evidence_outside_snapshot"]
 
 
 def test_folder_evidence_uses_the_first_verified_descendant_without_declaring_its_module():
-    assert register.STACK_FOLDERS == FOLDERS
+    assert stack_recognition.STACK_FOLDERS >= FOLDERS  # and the folders only a reader opens
     assert {name for name in FOLDERS if name.startswith(".")} <= register.READ_DOT_DIRECTORIES
     assert not {".git", ".daodan"} & register.READ_DOT_DIRECTORIES
     item = evidence("circleci", "file", ".circleci", "/shop/.circleci")
@@ -959,94 +966,9 @@ def test_folder_evidence_does_not_replace_an_exact_file_match():
     assert sign["sign"] == "file" and sign["strength"] == "declared"
 
 
-RULES = [
-    {"tech": "nginx", "files": ["nginx.conf"]},
-    {"tech": "circleci", "files": [".circleci/"]},
-    {"tech": "caddy", "files": {"pattern": r"^(?:.+\.)?Caddyfile$"}},
-    {"tech": "docker", "files": {"pattern": "^dockerfile$", "flags": "i"}, "extensions": [".dockerfile"]},
-    {"tech": "haskell", "extensions": [".hs", ".lhs"]},
-    {"tech": "stripe", "dependencies": ["npm:stripe"]},
-]
-RAKE = {"tech": "rake", "files": ["Rakefile"]}
-
-
-def test_the_file_names_are_what_the_catalogue_of_the_release_gives():
-    data = scanner.names(RULES)
-    assert data == {"schema": "daodan/stack-analyzer-files/v1", "files": ["nginx.conf"],
-                    "extensions": [".dockerfile", ".hs", ".lhs"], "folders": [".circleci"],
-                    "patterns": [{"pattern": r"^(?:.+\.)?Caddyfile$"}, {"pattern": "^dockerfile$", "flags": "i"}]}
-    assert scanner.check(data, RULES) == []
-    (problem,) = scanner.check(data, [*RULES, RAKE])  # a rule the release gained: the data says which name and what to run
-    assert "files differ" in problem and "Rakefile" in problem and "daodan formats scanner" in problem
-    assert scanner.check() == []  # the data Daodan ships holds on its own, without the release
-    with pytest.raises(ValueError, match="terraform"):  # files the catalogue cannot print are never silently lost
-        scanner.names([{"tech": "terraform", "files": {"computed": True}}])
-
-
-def test_the_check_refuses_file_names_the_inventory_cannot_read():
-    data = scanner.names(RULES)
-    assert scanner.check({**data, "schema": "daodan/stack-analyzer-files/v0"}) == [
-        "stack-analyzer-files.json: schema is not daodan/stack-analyzer-files/v1"]
-    assert scanner.check({**data, "extensions": [".hs", ".dockerfile"]}) == [
-        "stack-analyzer-files.json: extensions is sorted, each name once"]
-    assert scanner.check({**data, "files": "nginx.conf"}) == ["stack-analyzer-files.json: files is a list of names"]
-    # JavaScript's named group and its sticky flag have no reading in `re`: the check fails, the inventory never guesses
-    (group,) = scanner.check({**data, "patterns": [{"pattern": "^(?<name>x)$"}]})
-    assert "does not compile with `re`" in group
-    (flag,) = scanner.check({**data, "patterns": [{"pattern": "^x$", "flags": "y"}]})
-    assert "the flag y" in flag
-    assert register.stack_pattern({"pattern": "^dockerfile$", "flags": "i"}).search("Dockerfile")
-    assert not register.stack_pattern({"pattern": r"^\w+$"}).search("caffè")  # `\w` as JavaScript reads it
-
-
-def test_the_scanner_command_writes_the_file_names_and_compares_them(tmp_path, monkeypatch, capsys):
-    data = tmp_path / "stack-analyzer-files.json"
-    monkeypatch.setattr(scanner, "PATH", data)
-    catalogue = tmp_path / "catalogue.json"
-    readers = {"files": ["Gemfile.lock"], "extensions": [".m"], "patterns": [{"pattern": r"\.tmpl$"}]}
-    export = {"rules": RULES, "readers": readers}
-    expected = scanner.names([*RULES, readers, {"files": readers["patterns"][0]}])
-    catalogue.write_text(json.dumps(export), encoding="utf-8")
-    assert format_catalog.main(["scanner", "--catalogue", str(catalogue)]) == 0
-    assert capsys.readouterr().out.strip() == "stack-analyzer-files.json: holds"
-    assert json.loads(data.read_text(encoding="utf-8")) == expected
-
-    catalogue.write_text(json.dumps({**export, "rules": [*RULES, RAKE]}), encoding="utf-8")
-    assert format_catalog.main(["scanner", "--check", "--catalogue", str(catalogue)]) == 1
-    assert "Rakefile" in capsys.readouterr().err
-    assert json.loads(data.read_text(encoding="utf-8")) == expected  # `--check` writes nothing
-
-    assert format_catalog.main(["scanner", "--check"], rules=lambda: export) == 0
-    changed = {**export, "readers": {**readers, "files": ["gems.locked"]}}
-    assert format_catalog.main(["scanner", "--check"], rules=lambda: changed) == 1
-    assert "gems.locked" in capsys.readouterr().err
-    for broken in (RULES, {"rules": RULES}, {**export, "rules": []}, {**export, "rules": [None]},
-                   {**export, "readers": {**readers, "patterns": [{"pattern": "("}]}}):
-        assert format_catalog.main(["scanner"], rules=lambda: broken) == 1
-        assert json.loads(data.read_text(encoding="utf-8")) == expected
-
-    def no_release():
-        raise ValueError("stack_analyser_missing: install Node")
-    assert format_catalog.main(["scanner"], rules=no_release) == 1
-    assert "stack_analyser_missing" in capsys.readouterr().err
-    assert json.loads(data.read_text(encoding="utf-8")) == expected
-    catalogue.write_text("{", encoding="utf-8")
-    assert format_catalog.main(["scanner", "--catalogue", str(catalogue)]) == 1
-    with pytest.raises(SystemExit):  # the standalone package has no release to ask
-        format_catalog.main(["scanner"])
-
-
-def test_the_file_names_of_the_scanner_are_part_of_the_parser_fingerprint(tmp_path, monkeypatch):
-    before = parser_identity.parser_fingerprint()
-    changed = tmp_path / "stack-analyzer-files.json"
-    changed.write_text(register.STACK_PATH.read_text(encoding="utf-8") + "\n", encoding="utf-8")
-    monkeypatch.setattr(register, "STACK_PATH", changed)
-    assert parser_identity.parser_fingerprint() != before  # a new catalogue changes which files a snapshot holds
-
-
-def test_the_data_of_the_file_names_is_the_catalogue_of_the_release(real_stack):
-
-    assert scanner.check(rules=scanner.selectors(stack_analyser.inventory_catalogue())) == []
+def test_the_register_holds_what_the_release_asks_for(real_stack):
+    held = json.loads(register.CRITERIA_PATH.read_text(encoding="utf-8"))
+    assert criteria.check(held, inventory=stack_analyser.inventory_catalogue()) == []
 
 
 def test_the_real_tool_finds_the_technology_of_every_file_its_rules_name(real_stack, tmp_path):

@@ -1,16 +1,12 @@
-import path from 'node:path';
-
 import { expect, test } from 'vitest';
 
+import './autoload.js';
 import { readerInputs } from './readerInputs.js';
+import { registeredRules } from './register.js';
+import { selects } from './tests/openedFiles.js';
 
-test('exports the selectors of readers that open files without a file rule', () => {
-  const { files, extensions, patterns } = readerInputs();
-  const accepts = (name: string): boolean =>
-    files.includes(name) ||
-    extensions.includes(path.extname(name)) ||
-    patterns.some((pattern) => pattern.test(name));
-
+test('exports what every reader opens, whether or not a file rule names it too', () => {
+  const inputs = readerInputs(registeredRules);
   for (const name of [
     'Gemfile.lock',
     'gems.locked',
@@ -26,27 +22,54 @@ test('exports the selectors of readers that open files without a file rule', () 
     'page.gohtml',
     'page.TMPL',
     'page.jinja2',
-    '.sbt',
-    '.gemspec',
-    '.swift',
-    '.pyw',
-    '.exs',
-    '.tf',
-    '.VCXPROJ',
-    '.yaml',
+    'orders.gemspec',
+    'Orders.swift',
+    'tool.pyw',
+    'test.exs',
+    'main.tf',
+    'Shop.VCXPROJ',
+    'compose.yaml',
     'client.MTS',
     '.env.local.example',
+    'flake.nix',
+    'pom.xml',
+    'build.xml',
+    'build.gradle',
+    'settings.gradle',
+    'gradle/libs.versions.toml',
+    'pyproject.toml',
+    'setup.cfg',
+    'packages.config',
+    'Directory.Packages.props',
+    '.mvn/wrapper/maven-wrapper.properties',
+    'uv.lock',
+    'Cargo.lock',
+    'Podfile',
+    'Podfile.lock',
+    '.github/workflows/ci.yml',
+    '.buildkite/pipeline.yml',
+    'api/.maestro/login.yaml',
   ]) {
-    expect(accepts(name), name).toBe(true);
+    expect(selects(inputs, name), name).toBe(true);
   }
   for (const name of [
     'Gemfile.lock.old',
     'Containerfile.dev.dockerignore',
     'other.pip',
     'plugins.sbt.bak',
-    '.m',
     'page.tmplx',
+    'libs.versions.toml',
+    '.idea/workspace.json', // the expression holds, but no reader says that the folder has to be entered
   ]) {
-    expect(accepts(name), name).toBe(false);
+    expect(selects(inputs, name), name).toBe(false);
   }
+});
+
+test('gives each reader to its rule, and the dot folder of an expression with it', () => {
+  const inputs = readerInputs(registeredRules);
+  const reads = (tech?: string): unknown => inputs.find((input) => input.tech === tech)?.reads;
+
+  expect(reads('rust')).toStrictEqual(['Cargo.toml', 'Cargo.lock']);
+  expect(reads('codesandboxci')).toStrictEqual(['.codesandbox/']);
+  expect(reads()).toContain('*.json');
 });

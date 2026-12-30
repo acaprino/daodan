@@ -6,8 +6,8 @@ One rule, owned here, for every script that walks a tree:
 
 - what Git ignores, when the target is inside a work tree that does not
   ignore it and git answers;
-- every directory whose name starts with a dot, but those whose files the
-  stack tool reads (the format register's `READ_DOT_DIRECTORIES`);
+- every directory whose name starts with a dot, but those the register of
+  step 1 has a criterion for (`daodan.formats.register.READ_DOT_DIRECTORIES`);
 - dependency and build directories, by name, but those Git tracks a file in and
   Linguist does not call vendored: pypa/build keeps its own code in `src/build/`,
   a Go project its packaging in `build/package/`, and the name is no reason to
@@ -35,7 +35,7 @@ could not have its snapshot written.
 A script may read less than the perimeter. None reads more: a usage found in a
 file the snapshot never recorded is a citation no phase file can carry.
 
-Standard library only, Daodan's register of file formats (`daodan.formats.register`) and Linguist's expressions
+Standard library only, the register of the files step 1 collects (`daodan.formats.register`) and Linguist's expressions
 of vendored paths (`daodan.formats.detection.linguist_expressions`).
 """
 
@@ -93,12 +93,12 @@ def program(name: str, *, path: str | None = None) -> str | None:
 # Dependency and build output. Git usually ignores these too. They are named
 # here because a project with no repository has no ignore rule to consult, and
 # because a build left untracked where no rule ignores it is not the project's.
-DEPENDENCY_DIRS = file_formats.DEPENDENCY_DIRECTORIES
+DEPENDENCY_DIRS = frozenset({"__pycache__", "build", "dist", "node_modules", "target", "vendor", "venv"})
 # Keep the full set for dependency attribution (for example imported CSS).
 # Bundled sources are inventory inputs even when Linguist marks them vendored.
 _PRUNABLE_DIRS = DEPENDENCY_DIRS - {"vendor"}
-# The dot directories that are the project's own configuration, read by the stack tool: a CI workflow once never
-# reached the stack, and with it 31 of 88 technologies of the corpus.
+# The dot directories that are the project's own configuration: a CI workflow once never reached the stack, and with it
+# 31 of 88 technologies of the corpus.
 READ_DOT_DIRECTORIES = file_formats.READ_DOT_DIRECTORIES
 
 # Dot directories a reader does not need named back: the repository's own

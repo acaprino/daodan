@@ -37,11 +37,13 @@ from daodan.core import dynamic
 from daodan.core import preparation, tool_progress
 from daodan.core.container_runner import IMAGE  # gcc for cgo, git, timeout
 from daodan.core.paths import inside
+from daodan.formats import register
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-record-go", "1", ("go",)
 UNIT_KINDS = frozenset({"go-module"})
 RECORDER = Path(__file__).with_name("go_record.go")
+PROJECT_FILES = {"golang": ("go.mod", *register.sources("go"))}
 from daodan.core.test_runners import GO_RUNNER as RUNNER
 ARGV = ["go", "test", "-vet=off", "./..."]
 MEMORY = 4 * 2**30

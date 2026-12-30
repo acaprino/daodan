@@ -6,8 +6,8 @@ export default defineConfig({
     environment: 'node',
     // include: ['build/**/*.test.js'],
     include: ['src/**/*.test.ts'],
-    // globalSetup: 'src/test/vitest.global.ts',
-    // setupFiles: 'src/test/vitest.each.ts',
+    globalSetup: 'src/tests/readerInputs.global.ts',
+    setupFiles: 'src/tests/openedFiles.ts',
     clearMocks: true,
     env: {},
     coverage: {

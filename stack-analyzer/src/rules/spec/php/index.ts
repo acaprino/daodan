@@ -8,6 +8,7 @@ register({
   files: ['composer.json', 'composer.lock'],
   extensions: ['.php', '.php3', '.php4', '.php5'],
   detect: detectPhpComponent,
+  reads: ['composer.json'],
   dependencies: [
     { type: 'docker', name: 'php' },
     { type: 'docker', name: 'circleci/php' },

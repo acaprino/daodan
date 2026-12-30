@@ -81,7 +81,7 @@ Standalone packages, each with its own README:
 
 | Package | README | Used by |
 |---|---|---|
-| `daodan.formats`: the format registry and the rules that tell apart languages sharing an extension | [`daodan/formats/README.md`](../../daodan/formats/README.md) | `list_files` |
+| `daodan.formats`: the one register of the files step 1 collects, the format registry and the rules that tell apart languages sharing an extension | [`daodan/formats/README.md`](../../daodan/formats/README.md) | `list_files` |
 | `daodan.secrets`: the classifier of environment files, and the secret rules with the engine that runs them | [`daodan/secrets/README.md`](../../daodan/secrets/README.md) | `list_files`, the container, `secret_mask` |
 | `daodan.ui`: the detector of user interfaces and their targets | [`daodan/ui/README.md`](../../daodan/ui/README.md) | `find_modules` (`ui_context.ensure`) |
 | `daodan.core.delegated_tasks`: the analysis tasks given to a configured model tool | [`daodan/core/delegated_tasks/README.md`](../../daodan/core/delegated_tasks/README.md) | `find_modules`, `run_and_observe` |

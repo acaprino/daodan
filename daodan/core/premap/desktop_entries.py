@@ -31,6 +31,7 @@ import shlex
 from daodan.core.paths import inside
 
 GROUP = "Desktop Entry"
+PROJECT_FILES = {None: r"/\.desktop(?:\.in)*$/"}  # an entry and its templates, as `programs` takes them
 
 
 def programs(inventory) -> dict[str, str]:

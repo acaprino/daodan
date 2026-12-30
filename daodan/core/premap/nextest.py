@@ -24,6 +24,7 @@ from daodan.core.premap import command_nodes, compose
 
 NAME, VERSION, RANK = "nextest", "daodan/nextest/v1", "reader"
 CONFIG = ".config/nextest.toml"
+PROJECT_FILES = {"cargo-nextest": CONFIG}
 SETTINGS = ("inherits", "default-filter", "retries", "slow-timeout", "test-threads", "threads-required", "fail-fast",
             "junit", "run-extra-args", "scripts")
 TEXTS = ("inherits", "default-filter")  # the settings `_setting` follows and a gap quotes

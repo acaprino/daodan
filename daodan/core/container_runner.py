@@ -267,8 +267,8 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
 
 def _node(project: Path, refused=(), toolchains=()) -> dict:
     """The restore of the Node packages the copy of the project holds (`preparation.node_prepare`), from the
-    manifests and lockfiles the snapshot perimeter walks: the snapshot itself keeps no `yarn.lock`; a folder the
-    pre-map `refused` (`preparation.refusals`: a `yarn.lock` entry outside the copy) does not restore."""
+    manifests and lockfiles the snapshot perimeter walks; a folder the pre-map `refused` (`preparation.refusals`: a
+    `yarn.lock` entry outside the copy) does not restore."""
     return preparation.node_prepare(preparation.perimeter_files(project),
                                     lambda rel: (project / rel).read_text(encoding="utf-8", errors="replace"), refused,
                                     runtime_roots=(), toolchains=toolchains)

@@ -12,7 +12,7 @@ from packaging.utils import canonicalize_name
 
 from daodan.core import versions
 from daodan.core.paths import inside
-from daodan.core.python_manifests import is_requirements, requirements_home
+from daodan.core.python_manifests import is_requirements, REQUIREMENTS, requirements_home
 from daodan.core.test_runners import PYTHON_RUNNERS
 
 from .base import (
@@ -214,6 +214,11 @@ RESTORES = {
 }
 
 
+PROJECT_FILES = {
+    "python": "pyproject.toml", "setuptools": ("setup.py", "setup.cfg"), "uv": RESTORES["uv"]["locks"],
+    "poetry": RESTORES["poetry"]["locks"],
+    "pip": REQUIREMENTS,
+}
 PYTHON_TASK_RUNNERS = ("poe", "poethepoet", "hatch", "pdm", "pipenv", "taskipy")
 PYTHON_PROGRAMS = (
     "python", "python3", "pip3", "django-admin", *PYTHON_TASK_RUNNERS,
@@ -350,7 +355,7 @@ def fallback_family(entry: dict, record: dict) -> str | None:
 
 
 def python_locks(files, exists) -> list[str]:
-    """Checkout lockfiles sitting beside Python manifests in `files` when `files` comes from the lockless snapshot."""
+    """Checkout lockfiles sitting beside Python manifests in `files` that `files` lacks: the ones Git ignores."""
     locks = {
         posixpath.join(posixpath.dirname(rel), lock)
         for rel in files

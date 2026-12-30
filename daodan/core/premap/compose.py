@@ -211,6 +211,10 @@ MODEL_FACETS = ("packages", "services", "starts", "profiles", "units")
 # The override Compose merges by itself into the file it picks when none is named, the first of these beside it.
 OVERRIDE_FILES = ("compose.override.yml", "compose.override.yaml", "docker-compose.override.yml",
                   "docker-compose.override.yaml")
+# The names `is_compose_file` takes, written as Stack Analyzer's rule writes them so the register holds one expression,
+# with the shell scripts and the Makefiles a step starts Compose through.
+PROJECT_FILES = {"docker-compose": r"/^(?:docker-)?compose(?:[._-].+)?\.ya?ml$/", "bash": "*.sh",
+                 "make": make.MAKEFILES}
 # Docker Compose's static binary (Apache-2.0), checked by the sha256 its release publishes
 DOWNLOAD = ("https://github.com/docker/compose/releases/download/v5.6.1/docker-compose-linux-x86_64",
             "47737f4236e6d3ccea7291995203f8f018058783b4c3a9469119811a0b5db8c0")

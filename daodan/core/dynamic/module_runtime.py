@@ -131,7 +131,8 @@ def tests(record: dict, one: dict, project: Path | str | None = None, choices=No
             argv, runner = nextest.observed(record, test)[0], test_runners.RUST_RUNNER
             if argv is None:
                 continue  # no command of `cargo test` runs it, and the container has no nextest
-        alternative = {**test, "kind": "tests", "root": root, "source": dynamic.source(test), "runner": runner, "argv": argv}
+        alternative = {**test, "kind": "tests", "root": root, "source": dynamic.source(test),
+                       "runner": dynamic.slot(test)[1], "argv": argv}
         if test.get("grade") == GRADES["assistant"] and not any(
                 dynamic._same(choice, alternative) for choice in choices or ()):
             continue

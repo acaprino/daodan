@@ -30,6 +30,8 @@ NEED = {
     "caps": TAR,
 }
 PROJECT_MANAGERS = frozenset({"conan", "vcpkg"})
+# The names of `premap.cmake`, which imports this package.
+PROJECT_FILES = {"cmake": "CMakePresets.json", None: ("vcpkg.json", "conanfile.txt", "conanfile.py", "conan.lock")}
 ENV = None
 # CMake 4 refuses a project whose `cmake_minimum_required` is below 3.5. Its own remedy for who runs such a project,
 # which other projects and older versions do not feel (`preparation.ENV`):

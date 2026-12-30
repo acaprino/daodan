@@ -124,6 +124,12 @@ GRAPHS = {
 }
 PROFILES = "profiles"  # the folder Conan's documentation keeps a project's profiles in
 PRESETS = "CMakePresets.json"
+# A `.cmake` file is a module CMake includes or a toolchain file a preset names. A Conan profile has any name.
+PROJECT_FILES = {
+    "cmake": (FILE, PRESETS, "CMakeUserPresets.json", "*.cmake"),
+    None: (*(name for _, names, _ in MANAGERS for name in names), "vcpkg-configuration.json", "conan.lock",
+           f"{PROFILES}/"),
+}
 STANDARDS = {"C": "c", "CXX": "c++"}  # a compile group's language, as a toolchain
 
 

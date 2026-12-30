@@ -6,4 +6,5 @@ register({
   name: 'sbt',
   type: 'package_manager',
   detect: detectSbt,
+  reads: ['*.sbt'],
 });

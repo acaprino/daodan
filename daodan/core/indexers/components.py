@@ -33,8 +33,11 @@ import posixpath
 from pathlib import Path
 
 from daodan.core import preparation
+from daodan.formats import register
 
 SUFFIXES = {".vue": "vue", ".svelte": "svelte"}
+PROJECT_FILES = {"vue": register.sources("vue"), "sveltejs": register.sources("svelte"),
+                 "typescript": "tsconfig.json"}  # the nearest one above a component, looked for by `components.cjs`
 # Daodan's Vue tool, where the project installs none (npm's registry metadata: MIT,
 # sha512-kRB+3hHg0c+BdD1XLAvwjVMQd5pC05zijSlPDRI3ERvC/s04JlRs5upy2KjeMg/9m9oD5zuMVh9yVvkKfZqoJg==; vue-tsc 3.3.14's).
 PIN = "@vue/language-core@3.3.14"

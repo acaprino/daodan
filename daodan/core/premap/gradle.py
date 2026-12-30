@@ -85,6 +85,10 @@ DOWNLOAD = (("https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",
              "d8a18a7a841dd5df825d35a685fad6f2d7f12ac0c280e57b67c27b4a520ba228"),)  # what the runner carries
 SETTINGS = ("settings.gradle", "settings.gradle.kts")
 BUILDS = ("build.gradle", "build.gradle.kts")
+# Any script, `SETTINGS` and `BUILDS` among them, and what Gradle reads by itself while it configures a build.
+PROJECT_FILES = {"gradle": ("*.gradle", "*.gradle.kts", "gradle.properties", "gradle/libs.versions.toml",
+                            "gradle/verification-metadata.xml", "gradle.lockfile", "buildscript-gradle.lockfile",
+                            "settings-gradle.lockfile")}
 SEPARATOR = "\x1e"  # starts each record the init script prints
 # Gradle's words for a dependency of the build (a plugin) that needs a newer JVM than the one Gradle runs on.
 ASKS = re.compile(r"requires at least JVM runtime version (\d+)\. This build uses a Java (\d+) JVM")

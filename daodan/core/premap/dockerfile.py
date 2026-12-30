@@ -58,6 +58,12 @@ BUILDX = "v0.39.1"  # github.com/docker/buildx, released 2026-11-19: its `build`
 COMMAND_NODES = True
 TOOL = "daodan-dockerfile"
 COMMAND_MANIFESTS = compose.COMPOSE_FILES
+# What Linguist calls a Dockerfile, `Dockerfile.prod` as a Compose file or a CI step names it, and the ignore file of a
+# context or of one Dockerfile. `dockerfile_stages.go` finds the override beside a Compose file by itself.
+PROJECT_FILES = {
+    "docker": ("Dockerfile", "Containerfile", "*.dockerfile", "*.containerfile", "Dockerfile.*", "*.dockerignore"),
+    "docker-compose": (*compose.COMPOSE_FILES, *compose.OVERRIDE_FILES),
+}
 # Compose prints unstructured diagnostics on stderr. This pattern reads diagnostics only.
 WARNING = re.compile(r"level=warning")  # Compose's warnings, printed after its error
 
@@ -283,8 +289,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             continue
         # No Compose service and no CI step builds it: its folder as the context is Daodan's reading, so a build whose
         # COPY that folder cannot serve is no start (`benchmarks/module-runtime`, «Le immagini che nessuno costruisce»)
-        absent = docker_build.absent_sources(
-            answer["stages"], *docker_build.within(context.inventory.files, ctx, ignored.get("excluded") or ()))
+        excluded = ignored.get("excluded") or ()
+        absent = docker_build.absent_sources(answer["stages"], *docker_build.within(context.inventory.files, ctx, excluded))
+        if absent:  # the inventory holds the kinds of file somebody reads: a picture or a licence is asked of the checkout
+            absent = docker_build.absent_sources(answer["stages"], *docker_build.context_files(context.root, ctx, excluded))
         if absent:
             gaps.append({"kind": "image_build_unstated", "path": rel,
                          "detail": f"no Compose service or CI step builds it, and `docker build -f {rel} {ctx}` "

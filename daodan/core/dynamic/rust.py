@@ -64,10 +64,12 @@ from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc for linking,
 from daodan.core.paths import folder_of, inside, nearest_first
 from daodan.core.preparation import pkgconfig
 from daodan.core.preparation.rust import toolchain_at as _toolchain
+from daodan.formats import register
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+9", ("rust",)
 UNIT_KINDS = frozenset({"cargo-crate"})
+PROJECT_FILES = {"rust": register.sources("rust")}
 from daodan.core.test_runners import NEXTEST_RUNNER, RUST_RUNNER as RUNNER, cargo_target, starts_nextest
 RUNNERS = (RUNNER, NEXTEST_RUNNER)  # the suites it takes: it runs both with `cargo test` (`_suites`)
 ARGV = ["cargo", "test", "--workspace", "--no-fail-fast"]

@@ -41,6 +41,7 @@ from daodan.core import code_graph
 from daodan.core.languages._treesitter import nodes_of_types
 from daodan.core.engine_tools import KOTLIN_ANALYSIS, KOTLIN_COMPILER, KOTLIN_OPT_INS, KOTLIN_RUNTIME
 from daodan.core.indexers.jvm import VERSION as INDEX_VERSION
+from daodan.core.preparation.jvm import RESTORES
 
 OVERLOAD = re.compile(r"^(.*[#/])([^#/().]+|`[^`]+`)\((?:\+\d+)?\)\.$")  # owner, name of a method symbol
 OPERATORS = {"indexed read": "get", "indexed assignment": "set", "for loop": "iterator",
@@ -313,6 +314,8 @@ def structure(record: dict) -> dict:
 
 
 READS = (".kt", ".kts")  # the stage hands `index` the checkout's Kotlin files
+PROJECT_FILES = {"kotlin": tuple(f"*{suffix}" for suffix in READS),
+                 **{tool: RESTORES[tool]["marks"] for tool in MODELS}}
 
 
 def build_logic(rel: str) -> bool:

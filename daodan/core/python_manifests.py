@@ -9,6 +9,10 @@ import tomllib
 
 from packaging.requirements import InvalidRequirement, Requirement
 
+PROJECT_FILES = {"python": "pyproject.toml", "uv": "uv.lock"}
+# The files `is_requirements` takes, for a module that looks for them.
+REQUIREMENTS = ("*requirements*.txt", "*requirements*.in", r"/(?:^|/)requirements/[^/]+\.(?:txt|in)$/")
+
 
 def is_requirements(rel: str) -> bool:
     path = PurePosixPath(rel)

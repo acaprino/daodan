@@ -37,7 +37,10 @@ WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-
 JAVA_PROPERTIES = ("maven.compiler.release", "maven.compiler.source", "maven.compiler.target", "java.version",
                    "kotlin.compiler.jvmTarget")  # the last: the bytecode level kotlin-maven-plugin writes
 COMPILER_FIELDS = ("release", "source", "target")
-CATALOG = "gradle/libs.versions.toml"
+CATALOG, CATALOGS = "gradle/libs.versions.toml", ".versions.toml"  # the one `libs` names, and the suffix of any
+POM = "pom.xml"
+PROJECT_FILES = {"gradle": (*gradle.SETTINGS, *gradle.BUILDS, WRAPPERS["gradle"][0], DAEMON, f"*{CATALOGS}"),
+                 "maven": (POM, WRAPPERS["maven"][0])}
 
 
 def _catalog(data: dict, lines: dict, add) -> dict[str, list[tuple[str, str | None]]]:
@@ -95,7 +98,7 @@ def _properties_at(context, rel, gaps):
     path = context.root / rel
     text = context.inventory.text(rel) if rel in getattr(context.inventory, "headers", {}) else None
     try:
-        if text is None:  # Hidden wrapper folders can lie outside the snapshot.
+        if text is None:  # The snapshot leaves out a file Git ignores.
             confinement.reject_link_chain(path)
             if not path.is_file():
                 return {}, {}
@@ -242,7 +245,7 @@ def run(context: FactContext) -> FactResult | None:
         base = PurePosixPath(rel).name
         if base in gradle.SETTINGS + gradle.BUILDS:
             scripts.append(rel)
-        elif base == "pom.xml":
+        elif base == POM:
             poms.append(rel)
     if not scripts and not poms:
         return None
@@ -270,7 +273,7 @@ def run(context: FactContext) -> FactResult | None:
                          "remedy": "Run the Gradle model in the container or declare the daemon JVM version."})
     catalogs = {}
     for rel in context.inventory.files:
-        if not rel.endswith(".versions.toml"):
+        if not rel.endswith(CATALOGS):
             continue
         text = context.inventory.text(rel)
         try:

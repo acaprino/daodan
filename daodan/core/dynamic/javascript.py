@@ -103,6 +103,7 @@ PREPARED = ("playwright", "bun")  # the runners whose script `scripts` prepares 
 # Where `playwright test` reads its configuration (the folder it runs in), and a webServer command that runs a .NET
 # project, whose path is relative to that configuration's folder.
 PLAYWRIGHT_CONFIGS = tuple(f"playwright.config.{ext}" for ext in ("ts", "js", "mts", "mjs", "cts", "cjs"))
+PROJECT_FILES = {"playwright": PLAYWRIGHT_CONFIGS, "npm": "package.json", "dotnet": "*.csproj"}
 WEB_SERVER = re.compile(r"\bcommand\s*:\s*(['\"`])(?P<command>(?:(?!\1).)*?(?<![\w-])dotnet\s+run\b(?:(?!\1).)*?"
                         r"--project[\s=]+(?P<project>[^\s'\"`]+)(?:(?!\1).)*)\1")
 BABEL = "7.29.7"  # @babel/core on npm: the recorder prints with it the code it records

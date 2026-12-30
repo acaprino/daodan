@@ -282,6 +282,9 @@ def maven_artifact(coordinate: str, sha256: str | None = None) -> Path:
 
 
 ENVIRONMENT_MIN_FREE = 3 * 2**30
+PROJECT_FILES = {"python": "pyproject.toml", "uv": "uv.lock", "poetry": "poetry.lock",
+                 "setuptools": ("setup.cfg", "setup.py"),
+                 "pip": ("*requirements*.txt", r"/(?:^|/)requirements/[^/]+\.txt$/")}
 
 
 def python_manifests(project_root: Path, names) -> list[str]:

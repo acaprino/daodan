@@ -25,6 +25,7 @@ from daodan.core.premap.origins import PYPI, source, whole
 
 NAME, VERSION, RANK = "poetry", preparation.POETRY_VERSION, "model"
 CACHE_KEYS = ("poetry-package-origins-v4",)
+PROJECT_FILES = {"python": "pyproject.toml", "poetry": "poetry.lock"}
 ENV = {"POETRY_VIRTUALENVS_CREATE": "false", "POETRY_NO_INTERACTION": "1", "NO_COLOR": "1"}
 SHOW = ["poetry", "show", "--format", "json", "--all"]
 WHY, TOP = "--why", "--top-level"  # the last word of each command: its answer's key

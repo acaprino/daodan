@@ -100,6 +100,8 @@ SETUP = (f"{{ mkdir -p {T}/valgrind && dpkg-deb -x {IN}/valgrind.deb {T}/valgrin
 SYMBOLIZE = 900  # the seconds the reading of the traces may take
 LANGUAGE = {".rs": "rust", ".c": "c", **{suffix: "cpp" for suffix in (
     ".cc", ".cpp", ".cxx", ".c++", ".h", ".hh", ".hpp", ".hxx", ".h++", ".inl", ".ipp", ".tpp", ".cppm", ".ixx")}}
+PROJECT_FILES = {technology: tuple(f"*{suffix}" for suffix, language in LANGUAGE.items() if language == name)
+                 for technology, name in (("rust", "rust"), ("c", "c"), ("cplusplus", "cpp"))}
 AGAIN = {"passed", "failed", "timeout", "not_run"}  # how a second run of a test ends (`callgrind_run.py`)
 NAMES = 10  # the tests a gap names: its run has them all
 CALLABLES = {"function_item": "", "function_definition": "", "closure_expression": "(closure)",

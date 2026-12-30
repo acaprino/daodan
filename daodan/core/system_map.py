@@ -761,6 +761,7 @@ def verify(manifest: Path, links: dict, value: dict) -> dict:
 
 FILE = "system-map.json"
 DECLARED_FILE = "codebase-system-map.json"
+PROJECT_FILES = {None: DECLARED_FILE}
 DECLARED_SCHEMA = "daodan/declared-system-map/v1"
 _STORED = ("id", "name", "type", "position", "members", "evidence", "on", "inside", "where", "registry",
            *_SERVICE_FIELDS)

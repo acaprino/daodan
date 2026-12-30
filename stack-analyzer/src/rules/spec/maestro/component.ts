@@ -6,7 +6,7 @@ import { projectPath } from '../packageManifest.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
 
-const flowPath = /(?:^|\/)(?:\.maestro\/|maestro\/(?:flows|subflows)\/).+\.ya?ml$/;
+export const flowPath = /(?:^|\/)(?:\.maestro\/|maestro\/(?:flows|subflows)\/).+\.ya?ml$/;
 const commands = new Set([
   'launchApp',
   'tapOn',

@@ -1135,8 +1135,7 @@ def test_formats_register_and_linguist_catalog_cover_ci_manifests_and_dot_direct
 
     assert format_catalog.check(supported=languages.SUPPORTED_LANGUAGES) == []
     assert format_catalog.main(["check"]) == 0
-    assert "Jenkinsfile" in file_formats.MANIFESTS
-    assert ".groovy" in file_formats.DOCUMENTS
+    assert {"Jenkinsfile", "*.groovy"} <= file_formats.CRITERIA.keys()
     expected_ci_dot_dirs = {
         ".azure-pipelines", ".azuredevops", ".buildkite", ".builds", ".circleci", ".crow", ".forgejo",
         ".gitea", ".github", ".jenkins", ".semaphore", ".teamcity", ".tekton", ".woodpecker",

@@ -151,8 +151,8 @@ async function manifestLine(text: string): Promise<number | undefined> {
   }
 }
 
-export const swiftLock = 'Package.resolved';
-export const swiftFile = /\.swift$/;
+const swiftLock = 'Package.resolved';
+const swiftFile = /\.swift$/;
 
 export const detectSwiftComponent: ComponentMatcher = async (files, provider) => {
   const manifest = files.find((file) => file.type === 'file' && file.name === 'Package.swift');

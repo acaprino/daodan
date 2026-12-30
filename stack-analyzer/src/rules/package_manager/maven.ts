@@ -6,4 +6,5 @@ register({
   name: 'Maven',
   type: 'package_manager',
   detect: detectMaven,
+  reads: ['pom.xml'],
 });

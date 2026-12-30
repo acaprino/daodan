@@ -20,6 +20,8 @@ import os
 import sys
 from pathlib import Path
 
+# Written out: run as a script, this module cannot import `dynamic.python.VERSION_FILES`.
+PROJECT_FILES = {"python": (".python-version", ".python-versions", "pyproject.toml")}
 _KINDS: dict = {}  # the node types Daodan's `ast` lacks, by name and base
 
 

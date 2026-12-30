@@ -34,6 +34,8 @@ from daodan.core.premap import command_nodes, npm_lock, npm_start, npm_tests, sh
 NAME, VERSION, RANK = "turbo", "daodan/premap/v6", "model"
 COMMAND_NODES = True
 CONFIGS = command_nodes.TURBOFILES
+PACKAGE = "package.json"
+PROJECT_FILES = {"turborepo": CONFIGS, "npm": PACKAGE}
 COMMAND_MANIFESTS = CONFIGS
 MODEL_FACETS = ("starts", "builds", "tests")
 CLI = ("npx", "--no", "turbo")
@@ -191,7 +193,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
             root = _task_root(workspace, item.get("directory"))
             if root is None:
                 continue
-            pkg_rel = posixpath.normpath(posixpath.join(root, "package.json"))
+            pkg_rel = posixpath.normpath(posixpath.join(root, PACKAGE))
             deps = needs[task_id]
             if pkg_rel in context.inventory.headers:
                 if pkg_rel not in pkg_lines_cache:

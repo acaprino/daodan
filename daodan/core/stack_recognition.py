@@ -28,7 +28,7 @@ from daodan.core import stack_analyser
 from daodan.core import versions
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION
-from daodan.formats.register import STACK_FOLDERS
+from daodan.formats import register as file_formats
 
 SCHEMA, FILE = "daodan/stack/v3", "stack.json"
 HOST_SOURCE = f"stack-analyser@{stack_analyser.VERSION}"
@@ -38,6 +38,14 @@ MAX_STACK_COPY_BYTES = 512 * 1024 * 1024
 MAX_RECORD_BYTES = 64 * 1024 * 1024  # normalized signs, registry metadata and host mentions
 _derived: set[tuple[str, str]] = set()  # (record, inputs digest) derived by this process: not derived again here
 _temporary: dict[Path, bytes] = {}  # process-only receipts when the user's cache is unavailable
+
+
+# The sources only the stack is read from. What Stack Analyzer itself asks for comes from its own inventory.
+PROJECT_FILES = {language: tuple(f"*{suffix}" for suffix, of in file_formats.STACK_SOURCES.items() if of == language)
+                 for language in file_formats.STACK_SOURCES.values()}
+# The folders a rule of Stack Analyzer matches by their name, whatever they hold.
+STACK_FOLDERS = frozenset(criterion[:-1] for criterion, consumers in file_formats.CRITERIA.items()
+                          if criterion.endswith("/") and file_formats.SCANNER in consumers)
 
 
 def _left_out(facts) -> tuple[str, ...]:
@@ -448,7 +456,7 @@ def _inputs(manifest: Path, registry: dict) -> tuple[str, str]:
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
         value = [digest, store["root"], store.get("excluded") or [], SCHEMA, stack_analyser.VERSION,
-                 stack_analyser.SHA256, "verified-inputs-v6"]
+                 stack_analyser.SHA256, "verified-inputs-v7"]
     hasher = hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8"))
     # 64 entries at a time, each a complete JSON value: one string of the whole registry (0.7 MB) was step 4's peak
     # memory, and one `json.dumps` per entry doubled the time.

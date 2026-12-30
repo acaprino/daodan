@@ -45,6 +45,9 @@ from daodan.core.premap import composer_scripts, npm_lock, npm_start, npm_wrappe
 
 NAME, VERSION, RANK = "devcontainer", "daodan/premap/v1", "reader"
 FILE, HIDDEN = "devcontainer.json", ".devcontainer.json"
+# The three places of `is_dev_container_config`.
+PROJECT_FILES = {"devcontainers": (HIDDEN, f".devcontainer/{FILE}",
+                                   r"/(?:^|/)\.devcontainer/[^/]+/devcontainer\.json$/")}
 FEATURE = "devcontainer-feature"  # the ecosystem of a Feature, an OCI artifact and no image (`core.ecosystems`)
 SETUP = ("onCreateCommand", "updateContentCommand", "postCreateCommand")
 RUNNING = ("postStartCommand", "postAttachCommand")

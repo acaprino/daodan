@@ -6,11 +6,11 @@ and type, the files of the perimeter no reader reads (`unread`), from their name
 perimeter labelled for statistics (`excluded`, `{path, why}`): vendored or documentation by Linguist's
 expressions on the path (`vendor`, `documentation` of `linguist-catalog.json`), or as `.gitattributes` says
 (`linguist-vendored`, `linguist-generated`, `linguist-documentation`, read by `git check-attr`). Git's binary verdict
-(`source_files.git_binary`) takes priority. A dependency folder the walk never enters (`node_modules/`, a
-committed `dist/`) is named by the same expressions and attributes. A generated file is known only from
-`.gitattributes`: Linguist's `generated.rb` is code, not data. No file is left out for its name (the owner's rule of
-10 December 2026, `daodan.secrets`); an environment file is recorded by its name. Where
-Git cannot read the attributes the project declares, or tell binary files apart, `excluded_unknown` says why.
+(`source_files.git_binary`) takes priority, but on a file collected by its whole name (`bun.lockb`). A dependency
+folder the walk never enters (`node_modules/`, a committed `dist/`) is named by the same expressions and attributes. A
+generated file is known only from `.gitattributes`: Linguist's `generated.rb` is code, not data. No file is left out
+for its name (the owner's rule of 10 December 2026, `daodan.secrets`); an environment file is recorded by its name.
+Where Git cannot read the attributes the project declares, or tell binary files apart, `excluded_unknown` says why.
 """
 from __future__ import annotations
 
@@ -25,8 +25,9 @@ from daodan.core import confinement, python_manifests
 from daodan.core.languages import detect_language
 from daodan.core.snapshot_store import SnapshotWriter, _plain
 from daodan.formats import detection, linguist_name, linguist_type
-from daodan.core.source_files import (git_attributes, git_binary, git_info, is_inventory_path, iter_files, iter_walked,
-                                      MAX_FILE_BYTES, relative_to_root, repo_root, scope_record, shown)
+from daodan.core.source_files import (git_attributes, git_binary, git_info, is_collected_by_name, is_inventory_path,
+                                      iter_files, iter_walked, MAX_FILE_BYTES, relative_to_root, repo_root,
+                                      scope_record, shown)
 from daodan.core.tree_scope import Perimeter
 
 SCHEMA = 1  # the only header schema `SnapshotWriter.finish` accepts
@@ -34,6 +35,17 @@ WHY = ("generated", "documentation", "vendored")  # vendored: statistics and ori
 ATTRIBUTES = {"vendored": "linguist-vendored", "generated": "linguist-generated",
               "documentation": "linguist-documentation"}
 EXPRESSIONS = {"vendored": "vendor", "documentation": "documentation"}  # the catalogue's table of each reason
+# Documents and configuration that no parser reads: a phase file, a review or the person can cite them.
+CITED_FILES = (
+    "*.bat", "*.cabal", "*.cfg", "*.cmake", "*.cmd", "*.config", "*.containerfile", "*.csproj", "*.desktop",
+    "*.desktop.in", "*.dockerfile", "*.fsproj", "*.gemspec", "*.gql", "*.gradle", "*.graphql", "*.groovy", "*.hcl",
+    "*.ini", "*.json", "*.json5", "*.jsonc", "*.just", "*.md", "*.mk", "*.nix", "*.pbxproj", "*.plist", "*.prisma",
+    "*.properties", "*.props", "*.proto", "*.ps1", "*.rst", "*.service", "*.sh", "*.sln", "*.slnx", "*.targets",
+    "*.tf", "*.tfvars", "*.toml", "*.txt", "*.vbproj", "*.vcproj", "*.vcxproj", "*.wsdl", "*.xml", "*.xsd", "*.xsl",
+    "*.xslt", "*.yaml", "*.yml",
+    r"/\.desktop(?:\.in)+$/i",  # a template filled twice, translated and then configured: `shop.desktop.in.in`
+)
+PROJECT_FILES = {None: CITED_FILES}
 
 
 def _holds(why: str, rel: str, value: str | None) -> bool:
@@ -88,7 +100,8 @@ def excluded(root: Path, paths: list[str], folders: list[str] = ()) -> tuple[lis
         probe = (said.get(fallback) or {}) if fallback is not None else {}
         return next((why for why in WHY if _holds(why, key, attrs.get(ATTRIBUTES[why], probe.get(ATTRIBUTES[why])))), None)
 
-    reasons = {rel: "binary" if rel in binary else reason(rel, rel) for rel in paths}
+    reasons = {rel: "binary" if rel in binary and not is_collected_by_name(PurePosixPath(rel)) else reason(rel, rel)
+               for rel in paths}
     reasons.update({f"{rel}/": reason(rel, f"{rel}/", f"{rel}/probe") for rel in folders})  # Linguist's expressions end a folder in `/`
     return grouped(reasons), "; ".join(filter(None, (unknown, untold))) or None
 

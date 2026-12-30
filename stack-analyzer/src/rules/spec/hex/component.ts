@@ -95,8 +95,8 @@ function lockedHex(content: string): Map<string, string> {
   return packages;
 }
 
-export const mixLock = 'mix.lock';
-export const elixirFile = /\.exs?$/;
+const mixLock = 'mix.lock';
+const elixirFile = /\.exs?$/;
 
 export const detectHexComponent: ComponentMatcher = async (files, provider) => {
   const manifest = files.find((file) => file.type === 'file' && file.name === 'mix.exs');

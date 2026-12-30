@@ -29,6 +29,7 @@ from daodan.core.premap import shell
 
 NAME, VERSION, RANK = "procfile", "daodan/premap/v3", "reader"
 PROCFILES = ("Procfile", "Procfile.dev")
+PROJECT_FILES = {"foreman-procfile": PROCFILES}
 REMEDY = "Write each Procfile entry as `<process_type>: <command>` with valid POSIX shell quoting."
 
 _PORT_FLAGS = frozenset({"-p", "--port", "-port", "--http-port"})

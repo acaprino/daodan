@@ -295,11 +295,11 @@ def source(entry: dict) -> str:
 def slot(entry: dict) -> tuple[str, str | None]:
     """The place a run or a `tests` entry fills: its folder, `.` the project's root (the pre-map names it `.` or the
     empty path), and its runner, or the build tool that runs the tests. A suite of cargo-nextest fills `cargo test`'s,
-    which runs it (`dynamic.rust`)."""
+    which runs it (`dynamic.rust`). A build's wrapper fills its program's: `./mvnw test` and `mvn verify` are one build's."""
     runner = entry.get("runner") or entry.get("tool")
     if runner == test_runners.NEXTEST_RUNNER or test_runners.starts_nextest(entry.get("argv") or ()):
         runner = test_runners.RUST_RUNNER
-    return posixpath.normpath(entry.get("root") or "."), runner
+    return posixpath.normpath(entry.get("root") or "."), test_runners.JVM_WRAPPERS.get(runner, runner)
 
 
 def declared(record: dict, runner: str, root: str) -> dict | None:

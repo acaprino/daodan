@@ -878,7 +878,7 @@ def test_pre_map_files_carry_their_technology_or_language_mark():
         "include/a.h": "cplusplus", "include/b.h": "c", "translations/it.ts": None,
         "src/App.tsx": "typescript", "src/Page.svelte": "sveltejs", "src/Card.vue": "vue",
         "src/index.php": "php", "lib/app.ex": "elixir", "Gemfile": "ruby", "scripts/run.sh": "bash",
-        "lib/main.rb": "ruby", "setup.cfg": None, "README.md": None, ".env": None,
+        "lib/main.rb": "ruby", "setup.cfg": None, "README.md": None, ".env": "dotenv",
     }
     assert {row["path"]: row.get("mark") for row in found["excluded"]} == {"dist/": None, "vendor/lib.py": "python"}
 

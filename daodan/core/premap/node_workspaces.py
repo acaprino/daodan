@@ -8,6 +8,7 @@ from daodan.core import preparation
 from daodan.core.build_units import _table
 from daodan.core.module_inventory import _join
 from daodan.core.premap import npm_lock, npm_start
+from daodan.formats import register
 
 # Yarn's own release line chooses the format. Berry emits NDJSON with relative
 # dependency paths, Classic emits a single JSON object indexed by package name.
@@ -56,6 +57,8 @@ def command(root, manager, *, workspace=True):
 
 
 SCRIPT_LANGUAGES = {"javascript", "typescript", "jsx", "tsx"}
+PROJECT_FILES = {"pnpm": "pnpm-workspace.yaml", "javascript": register.sources("javascript"),
+                 "typescript": register.sources("typescript")}
 
 
 def independent(context, documents, unlisted, failed):

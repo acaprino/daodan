@@ -26,6 +26,9 @@ import tomllib
 
 HATCHFILES = ("hatch.toml",)
 PIPFILES = ("Pipfile",)
+# A Taskfile (`command_nodes.TASKFILES`, which imports this module) says that `task` is not Taskipy's.
+PROJECT_FILES = {"python": "pyproject.toml", "hatch": HATCHFILES, "pipenv": PIPFILES,
+                 "task": ("taskfile.yml", "taskfile.yaml", "taskfile.dist.yml", "taskfile.dist.yaml")}
 DEPTH = 8
 MAX_VAR_LEN = 8192
 

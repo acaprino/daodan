@@ -18,6 +18,7 @@ GO_RUNNER = "go test"
 JAVASCRIPT_RUNNERS = ("jest", "mocha", "node:test", "npm", "vitest", "turbo", "lerna", "playwright", "bun")
 JVM_PROGRAMS = {"gradle": ("gradle", "gradlew"), "maven": ("mvn", "mvnw")}
 JVM_RUNNERS = tuple(name for names in JVM_PROGRAMS.values() for name in names)
+JVM_WRAPPERS = {wrapper: program for program, wrapper in JVM_PROGRAMS.values()}
 ANT_RUNNER = "ant"  # an Ant target that runs JUnit, by its name: the JVM observer's too
 SBT_RUNNER = "sbt"  # an sbt build's tests under the JVM observer's agent
 DJANGO_RUNNER = "django test"

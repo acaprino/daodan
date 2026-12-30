@@ -47,6 +47,7 @@ register({
   name: 'Shadcn',
   type: 'ui',
   detect: detectShadcn,
+  reads: ['components.json'],
   dependencies: [
     { type: 'npm', name: 'shadcn-ui' },
     { type: 'npm', name: '@shadcn/ui' },

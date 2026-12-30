@@ -72,12 +72,15 @@ SENSITIVE_PATH = re.compile(
     re.IGNORECASE,
 )
 # Lockfiles and shared version tables that need no independent build unit.
-LOCKS = frozenset({
-    "uv.lock", "poetry.lock", "pnpm-lock.yaml", "yarn.lock", "bun.lockb", "bun.lock",
-    "Cargo.lock", "go.sum", "go.work.sum", "Gemfile.lock", "composer.lock", "packages.lock.json",
-    "Pipfile", "Pipfile.lock", "pubspec.lock", "Package.resolved", "mix.lock", "deno.lock",
-    "Directory.Packages.props", "gradle.lockfile", "Manifest.toml",
-})
+PROJECT_FILES = {
+    "uv": ("uv.lock",), "poetry": ("poetry.lock",), "pipenv": ("Pipfile", "Pipfile.lock"),
+    "pnpm": ("pnpm-lock.yaml",), "yarn": ("yarn.lock",), "bunsh": ("bun.lockb", "bun.lock"), "deno": ("deno.lock",),
+    "cargo": ("Cargo.lock",), "golang": ("go.sum", "go.work.sum"), "bundler": ("Gemfile.lock",),
+    "phpcomposer": ("composer.lock",), "nuget": ("packages.lock.json", "Directory.Packages.props"),
+    "dart": ("pubspec.lock",), "swiftpm": ("Package.resolved",), "mix": ("mix.lock",), "gradle": ("gradle.lockfile",),
+    None: ("Manifest.toml",),  # Julia
+}
+LOCKS = frozenset(name for names in PROJECT_FILES.values() for name in names)
 
 
 def is_manifest(path: str) -> bool:

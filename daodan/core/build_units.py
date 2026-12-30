@@ -1020,6 +1020,15 @@ MODEL_MANIFESTS = {"deps.edn": "clojure",
                    "CMakeLists.txt": "cmake",
                    "package.json": "npm", "lerna.json": "lerna", "nx.json": "nx", "angular.json": "angular", ".angular.json": "angular"}
 ECOSYSTEMS = sorted({eco for eco, _ in [*READERS.values(), *SUFFIX_READERS.values()]} | set(MODEL_MANIFESTS.values()))
+# Each ecosystem with another id in the service registry, or with none.
+_TECHNOLOGIES = {"nx": "nxjs", "composer": "phpcomposer", "pub": "dart", "melos": None, "stack": "haskell",
+                 "julia": None, "dune": None, "buf": None, "daodan": None, "rubygems": "ruby", "cabal": "haskell",
+                 "go": "golang", "lerna": None}
+PROJECT_FILES: dict[str | None, list[str]] = {}
+for _name, _ecosystem in (*((name, eco) for name, (eco, _) in READERS.items()), ("*.tf.json", "terraform"),
+                          *((f"*{suffix}", eco) for suffix, (eco, _) in SUFFIX_READERS.items()),
+                          *((f"*{name}" if eco == "dotnet" else name, eco) for name, eco in MODEL_MANIFESTS.items())):
+    PROJECT_FILES.setdefault(_TECHNOLOGIES.get(_ecosystem, _ecosystem), []).append(_name)
 
 
 def _read_units(inventory: _Inventory) -> tuple[list[dict], list[dict]]:

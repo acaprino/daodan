@@ -42,8 +42,8 @@ comes from the
 - [`daodan/core/premap/profiles.py`](../../../daodan/core/premap/profiles.py): `KUSTOMIZE`, `KUSTOMIZE_NAMES`,
   `_kustomize_commands`, `MAX_KUSTOMIZE`.
 - [`daodan/core/container_runner.py`](../../../daodan/core/container_runner.py): `TOOLS["profiles"]`.
-- [`daodan/formats/data/file-formats.json`](../../../daodan/formats/data/file-formats.json): `Kustomization`
-  among the `manifests`.
+- `PROJECT_FILES` of [`daodan/core/premap/profiles.py`](../../../daodan/core/premap/profiles.py): step 1 collects
+  `Kustomization`, a name without extension.
 - [`daodan/core/profile_flows.py`](../../../daodan/core/profile_flows.py),
   [`daodan/core/app_view.py`](../../../daodan/core/app_view.py): step 8.
 

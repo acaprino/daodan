@@ -49,7 +49,7 @@ def parser_fingerprint() -> str:
     secrets_dir = SCRIPT_DIR.parent / "secrets"
     helpers += [formats_dir / "__init__.py", formats_dir / "register.py", formats_dir / "detection.py",
                 *sorted((formats_dir / "rules").rglob("*.py")),
-                format_register.PATH, format_register.STACK_PATH, format_detection.RULES_PATH,
+                format_register.PATH, format_detection.RULES_PATH,
                 secrets_dir / "__init__.py", secrets.PATH]
     for helper in helpers:
         if helper.is_file():
@@ -60,6 +60,8 @@ def parser_fingerprint() -> str:
             digest.update(rel.encode("utf-8") + b"\0")
             digest.update(helper.read_bytes())
             digest.update(b"\0")
+    # Which files are collected. Who asks for one, and for which technology, changes nothing of a snapshot.
+    digest.update("\0".join(sorted(format_register.CRITERIA)).encode("utf-8"))
     versions = {}
     for package in PARSER_PACKAGES:
         try:

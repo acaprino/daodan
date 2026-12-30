@@ -24,6 +24,12 @@ _PACKAGE_FILES = ("__init__.py", "index.ts", "index.tsx", "index.js", "index.jsx
 # means `app/static/app.css`, so none of this is tried for any other importer.
 _STYLESHEET_SUFFIXES = (".css", ".scss", ".sass", ".less", ".pcss", ".postcss")
 _C_FAMILY_SUFFIXES = (".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx")
+PROJECT_FILES = {
+    None: tuple(f"*{suffix}" for suffix in (*_MODULE_EXTENSIONS, ".mts", ".cts", *_STYLESHEET_SUFFIXES,
+                                            *_C_FAMILY_SUFFIXES)),
+    # With the configurations a `tsconfig.json` extends, when they keep its name (`tsconfig.base.json`).
+    "typescript": ("tsconfig*.json", "jsconfig.json"), "npm": "package.json",
+}
 
 
 def c_family_contexts(sources: dict[str, bytes]) -> dict[str, dict]:

@@ -1,6 +1,6 @@
 """Where a source says a project's dependencies come from: the origin of each URL it states (a unit's `registries`,
 the hosts the preparation reaches), the packages each one gives (the facts `package_origins`, by folder or requirements
-file), and the files that state them which the snapshot does not hold."""
+file), and the text of a file that states them, read from disk."""
 from __future__ import annotations
 
 import json
@@ -97,8 +97,8 @@ def requirement(text) -> tuple[str, str | None] | None:
 
 
 def disk_text(context, rel: str) -> str | None:
-    """`rel`'s text, a file the snapshot does not hold (a `.in` requirements file), read from disk in a folder the
-    snapshot holds; None when there is no such file."""
+    """`rel`'s text, read from disk in a folder the snapshot holds: the snapshot can lack the file (a `.in` requirements
+    file with a name of its own, which another one includes). None when there is no such file."""
     from daodan.core import confinement
     folder = rel.rsplit("/", 1)[0] if "/" in rel else "."
     path = Path(context.root) / rel

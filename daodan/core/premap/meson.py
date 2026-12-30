@@ -70,6 +70,8 @@ def build_folder(top: str) -> str:
 CROSS = (f'b=$(mktemp -d) && {preparation.meson.SETUP} --cross-file "$1" "$b" >&2'
          ' && meson introspect "$b" ' + " ".join(SECTIONS))  # $1: the cross file, from the top folder
 CROSS_SUFFIXES = (".txt", ".ini", ".cross", ".cfg")
+# Meson fixes no name for a cross file: its `[host_machine]` section tells it.
+PROJECT_FILES = {"meson": (FILE, "meson.options", "*.wrap", *(f"*{suffix}" for suffix in CROSS_SUFFIXES))}
 
 
 def _cross_files(context, top: str):

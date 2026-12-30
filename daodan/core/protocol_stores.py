@@ -15,6 +15,7 @@ from daodan.core import code_graph, edge_view, entries, flows, observed_entries,
 from daodan.core.languages import markup, sql
 from daodan.core.link_types import REST
 from daodan.core.snapshot_store import logical_digest
+from daodan.formats import register
 
 OBSERVED_STORES_FILE = "observed-stores.json"
 _DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "protocol-stores.json"
@@ -45,6 +46,7 @@ ENV_READERS = {
     for item in _CATALOG["env_readers"]
 }
 _MARKUP_KINDS = frozenset(_CATALOG["markup_languages"])
+PROJECT_FILES = {None: register.sources("sql", *_MARKUP_KINDS)}
 _HTTP_SCHEMES = frozenset({"http", "https"})
 _FORM_METHODS = frozenset({"get", "post"})
 

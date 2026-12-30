@@ -49,7 +49,7 @@ function* names(statement: Node, text: string): Generator<{ name: string; at: nu
   }
 }
 
-export const pythonFile = /\.pyw?$/;
+const pythonFile = /\.pyw?$/;
 
 /** Recognize absolute import statements in source, without loading the modules or claiming a PyPI dependency. */
 export async function detectPythonImports(

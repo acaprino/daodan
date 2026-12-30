@@ -210,7 +210,7 @@ needed to confirm them on the new revision.
 ## Daodan's stack recognizer
 
 Checked in this repository on **30 December 2026**. Daodan maintains
-[`stack-analyzer-daodan` version `1.27.6-daodan.33`](../stack-analyzer/package.json)
+[`stack-analyzer-daodan` version `1.27.6-daodan.34`](../stack-analyzer/package.json)
 as an internal package under the [14 December decision](adr/2026-12-14-recognize-the-stack-from-the-inventory-with-daodans-internal-package.md).
 The Specfy rows below record differences measured against the original 1.27.6 release.
 They do not enumerate the internal package's changes or promise convergence with
@@ -221,7 +221,7 @@ fires only on a file the inventory records.
 
 | Operation | Result | Evidence |
 | --- | --- | --- |
-| Recognize a technology from a file name or an extension its rule gives (221 names, 99 extensions) | Every one gives a declared sign on that file | **Test with the release**: `test_the_real_tool_finds_the_technology_of_every_file_its_rules_name` in [`tests/test_codebase_map_stack_recognition.py`](../tests/test_codebase_map_stack_recognition.py), run with `DAODAN_STACK_ANALYSER`. Before the [change](adr/2026-12-30-take-inventory-inputs-from-stack-analyzer-rules-and-readers.md) 99 of the 321 gave none |
+| Recognize a technology from a file name or an extension its rule gives (221 names, 99 extensions) | Every one gives a declared sign on that file | **Test with the release**: `test_the_real_tool_finds_the_technology_of_every_file_its_rules_name` in [`tests/test_codebase_map_stack_recognition.py`](../tests/test_codebase_map_stack_recognition.py), run with `DAODAN_STACK_ANALYSER`. Before the [change](adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md) 99 of the 321 gave none |
 | Recognize a technology from one of the 11 file-name expressions | One sample per expression gives a declared sign on that file. `.codesandbox/ci.json` needed the walk to enter `.codesandbox` | **Test with the release**: `test_the_real_tool_finds_the_technology_of_every_file_name_expression`. Other names an expression matches are unverified |
 
 **Inventory handoff · 30 December 2026 · Daodan `71e1acffe`.** The internal scanner is pinned to and runs
@@ -232,6 +232,16 @@ resolution or execution of the project is verified.
 | --- | --- | --- |
 | Stage inputs selected by readers and files in folders named by rules | 33 expected files, including 16 folders with one eligible file each. The prior version omitted 26. The direct and staged scanners report the same signs and declarations on the comparison fixture. | [Before](https://github.com/acaprino/daodan/actions/runs/52845364775) and [after with pinned Node](https://github.com/acaprino/daodan/actions/runs/52847228920). Repeat with `gh workflow run stack-analyzer.yml --ref develop -f inventory=true`. |
 | Place folder signs at step 3, Daodan `b5eb114ea`, 30 December 2026, same scanner and Node | All 16 have a verified site. A name alone is a mention. Tool versions, service calls and CI execution remain unverified. | [0/16](https://github.com/acaprino/daodan/actions/runs/52849180932) to [16/16 including the nested path controls](https://github.com/acaprino/daodan/actions/runs/52850110955). Same inventory command as above. [Corpus comparison](../benchmarks/stack-coverage/README.md#directory-evidence). |
+
+**One register of the collected files · 30 December 2026 · Daodan `5413cb3d` · release `1.27.6-daodan.34`, Node
+`22.23.4`.** Each reader of the release says which files it opens, and Daodan's register is written from that answer.
+Recognition and output are those of `.33`.
+
+| Operation | Result | Evidence |
+| --- | --- | --- |
+| Every file a rule names or a reader opens is in the register | Holds, compared with the built CLI and with the shipped one | [Package run](https://github.com/acaprino/daodan/actions/runs/52861575201). Repeat with `gh workflow run stack-analyzer.yml --ref develop` |
+| The release alone and the release on Daodan's copy, on the controlled fixture | The copy loses two of the signs' files, both left out on purpose: `docs/Dockerfile.dev` and `.other/Dockerfile.dev` | [Inventory run](https://github.com/acaprino/daodan/actions/runs/52862350701). Repeat with `-f inventory=true` |
+| The same comparison on the 254 pinned projects | Of 85,693 signs and declarations, none is lost because the register lacks the kind of file. 2,984 are left out on purpose, 326 lie in folders the walk does not enter or without a collected file | [Corpus run](https://github.com/acaprino/daodan/actions/runs/52863539251) and [its reading](../benchmarks/stack-coverage/README.md#what-daodans-copy-loses). Repeat with `-f folders=all` |
 
 The scanner still emits the existing ecosystems, names, versions and declaration paths. Step 9 consumes
 the same inventory and version engine. A lockfile alone supplies no new installation proof. No technology
@@ -355,7 +365,9 @@ bundled Xcode and Java properties parsers, license files and the packed CLI on e
    expect the comparison to fail until the next step. Use only a reviewed build with all prior checks green.
 4. **Update the archive and pins in the same pull request.** Download `stack-analyzer.tgz` from that artifact,
    verify its SHA-256 against the job log and replace `daodan/data/stack-analyzer.tgz`. Set `VERSION` and
-   `SHA256` in `daodan/core/stack_analyser.py`. Regenerate the registry and `viewer/pipeline/data.ts` from
+   `SHA256` in `daodan/core/stack_analyser.py`. Write the scanner's part of the register of step 1 again with
+   `python -m daodan formats criteria --catalogue inventory.json`, the file beside the archive in the artifact.
+   Regenerate the registry and `viewer/pipeline/data.ts` from
    the Daodan root in a cloud session or with the [manual inventory and refresh inputs](reference/service-registry.md#refreshing-the-registry).
    Review the resulting catalogue and include the generated page.
 
@@ -373,7 +385,7 @@ bundled Xcode and Java properties parsers, license files and the packed CLI on e
    above. Roll back the module, archive, pins and generated files together if needed.
 
    ```text
-   tests/test_daodan_package.py tests/test_codebase_map_stack_recognition.py tests/test_stack_package_declarations.py tests/test_codebase_map_service_registry.py tests/test_codebase_map_pipeline_tree.py tests/test_versions.py tests/test_resolved_dependency_view.py tests/test_security.py
+   tests/test_daodan_package.py tests/test_file_criteria.py tests/test_codebase_map_stack_recognition.py tests/test_stack_package_declarations.py tests/test_codebase_map_service_registry.py tests/test_codebase_map_pipeline_tree.py tests/test_versions.py tests/test_resolved_dependency_view.py tests/test_security.py
    ```
 
 The separate repository and its releases were removed on 15 December 2026.

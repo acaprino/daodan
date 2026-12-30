@@ -53,6 +53,7 @@ RESTORE = {
     "hosts": (),
     "line": "if [ -f Cargo.lock ]; then cargo fetch --locked; else cargo fetch; fi",
 }
+PROJECT_FILES = {"cargo": (*RESTORE["marks"], *RESTORE["locks"]), "rust": RUSTUP_FILES}
 ENV = None
 # Cargo's build jobs and libtest's threads are separate pools. Kiri limits their combined
 # memory, including rustc children. callgrind.stopped reports a killed run as tests_killed.

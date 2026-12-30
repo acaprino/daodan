@@ -5,8 +5,8 @@ import type { ComponentMatcher } from '../../../types/rule.js';
 import type { Token } from '../manifestTokens.js';
 
 const gemName = /^[a-z\d][a-z\d_.-]*$/i;
-export const gemspecFile = /\.gemspec$/;
-export const locks = new Map([
+const gemspecFile = /\.gemspec$/;
+const locks = new Map([
   ['Gemfile', 'Gemfile.lock'],
   ['gems.rb', 'gems.locked'],
 ]);

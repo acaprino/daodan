@@ -23,6 +23,7 @@ from .css_sass import failure
 SCRIPT = Path(__file__).resolve().with_suffix(".js")
 CONFIGS = ("tailwind.config.js", "tailwind.config.cjs", "tailwind.config.mjs", "tailwind.config.ts")
 PACKAGE = "tailwindcss"  # the npm package of the Tailwind asked
+PROJECT_FILES = {"tailwind": CONFIGS, "npm": "package.json"}
 
 
 def declared(project_dir: Path) -> bool:
