@@ -107,7 +107,7 @@ def _services(calls, **overrides):
         "recognize_stack": {"technologies": 1, "path": "private-record"},
         "find_modules": {"modules": 1, "units": 1, "technologies": 1, "gaps": 0, "ui_ready": True},
         "link_calls": {"available": False, "languages": {}},
-        "find_entry_points": {"gaps": 0},
+        "find_entry_points": {"gaps": 0, "address_sites": {"count": 0, "gaps": 0}},
         "run_and_observe": {"requested": False, "skipped": "disabled", "commands_ready": False},
         "assemble_graph": {"assembly": {"state": "partial", "gaps": ["private-record"]}},
         "check_dependencies": {"checked": 0, "findings": 0},

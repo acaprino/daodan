@@ -1,0 +1,185 @@
+"""A string is evidence of a candidate location, even when no service names it."""
+import json
+from pathlib import Path
+
+from daodan.core import file_inventory, pipeline, premap, snapshot
+from test_codebase_map_container_runner import manifest_of
+
+
+def discover(manifest, events=None):
+    results = pipeline.run(manifest, start="find_entry_points", stop="find_entry_points", fast_scan=True,
+                           listeners=[events.append] if events is not None else [])
+    result = results["find_entry_points"]
+    assert "address_sites" in result
+    from daodan.core import address_sites
+
+    record = address_sites.for_inventory(manifest, premap.current(manifest)["binding"]["inventory_digest"])
+    assert result["address_sites"] == {"count": len(record["sites"]), "gaps": len(record["gaps"])}
+    return record
+
+
+def test_fast_scan_preserves_unknown_sites_and_holes_without_running_the_project(tmp_path):
+    project, manifest = manifest_of(tmp_path, {"pay.py": """
+from pathlib import Path
+Path(__file__).with_suffix('.ran').touch()
+# 'https://comment.invalid'
+tenant = 'shop'
+def pay():
+    return f"https://{tenant}.example.org/{order.id}"
+def refund():
+    return "https://api.stripe.com", "https://api.stripe.com"
+"""})
+    premap.write(manifest)
+    record = discover(manifest)
+    assert not (project / "pay.ran").exists()
+    assert not record["gaps"]
+    pay, refund = record["sites"]
+    assert (pay["file"], pay["line"], pay["function"], pay["pattern"]) == (
+        "pay.py", 7, "pay.py::pay", "https://${}.example.org/${}")
+    assert pay["parts"][0] == [{"name": "tenant", "file": "pay.py", "line": 5}]
+    assert pay["parts"][1][0]["name"] == "order"
+    assert (refund["line"], refund["function"], refund["pattern"], refund["parts"]) == (
+        9, "pay.py::refund", "https://api.stripe.com", [])
+    assert discover(manifest) == record
+
+
+def test_each_strings_grammar_reports_the_literal_only_once(tmp_path):
+    fixtures = json.loads(Path(__file__).with_name("fixtures").joinpath("host-literals.json").read_bytes())
+    files = {f"client.{ext}": fixtures[f"client.{ext}"] for ext in "py js ts tsx cs go java kt rs".split()}
+    files.update({f"client.{ext}": 'const char *url = "https://api.telegram.org/";' for ext in ("c", "cpp")})
+    _, manifest = manifest_of(tmp_path, files)
+    premap.write(manifest)
+    record = discover(manifest)
+    assert {s["file"] for s in record["sites"]} == set(files)
+    assert len(record["sites"]) == len(files)
+    assert all(s["pattern"].startswith("https://api.telegram.org/") for s in record["sites"])
+
+
+def test_only_fixed_text_counts_and_sensitive_url_parts_stay_private(tmp_path):
+    _, manifest = manifest_of(tmp_path, {"store.ts": """
+const nested = `prefix ${"https://inside.example.org/"}`;
+const ignored = `x${a /* https://comment.invalid */}`;
+const url = `https://${tenant}.example.org/${item}`;
+const login = "https://user:canary@example.org/buy?canary#canary";
+const no = "/orders";
+"""})
+    premap.write(manifest)
+    record = discover(manifest)
+    assert "canary" not in json.dumps(record)
+    inner, url, login = record["sites"]
+    assert inner["pattern"] == "https://inside.example.org/"
+    assert url["pattern"] == "https://${}.example.org/${}"
+    assert [part[0]["name"] for part in url["parts"]] == ["tenant", "item"]
+    assert login["line"] == 5
+
+
+def test_pattern_retains_only_the_parts_of_the_public_address(tmp_path):
+    _, manifest = manifest_of(tmp_path, {"shop.js": """
+const url = `https://${user}@${domain}/order/${id}?secret=${key}#${part}`;
+const base = "custom://";
+"""})
+    premap.write(manifest)
+    url, base = discover(manifest)["sites"]
+    assert url["pattern"] == "https://${}/order/${}"
+    assert [part[0]["name"] for part in url["parts"]] == ["domain", "id"]
+    assert base["pattern"] == "custom://"
+
+
+def test_short_credentials_are_withheld_even_when_a_driver_writes_them_in_the_path(tmp_path):
+    _, manifest = manifest_of(tmp_path, {"shop.js": 'const db = "jdbc:sqlserver://db;password=q7;";'})
+    premap.write(manifest)
+    record = discover(manifest)
+    assert "password=q7" not in json.dumps(record)
+    assert record["sites"][0]["pattern"] is None
+
+
+def test_a_failed_secret_check_is_a_gap_without_the_text(tmp_path, monkeypatch):
+    from daodan.core import secret_mask
+
+    _, manifest = manifest_of(tmp_path, {"shop.js": 'const db = "https://canary.example.org";'})
+    premap.write(manifest)
+
+    def unavailable(*args):
+        raise ValueError("canary")
+
+    monkeypatch.setattr(secret_mask, "mask_prompt", unavailable)
+    record = discover(manifest)
+    assert not record["sites"] and "canary" not in json.dumps(record)
+    assert "protect" in record["gaps"][0]["detail"]
+
+
+def test_an_inventory_gap_remains_visible_even_without_a_file_header(tmp_path, monkeypatch):
+    monkeypatch.setattr(file_inventory, "MAX_FILE_BYTES", 64)
+    _, manifest = manifest_of(tmp_path, {"large.py": "#" * 65, "read.py": "x = 0"})
+    premap.write(manifest)
+    record = discover(manifest)
+    assert any(g.get("path") == "large.py" and g["kind"] == "file_too_large" for g in record["gaps"])
+
+
+def test_a_property_does_not_cite_an_unrelated_global(tmp_path):
+    _, manifest = manifest_of(tmp_path, {"api.py": """
+host = "other"
+def pay(config):
+    return f"https://{config.host}/"
+"""})
+    premap.write(manifest)
+    site, = discover(manifest)["sites"]
+    assert all("line" not in name for name in site["parts"][0] if name["name"] == "host")
+
+
+def test_an_old_resolver_leaves_route_discovery_available(tmp_path, monkeypatch):
+    from daodan.core import semantic_store
+
+    _, manifest = manifest_of(tmp_path, {"api.py": "url = 'https://example.org'"})
+    premap.write(manifest)
+    monkeypatch.setattr(semantic_store, "RESOLVER_VERSION", 999)
+    record = discover(manifest)
+    assert not record["sites"] and "resolver" in record["gaps"][0]["detail"]
+
+
+def test_an_oversized_record_does_not_discard_the_routes(tmp_path, monkeypatch):
+    from daodan.core import stack_recognition
+
+    _, manifest = manifest_of(tmp_path, {"api.py": "url = 'https://example.org/" + "a" * 4096 + "'"})
+    premap.write(manifest)
+    monkeypatch.setattr(stack_recognition, "MAX_RECORD_BYTES", 2048)
+    record = discover(manifest)
+    assert not record["sites"] and record["gaps"][0]["kind"] == "address_record_too_large"
+
+
+def test_missing_reader_and_changed_source_are_visible_without_exposing_values(tmp_path):
+    project, manifest = manifest_of(tmp_path, {
+        "values.yaml": "url: https://canary.example.org",
+        ".env": "URL=https://canary.example.org",
+        "config.json": '{"url": "https://canary.example.org"}',
+        "style.css": "a { color: red }",
+        "api.py": "url = 'https://example.org'",
+    })
+    premap.write(manifest)
+    (project / "api.py").write_text("url = 'https://changed.example.org'", encoding="utf-8")
+    events = []
+    record = discover(manifest, events)
+    assert not record["sites"] and "canary" not in json.dumps(record)
+    assert {g["path"] for g in record["gaps"]} == {"values.yaml", ".env", "config.json", "style.css", "api.py"}
+    emitted = [e["data"]["gap"] for e in events if e["kind"] == "gap"]
+    assert all(g["detail"] and g in emitted for g in record["gaps"])
+
+
+def test_unread_snapshot_and_edited_record_are_not_evidence(tmp_path):
+    project = tmp_path / "input"
+    project.mkdir()
+    (project / "client.py").write_text("url = 'https://example.org'", encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    file_inventory.write(project, manifest)
+    premap.write(manifest)
+    pending = discover(manifest)
+    assert not pending["sites"] and pending["gaps"]
+    snapshot.read_project(project, manifest)
+    record = discover(manifest)
+    assert len(record["sites"]) == 1
+    from daodan.core import address_sites
+
+    assert not address_sites.for_inventory(manifest, "other")
+    address_sites.path(manifest).write_text("{}", encoding="utf-8")
+    assert not address_sites.for_inventory(manifest, record["inventory_digest"])
+    assert discover(manifest) == record

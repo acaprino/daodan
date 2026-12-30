@@ -682,7 +682,7 @@ def test_the_pipeline_declares_its_steps_in_one_place():
     # Routes still work without edges. Desktop entries use them when available.
     assert "entry_points" not in pipeline.FindModules.OUTPUTS + pipeline.LinkCalls.INPUTS
     assert (pipeline.FindEntryPoints.INPUTS, pipeline.FindEntryPoints.OUTPUTS) == (
-        ("inventory", "stack", "premap", "snapshot", "edges"), ("entry_points",))
+        ("inventory", "stack", "premap", "snapshot", "edges"), ("entry_points", "address_sites"))
     # the reading is `read_project`'s alone (the owner's decision of 24 November 2026): the pipeline is given the snapshot
     assert pipeline.INPUTS == ("inventory", "snapshot")
 

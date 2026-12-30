@@ -17,6 +17,29 @@ Compare median of three fresh stack runs excluding inventory creation and downlo
 peak RSS for Node and the Python worker separately, candidate files and gaps. No
 hardware-independent speed claim or pass/fail based on elapsed time.
 
+## I1 candidate sites
+
+**Example.** A shop builds an address from a variable in a payment function. The reader must
+locate the string on the labelled line even when its destination is unknown. A hit shows
+where the address is written. It proves neither the service identity nor a connection.
+
+On request, run `gh workflow run stack-analyzer.yml --ref develop -f sites=all`.
+The Ubuntu job runs `benchmarks/service-hosts/sites.py` with the shipped CLI in
+`DAODAN_STACK_ANALYSER` and the pinned Node on `PATH`. It reads sources as data only.
+No project execution or model is needed.
+
+1. For each of the 20 [cases](cases.json), fetch only the cited file at its pinned revision.
+   Read the snapshot, write the static pre-map and run `find_entry_points` in fast mode.
+   Require a candidate in the verified record whose file and line range cover the label
+   for every case, including 8, 14 and 15. Report hits, candidate counts and gaps per file.
+2. Separately run the bundled scanner once through Daodan on each [historical sample](measure.py).
+   Require the same 23 synthetic sites with no extras and the same three SHA-256 digests of
+   sorted service, host, file and line tuples. Report counts and digests only. Inspect
+   differences before changing any baseline.
+
+Repeat only a failed case with its pytest selector, e.g. `-f 'sites=test_candidate[8]'`
+or `-f 'sites=test_scanner[atuin]'`. A download failure leaves that case unverified.
+
 ## Dynamic candidates
 
 The [20-project challenge set](corpus.md) measures exact host matches at reviewed dynamic
