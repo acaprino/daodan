@@ -61,7 +61,8 @@ A limited reader counts once, with its scope shown in the cell.
 | SQL, PL/SQL | **33%** | Objects and routines | — | — |
 
 The [format register](../daodan/formats/data/file-formats.json) also recognizes files such as Ruby, PHP,
-Dart, Elixir and Swift for stack detection. Pug and Jade are file-level entries. The stylesheet analyzer can
+Dart, Elixir and Swift for stack detection. A file a rule of Stack Analyzer names, such as `nginx.conf` or a
+Haskell source, is recorded for the same purpose and never parsed. Pug and Jade are file-level entries. The stylesheet analyzer can
 read Stylus files. See [format-specific limits](reference/languages.md#special-handling).
 
 ## Frameworks and libraries

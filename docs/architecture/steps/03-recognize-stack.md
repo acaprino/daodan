@@ -119,6 +119,24 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
 3. **Private copy.** `_scanner_input` copies the inventoried files into a temporary folder, each checked against its
    inventory hash, within `MAX_STACK_COPY_BYTES` (512 MiB). A file with no hash, with changed bytes, unreadable or
    over the budget stops the scanner run.
+
+   The scanner sees nothing else, so a rule fires only on a file the inventory holds. Step 1 therefore
+   [records every file a rule names](01-list-files.md#mechanics): the exact file names, the extensions and the
+   file-name expressions of the catalogue the shipped release prints, kept in
+   [`stack-analyzer-files.json`](../../../daodan/formats/data/stack-analyzer-files.json). The
+   [Stack Analyzer workflow](../../../.github/workflows/stack-analyzer.yml) compares that file with the catalogue
+   of the CLI it builds, and `tests/test_codebase_map_stack_recognition.py` runs the release on one file per name
+   ([ADR](../../adr/2026-12-30-record-every-file-a-stack-analyzer-rule-names.md)).
+
+   **Example.** The shop is written in Haskell and its only sign of the language is `src/Orders.hs`. The register
+   reads no Haskell, and the Haskell rule lists `.hs`: step 1 gives the file a row, the scanner receives it and
+   Haskell is in the stack, placed on `src/Orders.hs`. Before 30 December 2026 the file had no row and the stack
+   named no language at all.
+
+   Two kinds of input still do not follow this rule, and both are in the [backlog](../../backlog.md#9-file-che-stack-analyzer-usa-e-linventario-non-gli-passa):
+   a folder a rule names (`.circleci/`, `.storybook/`), whose evidence is the gap `evidence_outside_snapshot`
+   because a folder is no file of the inventory, and the files the scanner's own readers open beyond the main
+   manifests (`Gemfile.lock`, `mix.lock`, a `Dockerfile.dev`), which the catalogue does not list.
 4. **Run.** `package/dist/cli.mjs` runs on the pinned Node in a temporary working folder outside every project, with
    the caller's `NODE_*` variables removed, for at most `TIMEOUT` (300 s). V8 old space has a 1,024 MiB limit.
    The reply is bounded at 16 MiB and 100,000 items. Each normalized record is bounded at 64 MiB.
@@ -168,7 +186,7 @@ The gaps are in `stack.json` under `gaps`, and the step emits each as a `gap` ev
 | `perimeter_entry_left_out` | An `ignore` entry the scanner would refuse (a drive letter, a `..` segment) is not passed: the scanner enters that path and its evidence is dropped afterwards |
 | `evidence_malformed` | Evidence items or components of the wrong shape, counted and dropped |
 | `evidence_without_technology` | Evidence items that name no technology, counted |
-| `evidence_outside_snapshot` | Evidence on paths the inventory does not hold: the count and the first five paths |
+| `evidence_outside_snapshot` | Evidence on paths the inventory does not hold: the count and the first five paths. A folder a rule names (`.circleci`) is one of them |
 | `not_in_registry` | The scanner named an id the registry lacks: the entry keeps its id as its name until `registry_build.py build` adds it |
 | `host_values_unreadable` | One file and a reason from the scanner (`invalid`, `parser`, `too-large`, `unreadable`). Valid sites from the other documents survive |
 | `host_contract_missing` | Missing root `mentions` or `hostGaps`. Retain valid evidence and retry the incomplete projection |

@@ -99,8 +99,11 @@ tests in a cloud session; locally only when the owner asks in the same request.
    for a new mark. Preserve local additions on every upstream refresh.
 4. For a runtime change use the [Stack Analyzer workflow](../../.github/workflows/stack-analyzer.yml)
    artifact from the exact revision. Align the archive and launcher pins. Regenerate the registry,
-   marks and pipeline data in the remote checkout, then inspect technology IDs gained or lost,
-   duplicate services, overridden fields, attribution, support and marks.
+   marks, pipeline data and the [file names the rules give](../../daodan/formats/README.md#commands) in the
+   remote checkout, then inspect technology IDs gained or lost,
+   duplicate services, overridden fields, attribution, support and marks. The workflow fails while
+   `stack-analyzer-files.json` is not the catalogue of the CLI it built: the inventory would leave out a file a
+   new rule names.
 5. Verify the packed CLI comparison, registry check, affected tests and generated pipeline page. Keep
    the archive, launcher pins, generated data, additions and tests in the same PR and revert them together.
 
@@ -108,6 +111,7 @@ tests in a cloud session; locally only when the owner asks in the same request.
 python -m daodan.core.registry_build build --out daodan/data/service-registry.json
 python -m daodan.core.registry_build check daodan/data/service-registry.json
 python -m daodan.core.pipeline_tree build
+python -m daodan formats scanner
 ```
 
 The [command line reference](cli.md) lists the options. A metadata update alone keeps the existing CLI.

@@ -40,7 +40,7 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
 | [`daodan/core/file_inventory.py`](../../../daodan/core/file_inventory.py) | The single walk (`write`), the reasons a file is not the project's own code (`excluded`, `grouped`), the header |
 | [`daodan/core/tree_scope.py`](../../../daodan/core/tree_scope.py) | The perimeter (`Perimeter`), `GIT_OPTIONS`, `program()` |
 | [`daodan/core/source_files.py`](../../../daodan/core/source_files.py) | The walk iterator (`iter_walked`), the kinds of file recorded (`is_inventory_path`), `MAX_FILE_BYTES`, the Git queries (`git_attributes`, `git_binary`, `git_info`), `scope_record` |
-| [`daodan/formats/`](../../../daodan/formats/README.md) | The format register (`file-formats.json`), the static Linguist catalog (`linguist-catalog.json`), language detection (`language-rules.toml`, `rules/`). It imports nothing from `daodan.core` ([ADR](../../adr/2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md)) |
+| [`daodan/formats/`](../../../daodan/formats/README.md) | The format register (`file-formats.json`), the file names Stack Analyzer's rules give (`stack-analyzer-files.json`), the static Linguist catalog (`linguist-catalog.json`), language detection (`language-rules.toml`, `rules/`). It imports nothing from `daodan.core` ([ADR](../../adr/2026-12-11-keep-the-file-format-register-independent-of-daodan-core.md)) |
 | [`daodan/secrets/`](../../../daodan/secrets/README.md) | Says by name which files are environment files (`is_env_file`); it forbids none |
 
 1. **Host programs.** `tree_scope.program()` resolves `git`, `docker` and `uv` only from absolute `PATH` entries, never
@@ -74,13 +74,29 @@ None: the step matches [`pipeline-contract.md`](../../specs/pipeline-contract.md
    and build folders Git does not ignore, the links and the count of ignored paths.
 3. **Which files get a row.** `source_files.is_inventory_path` accepts a file by its kind: a source extension, a
    document, a presentation file, a stack source, a build file or manifest, a file without extension in a build
-   folder, and an environment file by its name (`secrets.ENV_PATTERNS`: `.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`,
+   folder, a file a rule of Stack Analyzer names, and an environment file by its name (`secrets.ENV_PATTERNS`: `.env`, `.env.*`, `.env-*`, `.env_*`, `.flaskenv`,
    `.flaskenv.*`, and Linguist's `*.env`). A name that suggests a secret does not exclude a file.
    The manifest list includes the exact names `Podfile` and `Podfile.lock` for CocoaPods.
    Both remain file-level inputs. Inventory reads the files without evaluating Ruby, declaring a
-   build unit or resolving any pod versions. Other lockfiles still need their own format entry.
+   build unit or resolving any pod versions. Another lockfile gets a row when the register or a rule of
+   Stack Analyzer names it.
    The [content checks](../services/secrets-and-masking.md#environment-files-by-name) apply when the
    source reader, command discovery or Kiri uses it.
+
+   A file a rule of Stack Analyzer matches by its name gets a row too (`source_files.is_stack_file`), whatever
+   the register says of its kind: one of the rules' exact file names (`nginx.conf`, `Rakefile`), a last suffix or
+   a compound one among their extensions, with its case (`.hs`, `.rs.in`), or one of their file-name
+   expressions (`shop.Caddyfile`). The names are data,
+   [`stack-analyzer-files.json`](../../../daodan/formats/data/stack-analyzer-files.json), written by
+   `daodan formats scanner` from the catalogue the shipped release prints and never by hand
+   ([ADR](../../adr/2026-12-30-record-every-file-a-stack-analyzer-rule-names.md)). The row has `language: null`
+   unless a reader of Daodan's reads that kind. The release tests some expressions on the path from the
+   project's root; step 1 tries each on the name and on every trailing part of the path, so it can record a file
+   the rule then does not match, and never leaves out one it does.
+
+   **Example.** The shop keeps `docker/nginx.conf` and `docker/redis.conf`. The register holds no `.conf`. nginx's
+   rule names `nginx.conf`, so that file gets a row, step 3 hands it to Stack Analyzer and nginx is in the stack.
+   No rule names `redis.conf`: it gets no row, and the header counts it under `unread`.
 4. **Row.** The file is read once through `confinement.read_source` (a regular file only, up to `MAX_FILE_BYTES`),
    hashed with SHA-256, and its language detected on the decoded text with line ends normalized to `\n`.
 5. **Language.** `daodan.formats.detect_language` applies, in order, the literal rules of `language-rules.toml` (a

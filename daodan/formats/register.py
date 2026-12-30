@@ -41,6 +41,35 @@ DEPENDENCY_DIRECTORIES = frozenset(_register["dependency_directories"])
 # `.github`, `.builds`, `.buildkite`, `.circleci`, `.azure-pipelines`, `.azuredevops`, `.forgejo`, `.gitea`,
 # `.jenkins`, `.tekton`, `.woodpecker`, `.crow`, `.semaphore`, `.teamcity`, `.pipelines`, `.maestro`), `.config`
 # (mise's `.config/mise/config.toml`, `premap.task_commands`), `.mise` (`.mise/config.toml`, `command_nodes.MISEFILES`),
-# `.devcontainer` (`premap.devcontainer`), and `.mvn`. Every other dot directory (`.git`, `.daodan`, caches,
+# `.devcontainer` (`premap.devcontainer`), `.mvn`, and `.codesandbox` (Stack Analyzer's rule reads `.codesandbox/ci.json`:
+# a dot folder a file-name expression of the release names is read, `tests/test_codebase_map_stack_recognition.py`).
+# Every other dot directory (`.git`, `.daodan`, caches,
 # environments, tools' output) stays out.
 READ_DOT_DIRECTORIES = frozenset(_register["read_dot_directories"])
+
+# What the Stack Analyzer release Daodan ships matches by a file's name alone: `data/stack-analyzer-files.json`, written
+# by `daodan formats scanner` from the catalogue the release prints, never by hand. The snapshot records these files
+# too (`source_files.is_stack_file`), so that the rule that names a file is handed it.
+STACK_PATH = DATA_DIR / "stack-analyzer-files.json"
+STACK_SCHEMA = "daodan/stack-analyzer-files/v1"
+_JS_FLAGS = {"i": re.IGNORECASE, "m": re.MULTILINE, "s": re.DOTALL}
+
+
+def stack_pattern(entry: dict) -> re.Pattern:
+    """A file-name expression of the release, written for JavaScript, as `re` reads it: `re.ASCII` keeps `\\w`, `\\d`
+    and `\\b` to the characters JavaScript gives them. A flag `re` has no word for is a `ValueError`."""
+    flags = re.ASCII
+    for flag in entry.get("flags", ""):
+        if flag not in _JS_FLAGS:
+            raise ValueError(f"{entry['pattern']}: the flag {flag} has no equivalent in `re`")
+        flags |= _JS_FLAGS[flag]
+    return re.compile(entry["pattern"], flags)
+
+
+_stack = json.loads(STACK_PATH.read_text(encoding="utf-8"))
+if _stack.get("schema") != STACK_SCHEMA:
+    raise ValueError(f"{STACK_PATH.name}: schema is not {STACK_SCHEMA}")
+STACK_FILES = frozenset(_stack["files"])  # a file with this exact name, in any folder
+STACK_EXTENSIONS = frozenset(_stack["extensions"])  # a file whose last suffix, or last two, is one of these: case counts
+STACK_PATTERNS: tuple[re.Pattern, ...] = tuple(stack_pattern(entry) for entry in _stack["patterns"])
+STACK_FOLDERS = frozenset(_stack["folders"])  # folders a rule names: no file is recorded for them

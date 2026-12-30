@@ -1,4 +1,4 @@
-"""CLI entry point: `python -m daodan.formats check` or `python -m daodan.formats build [--gem FILE]`."""
+"""CLI entry point: `python -m daodan.formats check`, `build [--gem FILE]` or `scanner --catalogue FILE [--check]`."""
 from __future__ import annotations
 
 from .catalog import main

@@ -211,6 +211,35 @@ e la finestra dell'App hanno già un [workflow](development.md#real-proofs).
 Resta da provare Kiri su un runner Ubuntu con cgroup v2 per le prove che richiedono Linux.
 Il [confronto su Janura](../benchmarks/service-hosts/README.md) documenta già l’uso del gateway da GitHub Actions.
 
+### 9. File che Stack Analyzer usa e l'inventario non gli passa
+
+Dal 30 dicembre 2026 l'inventario registra [ogni file che una regola di Stack Analyzer nomina](adr/2026-12-30-record-every-file-a-stack-analyzer-rule-names.md):
+221 nomi, 99 estensioni e 11 espressioni, letti dal catalogo della release. Restano tre casi, visti lo stesso
+giorno sulla release `1.27.6-daodan.32`.
+
+**Esempio.** Il negozio ha solo `.circleci/config.yml` come segno di CircleCI. La regola nomina la cartella `.circleci/`. Lo scanner la trova, ma una cartella non è un file dell'inventario: la persona non vede CircleCI, e nella mappa resta la lacuna `evidence_outside_snapshot` con il percorso `.circleci`.
+
+- **Le regole che nominano una cartella** sono 16: `.builds`, `.circleci`, `.github`, `.jekyll-cache`, `.jenkins`,
+  `.lego`, `.meteor`, `.nango`, `.sonarlint`, `.storybook`, `.teamcity`, `.terraform`, `.vercel`, `.vitepress`,
+  `.vuepress`, `concourse-ci`. La prova dà sempre una lacuna e mai una tecnologia
+  (`test_a_folder_a_rule_names_is_a_gap_and_the_release_names_no_other`). Il cammino entra in sei di queste cartelle;
+  nelle altre dieci, che iniziano con un punto, non entra (`READ_DOT_DIRECTORIES`). Prima di dare un segno a una
+  cartella serve una decisione: con `.github/` quasi ogni progetto riceverebbe il nodo «GitHub». Lo chiude una misura
+  sul corpus di quante tecnologie entrano e quante sono vere, poi la regola su dove si posa il segno.
+- **I file che aprono i lettori dello scanner** (`detect`) non sono nel catalogo, quindi nessun controllo li confronta
+  con l'inventario. Verificati assenti: `Gemfile.lock`, `gems.locked`, `mix.lock`, `Package.resolved`, `pubspec.lock`,
+  i file `*.sbt` diversi da `build.sbt`, `requirements*.pip`, i sorgenti `.m`, un Dockerfile con suffisso
+  (`Dockerfile.dev`), i modelli `.gohtml` e `.tmpl`. Lo chiude il catalogo che esporta anche i file dei lettori: è una
+  modifica al fork, con la sua build e un nuovo archivio, secondo il [protocollo del registro](reference/service-registry.md#refreshing-the-registry).
+  Il test `test_the_real_tool_finds_the_technology_of_every_file_its_rules_name` si allarga poi a quei nomi.
+- **Gli host.** Non dipendono dall'inventario: i limiti sono dello scanner. Solo 36 regole su 1.388 hanno un host nel
+  catalogo, 41 host in tutto: Stripe e Sentry non ne hanno. E il lettore
+  (`stack-analyzer/src/rules/spec/hosts/index.ts`) cerca indirizzi solo nei sorgenti di 23 estensioni, nei modelli di
+  `.env`, nei `.json` e negli `.yaml`, e solo se iniziano con `http://` o `https://`: non in `.toml`, `.ini`,
+  `.properties`, `.xml`, `nginx.conf`, `.tf` o in uno script di shell. Questi limiti non si correggono nello scanner:
+  il [piano degli indirizzi](plans/indirizzi-e-connessioni.md) porta la ricerca in Daodan (I1) e toglie gli host dal
+  riconoscitore (I4). I file di configurazione senza lettore restano lì una lacuna dichiarata finché non ne hanno uno.
+
 ## Fermo o ritirato: non si rifà
 
 | Che cosa | Perché | Fonte storica (ove omessa la revisione, `614c940`) |

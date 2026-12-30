@@ -51,6 +51,8 @@ Files outside the 17 languages:
   PHP (`.php`), Ruby (`.rb`), Swift (`.swift`) and Python window scripts (`.pyw`) for stack detection.
   An entry in `stack_sources` alone supplies no step 2 symbols.
 - The 53 `documents` extensions (configuration, build and text files) are recorded without symbols.
+- A file a [rule of Stack Analyzer names](../architecture/steps/01-list-files.md) (`nginx.conf`, `Rakefile`, a Haskell
+  `.hs`) is recorded with no language and never parsed: its row exists so that step 3 can recognize the technology.
 
 ### What step 2 extracts
 

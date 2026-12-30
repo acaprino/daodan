@@ -109,7 +109,11 @@ This file is the brief of both the Claude and the Codex profile.
 1. Determine which source owns the change. Compare upstream tags and HEAD against the recorded baseline
    with `git ls-remote` and `git fetch`, or document the official evidence for a custom rule from the
    publisher's own pages or package registry. Check licensing and existing IDs and aliases.
-2. Recognition belongs in `stack-analyzer/src/rules/`. Follow `stack-analyzer/CONTRIBUTING.md`. Add a
+2. Recognition belongs in `stack-analyzer/src/rules/`. A rule sees only the files of the inventory, and the
+   inventory records the files the catalogue names: after a change to a rule's `files` or `extensions`, or a new
+   archive, run `python -m daodan formats scanner` and keep `daodan/formats/data/stack-analyzer-files.json` in the
+   same change. Never add a name to that file by hand. A file a reader (`detect`) opens is not in the catalogue:
+   check that the inventory records it (`source_files.is_inventory_path`) and report it when it does not. Follow `stack-analyzer/CONTRIBUTING.md`. Add a
    positive example, a nearby negative and evidence of the matching site. Keep Daodan's local changes
    until their cases pass with the upstream replacement. Keep Daodan's tech ID when upstream renames one:
    a changed or removed ID is the owner's decision, reported with every file and stored map that uses it.
