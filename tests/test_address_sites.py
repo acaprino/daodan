@@ -138,13 +138,27 @@ def test_an_old_resolver_leaves_route_discovery_available(tmp_path, monkeypatch)
 
 
 def test_an_oversized_record_does_not_discard_the_routes(tmp_path, monkeypatch):
-    from daodan.core import stack_recognition
+    from daodan.core import entry_points, stack_recognition
 
-    _, manifest = manifest_of(tmp_path, {"api.py": "url = 'https://example.org/" + "a" * 4096 + "'"})
+    _, manifest = manifest_of(tmp_path, {"api.py": "def pay(): pass\nurl = 'https://example.org/" + "a" * 4096 + "'"})
     premap.write(manifest)
+    endpoint = {"protocol": "http", "method": "POST", "url": "/pay",
+                "handler": {"path": "/work/api.py", "name": "pay", "line": 1}}
+
+    def recorded(commands):
+        return [{"root": "/work", "returncode": 0, "stderr": "", "stdout": json.dumps({"endpoints": [endpoint]})}
+                for _ in commands]
+
+    entry_points.write(manifest, runner=recorded)
+    routes = entry_points.path(manifest).read_bytes()
     monkeypatch.setattr(stack_recognition, "MAX_RECORD_BYTES", 2048)
-    record = discover(manifest)
+    events = []
+    record = discover(manifest, events)
     assert not record["sites"] and record["gaps"][0]["kind"] == "address_record_too_large"
+    assert any(e["data"]["gap"] == record["gaps"][0] for e in events if e["kind"] == "gap")
+    assert entry_points.path(manifest).read_bytes() == routes
+    rows, _ = entry_points.rows(entry_points.read_record(manifest))
+    assert any(r.get("path") == "/pay" and r["symbol"] == "api.py::pay" for r in rows)
 
 
 def test_missing_reader_and_changed_source_are_visible_without_exposing_values(tmp_path):

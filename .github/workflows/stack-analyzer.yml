@@ -30,7 +30,7 @@ on:
         type: boolean
         default: false
       sites:
-        description: I1 only (unit, all, or one pytest case such as test_candidate[8]). Leave blank to build the scanner.
+        description: I1 only (unit, unit:<pytest -k filter>, registry, all, or a case such as test_candidate[8]).
         required: false
         type: string
 
@@ -60,6 +60,9 @@ jobs:
           sparse-checkout: |
             stack-analyzer
             benchmarks/service-hosts
+            examples/atuin
+            examples/healthchecks
+            examples/caprine
             daodan
             tests
             viewer
@@ -100,19 +103,25 @@ jobs:
             docs/reference/stack-catalog.md
           if-no-files-found: error
       - name: Check the static reader and its pipeline contract
-        if: inputs.sites == 'unit' || inputs.sites == 'all'
+        if: inputs.sites == 'unit' || startsWith(inputs.sites, 'unit:') || inputs.sites == 'all'
         run: |
+          filter=()
+          if [[ "$CASE" == unit:* ]]; then filter=(-k "${CASE#unit:}"); fi
           python -B -m pytest -q --tb=short tests/test_address_sites.py tests/test_analysis_contracts.py \
             tests/test_codebase_map_mcp.py::MapServiceTests::test_the_stack_and_address_records_cannot_be_links \
             tests/test_codebase_map_pipeline.py::test_the_pipeline_declares_its_steps_in_one_place \
             tests/test_codebase_map_entry_sources.py::test_find_entry_points_reports_declaration_gaps_on_bus_and_in_summary \
-            --cov=daodan.core.address_sites --cov-report=term-missing
+            --cov=daodan.core.address_sites --cov-report=term-missing "${filter[@]}"
       - name: Compare labelled sites and the shipped scanner
-        if: inputs.sites && inputs.sites != 'unit'
+        if: inputs.sites && inputs.sites != 'unit' && !startsWith(inputs.sites, 'unit:')
         run: |
           DAODAN_STACK_ANALYSER="$(python -c 'from daodan.core.stack_analyser import cli; print(cli())')"
           NODE_DIR="$(python -c 'from pathlib import Path; from daodan.core.stack_analyser import _installed; print(_installed(Path.cwd())[1].parent)')"
           export DAODAN_STACK_ANALYSER PATH="$NODE_DIR:$PATH"
+          if [[ "$CASE" == registry ]]; then
+            python -B -m pytest -q -rs --tb=short tests/test_registry_hosts.py
+            exit
+          fi
           if [[ "$CASE" == all ]]; then
             python -B -m pytest -q --tb=short tests/test_registry_hosts.py tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_stack_analyser.py
             CASE=''
