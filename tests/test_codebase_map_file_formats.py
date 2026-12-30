@@ -397,7 +397,8 @@ def test_every_file_linguist_calls_a_dockerfile_is_recorded_by_the_snapshot():
     from daodan.core.source_files import is_inventory_path
     for name in ("Dockerfile", "Containerfile", "api/web.Dockerfile", "x.containerfile"):
         assert linguist_name(Path(name)) == ["Dockerfile"] and is_inventory_path(Path(name)), name
-    assert not is_inventory_path(Path("Dockerfile.dev"))  # Linguist gives it no name: Compose may still name it
+    assert linguist_name(Path("Dockerfile.dev")) != ["Dockerfile"]
+    assert is_inventory_path(Path("Dockerfile.dev"))  # The scanner reads it even without a Linguist name
 
 
 def test_sql_oracle_words_require_identifier_boundaries():

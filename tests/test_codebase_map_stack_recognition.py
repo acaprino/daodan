@@ -1,7 +1,7 @@
 """The `stack` step, `daodan/core/stack_recognition.py`: stack-analyser on the files the snapshot keeps (the perimeter in,
 evidence out), before `find_modules` and without the pre-map's declarations.
 
-No test starts Node, reaches the network or runs Modal: `stack_analyser.run` is replaced in every one.
+Only tests with `real_stack` start the release. All others replace it.
 
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_stack_recognition.py
 """
@@ -834,8 +834,67 @@ def test_the_snapshot_records_every_file_a_rule_of_the_release_names():
     for name in ("shop/my-nginx.conf", "shop/nginx.conf.bak", "shop/src/Orders.HS", "shop/.hs", "shop/photo.heic",
                  "shop/dependabot.yml.orig"):
         assert not is_stack_file(Path(name)), name
-    for name in ("shop/redis.conf", "shop/photo.heic", "shop/Dockerfile.dev"):  # no rule of the release names them
+    for name in ("shop/redis.conf", "shop/photo.heic", "shop/Gemfile.lock.bak", "shop/requirements.pip.old",
+                 "shop/Dockerfile.dev.dockerignore", "shop/orders.pip", "shop/Containerfilex.dev"):
         assert not is_inventory_path(Path(name)), name
+
+
+LOCK = "GEM\n  specs:\n    redis (5.1.0)\n\nDEPENDENCIES\n  redis\n"
+PAGE = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">\n'
+READER_FILES = {
+    "ruby/Gemfile.lock": LOCK, "gems/gems.locked": LOCK,
+    "beam/mix.lock": '%{"phoenix": {:hex, :phoenix, "1.7.15", []}}\n',
+    "ios/Package.resolved": '{"version":3,"pins":[{"identity":"firebase-ios-sdk","state":{"version":"10.1.0"}}]}',
+    "app/pubspec.lock": 'packages:\n  test: {source: hosted, dependency: direct dev, version: "1.25.0"}\n',
+    "lib/plugins.sbt": 'libraryDependencies += "org.example" % "shop" % "1.0"\n',
+    "api/requirements-dev.pip": "fastapi==0.99.0\n",
+    "math/sale.m": "function sale()\nend\n", "mobile/cart.m": "@interface Cart\n@end\n",
+    "ops/Dockerfile.dev": "FROM redis:7\n", "ops/Containerfile.ci": "FROM nginx:1\n",
+    "ops/shop.DOCKERFILE": "FROM postgres:15\n",
+    "pages/home.gohtml": PAGE, "templates/shop.TMPL": PAGE, "web/shop.jinja2": PAGE,
+}
+
+
+def test_reader_and_folder_inputs_reach_the_scanner_intact(tmp_path, monkeypatch):
+    wanted = {**READER_FILES, **{f"{folder}/config.yml": "shop: true\n" for folder in FOLDERS},
+              "vendor/api/Dockerfile.dev": "FROM redis\n", "api/.sbt": "\n"}
+    refused = {"docs/Dockerfile.dev": "FROM nginx\n", ".other/config.yml": "no\n",
+               ".daodan/config.yml": "no\n", "api/photo.heic": "no\n", "api/bin.m": "a\0b"}
+    manifest = inventory_of(tmp_path, wanted | refused)
+    received = {}
+
+    def scan(project, **kwargs):
+        received.update({p.relative_to(project).as_posix(): p.read_bytes()
+                         for p in project.rglob("*") if p.is_file()})
+        return component()
+
+    monkeypatch.setattr(stack_analyser, "run", scan)
+    assert stack_recognition.run(manifest, REGISTRY)["ran"] == ["stack-analyser"]
+    assert received == {name: content.encode() for name, content in wanted.items()}
+
+
+def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack, tmp_path, monkeypatch):
+    """Compare the release on a controlled fixture and the same release inside Daodan, before sign placement."""
+    manifest = inventory_of(tmp_path, READER_FILES | {f"{folder}/config.yml": "{}\n" for folder in FOLDERS})
+    run = stack_analyser.run
+    direct = run(tmp_path / "app", skip_dirs=(".git",))
+    staged = {}
+
+    def scan(project, **kwargs):
+        staged.update(run(project, **kwargs))
+        return staged
+
+    monkeypatch.setattr(stack_analyser, "run", scan)
+    answer = stack_recognition.run(manifest)
+    assert answer["ran"] == ["stack-analyser"], answer["gaps"]
+
+    def sites(payload):
+        return {(row["tech"], row["kind"], row["path"].lstrip("/")) for row in payload["evidence"]}
+
+    paths = {path for _, _, path in sites(direct)} | {row["path"] for row in direct.get("declarations", [])}
+    assert (set(READER_FILES) | FOLDERS) - paths == set()
+    assert sites(staged) == sites(direct)
+    assert staged.get("declarations") == direct.get("declarations")
 
 
 def test_a_folder_a_rule_names_is_a_gap_and_the_release_names_no_other():
