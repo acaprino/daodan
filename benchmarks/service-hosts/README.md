@@ -23,9 +23,10 @@ hardware-independent speed claim or pass/fail based on elapsed time.
 locate the string on the labelled line even when its destination is unknown. A hit shows
 where the address is written. It proves neither the service identity nor a connection.
 
-On request, run `python -B -m pytest -q -s --tb=short benchmarks/service-hosts/sites.py`
-on Ubuntu in GitHub Actions with the shipped CLI in `DAODAN_STACK_ANALYSER` and the pinned
-Node on `PATH`. Read sources as data only. No project execution or model is needed.
+On request, run `gh workflow run stack-analyzer.yml --ref develop -f sites=all`.
+The Ubuntu job runs `benchmarks/service-hosts/sites.py` with the shipped CLI in
+`DAODAN_STACK_ANALYSER` and the pinned Node on `PATH`. It reads sources as data only.
+No project execution or model is needed.
 
 1. For each of the 20 [cases](cases.json), fetch only the cited file at its pinned revision.
    Read the snapshot, write the static pre-map and run `find_entry_points` in fast mode.
@@ -36,8 +37,8 @@ Node on `PATH`. Read sources as data only. No project execution or model is need
    sorted service, host, file and line tuples. Report counts and digests only. Inspect
    differences before changing any baseline.
 
-Repeat only a failed case by appending its pytest selector, e.g. `::test_candidate[8]`
-or `::test_scanner[atuin]`. A download failure leaves that case unverified.
+Repeat only a failed case with its pytest selector, e.g. `-f 'sites=test_candidate[8]'`
+or `-f 'sites=test_scanner[atuin]'`. A download failure leaves that case unverified.
 
 ## Dynamic candidates
 

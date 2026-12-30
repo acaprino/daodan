@@ -330,7 +330,7 @@ class MapService:
                  "snapshot/engine-report.json", "snapshot/engine-pass.log",
                  "snapshot/stack.json", "snapshot/modules.json", "snapshot/modules.md", "snapshot/proposals.json",
                  "snapshot/premap.json", "snapshot/security.json", "snapshot/entry-points.json", "snapshot/technologies.json", "snapshot/context",
-                 "snapshot/flow-rules.json", "snapshot/flow-links.json", "snapshot/entry-candidates.json",
+                 "snapshot/flow-rules.json", "snapshot/flow-links.json", "snapshot/entry-candidates.json", "snapshot/address-sites.json",
                  "snapshot/system-map.json", "snapshot/flow-cards.json", "snapshot/discovery-budget.json",
                  "snapshot/brief-runtime-yaml.json",
                  "snapshot/trace-cards.sqlite", "snapshot/entry-reviews.sqlite", "snapshot/flow-decision-pending.json",

@@ -211,6 +211,8 @@ could not find, not an identifier of this list (`daodan/core/delegated_tasks/com
 | `outside_snapshot` | `angular.py`, `nextjs.py`, `nuxt.py`, `react_router.py`, `sveltekit.py`, `noir.py` | the tool names a file the snapshot does not hold | |
 | `noir_unavailable` | `daodan/core/entry_points/noir.py` | the record of the entry points holds no Noir run or cannot be read; a run of Noir that fails is `source_failed` | refresh the entry points in Daodan's container |
 | `declared_entries_unavailable` | `daodan/core/entry_points/flow_entries.py` | the pre-map's declared entries could not be read | refresh the pre-map for this snapshot |
+| `address_sites_unread` | [`address_sites.py`](../architecture/steps/06-find-entry-points.md#candidate-addresses) | missing reader, unavailable or changed source, incomplete syntax or failed secret check | |
+| `address_snapshot_missing` | `address_sites.py` | inventory only or obsolete semantic resolver | refresh the snapshot |
 
 **Example.** One page of the web app is written in `page.mdx`, a format Daodan does not read. Next.js lists the page with
 its file. That page is missing from the entry points, and `model_partial` gives its address and file. If the file were

@@ -14,6 +14,30 @@ function of the Step 2 snapshot that handles it. An entry point and its kinds ar
 The step runs each framework's own tool and OWASP Noir in Daodan's container and binds their routes.
 With a Python desktop graph it also reads the syntax candidates before observation.
 
+### Candidate addresses
+
+**Example.** The shop's `pay` function builds `https://${tenant}.example.org/orders`. The fast scan finds the
+string even if the registry has no matching service. The local record gives the function, file, line and the
+pattern `https://${}.example.org/orders`. A candidate alone proves no connection.
+
+**Example.** The shop also sets its payment address in `.env` and `settings.yaml`. The candidate reader reports
+the files it cannot read without copying their values. Step 3 still reports the mentions its own reader finds.
+
+[`address_sites.py`](../../../daodan/core/address_sites.py) reads only files of the snapshot, verifying the
+bytes against the inventory. It uses the `strings` queries of [the entry readers](../../../daodan/data/entry-queries.json).
+Fixed string text must contain `://`. Each interpolation gets one placeholder, with the names in the expression
+and declaration locations where the snapshot supplies them. The reader never evaluates an expression.
+Identical literals on the same line of one function count once. The same text at another site remains evidence.
+
+**Example.** A payment URL includes a user name, password and a query. The reader omits these parts and the
+fragment. If the secret check flags the line, the record keeps the location and withholds the pattern.
+
+The local record is `address-sites.json` beside the manifest. Its receipt, inventory digest, snapshot stamp
+and queries must still match on reuse. The `address_sites` product exposes only the candidate and gap counts.
+Missing readers and unreadable files appear in the [step's gaps](../../reference/gap-kinds.md#find_entry_points).
+The [benchmark](../../../benchmarks/service-hosts/README.md#i1-candidate-sites) checks the new sites and the
+existing scanner separately.
+
 ## Contract
 
 | Aspect | Value |
