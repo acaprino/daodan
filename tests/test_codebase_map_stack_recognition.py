@@ -877,6 +877,18 @@ def test_reader_and_folder_inputs_reach_the_scanner_intact(tmp_path, monkeypatch
     assert received == {name: content.encode() for name, content in wanted.items()}
 
 
+def sites(payload):
+    """Each sign and declaration of the scanner's answer, with its path. `benchmarks/stack-coverage/folders.py` counts
+    them on real projects."""
+    found, pending = set(), [payload]
+    while pending:
+        component = pending.pop()
+        pending.extend(component["childs"])
+        for key in ("evidence", "declarations"):
+            found.update((row["path"].lstrip("/"), json.dumps(row, sort_keys=True)) for row in component.get(key, ()))
+    return found
+
+
 def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack, tmp_path, monkeypatch):
     """Compare the release alone on a controlled fixture with the same release inside Daodan, before sign placement. What
     the second loses is counted too: only what Daodan leaves out on purpose."""
@@ -893,16 +905,6 @@ def test_the_real_scanner_reads_the_same_files_through_the_inventory(real_stack,
     monkeypatch.setattr(stack_analyser, "run", scan)
     answer = stack_recognition.run(manifest)
     assert answer["ran"] == ["stack-analyser"], answer["gaps"]
-
-    def sites(payload):
-        found, pending = set(), [payload]
-        while pending:
-            component = pending.pop()
-            pending.extend(component["childs"])
-            for key in ("evidence", "declarations"):
-                found.update((row["path"].lstrip("/"), json.dumps(row, sort_keys=True))
-                             for row in component.get(key, ()))
-        return found
 
     alone, inside = sites(direct), sites(staged)
     assert (set(READER_FILES) | set(BINARY_FILES) | set(left_out) | FOLDERS) - {path for path, _ in alone} == set()

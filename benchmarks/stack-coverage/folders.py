@@ -1,18 +1,24 @@
-"""Compare one real inventory scan per pinned case with the same result minus directory evidence."""
+"""One real inventory scan per pinned case, compared with the same result minus directory evidence and with the scanner
+alone on the checkout: what Daodan's copy loses, with the reason."""
 from __future__ import annotations
 
+import collections
 import json
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "benchmarks/step4-baseline"), str(ROOT / "tests")]
 
 import baseline  # noqa: E402
-from daodan.core import file_inventory, stack_recognition  # noqa: E402
+from daodan.core import container, file_inventory, service_registry, stack_analyser, stack_recognition  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
+from daodan.core.source_files import is_inventory_path  # noqa: E402
 from real_build_tools import checkout_source  # noqa: E402
+from test_codebase_map_stack_recognition import sites  # noqa: E402
 
 
 def references(case: Path) -> set[str]:
@@ -41,6 +47,25 @@ def compare(record: dict, named: set[str]) -> dict:
     return matches
 
 
+def handoff(project: Path, manifest: Path, staged: dict) -> dict:
+    """The signs and declarations of the scanner alone, and those it does not give on Daodan's copy, by reason.
+    `uncollected` names the files of a kind the register lacks: the loss this comparison is for."""
+    alone = sites(stack_analyser.run(project, skip_dirs=(".git",)))
+    with open_snapshot(manifest) as store:
+        held, left_out = {rel for rel, _ in store.iter_inventory()}, stack_recognition._left_out(store)
+    lost, uncollected = collections.Counter(), set()
+    for rel, _ in alone - sites(staged):
+        if service_registry._is_excluded(rel, left_out):
+            lost["left out on purpose"] += 1
+        elif rel in held:
+            lost["the file is there, the sign differs"] += 1
+        elif (project / rel).is_file() and not is_inventory_path(Path(rel)):
+            uncollected.add(rel)
+        else:
+            lost["a folder the walk does not enter, a link or a binary"] += 1
+    return {"alone": len(alone), "lost": dict(lost), "uncollected": sorted(uncollected)}
+
+
 def measure(case: Path) -> dict:
     source = baseline.read(case / "source.json")
     with tempfile.TemporaryDirectory() as work:
@@ -48,10 +73,13 @@ def measure(case: Path) -> dict:
         manifest = Path(work) / "manifest.sqlite"
         checkout_source(project, source)
         file_inventory.write(project, manifest)
-        record = stack_recognition.run(manifest)
+        staged, scan = {}, stack_analyser.run
+        with mock.patch.object(stack_analyser, "run", lambda *a, **k: staged.update(scan(*a, **k)) or staged):
+            record = stack_recognition.run(manifest)
         if not record["ran"]:
             return {"blocked": [gap["kind"] for gap in record["gaps"]]}
-        return {"commit": source["commit"], "matches": compare(record, references(case))}
+        return {"commit": source["commit"], "matches": compare(record, references(case)),
+                "handoff": handoff(project, manifest, staged)}
 
 
 def main(cases: str, part: str, count: str) -> int:
@@ -67,9 +95,9 @@ def main(cases: str, part: str, count: str) -> int:
     for name in names:
         try:
             row = measure(ROOT / "examples" / name)
-        except (OSError, ValueError, subprocess.SubprocessError) as error:
+        except (OSError, ValueError, container.Gap, subprocess.SubprocessError) as error:
             row = {"blocked": [type(error).__name__]}
-        if "blocked" in row:
+        if "blocked" in row or row["handoff"]["uncollected"]:
             failed.append(name)
         print("FOLDER_RESULT", json.dumps({"case": name, **row}), flush=True)
     if failed:
