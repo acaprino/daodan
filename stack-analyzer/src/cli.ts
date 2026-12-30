@@ -10,7 +10,7 @@ import kleur from 'kleur';
 import ora from 'ora';
 
 import { analyser, parseDeclarations } from './analyser/index.js';
-import { catalogue, patternOf } from './catalogue.js';
+import { catalogue } from './catalogue.js';
 import { l } from './common/log.js';
 import { writeAtomically } from './common/write.js';
 import { flatten } from './payload/helpers.js';
@@ -211,9 +211,9 @@ program
         if (!target) fail(`${flag} needs a file name`);
         const file = path.resolve(pathAtExecution, target);
         const entries = catalogue(registeredRules);
-        const { files, extensions, patterns } = readerInputs();
-        const readers = { files, extensions, patterns: patterns.map((p) => patternOf(p)) };
-        const data = options.inventory ? { rules: entries, readers } : entries;
+        const data = options.inventory
+          ? { rules: entries, readers: readerInputs(registeredRules) }
+          : entries;
 
         try {
           await writeAtomically(file, JSON.stringify(data, undefined, 2));

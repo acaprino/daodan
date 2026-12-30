@@ -216,7 +216,7 @@ async function centralVersions(
   return new Map();
 }
 
-export const projectFile = /\.(cs|fs|vb|vcx)proj$/i;
+const projectFile = /\.(cs|fs|vb|vcx)proj$/i;
 
 export const detectNugetComponent: ComponentMatcher = async (files, provider) => {
   const projects = files.filter((file) => file.type === 'file' && projectFile.test(file.name));

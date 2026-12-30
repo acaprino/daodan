@@ -6,5 +6,12 @@ register({
   name: 'Gradle',
   type: 'package_manager',
   detect: detectGradle,
+  reads: [
+    'build.gradle',
+    'build.gradle.kts',
+    'settings.gradle',
+    'settings.gradle.kts',
+    'gradle/libs.versions.toml',
+  ],
   dependencies: [{ type: 'githubAction', name: 'gradle/actions/setup-gradle' }],
 });

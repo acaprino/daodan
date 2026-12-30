@@ -11,4 +11,5 @@ register({
     { type: 'githubAction', name: 'denoland/setup-deno' },
   ],
   detect: detectDenoLockfile,
+  reads: ['deno.lock'],
 });

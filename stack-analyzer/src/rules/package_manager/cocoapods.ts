@@ -37,4 +37,5 @@ register({
   name: 'CocoaPods',
   type: 'package_manager',
   detect: detectLock,
+  reads: ['Podfile', 'Podfile.lock'],
 });

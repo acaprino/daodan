@@ -7,4 +7,5 @@ register({
   type: 'language',
   extensions: ['.swift'],
   detect: detectSwiftComponent,
+  reads: ['Package.swift', 'Package.resolved', '*.swift'],
 });

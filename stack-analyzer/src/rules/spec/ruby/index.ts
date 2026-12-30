@@ -23,4 +23,5 @@ register({
     { type: 'githubAction', name: 'ruby/setup-ruby' },
   ],
   detect: detectRubyLockfile,
+  reads: ['Gemfile', 'Gemfile.lock', 'gems.rb', 'gems.locked', '*.gemspec'],
 });

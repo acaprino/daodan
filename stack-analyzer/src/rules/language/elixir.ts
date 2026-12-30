@@ -7,4 +7,5 @@ register({
   type: 'language',
   extensions: ['.ex', '.exs'],
   detect: detectHexComponent,
+  reads: ['mix.exs', 'mix.lock', '*.ex', '*.exs'],
 });

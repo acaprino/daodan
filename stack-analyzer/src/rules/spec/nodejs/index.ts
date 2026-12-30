@@ -28,4 +28,5 @@ register({
     },
   ],
   detect: detectNodeComponent,
+  reads: ['package.json'],
 });

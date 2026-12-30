@@ -541,16 +541,14 @@ test('exports inventory inputs separately from technology signs without reading 
 
   const inputs = JSON.parse(bytes!.toString('utf8')) as {
     rules: unknown[];
-    readers: { files: string[]; patterns: { pattern: string; flags?: string }[] };
+    readers: { tech?: string; reads: unknown[] }[];
   };
 
   expect(inputs.rules).toStrictEqual(catalogue(rules.list));
-  expect(inputs.readers.files).toContain('Gemfile.lock');
-  expect(
-    inputs.readers.patterns.some(({ pattern, flags }) =>
-      new RegExp(pattern, flags).test('Dockerfile.dev')
-    )
-  ).toBe(true);
+  expect(inputs.readers).toContainEqual({ tech: 'rust', reads: ['Cargo.toml', 'Cargo.lock'] });
+  expect(inputs.readers.find(({ tech }) => tech === 'docker')?.reads).toStrictEqual([
+    { pattern: expect.stringContaining('Containerfile') as string, flags: 'i' },
+  ]);
 
   const conflict = await runCatalogueCli(['--inventory', 'i', '--catalogue', 'c'], { inputs: {} });
 

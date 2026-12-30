@@ -14,4 +14,5 @@ register({
     { type: 'docker', name: 'rustlang/rust' },
   ],
   detect: [detectRustComponent],
+  reads: ['Cargo.toml', 'Cargo.lock'],
 });

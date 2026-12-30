@@ -9,7 +9,7 @@ import { isRecord } from '../packageManifest.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
 
-export const terraformFile = /\.tf$/;
+const terraformFile = /\.tf$/;
 interface TerraformResource {
   resource: { name: string };
 }

@@ -6,6 +6,7 @@ register({
   name: 'Github Actions',
   type: 'ci',
   detect: detectGithubActionsComponent,
+  reads: ['.forgejo/workflows/', '.gitea/workflows/', '.github/workflows/'],
 });
 
 // The same detector adds these two, for the workflows of their folders.

@@ -7,8 +7,8 @@ on:
       - stack-analyzer/**
       - daodan/data/stack-analyzer.tgz
       - daodan/core/stack_analyser.py
-      - daodan/formats/scanner.py
-      - daodan/formats/data/stack-analyzer-files.json
+      - daodan/formats/criteria.py
+      - daodan/formats/data/file-criteria.json
       - .github/workflows/stack-analyzer.yml
   pull_request:
     branches: [develop]
@@ -16,8 +16,8 @@ on:
       - stack-analyzer/**
       - daodan/data/stack-analyzer.tgz
       - daodan/core/stack_analyser.py
-      - daodan/formats/scanner.py
-      - daodan/formats/data/stack-analyzer-files.json
+      - daodan/formats/criteria.py
+      - daodan/formats/data/file-criteria.json
       - .github/workflows/stack-analyzer.yml
   workflow_dispatch:
     inputs:
@@ -91,11 +91,11 @@ jobs:
           DAODAN_CI_PACKAGES_SMOKE: '1'  # real_stack takes both executables from Daodan's verified installation
           FILTER: ${{ inputs.inventory_filter }}
         run: |
-          python -m daodan formats scanner --check
+          python -m daodan formats criteria --check
           python -c 'from pathlib import Path; import subprocess; from daodan.core.stack_analyser import node; subprocess.run([node(Path.cwd()), "--version"], check=True)'
           python -B -m pytest -q -rs --tb=short tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_stack_analyser.py \
             tests/test_codebase_map_file_formats.py tests/test_codebase_map_premap_dockerfile.py \
-            -k "$FILTER" --cov=daodan.formats.scanner --cov=daodan.core.source_files --cov=daodan.core.stack_recognition --cov-report=term-missing
+            -k "$FILTER" --cov=daodan.formats.criteria --cov=daodan.formats.register --cov=daodan.core.source_files --cov=daodan.core.stack_recognition --cov-report=term-missing
       - name: Compare folder signs with the pinned references
         if: inputs.folders
         env:
@@ -173,19 +173,14 @@ jobs:
         run: |
           node benchmarks/verify-package.mjs | tee "$RUNNER_TEMP/verify.txt"
           cp "$(awk '$1 == "package" { print $2 }' "$RUNNER_TEMP/verify.txt")" "$RUNNER_TEMP/stack-analyzer.tgz"
-      - name: Export the file selectors from this build
-        working-directory: .
-        run: |
-          node stack-analyzer/dist/cli.mjs --inventory "$RUNNER_TEMP/inventory.json"
-          python3 -m daodan.formats scanner --catalogue "$RUNNER_TEMP/inventory.json"
-          cp daodan/formats/data/stack-analyzer-files.json "$RUNNER_TEMP/"
-          git restore -- daodan/formats/data/stack-analyzer-files.json
+      - name: Export the files the rules and readers of this build ask for
+        run: node dist/cli.mjs --inventory "$RUNNER_TEMP/inventory.json"
       - uses: actions/upload-artifact@v4
         with:
           name: stack-analyzer
           path: |
             ${{ runner.temp }}/stack-analyzer.tgz
-            ${{ runner.temp }}/stack-analyzer-files.json
+            ${{ runner.temp }}/inventory.json
           if-no-files-found: error
       # Upload first so a maintainer can refresh the bundled runtime when this comparison fails.
       - name: Check Daodan's version and checksum against the shipped package
@@ -214,9 +209,7 @@ jobs:
           cmp shipped/package/dist/cli.mjs built/package/dist/cli.mjs
           diff -qr --exclude='*.md' shipped/package/node_modules built/package/node_modules
           test "$(jq -r .version shipped/package/package.json)" = "$(jq -r .version built/package/package.json)"
-      # A rule fires only on a file the inventory records, and the inventory takes the names from this file.
-      - name: Check that the inventory records the files the rules of this CLI name
+      # A rule fires only on a file step 1 collects, and step 1 reads the register alone.
+      - name: Check that the register holds every file this CLI asks for
         working-directory: .
-        run: |
-          node "$RUNNER_TEMP/built/package/dist/cli.mjs" --inventory "$RUNNER_TEMP/catalogue.json"
-          python3 -m daodan.formats scanner --check --catalogue "$RUNNER_TEMP/catalogue.json"
+        run: python3 -m daodan.formats criteria --check --catalogue "$RUNNER_TEMP/inventory.json"

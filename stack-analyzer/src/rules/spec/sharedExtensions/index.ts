@@ -14,7 +14,7 @@ const objectiveC =
   /^[ \t]*(#import\b|@(?:interface|implementation|protocol|import|class|property|end)\b)/m;
 const matlab = /^[ \t]*(function\b|classdef\b|%)/m;
 
-export const sharedExtensions = ['.m', '.h'];
+const sharedExtensions = ['.m', '.h'];
 
 // Only headers need a sample. Each .m file contributes its own language count.
 const MAX_HEADERS_PER_FOLDER = 20;

@@ -1,4 +1,4 @@
-import { detectPythonLockfile } from './lockfile.js';
+import { detectPythonLockfile, requirementsName, requirementsText } from './lockfile.js';
 import { register } from '../../../register.js';
 
 register({
@@ -15,4 +15,17 @@ register({
     { type: 'docker', name: 'bitnami/python' },
   ],
   detect: [detectPythonLockfile],
+  reads: [
+    'pyproject.toml',
+    'uv.lock',
+    'Pipfile',
+    'hatch.toml',
+    'setup.cfg',
+    'setup.py',
+    requirementsName,
+    requirementsText,
+    // The imports of every rule's `pythonImports`.
+    '*.py',
+    '*.pyw',
+  ],
 });

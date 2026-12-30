@@ -47,4 +47,5 @@ register({
   name: 'iOS',
   type: 'tool',
   detect: detectIos,
+  reads: ['project.pbxproj'],
 });

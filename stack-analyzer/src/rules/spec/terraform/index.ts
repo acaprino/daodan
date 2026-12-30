@@ -16,4 +16,5 @@ register({
     { type: 'python', name: 'cdktf' },
   ],
   detect: [detectTerraformLockfile, detectTerraformResource],
+  reads: ['.terraform.lock.hcl', '*.tf'],
 });
