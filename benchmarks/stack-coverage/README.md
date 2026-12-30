@@ -15,6 +15,32 @@ Blocked cases remain separate. Review missing confirmations against the pinned s
 calling them false positives. A repository's host alone does not establish an application integration.
 Keep folder-only matches as mentions unless the evidence identifies a declaration in a file.
 
+[30 December 2026](https://github.com/acaprino/daodan/actions/runs/52849554964), Daodan `fd166e539`,
+Stack Analyzer `1.27.6-daodan.33` on Node `22.23.4`. All 254 cases completed. 235 projects had a
+directory sign. 165 gained at least one previously absent ID. These counts measure placed signs,
+not the recall of the scanner.
+
+| Technology | Already declared | Already mentioned | Newly mentioned | New IDs named in the reference |
+|---|---:|---:|---:|---:|
+| GitHub | 8 | 62 | 163 | 127 |
+| CircleCI | 1 | 0 | 3 | 3 |
+| SourceHut Builds | 0 | 0 | 1 | 1 |
+| SonarLint | 0 | 0 | 1 | 0 |
+| Storybook | 9 | 0 | 0 | 0 |
+| Total | 18 | 62 | 168 | 131 |
+
+For the other 37 new pairs, inspect the Git tree at each `source.json` commit. Of the 36 GitHub
+cases, 34 contain workflow YAML under `.github/workflows/`. `fiber-go-template` and `tap-adql-sandbox`
+both contain `.github/FUNDING.yml`. In `quarkus-super-heroes` the
+[SonarLint configuration](https://github.com/quarkusio/quarkus-super-heroes/blob/f2404b0510d03d26238f476fe755e297040ba1c2/.sonarlint/connectedMode.json)
+names a project key. No new mention was contradicted at the level of repository configuration.
+Service usage and actual execution are unverified. Declaring the folders would have promoted 230
+pairs, 225 of them GitHub. All projects in this corpus are hosted on GitHub.
+
+The [nested-directory check](https://github.com/acaprino/daodan/actions/runs/52850110955)
+on `b5eb114ea` covers two same-named ancestors sharing a file. Keeping their full paths
+distinguishes the sites without changing the project and technology counting unit.
+
 ## Catalogue coverage
 
 For D03.2b, see the [four Kiri observations and attribution decisions](ownership.md) and the

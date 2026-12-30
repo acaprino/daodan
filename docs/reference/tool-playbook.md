@@ -184,6 +184,11 @@ the name `nginx.conf` comes from the catalogue of the Stack Analyzer release, so
 scanner receives it and the person sees nginx. A rule added to the scanner without `daodan formats scanner` fails its
 workflow.
 
+**Example.** The shop's `.github/workflows/shop.yml` gives the scanner a `.github` directory. The scanner
+reports directories as `file`, so comparing that path only to file names lost all 16 directory rules.
+Check the [placed mentions](../architecture/steps/03-recognize-stack.md#signs) as well as raw scanner output
+with `test_the_real_scanner_reads_the_same_files_through_the_inventory`.
+
 ---
 
 ## Network

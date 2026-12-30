@@ -63,8 +63,8 @@ from seeing its `FROM` instruction.
 - A project is recognized from files nothing of Daodan's reads: a row with `language: null`, hashed and never
   parsed, counted under `unread` in the header.
 - Upgrading the scanner includes `daodan formats scanner`. The workflow compares the data with the new export.
-- A directory exists in the scanner's copy when at least one eligible file lies below it. A folder-only
-  sign such as `.circleci/` still produces `evidence_outside_snapshot` at [step 3](../architecture/steps/03-recognize-stack.md).
+- A directory exists in the scanner's copy when at least one eligible file lies below it.
+  [Step 3 places a directory mention on such a file](2026-12-30-keep-folder-matches-as-stack-mentions.md).
 
 ## Evidence
 

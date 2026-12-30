@@ -45,8 +45,9 @@ variables. Project files are data. The recognizer never executes project code.
   against its recorded hash in `_scanner_input`. The perimeter accounts for exclusions, links and directories
   without inventoried files. The CLI supports `--declarations`, but this step supplies none.
 - The launcher requests `--evidence-only`. Each sign keeps its source, file and line when known. In `_signs`, image,
-  action and Terraform signs count as packages. Signs are `declared` except environment variables and host
-  mentions, which are `mentioned`. A hint is only a candidate. A mention alone creates no module technology
+  action and Terraform signs count as packages. Environment variables, hostnames and
+  [directory matches](2026-12-30-keep-folder-matches-as-stack-mentions.md) are `mentioned`. Other signs are
+  `declared`. A hint is only a candidate. A mention alone creates no module technology
   or graph node. Whether the code calls a service belongs to flow analysis.
 - [`premap.stack_packages`](../../daodan/core/premap/stack_packages.py) reuses the explicit declarations
   from that scan. The Node module records manifest constraints and their sites. Daodan keeps requests,
