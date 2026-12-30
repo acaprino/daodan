@@ -15,6 +15,7 @@ import json
 import os
 import posixpath
 import tempfile
+from bisect import bisect_left
 from pathlib import Path, PurePosixPath
 
 from packaging.markers import InvalidMarker, Marker
@@ -27,6 +28,7 @@ from daodan.core import stack_analyser
 from daodan.core import versions
 from daodan.core.snapshot_store import inventory_digest, open_snapshot
 from daodan.formats import SOURCES as LANGUAGE_BY_EXTENSION
+from daodan.formats.register import STACK_FOLDERS
 
 SCHEMA, FILE = "daodan/stack/v3", "stack.json"
 HOST_SOURCE = f"stack-analyser@{stack_analyser.VERSION}"
@@ -273,6 +275,7 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
             else:
                 evidence[key] = None
     sites = _extension_sites(evidence, files, excluded, languages)
+    eligible: list[str] | None = None
     signs, placed, nameless, outside = {}, set(), 0, []
     for tech, kind, value, path, line, source in evidence:
         path = path.removeprefix("/")
@@ -289,13 +292,26 @@ def _signs(payload: dict, known: dict, files: set[str], excluded: tuple[str, ...
             if path is None:
                 continue
         elif path not in files:
-            outside.append(path)
-            continue
+            # matchAllFiles reports directories as files, by basename or by full path for matchFullPath.
+            name = posixpath.basename(path)
+            if (kind != "file" or source != "stack-analyser" or line is not None
+                    or name not in STACK_FOLDERS or value not in (name, "/" + path)):
+                outside.append(path)
+                continue
+            if eligible is None:
+                eligible = sorted(rel for rel in files if not service_registry._is_excluded(rel, excluded))
+            prefix = path + "/"
+            index = bisect_left(eligible, prefix)
+            if index == len(eligible) or not eligible[index].startswith(prefix):
+                outside.append(path)
+                continue
+            # A descendant proves the directory exists. Its contents declare nothing by this rule.
+            kind, path = "folder", eligible[index]
         key = tech, kind, value, path, line, source
         if key not in placed:
             placed.add(key)
             signs.setdefault(tech, []).append({"sign": SIGN_OF.get(kind, kind), "value": value, "path": path,
-                                               "line": line, "strength": "mentioned" if kind in ("env", "host") else "declared",
+                                               "line": line, "strength": "mentioned" if kind in ("env", "host", "folder") else "declared",
                                                "source": source})
     return signs, gaps + ([{"kind": "evidence_without_technology", "count": nameless}] if nameless else []) + (
         [{"kind": "evidence_outside_snapshot", "count": len(outside), "paths": sorted(set(outside))[:5]}] if outside else []
@@ -432,7 +448,7 @@ def _inputs(manifest: Path, registry: dict) -> tuple[str, str]:
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
         value = [digest, store["root"], store.get("excluded") or [], SCHEMA, stack_analyser.VERSION,
-                 stack_analyser.SHA256, "verified-inputs-v5"]
+                 stack_analyser.SHA256, "verified-inputs-v6"]
     hasher = hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8"))
     # 64 entries at a time, each a complete JSON value: one string of the whole registry (0.7 MB) was step 4's peak
     # memory, and one `json.dumps` per entry doubled the time.
