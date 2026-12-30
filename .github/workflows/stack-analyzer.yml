@@ -85,6 +85,9 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m pip install -q pytest pytest-cov "keyring>=25" tree-sitter-python==0.25.0 -r daodan/core/requirements.txt
+      - name: Install the MCP dependency for the gateway policy test
+        if: inputs.sites == 'unit' || startsWith(inputs.sites, 'unit:') || inputs.sites == 'all'
+        run: python -m pip install -q "mcp>=2.0.0,<3"
       - name: Test inventory and scanner together
         if: inputs.inventory
         env:
