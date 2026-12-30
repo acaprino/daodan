@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import os
-import posixpath
 import subprocess
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import Iterator
@@ -68,11 +67,16 @@ def is_stack_file(path: PurePath) -> bool:
     file the rule then does not match, never no for one it does. The names are data written from the release's own
     inventory export (`daodan.formats.scanner`). A reader may need the file without treating its name as evidence."""
     name = path.name
-    stem, suffix = posixpath.splitext(name)
-    if name in file_formats.STACK_FILES or suffix and (
-            suffix in file_formats.STACK_EXTENSIONS
-            or posixpath.splitext(stem)[1] + suffix in file_formats.STACK_EXTENSIONS):
+    if name in file_formats.STACK_FILES:
         return True
+    # Node's path.extname ignores the first dot only. splitext strips all leading dots, losing e.g. `..m`.
+    end = len(name)
+    for _ in range(2):  # matchAllFiles also checks the previous suffix, as in .rs.in
+        end = name.rfind(".", 1, end)
+        if end < 0:
+            break
+        if name[end:] in file_formats.STACK_EXTENSIONS:
+            return True
     parts = path.parts
     trailing = ["/".join(parts[start:]) for start in range(len(parts) - 1, -1, -1)]
     return any(pattern.search(rel) for pattern in file_formats.STACK_PATTERNS for rel in trailing)

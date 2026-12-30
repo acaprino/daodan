@@ -25,6 +25,10 @@ on:
         description: Test the inventory with the bundled release instead of building the package
         type: boolean
         default: false
+      refresh:
+        description: During the inventory test, also regenerate registry and pipeline data as an artifact
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -52,6 +56,9 @@ jobs:
             stack-analyzer
             daodan
             tests
+            viewer
+            docs/pipeline
+            docs/reference
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
@@ -62,9 +69,30 @@ jobs:
           NODE_DIR="$(python -c 'from pathlib import Path; from daodan.core.stack_analyser import node; print(node(Path.cwd()).parent)')"
           export DAODAN_STACK_ANALYSER PATH="$NODE_DIR:$PATH"
           node --version
-          python -B -m pytest -q --tb=short tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_stack_analyser.py \
+          python -m daodan formats scanner --check
+          python -B -m pytest -q -rs --tb=short tests/test_codebase_map_stack_recognition.py tests/test_codebase_map_stack_analyser.py \
             tests/test_codebase_map_file_formats.py tests/test_codebase_map_premap_dockerfile.py \
             --cov=daodan.formats.scanner --cov=daodan.core.source_files --cov-report=term-missing
+      - name: Refresh data from the pinned package
+        if: inputs.refresh && !cancelled()
+        id: regenerate
+        run: |
+          python -m daodan.core.registry_build build --out daodan/data/service-registry.json
+          python -m daodan.core.registry_build check daodan/data/service-registry.json
+          python -m daodan.core.pipeline_tree build
+          cd viewer
+          npm ci
+          npx --no vite build --mode pipeline
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.regenerate.outcome == 'success' }}
+        with:
+          name: scanner-data
+          path: |
+            daodan/data/service-registry.json
+            viewer/pipeline/data.ts
+            docs/pipeline
+            docs/reference/stack-catalog.md
+          if-no-files-found: error
   package:
     if: '!inputs.inventory'
     runs-on: ubuntu-latest

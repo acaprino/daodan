@@ -63,9 +63,11 @@
   "Dockerfile.koyeb",
   "GNUmakefile",
   "Gemfile",
+  "Gemfile.lock",
   "Jenkinsfile",
   "MODULE.bazel",
   "Makefile",
+  "Package.resolved",
   "Pipfile",
   "Pipfile.lock",
   "Pulumi.yaml",
@@ -118,6 +120,8 @@
   "fly.toml",
   "gatsby-config.js",
   "gatsby-config.ts",
+  "gems.locked",
+  "gems.rb",
   "go.mod",
   "gridsome.config.js",
   "hatch.toml",
@@ -140,6 +144,7 @@
   "mint.json",
   "mise.toml",
   "mix.exs",
+  "mix.lock",
   "nango.yaml",
   "nest-cli.json",
   "netlify.toml",
@@ -170,6 +175,7 @@
   "poe_tasks.toml",
   "poe_tasks.yaml",
   "poetry.lock",
+  "pubspec.lock",
   "railway.json",
   "railway.toml",
   "redwood.toml",
@@ -280,6 +286,7 @@
   ".kts",
   ".linq",
   ".lua",
+  ".m",
   ".matlab",
   ".mjs",
   ".mm",
@@ -353,10 +360,54 @@
    "pattern": "(?:^|\\/)\\.config\\/nextest\\.toml$"
   },
   {
+   "pattern": "(?:^|\\/)requirements\\/[^/]*\\.txt$"
+  },
+  {
+   "pattern": "[^/]\\.(?:py|pyw|js|jsx|mjs|cjs|ts|mts|cts|tsx|cs|ex|exs|go|java|kt|kts|php|rs|rb|dart|swift|vue)$",
+   "flags": "i"
+  },
+  {
    "pattern": "\\.(?:cs|fs|vb)proj$"
   },
   {
+   "pattern": "\\.(?:html?|xhtml|cshtml|razor|jsp|erb|ejs|hbs|handlebars|mustache|njk|twig|jinja2?|j2|liquid|gohtml|tmpl)$|\\.blade\\.php$",
+   "flags": "i"
+  },
+  {
+   "pattern": "\\.(?:json|ya?ml)$",
+   "flags": "i"
+  },
+  {
+   "pattern": "\\.(cs|fs|vb|vcx)proj$",
+   "flags": "i"
+  },
+  {
+   "pattern": "\\.exs?$"
+  },
+  {
+   "pattern": "\\.gemspec$"
+  },
+  {
+   "pattern": "\\.pyw?$"
+  },
+  {
+   "pattern": "\\.sbt$"
+  },
+  {
+   "pattern": "\\.swift$"
+  },
+  {
+   "pattern": "\\.tf$"
+  },
+  {
+   "pattern": "^(?!.*\\.dockerignore$)(?:(?:Dockerfile|Containerfile)(?:\\.[\\w.-]+)?|[\\w.-]+\\.(?:Dockerfile|Containerfile))$",
+   "flags": "i"
+  },
+  {
    "pattern": "^(?:.+\\.)?Caddyfile$"
+  },
+  {
+   "pattern": "^[\\w-]*requirements(?:[-.]\\w+)?\\.(?:txt|pip)$"
   },
   {
    "pattern": "^\\.?justfile$",
@@ -364,6 +415,9 @@
   },
   {
    "pattern": "^\\.codesandbox\\/ci\\.json$"
+  },
+  {
+   "pattern": "^\\.env(?:\\.[\\w-]+)?\\.(?:example|sample|template)(?:\\.[\\w-]+)?$"
   },
   {
    "pattern": "^\\.github\\/dependabot\\.ya?ml$"

@@ -21,7 +21,8 @@ LISTS = ("files", "extensions", "folders")
 
 def selectors(catalogue: object) -> list[dict]:
     """Use one format for file selectors. Reject a rules-only export before it can erase the readers."""
-    if not isinstance(catalogue, dict) or not isinstance(catalogue.get("rules"), list):
+    if (not isinstance(catalogue, dict) or not isinstance(catalogue.get("rules"), list)
+            or not catalogue["rules"] or not all(isinstance(rule, dict) and rule.get("tech") for rule in catalogue["rules"])):
         raise ValueError("use Stack Analyzer --inventory to include the reader inputs")
     readers = catalogue.get("readers")
     if (not isinstance(readers, dict) or not all(isinstance(readers.get(key), list) and readers[key]

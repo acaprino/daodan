@@ -826,7 +826,7 @@ def test_the_snapshot_records_every_file_a_rule_of_the_release_names():
     # The walk reaches every sample: a dot folder an expression names is one the walk enters (`.codesandbox`).
     assert {part for sample in SAMPLES.values() for part in Path(sample).parts[:-1] if part.startswith(".")
             } <= register.READ_DOT_DIRECTORIES
-    examples = [*SAMPLES.values(), *READER_FILES, "requirements/.txt", ".env.local.example", ".gemspec",
+    examples = [*SAMPLES.values(), *READER_FILES, "..m", "..hs", "requirements/.txt", ".env.local.example", ".gemspec",
                 ".swift", ".exs", ".tf", ".yaml", ".VCXPROJ", ".pyw", "app.MTS"]
     for pattern in register.STACK_PATTERNS:
         assert any(pattern.search(sample) for sample in examples), pattern
@@ -979,7 +979,8 @@ def test_the_scanner_command_writes_the_file_names_and_compares_them(tmp_path, m
     changed = {**export, "readers": {**readers, "files": ["gems.locked"]}}
     assert format_catalog.main(["scanner", "--check"], rules=lambda: changed) == 1
     assert "gems.locked" in capsys.readouterr().err
-    for broken in (RULES, {"rules": RULES}, {**export, "readers": {**readers, "patterns": [{"pattern": "("}]}}):
+    for broken in (RULES, {"rules": RULES}, {**export, "rules": []}, {**export, "rules": [None]},
+                   {**export, "readers": {**readers, "patterns": [{"pattern": "("}]}}):
         assert format_catalog.main(["scanner"], rules=lambda: broken) == 1
         assert json.loads(data.read_text(encoding="utf-8")) == expected
 
