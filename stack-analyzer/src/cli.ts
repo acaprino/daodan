@@ -212,7 +212,7 @@ program
         const file = path.resolve(pathAtExecution, target);
         const entries = catalogue(registeredRules);
         const data = options.inventory
-          ? { rules: entries, readers: readerInputs(registeredRules) }
+          ? { version: pkg.version, rules: entries, readers: readerInputs(registeredRules) }
           : entries;
 
         try {

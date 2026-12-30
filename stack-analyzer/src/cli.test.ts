@@ -540,10 +540,12 @@ test('exports inventory inputs separately from technology signs without reading 
   expect(files).toStrictEqual(['inputs.json']);
 
   const inputs = JSON.parse(bytes!.toString('utf8')) as {
+    version: string;
     rules: unknown[];
     readers: { tech?: string; reads: unknown[] }[];
   };
 
+  expect(inputs.version).toMatch(/-daodan\.\d+$/);
   expect(inputs.rules).toStrictEqual(catalogue(rules.list));
   expect(inputs.readers).toContainEqual({ tech: 'rust', reads: ['Cargo.toml', 'Cargo.lock'] });
   expect(inputs.readers.find(({ tech }) => tech === 'docker')?.reads).toStrictEqual([

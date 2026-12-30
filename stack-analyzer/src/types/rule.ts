@@ -44,9 +44,7 @@ export type Rule = {
   /** Absolute Python import names, case-sensitive. A prefix matches its submodules. */
   pythonImports?: string[];
   extensions?: string[];
-  // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
-} & RuleReader &
-  (never | RuleFiles);
+} & RuleFiles & RuleReader;
 
 /**
  * A file a reader opens: its name (`Cargo.lock`), the end of its name (`*.tf`) or of its path
