@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import posixpath
 import subprocess
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import Iterator
@@ -59,6 +60,24 @@ PRESENTATION_EXTENSIONS = file_formats.PRESENTATION  # `.jade`: Pug's name befor
 STACK_SOURCE_LANGUAGES = file_formats.STACK_SOURCES
 
 
+def is_stack_file(path: PurePath) -> bool:
+    """A file a rule of the Stack Analyzer release matches by its name: one of the release's file names, a last suffix
+    or a compound one (`.rs.in`) among its extensions, with their case as the release compares them, or one of its
+    file-name expressions. The release tests some expressions on the path from the project's root, which is not known
+    here: an expression is tried on the name and on every trailing part of the path, so the answer can be yes for a
+    file the rule then does not match, never no for one it does. The names are data written from the release's own
+    catalogue (`daodan.formats.scanner`): a list of Daodan's would leave out a file the release reads, and the rule
+    that names it would never fire."""
+    name = path.name
+    stem, suffix = posixpath.splitext(name)
+    if name in file_formats.STACK_FILES or suffix and (
+            suffix in file_formats.STACK_EXTENSIONS
+            or posixpath.splitext(stem)[1] + suffix in file_formats.STACK_EXTENSIONS):
+        return True
+    parts = path.parts
+    trailing = ["/".join(parts[start:]) for start in range(len(parts) - 1, -1, -1)]
+    return any(pattern.search(rel) for pattern in file_formats.STACK_PATTERNS for rel in trailing)
+
 
 def is_document(path: PurePath) -> bool:
     """A file of the register's `documents`: by its suffix, or as the template a build fills (`shop.desktop.in`), whose
@@ -74,11 +93,13 @@ def is_document(path: PurePath) -> bool:
 def is_inventory_path(path: PurePath) -> bool:
     """Whether the snapshot records this kind of file, independent of its contents and perimeter. An environment
     file is one by its name (`secrets.is_env_file`: `.env.local` has no extension of a kind): a file of the project as
-    any other (the owner's rule of 10 December 2026), and where `compose.env_examples` finds which ones it holds."""
+    any other (the owner's rule of 10 December 2026), and where `compose.env_examples` finds which ones it holds. A file
+    a rule of Stack Analyzer names is one too (`is_stack_file`), whatever Daodan's own register says of its kind."""
     suffix = path.suffix.lower()
     return (suffix in SUPPORTED_EXTENSIONS or is_document(path) or suffix in PRESENTATION_EXTENSIONS
             or suffix in STACK_SOURCE_LANGUAGES or is_build_file(path.name)
-            or not suffix and path.parent.name in BUILD_FOLDERS or secrets.is_env_file(path.name))
+            or not suffix and path.parent.name in BUILD_FOLDERS or secrets.is_env_file(path.name)
+            or is_stack_file(path))
 
 
 def iter_walked(target: Path, perimeter: Perimeter | None = None) -> Iterator[Path]:

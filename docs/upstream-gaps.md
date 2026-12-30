@@ -216,6 +216,16 @@ The Specfy rows below record differences measured against the original 1.27.6 re
 They do not enumerate the internal package's changes or promise convergence with
 upstream. Each upstream comparison retains its actual check date.
 
+**File-name rules through the inventory · 30 December 2026 · release `1.27.6-daodan.32`.** A rule that names a file
+fires only on a file the inventory records.
+
+| Operation | Result | Evidence |
+| --- | --- | --- |
+| Recognize a technology from a file name or an extension its rule gives (221 names, 99 extensions) | Every one gives a declared sign on that file | **Test with the release**: `test_the_real_tool_finds_the_technology_of_every_file_its_rules_name` in [`tests/test_codebase_map_stack_recognition.py`](../tests/test_codebase_map_stack_recognition.py), run with `DAODAN_STACK_ANALYSER`. Before the [change](adr/2026-12-30-record-every-file-a-stack-analyzer-rule-names.md) 99 of the 321 gave none |
+| Recognize a technology from one of the 11 file-name expressions | One sample per expression gives a declared sign on that file. `.codesandbox/ci.json` needed the walk to enter `.codesandbox` | **Test with the release**: `test_the_real_tool_finds_the_technology_of_every_file_name_expression`. Other names an expression matches are unverified |
+| Recognize a technology from a folder its rule names (16 folders) | None: the evidence is the gap `evidence_outside_snapshot` | **Reader test**: `test_a_folder_a_rule_names_is_a_gap_and_the_release_names_no_other` |
+| Hand the scanner the files its readers open beyond the catalogue (`Gemfile.lock`, `mix.lock`, `Dockerfile.dev`) | Unverified: the catalogue does not list them. See the [backlog](backlog.md#9-file-che-stack-analyzer-usa-e-linventario-non-gli-passa) | **Unverified** |
+
 ## Register of forks and gaps
 
 One row for each difference between the official tool and what Daodan runs. Every row is checked again at each release

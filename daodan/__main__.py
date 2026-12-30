@@ -2,7 +2,7 @@
 
     daodan app [--work DIR] [--port N]        the standalone app (`--desktop`: as Daodan's window starts it)
     daodan mcp --project DIR | --hook         the MCP server a harness starts, and its refresh hook
-    daodan formats check | build [--gem FILE] the standalone file-format and language-detection module
+    daodan formats check | build [--gem FILE] | scanner [--check]   the file formats Daodan records
     daodan security update | serve | sync | status | verify | scan MANIFEST | ecosystems   dependency security
     daodan security backup --out FILE | restore --from FILE | public-key   catalog maintenance
     daodan secrets check | build [--catalogue FILE ...] | classify PATH...   environment files and the secret rules
@@ -34,7 +34,17 @@ def main(argv: list[str] | None = None) -> None:
     if name == "formats":
         from daodan.core import languages  # binds Daodan's sha256-pinned tree-sitter loader on header.PARSER
         from daodan.formats import catalog
-        raise SystemExit(catalog.main(words[1:], supported=languages.SUPPORTED_LANGUAGES, prog="daodan formats"))
+
+        def rules() -> list[dict]:
+            """The catalogue of the Stack Analyzer release Daodan ships, for `daodan formats scanner`."""
+            from daodan.core import container, stack_analyser
+            try:
+                return stack_analyser.catalogue()
+            except container.Gap as gap:
+                raise ValueError(f"{gap.cause}: {gap.remedy}") from gap
+
+        raise SystemExit(catalog.main(words[1:], supported=languages.SUPPORTED_LANGUAGES, prog="daodan formats",
+                                      rules=rules))
     if name == "security":
         from daodan.security.cli import main as security
         raise SystemExit(security(words[1:]))

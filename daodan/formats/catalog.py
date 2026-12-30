@@ -12,11 +12,12 @@ matches a path against to call a file vendored or documentation (`vendor`, `docu
 
     daodan formats build [--gem FILE]     # FILE: the gem already fetched; else it is downloaded
     daodan formats check
+    daodan formats scanner [--catalogue FILE] [--check]   # the files Stack Analyzer names (`scanner.py`)
 """
 from __future__ import annotations
 
 import argparse
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 import hashlib
 import http.client
 import io
@@ -237,19 +238,37 @@ def check(value: object | None = None, *, supported: Iterable[str] | None = None
 
 
 def main(argv: list[str] | None = None, *, supported: Iterable[str] | None = None,
-         prog: str = "python -m daodan.formats") -> int:
+         prog: str = "python -m daodan.formats", rules: Callable[[], list[dict]] | None = None) -> int:
+    """`rules` gives the catalogue of the Stack Analyzer release when `scanner` is not handed its file."""
+    from . import scanner as stack
+
     parser = argparse.ArgumentParser(prog=prog, description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
     build = commands.add_parser("build", help="Rebuild data/linguist-catalog.json from the pinned github-linguist gem")
     build.add_argument("--gem", type=Path, help="Local github-linguist .gem archive (verified by sha256)")
     commands.add_parser("check", help="Check consistency of file-formats.json, linguist-catalog.json and language rules")
+    scanner = commands.add_parser("scanner", help="Rewrite data/stack-analyzer-files.json from Stack Analyzer's catalogue")
+    scanner.add_argument("--catalogue", type=Path, help="The file the release wrote with `--catalogue`")
+    scanner.add_argument("--check", action="store_true", help="Compare the data with the catalogue and write nothing")
     args = parser.parse_args(argv)
+    if args.command == "scanner":
+        if args.catalogue is None and rules is None:
+            parser.error("scanner needs --catalogue FILE, the file the release wrote with `--catalogue`")
+        try:
+            catalogue = json.loads(args.catalogue.read_text(encoding="utf-8")) if args.catalogue else rules()
+            if not args.check:
+                _write_atomic(stack.PATH, stack.text(stack.names(catalogue)))
+            problems = stack.check(rules=catalogue)
+        except (OSError, ValueError) as error:  # an unreadable file, a catalogue that is not one, no release to ask
+            problems = [f"{stack.PATH.name}: {error}"]
+        print("\n".join(problems) or f"{stack.PATH.name}: holds", file=sys.stderr if problems else sys.stdout)
+        return 1 if problems else 0
     if args.command == "build":
         with tempfile.TemporaryDirectory() as folder:
             gem = args.gem if args.gem is not None else _download(URL, Path(folder) / "linguist.gem", sha256=SHA256)
             _write_atomic(PATH, text(catalog(*linguist_data(gem))))
         from . import detection
         detection.clear_catalogue_cache()
-    problems = check(supported=supported)
+    problems = check(supported=supported) + stack.check()
     print("\n".join(problems) or f"{PATH.name}: holds", file=sys.stderr if problems else sys.stdout)
     return 1 if problems else 0
