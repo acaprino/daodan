@@ -43,26 +43,30 @@ distinguishes the sites without changing the project and technology counting uni
 
 ## What Daodan's copy loses
 
-**Example.** A shop keeps its Dockerfile in `.docker/`. The scanner alone finds Docker there. Daodan does not enter that
-folder, because no criterion of [the register](../../daodan/formats/data/file-criteria.json) names it, so the sign is lost.
+**Example.** A shop keeps its code templates in `.hygen/`, and one of them is a `package.json` that names React. The
+scanner alone finds React there. Daodan does not enter that folder, because no criterion of
+[the register](../../daodan/formats/data/file-criteria.json) names it, so the sign is lost. A Dockerfile in `.docker/` is
+read: the module of the Dockerfiles names that folder.
 
 The same command also runs the scanner alone on each checkout. `handoff` counts its signs and declarations, and those
 missing from its answer on Daodan's copy, by reason. `uncollected` must be empty: it names a file of a kind the register
 lacks, and the case then fails.
 
 [30 December 2026](https://github.com/acaprino/daodan/actions/runs/52863539251), Daodan `64a439dc`, Stack Analyzer
-`1.27.6-daodan.34` on Node `22.23.4`, all 254 cases:
+`1.27.6-daodan.34` on Node `22.23.4`, all 254 cases. The third row leaves out the 12 signs `flame` lost in `.docker/`, the
+only case that lost any there: [run again](https://github.com/acaprino/daodan/actions/runs/52866272209) on Daodan
+`99506ea2`, which enters that folder, it loses none of them.
 
 | Signs and declarations | Count |
 |---|---:|
 | Given by the scanner alone | 85,693 |
 | Lost in documentation and generated files, left out on purpose | 2,984 |
-| Lost in 32 folders that start with a dot and no criterion names, in 31 projects | 208 |
+| Lost in 31 folders that start with a dot and no criterion names, in 31 projects | 196 |
 | Lost on a folder without a collected file, a committed `dist/`, a link or a binary | 118 |
 | Lost because the register lacks the kind of file | 0 |
 
-Of the 208, `.hygen` holds 50 in one project (code templates). `.docker` and `.docker-compose` hold 13 in two, and are the
-ones that say how a project runs.
+Of the 196, `.hygen` holds 50 in one project (code templates). `.docker-compose` holds one, in `gin-vue-admin`, and is the
+one that says how a project runs.
 
 ## Catalogue coverage
 

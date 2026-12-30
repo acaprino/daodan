@@ -72,7 +72,7 @@ of environment files; and constants in `source_files.py` and `tree_scope.py`. Me
 
 - Adding a technology is one declaration beside its reader and one command. See
   [Changing the data](../../daodan/formats/README.md#changing-the-data).
-- On 30 December 2026 the register holds 802 criteria of 127 consumers. That is more than the 576 entries before it,
+- On 30 December 2026 the register holds 803 criteria of 127 consumers. That is more than the 576 entries before it,
   because each module's need is now written even where a wider criterion of another module covered it by chance.
   `tsconfig.json` stays beside `*.json`: when the module that asks for every JSON file goes, the TypeScript reader still
   has its own. A narrow and a wide criterion are two needs, never a duplicate. The same criterion in two spellings is one:
@@ -85,7 +85,9 @@ of environment files; and constants in `source_files.py` and `tree_scope.py`. Me
   It is tried on the name and on every trailing part of the path, so the inventory can hold a file the rule then does not
   match, never lack one it does.
 - The walk enters a dot folder only when a criterion names it. On the 254 pinned projects the scanner loses
-  [208 signs of 85,693](../../benchmarks/stack-coverage/README.md#what-daodans-copy-loses) in 32 folders nobody names.
+  [196 signs of 85,693](../../benchmarks/stack-coverage/README.md#what-daodans-copy-loses) in 31 folders nobody names.
+  A module names one with a file it reads there (`.docker/Dockerfile`): the walk then enters the folder and every other
+  file in it is collected by its own kind. A criterion for the whole folder (`.docker/`) would take any file in it, a key too.
 - A file whose name only the content of another file gives (`make -f rules.txt`, the sources of a `COPY`) is not
   collected for that. A module that follows such a reference finds it only when a criterion covers it.
 - A directory exists in the scanner's copy when a file lies directly in it or below it.
